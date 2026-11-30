@@ -18,6 +18,8 @@ const FORM = `<form id="presets">
     <p data-when="ready=">guide</p>
     <input name="provider_name">
     <a data-from="provider_name" data-url="https://search.test/?text={} support" href="https://search.test/?text= support">search</a>
+    <input name="port">
+    <div data-when="port~^[0-9]*$"><input name="target"></div>
 </form>`;
 
 const field = (page, selector) => page.locator(`#presets ${selector}`);
@@ -38,7 +40,12 @@ test('[ACMS-UI-0110] a choice option sets the field it names and the field stays
     await expect(field(page, 'input[name="login"]')).toBeHidden();
 });
 
-test('[ACMS-UI-0027] a field on several conditions shows only while all of them hold, on several sets — while any set holds', async ({ page }) => {
+test('[ACMS-UI-0027] a field shows while a value of the list or a pattern holds, on several conditions — all of them, on several sets — any set', async ({ page }) => {
+    await field(page, 'input[name="port"]').fill('5020');
+    await expect(field(page, 'input[name="target"]'), 'a value matching the pattern holds').toBeVisible();
+    await field(page, 'input[name="port"]').fill('5020-5030');
+    await expect(field(page, 'input[name="target"]'), 'the pattern is checked as the person types').toBeHidden();
+
     await field(page, 'select[name="provider"]').selectOption('other');
     await expect(field(page, 'input[name="either"]'), 'no set holds').toBeHidden();
     await field(page, 'select[name="provider"]').selectOption('1');
@@ -54,7 +61,7 @@ test('[ACMS-UI-0027] a field on several conditions shows only while all of them 
     await expect(field(page, 'p'), 'a hidden choice counts as empty for its dependants').toBeVisible();
     expect(await page.locator('#presets').evaluate((form) => form.checkValidity()), 'a hidden required field does not hold the form').toBe(true);
     expect(await page.locator('#presets').evaluate((form) => [...new FormData(form).keys()]), 'a hidden field is not sent')
-        .toEqual(['provider', 'type', 'either', 'provider_name']);
+        .toEqual(['provider', 'type', 'either', 'provider_name', 'port']);
 });
 
 test('[ACMS-UI-0111] a link carries the value of the field it names', async ({ page }) => {

@@ -136,14 +136,14 @@ document.addEventListener('input', event => {
 
     if (field.dataset.mirror) {
         field.dataset.own = field.value === form.elements[field.dataset.mirror]?.value ? '' : '1';
-        return;
+    } else {
+        form.querySelectorAll(`[data-mirror="${CSS.escape(field.name)}"]`).forEach(follower => {
+            if (follows(follower, field)) {
+                follower.value = field.value;
+            }
+        });
     }
-
-    form.querySelectorAll(`[data-mirror="${CSS.escape(field.name)}"]`).forEach(follower => {
-        if (follows(follower, field)) {
-            follower.value = field.value;
-        }
-    });
+    conditionals(form);
 });
 
 ['click', 'auxclick'].forEach(type => document.addEventListener(type, event => {
@@ -171,6 +171,13 @@ const liveValue = (fields, name) => {
     return named.find(field => !switchedOff(field) && (!['checkbox', 'radio'].includes(field.type) || field.checked))?.value ?? '';
 };
 
+const holds = (fields, condition) => {
+    const [, name, sign, expected] = condition.match(/^([^=~]+)([=~])(.*)$/);
+    const value = liveValue(fields, name);
+
+    return sign === '~' ? new RegExp(expected).test(value) : expected.split('|').includes(value);
+};
+
 const conditionals = scope => {
     const nodes = [...scope.querySelectorAll('[data-when]')];
     let changed = true;
@@ -179,11 +186,7 @@ const conditionals = scope => {
         changed = false;
         nodes.forEach(node => {
             const fields = node.closest('form')?.elements;
-            const hidden = !node.dataset.when.split(';').some(set => set.split('&').every(condition => {
-                const [name, values] = condition.split('=');
-
-                return values.split('|').includes(liveValue(fields, name));
-            }));
+            const hidden = !node.dataset.when.split(';').some(set => set.split('&').every(condition => holds(fields, condition)));
             changed ||= node.hidden !== hidden;
             node.hidden = hidden;
         });
