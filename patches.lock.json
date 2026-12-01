@@ -1,0 +1,17 @@
+{
+    "_hash": "5c895bd8a142612ec45d1e6944eddc7d9ee888e7b90a7b3ca99d74ad1ebdeb57",
+    "patches": {
+        "symfony/security-http": [
+            {
+                "package": "symfony/security-http",
+                "description": "symfony/symfony#68658",
+                "url": "patches/symfony-68658.patch",
+                "sha256": "4e4f865a552398e3cfa39a25444b123a4ddb7774188831abc6915c356611d83e",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            }
+        ]
+    }
+}

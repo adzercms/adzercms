@@ -60,6 +60,7 @@
         "adzercms/yandex-id": "^1.0@dev",
         "adzercms/yandex-metrika": "^1.0@dev",
         "adzercms/yookassa": "^1.0@dev",
+        "cweagans/composer-patches": "^2.0",
         "symfony/dotenv": "7.4.*",
         "symfony/flex": "^2.12",
         "symfony/runtime": "7.4.*",
@@ -88,7 +89,8 @@
         "allow-plugins": {
             "phpstan/extension-installer": true,
             "symfony/flex": true,
-            "symfony/runtime": true
+            "symfony/runtime": true,
+            "cweagans/composer-patches": true
         },
         "bump-after-update": true,
         "sort-packages": true
@@ -155,6 +157,11 @@
         "symfony": {
             "allow-contrib": false,
             "require": "7.4.*"
+        },
+        "patches": {
+            "symfony/security-http": {
+                "symfony/symfony#68658": "patches/symfony-68658.patch"
+            }
         }
     },
     "scripts": {
