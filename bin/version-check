@@ -25,7 +25,8 @@ $json = static function (string $path): array {
 
     return is_array($value) ? $value : throw new UnexpectedValueException(sprintf('%s is not a JSON object', $path));
 };
-$check = new VersionCheck(new Repositories(HttpClient::create()));
+$http = HttpClient::create();
+$check = new VersionCheck(new Repositories($http), $http, getenv('OPOTOPO_TOKEN') ?: null);
 
 if ('pending' === $command) {
     echo json_encode($check->pending($json($registry)), \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR), "\n";

@@ -252,7 +252,7 @@ jobs:
 
 It creates an instance from `adzercms/skeleton` with every engine module and the module from the repository and runs the check on PostgreSQL, MySQL and MariaDB. If Composer can't resolve the module's requirements, the check fails as `install`.
 
-Once a version is published on Packagist, the engine checks it the same way within a day. A version that passes gets the verified mark in the module catalog of every site. Each commit is checked once, and the mark stays while the version is published.
+Once a version is published on Packagist or in the AdzerCMS collection on OPOTOPO, the engine checks it the same way within a day; a paid version — once the engine has access to its archive. A version that passes gets the verified mark in the module catalog of every site. Each commit is checked once, and the mark stays while the version is published.
 
 ## Migrations
 

@@ -32,6 +32,7 @@ final readonly class Package
         public ?string $author = null,
         public ?string $price = null,
         public ?string $card = null,
+        public ?string $archive = null,
     ) {
     }
 
@@ -115,6 +116,7 @@ final readonly class Package
             self::text($extra['author'] ?? null),
             self::price($version['extra']['opotopo']['price'] ?? null),
             self::link($version['extra']['opotopo']['url'] ?? null),
+            self::link($version['dist']['url'] ?? null),
         );
     }
 

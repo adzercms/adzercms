@@ -41,6 +41,8 @@ jobs:
             *) exit "$code" ;;
           esac
       - id: pending
+        env:
+          OPOTOPO_TOKEN: ${{ secrets.OPOTOPO_TOKEN }}
         run: echo "versions=$(bin/version-check pending "$RUNNER_TEMP/verified.json")" >> "$GITHUB_OUTPUT"
 
   check:
@@ -55,6 +57,9 @@ jobs:
     with:
       package: ${{ matrix.package }}
       version: ${{ matrix.require }}
+      repository: ${{ matrix.repository }}
+    secrets:
+      opotopo-token: ${{ secrets.OPOTOPO_TOKEN }}
 
   record:
     needs: [pending, check]
@@ -74,6 +79,7 @@ jobs:
           path: ${{ runner.temp }}/outcomes
       - env:
           VERSIONS: ${{ needs.pending.outputs.versions }}
+          OPOTOPO_TOKEN: ${{ secrets.OPOTOPO_TOKEN }}
         run: |
           cp "$RUNNER_TEMP/verified.json" "$RUNNER_TEMP/held.json"
           bin/version-check record "$RUNNER_TEMP/verified.json" "$RUNNER_TEMP/outcomes" <<<"$VERSIONS"

@@ -7,20 +7,24 @@ namespace AdzerCMS\Core\Tests;
 use AdzerCMS\Core\Composer\Package;
 use AdzerCMS\Core\Composer\Repositories;
 use AdzerCMS\Core\Composer\Source;
+use AdzerCMS\Core\Module\Opotopo;
 use AdzerCMS\Core\Module\Registry;
+use AdzerCMS\Core\Module\Sources;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 final readonly class VersionCheck
 {
     public const MATRIX = 256;
 
-    public function __construct(private Repositories $repositories)
+    public function __construct(private Repositories $repositories, private HttpClientInterface $http, private ?string $token = null)
     {
     }
 
     /**
      * @param array<mixed> $registry
      *
-     * @return list<array{package: string, version: string, require: string, reference: string}>
+     * @return list<array{package: string, version: string, require: string, reference: string, repository: string}>
      */
     public function pending(array $registry): array
     {
@@ -72,30 +76,55 @@ final readonly class VersionCheck
         return $kept;
     }
 
-    /** @return array<string, array{offered: ?array{version: string, require: string, reference: string}, references: list<string>}> */
+    /** @return array<string, array{offered: ?array{version: string, require: string, reference: string, repository: string}, references: list<string>}> */
     private function published(): array
     {
-        $packagist = new Source(Repositories::PACKAGIST);
-        $names = $this->repositories->names($packagist, Registry::TYPE);
-        $answers = null === $names ? null : $this->repositories->answers($packagist, $names);
-        if (null === $answers) {
-            throw new \RuntimeException(\sprintf('%s is unavailable', Repositories::PACKAGIST));
-        }
-
         $published = [];
-        foreach ($answers as $name => [$tagged, $branches]) {
-            $stable = Package::of($name, $tagged);
-            $package = $stable ?? Package::branch($name, $branches);
-            $published[$name] = [
-                'offered' => null !== $package && null !== $package->reference && Registry::TYPE === $package->type
-                    ? ['version' => $package->version, 'require' => null === $stable ? $package->version.'#'.$package->reference : $package->version, 'reference' => $package->reference]
-                    : null,
-                'references' => [...Package::references($name, $tagged), ...Package::references($name, $branches)],
-            ];
+        foreach (Sources::BASE as $url) {
+            $source = new Source($url, null, Source::origin($url) === Source::origin(Opotopo::API) ? $this->token : null);
+            $names = $this->repositories->names($source, Registry::TYPE);
+            $answers = null === $names ? null : $this->repositories->answers($source, array_values(array_diff($names, array_keys($published))));
+            if (null === $answers) {
+                throw new \RuntimeException(\sprintf('%s is unavailable', $url));
+            }
+
+            foreach ($answers as $name => [$tagged, $branches]) {
+                $stable = Package::of($name, $tagged);
+                $package = $stable ?? Package::branch($name, $branches);
+                $published[$name] = [
+                    'offered' => null !== $package && null !== $package->reference && Registry::TYPE === $package->type && $this->opens($package, $source)
+                        ? ['version' => $package->version, 'require' => null === $stable ? $package->version.'#'.$package->reference : $package->version, 'reference' => $package->reference, 'repository' => $url]
+                        : null,
+                    'references' => [...Package::references($name, $tagged), ...Package::references($name, $branches)],
+                ];
+            }
         }
         ksort($published);
 
         return $published;
+    }
+
+    private function opens(Package $package, Source $source): bool
+    {
+        if (null === $package->price) {
+            return true;
+        }
+        if (null === $package->archive) {
+            return false;
+        }
+
+        try {
+            $response = $this->http->request('GET', $package->archive, ['max_redirects' => 0, ...$source->options($package->archive)]);
+            $status = $response->getStatusCode();
+            $response->cancel();
+        } catch (ExceptionInterface $failure) {
+            throw new \RuntimeException(\sprintf('%s is unavailable', $package->archive), previous: $failure);
+        }
+        if ($status >= 500) {
+            throw new \RuntimeException(\sprintf('%s is unavailable', $package->archive));
+        }
+
+        return $status < 400;
     }
 
     /**

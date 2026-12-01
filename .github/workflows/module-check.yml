@@ -9,6 +9,12 @@ on:
       version:
         type: string
         default: ''
+      repository:
+        type: string
+        default: ''
+    secrets:
+      opotopo-token:
+        required: false
 
 permissions:
   contents: read
@@ -86,10 +92,21 @@ jobs:
         env:
           PACKAGE: ${{ inputs.package }}
           VERSION: ${{ inputs.version }}
+          REPOSITORY: ${{ inputs.repository }}
+          OPOTOPO_TOKEN: ${{ secrets.opotopo-token }}
         run: |
           set +e -uo pipefail
+          auth=
+          if [ -n "$REPOSITORY" ] && [ -n "$OPOTOPO_TOKEN" ]; then
+            host=${REPOSITORY#*://}
+            auth=$(jq -nc --arg host "${host%%/*}" --arg token "$OPOTOPO_TOKEN" '{bearer: {($host): $token}}')
+          fi
+          unset OPOTOPO_TOKEN
           composer create-project adzercms/skeleton "$RUNNER_TEMP/instance" --stability=dev --no-interaction || exit 1
           cd "$RUNNER_TEMP/instance" || exit 1
+          if [ -n "$REPOSITORY" ]; then
+            composer config --append repositories.base composer "$REPOSITORY" || exit 1
+          fi
           if [ -n "$VERSION" ]; then
             requirement="$PACKAGE:$VERSION"
           else
@@ -99,7 +116,7 @@ jobs:
           fi
           engine=$(curl -fsS --max-time 60 'https://packagist.org/packages/list.json?vendor=adzercms&type=adzercms-module') || exit 1
           mapfile -t modules < <(jq -r --arg package "$PACKAGE" '.packageNames[] | select(. != $package)' <<<"$engine")
-          composer require --no-interaction "${modules[@]}" "$requirement"
+          COMPOSER_AUTH=$auth composer require --no-interaction "${modules[@]}" "$requirement"
           case $? in
             0)
               bin/php vendor/bin/adzercms-module-check "$PACKAGE" | tee "$RUNNER_TEMP/check"
