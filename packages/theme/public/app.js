@@ -699,8 +699,11 @@ const pick = input => {
     const field = input.parentElement;
     const progress = field.querySelector('.file-progress');
     const files = [...input.files];
+    const names = field.querySelector('.file-names');
 
-    field.querySelector('.file-names').textContent = files.map(file => file.name).join(', ');
+    if (names) {
+        names.textContent = files.map(file => file.name).join(', ');
+    }
     if (!field.dataset.upload) {
         return;
     }
@@ -762,7 +765,7 @@ document.addEventListener('change', event => {
     if (event.target.matches('.file-field > input[type="file"]')) {
         pick(event.target);
     }
-});
+}, true);
 
 document.addEventListener('submit', event => {
     const form = event.target;

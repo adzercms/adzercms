@@ -1,6 +1,12 @@
-<span class="file-field"{% if not direct|default(false) %} data-upload="{{ path('upload') }}" data-failed="{{ 'theme.file.failed'|trans }}"{% endif %}>
-    <input{% if id is defined %} id="{{ id }}"{% endif %} type="file" name="{{ name }}" accept="{{ accept }}"{{ multiple|default(false) ? ' multiple' }}{{ required|default(false) ? ' required' }}>
+{% import '@Theme/_icons.html.twig' as icon %}
+<span class="file-field{{ picture is defined ? ' file-picture' }}"{% if not direct|default(false) %} data-upload="{{ path('upload') }}" data-failed="{{ 'theme.file.failed'|trans }}"{% endif %}>
+    <input{% if id is defined %} id="{{ id }}"{% endif %} type="file" name="{{ name }}" accept="{{ accept }}"{{ multiple|default(false) ? ' multiple' }}{{ required|default(false) ? ' required' }}{% if label is defined %} aria-label="{{ label }}" title="{{ label }}"{% endif %}{{ submit|default(false) ? ' data-submit' }}>
+    {%- if picture is defined %}
+    {{ picture }}
+    <span class="file-mark" aria-hidden="true">{{ icon.glyph('camera') }}</span>
+    {%- else %}
     <span class="button secondary" aria-hidden="true">{{ (multiple|default(false) ? 'theme.file.choose_many' : 'theme.file.choose')|trans }}</span>
     <span class="file-names" aria-hidden="true"></span>
+    {%- endif %}
     <progress class="file-progress" max="100" value="0" hidden></progress>
 </span>

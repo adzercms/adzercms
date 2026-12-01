@@ -21,50 +21,56 @@
         </form>
         <form id="email-cancel" method="post" action="{{ path('cabinet_profile_email_cancel') }}">{{ csrf_field() }}</form>
     {% else %}
-        <div class="fields aligned">
+        <ul class="value-rows">
             {% if former %}
-                <div class="field">
-                    <label>{{ 'cabinet.email.former'|trans }}</label>
-                    <div class="settings-value">{{ former }}</div>
-                    <form method="post" action="{{ path('cabinet_profile_email_ask', {way: 'former'}) }}" class="contact-change">
+                <li class="value-row">
+                    <div class="value-row-text">
+                        <span class="value-row-label">{{ 'cabinet.email.former'|trans }}</span>
+                        <span class="value-row-value">{{ former }}</span>
+                    </div>
+                    <form method="post" action="{{ path('cabinet_profile_email_ask', {way: 'former'}) }}" class="value-row-actions">
                         {{ csrf_field() }}<input type="hidden" name="contact" value="{{ contact }}">
                         <button class="small" type="submit">{{ 'cabinet.email.send'|trans }}</button>
                     </form>
-                </div>
+                </li>
             {% endif %}
             {% if phone %}
-                <div class="field">
-                    <label>{{ 'cabinet.email.phone'|trans }}</label>
-                    <div class="settings-value">{{ phone|contact }}</div>
-                    <form method="post" action="{{ path('cabinet_profile_email_ask', {way: 'phone'}) }}" class="contact-change">
+                <li class="value-row">
+                    <div class="value-row-text">
+                        <span class="value-row-label">{{ 'cabinet.email.phone'|trans }}</span>
+                        <span class="value-row-value">{{ phone|contact }}</span>
+                    </div>
+                    <form method="post" action="{{ path('cabinet_profile_email_ask', {way: 'phone'}) }}" class="value-row-actions">
                         {{ csrf_field() }}<input type="hidden" name="contact" value="{{ contact }}">
                         <button class="small" type="submit">{{ 'cabinet.email.send'|trans }}</button>
                     </form>
-                </div>
+                </li>
             {% endif %}
             {% for service, module in services %}
-                <div class="field">
-                    <label>{{ 'cabinet.email.service'|trans({service: module.name|trans}) }}</label>
-                    <div class="settings-value">{{ linked[service].account ?? blank() }}</div>
-                    <form method="post" action="{{ path('cabinet_profile_email_service', {service: service}) }}" class="contact-change">
+                <li class="value-row">
+                    <div class="value-row-text">
+                        <span class="value-row-label">{{ 'cabinet.email.service'|trans({service: module.name|trans}) }}</span>
+                        <span class="value-row-value">{{ linked[service].account ?? blank() }}</span>
+                    </div>
+                    <form method="post" action="{{ path('cabinet_profile_email_service', {service: service}) }}" class="value-row-actions">
                         {{ csrf_field() }}<input type="hidden" name="contact" value="{{ contact }}">
                         <button class="small" type="submit">{{ 'cabinet.email.enter'|trans }}</button>
                     </form>
-                </div>
+                </li>
             {% endfor %}
             {% if delay %}
-                <div class="field">
-                    <label for="email-password-value">{{ 'cabinet.email.password'|trans }}</label>
-                    <div class="settings-value">
-                        <input id="email-password-value" type="password" name="password" form="email-password" autocomplete="current-password" required>
-                    </div>
-                    <form id="email-password" method="post" action="{{ path('cabinet_profile_email_ask', {way: 'password'}) }}" class="contact-change">
+                <li class="value-row">
+                    <label class="value-row-text">
+                        <span class="value-row-label">{{ 'cabinet.email.password'|trans }}</span>
+                        <input type="password" name="password" form="email-password" autocomplete="current-password" required>
+                    </label>
+                    <form id="email-password" method="post" action="{{ path('cabinet_profile_email_ask', {way: 'password'}) }}" class="value-row-actions">
                         {{ csrf_field() }}<input type="hidden" name="contact" value="{{ contact }}">
                         <button class="small" type="submit">{{ 'cabinet.email.delay'|trans({days: delay}) }}</button>
                     </form>
-                </div>
+                </li>
             {% endif %}
-        </div>
+        </ul>
     {% endif %}
 </div>
 {% endblock %}

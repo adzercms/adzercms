@@ -93,7 +93,7 @@ final class CabinetWebTest extends SchemaTestCase
 
         $profile = $this->client->followRedirect();
         self::assertSame(self::phrase(t('core.login.connected', ['service' => t('Latch')])), self::toast($profile, 'success'));
-        self::assertContains('ivan', $profile->filter('.settings-value')->each(static fn (Crawler $value): string => trim($value->text())), 'the connection is named by its account');
+        self::assertContains('ivan', $profile->filter('.value-row-value')->each(static fn (Crawler $value): string => trim($value->text())), 'the connection is named by its account');
 
         $this->client->submit($profile->selectButton(self::phrase('core.action.disconnect'))->form());
         self::assertResponseRedirects('/profile');
@@ -172,10 +172,12 @@ final class CabinetWebTest extends SchemaTestCase
             $this->client->submit($sent);
         };
 
+        self::assertCount(1, $form()->filter('.file-picture > input[type="file"][data-submit] ~ .avatar'), 'the avatar itself picks the photo and the choice sends the form');
+
         $send($this->picture('face.png'));
         $first = (string) $this->reread($user)->getAvatar();
         self::assertNotNull($avatars->path($first));
-        self::assertSame('/avatars/'.$first, $this->client->followRedirect()->filter('.avatar-field > img.avatar')->attr('src'));
+        self::assertSame('/avatars/'.$first, $this->client->followRedirect()->filter('.file-picture > img.avatar')->attr('src'));
 
         $send($this->picture('other.png'));
         $second = (string) $this->reread($user)->getAvatar();
@@ -340,7 +342,7 @@ final class CabinetWebTest extends SchemaTestCase
         $this->client->loginUser($user);
 
         self::assertSame('/profile', $this->client->request('GET', '/cabinet')->filter('.flash-error a')->attr('href'), 'the home asks to change the mail in the profile');
-        $cell = $this->client->request('GET', '/profile')->filter('.field')->reduce(static fn (Crawler $field): bool => str_contains($field->text(), 'abonent@example.org'));
+        $cell = $this->client->request('GET', '/profile')->filter('.value-row')->reduce(static fn (Crawler $field): bool => str_contains($field->text(), 'abonent@example.org'));
         self::assertStringContainsString('550 5.1.1 User unknown', $cell->text(), 'the mail cell names the bounce');
 
         $this->client->submit($cell->filter('form[action="/profile/email/verify"]')->form());
@@ -419,7 +421,7 @@ final class CabinetWebTest extends SchemaTestCase
         $this->client->request('GET', self::link('#/contact/[0-9a-f]{64}#', $this->letterText()));
         self::assertSame('abonent@example.org', $this->letter()->getTo()[0]->getAddress(), 'the former address hears of the coming change');
         self::assertSame('abonent@example.org', $this->reread($user)->getEmail());
-        self::assertStringContainsString('fresh@example.org', $this->client->followRedirect()->filter('.fields .badge-warning')->text(), 'the mail cell names the coming change');
+        self::assertStringContainsString('fresh@example.org', $this->client->followRedirect()->filter('.value-row .badge-warning')->text(), 'the mail cell names the coming change');
 
         $sweep = self::command('adzercms:sweep');
         $sweep->execute([]);

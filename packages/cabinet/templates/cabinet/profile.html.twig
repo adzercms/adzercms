@@ -60,26 +60,24 @@
                 </form>
             {% endif %}
         </div>
-        <div class="fields aligned">
+        <ul class="value-rows">
             {% for login in sessions %}
-                <div class="field">
-                    <label>{{ login.device ?: blank() }}
-                        {{ login.handle == current ? badge(thisLogin) }}
-                    </label>
-                    <div class="settings-value">
-                        {{ [login.place, login.address]|filter(part => part)|join(', ') ?: blank() }}<br>
-                        <span class="muted">{{ 'cabinet.sessions.times'|trans({seen: login.seenAt, entered: login.enteredAt}) }}</span>
+                <li class="value-row">
+                    <div class="value-row-text">
+                        <span class="value-row-label">{{ login.device ?: blank() }} {{ login.handle == current ? badge(thisLogin) }}</span>
+                        <span class="value-row-value">{{ [login.place, login.address]|filter(part => part)|join(', ') ?: blank() }}</span>
+                        <span class="value-row-value">{{ 'cabinet.sessions.times'|trans({seen: login.seenAt, entered: login.enteredAt}) }}</span>
                     </div>
                     {% if login.handle != current %}
-                        <form method="post" action="{{ path('cabinet_session_end', {handle: login.handle}) }}" class="contact-change"
+                        <form method="post" action="{{ path('cabinet_session_end', {handle: login.handle}) }}" class="value-row-actions"
                               data-confirm="{{ 'cabinet.sessions.end_confirm'|trans({device: login.device ?? ''}) }}">
                             {{ csrf_field() }}
-                            <button class="danger small" type="submit">{{ 'cabinet.sessions.end'|trans }}</button>
+                            <button class="secondary small" type="submit">{{ 'cabinet.sessions.end'|trans }}</button>
                         </form>
                     {% endif %}
-                </div>
+                </li>
             {% endfor %}
-        </div>
+        </ul>
     </div>
 
     {% if deletion %}
@@ -100,17 +98,13 @@
         </div>
     {% endif %}
 {% else %}
-    <form method="post" action="{{ path('cabinet_profile_avatar') }}" enctype="multipart/form-data" class="section">
+    {% set types = constant('AdzerCMS\\Core\\Photo\\Photos::TYPES') %}
+    {% set picture %}{% include '@Theme/_avatar.html.twig' with {user: user, class: 'large'} only %}{% endset %}
+    <form method="post" action="{{ path('cabinet_profile_avatar') }}" enctype="multipart/form-data" class="avatar-field">
         {{ csrf_field() }}
-        <div class="section-head">
-            <h3>{{ 'cabinet.avatar.title'|trans }}</h3>
-        </div>
-        <div class="avatar-field">
-            {% include '@Theme/_avatar.html.twig' with {user: user, class: 'large'} only %}
-            {% include '@Theme/_file.html.twig' with {name: constant('AdzerCMS\\Cabinet\\Controller\\AccountController::AVATAR'), accept: constant('AdzerCMS\\Core\\Photo\\Photos::TYPES')|join(','), required: true} only %}
-            <button type="submit">{{ 'cabinet.avatar.save'|trans }}</button>
-            {% if user.avatar %}<button type="submit" class="secondary" name="{{ constant('AdzerCMS\\Cabinet\\Controller\\AccountController::DROP') }}" value="1" formnovalidate>{{ 'cabinet.avatar.drop'|trans }}</button>{% endif %}
-        </div>
+        {% include '@Theme/_file.html.twig' with {name: constant('AdzerCMS\\Cabinet\\Controller\\AccountController::AVATAR'), accept: types|join(','), required: true, submit: true, label: 'cabinet.avatar.choose'|trans, picture: picture} only %}
+        <span class="hint">{{ types|map(type => type|split('/')|last|upper)|join(', ') }}</span>
+        {% if user.avatar %}<button type="submit" class="secondary small" name="{{ constant('AdzerCMS\\Cabinet\\Controller\\AccountController::DROP') }}" value="1" formnovalidate>{{ 'cabinet.avatar.drop'|trans }}</button>{% endif %}
     </form>
 
     <form method="post" action="{{ path('cabinet_profile_name') }}" class="section">
@@ -148,18 +142,16 @@
             </form>
             <form id="contact-cancel" method="post" action="{{ path('cabinet_profile_contact_cancel') }}">{{ csrf_field() }}</form>
         {% else %}
-            <div class="fields aligned">
+            <ul class="value-rows">
                 {% for contact in contacts %}
-                    <div class="field">
-                        <label>{{ contact.kind.label|trans }}
-                            {{ badge(contact.state) }}
-                        </label>
-                        <div class="settings-value">
-                            {{ contact.value ? contact.kind.display(contact.value) : blank() }}
+                    <li class="value-row">
+                        <div class="value-row-text">
+                            <span class="value-row-label">{{ contact.kind.label|trans }} {{ badge(contact.state) }}</span>
+                            <span class="value-row-value">{{ contact.value ? contact.kind.display(contact.value) : blank() }}</span>
                             {% if contact.bounce %}<span class="hint">{{ contact.bounce }}</span>{% endif %}
                         </div>
                         {% if contact.open %}
-                            <div class="contact-change">
+                            <div class="value-row-actions">
                                 {% if contact.bounce %}
                                     <form method="post" action="{{ path('cabinet_profile_email_verify') }}">
                                         {{ csrf_field() }}
@@ -177,34 +169,35 @@
                                 </details>
                             </div>
                         {% endif %}
-                    </div>
+                    </li>
                 {% endfor %}
 
                 {% for bot in bots %}
                     {% set service = bot.gateway.service %}
-                    <div class="field">
-                        <label>{{ bot.label|trans }}</label>
-                        {% if botCode and botCode.bot == bot.key and linked[service] is not defined %}
-                            <div class="settings-value">{{ 'cabinet.notices.bot_code'|trans({code: botCode.code}) }}</div>
-                        {% else %}
-                            <div class="settings-value">{{ linked[service].account ?? blank() }}</div>
-                        {% endif %}
+                    <li class="value-row">
+                        <div class="value-row-text">
+                            <span class="value-row-label">{{ bot.label|trans }}</span>
+                            {% if botCode and botCode.bot == bot.key and linked[service] is not defined %}
+                                <span class="value-row-value">{{ 'cabinet.notices.bot_code'|trans({code: botCode.code}) }}</span>
+                            {% else %}
+                                <span class="value-row-value">{{ linked[service].account ?? blank() }}</span>
+                            {% endif %}
+                        </div>
                         {% if linked[service] is defined %}
-                            <form method="post" action="{{ path('cabinet_service_unlink', {service: service}) }}"
-                                  class="contact-change"
+                            <form method="post" action="{{ path('cabinet_service_unlink', {service: service}) }}" class="value-row-actions"
                                   data-confirm="{{ 'cabinet.notices.bot_unlink_confirm'|trans({bot: bot.label|trans}) }}">
                                 {{ csrf_field() }}
-                                <button class="danger small" type="submit">{{ 'core.action.disconnect'|trans }}</button>
+                                <button class="secondary small" type="submit">{{ 'core.action.disconnect'|trans }}</button>
                             </form>
                         {% else %}
-                            <form method="post" action="{{ path('cabinet_bot_link', {bot: bot.key}) }}" class="contact-change">
+                            <form method="post" action="{{ path('cabinet_bot_link', {bot: bot.key}) }}" class="value-row-actions">
                                 {{ csrf_field() }}
                                 <button class="small" type="submit">{{ 'core.action.connect'|trans }}</button>
                             </form>
                         {% endif %}
-                    </div>
+                    </li>
                 {% endfor %}
-            </div>
+            </ul>
 
             {% if contacts|filter(contact => contact.open)|length == 0 %}
                 <p class="hint">{{ 'cabinet.contact.operator'|trans }}</p>
@@ -220,26 +213,27 @@
                 <h3>{{ 'cabinet.services.title'|trans }}</h3>
             </div>
 
-            <div class="fields aligned">
+            <ul class="value-rows">
                 {% for service, module in logins %}
-                    <div class="field">
-                        <label>{{ module.name|trans }}</label>
-                        <div class="settings-value">{{ linked[service].account ?? blank() }}</div>
+                    <li class="value-row">
+                        <div class="value-row-text">
+                            <span class="value-row-label">{{ module.name|trans }}</span>
+                            <span class="value-row-value">{{ linked[service].account ?? blank() }}</span>
+                        </div>
                         {% if linked[service] is defined %}
-                            <form method="post" action="{{ path('cabinet_service_unlink', {service: service}) }}"
-                                  class="contact-change"
+                            <form method="post" action="{{ path('cabinet_service_unlink', {service: service}) }}" class="value-row-actions"
                                   data-confirm="{{ 'cabinet.services.unlink_confirm'|trans({service: module.name|trans}) }}">
                                 {{ csrf_field() }}
-                                <button class="danger small" type="submit">{{ 'core.action.disconnect'|trans }}</button>
+                                <button class="secondary small" type="submit">{{ 'core.action.disconnect'|trans }}</button>
                             </form>
                         {% else %}
-                            <div class="contact-change">
+                            <div class="value-row-actions">
                                 <a class="button small" href="{{ path('login_service', {service: service}) }}">{{ 'core.action.connect'|trans }}</a>
                             </div>
                         {% endif %}
-                    </div>
+                    </li>
                 {% endfor %}
-            </div>
+            </ul>
         </div>
     {% endif %}
 
