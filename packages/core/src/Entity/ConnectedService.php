@@ -18,6 +18,7 @@ use function Symfony\Component\Clock\now;
 class ConnectedService
 {
     public const ACCOUNT_LIMIT = 64;
+    public const PROFILE_LIMIT = 255;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -36,7 +37,7 @@ class ConnectedService
         private User $user,
         #[ORM\Column(length: 32)]
         private string $service,
-        #[ORM\Column(length: 64)]
+        #[ORM\Column(length: self::PROFILE_LIMIT)]
         private string $profile,
         ?string $account,
     ) {

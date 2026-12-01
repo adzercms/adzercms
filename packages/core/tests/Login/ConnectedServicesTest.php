@@ -58,6 +58,21 @@ final class ConnectedServicesTest extends SchemaTestCase
     }
 
     #[Group('ACMS-US-0002')]
+    #[Group('ACMS-CORE-1213')]
+    public function testProfileOfLongestIdEntersItsRecordAgain(): void
+    {
+        $user = $this->record('+7 900 111-22-33');
+        $id = str_repeat('f', 255);
+        self::assertSame($user, $this->services()->enter(self::LATCH, new Profile($id, '79001112233', phoneVerified: true)));
+        $this->em->clear();
+
+        $entered = $this->services()->enter(self::LATCH, new Profile($id));
+
+        self::assertInstanceOf(User::class, $entered);
+        self::assertSame($user->getId(), $entered->getId());
+    }
+
+    #[Group('ACMS-US-0002')]
     #[Group('ACMS-CORE-0065')]
     public function testProfileEntersRecordOfItsContactAndFillsEmptyData(): void
     {

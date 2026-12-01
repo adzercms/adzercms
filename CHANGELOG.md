@@ -76,6 +76,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 - A module operation started by `adzercms:schedule` no longer waits forever for the hold: the run starts the due jobs and exits, each job enters the site by itself, and `config/hold.php` of the project template opens its locks close-on-exec, so a started process holds no entry of its parent; a site made from an earlier template takes the new `config/hold.php`
 - A module operation or refresh of a site without modules of its own in `modules/` and without test suites no longer fails on the check of its copy: such a copy has nothing of its own to check and goes unchecked, instead of warming the test environment that has no database
+- A connected login service keeps the whole profile id up to the 255 characters of an OpenID Connect `sub`, the migration of the core widens the column: an id over 64 characters, as the 80 of Sber ID, was cut by MySQL without strict mode, and the next sign-in of the profile was turned away as another profile of the service
 
 ### Security
 
