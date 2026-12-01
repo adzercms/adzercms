@@ -7,6 +7,7 @@ namespace AdzerCMS\Cabinet\Tests;
 use AdzerCMS\Cabinet\Tests\Fixture\Pager;
 use AdzerCMS\Core\Account\Avatars;
 use AdzerCMS\Core\Account\ContactKind;
+use AdzerCMS\Core\Account\LoginNames;
 use AdzerCMS\Core\Account\Theme;
 use AdzerCMS\Core\Confirmation\Confirmations;
 use AdzerCMS\Core\Entity\ConnectedService;
@@ -143,9 +144,10 @@ final class CabinetWebTest extends SchemaTestCase
         $this->client->loginUser($user);
 
         $page = $this->client->request('GET', '/profile');
-        foreach ([(string) $user->getId(), '+7 999 000-00-10', 'abonent@example.org'] as $value) {
+        foreach (['+7 999 000-00-10', 'abonent@example.org'] as $value) {
             self::assertStringContainsString($value, $page->filter('.panel-content')->text());
         }
+        self::assertSame(self::service(LoginNames::class)->of($user), trim($page->filter('.info-value')->first()->text()), 'the information names the login');
 
         $this->client->submit($page->selectButton(self::phrase('cabinet.profile.save'))->form(['last_name' => 'Petrov', 'first_name' => 'Ivan', 'middle_name' => 'Sergeevich']));
 

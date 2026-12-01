@@ -487,12 +487,6 @@
         <target>Имя</target>
       </segment>
     </unit>
-    <unit id="cabinet.profile.id">
-      <segment>
-        <source>cabinet.profile.id</source>
-        <target>Номер записи</target>
-      </segment>
-    </unit>
     <unit id="cabinet.profile.info">
       <segment>
         <source>cabinet.profile.info</source>
@@ -538,7 +532,7 @@
     <unit id="cabinet.profile.tab.account">
       <segment>
         <source>cabinet.profile.tab.account</source>
-        <target>Профиль</target>
+        <target>Аккаунт</target>
       </segment>
     </unit>
     <unit id="cabinet.profile.tab.notices">

@@ -60,7 +60,7 @@
                 </form>
             {% endif %}
         </div>
-        <div class="fields">
+        <div class="fields aligned">
             {% for login in sessions %}
                 <div class="field">
                     <label>{{ login.device ?: blank() }}
@@ -134,20 +134,6 @@
 
     <div class="section">
         <div class="section-head">
-            <h3>{{ 'cabinet.theme.title'|trans }}</h3>
-        </div>
-        {% include '@Theme/_picker.html.twig' with {action: path('cabinet_profile_theme'), name: 'theme', choices: brand.themes, current: brand.theme.value} %}
-    </div>
-
-    <div class="section">
-        <div class="section-head">
-            <h3>{{ 'cabinet.language.title'|trans }}</h3>
-        </div>
-        {% include '@Theme/_picker.html.twig' with {action: path('cabinet_profile_language'), name: 'language', choices: languages, current: app.request.locale} %}
-    </div>
-
-    <div class="section">
-        <div class="section-head">
             <h3>{{ 'core.contacts'|trans }}</h3>
         </div>
 
@@ -162,30 +148,34 @@
             </form>
             <form id="contact-cancel" method="post" action="{{ path('cabinet_profile_contact_cancel') }}">{{ csrf_field() }}</form>
         {% else %}
-            <div class="fields">
+            <div class="fields aligned">
                 {% for contact in contacts %}
                     <div class="field">
                         <label>{{ contact.kind.label|trans }}
                             {{ badge(contact.state) }}
                         </label>
-                        <div class="settings-value">{{ contact.value ? contact.kind.display(contact.value) : blank() }}</div>
-                        {% if contact.bounce %}<span class="hint">{{ contact.bounce }}</span>{% endif %}
+                        <div class="settings-value">
+                            {{ contact.value ? contact.kind.display(contact.value) : blank() }}
+                            {% if contact.bounce %}<span class="hint">{{ contact.bounce }}</span>{% endif %}
+                        </div>
                         {% if contact.open %}
-                            {% if contact.bounce %}
-                                <form method="post" action="{{ path('cabinet_profile_email_verify') }}" class="contact-change">
-                                    {{ csrf_field() }}
-                                    <button class="small" type="submit">{{ 'cabinet.contact.verify'|trans }}</button>
-                                </form>
-                            {% endif %}
-                            <details class="reveal contact-change">
-                                <summary class="button secondary small">{{ (contact.value ? 'cabinet.contact.change' : 'cabinet.contact.add')|trans }}</summary>
-                                <form method="post" action="{{ path('cabinet_profile_contact') }}" class="inline-change-form">
-                                    {{ csrf_field() }}
-                                    <input type="{{ contact.kind.value == 'phone' ? 'tel' : 'email' }}" name="contact"
-                                           autocomplete="{{ contact.kind.value == 'phone' ? 'tel' : 'email' }}" required>
-                                    <button type="submit">{{ 'cabinet.contact.own'|trans }}</button>
-                                </form>
-                            </details>
+                            <div class="contact-change">
+                                {% if contact.bounce %}
+                                    <form method="post" action="{{ path('cabinet_profile_email_verify') }}">
+                                        {{ csrf_field() }}
+                                        <button class="small" type="submit">{{ 'cabinet.contact.verify'|trans }}</button>
+                                    </form>
+                                {% endif %}
+                                <details class="reveal">
+                                    <summary class="button secondary small">{{ (contact.value ? 'cabinet.contact.change' : 'cabinet.contact.add')|trans }}</summary>
+                                    <form method="post" action="{{ path('cabinet_profile_contact') }}" class="inline-change-form">
+                                        {{ csrf_field() }}
+                                        <input type="{{ contact.kind.value == 'phone' ? 'tel' : 'email' }}" name="contact"
+                                               autocomplete="{{ contact.kind.value == 'phone' ? 'tel' : 'email' }}" required>
+                                        <button type="submit">{{ 'cabinet.contact.own'|trans }}</button>
+                                    </form>
+                                </details>
+                            </div>
                         {% endif %}
                     </div>
                 {% endfor %}
@@ -230,7 +220,7 @@
                 <h3>{{ 'cabinet.services.title'|trans }}</h3>
             </div>
 
-            <div class="fields">
+            <div class="fields aligned">
                 {% for service, module in logins %}
                     <div class="field">
                         <label>{{ module.name|trans }}</label>
@@ -255,12 +245,26 @@
 
     <div class="section">
         <div class="section-head">
+            <h3>{{ 'cabinet.theme.title'|trans }}</h3>
+        </div>
+        {% include '@Theme/_picker.html.twig' with {action: path('cabinet_profile_theme'), name: 'theme', choices: brand.themes, current: brand.theme.value} %}
+    </div>
+
+    <div class="section">
+        <div class="section-head">
+            <h3>{{ 'cabinet.language.title'|trans }}</h3>
+        </div>
+        {% include '@Theme/_picker.html.twig' with {action: path('cabinet_profile_language'), name: 'language', choices: languages, current: app.request.locale} %}
+    </div>
+
+    <div class="section">
+        <div class="section-head">
             <h3>{{ 'cabinet.profile.info'|trans }}</h3>
         </div>
         <div class="info-grid">
             <div class="info-item">
-                <span class="info-label">{{ 'cabinet.profile.id'|trans }}</span>
-                <span class="info-value">{{ user.id }}</span>
+                <span class="info-label">{{ 'core.user.login'|trans }}</span>
+                <span class="info-value">{{ login(user) }}</span>
             </div>
             <div class="info-item">
                 <span class="info-label">{{ 'cabinet.profile.since'|trans }}</span>
