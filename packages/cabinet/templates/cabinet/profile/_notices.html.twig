@@ -1,0 +1,26 @@
+<form method="post" action="{{ path('cabinet_profile_notices') }}">
+    {{ csrf_field() }}
+    <div class="section">
+        <div class="section-head">
+            <h3>{{ 'cabinet.notices.title'|trans }}</h3>
+        </div>
+        <p class="hint">{{ 'cabinet.notices.order'|trans }}</p>
+
+        <div class="checkbox-list">
+            {% for notice in notices %}
+                <label class="checkbox-item">
+                    <input type="checkbox" name="channels[]" value="{{ notice.channel.key }}"
+                           {{ notice.on ? 'checked' }} {{ notice.ready ? '' : 'disabled' }}>
+                    <span class="checkbox-label">{{ notice.channel.label|trans }}</span>
+                    {% if not notice.ready %}
+                        <span class="hint"><a href="{{ cabinet('contacts') }}">{{ notice.missing|trans }}</a></span>
+                    {% endif %}
+                </label>
+            {% else %}
+                <p class="hint">{{ 'cabinet.notices.none'|trans }}</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <button type="submit">{{ 'cabinet.notices.save'|trans }}</button>
+</form>

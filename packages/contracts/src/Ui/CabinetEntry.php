@@ -8,6 +8,7 @@ enum CabinetEntry: string
 {
     case Home = 'home';
     case Profile = 'profile';
+    case Contacts = 'contacts';
     case Security = 'security';
     case Theme = 'theme';
     case Login = 'login';
@@ -25,7 +26,7 @@ enum CabinetEntry: string
     {
         return match ($this) {
             self::Home => 'cabinet_account',
-            self::Profile, self::Security => 'cabinet_profile',
+            self::Profile, self::Contacts, self::Security => 'cabinet_profile',
             self::Theme => 'cabinet_profile_theme',
             self::Login => 'cabinet_login',
             self::Register => 'cabinet_register',
@@ -43,6 +44,9 @@ enum CabinetEntry: string
     /** @return array<string, string> */
     public function parameters(): array
     {
-        return self::Security === $this ? ['tab' => 'security'] : [];
+        return match ($this) {
+            self::Contacts, self::Security => ['tab' => $this->value],
+            default => [],
+        };
     }
 }

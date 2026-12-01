@@ -1,1 +1,2 @@
 {% macro of(refusals, name) %}{% if refusals[name] is defined %}<span class="field-refusal">{{ refusals[name].reason|trans }}</span>{% endif %}{% endmacro %}
+{% macro reason(refusal) %}<p class="flash flash-error">{% if refusal.route %}<a href="{{ path(refusal.route, refusal.params) }}">{{ refusal.reason|trans }}</a>{% else %}{{ refusal.reason|trans }}{% endif %}</p>{% endmacro %}

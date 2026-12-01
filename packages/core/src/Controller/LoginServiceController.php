@@ -101,6 +101,6 @@ final class LoginServiceController
 
     private function home(Request $request, ?User $user): string
     {
-        return null === $user ? $this->http->generateUri($request, self::LOGIN) : $this->entries->url(CabinetEntry::Profile) ?? $this->entries->home();
+        return null === $user ? $this->http->generateUri($request, self::LOGIN) : $this->entries->url(CabinetEntry::Contacts) ?? $this->entries->home();
     }
 }

@@ -10,6 +10,7 @@ use AdzerCMS\Core\Confirmation\ConfirmationService;
 use AdzerCMS\Core\Entity\Confirmation;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Notice\Notifier;
+use AdzerCMS\Core\Ui\Entries;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
@@ -23,6 +24,7 @@ final readonly class AccountDeletion
         private iterable $policies,
         private ConfirmationService $confirmations,
         private Notifier $notifier,
+        private Entries $entries,
         private EntityManagerInterface $em,
     ) {
     }
@@ -38,19 +40,24 @@ final readonly class AccountDeletion
         return false;
     }
 
-    public function offeredTo(User $user): bool
-    {
-        return $this->offered() && Role::Admin !== $user->getRole();
-    }
-
-    public function refusal(User $user): ?Refusal
+    public function blocked(User $user): ?Refusal
     {
         if (Role::Admin === $user->getRole()) {
             return new Refusal(t('core.deletion.operator'));
         }
 
         if (null === $user->getEmail() || !$this->notifier->reachable(ContactKind::Email)) {
-            return new Refusal(t('core.deletion.no_mail'), CabinetEntry::Profile->route());
+            return $this->entries->refusal(t('core.deletion.no_mail'), CabinetEntry::Contacts);
+        }
+
+        return null;
+    }
+
+    public function refusal(User $user): ?Refusal
+    {
+        $blocked = $this->blocked($user);
+        if (null !== $blocked) {
+            return $blocked;
         }
 
         foreach ($this->policies as $policy) {

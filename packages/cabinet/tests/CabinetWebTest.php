@@ -43,6 +43,7 @@ final class CabinetWebTest extends SchemaTestCase
     use ServiceLogin;
 
     private const MOMENT = '2026-10-26 10:00:00';
+    private const CONTACTS = '/profile?tab=contacts';
 
     #[Group('ACMS-UI-0068')]
     public function testRootWithoutPublicHomeLeadsToCabinetHome(): void
@@ -84,19 +85,19 @@ final class CabinetWebTest extends SchemaTestCase
         $this->configure([LatchService::SETTINGS.Switches::ENABLED => '1', LatchService::SETTINGS.LatchService::CLIENT => 'latch-client']);
         $user = $this->record('79990000010');
         $this->client->loginUser($user);
-        self::assertCount(1, $this->client->request('GET', '/profile')->filter('a[href="/login/latch"]'), 'the profile connects the service');
+        self::assertCount(1, $this->client->request('GET', self::CONTACTS)->filter('a[href="/login/latch"]'), 'the profile connects the service');
 
         $state = $this->authorize('latch', LatchService::AUTHORIZE)['state'];
         $this->answers = [new JsonMockResponse(['access_token' => 'token']), new JsonMockResponse(['id' => 'p1', 'login' => 'ivan'])];
         $this->client->request('GET', '/login/latch/callback', ['code' => 'c1', 'state' => $state]);
-        self::assertResponseRedirects('/profile');
+        self::assertResponseRedirects(self::CONTACTS);
 
         $profile = $this->client->followRedirect();
         self::assertSame(self::phrase(t('core.login.connected', ['service' => t('Latch')])), self::toast($profile, 'success'));
         self::assertContains('ivan', $profile->filter('.value-row-value')->each(static fn (Crawler $value): string => trim($value->text())), 'the connection is named by its account');
 
         $this->client->submit($profile->selectButton(self::phrase('core.action.disconnect'))->form());
-        self::assertResponseRedirects('/profile');
+        self::assertResponseRedirects(self::CONTACTS);
         self::assertCount(1, $this->client->followRedirect()->filter('a[href="/login/latch"]'), 'the unlinked service is offered again');
         self::assertNull(self::service(ConnectedServiceRepository::class)->findOneBy(['user' => $user->getId(), 'service' => 'latch']));
     }
@@ -143,10 +144,11 @@ final class CabinetWebTest extends SchemaTestCase
         $user = $this->record('79990000010', 'abonent@example.org');
         $this->client->loginUser($user);
 
-        $page = $this->client->request('GET', '/profile');
+        $contacts = $this->client->request('GET', self::CONTACTS)->filter('.panel-content')->text();
         foreach (['+7 999 000-00-10', 'abonent@example.org'] as $value) {
-            self::assertStringContainsString($value, $page->filter('.panel-content')->text());
+            self::assertStringContainsString($value, $contacts);
         }
+        $page = $this->client->request('GET', '/profile');
         self::assertSame(self::service(LoginNames::class)->of($user), trim($page->filter('.info-value')->first()->text()), 'the information names the login');
 
         $this->client->submit($page->selectButton(self::phrase('cabinet.profile.save'))->form(['last_name' => 'Petrov', 'first_name' => 'Ivan', 'middle_name' => 'Sergeevich']));
@@ -200,7 +202,7 @@ final class CabinetWebTest extends SchemaTestCase
         $user = $this->record('79990000010');
         $this->client->loginUser($user);
 
-        self::assertCount(1, $this->client->request('GET', '/profile')->filter('a[href="'.Pager::HREF.$user->getId().'"]'));
+        self::assertCount(1, $this->client->request('GET', self::CONTACTS)->filter('a[href="'.Pager::HREF.$user->getId().'"]'));
     }
 
     #[Group('ACMS-CORE-0168')]
@@ -210,7 +212,7 @@ final class CabinetWebTest extends SchemaTestCase
         $user = $this->record('79990000010', 'abonent@example.org');
         $this->client->loginUser($user);
 
-        $this->client->submit($this->client->request('GET', '/profile')->filter('form[action="/profile/language"] button[value="ru"]')->form());
+        $this->client->submit($this->client->request('GET', '/profile?tab=general')->filter('form[action="/profile/language"] button[value="ru"]')->form());
 
         self::assertResponseRedirects();
         self::assertSame('ru', $this->reread($user)->getLanguage());
@@ -244,19 +246,29 @@ final class CabinetWebTest extends SchemaTestCase
     #[Group('ACMS-US-0002')]
     public function testProfileKeepsItsSectionsOnTabs(): void
     {
+        $this->configure(self::MAIL);
         $this->client->loginUser($this->record('79990000010', 'abonent@example.org'));
+
+        $sections = [
+            'account' => 'form[action="/profile/name"]',
+            'contacts' => 'form[action="/profile/contact"]',
+            'security' => 'form[action="/profile/password"]',
+            'notices' => 'form[action="/profile/notices"]',
+            'general' => 'form[action="/profile/language"]',
+            'appearance' => 'form[action="/profile/theme"]',
+        ];
 
         $account = $this->client->request('GET', '/profile');
         self::assertSame(
-            array_map(static fn (string $tab): string => self::phrase('cabinet.profile.tab.'.$tab), ['account', 'notices', 'security']),
+            array_map(static fn (string $tab): string => self::phrase('cabinet.profile.tab.'.$tab), array_keys($sections)),
             $account->filter('.tabs .tab')->each(static fn (Crawler $tab): string => trim($tab->text())),
         );
-        self::assertCount(1, $account->filter('form[action="/profile/name"]'));
-        self::assertCount(0, $account->filter('form[action="/profile/password"]'), 'the password lives on its own tab');
 
-        $security = $this->client->request('GET', '/profile?tab=security');
-        self::assertCount(0, $security->filter('form[action="/profile/name"]'));
-        self::assertStringContainsString(self::phrase('cabinet.password.title'), $security->filter('.panel-content')->text());
+        foreach (array_keys($sections) as $tab) {
+            $page = 'account' === $tab ? $account : $this->client->request('GET', '/profile?tab='.$tab);
+            $found = array_filter($sections, static fn (string $form): bool => $page->filter('.panel-content '.$form)->count() > 0);
+            self::assertSame([$tab], array_keys($found), \sprintf('the %s tab carries only its own sections', $tab));
+        }
     }
 
     #[Group('ACMS-CORE-0090')]
@@ -270,7 +282,7 @@ final class CabinetWebTest extends SchemaTestCase
 
         $this->client->submit($this->contactForm(ContactKind::Email, 'fresh@example.org'));
 
-        self::assertResponseRedirects('/profile');
+        self::assertResponseRedirects(self::CONTACTS);
         self::assertNull($this->reread($user)->getEmail(), 'the record has no mail until it is confirmed');
         self::assertSame('fresh@example.org', $this->letter()->getTo()[0]->getAddress());
         $link = self::link('#/contact/[0-9a-f]{64}#', $this->letterText());
@@ -279,7 +291,7 @@ final class CabinetWebTest extends SchemaTestCase
         self::assertResponseRedirects('/login', null, 'the contact link does not change the password');
 
         $this->client->request('GET', $link);
-        self::assertResponseRedirects('/profile');
+        self::assertResponseRedirects(self::CONTACTS);
         self::assertSame('fresh@example.org', $this->reread($user)->getEmail());
     }
 
@@ -341,8 +353,8 @@ final class CabinetWebTest extends SchemaTestCase
         $this->em->flush();
         $this->client->loginUser($user);
 
-        self::assertSame('/profile', $this->client->request('GET', '/cabinet')->filter('.flash-error a')->attr('href'), 'the home asks to change the mail in the profile');
-        $cell = $this->client->request('GET', '/profile')->filter('.value-row')->reduce(static fn (Crawler $field): bool => str_contains($field->text(), 'abonent@example.org'));
+        self::assertSame(self::CONTACTS, $this->client->request('GET', '/cabinet')->filter('.flash-error a')->attr('href'), 'the home asks to change the mail in the profile');
+        $cell = $this->client->request('GET', self::CONTACTS)->filter('.value-row')->reduce(static fn (Crawler $field): bool => str_contains($field->text(), 'abonent@example.org'));
         self::assertStringContainsString('550 5.1.1 User unknown', $cell->text(), 'the mail cell names the bounce');
 
         $this->client->submit($cell->filter('form[action="/profile/email/verify"]')->form());
@@ -397,7 +409,7 @@ final class CabinetWebTest extends SchemaTestCase
 
         $this->answers = [new JsonMockResponse(['access_token' => 'token']), new JsonMockResponse(['id' => 'p1'])];
         $this->signInBy($ways);
-        self::assertResponseRedirects('/profile');
+        self::assertResponseRedirects(self::CONTACTS);
 
         self::assertSame('fresh@example.org', $this->letter()->getTo()[0]->getAddress(), 'the connected profile stands for the consent of the former address');
         $this->client->request('GET', self::link('#/contact/[0-9a-f]{64}#', $this->letterText()));
@@ -497,9 +509,9 @@ final class CabinetWebTest extends SchemaTestCase
         $this->client->submit($awaiting->selectButton(self::phrase('cabinet.contact.confirm'))->form(['code' => '000000']));
         self::assertSame(self::phrase('cabinet.contact.code'), self::toast($this->client->followRedirect(), 'error'));
 
-        $this->client->submit($this->client->request('GET', '/profile')->selectButton(self::phrase('cabinet.contact.confirm'))->form(['code' => self::code($this->texted())]));
+        $this->client->submit($this->client->request('GET', self::CONTACTS)->selectButton(self::phrase('cabinet.contact.confirm'))->form(['code' => self::code($this->texted())]));
 
-        self::assertResponseRedirects('/profile');
+        self::assertResponseRedirects(self::CONTACTS);
         self::assertSame('79990001122', $this->reread($user)->getPhone());
     }
 
@@ -532,7 +544,7 @@ final class CabinetWebTest extends SchemaTestCase
         $this->em->flush();
         $this->client->loginUser($user);
 
-        $page = $this->client->request('GET', '/profile');
+        $page = $this->client->request('GET', self::CONTACTS);
         self::assertCount(1, $page->filter('form[action="/profile/contact"]'), 'only the reachable kind is changed');
         self::assertCount(1, $page->filter('form[action="/profile/contact"] input[type="email"]'));
 
@@ -620,7 +632,7 @@ final class CabinetWebTest extends SchemaTestCase
         $reason = $security->filter('.flash-error');
 
         self::assertSame(self::phrase('cabinet.password.no_mail'), trim($reason->text()));
-        self::assertSame('/profile', $reason->filter('a')->attr('href'), 'the reason leads to the fix');
+        self::assertSame(self::CONTACTS, $reason->filter('a')->attr('href'), 'the reason leads to the fix');
         self::assertCount(0, $security->filter('form[action="/profile/password"]'));
         self::assertNotNull($security->selectButton(self::phrase('cabinet.password.change'))->attr('disabled'), 'the change button is unavailable');
     }
@@ -651,7 +663,7 @@ final class CabinetWebTest extends SchemaTestCase
     private function contactForm(ContactKind $kind, string $contact): Form
     {
         $type = ContactKind::Phone === $kind ? 'tel' : 'email';
-        $form = $this->client->request('GET', '/profile')->filter('form[action="/profile/contact"]')
+        $form = $this->client->request('GET', self::CONTACTS)->filter('form[action="/profile/contact"]')
             ->reduce(static fn (Crawler $form): bool => 1 === $form->filter(\sprintf('input[type="%s"]', $type))->count());
 
         return 0 === $form->count() ? self::fail(\sprintf('the profile offers no change of %s', $kind->value)) : $form->form(['contact' => $contact]);

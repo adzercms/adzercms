@@ -1,0 +1,43 @@
+{% set types = constant('AdzerCMS\\Core\\Photo\\Photos::TYPES') %}
+{% set picture %}{% include '@Theme/_avatar.html.twig' with {user: user, class: 'large'} only %}{% endset %}
+<form method="post" action="{{ path('cabinet_profile_avatar') }}" enctype="multipart/form-data" class="avatar-field">
+    {{ csrf_field() }}
+    {% include '@Theme/_file.html.twig' with {name: constant('AdzerCMS\\Cabinet\\Controller\\AccountController::AVATAR'), accept: types|join(','), required: true, submit: true, label: 'cabinet.avatar.choose'|trans, picture: picture} only %}
+    <span class="hint">{{ types|map(type => type|split('/')|last|upper)|join(', ') }}</span>
+    {% if user.avatar %}<button type="submit" class="secondary small" name="{{ constant('AdzerCMS\\Cabinet\\Controller\\AccountController::DROP') }}" value="1" formnovalidate>{{ 'cabinet.avatar.drop'|trans }}</button>{% endif %}
+</form>
+
+<form method="post" action="{{ path('cabinet_profile_name') }}" class="section">
+    {{ csrf_field() }}
+    <div class="section-head">
+        <h3>{{ 'cabinet.profile.name'|trans }}</h3>
+    </div>
+    <div class="fields">
+        <label>{{ 'cabinet.profile.last_name'|trans }}
+            <input type="text" name="last_name" value="{{ user.lastName }}" maxlength="60" autocomplete="family-name">
+        </label>
+        <label>{{ 'cabinet.profile.first_name'|trans }}
+            <input type="text" name="first_name" value="{{ user.firstName }}" maxlength="60" autocomplete="given-name">
+        </label>
+        <label>{{ 'cabinet.profile.middle_name'|trans }}
+            <input type="text" name="middle_name" value="{{ user.middleName }}" maxlength="60" autocomplete="additional-name">
+        </label>
+    </div>
+    <button type="submit">{{ 'cabinet.profile.save'|trans }}</button>
+</form>
+
+<div class="section">
+    <div class="section-head">
+        <h3>{{ 'cabinet.profile.info'|trans }}</h3>
+    </div>
+    <div class="info-grid">
+        <div class="info-item">
+            <span class="info-label">{{ 'core.user.login'|trans }}</span>
+            <span class="info-value">{{ login(user) }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">{{ 'cabinet.profile.since'|trans }}</span>
+            <span class="info-value">{{ 'core.moment.day'|trans({at: user.createdAt}) }}</span>
+        </div>
+    </div>
+</div>

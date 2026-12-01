@@ -1,0 +1,65 @@
+{% import '@Theme/_refusal.html.twig' as refusal %}
+<div class="section">
+    <div class="section-head">
+        <h3>{{ 'cabinet.password.title'|trans }}</h3>
+    </div>
+    {% if mailReady %}
+        <p class="hint">{{ 'cabinet.password.hint'|trans({email: user.email}) }}</p>
+        <form method="post" action="{{ path('cabinet_password_request') }}">
+            {{ csrf_field() }}
+            <button type="submit" class="warning">{{ 'cabinet.password.change'|trans }}</button>
+        </form>
+    {% else %}
+        <p class="flash flash-error"><a href="{{ cabinet('contacts') }}">{{ 'cabinet.password.no_mail'|trans }}</a></p>
+        <button type="button" class="warning" disabled>{{ 'cabinet.password.change'|trans }}</button>
+    {% endif %}
+</div>
+
+<div class="section" id="sessions">
+    <div class="section-head">
+        <h3>{{ 'cabinet.sessions.title'|trans }}</h3>
+        {% if sessions|length > 1 %}
+            <form method="post" action="{{ path('cabinet_sessions_end') }}" class="card-actions"
+                  data-confirm="{{ 'cabinet.sessions.end_others_confirm'|trans }}">
+                {{ csrf_field() }}
+                <button type="submit" class="secondary small">{{ 'cabinet.sessions.end_others'|trans }}</button>
+            </form>
+        {% endif %}
+    </div>
+    <ul class="value-rows">
+        {% for login in sessions %}
+            <li class="value-row">
+                <div class="value-row-text">
+                    <span class="value-row-label">{{ login.device ?: blank() }} {{ login.handle == current ? badge(thisLogin) }}</span>
+                    <span class="value-row-value">{{ [login.place, login.address]|filter(part => part)|join(', ') ?: blank() }}</span>
+                    <span class="value-row-value">{{ 'cabinet.sessions.times'|trans({seen: login.seenAt, entered: login.enteredAt}) }}</span>
+                </div>
+                {% if login.handle != current %}
+                    <form method="post" action="{{ path('cabinet_session_end', {handle: login.handle}) }}" class="value-row-actions"
+                          data-confirm="{{ 'cabinet.sessions.end_confirm'|trans({device: login.device ?? ''}) }}">
+                        {{ csrf_field() }}
+                        <button class="secondary small" type="submit">{{ 'cabinet.sessions.end'|trans }}</button>
+                    </form>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+</div>
+
+{% if deletion %}
+    <div class="section">
+        <div class="section-head">
+            <h3>{{ 'cabinet.deletion.title'|trans }}</h3>
+        </div>
+        {% if deletionRefusal %}
+            {{ refusal.reason(deletionRefusal) }}
+            <button type="button" class="danger" disabled>{{ 'cabinet.deletion.request'|trans }}</button>
+        {% else %}
+            <p class="hint">{{ 'cabinet.deletion.hint'|trans({email: user.email}) }}</p>
+            <form method="post" action="{{ path('cabinet_delete_request') }}">
+                {{ csrf_field() }}
+                <button type="submit" class="danger">{{ 'cabinet.deletion.request'|trans }}</button>
+            </form>
+        {% endif %}
+    </div>
+{% endif %}

@@ -14,6 +14,7 @@ use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\Delivery;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use PHPUnit\Framework\Attributes\Group;
+use Symfony\Component\DomCrawler\Crawler;
 
 use function Symfony\Component\Translation\t;
 
@@ -25,6 +26,7 @@ final class DeletionTest extends SchemaTestCase
     use Delivery;
 
     private const MAILBOX = 'abonent@example.org';
+    private const SECURITY = '/profile?tab=security';
 
     protected function setUp(): void
     {
@@ -41,7 +43,7 @@ final class DeletionTest extends SchemaTestCase
         foreach ([[false, 404], [true, 302]] as [$offered, $status]) {
             self::service(OpenPolicy::class)->deletion = $offered;
 
-            self::assertCount((int) $offered, $this->client->request('GET', '/profile?tab=security')->filter('form[action="/profile/delete"]'));
+            self::assertCount((int) $offered, $this->client->request('GET', self::SECURITY)->filter('form[action="/profile/delete"]'));
             $this->post('/profile/delete');
             self::assertResponseStatusCodeSame($status);
             $this->client->request('GET', '/delete/'.str_repeat('0', 64));
@@ -60,8 +62,8 @@ final class DeletionTest extends SchemaTestCase
         $user = $this->record('79990000010', self::MAILBOX);
         $this->signIn('79990000010', self::PASSWORD);
 
-        $this->client->submit($this->client->request('GET', '/profile?tab=security')->selectButton(self::phrase('cabinet.deletion.request'))->form());
-        self::assertResponseRedirects('/profile?tab=security');
+        $this->client->submit($this->client->request('GET', self::SECURITY)->selectButton(self::phrase('cabinet.deletion.request'))->form());
+        self::assertResponseRedirects(self::SECURITY);
         self::assertSame(self::MAILBOX, $this->letter()->getTo()[0]->getAddress());
         $link = 1 === preg_match('#/delete/[0-9a-f]{64}#', $this->letterText(), $match) ? $match[0] : self::fail('the letter carries no deletion link');
 
@@ -92,16 +94,19 @@ final class DeletionTest extends SchemaTestCase
         $operator = $this->record('79990000011', 'operator@example.org')->setRole(Role::Admin);
         $this->em->flush();
         $this->client->loginUser($operator);
-        self::assertCount(0, $this->client->request('GET', '/profile?tab=security')->filter('form[action="/profile/delete"]'), 'an operator is not offered the deletion');
+        $security = $this->client->request('GET', self::SECURITY);
+        self::assertCount(1, $this->reason($security, 'core.deletion.operator'), 'an operator sees why the deletion is closed');
+        self::assertNotNull($security->selectButton(self::phrase('cabinet.deletion.request'))->attr('disabled'));
+        self::assertCount(0, $security->filter('form[action="/profile/delete"]'));
         $this->post('/profile/delete');
         self::assertSame(self::phrase('core.deletion.operator'), self::toast($this->client->followRedirect(), 'error'));
 
         $this->client->loginUser($this->record('79990000012'));
-        $security = $this->client->request('GET', '/profile?tab=security');
-        self::assertSame('/profile', $security->filter('.flash-error a')->attr('href'), 'without mail the reason leads to the contacts');
+        $security = $this->client->request('GET', self::SECURITY);
+        self::assertSame('/profile?tab=contacts', $this->reason($security, 'core.deletion.no_mail')->filter('a')->attr('href'), 'without mail the reason leads to the contacts');
         self::assertNotNull($security->selectButton(self::phrase('cabinet.deletion.request'))->attr('disabled'));
         $this->post('/profile/delete');
-        self::assertResponseRedirects('/profile');
+        self::assertResponseRedirects('/profile?tab=contacts');
 
         $user = $this->record('79990000010', self::MAILBOX);
         $this->client->loginUser($user);
@@ -122,5 +127,10 @@ final class DeletionTest extends SchemaTestCase
 
         self::assertSame('Pay off the debt first', self::toast($page, 'error'), 'the condition is checked again on confirmation');
         self::assertFalse($this->reread($user)->isDeleted());
+    }
+
+    private function reason(Crawler $page, string $key): Crawler
+    {
+        return $page->filter('.flash-error')->reduce(static fn (Crawler $flash): bool => self::phrase($key) === trim($flash->text()));
     }
 }

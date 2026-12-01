@@ -8,6 +8,7 @@ use AdzerCMS\Cabinet\ContactFlash;
 use AdzerCMS\Cabinet\Login\ServiceProof;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Contracts\Ui\Badge;
+use AdzerCMS\Contracts\Ui\CabinetEntry;
 use AdzerCMS\Contracts\Ui\Tabs;
 use AdzerCMS\Core\Account\AccountDeletion;
 use AdzerCMS\Core\Account\Avatars;
@@ -50,7 +51,10 @@ final class AccountController extends AbstractController
 {
     public const AVATAR = 'avatar';
     public const DROP = 'drop';
-    private const PROFILE_TABS = ['account', 'notices', 'security'];
+    private const TAB = 'tab';
+    private const NOTICES = 'notices';
+    private const GENERAL = 'general';
+    private const PROFILE_TABS = ['account', CabinetEntry::Contacts->value, CabinetEntry::Security->value, self::NOTICES, self::GENERAL, 'appearance'];
 
     #[Route('/', name: 'cabinet_root', methods: ['GET'], options: ['fallback' => true], priority: \PHP_INT_MIN)]
     public function root(): Response
@@ -68,7 +72,7 @@ final class AccountController extends AbstractController
         $tab = isset($tabs[$asked]) ? $asked : array_key_first($tabs);
 
         if (null === $tab) {
-            return $this->redirectToRoute('cabinet_profile');
+            return $this->redirect($this->url(CabinetEntry::Profile));
         }
 
         $fragment = $pages->render($tabs, $tab, $id, $request, ['tab' => $tab]);
@@ -94,23 +98,44 @@ final class AccountController extends AbstractController
         Logins $sessions,
         Language $language,
     ): Response {
-        $tab = \in_array($request->query->get('tab'), self::PROFILE_TABS, true) ? $request->query->getString('tab') : self::PROFILE_TABS[0];
-        $kinds = $notifier->reachableContacts();
-        $connected = $linked->of($user);
-        $offered = $channels->offered();
-        $delayed = $confirmations->delayed($user);
+        $asked = $request->query->getString(self::TAB);
+        $tab = \in_array($asked, self::PROFILE_TABS, true) ? $asked : self::PROFILE_TABS[0];
 
-        return $this->render('@Cabinet/cabinet/profile.html.twig', [
-            'user' => $user,
-            'tabs' => self::PROFILE_TABS,
-            'tab' => $tab,
-            'notices' => array_map(static fn (Channel $channel): array => [
+        return $this->render('@Cabinet/cabinet/profile.html.twig', ['user' => $user, 'tabs' => self::PROFILE_TABS, 'tab' => $tab] + match ($tab) {
+            CabinetEntry::Contacts->value => $this->contacts($user, $request, $notifier, $logins, $channels, $confirmations, $linked),
+            CabinetEntry::Security->value => [
+                'mailReady' => null !== $user->getEmail() && $notifier->reachable(ContactKind::Email),
+                'thisLogin' => Badge::good(t('cabinet.sessions.this')),
+                'current' => Logins::current($request),
+                'sessions' => $sessions->of($user),
+                'deletion' => $deletion->offered(),
+                'deletionRefusal' => $deletion->blocked($user),
+            ],
+            self::NOTICES => ['notices' => array_map(static fn (Channel $channel): array => [
                 'channel' => $channel,
                 'on' => $user->hears($channel->key()),
                 'ready' => [] !== $channel->recipients([$user]),
                 'missing' => $channel->missing(),
-            ], $offered),
-            'mailReady' => null !== $user->getEmail() && $notifier->reachable(ContactKind::Email),
+            ], $channels->offered())],
+            self::GENERAL => ['languages' => $language->choices()],
+            default => [],
+        });
+    }
+
+    /** @return array<string, mixed> */
+    private function contacts(
+        User $user,
+        Request $request,
+        Notifier $notifier,
+        Authorizations $logins,
+        Channels $channels,
+        ConfirmationService $confirmations,
+        ConnectedServiceRepository $linked,
+    ): array {
+        $kinds = $notifier->reachableContacts();
+        $delayed = $confirmations->delayed($user);
+
+        return [
             'contacts' => array_map(static fn (ContactKind $kind): array => [
                 'kind' => $kind,
                 'value' => $user->getContact($kind),
@@ -125,15 +150,10 @@ final class AccountController extends AbstractController
             ], ContactKind::cases()),
             'awaited' => $confirmations->awaited($user, Purpose::Contact),
             'logins' => $logins->enabled(),
-            'bots' => array_values(array_filter($offered, static fn (Channel $channel): bool => $channel instanceof BotChannel)),
+            'bots' => array_values(array_filter($channels->offered(), static fn (Channel $channel): bool => $channel instanceof BotChannel)),
             'botCode' => $request->getSession()->remove('bot_code'),
-            'linked' => $connected,
-            'thisLogin' => Badge::good(t('cabinet.sessions.this')),
-            'current' => Logins::current($request),
-            'deletion' => $deletion->offeredTo($user),
-            'sessions' => 'security' === $tab ? $sessions->of($user) : [],
-            'languages' => $language->choices(),
-        ]);
+            'linked' => $linked->of($user),
+        ];
     }
 
     #[Route('/profile/sessions', name: 'cabinet_sessions_end', methods: ['POST'])]
@@ -143,7 +163,7 @@ final class AccountController extends AbstractController
         $sessions->endOthers($user, $request);
         $this->addFlash('success', t('cabinet.sessions.others_ended'));
 
-        return $this->redirectToRoute('cabinet_profile', ['tab' => 'security']);
+        return $this->redirect($this->url(CabinetEntry::Security));
     }
 
     #[Route('/profile/sessions/{handle}', name: 'cabinet_session_end', requirements: ['handle' => '[0-9a-f]{32}'], methods: ['POST'])]
@@ -153,7 +173,7 @@ final class AccountController extends AbstractController
         $ended = $sessions->end($user, $handle);
         $this->addFlash($ended ? 'success' : 'error', t($ended ? 'cabinet.sessions.ended' : 'cabinet.sessions.gone'));
 
-        return $this->redirectToRoute('cabinet_profile', ['tab' => 'security']);
+        return $this->redirect($this->url(CabinetEntry::Security));
     }
 
     #[Route('/profile/name', name: 'cabinet_profile_name', methods: ['POST'])]
@@ -168,7 +188,7 @@ final class AccountController extends AbstractController
         $em->flush();
         $this->addFlash('success', t('cabinet.profile.name_saved'));
 
-        return $this->redirectToRoute('cabinet_profile');
+        return $this->redirect($this->url(CabinetEntry::Profile));
     }
 
     #[Route('/profile/avatar', name: 'cabinet_profile_avatar', methods: ['POST'])]
@@ -185,7 +205,7 @@ final class AccountController extends AbstractController
         }
         $em->flush();
 
-        return $this->redirectToRoute('cabinet_profile');
+        return $this->redirect($this->url(CabinetEntry::Profile));
     }
 
     #[Route('/profile/contact', name: 'cabinet_profile_contact', methods: ['POST'])]
@@ -201,7 +221,7 @@ final class AccountController extends AbstractController
 
         $this->addFlash(...ContactFlash::of($outcome, $wanted, $user));
 
-        return $this->redirectToRoute('cabinet_profile');
+        return $this->redirect($this->url(CabinetEntry::Contacts));
     }
 
     #[Route('/profile/email', name: 'cabinet_profile_email', methods: ['GET'])]
@@ -218,7 +238,7 @@ final class AccountController extends AbstractController
         $contact = $awaited ?? trim($request->query->getString('contact'));
 
         if ('' === $contact || null === $user->getEmail()) {
-            return $this->redirectToRoute('cabinet_profile');
+            return $this->redirect($this->url(CabinetEntry::Contacts));
         }
 
         $connected = $linked->of($user);
@@ -266,7 +286,7 @@ final class AccountController extends AbstractController
         $this->addFlash(...ContactFlash::of($outcome, $byPhone ? (string) $user->getPhone() : $wanted, $user));
 
         return ContactOutcome::Former === $outcome || (!$byPhone && ContactOutcome::Sent === $outcome)
-            ? $this->redirectToRoute('cabinet_profile')
+            ? $this->redirect($this->url(CabinetEntry::Contacts))
             : $this->redirectToRoute('cabinet_profile_email', ['contact' => $wanted]);
     }
 
@@ -285,7 +305,7 @@ final class AccountController extends AbstractController
 
         $this->addFlash(...ContactFlash::of($outcome, $contact, $user));
 
-        return $this->redirectToRoute('cabinet_profile');
+        return $this->redirect($this->url(CabinetEntry::Contacts));
     }
 
     #[Route('/profile/email/cancel', name: 'cabinet_profile_email_cancel', methods: ['POST'])]
@@ -295,7 +315,7 @@ final class AccountController extends AbstractController
         $confirmations->cancel($user, Purpose::Release);
         $this->addFlash('success', t('cabinet.contact.cancelled'));
 
-        return $this->redirectToRoute('cabinet_profile');
+        return $this->redirect($this->url(CabinetEntry::Contacts));
     }
 
     #[Route('/profile/email/verify', name: 'cabinet_profile_email_verify', methods: ['POST'])]
@@ -306,7 +326,7 @@ final class AccountController extends AbstractController
             $this->addFlash(...ContactFlash::of($confirmations->requestVerify($user), (string) $user->getEmail(), $user));
         }
 
-        return $this->redirectToRoute('cabinet_profile');
+        return $this->redirect($this->url(CabinetEntry::Contacts));
     }
 
     #[Route('/profile/contact/code', name: 'cabinet_profile_contact_code', methods: ['POST'])]
@@ -316,7 +336,7 @@ final class AccountController extends AbstractController
         $applied = $confirmations->completeContactCode($user, $request->request->getString('code'));
         $this->addFlash($applied ? 'success' : 'error', t($applied ? 'cabinet.contact.phone_confirmed' : 'cabinet.contact.code'));
 
-        return $this->redirect(($applied ? $intent->take() : null) ?? $this->generateUrl('cabinet_profile'));
+        return $this->redirect(($applied ? $intent->take() : null) ?? $this->url(CabinetEntry::Contacts));
     }
 
     #[Route('/profile/contact/cancel', name: 'cabinet_profile_contact_cancel', methods: ['POST'])]
@@ -326,7 +346,7 @@ final class AccountController extends AbstractController
         $confirmations->cancel($user, Purpose::Contact);
         $this->addFlash('success', t('cabinet.contact.cancelled'));
 
-        return $this->redirectToRoute('cabinet_profile');
+        return $this->redirect($this->url(CabinetEntry::Contacts));
     }
 
     #[Route('/contact/{token}', name: 'cabinet_contact_confirm', requirements: ['token' => '[0-9a-f]{64}'], methods: ['GET'])]
@@ -343,7 +363,7 @@ final class AccountController extends AbstractController
         });
 
         return $this->redirect($applied
-            ? $intent->take() ?? $this->generateUrl('cabinet_profile')
+            ? $intent->take() ?? $this->url(CabinetEntry::Contacts)
             : $this->generateUrl('cabinet_login'));
     }
 
@@ -388,7 +408,7 @@ final class AccountController extends AbstractController
     public function unlink(#[CurrentUser] User $user, string $service, ConnectedServices $services, Intent $intent): Response
     {
         $refusal = $services->unlink($user, $service);
-        $back = $this->generateUrl('cabinet_profile');
+        $back = $this->url(CabinetEntry::Contacts);
 
         if (null !== $refusal) {
             $this->addFlash('error', $refusal->reason);
@@ -410,7 +430,7 @@ final class AccountController extends AbstractController
         if (null === $channel) {
             $this->addFlash('error', t('cabinet.notices.bot_off'));
 
-            return $this->redirectToRoute('cabinet_profile');
+            return $this->redirect($this->url(CabinetEntry::Contacts));
         }
 
         if (!$channel->linksByCode()) {
@@ -421,7 +441,7 @@ final class AccountController extends AbstractController
         $request->getSession()->set('bot_code', ['bot' => $bot, 'code' => $code]);
         $start = $channel->startLink($code);
 
-        return null === $start ? $this->redirectToRoute('cabinet_profile') : $this->redirect($start);
+        return $this->redirect($start ?? $this->url(CabinetEntry::Contacts));
     }
 
     #[Route('/profile/notices', name: 'cabinet_profile_notices', methods: ['POST'])]
@@ -441,7 +461,7 @@ final class AccountController extends AbstractController
         $em->flush();
         $this->addFlash('success', t('cabinet.notices.saved'));
 
-        return $this->redirectToRoute('cabinet_profile', ['tab' => 'notices']);
+        return $this->redirectToRoute('cabinet_profile', [self::TAB => self::NOTICES]);
     }
 
     #[Route('/profile/theme', name: 'cabinet_profile_theme', defaults: [CsrfGuard::OWN => true], methods: ['POST'])]
@@ -475,7 +495,7 @@ final class AccountController extends AbstractController
             $em->flush();
         }
 
-        return $this->redirect(Back::of($request, $this->generateUrl('cabinet_profile')));
+        return $this->redirect(Back::of($request, $this->generateUrl('cabinet_profile', [self::TAB => self::GENERAL])));
     }
 
     #[Route('/profile/password', name: 'cabinet_password_request', methods: ['POST'])]
@@ -489,7 +509,7 @@ final class AccountController extends AbstractController
         };
         $this->addFlash($level, $message);
 
-        return $this->redirectToRoute('cabinet_profile', ['tab' => 'security']);
+        return $this->redirect($this->url(CabinetEntry::Security));
     }
 
     #[Route('/profile/delete', name: 'cabinet_delete_request', methods: ['POST'])]
@@ -498,7 +518,7 @@ final class AccountController extends AbstractController
     {
         $this->deletable($deletion);
         $refusal = $deletion->request($user);
-        $back = $this->generateUrl('cabinet_profile', ['tab' => 'security']);
+        $back = $this->url(CabinetEntry::Security);
 
         if (null !== $refusal) {
             $this->addFlash('error', $refusal->reason);
@@ -545,6 +565,11 @@ final class AccountController extends AbstractController
         $this->addFlash(...$apply($pending));
 
         return $this->redirectToRoute('cabinet_login');
+    }
+
+    private function url(CabinetEntry $entry): string
+    {
+        return $this->generateUrl($entry->route(), $entry->parameters());
     }
 
     private function deletable(AccountDeletion $deletion): void

@@ -205,12 +205,6 @@
         <target>The deletion link is invalid or expired</target>
       </segment>
     </unit>
-    <unit id="cabinet.deletion.no_mail">
-      <segment>
-        <source>cabinet.deletion.no_mail</source>
-        <target>Deletion goes by a link to the email: confirm it in contacts.</target>
-      </segment>
-    </unit>
     <unit id="cabinet.deletion.request">
       <segment>
         <source>cabinet.deletion.request</source>
@@ -526,7 +520,25 @@
     <unit id="cabinet.profile.tab.account">
       <segment>
         <source>cabinet.profile.tab.account</source>
-        <target>Account</target>
+        <target>Personal data</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.profile.tab.appearance">
+      <segment>
+        <source>cabinet.profile.tab.appearance</source>
+        <target>Appearance</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.profile.tab.contacts">
+      <segment>
+        <source>cabinet.profile.tab.contacts</source>
+        <target>Contacts</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.profile.tab.general">
+      <segment>
+        <source>cabinet.profile.tab.general</source>
+        <target>General</target>
       </segment>
     </unit>
     <unit id="cabinet.profile.tab.notices">

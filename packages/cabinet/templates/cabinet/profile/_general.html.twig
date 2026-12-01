@@ -1,0 +1,6 @@
+<div class="section">
+    <div class="section-head">
+        <h3>{{ 'cabinet.language.title'|trans }}</h3>
+    </div>
+    {% include '@Theme/_picker.html.twig' with {action: path('cabinet_profile_language'), name: 'language', choices: languages, current: app.request.locale} %}
+</div>

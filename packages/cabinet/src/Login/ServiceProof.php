@@ -8,6 +8,7 @@ use AdzerCMS\Cabinet\ContactFlash;
 use AdzerCMS\Contracts\Login\LoginListener;
 use AdzerCMS\Contracts\Login\Profile;
 use AdzerCMS\Contracts\Refusal;
+use AdzerCMS\Contracts\Ui\CabinetEntry;
 use AdzerCMS\Core\Confirmation\ConfirmationService;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Login\Authorizations;
@@ -64,7 +65,7 @@ final readonly class ServiceProof implements LoginListener
 
         [$kind, $message] = ContactFlash::of($this->confirmations->releaseTo($user, $contact), $contact, $user);
 
-        return $this->back($request, $kind, $message, 'cabinet_profile');
+        return $this->back($request, $kind, $message, CabinetEntry::Contacts->route(), CabinetEntry::Contacts->parameters());
     }
 
     /** @param array<string, string> $parameters */
