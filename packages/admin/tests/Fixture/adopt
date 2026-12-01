@@ -1,3 +1,4 @@
 #!/bin/sh
-{ env; printf 'COPY=%s\n' "$1"; } > refreshed.env
+# shellcheck disable=SC2086
+{ env ${2:-}; printf 'COPY=%s\n' "$1"; } > refreshed.env
 [ ! -f refusal ] || { cat refusal; exit 1; }

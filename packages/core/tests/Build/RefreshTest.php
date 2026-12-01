@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Core\Tests\Build;
 
+use AdzerCMS\Core\Module\Tree;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -226,6 +227,26 @@ final class RefreshTest extends TestCase
             array_values(array_filter($calls, static fn (string $call): bool => !str_contains($call, '--env=test') && 1 === preg_match('/^(copy )?bin\/console /', $call))),
             'each set builds in the one copy, then migrates and switches, and the command of the caller follows',
         );
+    }
+
+    #[Group('ACMS-CORE-1181')]
+    public function testOperationBuildsAndSwitchesItsSelectionAsSetPastCheckOfCopy(): void
+    {
+        $copy = $this->root.'/var/stage';
+        $stage = function () use ($copy): array {
+            (new Process(['rsync', '-a', '--exclude=/var', $this->root.'/', $copy.'/']))->mustRun();
+
+            return ['PROBE' => 'one'];
+        };
+
+        self::assertNull((new Tree($this->root))->refresh('Install module acme/widget', [], $copy, $stage, static fn () => null));
+
+        self::assertSame(
+            ['copy bin/console cache:warmup --env=test', 'copy bin/console importmap:install --no-interaction --env=test', 'copy bin/console cache:warmup PROBE=one', 'copy bin/console importmap:install --no-interaction PROBE=one', 'copy bin/console asset-map:compile --no-interaction PROBE=one', 'bin/console adzercms:cache --migrate PROBE=one', 'bin/console adzercms:cache --prune'],
+            array_values(preg_grep('/^(copy )?bin\/console /', file($this->root.'/calls', \FILE_IGNORE_NEW_LINES) ?: []) ?: []),
+            'the check of the copy takes the selection of the test environment, the build and the switch take the selection of the operation',
+        );
+        self::assertContains('PROBE=one', file($this->root.'/.env.local', \FILE_IGNORE_NEW_LINES) ?: []);
     }
 
     /** @return iterable<string, array{bool}> */

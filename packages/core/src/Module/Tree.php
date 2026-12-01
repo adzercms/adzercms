@@ -94,13 +94,14 @@ final readonly class Tree
             if (\is_string($selection)) {
                 return $selection;
             }
-            $environment = [...$environment, ...$selection, Builds::ENV => now()->format('YmdHis').'-'.getmypid()];
-            $failure = $this->run([$this->prepare, $copy], $environment);
+            $environment = [...$environment, Builds::ENV => now()->format('YmdHis').'-'.getmypid()];
+            $sets = [] === $selection ? [] : [implode(' ', array_map(static fn (string $name, string $value): string => $name.'='.$value, array_keys($selection), $selection))];
+            $failure = $this->run([$this->prepare, $copy, ...$sets], $environment);
             if (null !== $failure) {
                 return $failure;
             }
 
-            return $this->held($subject, $environment, $selection, $copy, $transfer) ?? $this->run($this->prune, $environment);
+            return $this->held($subject, $environment, $selection, $sets, $copy, $transfer) ?? $this->run($this->prune, $environment);
         } finally {
             fclose($queue);
         }
@@ -115,9 +116,10 @@ final readonly class Tree
     /**
      * @param array<string, string> $environment
      * @param array<string, string> $selection
+     * @param list<string>          $sets
      * @param \Closure(): void      $transfer
      */
-    private function held(string $subject, array $environment, array $selection, string $copy, \Closure $transfer): Refusal|string|null
+    private function held(string $subject, array $environment, array $selection, array $sets, string $copy, \Closure $transfer): Refusal|string|null
     {
         $locks = array_map($this->lock(...), self::HELD);
 
@@ -128,7 +130,7 @@ final readonly class Tree
             }
             $transfer();
             $changed = $this->changed();
-            $failure = $this->run([Path::makeAbsolute($this->adopt, $copy), $copy], $environment);
+            $failure = $this->run([Path::makeAbsolute($this->adopt, $copy), $copy, ...$sets], $environment);
             if (null !== $failure) {
                 return $failure;
             }

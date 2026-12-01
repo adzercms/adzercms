@@ -2,6 +2,7 @@
 case ${1:-} in -r|-w) exec "$PHP_BINARY" "$@" ;; esac
 here=$(pwd -P)
 root=${here%/var/next}
+root=${root%/var/stage}
 if [ "$root" = "$here" ]; then call=$*; else call="copy $*"; fi
 printf '%s%s\n' "$call" "${PROBE:+ PROBE=$PROBE}" >> "$root/calls"
 case $* in
