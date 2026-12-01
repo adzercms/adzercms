@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use AdzerCMS\Admin\Tests\Fixture\LocalBase;
 use AdzerCMS\Cabinet\Tests\Fixture\Pager;
 use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Core\Tests\Account\Fixture\OpenPolicy;
@@ -24,8 +25,11 @@ use AdzerCMS\Core\Tests\Ui\Fixture\FrameController;
 use AdzerCMS\Core\Tests\Ui\Fixture\Ledger;
 use AdzerCMS\Core\Tests\Ui\Fixture\ListController;
 use AdzerCMS\Core\Tests\Ui\Fixture\Masthead;
+use PhpTuf\ComposerStager\API\Process\Service\ComposerProcessRunnerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+
+use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 return static function (ContainerConfigurator $container): void {
     $services = $container->services();
@@ -50,6 +54,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(GuideController::class)->autoconfigure()->autowire();
     $services->set(Tick::class)->autoconfigure();
     $services->set(Dormant::class)->autoconfigure();
+    $services->set(LocalBase::class)->decorate(ComposerProcessRunnerInterface::class)->args([service('.inner')]);
     $services->set('logger', NullLogger::class);
     $services->alias('test.'.Photos::class, Photos::class)->public();
 };

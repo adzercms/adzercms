@@ -7,6 +7,7 @@ namespace AdzerCMS\Core\Tests\Module;
 use AdzerCMS\Core\Composer\Repositories;
 use AdzerCMS\Core\Composer\Source;
 use AdzerCMS\Core\Module\Marks;
+use AdzerCMS\Core\Module\Opotopo;
 use AdzerCMS\Core\Module\Registry;
 use AdzerCMS\Core\Module\Store;
 use AdzerCMS\Core\Tests\HttpAnswers;
@@ -29,6 +30,12 @@ trait CatalogAnswers
 
     /** @var array<string, array<string, list<array<string, mixed>>>> */
     private array $hosted = [];
+
+    /** @var array<string, mixed> */
+    private array $collection = ['metadata-url' => Opotopo::REPOSITORY.'/p2/%package%.json', 'available-packages' => []];
+
+    /** @var array<string, list<array<string, mixed>>> */
+    private array $sold = [];
 
     /** @var list<string> */
     private array $unavailable = [];
@@ -77,6 +84,8 @@ trait CatalogAnswers
                 \array_key_exists($url, $this->pictures) => $this->pictureAnswer($url),
                 Marks::REGISTRY === $url => null === $this->registry ? new MockResponse('', ['http_code' => 503]) : new JsonMockResponse($this->registry),
                 \array_key_exists($url, $this->stores) => $this->store($url, $options['normalized_headers']['if-none-match'][0] ?? null),
+                Opotopo::COLLECTION.'/packages.json' === $url => new JsonMockResponse($this->collection),
+                str_starts_with($url, Opotopo::REPOSITORY.'/p2/') => self::minified($this->sold, substr($url, \strlen(Opotopo::REPOSITORY.'/p2/'), -5)),
                 Repositories::PACKAGIST.'/packages.json' === $url => null === $this->root ? new MockResponse('', ['http_code' => 503]) : new JsonMockResponse($this->root),
                 isset($this->pages[$url]) => new JsonMockResponse($this->pages[$url]),
                 str_starts_with($url, Repositories::PACKAGIST.'/p2/') => self::minified($this->packages, substr($url, \strlen(Repositories::PACKAGIST.'/p2/'), -5)),
@@ -132,6 +141,11 @@ trait CatalogAnswers
             'extra' => ['branch-alias' => ['dev-main' => $alias]],
             'source' => ['reference' => $reference ?? self::commit($name, 'dev-main')],
         ])];
+    }
+
+    private function sell(string $name, string $version): void
+    {
+        $this->sold[$name] = [self::manifest($name, $version)];
     }
 
     private function host(string $repository, string $name, string $version): void

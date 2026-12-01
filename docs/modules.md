@@ -65,9 +65,9 @@ The module sources on the Extensions page of the settings take a private Compose
 
 - A repository token goes into the credentials dialog of its row. With a login, Composer sends HTTP Basic, without one a Bearer token. The credentials belong to the host: all repositories of one host share them
 - A ZIP archive needs `composer.json` at its root or in its only top-level folder, with the package name and a stable version. A new version of the package is a new archive
-- A package from a ZIP wins over the repositories, and your repositories win over Packagist
-- The job writes your sources into the `repositories` of `composer.json` under names starting with `adzercms-` before each Composer run
-- The OPOTOPO row connects your OPOTOPO account: Connect leads to sign-in and consent on OPOTOPO and back, Disconnect revokes the access of the site. While connected, the catalog and Composer reach the OPOTOPO host with the access of the connection instead of the credentials of its rows, so purchased modules install without a token; the job renews the access before Composer runs
+- A package from a ZIP wins over the repositories, and your repositories win over the base ones: the AdzerCMS collection on OPOTOPO, then Packagist
+- The job writes your sources and the base repositories into the `repositories` of `composer.json` under names starting with `adzercms-` before each Composer run
+- The row of the AdzerCMS collection connects your OPOTOPO account: Connect leads to sign-in and consent on OPOTOPO and back, Disconnect revokes the access of the site. While connected, the catalog and Composer reach the OPOTOPO host with the access of the connection instead of the credentials of its rows, so purchased modules install without a token; the job renews the access before Composer runs
 
 ## Turn on sign-in, SMS, a bot, captcha or a counter
 

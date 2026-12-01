@@ -78,8 +78,9 @@ final readonly class Repositories
             }
 
             $repository = $source->url;
-            $template = $this->template($source);
-            if (null === $template) {
+            $root = $this->root($source);
+            $template = self::template($repository, $root);
+            if (null === $root || null === $template) {
                 $down[] = $repository;
                 $pending = [];
                 break;
@@ -87,6 +88,9 @@ final readonly class Repositories
 
             $responses = [];
             foreach (array_keys($pending) as $name) {
+                if (!self::holds($root, (string) $name)) {
+                    continue;
+                }
                 try {
                     $responses[(string) $name] = $this->get(str_replace(self::NAME, (string) $name, $template), $source);
                 } catch (ExceptionInterface) {
@@ -151,7 +155,7 @@ final readonly class Repositories
      */
     public function answers(Source $source, array $names): ?array
     {
-        $template = $this->template($source);
+        $template = self::template($source->url, $this->root($source));
         if (null === $template) {
             return null;
         }
@@ -178,11 +182,25 @@ final readonly class Repositories
         return 404 === $response->getStatusCode() ? [] : $response->toArray();
     }
 
-    private function template(Source $source): ?string
+    /** @param array<mixed>|null $root */
+    private static function template(string $repository, ?array $root): ?string
     {
-        $template = $this->root($source)['metadata-url'] ?? null;
+        $template = $root['metadata-url'] ?? null;
 
-        return \is_string($template) && str_contains($template, self::NAME) ? self::absolute($source->url, $template) : null;
+        return \is_string($template) && str_contains($template, self::NAME) ? self::absolute($repository, $template) : null;
+    }
+
+    /** @param array<mixed> $root */
+    private static function holds(array $root, string $name): bool
+    {
+        $listed = $root['available-packages'] ?? null;
+        $patterns = $root['available-package-patterns'] ?? null;
+        if (!\is_array($listed) && !\is_array($patterns)) {
+            return true;
+        }
+
+        return array_any(\is_array($listed) ? $listed : [], static fn (mixed $held): bool => \is_string($held) && 0 === strcasecmp($held, $name))
+            || array_any(\is_array($patterns) ? $patterns : [], static fn (mixed $pattern): bool => \is_string($pattern) && 1 === preg_match('{^'.str_replace('\*', '.*', preg_quote($pattern)).'$}i', $name));
     }
 
     /** @return array<mixed>|null */

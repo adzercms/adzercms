@@ -18,11 +18,12 @@ use function Symfony\Component\Translation\t;
 
 final readonly class Sources
 {
-    public const BASE = [Repositories::PACKAGIST];
+    public const BASE = [Opotopo::COLLECTION, Repositories::PACKAGIST];
 
     private const ENTRY = 'adzercms-';
     private const ZIP = self::ENTRY.'zip';
     private const OWN = self::ENTRY.'source-';
+    private const BASE_ENTRY = self::ENTRY.'base-';
     private const AUTH = 'COMPOSER_AUTH';
 
     public function __construct(
@@ -118,6 +119,9 @@ final readonly class Sources
         $entries = [] === $this->artifacts->archives() ? [] : [self::ZIP => ['type' => Artifacts::REPOSITORY, 'url' => $this->artifacts->directory]];
         foreach ($this->own() as $source) {
             $entries[self::OWN.$source->getId()] = ['type' => 'composer', 'url' => $source->getUrl()];
+        }
+        foreach (self::BASE as $index => $url) {
+            $entries[self::BASE_ENTRY.$index] = ['type' => 'composer', 'url' => $url];
         }
 
         return $entries;

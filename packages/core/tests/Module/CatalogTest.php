@@ -13,6 +13,7 @@ use AdzerCMS\Core\Composer\Source;
 use AdzerCMS\Core\Module\Catalog;
 use AdzerCMS\Core\Module\CatalogRow;
 use AdzerCMS\Core\Module\Marks;
+use AdzerCMS\Core\Module\Opotopo;
 use AdzerCMS\Core\Module\Registry;
 use AdzerCMS\Core\Module\Sources;
 use AdzerCMS\Core\Module\Store;
@@ -342,7 +343,7 @@ final class CatalogTest extends SchemaTestCase
             'acme/shop' => [CoreKind::Feature, '3.0.0', null, self::OWN, [Category::Other]],
             'acme/vault' => [CoreKind::Feature, '1.0.0', null, self::OWN, [Category::Other]],
         ], self::offered());
-        self::assertSame([Source::origin(Marks::REGISTRY) => null, Source::origin(Repositories::PACKAGIST) => null, Source::origin(Store::DEFAULT) => null, Source::origin(self::OWN) => $authorization], $this->authorized);
+        self::assertSame([Source::origin(Marks::REGISTRY) => null, Source::origin(Opotopo::COLLECTION) => null, Source::origin(Repositories::PACKAGIST) => null, Source::origin(Store::DEFAULT) => null, Source::origin(self::OWN) => $authorization], $this->authorized);
     }
 
     /** @return iterable<string, array{string, string}> */
@@ -350,6 +351,31 @@ final class CatalogTest extends SchemaTestCase
     {
         yield 'token' => ['', 'Authorization: Bearer secret'];
         yield 'login and token' => ['acme', 'Authorization: Basic '.base64_encode('acme:secret')];
+    }
+
+    /** @param array<string, list<string>> $listing */
+    #[Group('ACMS-CORE-0946')]
+    #[Group('ACMS-CORE-0931')]
+    #[DataProvider('collections')]
+    public function testCollectionGoesBeforePackagistDecidingOnlyPackagesOfItsListing(array $listing): void
+    {
+        $this->listed(['acme/till', 'acme/shop']);
+        $this->collection = ['metadata-url' => Opotopo::REPOSITORY.'/p2/%package%.json', ...$listing];
+        $this->sell('acme/till', '2.0.0');
+        $this->sell('acme/shop', '9.0.0');
+
+        self::assertSame(Command::SUCCESS, self::command('adzercms:modules')->execute([]));
+        self::assertSame([
+            'acme/shop' => [CoreKind::Feature, '1.0.0', null, Repositories::PACKAGIST, [Category::Other]],
+            'acme/till' => [CoreKind::Feature, '2.0.0', null, Opotopo::COLLECTION, [Category::Other]],
+        ], self::offered());
+    }
+
+    /** @return iterable<string, array{array<string, list<string>>}> */
+    public static function collections(): iterable
+    {
+        yield 'listed names' => [['available-packages' => ['acme/till']]];
+        yield 'listed patterns' => [['available-package-patterns' => ['acme/t*']]];
     }
 
     #[Group('ACMS-CORE-0946')]

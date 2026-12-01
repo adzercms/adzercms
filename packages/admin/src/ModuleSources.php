@@ -62,11 +62,12 @@ final readonly class ModuleSources implements Fragment
      */
     private function origins(array $down): array
     {
-        $base = array_map(static fn (string $url): array => self::origin($url, \in_array($url, $down, true)), [$this->store->url(), ...Sources::BASE]);
         $connected = $this->opotopo->connected();
-        $base[] = self::origin(Opotopo::REPOSITORY, access: $connected, actions: [$connected
-            ? ['label' => 'core.action.disconnect', 'route' => 'admin_opotopo_disconnect', 'params' => [], 'post' => true, 'confirm' => 'admin.opotopo.disconnect_confirm']
-            : ['label' => 'core.action.connect', 'route' => 'admin_opotopo_connect', 'params' => [], 'post' => true]]);
+        $base = array_map(static fn (string $url): array => Opotopo::COLLECTION === $url
+            ? self::origin($url, \in_array($url, $down, true), $connected, [$connected
+                ? ['label' => 'core.action.disconnect', 'route' => 'admin_opotopo_disconnect', 'params' => [], 'post' => true, 'confirm' => 'admin.opotopo.disconnect_confirm']
+                : ['label' => 'core.action.connect', 'route' => 'admin_opotopo_connect', 'params' => [], 'post' => true]])
+            : self::origin($url, \in_array($url, $down, true)), [$this->store->url(), ...Sources::BASE]);
         $own = [];
         foreach ($this->artifacts->archives() as $archive) {
             $own[] = self::origin($archive['name'].' '.$archive['version'], drop: $this->urls->generate('admin_source_zip_drop'), hidden: ['package' => $archive['name'], 'version' => $archive['normalized']]);

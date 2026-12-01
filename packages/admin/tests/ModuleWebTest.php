@@ -607,7 +607,11 @@ final class ModuleWebTest extends SchemaTestCase
         self::assertSame($state, $operation->getState(), (string) $operation->getOutput());
         self::assertEqualsCanonicalizing($locked, array_column($lock['packages'], 'name'));
         self::assertEqualsCanonicalizing($locked, array_keys($manifest['require']));
-        self::assertSame($zipped, \in_array('adzercms-zip', array_column($manifest['repositories'], 'name'), true), 'the repositories carry the ZIP directory while it holds archives');
+        self::assertSame(
+            OperationState::Done === $state ? [...$zipped ? ['adzercms-zip'] : [], ...array_map(static fn (int $index): string => 'adzercms-base-'.$index, array_keys(Sources::BASE))] : [],
+            array_values(array_filter(array_column($manifest['repositories'], 'name'), Sources::entry(...))),
+            'the repositories carry the ZIP directory while it holds archives, then the base repositories',
+        );
         self::assertDirectoryDoesNotExist($tree.'/var/stage');
         self::assertSame(OperationState::Done === $state, is_file($tree.'/refreshed.env'), 'the refresh follows a committed change only');
         self::assertStringContainsString(null === $check ? '' : $check.' in '.$tree.'/var/stage', (string) $operation->getOutput(), 'the check of the staged copy refuses the transfer');
@@ -704,7 +708,7 @@ final class ModuleWebTest extends SchemaTestCase
         $page = $this->client->request('GET', self::SOURCES);
         $base = $page->filter('#sources tbody tr');
         self::assertCount(1, $page->filter(\sprintf('form [name="value[%s]"]', Store::NAME)), 'the extension catalog address goes on the page of the sources');
-        self::assertSame([Store::DEFAULT, ...Sources::BASE, Opotopo::REPOSITORY], self::sources($page));
+        self::assertSame([Store::DEFAULT, ...Sources::BASE], self::sources($page));
         self::assertCount(0, $base->reduce(static fn (Crawler $row): bool => !str_contains($row->text(), Opotopo::API))->filter('td.row-actions form, td.row-actions a, td.row-actions button'), 'a base source is neither dropped nor edited');
 
         $this->connect(self::REPOSITORY.'/one');
@@ -731,7 +735,7 @@ final class ModuleWebTest extends SchemaTestCase
 
         $this->post(self::SOURCE.$one->getId().'/drop');
         self::assertSame(
-            [Store::DEFAULT, ...Sources::BASE, Opotopo::REPOSITORY, self::REPOSITORY.'/three', self::REPOSITORY.'/two'],
+            [Store::DEFAULT, ...Sources::BASE, self::REPOSITORY.'/three', self::REPOSITORY.'/two'],
             self::sources($this->arrive(self::SOURCES)),
         );
     }
