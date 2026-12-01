@@ -81,10 +81,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(PreviewMark::class);
     $services->set(MigrationOrder::class);
     $services->set(CssInlinerExtension::class);
-    if ('test' === $container->env()) {
-        $container->parameters()->set('env('.SqlMode::ENV.')', '');
-        $services->set(SqlMode::class)->arg('$mode', '%env('.SqlMode::ENV.')%')->tag('doctrine.middleware');
-    }
+    $services->set(SqlMode::class)->tag('doctrine.middleware');
 
     $stager = \dirname((string) (new ReflectionClass(BeginnerInterface::class))->getFileName(), 3);
     $services->load('PhpTuf\\ComposerStager\\', $stager.'/*')

@@ -8,34 +8,20 @@ use Doctrine\DBAL\Driver;
 use Doctrine\DBAL\Driver\Connection;
 use Doctrine\DBAL\Driver\Middleware;
 use Doctrine\DBAL\Driver\Middleware\AbstractDriverMiddleware;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 
-final readonly class SqlMode implements Middleware
+final class SqlMode implements Middleware
 {
-    public const ENV = 'DATABASE_SQL_MODE';
-
-    public function __construct(private string $mode)
-    {
-    }
-
     public function wrap(Driver $driver): Driver
     {
-        if ('' === $this->mode) {
-            return $driver;
-        }
-
-        return new class($driver, $this->mode) extends AbstractDriverMiddleware {
-            private const DRIVERS = ['pdo_mysql', 'mysqli'];
-
-            public function __construct(Driver $driver, private readonly string $mode)
-            {
-                parent::__construct($driver);
-            }
+        return new class($driver) extends AbstractDriverMiddleware {
+            private const MODE = 'TRADITIONAL';
 
             public function connect(array $params): Connection
             {
                 $connection = parent::connect($params);
-                if (\in_array($params['driver'] ?? null, self::DRIVERS, true)) {
-                    $connection->exec('SET SESSION sql_mode = '.$connection->quote($this->mode));
+                if ($this->getDatabasePlatform($connection) instanceof AbstractMySQLPlatform) {
+                    $connection->exec('SET SESSION sql_mode = '.$connection->quote(self::MODE));
                 }
 
                 return $connection;

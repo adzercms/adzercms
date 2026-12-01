@@ -29,7 +29,7 @@ The rules the engine's own code and tests follow. To build a module of your own,
 
 ## Code
 
-- The engine runs on MySQL, MariaDB and PostgreSQL. Queries are written in DQL or with the DBAL query builder. Tables, columns and aliases aren't named with reserved words, and migrations don't specify a collation.
+- The engine runs on MySQL, MariaDB and PostgreSQL. Queries are written in DQL or with the DBAL query builder. Tables, columns and aliases aren't named with reserved words, and migrations don't specify a collation. The engine opens MySQL and MariaDB sessions in the strict `TRADITIONAL` SQL mode whatever the server mode is, so a value longer than its column fails the write on every database.
 - Migrations follow [Migrations](module-development.md#migrations). A migration belongs to the set of the package that owns the table it changes. Its values are literals, and its version number doesn't repeat a number from another set. A migration is written after the code that needs it.
 - A list loads its rows, module values and nested collections with one query per page, not one query per row.
 - Money is stored as `DECIMAL`, calculated with `bcmath` and displayed with the core's money helpers.
