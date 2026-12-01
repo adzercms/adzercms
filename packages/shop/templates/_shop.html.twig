@@ -3,9 +3,7 @@
         {% if groups is empty %}
             <p class="empty-state">{{ 'shop.storefront.empty'|trans }}</p>
         {% else %}
-            <nav class="tabs">
-                {% for group in groups %}<a class="tab" href="#category-{{ group.category.id }}">{{ group.category.name }}</a>{% endfor %}
-            </nav>
+            {% include '@Theme/_tabs.html.twig' with {tabs: groups|map(group => {label: group.category.name, href: '#category-' ~ group.category.id, active: false})} only %}
         {% endif %}
     {% endblock %}
 {% endembed %}

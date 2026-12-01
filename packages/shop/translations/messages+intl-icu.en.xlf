@@ -700,13 +700,13 @@
     <unit id="shop.tab.categories">
       <segment>
         <source>shop.tab.categories</source>
-        <target>Categories ({count})</target>
+        <target>Categories</target>
       </segment>
     </unit>
     <unit id="shop.tab.products">
       <segment>
         <source>shop.tab.products</source>
-        <target>Products ({count})</target>
+        <target>Products</target>
       </segment>
     </unit>
   </file>
