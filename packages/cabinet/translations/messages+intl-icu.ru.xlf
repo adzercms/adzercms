@@ -523,12 +523,6 @@
         <target>Личные данные</target>
       </segment>
     </unit>
-    <unit id="cabinet.profile.tab.appearance">
-      <segment>
-        <source>cabinet.profile.tab.appearance</source>
-        <target>Оформление</target>
-      </segment>
-    </unit>
     <unit id="cabinet.profile.tab.contacts">
       <segment>
         <source>cabinet.profile.tab.contacts</source>

@@ -250,13 +250,13 @@ final class CabinetWebTest extends SchemaTestCase
         $this->client->loginUser($this->record('79990000010', 'abonent@example.org'));
 
         $sections = [
-            'account' => 'form[action="/profile/name"]',
-            'contacts' => 'form[action="/profile/contact"]',
-            'security' => 'form[action="/profile/password"]',
-            'notices' => 'form[action="/profile/notices"]',
-            'general' => 'form[action="/profile/language"]',
-            'appearance' => 'form[action="/profile/theme"]',
+            'account' => ['form[action="/profile/name"]'],
+            'contacts' => ['form[action="/profile/contact"]'],
+            'security' => ['form[action="/profile/password"]'],
+            'notices' => ['form[action="/profile/notices"]'],
+            'general' => ['form[action="/profile/language"]', 'form[action="/profile/theme"]'],
         ];
+        $forms = array_merge(...array_values($sections));
 
         $account = $this->client->request('GET', '/profile');
         self::assertSame(
@@ -264,10 +264,10 @@ final class CabinetWebTest extends SchemaTestCase
             $account->filter('.tabs .tab')->each(static fn (Crawler $tab): string => trim($tab->text())),
         );
 
-        foreach (array_keys($sections) as $tab) {
+        foreach ($sections as $tab => $own) {
             $page = 'account' === $tab ? $account : $this->client->request('GET', '/profile?tab='.$tab);
-            $found = array_filter($sections, static fn (string $form): bool => $page->filter('.panel-content '.$form)->count() > 0);
-            self::assertSame([$tab], array_keys($found), \sprintf('the %s tab carries only its own sections', $tab));
+            $found = array_filter($forms, static fn (string $form): bool => $page->filter('.panel-content '.$form)->count() > 0);
+            self::assertSame($own, array_values($found), \sprintf('the %s tab carries its own sections only', $tab));
         }
     }
 

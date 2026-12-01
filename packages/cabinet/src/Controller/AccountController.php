@@ -54,7 +54,7 @@ final class AccountController extends AbstractController
     private const TAB = 'tab';
     private const NOTICES = 'notices';
     private const GENERAL = 'general';
-    private const PROFILE_TABS = ['account', CabinetEntry::Contacts->value, CabinetEntry::Security->value, self::NOTICES, self::GENERAL, 'appearance'];
+    private const PROFILE_TABS = ['account', CabinetEntry::Contacts->value, CabinetEntry::Security->value, self::NOTICES, self::GENERAL];
 
     #[Route('/', name: 'cabinet_root', methods: ['GET'], options: ['fallback' => true], priority: \PHP_INT_MIN)]
     public function root(): Response

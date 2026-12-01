@@ -523,12 +523,6 @@
         <target>Personal data</target>
       </segment>
     </unit>
-    <unit id="cabinet.profile.tab.appearance">
-      <segment>
-        <source>cabinet.profile.tab.appearance</source>
-        <target>Appearance</target>
-      </segment>
-    </unit>
     <unit id="cabinet.profile.tab.contacts">
       <segment>
         <source>cabinet.profile.tab.contacts</source>
