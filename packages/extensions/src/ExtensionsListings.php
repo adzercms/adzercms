@@ -34,6 +34,7 @@ final readonly class ExtensionsListings implements OpotopoCatalog
         return [
             'fields' => ['sku' => 'name', 'title' => 'title', 'description' => 'description', 'offerType' => 'offer'],
             'category' => 'category',
+            'images' => ['cover' => 'images', 'gallery' => 'images'],
             'package' => ['manager' => 'manager', 'name' => 'name', 'git' => 'git'],
             'variants' => [['name' => $this->translator->trans('extensions.license'), 'price' => 'price']],
         ];
@@ -51,6 +52,7 @@ final readonly class ExtensionsListings implements OpotopoCatalog
                 'manager' => self::MANAGER,
                 'git' => $extension->getSource(),
                 'price' => $extension->getPrice() ?? self::FREE,
+                'images' => ExtensionImages::files($extension),
             ]);
         }
     }

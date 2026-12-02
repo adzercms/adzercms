@@ -89,9 +89,14 @@ final readonly class Photos
         }
     }
 
+    public static function relative(string $place, string $name): string
+    {
+        return $place.'/'.$name;
+    }
+
     public function path(string $place, string $name): ?string
     {
-        $path = $this->directory.'/'.$place.'/'.$name;
+        $path = $this->directory.'/'.self::relative($place, $name);
 
         return 1 === preg_match(self::NAME, $name) && is_file($path) ? $path : null;
     }

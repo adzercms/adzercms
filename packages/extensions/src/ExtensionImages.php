@@ -56,6 +56,12 @@ final readonly class ExtensionImages
         return $this->photos->path(self::PLACE, $name);
     }
 
+    /** @return list<string> */
+    public static function files(Extension $extension): array
+    {
+        return array_map(static fn (string $name): string => Photos::relative(self::PLACE, $name), $extension->getImages());
+    }
+
     /** @param list<string> $names */
     public function drop(array $names): void
     {

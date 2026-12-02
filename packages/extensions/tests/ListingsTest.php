@@ -23,7 +23,7 @@ final class ListingsTest extends CatalogTestCase
     public function testPublishedOperatorEntriesGoToOpotopoAsRepositoryListingsWithLicensePrice(): void
     {
         $this->connect();
-        $this->entry('acme/shop', price: '1500.00', package: self::package('Online store', title: ['en' => 'Shop']));
+        $this->pictured($this->entry('acme/shop', price: '1500.00', package: self::package('Online store', title: ['en' => 'Shop'])), 'front.png');
         $this->entry('acme/blog', package: self::package('Blog posts'));
         $this->entry('acme/draft');
         $author = $this->author('+79990000001');
@@ -33,10 +33,12 @@ final class ListingsTest extends CatalogTestCase
         $job = self::command('adzercms:opotopo');
 
         self::assertSame(Command::SUCCESS, $job->execute(['--catalog' => 'extensions']), $job->getDisplay());
+        $items = self::items($this->synced[0]['body']);
+        self::assertSame([[$this->uploads[0]['request']['fileId'] ?? null], 'image/webp'], [\is_array($items[0]) ? $items[0]['imageFileIds'] ?? null : null, $this->uploads[0]['type']]);
         self::assertSame([
             self::listing('acme/shop', 'Shop', 'Online store', 1500),
             self::listing('acme/blog', 'acme/blog', 'Blog posts', 0),
-        ], self::items($this->synced[0]['body']));
+        ], array_map(static fn (mixed $item): mixed => \is_array($item) ? array_diff_key($item, ['imageFileIds' => true]) : $item, $items));
     }
 
     #[Group('ACMS-US-0038')]
