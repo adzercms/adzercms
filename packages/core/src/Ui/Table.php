@@ -28,6 +28,8 @@ final class Table
      * @param list<Column>         $columns
      * @param list<Filter>         $filters
      * @param array<string, mixed> $sticky
+     * @param positive-int         $page
+     * @param positive-int         $size
      */
     private function __construct(
         public readonly array $columns,
@@ -49,6 +51,7 @@ final class Table
      * @param list<Column>         $columns
      * @param list<Filter>         $filters
      * @param array<string, mixed> $sticky
+     * @param positive-int         $size
      */
     public static function of(
         Request $request,
@@ -217,6 +220,7 @@ final class Table
         return null !== $this->order && '' === $this->key;
     }
 
+    /** @return int<0, max> */
     public function offset(): int
     {
         return ($this->page - 1) * $this->size;
@@ -289,10 +293,10 @@ final class Table
         }
         $grouped = self::grouped($query);
 
-        $page = (new OffsetPaginator($multiplied && !$grouped, $multiplied || $grouped ? null : false))->paginate($query, new Window($this->offset(), $this->size));
+        $page = (new OffsetPaginator($multiplied && !$grouped, $multiplied || $grouped ? null : false))->paginate($query, Window::fromPageNumberAndSize($this->page, $this->size));
         $this->total = $page->getTotalCount();
 
-        return $page->getItems();
+        return array_values($page->getItems());
     }
 
     /**

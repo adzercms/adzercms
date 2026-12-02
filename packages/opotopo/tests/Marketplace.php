@@ -7,6 +7,7 @@ namespace AdzerCMS\Opotopo\Tests;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\HttpAnswers;
 use AdzerCMS\Opotopo\OpotopoSettings;
+use Opotopo\SellerApi\SellerApiClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
@@ -22,6 +23,7 @@ trait Marketplace
     private const AD = OpotopoSettings::API.'/rest/v1/advertisement/seller/ads/';
     private const INITIATE = OpotopoSettings::API.'/rest/v1/file/seller/upload/initiate';
     private const COMPLETE = OpotopoSettings::API.'/rest/v1/file/seller/upload/complete';
+    private const MOVE = OpotopoSettings::API.SellerApiClient::COLLECTION_ITEMS_MOVE_PATH;
 
     /** @var list<array{key: string, body: array<string, mixed>}> */
     private array $synced = [];
@@ -31,6 +33,9 @@ trait Marketplace
 
     /** @var list<array{request: array<string, mixed>, type: string, content: string}> */
     private array $uploads = [];
+
+    /** @var list<array{key: string, collectionId: ?string, advertisementIds: list<string>}> */
+    private array $moved = [];
 
     /** @var array<string, string> */
     private array $ads = [];
@@ -78,6 +83,7 @@ trait Marketplace
             self::CATEGORIES === $url => self::categorize((array) json_decode($body, true)),
             self::INITIATE === $url => $this->initiate((array) json_decode($body, true)),
             self::COMPLETE === $url => new JsonMockResponse(['uuid' => ((array) json_decode($body, true))['fileId'] ?? null]),
+            'PUT' === $method && self::MOVE === $url => $this->move($options, (array) json_decode($body, true)),
             'DELETE' === $method && str_starts_with($url, self::AD) => $this->archive(substr($url, \strlen(self::AD))),
             'PUT' === $method && str_starts_with($url, self::STORAGE) => $this->store($options, $body),
             default => self::fail(\sprintf('unexpected request %s %s', $method, $url)),
@@ -125,6 +131,23 @@ trait Marketplace
         $this->uploads[$last] = ['request' => $this->uploads[$last]['request'], 'type' => self::header($options, 'content-type'), 'content' => $content];
 
         return new MockResponse('');
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     * @param array<string, mixed> $body
+     */
+    private function move(array $options, array $body): MockResponse
+    {
+        $ids = $body['advertisementIds'] ?? null;
+        $collection = $body['collectionId'] ?? null;
+        $this->moved[] = [
+            'key' => self::header($options, 'x-api-key'),
+            'collectionId' => \is_string($collection) ? $collection : null,
+            'advertisementIds' => \is_array($ids) ? array_values(array_map(strval(...), $ids)) : self::fail('the move carries no advertisements'),
+        ];
+
+        return new MockResponse('', ['http_code' => 204]);
     }
 
     private function archive(string $advertisementId): MockResponse

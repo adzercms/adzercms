@@ -15,10 +15,13 @@ use Symfony\Component\HttpFoundation\Request;
 
 final class PagingTest extends CatalogTestCase
 {
+    /**
+     * @param \Closure(ExtensionRepository, Table): list<mixed> $listing
+     * @param positive-int                                      $size
+     */
     #[Group('ACMS-UI-0014')]
     #[Group('ACMS-UI-0093')]
     #[DataProvider('joins')]
-    /** @param \Closure(ExtensionRepository, Table): list<mixed> $listing */
     public function testListingPagesAndCountsByItsJoins(\Closure $listing, int $size, int $statements, bool $distinct): void
     {
         foreach (['acme/one' => ExtensionType::Module, 'acme/two' => ExtensionType::Theme, 'acme/three' => ExtensionType::Theme] as $name => $type) {
@@ -41,7 +44,7 @@ final class PagingTest extends CatalogTestCase
         ]);
     }
 
-    /** @return iterable<string, array{\Closure(ExtensionRepository, Table): list<mixed>, int, int, bool}> */
+    /** @return iterable<string, array{\Closure(ExtensionRepository, Table): list<mixed>, positive-int, int, bool}> */
     public static function joins(): iterable
     {
         yield 'collection' => [static fn (ExtensionRepository $extensions, Table $table): array => $extensions->published($table), 2, 3, true];
