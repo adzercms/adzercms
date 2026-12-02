@@ -23,10 +23,11 @@ final class ExtensionsBundle extends Module
     {
         $container->services()->defaults()->autowire()->autoconfigure()
             ->load('AdzerCMS\\Extensions\\', '../src/')
-            ->exclude(['../src/Entity/', '../src/ExtensionsBundle.php', '../src/ExtensionsListings.php']);
+            ->exclude(['../src/Entity/', '../src/ExtensionsBundle.php', '../src/ExtensionsListings.php', '../src/CollectionPlacement.php']);
 
         if (interface_exists(OpotopoCatalog::class)) {
             $container->services()->set(ExtensionsListings::class)->autowire()->autoconfigure();
+            $container->services()->set(CollectionPlacement::class)->autowire()->autoconfigure();
         }
     }
 }

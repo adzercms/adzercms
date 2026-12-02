@@ -37,7 +37,8 @@
         "adzercms/opotopo": "^1.0"
     },
     "suggest": {
-        "adzercms/opotopo": "published operator entries go to OPOTOPO as seller listings"
+        "adzercms/opotopo": "published operator entries go to OPOTOPO as seller listings",
+        "opotopo/seller-api": "published entries are placed into the AdzerCMS collection on OPOTOPO, comes with adzercms/opotopo"
     },
     "autoload": {
         "psr-4": {

@@ -129,6 +129,17 @@ final class ItemRegistry implements ItemStore, ResetInterface
         $this->em->flush();
     }
 
+    /** @return array<string, string> */
+    public function advertisements(string $catalog): array
+    {
+        /** @var list<array{itemKey: string, advertisementId: string}> $rows */
+        $rows = $this->em->createQuery(\sprintf('SELECT i.itemKey, i.advertisementId FROM %s i WHERE i.catalog = :catalog AND i.advertisementId IS NOT NULL', Item::class))
+            ->setParameter('catalog', $catalog)
+            ->getArrayResult();
+
+        return array_column($rows, 'advertisementId', 'itemKey');
+    }
+
     /** @return list<Item> */
     public function failed(): array
     {

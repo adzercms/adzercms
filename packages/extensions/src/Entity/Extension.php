@@ -96,6 +96,9 @@ class Extension implements Placed, Moderated
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $homepage = null;
 
+    #[ORM\Column(type: Types::GUID, nullable: true)]
+    private ?string $advertisement = null;
+
     /** @var Collection<int, ExtensionCategory> */
     #[ORM\OneToMany(targetEntity: ExtensionCategory::class, mappedBy: 'extension', cascade: ['persist'], orphanRemoval: true)]
     private Collection $categories;
@@ -189,6 +192,11 @@ class Extension implements Placed, Moderated
         return $this->homepage;
     }
 
+    public function getAdvertisement(): ?string
+    {
+        return $this->advertisement;
+    }
+
     /** @return list<Category> */
     public function getCategories(): array
     {
@@ -235,8 +243,9 @@ class Extension implements Placed, Moderated
         return $this;
     }
 
-    public function know(?Package $package): self
+    public function know(?Package $package, ?string $advertisement = null): self
     {
+        $this->advertisement = $advertisement;
         $title = $package?->title;
         $this->title = null === $title || '' === $title->source ? null : $title->source;
         $this->titleTranslations = $title?->translations;

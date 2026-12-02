@@ -11,7 +11,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 final readonly class ExtensionsListings implements OpotopoCatalog
 {
-    private const NAME = 'extensions';
+    public const NAME = 'extensions';
     private const CATEGORY = '00000000-0000-0000-0032-00000000000b';
     private const MANAGER = 'COMPOSER';
     private const OFFER = 'PRODUCT';

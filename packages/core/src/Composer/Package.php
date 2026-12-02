@@ -17,6 +17,7 @@ final readonly class Package
     private const MINIFIED = 'composer/2.0';
     private const STABLE = 'stable';
     private const LIBRARY = 'library';
+    private const UUID = '{^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$}';
 
     /** @param list<Category> $categories */
     public function __construct(
@@ -33,6 +34,7 @@ final readonly class Package
         public ?string $price = null,
         public ?string $card = null,
         public ?string $archive = null,
+        public ?string $advertisement = null,
     ) {
     }
 
@@ -117,7 +119,15 @@ final readonly class Package
             self::price($version['extra']['opotopo']['price'] ?? null),
             self::link($version['extra']['opotopo']['url'] ?? null),
             self::link($version['dist']['url'] ?? null),
+            self::uuid($version['extra']['opotopo']['advertisementId'] ?? null),
         );
+    }
+
+    private static function uuid(mixed $value): ?string
+    {
+        $uuid = self::text($value);
+
+        return null !== $uuid && 1 === preg_match(self::UUID, strtolower($uuid)) ? strtolower($uuid) : null;
     }
 
     private static function price(mixed $value): ?string

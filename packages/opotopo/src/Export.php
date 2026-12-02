@@ -21,13 +21,18 @@ final readonly class Export
     private const TIMEOUT = 60;
     private const MILLIS = 1000;
 
-    /** @param iterable<Catalog> $catalogs */
+    /**
+     * @param iterable<Catalog> $catalogs
+     * @param iterable<Synced>  $followers
+     */
     public function __construct(
         private HttpClientInterface $http,
         private ItemRegistry $items,
         private FileRegistry $files,
         #[AutowireIterator(Catalog::class)]
         private iterable $catalogs,
+        #[AutowireIterator(Synced::class)]
+        private iterable $followers,
     ) {
     }
 
@@ -45,6 +50,9 @@ final readonly class Export
         $report = (new Synchronizer($client, new FileUploader($client, $this->files, $factory), $this->items, self::BATCH))
             ->run($this->named(), $catalog, $full);
         $this->items->sources($report->gitSources);
+        foreach ($this->followers as $follower) {
+            $follower->synced($client);
+        }
 
         return $report;
     }

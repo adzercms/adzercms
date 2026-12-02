@@ -31,7 +31,7 @@ final readonly class Metadata
 
         foreach ($extensions as $extension) {
             if ($lookup->decided($extension->getName())) {
-                $extension->know($lookup->packages[$extension->getName()]);
+                $extension->know($lookup->packages[$extension->getName()], $lookup->advertisement($extension->getName()));
             }
         }
 

@@ -73,7 +73,7 @@ final readonly class Catalog
             return new Refusal(t('extensions.refusal.key', ['name' => $entry['name'], 'key' => $author->getKey()]));
         }
 
-        $extension->describe($entry['name'], $entry['type'], null, $entry['demo'])->know($package)->revise();
+        $extension->describe($entry['name'], $entry['type'], null, $entry['demo'])->know($package, $lookup->advertisement($entry['name']))->revise();
         $this->images->attach($extension, ...$entry['images']);
         $this->keep($extension);
         $this->em->flush();
