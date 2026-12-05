@@ -972,7 +972,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/mobile",
-                "reference": "874a419706c96ea3b9631ebc8196a7bdd74340ad"
+                "reference": "06db536c80c71c23bb7f6c2f28b8aef8d9dced79"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -983,11 +983,15 @@
                 "doctrine/orm": "^3.7",
                 "doctrine/persistence": "^4.2",
                 "php": ">=8.4",
+                "psr/log": "^3.0",
                 "symfony/clock": "7.4.*",
+                "symfony/console": "7.4.*",
                 "symfony/dependency-injection": "7.4.*",
+                "symfony/event-dispatcher": "7.4.*",
                 "symfony/http-foundation": "7.4.*",
                 "symfony/http-kernel": "7.4.*",
                 "symfony/routing": "7.4.*",
+                "symfony/service-contracts": "^3.7",
                 "symfony/translation": "7.4.*",
                 "symfony/translation-contracts": "^3.7"
             },

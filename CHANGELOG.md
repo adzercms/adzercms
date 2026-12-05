@@ -72,6 +72,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 - The profile of the cabinet takes the user's own photo for the avatar instead of the portrait of a login service and removes it, a new photo removing the former file
 - `adzercms/builder`: the template catalog is the page "Website builder" — what the builder gives and "Create a site": a signed in user names a new project in a window and goes to its editor, a guest signs in or up in the window first and gets to the projects; the templates follow under their own heading, an empty catalog suggests starting from an empty project
 - `adzercms/mobile`: the API of the site's mobile app — `GET /api/mobile` gives the sections of the feature modules under their keys without sign-in, a module adds its section with a service of `AdzerCMS\Mobile\Section`
+- `adzercms/mobile`: push notifications to the site's app — the app hands its token to `POST /api/mobile/token`, a module sends a notification to every device with `AdzerCMS\Mobile\Push`, a module of the new push delivery kind enabled by `PUSH_MODULE` delivers it, the scheduled `adzercms:mobile` drops tokens of gone devices by the receipts
 
 ### Fixed
 

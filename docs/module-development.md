@@ -300,6 +300,12 @@ A real-time server module returns `AdzerCMS\Realtime\HubKind::Hub` from `kind()`
 
 With the `mobile` module installed, a feature module gives the site's mobile app a section of its own with a service implementing `AdzerCMS\Mobile\Section` in its bundle namespace. `data()` returns the section data for JSON; an empty array means there is no section right now. `GET /api/mobile` gives the sections without sign-in in `sections`, under the module keys in lower case. Apps already installed read the answer with their own version, so a section only adds fields and never changes the meaning of the ones it has. The module lists `adzercms/mobile` in `suggest` and registers the service only when the interface exists, the same way as a live block.
 
+A feature module sends a push notification to every device of the app with `AdzerCMS\Mobile\Push::send($title, $body, $data)`; `$data` reaches the app with the notification as a JSON object. The module takes `Push` as an optional constructor argument, `null` by default, so it still works without the `mobile` module. Notifications go out after the response of the request or the end of the console command; tokens of gone devices are dropped on the way and by the scheduled `adzercms:mobile`.
+
+The app hands its push token to `POST /api/mobile/token` with the JSON body `{"token": "..."}`: 204 means the token is kept, 422 that the site's push delivery module doesn't accept it or there is none, 429 that the address went over the limit of public forms.
+
+A push delivery module returns `AdzerCMS\Mobile\PushKind::Delivery` from `kind()`, is enabled by `PUSH_MODULE` and implements `AdzerCMS\Mobile\PushDelivery`. `accepts()` recognizes a token of its service, `portion()` is the most tokens or receipts the service takes in one request. `send()` returns `Tickets`: the receipts of the accepted tokens and the tokens of gone devices. `receipts()` answers `true` for a receipt of a gone device and `false` for any other receipt the service answered; a receipt without an answer is left out. When the service fails, both throw `AdzerCMS\Mobile\PushFailed` with the reason: `Push` writes it to the application log as an error and goes on with the next portion, `adzercms:mobile` prints it and leaves the receipts for its next run.
+
 ## Catalog for OPOTOPO
 
 With the `opotopo` module installed, a feature module offers its catalog for sale on [OPOTOPO](modules.md#sell-on-opotopo) through a service implementing `AdzerCMS\Opotopo\Catalog`:
