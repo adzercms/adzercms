@@ -296,6 +296,10 @@ if (interface_exists(LiveEntities::class)) {
 
 A real-time server module returns `AdzerCMS\Realtime\HubKind::Hub` from `kind()` and implements `AdzerCMS\Realtime\RealtimeHub`. `client()` names its browser client: an ES module in the package's `public/` that exports `connect(settings, event)`. `settings` carries the connection address and token, the channels with their subscription tokens and the `renew(channel)` function, which fetches a new token or `null` when the current sign-in gets none. `event()` is called on a publication and when history is lost.
 
+## Mobile app section
+
+With the `mobile` module installed, a feature module gives the site's mobile app a section of its own with a service implementing `AdzerCMS\Mobile\Section` in its bundle namespace. `data()` returns the section data for JSON; an empty array means there is no section right now. `GET /api/mobile` gives the sections without sign-in in `sections`, under the module keys in lower case. Apps already installed read the answer with their own version, so a section only adds fields and never changes the meaning of the ones it has. The module lists `adzercms/mobile` in `suggest` and registers the service only when the interface exists, the same way as a live block.
+
 ## Catalog for OPOTOPO
 
 With the `opotopo` module installed, a feature module offers its catalog for sale on [OPOTOPO](modules.md#sell-on-opotopo) through a service implementing `AdzerCMS\Opotopo\Catalog`:
