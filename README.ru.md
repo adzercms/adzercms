@@ -36,7 +36,7 @@
 - `admin`, `cabinet`, `theme` — админка, личный кабинет и тема по умолчанию
 - `pages`, `builder`, `leads`, `shop`, `payments`, `support`, `mailing`, `realtime`, `mobile`, `extensions`, `opotopo` — страницы сайта, конструктор страниц, заявки с сайта, интернет-магазин, платежи, поддержка, рассылки, обновления в реальном времени, API мобильного приложения, каталог расширений, выгрузка на OPOTOPO
 - `vk-id`, `yandex-id`, `sber-id`, `telegram` — вход через эти сервисы
-- `sms-pilot`, `mts-marketolog` — отправка SMS; `telegram-bot`, `max-bot` — боты мессенджеров
+- `sms-pilot`, `mts-marketolog` — отправка SMS; `telegram-bot`, `max-bot` — боты мессенджеров; `expo` — push-уведомления в мобильное приложение
 - `smart-captcha`, `turnstile`, `hcaptcha` — капча
 - `tbank`, `yookassa` — приём оплаты; `centrifugo` — сервер для обновлений в реальном времени
 - `dompdf` — документы PDF из HTML
