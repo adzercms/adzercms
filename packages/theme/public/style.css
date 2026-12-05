@@ -1201,6 +1201,11 @@ td.row-handle:hover { color: var(--text); }
 
 html:has(dialog[open]:modal) { overflow: hidden; }
 
+.crop { max-width: 60rem; }
+.crop-body { overflow: hidden; }
+.crop-body cropper-canvas { height: 60dvh; overflow: visible; }
+.crop-count { margin-right: auto; align-self: center; color: var(--text-gray); font-variant-numeric: tabular-nums; }
+
 .zoom {
     width: 100vw;
     max-width: 100vw;

@@ -72,6 +72,26 @@
             <button class="danger" value="yes">{{ 'theme.confirm.yes'|trans }}</button>
         </form>
     </dialog>
+    <dialog class="modal crop" id="crop">
+        {% include '@Theme/_modal_header.html.twig' with {title: 'theme.crop.title'|trans} only %}
+        <div class="modal-body crop-body" data-crop-area></div>
+        <template data-crop-frame>
+            <cropper-canvas background>
+                <cropper-image initial-center-size="contain"></cropper-image>
+                <cropper-shade hidden></cropper-shade>
+                <cropper-selection movable resizable outlined>
+                    <cropper-grid role="grid" bordered covered></cropper-grid>
+                    <cropper-handle action="move" theme-color="rgba(255, 255, 255, 0.35)"></cropper-handle>
+                    {% for side in ['n', 'e', 's', 'w', 'ne', 'nw', 'se', 'sw'] %}<cropper-handle action="{{ side }}-resize"></cropper-handle>{% endfor %}
+                </cropper-selection>
+            </cropper-canvas>
+        </template>
+        <form class="modal-footer" method="dialog">
+            <span class="crop-count" data-crop-count></span>
+            <button class="secondary">{{ 'theme.crop.keep'|trans }}</button>
+            <button value="done" autofocus>{{ 'core.state.done'|trans }}</button>
+        </form>
+    </dialog>
 {% endif %}
 {% for part in fragments('end', app.user ? app.user.id : null) %}{% include part.template with part.context only %}{% endfor %}
 </body>
