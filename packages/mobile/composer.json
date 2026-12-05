@@ -1,0 +1,41 @@
+{
+    "name": "adzercms/mobile",
+    "type": "adzercms-module",
+    "description": "Mobile app API: the site's content for its mobile app",
+    "keywords": [
+        "adzercms",
+        "symfony",
+        "mobile-app",
+        "api"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4",
+        "adzercms/contracts": "^1.0",
+        "adzercms/core": "^1.0",
+        "symfony/dependency-injection": "7.4.*",
+        "symfony/http-foundation": "7.4.*",
+        "symfony/http-kernel": "7.4.*",
+        "symfony/routing": "7.4.*"
+    },
+    "autoload": {
+        "psr-4": {
+            "AdzerCMS\\Mobile\\": "src/"
+        }
+    },
+    "extra": {
+        "adzercms": {
+            "bundle": "AdzerCMS\\Mobile\\MobileBundle",
+            "description": {
+                "ru": "API мобильного приложения: содержимое сайта для его мобильного приложения"
+            },
+            "title": {
+                "en": "Mobile app",
+                "ru": "Мобильное приложение"
+            }
+        },
+        "branch-alias": {
+            "dev-main": "1.0.x-dev"
+        }
+    }
+}

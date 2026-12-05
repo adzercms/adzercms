@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "eca6ad9eeb7230533d4a8cd8e7ca1975",
+    "content-hash": "52c209a39832a2e6ebda565ba4d13fbc",
     "packages": [
         {
             "name": "adzercms/admin",
@@ -959,6 +959,59 @@
                 "bot",
                 "max",
                 "notifications",
+                "symfony"
+            ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "adzercms/mobile",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/mobile",
+                "reference": "7c134fffc1a058d5ccc5a55a8695493950bfa48f"
+            },
+            "require": {
+                "adzercms/contracts": "^1.0",
+                "adzercms/core": "^1.0",
+                "php": ">=8.4",
+                "symfony/dependency-injection": "7.4.*",
+                "symfony/http-foundation": "7.4.*",
+                "symfony/http-kernel": "7.4.*",
+                "symfony/routing": "7.4.*"
+            },
+            "type": "adzercms-module",
+            "extra": {
+                "adzercms": {
+                    "bundle": "AdzerCMS\\Mobile\\MobileBundle",
+                    "description": {
+                        "ru": "API мобильного приложения: содержимое сайта для его мобильного приложения"
+                    },
+                    "title": {
+                        "en": "Mobile app",
+                        "ru": "Мобильное приложение"
+                    }
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "AdzerCMS\\Mobile\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Mobile app API: the site's content for its mobile app",
+            "keywords": [
+                "adzercms",
+                "api",
+                "mobile-app",
                 "symfony"
             ],
             "transport-options": {
@@ -18053,6 +18106,7 @@
         "adzercms/leads": 20,
         "adzercms/mailing": 20,
         "adzercms/max-bot": 20,
+        "adzercms/mobile": 20,
         "adzercms/morphology": 20,
         "adzercms/morphology-ru": 20,
         "adzercms/mts-marketolog": 20,

@@ -34,7 +34,7 @@ Each `packages/<name>` directory is the `adzercms/<name>` package:
 
 - `contracts` — interfaces for modules, `core` — the core (a Symfony bundle), `skeleton` — the new project template
 - `admin`, `cabinet`, `theme` — admin panel, customer account area and the default theme
-- `pages`, `builder`, `leads`, `shop`, `payments`, `support`, `mailing`, `realtime`, `extensions`, `opotopo` — site pages, page builder, website leads, online shop, payments, support, newsletters, real-time updates, extension catalog, export to OPOTOPO
+- `pages`, `builder`, `leads`, `shop`, `payments`, `support`, `mailing`, `realtime`, `mobile`, `extensions`, `opotopo` — site pages, page builder, website leads, online shop, payments, support, newsletters, real-time updates, mobile app API, extension catalog, export to OPOTOPO
 - `vk-id`, `yandex-id`, `sber-id`, `telegram` — sign-in with these services
 - `sms-pilot`, `mts-marketolog` — SMS delivery; `telegram-bot`, `max-bot` — messenger bots
 - `smart-captcha`, `turnstile`, `hcaptcha` — captcha
