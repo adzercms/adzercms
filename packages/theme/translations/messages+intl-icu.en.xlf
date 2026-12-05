@@ -43,6 +43,18 @@
         <target>Delete the saved data? Access by it will stop working.</target>
       </segment>
     </unit>
+    <unit id="theme.crop.keep">
+      <segment>
+        <source>theme.crop.keep</source>
+        <target>Keep as is</target>
+      </segment>
+    </unit>
+    <unit id="theme.crop.title">
+      <segment>
+        <source>theme.crop.title</source>
+        <target>Crop the photo</target>
+      </segment>
+    </unit>
     <unit id="theme.editor.bold">
       <segment>
         <source>theme.editor.bold</source>

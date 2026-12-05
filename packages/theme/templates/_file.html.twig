@@ -1,5 +1,6 @@
 {% import '@Theme/_icons.html.twig' as icon %}
-<span class="file-field{{ picture is defined ? ' file-picture' }}"{% if not direct|default(false) %} data-upload="{{ path('upload') }}" data-failed="{{ 'theme.file.failed'|trans }}"{% endif %}>
+{% set photos = constant('AdzerCMS\\Core\\Photo\\Photos::TYPES') %}
+<span class="file-field{{ picture is defined ? ' file-picture' }}"{% if not direct|default(false) %} data-upload="{{ path('upload') }}" data-failed="{{ 'theme.file.failed'|trans }}"{% endif %}{{ accept|split(',')|filter(type => type not in photos) is empty ? ' data-crop' }}>
     <input{% if id is defined %} id="{{ id }}"{% endif %} type="file" name="{{ name }}" accept="{{ accept }}"{{ multiple|default(false) ? ' multiple' }}{{ required|default(false) ? ' required' }}{% if label is defined %} aria-label="{{ label }}" title="{{ label }}"{% endif %}{{ submit|default(false) ? ' data-submit' }}>
     {%- if picture is defined %}
     {{ picture }}

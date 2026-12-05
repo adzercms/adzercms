@@ -43,6 +43,18 @@
         <target>Удалить сохранённые данные? Вход по ним перестанет работать.</target>
       </segment>
     </unit>
+    <unit id="theme.crop.keep">
+      <segment>
+        <source>theme.crop.keep</source>
+        <target>Без кадрирования</target>
+      </segment>
+    </unit>
+    <unit id="theme.crop.title">
+      <segment>
+        <source>theme.crop.title</source>
+        <target>Кадрирование фото</target>
+      </segment>
+    </unit>
     <unit id="theme.editor.bold">
       <segment>
         <source>theme.editor.bold</source>
