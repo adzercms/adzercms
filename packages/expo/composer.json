@@ -1,0 +1,45 @@
+{
+    "name": "adzercms/expo",
+    "type": "adzercms-module",
+    "description": "Push notifications to the site's mobile app through Expo Push Service",
+    "keywords": [
+        "adzercms",
+        "symfony",
+        "expo",
+        "push-notifications",
+        "mobile-app"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4",
+        "adzercms/contracts": "^1.0",
+        "adzercms/core": "^1.0",
+        "adzercms/mobile": "^1.0",
+        "symfony/dependency-injection": "7.4.*",
+        "symfony/http-client-contracts": "^3.7",
+        "symfony/translation": "7.4.*"
+    },
+    "provide": {
+        "adzercms/push-implementation": "self.version"
+    },
+    "autoload": {
+        "psr-4": {
+            "AdzerCMS\\Expo\\": "src/"
+        }
+    },
+    "extra": {
+        "adzercms": {
+            "bundle": "AdzerCMS\\Expo\\ExpoBundle",
+            "description": {
+                "ru": "Push-уведомления в мобильное приложение сайта через Expo Push Service"
+            },
+            "title": {
+                "en": "Expo",
+                "ru": "Expo"
+            }
+        },
+        "branch-alias": {
+            "dev-main": "1.0.x-dev"
+        }
+    }
+}

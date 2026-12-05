@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="ru">
+  <file id="messages.ru">
+    <unit id="expo.access_token">
+      <segment>
+        <source>expo.access_token</source>
+        <target>Токен доступа</target>
+      </segment>
+    </unit>
+    <unit id="expo.guide.security">
+      <segment>
+        <source>expo.guide.security</source>
+        <target>Там же включите Enhanced security for push notifications: Expo будет доставлять только уведомления, отправленные с этим токеном.</target>
+      </segment>
+    </unit>
+    <unit id="expo.guide.token">
+      <segment>
+        <source>expo.guide.token</source>
+        <target>Создайте токен доступа на expo.dev в настройках аккаунта, которому принадлежит проект приложения, раздел Access tokens.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

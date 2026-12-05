@@ -54,6 +54,9 @@
         <testsuite name="Dompdf">
             <directory>packages/dompdf/tests</directory>
         </testsuite>
+        <testsuite name="Expo">
+            <directory>packages/expo/tests</directory>
+        </testsuite>
         <testsuite name="Extensions">
             <directory>packages/extensions/tests</directory>
             <file>packages/core/tests/Schema/MigrationsTest.php</file>

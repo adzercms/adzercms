@@ -51,6 +51,21 @@ REALTIME_API_KEY=
 
 Without a server module or its settings, pages update only on reload.
 
+## Push notifications to the mobile app
+
+The site's mobile app gets push notifications with the `mobile` module and a push delivery module. The Expo module delivers through Expo Push Service and takes an access token of the Expo account that owns the app project:
+
+```dotenv
+MODULES=Mobile
+PUSH_MODULE=Expo
+```
+
+```sh
+printf '%s' "$EXPO_ACCESS_TOKEN" | bin/console adzercms:setting push.expo.access_token --stdin
+```
+
+Turn on enhanced security for push notifications in the Access tokens settings of the Expo account, so that Expo delivers only notifications sent with the token. The [scheduler](#scheduler) runs `adzercms:mobile`, which drops the tokens of devices that removed the app. Without a delivery module or its token, the site doesn't take push tokens from the app.
+
 ## Git and updates
 
 ```sh
