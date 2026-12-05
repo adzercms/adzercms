@@ -91,6 +91,7 @@
         </testsuite>
         <testsuite name="Mobile">
             <directory>packages/mobile/tests</directory>
+            <file>packages/core/tests/Schema/MigrationsTest.php</file>
         </testsuite>
         <testsuite name="Realtime">
             <directory>packages/realtime/tests</directory>

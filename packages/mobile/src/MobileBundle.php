@@ -17,11 +17,16 @@ final class MobileBundle extends Module
         return CoreKind::Feature;
     }
 
+    public static function kinds(): array
+    {
+        return [PushKind::Delivery];
+    }
+
     /** @param array<string, mixed> $config */
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         $container->services()->defaults()->autowire()->autoconfigure()
             ->load('AdzerCMS\\Mobile\\', '../src/')
-            ->exclude(['../src/MobileBundle.php']);
+            ->exclude(['../src/Entity/', '../src/MobileBundle.php']);
     }
 }
