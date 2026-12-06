@@ -36,7 +36,7 @@ Each `packages/<name>` directory is the `adzercms/<name>` package:
 - `admin`, `cabinet`, `theme` — admin panel, customer account area and the default theme
 - `pages`, `builder`, `leads`, `shop`, `payments`, `support`, `mailing`, `realtime`, `mobile`, `extensions`, `opotopo` — site pages, page builder, website leads, online shop, payments, support, newsletters, real-time updates, mobile app API, extension catalog, export to OPOTOPO
 - `vk-id`, `yandex-id`, `sber-id`, `telegram` — sign-in with these services
-- `sms-pilot`, `mts-marketolog` — SMS delivery; `telegram-bot`, `max-bot` — messenger bots
+- `sms-pilot`, `mts-marketolog` — SMS delivery; `telegram-bot`, `max-bot` — messenger bots; `expo` — push notifications to the mobile app
 - `smart-captcha`, `turnstile`, `hcaptcha` — captcha
 - `tbank`, `yookassa` — online payments; `centrifugo` — real-time updates server
 - `dompdf` — PDF documents from HTML

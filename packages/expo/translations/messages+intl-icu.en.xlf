@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="en">
+  <file id="messages.en">
+    <unit id="expo.access_token">
+      <segment>
+        <source>expo.access_token</source>
+        <target>Access token</target>
+      </segment>
+    </unit>
+    <unit id="expo.guide.security">
+      <segment>
+        <source>expo.guide.security</source>
+        <target>Turn on enhanced security for push notifications on the same page: Expo then delivers only notifications sent with this token.</target>
+      </segment>
+    </unit>
+    <unit id="expo.guide.token">
+      <segment>
+        <source>expo.guide.token</source>
+        <target>Create an access token on expo.dev in the settings of the account that owns the app project, under Access tokens.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>
