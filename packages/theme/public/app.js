@@ -761,10 +761,92 @@ const pick = input => {
     uploads.set(input, requests);
 };
 
-document.addEventListener('change', event => {
-    if (event.target.matches('.file-field > input[type="file"]')) {
-        pick(event.target);
+const CROP_SIDE = 4096;
+const CROP_QUALITY = 0.92;
+const framed = new WeakSet();
+
+const dataUrl = file => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.addEventListener('load', () => resolve(reader.result));
+    reader.addEventListener('error', () => reject(reader.error));
+    reader.readAsDataURL(file);
+});
+
+const bounds = (image, canvas) => {
+    const box = image.getBoundingClientRect();
+    const origin = canvas.getBoundingClientRect();
+
+    return {x: box.left - origin.left, y: box.top - origin.top, width: box.width, height: box.height};
+};
+
+const frame = async (dialog, file, at, count) => {
+    const area = dialog.querySelector('[data-crop-area]');
+    area.replaceChildren(dialog.querySelector('[data-crop-frame]').content.cloneNode(true));
+    dialog.querySelector('[data-crop-count]').textContent = count > 1 ? `${at + 1} / ${count}` : '';
+    dialog.returnValue = '';
+    const closed = new Promise(resolve => dialog.addEventListener('close', () => resolve(dialog.returnValue), {once: true}));
+    dialog.showModal();
+
+    const canvas = area.querySelector('cropper-canvas');
+    const image = area.querySelector('cropper-image');
+    const selection = area.querySelector('cropper-selection');
+    image.src = await dataUrl(file);
+    const picture = await image.$ready();
+    image.$center('contain');
+    const whole = bounds(image, canvas);
+    selection.$change(whole.x, whole.y, whole.width, whole.height);
+    selection.addEventListener('change', event => {
+        const {x, y, width, height} = event.detail;
+        if (x < whole.x || y < whole.y || x + width > whole.x + whole.width || y + height > whole.y + whole.height) {
+            event.preventDefault();
+        }
+    });
+
+    const answer = await closed;
+    const {width, height} = selection;
+    if (answer !== 'done' || (width >= whole.width - 1 && height >= whole.height - 1)) {
+        area.replaceChildren();
+
+        return file;
     }
+
+    const scale = Math.min(picture.naturalWidth / whole.width, CROP_SIDE / Math.max(width, height));
+    const cut = await selection.$toCanvas({width: Math.round(width * scale), height: Math.round(height * scale)});
+    area.replaceChildren();
+    const blob = await new Promise(resolve => cut.toBlob(resolve, file.type, CROP_QUALITY));
+
+    return blob ? new File([blob], file.name, {type: blob.type}) : file;
+};
+
+const crop = async input => {
+    const dialog = document.getElementById('crop');
+    const files = [...input.files];
+    const transfer = new DataTransfer();
+    try {
+        await import('cropperjs');
+        for (const [at, file] of files.entries()) {
+            transfer.items.add(await frame(dialog, file, at, files.length));
+        }
+        input.files = transfer.files;
+    } catch {
+        dialog.close();
+    }
+    framed.add(input);
+    input.dispatchEvent(new Event('change', {bubbles: true}));
+};
+
+document.addEventListener('change', event => {
+    const input = event.target;
+    if (!input.matches('.file-field > input[type="file"]')) {
+        return;
+    }
+    if (!framed.delete(input) && input.files.length > 0 && input.parentElement.matches('[data-crop]') && document.getElementById('crop')) {
+        event.stopImmediatePropagation();
+        crop(input);
+
+        return;
+    }
+    pick(input);
 }, true);
 
 document.addEventListener('submit', event => {
