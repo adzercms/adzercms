@@ -3,7 +3,7 @@
     {% block row %}
         <tr class="clickable-row" {% if row.href %}data-href="{{ row.href }}"{% else %}data-record="{{ path('admin_translation', {locale: locale, domain: row.domain, message: row.message}) }}"{% endif %}>
             <td class="{{ table.aside('text') }}">{% if row.stored %}<strong>{{ row.text }}</strong>{% else %}{{ row.text }}{% endif %}</td>
-            <td class="{{ table.aside('message') }}">{{ row.message }}</td>
+            <td>{% for place in row.places %}<div>{% if place.href %}<a href="{{ place.href }}" target="_blank" rel="noopener">{{ place.label }}</a>{% else %}{{ place.label }}{% endif %}</div>{% endfor %}</td>
         </tr>
     {% endblock %}
 {% endembed %}

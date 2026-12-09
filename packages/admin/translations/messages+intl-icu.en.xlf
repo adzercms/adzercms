@@ -457,10 +457,22 @@
         <target>No texts found</target>
       </segment>
     </unit>
-    <unit id="admin.translations.message">
+    <unit id="admin.translations.letter">
       <segment>
-        <source>admin.translations.message</source>
-        <target>Key</target>
+        <source>admin.translations.letter</source>
+        <target>Email “{kind}”</target>
+      </segment>
+    </unit>
+    <unit id="admin.translations.notice">
+      <segment>
+        <source>admin.translations.notice</source>
+        <target>Notification “{kind}”</target>
+      </segment>
+    </unit>
+    <unit id="admin.translations.places">
+      <segment>
+        <source>admin.translations.places</source>
+        <target>Shown on</target>
       </segment>
     </unit>
     <unit id="admin.translations.setting">

@@ -457,10 +457,22 @@
         <target>Тексты не найдены</target>
       </segment>
     </unit>
-    <unit id="admin.translations.message">
+    <unit id="admin.translations.letter">
       <segment>
-        <source>admin.translations.message</source>
-        <target>Ключ</target>
+        <source>admin.translations.letter</source>
+        <target>Письмо «{kind}»</target>
+      </segment>
+    </unit>
+    <unit id="admin.translations.notice">
+      <segment>
+        <source>admin.translations.notice</source>
+        <target>Уведомление «{kind}»</target>
+      </segment>
+    </unit>
+    <unit id="admin.translations.places">
+      <segment>
+        <source>admin.translations.places</source>
+        <target>Где показан</target>
       </segment>
     </unit>
     <unit id="admin.translations.setting">

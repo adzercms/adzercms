@@ -45,10 +45,10 @@ final class TranslationsWebTest extends SchemaTestCase
         $catalog = self::phrase(self::MESSAGE);
 
         try {
-            self::assertSame([[self::text($instance), $catalog]], $this->rows(''), 'the site language comes first');
+            self::assertSame([[self::text($instance), $catalog]], $this->rows('', $catalog), 'the site language comes first');
 
             $this->post(self::text($other), ['value' => 'Crew']);
-            self::assertSame([[self::text($other), 'Crew']], $this->rows($other));
+            self::assertSame([[self::text($other), 'Crew']], $this->rows($other, 'Crew'));
             self::assertSame($catalog, $this->label(), 'another language keeps the text of the site language');
 
             $this->post(self::text($instance), ['value' => 'Команда']);
@@ -97,10 +97,10 @@ final class TranslationsWebTest extends SchemaTestCase
     }
 
     /** @return list<array{string, string}> */
-    private function rows(string $language): array
+    private function rows(string $language, string $text): array
     {
-        return $this->client->request('GET', '/admin/references?'.http_build_query(['q' => self::MESSAGE, 'language' => $language]))
-            ->filter('tr.clickable-row')
+        return $this->client->request('GET', '/admin/references?'.http_build_query(['q' => $text, 'language' => $language]))
+            ->filter('tr.clickable-row[data-record$="/'.self::MESSAGE.'"]')
             ->each(static fn (Crawler $row): array => [(string) $row->attr('data-record'), trim($row->filter('td')->first()->text())]);
     }
 
