@@ -20,6 +20,7 @@ use AdzerCMS\Core\Tests\Seo\Fixture\GuideController;
 use AdzerCMS\Core\Tests\Seo\Fixture\GuidePages;
 use AdzerCMS\Core\Tests\Setting\Fixture\Shop;
 use AdzerCMS\Core\Tests\Translation\Fixture\LocaleController;
+use AdzerCMS\Core\Tests\Translation\Fixture\PlacesController;
 use AdzerCMS\Core\Tests\Ui\Fixture\Desk;
 use AdzerCMS\Core\Tests\Ui\Fixture\FrameController;
 use AdzerCMS\Core\Tests\Ui\Fixture\Ledger;
@@ -48,6 +49,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(AccountController::class)->autoconfigure()->autowire();
     $services->set(NoticeController::class)->autoconfigure()->autowire();
     $services->set(LocaleController::class)->autoconfigure()->autowire();
+    $services->set(PlacesController::class)->autoconfigure()->autowire();
     $services->set(FrameController::class)->autoconfigure()->autowire();
     $services->set(ListController::class)->autoconfigure()->autowire();
     $services->set(GuidePages::class)->autoconfigure();
