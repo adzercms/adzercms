@@ -10,6 +10,7 @@ use AdzerCMS\Core\Entity\Notice;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Repository\NoticeRepository;
 use AdzerCMS\Core\Setting\Language;
+use AdzerCMS\Core\Text\TextPlaces;
 use Doctrine\ORM\EntityManagerInterface;
 use Twig\Environment;
 
@@ -24,6 +25,7 @@ final class Notifier
         private readonly EntityManagerInterface $em,
         private readonly Environment $twig,
         private readonly Language $language,
+        private readonly TextPlaces $places,
     ) {
     }
 
@@ -149,7 +151,11 @@ final class Notifier
         $quiet = !$awaited && $this->quiet->holds();
         $last = null;
         foreach ($reaching as [$channel, $recipient]) {
-            $letter = $this->language->speak($user, fn (): Letter => $this->letter($channel, $event, $context + ['user' => $user], $attachments));
+            $letter = $this->language->speak($user, fn (): Letter => $this->places->notice(
+                $event->key(),
+                $channel->markup(),
+                fn (): Letter => $this->letter($channel, $event, $context + ['user' => $user], $attachments),
+            ));
             $last = new Notice($user, $event->key(), $channel->key(), $recipient, $letter->text);
             $this->em->persist($last);
             if ($quiet) {
