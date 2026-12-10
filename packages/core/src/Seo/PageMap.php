@@ -34,7 +34,16 @@ final readonly class PageMap
     /** @param array<string, mixed> $parameters */
     public function of(string $route, array $parameters = []): ?Page
     {
-        return array_find($this->all(), static fn (Page $page): bool => ($route === $page->route || \in_array($route, $page->routes, true)) && array_intersect_key($parameters, $page->parameters) == $page->parameters);
+        return self::find($this->all(), $route, $parameters);
+    }
+
+    /**
+     * @param list<Page>           $pages
+     * @param array<string, mixed> $parameters
+     */
+    public static function find(array $pages, string $route, array $parameters): ?Page
+    {
+        return array_find($pages, static fn (Page $page): bool => ($route === $page->route || \in_array($route, $page->routes, true)) && array_intersect_key($parameters, $page->parameters) == $page->parameters);
     }
 
     /** @return list<string> */

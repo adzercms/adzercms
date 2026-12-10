@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Admin\Tests;
 
+use AdzerCMS\Core\Entity\Text;
 use AdzerCMS\Core\Notice\CoreEvent;
 use AdzerCMS\Core\Repository\TextPlaceRepository;
 use AdzerCMS\Core\Setting\Language;
@@ -26,10 +27,11 @@ final class TranslationPlacesWebTest extends SchemaTestCase
     use SplitHosts;
 
     private const DOMAIN = 'messages';
-    private const MESSAGE = 'admin.menu.users';
+    private const MESSAGE = 'admin.menu.dashboard';
     private const TEXT = 'Our-crew {name} and friends';
     private const FRAGMENT = '#:~:text=Our%2Dcrew,and%20friends';
-    private const TEAM = '/team/%D0%BB%D0%B8%D0%B7%D0%B0';
+    private const SHELF = '/shelf/tales';
+    private const SHELF_TITLE = 'Children’s books';
     private const NOTES = '/admin/users?tab=notes';
 
     #[Group('ACMS-CORE-1219')]
@@ -38,20 +40,25 @@ final class TranslationPlacesWebTest extends SchemaTestCase
     {
         $this->admin();
         $locale = self::service(Language::class)->instance();
+        $this->em->persist(new Text($locale, self::DOMAIN, 'fixture.shelf', self::SHELF_TITLE));
+        $this->em->flush();
         $places = self::service(TextPlaceRepository::class);
         $key = [[self::DOMAIN, self::MESSAGE]];
-        $places->confirm(PlaceKind::Page, 'team_member', self::TEAM, true, $key, now());
+        $places->confirm(PlaceKind::Page, 'fixture_shelf', self::SHELF, true, $key, now());
         $places->confirm(PlaceKind::Part, 'admin_users', self::NOTES, false, $key, now());
         $places->confirm(PlaceKind::Letter, CoreEvent::PasswordReset->key(), null, false, $key, now());
         self::service(Texts::class)->save($locale, self::DOMAIN, self::MESSAGE, self::TEXT);
 
         try {
-            $cell = $this->client->request('GET', self::CABINET.'/admin/references?'.http_build_query(['q' => 'Our-crew']))
-                ->filter('tr.clickable-row[data-record$="/'.self::MESSAGE.'"] td')->eq(1);
+            $screen = $this->client->request('GET', self::CABINET.'/admin/references?'.http_build_query(['q' => 'Our-crew']));
+            self::assertResponseIsSuccessful();
+            $row = $screen->filter('tr.clickable-row[data-record$="/'.self::MESSAGE.'"]');
+            self::assertCount(1, $row);
+            $cell = $row->filter('td')->eq(1);
 
             self::assertSame([
-                [self::NOTES.self::FRAGMENT, '/admin/users'],
-                [self::SITE.self::TEAM.self::FRAGMENT, '/team/лиза'],
+                [self::SITE.self::SHELF.self::FRAGMENT, self::SHELF_TITLE],
+                [self::NOTES.self::FRAGMENT, self::phrase(t('admin.menu.users'))],
                 [null, self::phrase(t('admin.translations.letter', ['kind' => t(CoreEvent::PasswordReset->key())]))],
             ], $cell->filter('div')->each(static fn (Crawler $place): array => [$place->filter('a')->count() > 0 ? $place->filter('a')->attr('href') : null, trim($place->text())]));
         } finally {
