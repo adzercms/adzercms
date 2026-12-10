@@ -7,9 +7,11 @@ namespace AdzerCMS\Admin;
 use AdzerCMS\Admin\Controller\TranslationsController;
 use AdzerCMS\Contracts\Setting\Type;
 use AdzerCMS\Contracts\Ui\AdminEntry;
+use AdzerCMS\Contracts\Ui\Area;
 use AdzerCMS\Contracts\Ui\Tab;
 use AdzerCMS\Contracts\Ui\Tabs;
 use AdzerCMS\Core\Repository\TextPlaceRepository;
+use AdzerCMS\Core\Seo\PageMap;
 use AdzerCMS\Core\Setting\Language;
 use AdzerCMS\Core\Setting\Settings;
 use AdzerCMS\Core\Site\Hosts;
@@ -17,9 +19,13 @@ use AdzerCMS\Core\Text\PlaceKind;
 use AdzerCMS\Core\Text\Texts;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\Filter;
+use AdzerCMS\Core\Ui\Menus;
 use AdzerCMS\Core\Ui\Table;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Routing\Exception\MethodNotAllowedException;
+use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\RequestContext;
+use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function Symfony\Component\Translation\t;
@@ -44,6 +50,9 @@ final readonly class TranslationsTab implements Tabs
         private TextPlaceRepository $places,
         private Hosts $hosts,
         private RequestContext $context,
+        private RouterInterface $router,
+        private PageMap $pageMap,
+        private Menus $menus,
     ) {
     }
 
@@ -68,6 +77,8 @@ final readonly class TranslationsTab implements Tabs
         $locale = $language->pick($table->value(self::LANGUAGE));
         $stored = $this->texts->stored($locale);
         $shown = $this->places->shown();
+        $site = $this->hosts->target(Hosts::SITE, $this->context);
+        $label = $this->placeLabels($site);
         $rows = [];
 
         foreach ($this->texts->catalogue($locale)->all() as $domain => $messages) {
@@ -79,7 +90,7 @@ final readonly class TranslationsTab implements Tabs
                     'text' => $text,
                     'stored' => isset($stored[$domain][$message]),
                     'href' => null,
-                    'places' => $this->places($shown[$domain][$message] ?? [], self::fragment($text)),
+                    'places' => $this->places($shown[$domain][$message] ?? [], self::fragment($text), $site, $label),
                 ];
             }
         }
@@ -122,25 +133,56 @@ final readonly class TranslationsTab implements Tabs
 
     /**
      * @param list<array{kind: PlaceKind, place: string, url: ?string, site: bool}> $places
+     * @param \Closure(string, bool): string                                        $labelOf
      *
      * @return list<array{label: string, href: ?string}>
      */
-    private function places(array $places, string $fragment): array
+    private function places(array $places, string $fragment, ?RequestContext $site, \Closure $labelOf): array
     {
-        $site = $this->hosts->target(Hosts::SITE, $this->context);
         $cells = [];
         foreach ($places as $place) {
             if (null === $place['url']) {
                 $label = t(PlaceKind::Letter === $place['kind'] ? 'admin.translations.letter' : 'admin.translations.notice', ['kind' => t($place['place'])])->trans($this->translator);
                 $cells[$label] = ['label' => $label, 'href' => null];
             } else {
-                $label = rawurldecode(explode('?', $place['url'], 2)[0]);
-                $cells[$label] = ['label' => $label, 'href' => ($place['site'] && null !== $site ? Hosts::url($site, $place['url']) : $this->context->getBaseUrl().$place['url']).$fragment];
+                $path = explode('?', $place['url'], 2)[0];
+                $cells[(int) $place['site']."\0".$path] = [
+                    'label' => $labelOf($path, $place['site']),
+                    'href' => ($place['site'] && null !== $site ? Hosts::url($site, $place['url']) : $this->context->getBaseUrl().$place['url']).$fragment,
+                ];
             }
         }
         uasort($cells, static fn (array $left, array $right): int => [null === $left['href'], $left['label']] <=> [null === $right['href'], $right['label']]);
 
         return array_values($cells);
+    }
+
+    /** @return \Closure(string, bool): string */
+    private function placeLabels(?RequestContext $site): \Closure
+    {
+        $items = array_column(array_merge(...array_column($this->menus->of(Area::Admin->value), 'items')), 'item');
+        $pages = $this->pageMap->all();
+        $labels = [];
+
+        return function (string $path, bool $onSite) use ($site, $items, $pages, &$labels): string {
+            $key = (int) $onSite."\0".$path;
+            if (isset($labels[$key])) {
+                return $labels[$key];
+            }
+
+            $context = $onSite && null !== $site ? $site : $this->context;
+            try {
+                $parameters = Hosts::match($this->router, $context, $path);
+            } catch (ResourceNotFoundException|MethodNotAllowedException) {
+                return $labels[$key] = rawurldecode($path);
+            }
+
+            $route = (string) $parameters['_route'];
+            $section = $onSite ? null : Menus::current($items, $route);
+            $label = ($section ?? PageMap::find($pages, $route, $parameters))?->label;
+
+            return $labels[$key] = $label?->trans($this->translator) ?? rawurldecode($path);
+        };
     }
 
     private static function fragment(string $text): string
