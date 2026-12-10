@@ -15,6 +15,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 - The admin section "Translations": the admin changes any text of the enabled packages in each language of the catalogs without code, the language of the instance first, clearing it brings back the catalog text
 - The "Translations" tab in the language of the instance also finds the text settings of the settings pages, a row names the page and the field and leads to the field
 - Translation locations use the names of site pages and admin sections.
+- The admin menu opens translations and module reference tabs under “Texts”.
 - The "Translations" tab shows where each text is shown: a page opens in a new tab with the text highlighted by a text fragment, an email or a notification goes by the name of its event kind. The translator marks the texts of a page shown from the shared cache or to an administrator and of each email and notification it renders
 - `BotListener`: a feature module takes what people send to the bots
 - `adzercms/pages`: site pages of blocks in order on the theme site frame — hero, advantages, text, questions with FAQPage, call to action and block types of other modules through the `AdzerCMS\Pages\Block` service, a header menu, the pages in the sitemap; a picture field or cell of a block takes a photo of the module by its name besides an upload, a picture of blocks leaves with the last block that holds it, one no block holds leaves a day after its upload by the console `adzercms:pages`

@@ -40,7 +40,7 @@
     <unit id="admin.menu.references">
       <segment>
         <source>admin.menu.references</source>
-        <target>Справочники</target>
+        <target>Тексты</target>
       </segment>
     </unit>
     <unit id="admin.menu.settings">
