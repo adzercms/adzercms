@@ -113,7 +113,7 @@ const renew = channel => {
         url.searchParams.set('channel', channel);
     }
 
-    return fetch(url, {credentials: 'same-origin'}).then(response => {
+    return fetch(url, {credentials: 'same-origin', headers: {'X-Requested-With': 'XMLHttpRequest'}}).then(response => {
         if (response.status === 403 || response.redirected) {
             return null;
         }

@@ -66,7 +66,7 @@ let picking = null;
 let fresh = 0;
 let adding = null;
 
-const page = new DOMParser().parseFromString(await (await fetch(root.dataset.frame)).text(), 'text/html');
+const page = new DOMParser().parseFromString(await (await fetch(root.dataset.frame, {headers: {'X-Requested-With': 'XMLHttpRequest'}})).text(), 'text/html');
 const end = page.querySelector('[data-builder-end]');
 const holder = end.parentElement;
 
