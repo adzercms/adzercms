@@ -1,4 +1,4 @@
-{% include '@Theme/_modal_header.html.twig' with {title: message} only %}
+{% include '@Theme/_modal_header.html.twig' with {title: place ? place|trans : message} only %}
 
 <div class="modal-body">
     {% if error %}<p class="flash flash-error">{{ error|trans }}</p>{% endif %}

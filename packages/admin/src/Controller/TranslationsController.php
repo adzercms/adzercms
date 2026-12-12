@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Admin\Controller;
 
+use AdzerCMS\Admin\TranslationEditor;
 use AdzerCMS\Core\Account\Role;
+use AdzerCMS\Core\Entity\Text;
 use AdzerCMS\Core\Text\Texts;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+use function Symfony\Component\Translation\t;
 
 #[Route('/admin/references/translations')]
 #[IsGranted(Role::ADMIN)]
@@ -20,6 +25,8 @@ final class TranslationsController extends AbstractController
 
     public function __construct(
         private readonly Texts $texts,
+        private readonly TranslationEditor $editor,
+        private readonly EntityManagerInterface $em,
     ) {
     }
 
@@ -32,18 +39,30 @@ final class TranslationsController extends AbstractController
             throw $this->createNotFoundException();
         }
 
-        $error = null;
-        if ($request->isMethod('POST')) {
-            $error = $this->texts->save($locale, $domain, $message, $request->request->has('reset') ? '' : $request->request->getString('value'))?->reason;
+        $catalog = $catalogue->get($message, $domain);
+        $id = ['locale' => $locale, 'domain' => $domain, 'message' => $message];
+        $stored = $this->em->find(Text::class, $id)?->value();
+        $place = $this->editor->select($domain, $message, $catalog, $stored);
+        if (null === $place) {
+            throw $this->createNotFoundException();
         }
 
-        $stored = $this->texts->stored($locale)[$domain][$message] ?? null;
+        $error = null;
+        if ($request->isMethod('POST')) {
+            $value = $request->request->has('reset') ? '' : $request->request->getString('value');
+            $error = $this->editor->accepts($value) ? $this->texts->save($locale, $domain, $message, $value)?->reason : t('admin.translation.plain');
+            if (null === $error) {
+                $stored = $this->em->find(Text::class, $id)?->value();
+            }
+        }
+
         $response = $this->render('@Admin/admin/_translation.html.twig', [
+            'place' => $place['label'] ?? null,
             'locale' => $locale,
             'domain' => $domain,
             'message' => $message,
-            'catalog' => $catalogue->get($message, $domain),
-            'value' => null === $error ? $stored ?? $catalogue->get($message, $domain) : $request->request->getString('value'),
+            'catalog' => $catalog,
+            'value' => null === $error ? $stored ?? $catalog : $request->request->getString('value'),
             'stored' => null !== $stored,
             'error' => $error,
         ]);

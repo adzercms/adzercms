@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace AdzerCMS\Admin\Tests;
 
 use AdzerCMS\Admin\Controller\TranslationsController;
+use AdzerCMS\Admin\TranslationEditor;
+use AdzerCMS\Admin\TranslationScope;
 use AdzerCMS\Contracts\Setting\Page;
 use AdzerCMS\Core\Notice\MailChannel;
 use AdzerCMS\Core\Setting\Brand;
@@ -66,6 +68,37 @@ final class TranslationsWebTest extends SchemaTestCase
                 self::service(Texts::class)->save($locale, self::DOMAIN, self::MESSAGE, '');
             }
         }
+    }
+
+    #[Group('ACMS-US-0004')]
+    public function testScopedEditorListsPlainMessagesByPlaceAndChecksDirectEdits(): void
+    {
+        $scope = new class implements TranslationScope {
+            public function place(string $domain, string $message): ?array
+            {
+                return \in_array($message, ['admin.menu.users', 'admin.modules.replace', 'admin.modules.update'], true)
+                    ? ['label' => t('admin.menu.dashboard'), 'route' => 'admin_users']
+                    : null;
+            }
+        };
+        self::getContainer()->set(TranslationEditor::class, new TranslationEditor($scope));
+        $locale = self::service(Language::class)->instance();
+        $label = self::phrase(t('admin.menu.dashboard'));
+        $page = $this->client->request('GET', '/admin/references?'.http_build_query(['q' => $label]));
+        $links = $page->filter('tr[data-record] td:nth-child(2) a');
+        self::assertCount(1, $links);
+        self::assertSame($label, $links->text());
+        self::assertStringStartsWith('/admin/users#:~:text=', (string) $links->attr('href'));
+        foreach (['admin.menu.modules', 'admin.modules.replace', 'admin.modules.update'] as $message) {
+            $url = dirname(self::text($locale)).'/'.$message;
+            $this->client->request('GET', $url);
+            self::assertResponseStatusCodeSame(404);
+            $this->post($url, ['value' => 'Changed']);
+            self::assertResponseStatusCodeSame(404);
+        }
+        $error = $this->post(self::text($locale), ['value' => 'Team {name}']);
+        self::assertSame(self::phrase(t('admin.translation.plain')), $error->filter('.flash-error')->text());
+        self::assertSame(self::phrase(self::MESSAGE), $this->label());
     }
 
     #[Group('ACMS-CORE-1154')]

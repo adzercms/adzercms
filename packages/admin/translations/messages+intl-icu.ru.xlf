@@ -445,6 +445,12 @@
         <target>Вернуть исходный</target>
       </segment>
     </unit>
+    <unit id="admin.translation.plain">
+      <segment>
+        <source>admin.translation.plain</source>
+        <target>Введите текст без подстановок.</target>
+      </segment>
+    </unit>
     <unit id="admin.translation.value">
       <segment>
         <source>admin.translation.value</source>

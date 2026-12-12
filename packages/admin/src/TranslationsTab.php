@@ -53,6 +53,7 @@ final readonly class TranslationsTab implements Tabs
         private RouterInterface $router,
         private PageMap $pageMap,
         private Menus $menus,
+        private TranslationEditor $editor,
     ) {
     }
 
@@ -76,21 +77,35 @@ final readonly class TranslationsTab implements Tabs
 
         $locale = $language->pick($table->value(self::LANGUAGE));
         $stored = $this->texts->stored($locale);
-        $shown = $this->places->shown();
         $site = $this->hosts->target(Hosts::SITE, $this->context);
-        $label = $this->placeLabels($site);
+        $shown = $label = null;
         $rows = [];
 
         foreach ($this->texts->catalogue($locale)->all() as $domain => $messages) {
             foreach ($messages as $message => $catalog) {
+                $place = $this->editor->select($domain, (string) $message, $catalog, $stored[$domain][$message] ?? null);
+                if (null === $place) {
+                    continue;
+                }
                 $text = $stored[$domain][$message] ?? $catalog;
+                $fragment = self::fragment($text);
+                if ([] === $place) {
+                    $shown ??= $this->places->shown();
+                    $label ??= $this->placeLabels($site);
+                    $places = $this->places($shown[$domain][$message] ?? [], $fragment, $site, $label);
+                } else {
+                    $places = [[
+                        'label' => $place['label']->trans($this->translator),
+                        'href' => isset($place['route']) ? $this->router->generate($place['route']).$fragment : null,
+                    ]];
+                }
                 $rows[] = [
                     'domain' => $domain,
                     'message' => (string) $message,
                     'text' => $text,
                     'stored' => isset($stored[$domain][$message]),
                     'href' => null,
-                    'places' => $this->places($shown[$domain][$message] ?? [], self::fragment($text), $site, $label),
+                    'places' => $places,
                 ];
             }
         }
@@ -114,7 +129,7 @@ final readonly class TranslationsTab implements Tabs
             foreach ($this->form->sections($page['fields']) as $section) {
                 foreach ($section['fields'] as $field) {
                     $value = $this->settings->get($field->name);
-                    if ('' !== $value && \in_array($field->type, self::SETTINGS, true)) {
+                    if ('' !== $value && \in_array($field->type, self::SETTINGS, true) && $this->editor->accepts($value)) {
                         $rows[] = [
                             'domain' => null,
                             'message' => $field->name,

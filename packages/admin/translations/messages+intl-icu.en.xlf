@@ -445,6 +445,12 @@
         <target>Restore the original</target>
       </segment>
     </unit>
+    <unit id="admin.translation.plain">
+      <segment>
+        <source>admin.translation.plain</source>
+        <target>Enter text without placeholders.</target>
+      </segment>
+    </unit>
     <unit id="admin.translation.value">
       <segment>
         <source>admin.translation.value</source>
