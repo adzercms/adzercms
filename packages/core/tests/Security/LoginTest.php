@@ -98,8 +98,10 @@ final class LoginTest extends SchemaTestCase
 
         $this->client->request('GET', '/fixture/account');
         self::assertResponseRedirects('/login');
-        $this->client->request('GET', '/fixture/interrupted', server: ['HTTP_SEC_FETCH_MODE' => 'cors']);
-        self::assertResponseRedirects('/login');
+        foreach (['HTTP_SEC_FETCH_MODE' => 'no-cors', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'] as $header => $value) {
+            $this->client->request('GET', '/fixture/interrupted', server: [$header => $value]);
+            self::assertResponseRedirects('/login');
+        }
 
         $this->signIn('89001112233', self::PASSWORD);
         self::assertResponseRedirects('http://localhost/fixture/account', null, 'a script request leaves no address');
