@@ -83,6 +83,8 @@ The first command lists all settings. Secrets are accepted only through stdin. S
 
 SMS and captcha use the first enabled module in list order. Sign-in services, bots and counters all work when enabled.
 
+Users can disconnect a notification bot without setting a password. If the same service also provides their only sign-in method, they must add another sign-in method first.
+
 An enabled counter brings a cookie notice bar to the bottom of the pages: the counter runs from the first page, the bar names the counter services, links the privacy policy from the `legal.privacy_url` setting and has a single accept button. A visitor opts out of cookies in the browser settings. Administrators and impersonated records get neither the bar nor the counters.
 
 ## Sell on OPOTOPO

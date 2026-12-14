@@ -209,6 +209,17 @@ final class ConnectedServicesTest extends SchemaTestCase
     }
 
     #[Group('ACMS-US-0002')]
+    public function testPasswordlessUserCanDisconnectANotificationOnlyBot(): void
+    {
+        $user = $this->record('+7 900 111-22-33')->setPassword(null);
+        $this->em->persist(new ConnectedService($user, 'maxbot', '123', null));
+        $this->em->flush();
+
+        self::assertNull($this->services()->unlink($user, 'maxbot'));
+        self::assertSame([], self::service(ConnectedServiceRepository::class)->of($user));
+    }
+
+    #[Group('ACMS-US-0002')]
     #[Group('ACMS-CORE-0084')]
     public function testLastWayOfSigningInIsNotUnlinked(): void
     {

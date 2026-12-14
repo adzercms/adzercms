@@ -90,8 +90,7 @@ final class ConnectedServices
         }
 
         $ways = array_intersect_key($this->switches->enabled(LoginService::class), $connected);
-        unset($ways[$service]);
-        if (null === $user->getPassword() && [] === $ways) {
+        if (null === $user->getPassword() && isset($ways[$service]) && 1 === \count($ways)) {
             return $this->entries->refusal(t('core.login.last_way'), CabinetEntry::Security);
         }
 
