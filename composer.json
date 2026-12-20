@@ -84,7 +84,7 @@
         "shipmonk/composer-dependency-analyser": "^1.8",
         "symfony/browser-kit": "7.4.*",
         "symfony/process": "7.4.*",
-        "vimeo/psalm": "^7.45"
+        "vimeo/psalm": "^7.45.2"
     },
     "config": {
         "allow-plugins": {
