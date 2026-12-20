@@ -1,10 +1,11 @@
 const { test, expect } = require('@playwright/test');
+const { faults } = require('../faults');
 
 const PAGES = '/admin/pages';
 const PROJECTS = '/builder/projects';
 const READY = '[data-gjs-type="ready-block"]';
 
-let faults = [];
+let caught = [];
 
 const canvas = (page) => page.frameLocator('iframe.gjs-frame');
 
@@ -39,13 +40,11 @@ const hold = (page, line) => expect.poll(
 
 test.beforeEach(async ({ page, isMobile }) => {
     test.skip(isMobile, 'the editor works on a computer screen');
-    faults = [];
-    page.on('console', (message) => message.type() === 'error' && faults.push(message.text()));
-    page.on('pageerror', (error) => faults.push(error.message));
+    caught = faults(page);
 });
 
 test.afterEach(() => {
-    expect(faults, 'the editor runs without script errors').toEqual([]);
+    expect(caught, 'the editor runs without script errors').toEqual([]);
 });
 
 test.describe('a page of the site', () => {
@@ -221,7 +220,7 @@ test.describe('a page of the site', () => {
 
         await upload('fake.png', Buffer.from('not a picture'));
         await expect(refusal, 'a file other than a photo is refused with its reason').toBeVisible();
-        faults = faults.filter((fault) => !/status of 422|^\{"message":/.test(fault));
+        caught = caught.filter((fault) => !/status of 422|^\{"message":/.test(fault));
         await upload('fiber.png', Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'));
         await expect(assets, 'the upload goes first').toHaveCount(listed + 1);
         await expect(refusal).toBeHidden();

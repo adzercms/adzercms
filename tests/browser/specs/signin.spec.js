@@ -1,14 +1,7 @@
 const { test, expect } = require('@playwright/test');
+const { faults } = require('../faults');
 
 test.use({ storageState: { cookies: [], origins: [] } });
-
-const faults = (page) => {
-    const caught = [];
-    page.on('console', (message) => message.type() === 'error' && caught.push(message.text()));
-    page.on('pageerror', (error) => caught.push(error.message));
-
-    return caught;
-};
 
 const entry = async (page) => {
     await page.goto('/');
