@@ -29,8 +29,8 @@ final readonly class Tree
     private const LOCAL = '.env.local';
     private const LOADED = 'SYMFONY_DOTENV_VARS';
     private const LOCKS = '/var/lock/';
-    private const QUEUE = 'refresh';
-    private const HELD = ['entry', 'serve', 'served'];
+    private const QUEUE = 'queue';
+    private const HELD = ['refresh', 'entry', 'serve', 'served'];
     private const ENTERED = 'adzercms.entry';
     private const COVERED = 'ADZERCMS_ENTRY';
     private const REFRESHED = 'ADZERCMS_REFRESHED';

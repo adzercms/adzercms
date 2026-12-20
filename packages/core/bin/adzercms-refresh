@@ -31,8 +31,8 @@ if [ "${ADZERCMS_ENTRY:-}" = "$root" ]; then
     held=1
 else
     mkdir -p var/lock
-    exec 9> var/lock/refresh 8> var/lock/entry 7> var/lock/serve 6> var/lock/served
-    flock 9
+    exec 5> var/lock/queue 9> var/lock/refresh 8> var/lock/entry 7> var/lock/serve 6> var/lock/served
+    flock 5
 fi
 
 rm -rf "$next" "$next.index"
@@ -52,6 +52,7 @@ export APP_BUILD
 (IFS=$nl && set -f && exec "$scripts/adzercms-prepare" $unchecked "$next" $sets)
 
 if [ -z "$held" ]; then
+    flock 9
     flock 8
     flock 7
     flock 6
@@ -63,7 +64,7 @@ fi
 (IFS=$nl && set -f && exec "$next/vendor/bin/adzercms-adopt" "$next" $sets)
 [ $# -eq 0 ] || "$@"
 if [ -z "$held" ]; then
-    exec 8>&- 7>&- 6>&-
+    exec 9>&- 8>&- 7>&- 6>&-
     bin/php bin/console adzercms:cache --prune
 fi
 
