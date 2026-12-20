@@ -46,7 +46,7 @@ final class CheckoutController extends AbstractController
     #[Route('/order', name: 'shop_order_take', methods: ['POST'])]
     public function take(Request $request): Response
     {
-        $order = $this->checkout->take($request->request, (string) $request->getClientIp());
+        $order = $this->checkout->take($request);
         if (\is_array($order)) {
             return $this->page($request->request->all(), $order, Response::HTTP_UNPROCESSABLE_ENTITY);
         }

@@ -23,7 +23,7 @@
             <input type="{{ active.value == 'phone' ? 'tel' : 'email' }}" name="contact" value="{{ contact }}"
                    autocomplete="{{ active.value == 'phone' ? 'tel' : 'email' }}" required autofocus>
         </label>
-        {% include '@Cabinet/cabinet/_captcha.html.twig' %}
+        {{ form_guard() }}
         <button class="wide" type="submit">{{ 'cabinet.register.send'|trans }}</button>
     </form>
 {% endif %}

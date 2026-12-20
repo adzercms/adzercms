@@ -469,6 +469,12 @@
         <target>Search…</target>
       </segment>
     </unit>
+    <unit id="core.form.captcha">
+      <segment>
+        <source>core.form.captcha</source>
+        <target>Confirm that you are not a robot</target>
+      </segment>
+    </unit>
     <unit id="core.form.often">
       <segment>
         <source>core.form.often</source>

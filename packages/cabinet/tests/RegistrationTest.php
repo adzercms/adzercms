@@ -206,6 +206,23 @@ final class RegistrationTest extends SchemaTestCase
         self::assertCount(PublicForm::LIMIT, self::service(NoticeRepository::class)->findBy(['recipient' => array_map(static fn (int $request): string => 'human'.$request.'@example.org', range(0, PublicForm::LIMIT))]));
     }
 
+    #[Group('ACMS-UI-0140')]
+    #[Group('ACMS-US-0001')]
+    #[Group('ACMS-US-0002')]
+    public function testFilledTrapLooksSentWithoutMessage(): void
+    {
+        self::service(OpenPolicy::class)->registration = true;
+        $this->record(self::PHONE, self::MAILBOX);
+        $this->client->followRedirects();
+
+        foreach (['/register' => ['contact', 'stranger@example.org'], '/forgot' => ['login', self::MAILBOX]] as $path => [$field, $value]) {
+            $form = $this->client->request('GET', $path)->filterXPath(\sprintf('//form[.//input[@name="%s"]]', $field))->form();
+            $page = $this->client->submit($form, [$field => $value, PublicForm::TRAP => 'https://spam.test']);
+            self::assertCount(0, $page->filter('.flash-error'), $path);
+        }
+        self::assertCount(0, self::service(NoticeRepository::class)->findAll());
+    }
+
     #[Group('ACMS-CORE-1200')]
     #[Group('ACMS-US-0001')]
     public function testLinkOfContactTakenSinceOpensNoRecord(): void

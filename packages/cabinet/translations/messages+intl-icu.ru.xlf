@@ -559,12 +559,6 @@
         <target>Отправить ссылку снова</target>
       </segment>
     </unit>
-    <unit id="cabinet.register.captcha">
-      <segment>
-        <source>cabinet.register.captcha</source>
-        <target>Подтвердите, что вы не робот</target>
-      </segment>
-    </unit>
     <unit id="cabinet.register.code_label">
       <segment>
         <source>cabinet.register.code_label</source>

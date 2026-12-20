@@ -441,30 +441,6 @@ document.addEventListener('change', event => {
     }
 });
 
-let captchaScript = null;
-
-const captchas = scope => {
-    const widgets = [...scope.querySelectorAll('[data-captcha]:not([data-drawn])')];
-    if (widgets.length === 0) {
-        return;
-    }
-
-    const [first] = widgets;
-    const api = window[first.dataset.captcha];
-    if (!api) {
-        if (!captchaScript) {
-            window[first.dataset.captchaOnload] = () => captchas(document);
-            captchaScript = document.head.appendChild(Object.assign(document.createElement('script'), {src: first.dataset.captchaScript, async: true}));
-        }
-        return;
-    }
-
-    widgets.forEach(widget => {
-        widget.dataset.drawn = '';
-        api.render(widget, {sitekey: widget.dataset.sitekey});
-    });
-};
-
 const running = show => {
     const present = document.querySelector('.running-bar.page');
     if (show && !present) {
@@ -1002,7 +978,6 @@ const enhance = scope => {
     editors(scope);
     conditionals(scope);
     steppers(scope);
-    captchas(scope);
     arrange(scope);
     photos(scope);
 };

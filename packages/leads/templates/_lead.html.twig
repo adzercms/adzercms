@@ -11,7 +11,7 @@
                 {% include '@Theme/_attachments.html.twig' with {label: 'leads.field.files'|trans, allowance: allowance, class: 'field-wide', direct: true} only %}
             {% endif %}
         </div>
-        {{ trap_field() }}
+        {{ form_guard() }}
         <button type="submit">{{ 'leads.window.send'|trans }}</button>
         {{ privacy_note() }}
     </form>

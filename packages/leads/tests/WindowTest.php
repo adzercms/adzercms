@@ -12,8 +12,10 @@ use AdzerCMS\Core\Repository\NoticeRepository;
 use AdzerCMS\Core\Security\CsrfGuard;
 use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Browser;
+use AdzerCMS\Core\Tests\Captcha\Fixture\Ward\WardCaptcha;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\Delivery;
+use AdzerCMS\Core\Tests\HttpAnswers;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Core\Ui\Back;
 use AdzerCMS\Core\Ui\PublicForm;
@@ -29,6 +31,7 @@ use AdzerCMS\Leads\Tests\Fixture\ItemSubject;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Twig\Environment;
 
@@ -170,6 +173,28 @@ final class WindowTest extends SchemaTestCase
 
         self::assertSame(self::phrase('core.form.often'), trim($window->filter('.flash-error')->text()));
         self::assertSame(PublicForm::LIMIT, self::service(LeadRepository::class)->count([]));
+    }
+
+    #[Group('ACMS-LEAD-0010')]
+    #[Group('ACMS-UI-0140')]
+    #[Group('ACMS-CORE-1140')]
+    #[Group('ACMS-CORE-1202')]
+    #[Group('ACMS-US-0040')]
+    public function testEnabledCaptchaTakesOnlyLeadWithPassedCheck(): void
+    {
+        $this->configure(WardCaptcha::enabled());
+
+        $window = $this->fragment(self::WINDOW, self::PAGE);
+        self::assertSame(WardCaptcha::SITE, $window->filter('form [data-captcha]')->attr('data-sitekey'));
+        self::assertCount(1, $window->filter('form script[src*="bundles/core/captcha"]'), 'the widget brings its drawing script');
+
+        $refused = $this->take([Intake::PHONE => '79990000002']);
+        self::assertSame(self::phrase('core.form.captcha'), trim($refused->filter('.flash-error')->text()));
+
+        self::service(HttpAnswers::class)->respond(new JsonMockResponse(['success' => true]));
+        $this->take([Intake::PHONE => '79990000002', WardCaptcha::FIELD => 'answer']);
+        self::assertResponseHeaderSame('HX-Redirect', self::PAGE);
+        self::assertSame(1, self::service(LeadRepository::class)->count([]));
     }
 
     #[Group('ACMS-LEAD-0020')]

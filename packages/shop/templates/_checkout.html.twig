@@ -68,7 +68,7 @@
                         {{ refusal.of(refusals, 'comment') }}
                     </label>
                 </div>
-                {{ trap_field() }}
+                {{ form_guard() }}
                 <button type="submit">{{ 'shop.order.send'|trans }}</button>
                 {{ privacy_note() }}
             </form>

@@ -42,7 +42,7 @@ final class LeadController extends AbstractController
     public function take(Request $request): Response
     {
         $page = Back::of($request, self::HOME);
-        $refusals = $this->intake->take($request->request, $request->files->all(self::FILES), (string) parse_url($page, \PHP_URL_PATH), (string) $request->getClientIp());
+        $refusals = $this->intake->take($request, $request->files->all(self::FILES), (string) parse_url($page, \PHP_URL_PATH));
 
         if ([] !== $refusals) {
             return $this->form($request->request, $refusals);

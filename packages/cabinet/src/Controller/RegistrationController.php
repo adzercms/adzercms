@@ -7,7 +7,6 @@ namespace AdzerCMS\Cabinet\Controller;
 use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Account\ContactOutcome;
 use AdzerCMS\Core\Account\Registration;
-use AdzerCMS\Core\Captcha\Captcha;
 use AdzerCMS\Core\Confirmation\ConfirmationService;
 use AdzerCMS\Core\Confirmation\Purpose;
 use AdzerCMS\Core\Login\Authorizations;
@@ -29,7 +28,6 @@ final class RegistrationController extends AbstractController
         private readonly ConfirmationService $confirmations,
         private readonly Registration $registration,
         private readonly Authorizations $logins,
-        private readonly Captcha $captcha,
         private readonly Entry $entry,
         private readonly Notifier $notifier,
         private readonly PublicForm $form,
@@ -45,8 +43,8 @@ final class RegistrationController extends AbstractController
 
         if ($request->isMethod('POST')) {
             $error = match (true) {
-                !$this->captcha->passed($request) => t('cabinet.register.captcha'),
-                null !== ($often = $this->form->often(self::class, (string) $request->getClientIp())) => $often->reason,
+                PublicForm::trapped($request->request) => null,
+                null !== ($refusal = $this->form->refusal($request, self::class)) => $refusal->reason,
                 default => match ($this->confirmations->requestRegistration($contact)) {
                     ContactOutcome::Sent => null,
                     ContactOutcome::TooOften => t('core.confirmation.too_often'),
@@ -68,7 +66,6 @@ final class RegistrationController extends AbstractController
             'sent' => $request->isMethod('POST') ? null : $request->getSession()->remove(self::SENT),
             'contact' => $contact,
             'error' => $error,
-            'captcha' => $this->captcha->widget(),
             'logins' => $this->logins->enabled(),
             'kinds' => $kinds,
             'active' => \in_array($wanted, $kinds, true) ? $wanted : ($kinds[0] ?? null),

@@ -10,7 +10,7 @@ use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Core\Ui\PublicForm;
 use AdzerCMS\Shop\Entity\Order;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\HttpFoundation\ParameterBag;
+use Symfony\Component\HttpFoundation\Request;
 
 use function Symfony\Component\Translation\t;
 
@@ -46,8 +46,9 @@ final readonly class Checkout
     }
 
     /** @return Order|array<string, Refusal>|null */
-    public function take(ParameterBag $input, string $address): Order|array|null
+    public function take(Request $request): Order|array|null
     {
+        $input = $request->request;
         if (PublicForm::trapped($input)) {
             return null;
         }
@@ -82,9 +83,9 @@ final readonly class Checkout
         if ([] !== $refusals || null === $receipt || null === $payment || null === $phone) {
             return $refusals;
         }
-        $often = $this->form->often(self::class, $address);
-        if (null !== $often) {
-            return [self::FORM => $often];
+        $refusal = $this->form->refusal($request, self::class);
+        if (null !== $refusal) {
+            return [self::FORM => $refusal];
         }
 
         $pickup = Receipt::Pickup === $receipt ? $point : null;

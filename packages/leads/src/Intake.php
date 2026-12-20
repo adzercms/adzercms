@@ -18,6 +18,7 @@ use AdzerCMS\Leads\Entity\LeadAttachment;
 use AdzerCMS\Leads\Repository\StageRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\ParameterBag;
+use Symfony\Component\HttpFoundation\Request;
 
 use function Symfony\Component\Translation\t;
 
@@ -57,8 +58,9 @@ final readonly class Intake
      *
      * @return array<string, Refusal>
      */
-    public function take(ParameterBag $input, array $files, string $page, string $address): array
+    public function take(Request $request, array $files, string $page): array
     {
+        $input = $request->request;
         if (PublicForm::trapped($input)) {
             return [];
         }
@@ -68,7 +70,7 @@ final readonly class Intake
             return $refusals;
         }
 
-        $refusal = $this->subjects->check($input) ?? $this->form->often(self::class, $address);
+        $refusal = $this->subjects->check($input) ?? $this->form->refusal($request, self::class);
         if (null !== $refusal) {
             return [self::FORM => $refusal];
         }

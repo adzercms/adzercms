@@ -11,7 +11,7 @@
     <label>{{ 'cabinet.login.login'|trans }}
         <input type="text" name="login" value="{{ login }}" autocomplete="username" required autofocus>
     </label>
-    {% include '@Cabinet/cabinet/_captcha.html.twig' %}
+    {{ form_guard() }}
     <button class="wide" type="submit">{{ (code ? 'cabinet.reset.send_code' : 'cabinet.reset.send_link')|trans }}</button>
 </form>
 
