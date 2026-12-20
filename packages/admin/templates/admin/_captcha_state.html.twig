@@ -1,0 +1,5 @@
+<div class="section">
+    <div class="section-head"><h3>{{ 'core.captcha.state'|trans }}</h3></div>
+    {% if probe %}<p>{{ badge(probe) }}</p>{% endif %}
+    {% include '@Core/captcha/widget.html.twig' with {captcha: captcha} only %}
+</div>

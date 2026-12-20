@@ -24,4 +24,7 @@ interface CaptchaService extends Switchable
 
     /** @param array<mixed> $answer */
     public function accepted(array $answer): bool;
+
+    /** @param array<mixed> $answer */
+    public function secretRefused(int $status, array $answer): ?bool;
 }

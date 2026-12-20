@@ -103,6 +103,30 @@
         <target>Токен бота</target>
       </segment>
     </unit>
+    <unit id="core.captcha.probe.accepted">
+      <segment>
+        <source>core.captcha.probe.accepted</source>
+        <target>Сервис принимает ключ проверки</target>
+      </segment>
+    </unit>
+    <unit id="core.captcha.probe.open">
+      <segment>
+        <source>core.captcha.probe.open</source>
+        <target>Сервис пропускает любой ответ: посетители не проверяются</target>
+      </segment>
+    </unit>
+    <unit id="core.captcha.probe.refused">
+      <segment>
+        <source>core.captcha.probe.refused</source>
+        <target>Сервис не принимает ключ проверки: формы отказывают всем</target>
+      </segment>
+    </unit>
+    <unit id="core.captcha.probe.silent">
+      <segment>
+        <source>core.captcha.probe.silent</source>
+        <target>Сервис проверки не ответил: формы отказывают всем</target>
+      </segment>
+    </unit>
     <unit id="core.captcha.secret">
       <segment>
         <source>core.captcha.secret</source>
@@ -113,6 +137,12 @@
       <segment>
         <source>core.captcha.site_key</source>
         <target>Ключ страницы</target>
+      </segment>
+    </unit>
+    <unit id="core.captcha.state">
+      <segment>
+        <source>core.captcha.state</source>
+        <target>Проверка на формах сайта</target>
       </segment>
     </unit>
     <unit id="core.category.accounting">

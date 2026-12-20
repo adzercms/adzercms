@@ -21,7 +21,7 @@ use function Symfony\Component\Translation\t;
 
 final class SettingForm
 {
-    private const DROPPED = [Type::Image, Type::Photo, Type::Container, Type::Palette];
+    private const DROPPED = [Type::Image, Type::Photo, Type::Container, Type::Palette, Type::Secret];
 
     /** @var list<TranslatableInterface> */
     private array $faults = [];

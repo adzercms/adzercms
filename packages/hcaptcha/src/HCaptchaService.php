@@ -12,6 +12,8 @@ use function Symfony\Component\Translation\t;
 
 final readonly class HCaptchaService implements CaptchaService, Guided
 {
+    private const SECRET = 'invalid-input-secret';
+
     public function credentials(): array
     {
         return [Key::Site->field(), Key::Secret->field()];
@@ -55,5 +57,10 @@ final readonly class HCaptchaService implements CaptchaService, Guided
     public function accepted(array $answer): bool
     {
         return true === ($answer['success'] ?? null);
+    }
+
+    public function secretRefused(int $status, array $answer): ?bool
+    {
+        return \in_array(self::SECRET, (array) ($answer['error-codes'] ?? []), true) ? true : null;
     }
 }

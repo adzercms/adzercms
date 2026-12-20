@@ -6,6 +6,7 @@ namespace AdzerCMS\Admin\Tests;
 
 use AdzerCMS\Admin\Tests\Fixture\Branches;
 use AdzerCMS\Contracts\Account\Newcomer;
+use AdzerCMS\Contracts\Captcha\Key;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Page;
@@ -35,14 +36,17 @@ use AdzerCMS\Core\Setting\Settings;
 use AdzerCMS\Core\Setting\Toggle;
 use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Browser;
+use AdzerCMS\Core\Tests\Captcha\Fixture\Ward\WardCaptcha;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\Delivery;
+use AdzerCMS\Core\Tests\HttpAnswers;
 use AdzerCMS\Core\Tests\Pictures;
 use AdzerCMS\Core\Tests\Queries;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Core\Tests\Ui\Fixture\Ledger;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Translation\TranslatableMessage;
@@ -597,6 +601,24 @@ final class AdminWebTest extends SchemaTestCase
         self::assertSame('08:00', $settings->get(QuietHours::TO));
     }
 
+    #[Group('ACMS-CORE-0161')]
+    #[Group('ACMS-CORE-1220')]
+    #[Group('ACMS-US-0004')]
+    public function testStoredSecretOfModulePageIsNamedAndDroppedByItsButton(): void
+    {
+        $this->client->loginUser($this->admin);
+        $this->configure(WardCaptcha::enabled());
+        self::service(HttpAnswers::class)->respond([new JsonMockResponse(['success' => false]), new JsonMockResponse(['success' => false])]);
+        $secret = WardCaptcha::SETTINGS.Key::Secret->value;
+
+        $page = $this->client->request('GET', self::SETTINGS.'modules/ward');
+        self::assertSame(self::phrase('theme.secret.stored'), $page->filter(\sprintf('input[name="value[%s]"]', $secret))->attr('placeholder'));
+        self::assertSame(self::phrase('core.captcha.probe.accepted'), trim($page->filter('.subnav-page .badge')->last()->text()), 'the page names the answer of the service');
+
+        $this->client->submit($page->filter(\sprintf('button[name="drop[%s]"]', $secret))->form());
+        self::assertSame('', self::service(Settings::class)->get($secret));
+    }
+
     #[Group('ACMS-CORE-0058')]
     #[Group('ACMS-CORE-0059')]
     #[Group('ACMS-CORE-0161')]
@@ -628,6 +650,7 @@ final class AdminWebTest extends SchemaTestCase
 
         $stored = $this->fragment($dialog);
         self::assertSame('', (string) $stored->filter(\sprintf('input[name="%s"]', $password))->attr('value'), 'the secret does not go out');
+        self::assertSame(self::phrase('theme.secret.stored'), $stored->filter(\sprintf('input[name="%s"]', $password))->attr('placeholder'), 'the field names the stored secret');
         $this->client->submit($stored->selectButton(self::phrase('core.action.save'))->form([$login => 'robot2', $password => '']));
         self::assertSame('robot2', $settings->get(MailChannel::LOGIN));
         self::assertSame('mail-secret', $settings->get(MailChannel::PASSWORD), 'an empty field keeps the stored secret');

@@ -22,7 +22,7 @@ final readonly class PublicForm
     public const LIMIT = 5;
     public const INTERVAL = '10 minutes';
     public const TRAP = 'website';
-    private const GUARD = '@Core/form/guard.html.twig';
+    private const GUARD = '@Core/captcha/guard.html.twig';
 
     public function __construct(
         private RateLimiterFactoryInterface $publicFormLimiter,

@@ -14,6 +14,7 @@ final class WardCaptcha implements CaptchaService
     public const ORIGIN = 'https://ward.test';
     public const FIELD = 'ward-token';
     public const SITE = 'ward-site';
+    public const REFUSED = 'bad-secret';
 
     /** @return array<string, string> */
     public static function enabled(): array
@@ -59,5 +60,10 @@ final class WardCaptcha implements CaptchaService
     public function accepted(array $answer): bool
     {
         return true === ($answer['success'] ?? null);
+    }
+
+    public function secretRefused(int $status, array $answer): bool
+    {
+        return \in_array(self::REFUSED, (array) ($answer['error-codes'] ?? []), true);
     }
 }

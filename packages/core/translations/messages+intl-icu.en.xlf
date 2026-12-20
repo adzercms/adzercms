@@ -103,6 +103,30 @@
         <target>Bot token</target>
       </segment>
     </unit>
+    <unit id="core.captcha.probe.accepted">
+      <segment>
+        <source>core.captcha.probe.accepted</source>
+        <target>The service accepts the secret key</target>
+      </segment>
+    </unit>
+    <unit id="core.captcha.probe.open">
+      <segment>
+        <source>core.captcha.probe.open</source>
+        <target>The service passes any answer: visitors are not checked</target>
+      </segment>
+    </unit>
+    <unit id="core.captcha.probe.refused">
+      <segment>
+        <source>core.captcha.probe.refused</source>
+        <target>The service refuses the secret key: the forms refuse everyone</target>
+      </segment>
+    </unit>
+    <unit id="core.captcha.probe.silent">
+      <segment>
+        <source>core.captcha.probe.silent</source>
+        <target>The check service did not answer: the forms refuse everyone</target>
+      </segment>
+    </unit>
     <unit id="core.captcha.secret">
       <segment>
         <source>core.captcha.secret</source>
@@ -113,6 +137,12 @@
       <segment>
         <source>core.captcha.site_key</source>
         <target>Site key</target>
+      </segment>
+    </unit>
+    <unit id="core.captcha.state">
+      <segment>
+        <source>core.captcha.state</source>
+        <target>Check on the site forms</target>
       </segment>
     </unit>
     <unit id="core.category.accounting">

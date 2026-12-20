@@ -42,7 +42,7 @@
 {% elseif field.type in [constant(type ~ 'Lines'), constant(type ~ 'Markup')] %}
     <textarea {{ named }}>{{ value }}</textarea>
 {% elseif field.type == constant(type ~ 'Secret') %}
-    <input {{ named }} type="text" class="secret" autocomplete="off" spellcheck="false">
+    <input {{ named }} type="text" class="secret" autocomplete="off" spellcheck="false"{% if stored|default(false) %} placeholder="{{ 'theme.secret.stored'|trans }}"{% endif %}>
 {% elseif field.type.picture and pictures|default(null) %}
     {% include '@Theme/_picture.html.twig' with {field: field, id: id, name: name, value: value, route: pictures.route, params: pictures.params|default({}), drop: pictures.drop, pick: pictures.pick|default(false)} only %}
 {% elseif field.type.picture %}

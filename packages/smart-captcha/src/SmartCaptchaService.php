@@ -12,6 +12,8 @@ use function Symfony\Component\Translation\t;
 
 final readonly class SmartCaptchaService implements CaptchaService, Guided
 {
+    private const FORBIDDEN = 403;
+
     public function credentials(): array
     {
         return [Key::Site->field(), Key::Secret->field()];
@@ -55,5 +57,10 @@ final readonly class SmartCaptchaService implements CaptchaService, Guided
     public function accepted(array $answer): bool
     {
         return 'ok' === ($answer['status'] ?? null);
+    }
+
+    public function secretRefused(int $status, array $answer): bool
+    {
+        return self::FORBIDDEN === $status;
     }
 }

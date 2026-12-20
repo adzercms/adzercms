@@ -7,6 +7,7 @@ namespace AdzerCMS\Turnstile\Tests;
 use AdzerCMS\Contracts\Captcha\Key;
 use AdzerCMS\Contracts\Ui\ContentSource;
 use AdzerCMS\Core\Captcha\Captcha;
+use AdzerCMS\Core\Captcha\Probe;
 use AdzerCMS\Core\Module\Switches;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\HttpAnswers;
@@ -54,6 +55,18 @@ final class TurnstileTest extends SchemaTestCase
         self::assertSame('https://challenges.cloudflare.com/turnstile/v0/siteverify', $passed->getRequestUrl());
         self::assertSame('secret=secret-key&response=answer&remoteip=203.0.113.7', $passed->getRequestOptions()['body'] ?? null);
         self::assertFalse($captcha->passed($answered));
+    }
+
+    #[Group('ACMS-CORE-1220')]
+    public function testProbeTellsRefusedSecretFromAcceptedOne(): void
+    {
+        $this->enable();
+        self::service(HttpAnswers::class)->respond([
+            new JsonMockResponse(['success' => false, 'error-codes' => ['invalid-input-secret']], ['http_code' => 400]),
+            new JsonMockResponse(['success' => false, 'error-codes' => ['invalid-input-response']]),
+        ]);
+
+        self::assertSame([Probe::Refused, Probe::Accepted], [self::captcha()->probe(), self::captcha()->probe()]);
     }
 
     private static function captcha(): Captcha

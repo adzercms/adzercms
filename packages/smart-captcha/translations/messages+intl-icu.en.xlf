@@ -4,7 +4,7 @@
     <unit id="smartcaptcha.guide.create">
       <segment>
         <source>smartcaptcha.guide.create</source>
-        <target>Signed in to Yandex Cloud with an active billing account, open https://console.yandex.cloud/link/smartcaptcha, pick a folder, create a captcha with a name and the domain of the site in the list of sites</target>
+        <target>Open https://console.yandex.cloud/link/smartcaptcha, click "Create captcha", enter a name and the domain of the site and click "Create". The captcha checks visitors while payment is connected in Yandex Cloud: without it, it passes everyone</target>
       </segment>
     </unit>
     <unit id="smartcaptcha.guide.keys">

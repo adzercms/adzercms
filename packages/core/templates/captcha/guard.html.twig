@@ -1,0 +1,2 @@
+<input class="trap" type="text" name="{{ trap }}" tabindex="-1" autocomplete="off" aria-hidden="true">
+{% if captcha %}{% include '@Core/captcha/widget.html.twig' with {captcha: captcha} only %}{% endif %}

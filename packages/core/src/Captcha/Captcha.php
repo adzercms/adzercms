@@ -6,6 +6,7 @@ namespace AdzerCMS\Core\Captcha;
 
 use AdzerCMS\Contracts\Captcha\CaptchaService;
 use AdzerCMS\Contracts\Captcha\Key;
+use AdzerCMS\Contracts\Module\Credentials;
 use AdzerCMS\Contracts\Ui\ContentSource;
 use AdzerCMS\Core\Module\Switches;
 use Symfony\Component\HttpFoundation\Request;
@@ -15,6 +16,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 final readonly class Captcha implements ContentSource
 {
     public const ONLOAD = 'adzercmsCaptcha';
+    public const PROBE = 'probe';
     private const TIMEOUT = 10.0;
 
     public function __construct(private Switches $switches, private HttpClientInterface $http)
@@ -55,16 +57,43 @@ final readonly class Captcha implements ContentSource
         if ('' === $token) {
             return false;
         }
+        $answer = $this->answer($service, $credentials, $token, (string) $request->getClientIp());
 
-        try {
-            $answer = $this->http->request('POST', $service->verifier(), [
-                'body' => ['secret' => $credentials->get(Key::Secret->value)] + $service->payload($token, (string) $request->getClientIp()),
-                'timeout' => self::TIMEOUT,
-            ])->toArray(false);
-        } catch (ExceptionInterface) {
-            return false;
+        return null !== $answer && $service->accepted($answer[1]);
+    }
+
+    public function probe(): ?Probe
+    {
+        $active = $this->switches->first(CaptchaService::class);
+        if (null === $active) {
+            return null;
         }
+        [$service, $credentials] = $active;
+        $answer = $this->answer($service, $credentials, self::PROBE, '');
+        if (null === $answer) {
+            return Probe::Silent;
+        }
+        [$status, $body] = $answer;
 
-        return $service->accepted($answer);
+        return $service->accepted($body) ? Probe::Open : match ($service->secretRefused($status, $body)) {
+            true => Probe::Refused,
+            false => Probe::Accepted,
+            null => null,
+        };
+    }
+
+    /** @return array{int, array<mixed>}|null */
+    private function answer(CaptchaService $service, Credentials $credentials, string $token, string $ip): ?array
+    {
+        try {
+            $response = $this->http->request('POST', $service->verifier(), [
+                'body' => ['secret' => $credentials->get(Key::Secret->value)] + $service->payload($token, $ip),
+                'timeout' => self::TIMEOUT,
+            ]);
+
+            return [$response->getStatusCode(), $response->toArray(false)];
+        } catch (ExceptionInterface) {
+            return null;
+        }
     }
 }

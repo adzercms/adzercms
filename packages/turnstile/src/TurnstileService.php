@@ -12,6 +12,9 @@ use function Symfony\Component\Translation\t;
 
 final readonly class TurnstileService implements CaptchaService, Guided
 {
+    private const SECRET = 'invalid-input-secret';
+    private const RESPONSE = 'invalid-input-response';
+
     public function credentials(): array
     {
         return [Key::Site->field(), Key::Secret->field()];
@@ -55,5 +58,16 @@ final readonly class TurnstileService implements CaptchaService, Guided
     public function accepted(array $answer): bool
     {
         return true === ($answer['success'] ?? null);
+    }
+
+    public function secretRefused(int $status, array $answer): ?bool
+    {
+        $codes = (array) ($answer['error-codes'] ?? []);
+
+        return match (true) {
+            \in_array(self::SECRET, $codes, true) => true,
+            \in_array(self::RESPONSE, $codes, true) => false,
+            default => null,
+        };
     }
 }

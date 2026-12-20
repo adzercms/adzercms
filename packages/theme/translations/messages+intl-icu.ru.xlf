@@ -241,6 +241,12 @@
         <target>Фиолетовая</target>
       </segment>
     </unit>
+    <unit id="theme.secret.stored">
+      <segment>
+        <source>theme.secret.stored</source>
+        <target>Сохранён</target>
+      </segment>
+    </unit>
     <unit id="theme.seo.locale">
       <segment>
         <source>theme.seo.locale</source>

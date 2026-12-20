@@ -7,6 +7,7 @@ namespace AdzerCMS\SmartCaptcha\Tests;
 use AdzerCMS\Contracts\Captcha\Key;
 use AdzerCMS\Contracts\Ui\ContentSource;
 use AdzerCMS\Core\Captcha\Captcha;
+use AdzerCMS\Core\Captcha\Probe;
 use AdzerCMS\Core\Module\Switches;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\HttpAnswers;
@@ -65,6 +66,19 @@ final class SmartCaptchaTest extends SchemaTestCase
         self::assertSame(self::ORIGIN.'/validate', $passed->getRequestUrl());
         self::assertSame('secret=secret-key&token=answer&ip=203.0.113.7', $passed->getRequestOptions()['body'] ?? null);
         self::assertFalse($captcha->passed($answered));
+    }
+
+    #[Group('ACMS-CORE-1220')]
+    public function testProbeTellsRefusedSecretAcceptedSecretAndRestrictedMode(): void
+    {
+        $this->enable();
+        self::service(HttpAnswers::class)->respond([
+            new JsonMockResponse(['status' => 'failed', 'message' => 'Authentication failed. Invalid secret.'], ['http_code' => 403]),
+            new JsonMockResponse(['status' => 'failed', 'message' => 'Invalid or expired Token.']),
+            new JsonMockResponse(['status' => 'ok', 'message' => '']),
+        ]);
+
+        self::assertSame([Probe::Refused, Probe::Accepted, Probe::Open], [self::captcha()->probe(), self::captcha()->probe(), self::captcha()->probe()]);
     }
 
     #[Group('ACMS-CORE-1140')]
