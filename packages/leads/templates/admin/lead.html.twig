@@ -1,20 +1,29 @@
 {% extends '@Theme/panel.html.twig' %}
 
 {% import '@Theme/_refusal.html.twig' as refusal %}
+{% import '@Leads/admin/_staging.html.twig' as staging %}
 
 {% block title %}{{ 'leads.lead.title'|trans({number: lead.id}) }}{% endblock %}
 
 {% block heading %}<span class="record-title" id="live-lead-title" data-live>{{ 'leads.lead.title'|trans({number: lead.id}) }} {{ badge(lead.stage) }}</span>{% endblock %}
 
 {% block actions %}
-    <form method="post" action="{{ path('admin_lead_drop', {id: lead.id}) }}"
-          data-confirm="{{ 'leads.lead.drop_confirm'|trans({number: lead.id}) }}">
-        {{ csrf_field() }}<button type="submit" class="danger">{{ 'leads.lead.drop'|trans }}</button>
-    </form>
+    {% if not lead.stage.group.closed %}
+        <button type="button" hx-get="{{ path('admin_lead_close', {id: lead.id}) }}" hx-target="#record">{{ 'leads.lead.close'|trans }}</button>
+    {% endif %}
     {% if offer %}
         <a class="button secondary" href="{{ path('admin_lead_offer', {id: lead.id}) }}" target="_blank" rel="noopener">{{ 'leads.offer.title'|trans }}</a>
     {% endif %}
     <a class="button secondary" href="{{ path('admin_leads') }}">{{ 'core.action.to_list'|trans }}</a>
+    <details class="menu">
+        <summary class="button secondary">{{ 'core.action.more'|trans }}</summary>
+        <nav>
+            <form method="post" action="{{ path('admin_lead_drop', {id: lead.id}) }}"
+                  data-confirm="{{ 'leads.lead.drop_confirm'|trans({number: lead.id}) }}">
+                {{ csrf_field() }}<button type="submit">{{ 'leads.lead.drop'|trans }}</button>
+            </form>
+        </nav>
+    </details>
 {% endblock %}
 
 {% block page %}
@@ -90,18 +99,10 @@
     <div class="section-head">
         <h3>{{ 'leads.lead.handling'|trans }}</h3>
     </div>
-    {% set refused = stages|filter(stage => stage.group == enum('AdzerCMS\\Leads\\StageGroup').Refused)|map(stage => stage.id) %}
     <form method="post" action="{{ path('admin_lead_save', {id: lead.id}) }}">
         {{ csrf_field() }}
         <div class="fields">
-            <label>{{ 'leads.field.stage'|trans }}
-                <select name="stage">
-                    {% for stage in stages %}
-                        <option value="{{ stage.id }}" {{ (input.stage ?? lead.stage.id) == stage.id ? 'selected' }}>{{ stage.label|trans }}</option>
-                    {% endfor %}
-                </select>
-                {{ refusal.of(refusals, 'stage') }}
-            </label>
+            {{ staging.stage(stages, input.stage ?? lead.stage.id, refusals) }}
             <label>{{ 'leads.field.manager'|trans }}
                 <select name="manager">
                     <option value="">{{ cell(null) }}</option>
@@ -119,13 +120,7 @@
                 <input type="text" name="amount" inputmode="decimal" value="{{ input.amount ?? (lead.amount is null ? '' : lead.amount|plain) }}">
                 {{ refusal.of(refusals, 'amount') }}
             </label>
-            <label class="field-wide" data-when="stage={{ refused|join('|') }}">{{ 'leads.field.reason'|trans }}
-                <input type="text" name="reason" list="lead-reasons" maxlength="{{ constant('AdzerCMS\\Leads\\Entity\\Lead::REASON') }}" value="{{ input.reason ?? lead.reason }}">
-                <datalist id="lead-reasons">
-                    {% for reason in reasons %}<option value="{{ reason }}"></option>{% endfor %}
-                </datalist>
-                {{ refusal.of(refusals, 'reason') }}
-            </label>
+            {{ staging.reason(stages, input.reason ?? lead.reason, reasons, refusals, 'lead-reasons') }}
         </div>
         <button type="submit">{{ 'core.action.save'|trans }}</button>
     </form>

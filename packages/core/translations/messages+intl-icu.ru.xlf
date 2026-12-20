@@ -49,6 +49,12 @@
         <target>Изменить</target>
       </segment>
     </unit>
+    <unit id="core.action.more">
+      <segment>
+        <source>core.action.more</source>
+        <target>Ещё</target>
+      </segment>
+    </unit>
     <unit id="core.action.rescan">
       <segment>
         <source>core.action.rescan</source>

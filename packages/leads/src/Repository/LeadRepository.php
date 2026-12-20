@@ -71,7 +71,9 @@ class LeadRepository extends ServiceEntityRepository
             ->addSelect('s')
             ->join('l.stage', 's')
             ->where('l.id <> :lead')
+            ->andWhere('s.group <> :spam')
             ->setParameter('lead', $lead->getId())
+            ->setParameter('spam', StageGroup::Spam->value)
             ->orderBy('l.id', \SortDirection::Descending);
 
         $match = $builder->expr()->orX();

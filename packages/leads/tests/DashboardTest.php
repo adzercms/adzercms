@@ -20,9 +20,10 @@ final class DashboardTest extends LeadsTestCase
 
     /** @param list<string> $names */
     #[Group('ACMS-LEAD-0016')]
+    #[Group('ACMS-LEAD-0021')]
     #[Group('ACMS-US-0041')]
     #[DataProvider('slices')]
-    public function testTileCountsItsSliceByInstanceDayAndLeadsToItInDashboardTab(Slice $slice, array $names): void
+    public function testTileCountsItsSliceWithoutSpamByInstanceDayAndLeadsToItInDashboardTab(Slice $slice, array $names): void
     {
         self::mockTime('2026-10-12 09:00');
         $this->assign($this->lead(StageGroup::Done, 'Глеб'), null, now('2026-10-20 10:00'));
@@ -32,6 +33,7 @@ final class DashboardTest extends LeadsTestCase
         $this->lead(StageGroup::Fresh, 'Дина');
         self::mockTime('2026-10-22 00:00');
         $this->lead(StageGroup::Fresh, 'Анна');
+        $this->assign($this->lead(StageGroup::Spam, 'Ева'), null, now('2026-10-21 10:00'));
         self::mockTime('2026-10-22 12:00');
 
         $label = self::phrase('leads.dashboard.'.$slice->value);

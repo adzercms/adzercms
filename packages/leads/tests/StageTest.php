@@ -28,11 +28,11 @@ final class StageTest extends LeadsTestCase
         self::assertResponseHeaderSame('HX-Redirect', self::TAB);
         $this->post(self::STAGES.'/new', ['label' => 'Замер', 'group' => StageGroup::Work->value]);
         $work = self::service(StageRepository::class)->ofGroup(StageGroup::Work);
-        self::assertSame([self::phrase(StageGroup::Fresh->label()), self::phrase(StageGroup::Work->label()), 'Звонок', 'Замер', self::phrase(StageGroup::Done->label()), self::phrase(StageGroup::Refused->label())], $this->labels());
+        self::assertSame([self::phrase(StageGroup::Fresh->label()), self::phrase(StageGroup::Work->label()), 'Звонок', 'Замер', self::phrase(StageGroup::Done->label()), self::phrase(StageGroup::Refused->label()), self::phrase(StageGroup::Spam->label())], $this->labels());
 
         $listing = $this->post(self::STAGES.'/order', [Order::FIELD => [(string) $work[2]->getId(), (string) $work[0]->getId(), (string) $work[1]->getId()]]);
         self::assertSame(
-            [self::phrase(StageGroup::Fresh->label()), 'Замер', self::phrase(StageGroup::Work->label()), 'Звонок', self::phrase(StageGroup::Done->label()), self::phrase(StageGroup::Refused->label())],
+            [self::phrase(StageGroup::Fresh->label()), 'Замер', self::phrase(StageGroup::Work->label()), 'Звонок', self::phrase(StageGroup::Done->label()), self::phrase(StageGroup::Refused->label()), self::phrase(StageGroup::Spam->label())],
             $listing->filter('tbody tr td:nth-child(2)')->each(static fn (Crawler $cell): string => trim($cell->text())),
         );
     }

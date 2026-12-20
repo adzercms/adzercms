@@ -1,0 +1,14 @@
+{% import '@Leads/admin/_staging.html.twig' as staging %}
+
+{% include '@Theme/_modal_header.html.twig' with {title: 'leads.close.title'|trans({number: lead.id})} only %}
+
+<div class="modal-body">
+    <form hx-post="{{ path('admin_lead_close', {id: lead.id}) }}" hx-target="#record">
+        {{ csrf_field() }}
+        <div class="fields">
+            {{ staging.stage(stages, input.stage ?? null, refusals) }}
+            {{ staging.reason(stages, input.reason ?? '', reasons, refusals, 'lead-close-reasons') }}
+        </div>
+        <button type="submit">{{ 'leads.lead.close'|trans }}</button>
+    </form>
+</div>

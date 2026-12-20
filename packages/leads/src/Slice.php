@@ -14,11 +14,12 @@ enum Slice: string
     case Fresh = 'new';
     case Work = 'work';
     case Closed = 'closed';
+    case Spam = 'spam';
     case Overdue = 'overdue';
     case Today = 'today';
     case Week = 'week';
 
-    public const FUNNEL = [self::Fresh, self::Work, self::Closed];
+    public const LISTING = [self::Fresh, self::Work, self::Closed, self::Spam];
     public const WATCH = [self::Fresh, self::Overdue, self::Today, self::Week];
 
     private const WEEK = 7;
@@ -32,8 +33,8 @@ enum Slice: string
     public function groups(): array
     {
         return match ($this) {
-            self::Overdue => array_values(array_filter(StageGroup::cases(), static fn (StageGroup $group): bool => self::Closed !== $group->slice())),
-            self::Today, self::Week => StageGroup::cases(),
+            self::Overdue => array_values(array_filter(StageGroup::cases(), static fn (StageGroup $group): bool => !$group->closed())),
+            self::Today, self::Week => array_filter(StageGroup::cases(), static fn (StageGroup $group): bool => StageGroup::Spam !== $group),
             default => array_values(array_filter(StageGroup::cases(), fn (StageGroup $group): bool => $group->slice() === $this)),
         };
     }

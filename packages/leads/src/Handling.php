@@ -11,6 +11,7 @@ use AdzerCMS\Core\Repository\UserRepository;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Leads\Entity\Lead;
 use AdzerCMS\Leads\Entity\LeadEntry;
+use AdzerCMS\Leads\Entity\Stage;
 use AdzerCMS\Leads\Repository\StageRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\ParameterBag;
@@ -43,10 +44,22 @@ final readonly class Handling
         return $this->logins->ofMany($this->users->admins());
     }
 
+    /** @return list<Stage> */
+    public function stages(Lead $lead): array
+    {
+        return array_values(array_filter($this->stages->funnel(), static fn (Stage $stage): bool => !$stage->getGroup()->closed() || $stage === $lead->getStage()));
+    }
+
+    /** @return list<Stage> */
+    public function outcomes(): array
+    {
+        return array_values(array_filter($this->stages->funnel(), static fn (Stage $stage): bool => $stage->getGroup()->closed()));
+    }
+
     /** @return array<string, Refusal> */
     public function save(Lead $lead, User $author, ParameterBag $input): array
     {
-        $stage = $this->stages->find($input->getInt(self::STAGE));
+        $stage = self::chosen($this->stages($lead), $input);
         $manager = $input->getInt(self::MANAGER);
         $chosen = array_find($this->users->admins(), static fn (User $admin): bool => $admin->getId() === $manager);
         $due = trim($input->getString(self::DUE));
@@ -59,26 +72,32 @@ final readonly class Handling
             self::MANAGER => 0 !== $manager && null === $chosen ? new Refusal(t('leads.refusal.manager')) : null,
             self::DUE => '' === $due || (false !== $at && $at->format(self::DUE_FORMAT) === $due) ? null : new Refusal(t('leads.refusal.due')),
             self::AMOUNT => '' === $amount || null !== Money::parse($amount) ? null : new Refusal(t('leads.refusal.amount')),
-            self::REASON => StageGroup::Refused === $stage?->getGroup() && ('' === $reason || mb_strlen($reason) > Lead::REASON)
-                ? new Refusal(t('leads.refusal.reason', ['limit' => Lead::REASON]))
-                : null,
+            self::REASON => self::unreasoned($stage, $reason),
         ]);
         if ([] !== $refusals || null === $stage) {
             return $refusals;
         }
 
-        $was = $this->shown($lead);
-        $lead->handle($stage, $chosen, '' === $due || false === $at ? null : $at, Money::parse($amount), '' === $reason ? null : $reason);
-        $changes = [];
-        foreach ($this->shown($lead) as $field => $now) {
-            if ($was[$field] !== $now) {
-                $changes[] = ['field' => $field, 'was' => $was[$field], 'now' => $now];
-            }
+        $this->record($lead, $author, static fn () => $lead->handle($stage, $chosen, '' === $due || false === $at ? null : $at, Money::parse($amount), '' === $reason ? null : $reason));
+
+        return [];
+    }
+
+    /** @return array<string, Refusal> */
+    public function close(Lead $lead, User $author, ParameterBag $input): array
+    {
+        $stage = self::chosen($this->outcomes(), $input);
+        $reason = trim($input->getString(self::REASON));
+
+        $refusals = array_filter([
+            self::STAGE => null === $stage ? new Refusal(t('leads.refusal.stage')) : null,
+            self::REASON => self::unreasoned($stage, $reason),
+        ]);
+        if ([] !== $refusals || null === $stage) {
+            return $refusals;
         }
-        if ([] !== $changes) {
-            $this->em->persist(new LeadEntry($lead, $author, changes: $changes));
-        }
-        $this->em->flush();
+
+        $this->record($lead, $author, static fn () => $lead->move($stage, '' === $reason ? null : $reason));
 
         return [];
     }
@@ -94,6 +113,38 @@ final readonly class Handling
         $this->em->flush();
 
         return null;
+    }
+
+    /** @param \Closure(): void $change */
+    private function record(Lead $lead, User $author, \Closure $change): void
+    {
+        $was = $this->shown($lead);
+        $change();
+        $changes = [];
+        foreach ($this->shown($lead) as $field => $now) {
+            if ($was[$field] !== $now) {
+                $changes[] = ['field' => $field, 'was' => $was[$field], 'now' => $now];
+            }
+        }
+        if ([] !== $changes) {
+            $this->em->persist(new LeadEntry($lead, $author, changes: $changes));
+        }
+        $this->em->flush();
+    }
+
+    /** @param list<Stage> $stages */
+    private static function chosen(array $stages, ParameterBag $input): ?Stage
+    {
+        $id = $input->getInt(self::STAGE);
+
+        return array_find($stages, static fn (Stage $stage): bool => $stage->getId() === $id);
+    }
+
+    private static function unreasoned(?Stage $stage, string $reason): ?Refusal
+    {
+        return StageGroup::Refused === $stage?->getGroup() && ('' === $reason || mb_strlen($reason) > Lead::REASON)
+            ? new Refusal(t('leads.refusal.reason', ['limit' => Lead::REASON]))
+            : null;
     }
 
     /** @return array<string, ?string> */

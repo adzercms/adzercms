@@ -1,0 +1,24 @@
+{% macro stage(stages, selected, refusals) %}
+    {% import '@Theme/_refusal.html.twig' as refusal %}
+    <label>{{ 'leads.field.stage'|trans }}
+        <select name="stage" required>
+            {% if not selected %}<option value=""></option>{% endif %}
+            {% for stage in stages %}
+                <option value="{{ stage.id }}" {{ selected == stage.id ? 'selected' }}>{{ stage.label|trans }}</option>
+            {% endfor %}
+        </select>
+        {{ refusal.of(refusals, 'stage') }}
+    </label>
+{% endmacro %}
+
+{% macro reason(stages, value, reasons, refusals, list) %}
+    {% import '@Theme/_refusal.html.twig' as refusal %}
+    {% set refused = stages|filter(stage => stage.group == enum('AdzerCMS\\Leads\\StageGroup').Refused)|map(stage => stage.id) %}
+    <label class="field-wide" data-when="stage={{ refused|join('|') }}">{{ 'leads.field.reason'|trans }}
+        <input type="text" name="reason" list="{{ list }}" maxlength="{{ constant('AdzerCMS\\Leads\\Entity\\Lead::REASON') }}" value="{{ value }}">
+        <datalist id="{{ list }}">
+            {% for reason in reasons %}<option value="{{ reason }}"></option>{% endfor %}
+        </datalist>
+        {{ refusal.of(refusals, 'reason') }}
+    </label>
+{% endmacro %}

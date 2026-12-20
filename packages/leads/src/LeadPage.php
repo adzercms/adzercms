@@ -11,7 +11,6 @@ use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Leads\Entity\Lead;
 use AdzerCMS\Leads\Repository\LeadEntryRepository;
 use AdzerCMS\Leads\Repository\LeadRepository;
-use AdzerCMS\Leads\Repository\StageRepository;
 
 final readonly class LeadPage
 {
@@ -20,7 +19,6 @@ final readonly class LeadPage
         private Handling $handling,
         private LeadRepository $leads,
         private LeadEntryRepository $entries,
-        private StageRepository $stages,
         private LeadSettings $settings,
         private LoginNames $logins,
         private Offer $offer,
@@ -51,10 +49,27 @@ final readonly class LeadPage
             'others' => $this->leads->sameClient($lead),
             'entries' => $entries,
             'authors' => $this->logins->ofMany(array_values($authors)),
-            'stages' => $this->stages->funnel(),
+            'stages' => $this->handling->stages($lead),
             'managers' => $this->handling->managers(),
             'reasons' => $this->settings->reasons(),
             'offer' => $this->offer->available(),
+            'refusals' => $refusals,
+            'input' => $input,
+        ];
+    }
+
+    /**
+     * @param array<string, Refusal> $refusals
+     * @param array<string, mixed>   $input
+     *
+     * @return array<string, mixed>
+     */
+    public function closing(Lead $lead, array $refusals, array $input): array
+    {
+        return [
+            'lead' => $lead,
+            'stages' => $this->handling->outcomes(),
+            'reasons' => $this->settings->reasons(),
             'refusals' => $refusals,
             'input' => $input,
         ];

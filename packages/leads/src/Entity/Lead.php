@@ -170,13 +170,18 @@ class Lead
 
     public function handle(Stage $stage, ?User $manager, ?\DateTimeImmutable $due, ?string $amount, ?string $reason): void
     {
+        $this->move($stage, $reason);
+        $this->manager = $manager;
+        $this->due = $due;
+        $this->amount = $amount;
+    }
+
+    public function move(Stage $stage, ?string $reason): void
+    {
         if ($stage !== $this->stage) {
             $this->stage = $stage;
             $this->staged = now();
         }
-        $this->manager = $manager;
-        $this->due = $due;
-        $this->amount = $amount;
         $this->reason = StageGroup::Refused === $stage->getGroup() ? $reason : null;
     }
 

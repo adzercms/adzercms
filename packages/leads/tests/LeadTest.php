@@ -62,12 +62,14 @@ final class LeadTest extends LeadsTestCase
     }
 
     #[Group('ACMS-LEAD-0015')]
+    #[Group('ACMS-LEAD-0021')]
     #[Group('ACMS-US-0041')]
-    public function testOtherLeadsOfClientMatchByPhoneOrEmail(): void
+    public function testOtherLeadsOfClientMatchByPhoneOrEmailWithoutSpam(): void
     {
         $lead = $this->lead(StageGroup::Fresh, 'Анна', '79990000002', 'anna@site.test');
         $byPhone = $this->lead(StageGroup::Done, 'Анна', '79990000002');
         $byEmail = $this->lead(StageGroup::Work, 'Аня', null, 'anna@site.test');
+        $this->lead(StageGroup::Spam, 'Анна', '79990000002', 'anna@site.test');
         $this->lead(StageGroup::Fresh, 'Борис', '79990000003', 'boris@site.test');
 
         self::assertSame(
@@ -83,7 +85,7 @@ final class LeadTest extends LeadsTestCase
         $number = (int) $this->lead(StageGroup::Work, 'Анна', '79990000002')->getId();
         $this->post(self::LIST.'/'.$number.'/note', [Handling::NOTE => 'Перезвонить']);
 
-        $drop = $this->arrive(self::LIST.'/'.$number)->filter('form[data-confirm]');
+        $drop = $this->arrive(self::LIST.'/'.$number)->filter('.card-actions details.menu form[data-confirm]');
         self::assertSame(self::phrase('leads.lead.drop_confirm', ['number' => $number]), $drop->attr('data-confirm'));
         $this->post((string) $drop->attr('action'));
 
@@ -206,6 +208,35 @@ final class LeadTest extends LeadsTestCase
         yield 'refusal without a reason' => [StageGroup::Refused, '', true, 'Не дозвонились'];
         yield 'refusal with a reason' => [StageGroup::Refused, 'Купили у соседа', false, 'Купили у соседа'];
         yield 'another group' => [StageGroup::Work, 'Дорого', false, null];
+    }
+
+    #[Group('ACMS-LEAD-0005')]
+    #[Group('ACMS-US-0041')]
+    #[DataProvider('closings')]
+    public function testClosedStageGoesByCloseDialogOfOpenLeadAndHandlingKeepsOpenOnes(bool $dialog, StageGroup $group, bool $taken): void
+    {
+        $lead = $this->lead(StageGroup::Fresh, 'Анна', '79990000002');
+        $page = self::LIST.'/'.$lead->getId();
+        $close = $this->arrive($page)->filter('.card-actions button[hx-get]');
+
+        self::assertSame(self::phrase('leads.lead.close'), trim($close->text()));
+        self::assertSame(
+            array_map(static fn (StageGroup $closed): string => self::phrase($closed->label()), [StageGroup::Done, StageGroup::Refused, StageGroup::Spam]),
+            $this->fragment((string) $close->attr('hx-get'))->filter('select[name="'.Handling::STAGE.'"] option:not([value=""])')->each(static fn (Crawler $option): string => trim($option->text())),
+        );
+        $this->post($dialog ? $page.'/close' : $page, [Handling::STAGE => self::service(StageRepository::class)->first($group)->getId()]);
+
+        self::assertSame($taken ? $group : StageGroup::Fresh, $this->reread($lead)->getStage()->getGroup());
+        self::assertCount($taken && $group->closed() ? 0 : 1, $this->arrive($page)->filter('.card-actions button[hx-get]'));
+    }
+
+    /** @return iterable<string, array{bool, StageGroup, bool}> */
+    public static function closings(): iterable
+    {
+        yield 'closed stage by the dialog' => [true, StageGroup::Spam, true];
+        yield 'open stage by the dialog' => [true, StageGroup::Work, false];
+        yield 'closed stage by handling' => [false, StageGroup::Done, false];
+        yield 'open stage by handling' => [false, StageGroup::Work, true];
     }
 
     #[Group('ACMS-LEAD-0007')]

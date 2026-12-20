@@ -51,7 +51,7 @@ final class LeadController extends AbstractController
     #[Route('', name: self::LIST, methods: ['GET'])]
     public function index(Request $request): Response
     {
-        $context = $this->rows->listing($request, self::LIST, Slice::FUNNEL);
+        $context = $this->rows->listing($request, self::LIST, Slice::LISTING);
 
         if ($request->headers->has('HX-Request')) {
             return $this->render('@Leads/admin/_listing.html.twig', $context);
@@ -63,7 +63,7 @@ final class LeadController extends AbstractController
     #[Route('/export', name: 'admin_leads_export', methods: ['GET'])]
     public function export(Request $request): StreamedResponse
     {
-        return $this->export->response($request, self::LIST, Slice::FUNNEL);
+        return $this->export->response($request, self::LIST, Slice::LISTING);
     }
 
     #[Route('/attachment/{id}', name: 'admin_lead_attachment', requirements: ['id' => '\d+'], methods: ['GET'])]
@@ -107,6 +107,24 @@ final class LeadController extends AbstractController
         $this->addFlash('success', t('leads.flash.saved', ['number' => $lead->getId()]));
 
         return $this->redirectToRoute(self::LEAD, ['id' => $lead->getId()]);
+    }
+
+    #[Route('/{id}/close', name: 'admin_lead_close', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function close(Lead $lead, #[CurrentUser] User $user, Request $request): Response
+    {
+        $refusals = [];
+
+        if ($request->isMethod('POST')) {
+            $refusals = $this->handling->close($lead, $user, $request->request);
+
+            if ([] === $refusals) {
+                $this->addFlash('success', t('leads.flash.closed', ['number' => $lead->getId()]));
+
+                return Fragment::go($this->generateUrl(self::LIST));
+            }
+        }
+
+        return $this->render('@Leads/admin/_close.html.twig', $this->page->closing($lead, $refusals, $request->request->all()));
     }
 
     #[Route('/{id}/note', name: 'admin_lead_note', requirements: ['id' => '\d+'], methods: ['POST'])]

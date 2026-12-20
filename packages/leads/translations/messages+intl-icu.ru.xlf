@@ -7,6 +7,12 @@
         <target>+ Заявка</target>
       </segment>
     </unit>
+    <unit id="leads.close.title">
+      <segment>
+        <source>leads.close.title</source>
+        <target>Закрытие заявки {number}</target>
+      </segment>
+    </unit>
     <unit id="leads.column.number">
       <segment>
         <source>leads.column.number</source>
@@ -157,6 +163,12 @@
         <target>Заявка {number} заведена</target>
       </segment>
     </unit>
+    <unit id="leads.flash.closed">
+      <segment>
+        <source>leads.flash.closed</source>
+        <target>Заявка {number} закрыта</target>
+      </segment>
+    </unit>
     <unit id="leads.flash.dropped">
       <segment>
         <source>leads.flash.dropped</source>
@@ -205,6 +217,12 @@
         <target>Отказ</target>
       </segment>
     </unit>
+    <unit id="leads.group.spam">
+      <segment>
+        <source>leads.group.spam</source>
+        <target>Спам</target>
+      </segment>
+    </unit>
     <unit id="leads.group.work">
       <segment>
         <source>leads.group.work</source>
@@ -215,6 +233,12 @@
       <segment>
         <source>leads.lead.client</source>
         <target>Клиент</target>
+      </segment>
+    </unit>
+    <unit id="leads.lead.close">
+      <segment>
+        <source>leads.lead.close</source>
+        <target>Закрыть</target>
       </segment>
     </unit>
     <unit id="leads.lead.details">
@@ -467,6 +491,12 @@
       <segment>
         <source>leads.slice.overdue</source>
         <target>Просроченные ({count})</target>
+      </segment>
+    </unit>
+    <unit id="leads.slice.spam">
+      <segment>
+        <source>leads.slice.spam</source>
+        <target>Спам ({count})</target>
       </segment>
     </unit>
     <unit id="leads.slice.today">

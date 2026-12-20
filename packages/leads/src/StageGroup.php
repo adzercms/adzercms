@@ -16,6 +16,7 @@ enum StageGroup: string implements Badged
     case Work = 'work';
     case Done = 'done';
     case Refused = 'refused';
+    case Spam = 'spam';
 
     public function label(): TranslatableInterface
     {
@@ -29,6 +30,7 @@ enum StageGroup: string implements Badged
             self::Work => 'warning',
             self::Done => State::Done->badge(),
             self::Refused => 'danger',
+            self::Spam => 'secondary',
         };
     }
 
@@ -38,6 +40,15 @@ enum StageGroup: string implements Badged
             self::Fresh => Slice::Fresh,
             self::Work => Slice::Work,
             self::Done, self::Refused => Slice::Closed,
+            self::Spam => Slice::Spam,
+        };
+    }
+
+    public function closed(): bool
+    {
+        return match ($this) {
+            self::Fresh, self::Work => false,
+            self::Done, self::Refused, self::Spam => true,
         };
     }
 
