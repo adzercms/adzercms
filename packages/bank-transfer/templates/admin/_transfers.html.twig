@@ -1,4 +1,4 @@
-{% embed '@Theme/_table.html.twig' %}
+{% embed '@Theme/_table.html.twig' with {live: true} %}
     {% block row %}
         <tr>
             <td class="{{ table.aside('comment') }}">

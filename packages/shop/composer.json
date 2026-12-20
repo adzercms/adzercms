@@ -39,7 +39,8 @@
         "adzercms/payments": "^1.0"
     },
     "suggest": {
-        "adzercms/payments": "online payment of orders"
+        "adzercms/payments": "online payment of orders",
+        "adzercms/realtime": "orders as live entities"
     },
     "autoload": {
         "psr-4": {

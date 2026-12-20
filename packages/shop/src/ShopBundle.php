@@ -7,6 +7,7 @@ namespace AdzerCMS\Shop;
 use AdzerCMS\Contracts\Module\CoreKind;
 use AdzerCMS\Contracts\Module\Kind;
 use AdzerCMS\Contracts\Module\Module;
+use AdzerCMS\Realtime\LiveEntities;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
@@ -22,6 +23,10 @@ final class ShopBundle extends Module
     {
         $container->services()->defaults()->autowire()->autoconfigure()
             ->load('AdzerCMS\\Shop\\', '../src/')
-            ->exclude(['../src/Entity/', '../src/ShopBundle.php']);
+            ->exclude(['../src/Entity/', '../src/ShopBundle.php', '../src/LiveOrders.php']);
+
+        if (interface_exists(LiveEntities::class)) {
+            $container->services()->set(LiveOrders::class)->autowire()->autoconfigure();
+        }
     }
 }

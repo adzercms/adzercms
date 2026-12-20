@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop\Tests;
 
+use AdzerCMS\Realtime\Tests\Heralded;
 use AdzerCMS\Shop\Controller\Admin\OrderController;
 use AdzerCMS\Shop\Entity\Order;
+use AdzerCMS\Shop\LiveOrders;
 use AdzerCMS\Shop\Orders;
 use AdzerCMS\Shop\OrderSlice;
 use AdzerCMS\Shop\OrderStatus;
@@ -17,6 +19,8 @@ use Symfony\Component\DomCrawler\Crawler;
 
 final class OrderAdminTest extends ShopTestCase
 {
+    use Heralded;
+
     private const LIST = '/admin/shop/orders';
 
     protected function setUp(): void
@@ -45,6 +49,24 @@ final class OrderAdminTest extends ShopTestCase
         );
         self::assertEqualsCanonicalizing(['Анна', 'Борис'], self::names($page));
         self::assertEqualsCanonicalizing(['Дина', 'Егор'], self::names($this->fragment(self::LIST.'?'.Orders::SLICE.'='.OrderSlice::Closed->value)));
+    }
+
+    #[Group('ACMS-SHOP-0029')]
+    #[Group('ACMS-UI-0196')]
+    #[Group('ACMS-US-0043')]
+    public function testNewOrderAndStatusChangeRefreshListOfOperators(): void
+    {
+        $this->herald(new LiveOrders());
+        $staff = [['staff:localhost']];
+
+        $order = $this->order('Анна', PaymentMethod::OnReceipt);
+        self::assertSame($staff, $this->released(), 'a new order reaches the list and the menu counter of the operators');
+
+        $order->stage(OrderStatus::InProgress);
+        $this->em->flush();
+        self::assertSame($staff, $this->released(), 'the status change moves the order to its tab');
+
+        self::assertCount(1, $this->arrive(self::LIST)->filter('#rows[data-live]'), 'the order list is a live block');
     }
 
     #[Group('ACMS-US-0043')]

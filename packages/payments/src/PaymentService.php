@@ -308,7 +308,15 @@ final class PaymentService
 
     public function cancelStale(): int
     {
-        return $this->payments->cancelStale(now());
+        return $this->em->wrapInTransaction(function (): int {
+            $stale = $this->payments->lockStale(now());
+            foreach ($stale as $payment) {
+                $payment->setStatus(PaymentStatus::Cancelled);
+            }
+            $this->em->flush();
+
+            return \count($stale);
+        });
     }
 
     /** @return array{settled: list<string>, failures: list<string>} */

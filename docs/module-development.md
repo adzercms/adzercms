@@ -288,7 +288,7 @@ A `Type::Markup` text shows the current value of `{{module.key}}` wherever it's 
 
 ## Real-time page updates
 
-A part of a page that changes without the user doing anything is a live block: an element with an `id` and the `data-live` attribute. With the `realtime` module installed, a service implementing `AdzerCMS\Realtime\LiveEntities` declares the entities whose changes refresh live blocks. `fields()` maps an entity class to the fields whose changes count; an empty list means any change. `owner()` names the user whose pages refresh, and `staff()` refreshes the operators' pages as well. Creating and removing a declared entity always counts. The module lists `adzercms/realtime` in `suggest` and registers the service only when the interface exists:
+A part of a page that changes without the user doing anything is a live block: an element with an `id` and the `data-live` attribute. With the `realtime` module installed, a service implementing `AdzerCMS\Realtime\LiveEntities` declares the entities whose changes refresh live blocks. `fields()` maps an entity class to the fields whose changes count; an empty list means any change. `owner()` names the user whose pages refresh, and `staff()` refreshes the operators' pages as well. Creating and removing a declared entity always counts. A menu item counter is a live block of the panel, so a module with a counter declares the entities it counts. The module lists `adzercms/realtime` in `suggest` and registers the service only when the interface exists:
 
 ```php
 if (interface_exists(LiveEntities::class)) {

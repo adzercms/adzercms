@@ -85,7 +85,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/bank-transfer",
-                "reference": "0dbbd491b6ea4a6b4405b7fe6c3e00e241aeaf6d"
+                "reference": "731e0d20a05b5364a3d18dbb38e631621a2501e0"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -107,6 +107,9 @@
             },
             "require-dev": {
                 "adzercms/admin": "^1.0"
+            },
+            "suggest": {
+                "adzercms/realtime": "payments as live entities of the transfer list"
             },
             "type": "adzercms-module",
             "extra": {
@@ -1569,7 +1572,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/shop",
-                "reference": "3fa2021c1eea761186d09fbb2434cb8f87b3e991"
+                "reference": "05107a2cdad3021d6fb264d2dfcc98e701ece4df"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1600,7 +1603,8 @@
                 "adzercms/payments": "^1.0"
             },
             "suggest": {
-                "adzercms/payments": "online payment of orders"
+                "adzercms/payments": "online payment of orders",
+                "adzercms/realtime": "orders as live entities"
             },
             "type": "adzercms-module",
             "extra": {

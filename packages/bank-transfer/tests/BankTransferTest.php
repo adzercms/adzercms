@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\BankTransfer\Tests;
 
 use AdzerCMS\BankTransfer\BankTransferService;
+use AdzerCMS\BankTransfer\LiveTransfers;
 use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Browser;
 use AdzerCMS\Core\Tests\Configuration;
@@ -18,6 +19,7 @@ use AdzerCMS\Payments\PaymentRevoked;
 use AdzerCMS\Payments\PaymentRevoking;
 use AdzerCMS\Payments\PaymentService;
 use AdzerCMS\Payments\PaymentStatus;
+use AdzerCMS\Realtime\Tests\Heralded;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\DomCrawler\Crawler;
@@ -28,6 +30,7 @@ final class BankTransferTest extends SchemaTestCase
     use Accounts;
     use Browser;
     use Configuration;
+    use Heralded;
 
     private const BACK = 'https://village.example.org/balance';
     private const CARD = '2200 0000 0000 0000';
@@ -136,6 +139,31 @@ final class BankTransferTest extends SchemaTestCase
         self::assertResponseStatusCodeSame(404);
         self::assertCount(2, $this->events, 'the repeat credits nothing');
         self::assertSame(PaymentStatus::Pending, $this->reread($awaiting)->getStatus());
+    }
+
+    #[Group('ACMS-PAY-0054')]
+    #[Group('ACMS-UI-0196')]
+    #[Group('ACMS-US-0066')]
+    public function testNewExpiredAndConfirmedTransfersRefreshListOfOperators(): void
+    {
+        $this->herald(new LiveTransfers());
+        $staff = [['staff:localhost']];
+
+        self::mockTime('2026-08-10 10:00');
+        $this->order('payer-1');
+        self::assertSame($staff, $this->released(), 'a new transfer reaches the list and the menu counter of the operators');
+
+        self::mockTime('2026-08-12 10:00');
+        self::command('adzercms:payments')->execute([]);
+        self::assertSame($staff, $this->released(), 'the cancellation by the term moves the transfer to its tab');
+
+        $awaiting = $this->order('payer-2');
+        $this->released();
+        self::service(PaymentService::class)->conclude(new PaymentCallback($awaiting->getNumber(), PaymentStatus::Confirmed));
+        self::assertSame($staff, $this->released(), 'the confirmed transfer leaves the list of every operator');
+
+        $this->admin();
+        self::assertCount(1, $this->client->request('GET', '/admin/transfers')->filter('#rows[data-live]'), 'the transfer list is a live block');
     }
 
     /** @return iterable<string, array{string, PaymentStatus}> */

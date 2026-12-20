@@ -8,34 +8,20 @@ use AdzerCMS\Leads\Handling;
 use AdzerCMS\Leads\LiveLeads;
 use AdzerCMS\Leads\Repository\StageRepository;
 use AdzerCMS\Leads\StageGroup;
-use AdzerCMS\Realtime\Channels;
-use AdzerCMS\Realtime\Hub;
-use AdzerCMS\Realtime\LiveChanges;
-use AdzerCMS\Realtime\Tests\Fixture\HeraldHub;
-use Doctrine\ORM\Events;
+use AdzerCMS\Realtime\Tests\Heralded;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\HttpFoundation\ParameterBag;
 
 final class LiveLeadsTest extends LeadsTestCase
 {
+    use Heralded;
+
     private const STAFF = [['staff:localhost']];
-
-    private HeraldHub $hub;
-
-    private LiveChanges $changes;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->hub = new HeraldHub();
-        $this->changes = new LiveChanges(new Hub([$this->hub]), new Channels('http://localhost'), [new LiveLeads()]);
-        $this->em->getEventManager()->addEventListener([Events::onFlush, Events::postFlush], $this->changes);
-    }
-
-    protected function tearDown(): void
-    {
-        $this->em->getEventManager()->removeEventListener([Events::onFlush, Events::postFlush], $this->changes);
-        parent::tearDown();
+        $this->herald(new LiveLeads());
     }
 
     #[Group('ACMS-LEAD-0019')]
@@ -54,17 +40,5 @@ final class LiveLeadsTest extends LeadsTestCase
 
         self::assertNull($handling->note($lead, $this->operator, 'Перезвонить завтра'));
         self::assertSame(self::STAFF, $this->released(), 'the note goes to the operators');
-    }
-
-    /**
-     * @phpstan-impure
-     *
-     * @return list<list<string>>
-     */
-    private function released(): array
-    {
-        $this->changes->release();
-
-        return $this->hub->released();
     }
 }

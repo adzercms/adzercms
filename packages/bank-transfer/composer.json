@@ -28,6 +28,9 @@
     "require-dev": {
         "adzercms/admin": "^1.0"
     },
+    "suggest": {
+        "adzercms/realtime": "payments as live entities of the transfer list"
+    },
     "provide": {
         "adzercms/payment-implementation": "self.version"
     },

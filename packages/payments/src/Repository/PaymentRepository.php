@@ -8,6 +8,8 @@ use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Payments\Entity\Payment;
 use AdzerCMS\Payments\PaymentStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\LockMode;
+use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -72,17 +74,17 @@ class PaymentRepository extends ServiceEntityRepository
         return (int) $this->ofMethod($method, $status)->select('COUNT(p.id)')->getQuery()->getSingleScalarResult();
     }
 
-    public function cancelStale(\DateTimeImmutable $now): int
+    /** @return list<Payment> */
+    public function lockStale(\DateTimeImmutable $now): array
     {
-        return (int) $this->createQueryBuilder('p')
-            ->update()
-            ->set('p.status', ':cancelled')
+        return $this->createQueryBuilder('p')
             ->where('p.status = :pending')
             ->andWhere('p.expiresAt <= :now')
-            ->setParameter('cancelled', PaymentStatus::Cancelled->value)
             ->setParameter('pending', PaymentStatus::Pending->value)
             ->setParameter('now', $now)
             ->getQuery()
-            ->execute();
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->setHint(Query::HINT_REFRESH, true)
+            ->getResult();
     }
 }
