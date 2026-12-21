@@ -110,7 +110,8 @@ for migration in $migrations; do
     entities=$( { git ls-files -- '*/src/Entity/*.php' | grep -v "^$package/" || true; find vendor -path '*/src/Entity/*.php'; } )
     core=$(printf '%s\n' "$entities" | grep -E '^(packages|vendor/adzercms)/core/src/Entity/' | tables)
     modules=$(printf '%s\n' "$entities" | grep -vE '^(packages|vendor/adzercms)/core/src/Entity/' | tables)
-    [ -z "$modules" ] || refuse 'migration changes a table of another module, it belongs to the set of the table owner' "$(grep -lizP \
+    case " ${ADZERCMS_MIGRATION_HANDOVER:-} " in *" $migration "*) modules= ;; esac
+    [ -z "$modules" ] || refuse 'migration changes a table of another module, it belongs to the set of the table owner; a module handing its table or rows over names the file in ADZERCMS_MIGRATION_HANDOVER' "$(grep -lizP \
         "Table::editor\(\)\s*->setUnquotedName\('($modules)'|(getTable|TableByUnquotedName)\(\s*'($modules)'|(INSERT INTO|UPDATE|DELETE FROM|ALTER TABLE|DROP TABLE)\s+[\`\"]?($modules)\b" \
         "$migration" || true)"
     [ -z "$core" ] || refuse 'migration changes the schema of a core table, it belongs to the core set' "$(grep -lizP \

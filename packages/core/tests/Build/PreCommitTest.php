@@ -64,7 +64,7 @@ final class PreCommitTest extends TestCase
 
     #[Group('ACMS-CORE-1104')]
     #[DataProvider('migrations')]
-    public function testMigrationChangesOnlyTheTablesOfItsModule(bool $neighbour, string $table, bool $passes): void
+    public function testMigrationChangesOnlyTheTablesOfItsModule(bool $neighbour, string $table, string $named, bool $passes): void
     {
         $this->migration("\$this->addSql('UPDATE {$table} SET name = name');");
         if ($neighbour) {
@@ -73,15 +73,16 @@ final class PreCommitTest extends TestCase
         }
         $this->git('add', self::MIGRATION);
 
-        $this->assertGate($passes, self::MIGRATION);
+        $this->assertGate($passes, self::MIGRATION, ['ADZERCMS_MIGRATION_HANDOVER' => $named]);
     }
 
-    /** @return iterable<string, array{bool, string, bool}> */
+    /** @return iterable<string, array{bool, string, string, bool}> */
     public static function migrations(): iterable
     {
-        yield 'a table of another module' => [true, 'products', false];
-        yield 'a table of its own beside another module' => [true, 'banners', true];
-        yield 'a tree without entities of other modules' => [false, 'banners', true];
+        yield 'a table of another module' => [true, 'products', '', false];
+        yield 'a table handed over by a file the commit names' => [true, 'products', self::MIGRATION, true];
+        yield 'a table of its own beside another module' => [true, 'banners', '', true];
+        yield 'a tree without entities of other modules' => [false, 'banners', '', true];
     }
 
     #[Group('ACMS-CORE-0932')]
