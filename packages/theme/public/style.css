@@ -728,11 +728,12 @@ button:disabled { opacity: 0.5; pointer-events: none; }
     color: inherit;
     text-align: center;
     overflow-wrap: inherit;
+    container-type: inline-size;
 }
 :is(a, button).stat-card { transition: border-color 0.15s, box-shadow 0.15s; }
 :is(a, button).stat-card:hover { background: var(--surface); border-color: var(--primary); box-shadow: var(--shadow-sm); text-decoration: none; }
 
-.stat-value { font-size: 1.75rem; font-weight: 600; }
+.stat-value { font-size: min(1.75rem, 17cqi); font-weight: 600; }
 .stat-value strong { font-weight: inherit; }
 .stat-word { font-size: 1.05rem; }
 .stat-sub { font-size: 12px; color: var(--text-gray); margin-top: 0.2rem; }
@@ -1651,7 +1652,7 @@ form[data-steps] [data-step]:not(.current) { display: none; }
     .amounts { grid-template-columns: repeat(3, 1fr); }
     .stats { grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); gap: 0.5rem; }
     .stat-card { padding: 0.6rem 0.4rem; }
-    .stat-value { font-size: 1.25rem; }
+    .stat-value { font-size: min(1.25rem, 17cqi); }
     .stat-label { font-size: 10px; }
     .subscribe { justify-items: stretch; }
     .subscribe .qr { justify-self: center; }
