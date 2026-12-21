@@ -53,6 +53,20 @@ class BalanceAccountRepository extends ServiceEntityRepository implements Identi
         return $numbers;
     }
 
+    public function together(int $user): ?BalanceAccount
+    {
+        $records = $this->getEntityManager()->getUnitOfWork();
+        $held = $records->tryGetById($user, BalanceAccount::class);
+
+        if (false === $held) {
+            $users = [$user, ...array_map(intval(...), array_keys($records->getIdentityMap()[User::class] ?? []))];
+            $this->findBy(['user' => array_values(array_unique(array_filter($users, static fn (int $id): bool => false === $records->tryGetById($id, BalanceAccount::class))))]);
+            $held = $records->tryGetById($user, BalanceAccount::class);
+        }
+
+        return $held instanceof BalanceAccount ? $held : null;
+    }
+
     public function findByNumber(string $number): ?User
     {
         return $this->findOneBy(['number' => $number])?->getUser();

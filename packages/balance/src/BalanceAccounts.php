@@ -39,18 +39,12 @@ final class BalanceAccounts
         return $account;
     }
 
-    /** @param list<User> $users */
-    public function load(array $users): void
-    {
-        $this->accounts->findBy(['user' => $users]);
-    }
-
     public function of(User $user): BalanceAccount
     {
         $opened = $this->opened[$user] ?? null;
 
         return (null !== $opened && $this->em->contains($opened) ? $opened : null)
-            ?? $this->accounts->find($user->getId())
+            ?? $this->accounts->together((int) $user->getId())
             ?? $this->late($user);
     }
 

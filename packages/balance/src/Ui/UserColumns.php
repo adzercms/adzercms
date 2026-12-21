@@ -42,11 +42,8 @@ final readonly class UserColumns implements Columns
 
     public function cells(array $subjects): array
     {
-        $users = $this->users->findBy(['id' => $subjects]);
-        $this->accounts->load($users);
-
         $cells = [];
-        foreach ($users as $user) {
+        foreach ($this->users->findBy(['id' => $subjects]) as $user) {
             $balance = $this->accounts->of($user)->getBalance();
             $cells[(int) $user->getId()] = [self::BALANCE => new Cell($this->sums->rubles($balance), min(0, Money::compare($balance, '0')), true)];
         }
