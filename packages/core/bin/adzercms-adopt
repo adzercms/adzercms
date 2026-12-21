@@ -5,7 +5,9 @@ copy=$(cd "${1:?copy of the instance}" && pwd -P)
 shift
 : "${APP_BUILD:?build of the copy}"
 
-if "$(dirname "$(readlink -f "$0")")/adzercms-stale" "$copy"; then
+scripts=$(dirname "$(readlink -f "$0")")
+if "$scripts/adzercms-stale" "$copy"; then
+    cp "$scripts/../config/hold.php" var/lock/hold.php
     mv vendor "$copy/vendor.live"
     mv "$copy/vendor" vendor
     sha256sum "$copy/composer.lock" | cut -d' ' -f1 > var/composer.installed

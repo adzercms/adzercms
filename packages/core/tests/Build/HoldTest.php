@@ -43,6 +43,7 @@ final class HoldTest extends TestCase
         }
         PHP;
     private const STEP = __DIR__.'/Fixture/step';
+    private const CORE = '/vendor/adzercms/core';
 
     private string $root;
     /** @var list<resource> */
@@ -56,6 +57,7 @@ final class HoldTest extends TestCase
         $files->mkdir($root.'/var/lock');
         $this->root = realpath($root) ?: self::fail('the instance root is not made');
         $files->copy(\dirname(__DIR__, 3).'/skeleton/config/hold.php', $this->root.'/config/hold.php');
+        $files->symlink(\dirname(__DIR__, 2), $this->root.self::CORE);
         $files->dumpFile($this->root.'/public/index.php', self::ENTRY);
         $files->dumpFile($this->root.'/bin/console', self::ENTRY);
     }
@@ -69,10 +71,16 @@ final class HoldTest extends TestCase
 
     #[Group('ACMS-CORE-0964')]
     #[Group('ACMS-CORE-0966')]
-    public function testClosedEntryAnswersRequestWith503AndHoldsJobUntilOpened(): void
+    #[DataProvider('dependencies')]
+    public function testClosedEntryAnswersRequestWith503AndHoldsJobUntilOpened(bool $moving): void
     {
         $address = $this->serve();
         $this->close();
+        if ($moving) {
+            $files = new Filesystem();
+            $files->copy($this->root.self::CORE.'/config/hold.php', $this->root.'/var/lock/hold.php');
+            $files->remove($this->root.'/vendor');
+        }
 
         self::assertSame([503, true, ''], $this->get($address));
         $job = $this->console();
@@ -85,6 +93,13 @@ final class HoldTest extends TestCase
 
         self::assertSame("entered\n", $job->getOutput());
         self::assertSame([200, false, "entered\n"], $this->get($address));
+    }
+
+    /** @return iterable<string, array{bool}> */
+    public static function dependencies(): iterable
+    {
+        yield 'dependencies in place' => [false];
+        yield 'dependencies on the move' => [true];
     }
 
     #[Group('ACMS-CORE-0964')]
