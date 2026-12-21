@@ -23,7 +23,7 @@
 
 ## Что нужно
 
-- PHP 8.4 или 8.5 с расширениями `intl` и `sodium`
+- PHP 8.4 или 8.5 с расширениями `bcmath`, `intl`, `mbstring`, `sodium`, `xmlwriter` и `zip`
 - Composer 2
 - MySQL, MariaDB или PostgreSQL
 - По желанию: Valkey или Redis для сессий, [GeoLite2-City](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data), чтобы показывать город входа

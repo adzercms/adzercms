@@ -23,7 +23,7 @@ Version 1.0 is still in development: the module API may change before it ships.
 
 ## Requirements
 
-- PHP 8.4 or 8.5 with `intl` and `sodium`
+- PHP 8.4 or 8.5 with `bcmath`, `intl`, `mbstring`, `sodium`, `xmlwriter` and `zip`
 - Composer 2
 - MySQL, MariaDB or PostgreSQL
 - Optional: Valkey or Redis for sessions, [GeoLite2-City](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data) to show the sign-in city
