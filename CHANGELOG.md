@@ -8,6 +8,8 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 - Sites can limit the translation editor to plain public texts and name the page or block of each text before its first view.
 
+- `Hostname::host()` of the core checks the host of a machine an operator enters: a fully qualified name or an IP address
+
 - First public version: the core, contracts, project template, admin, cabinet, theme and the modules listed in [Modules](README.md#modules)
 - `adzercms/organizations`, `adzercms/invoices`, `adzercms/dadata`, `adzercms/sber`, `adzercms/tbank-business`: requisites of organizations filled in by INN, invoices, acts and reconciliation acts for them, payments confirmed by the statement of SberBusiness or T-Business
 - `adzercms/balance`: a balance of each user with an account number that also signs in — top-ups by the payment modules with preset amounts, the history of operations, changes and corrections by the administrator, a notice of each credit and of its revocation; a module records its own movements through `Ledger` with the kinds of its `LedgerKinds` service, takes a payment from the balance and returns it through `Spending`, keeps a part of the balance from other modules through its `Reserve` service, adds its parts to the pages at `Places`, its tabs and the kinds an administrator enters through `OperatorEntry`

@@ -33,6 +33,14 @@ final class Hostname
         return '' !== $tld && !ctype_digit($tld) && false !== filter_var($ascii, \FILTER_VALIDATE_DOMAIN, \FILTER_FLAG_HOSTNAME);
     }
 
+    /** @psalm-taint-escape ssrf */
+    public static function host(string $name): ?string
+    {
+        $ascii = self::ascii($name);
+
+        return self::isFqdn($ascii) || false !== filter_var($ascii, \FILTER_VALIDATE_IP) ? $ascii : null;
+    }
+
     public static function relative(string $name, string $zone): string
     {
         $name = self::unicode($name);

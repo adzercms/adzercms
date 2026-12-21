@@ -7,6 +7,7 @@ namespace AdzerCMS\Core\Tests\Account;
 use AdzerCMS\Core\Account\Hostname;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 final class HostnameTest extends TestCase
@@ -29,5 +30,18 @@ final class HostnameTest extends TestCase
     public function testFqdnIsHostNameOfTwoLabelsAndMoreWithNonNumericTld(string $name, bool $fqdn): void
     {
         self::assertSame($fqdn, Hostname::isFqdn($name));
+    }
+
+    #[Group('ACMS-CORE-0907')]
+    #[TestWith(['Роутер.пример.рф', 'xn--e1arfcif.xn--e1afmkfd.xn--p1ai'])]
+    #[TestWith([' 192.0.2.1 ', '192.0.2.1'])]
+    #[TestWith(['2001:db8::1', '2001:db8::1'])]
+    #[TestWith(['localhost', null])]
+    #[TestWith(['user@192.0.2.1', null])]
+    #[TestWith(['192.0.2.1/rest', null])]
+    #[TestWith(['192.0.2.1:8443', null])]
+    public function testHostIsPunycodeFqdnOrAddress(string $name, ?string $host): void
+    {
+        self::assertSame($host, Hostname::host($name));
     }
 }
