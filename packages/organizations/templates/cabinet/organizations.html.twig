@@ -1,0 +1,7 @@
+{% extends '@Theme/panel.html.twig' %}
+
+{% block title %}{{ 'organizations.title'|trans }}{% endblock %}
+
+{% block page %}
+{% include '@Organizations/_organizations.html.twig' with {table: table, rows: rows, scope: scope, actions: actions} only %}
+{% endblock %}

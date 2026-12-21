@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="ru">
+  <file id="messages.ru">
+    <unit id="sber.certificate">
+      <segment>
+        <source>sber.certificate</source>
+        <target>Сертификат до</target>
+      </segment>
+    </unit>
+    <unit id="sber.client_id">
+      <segment>
+        <source>sber.client_id</source>
+        <target>Идентификатор приложения</target>
+      </segment>
+    </unit>
+    <unit id="sber.client_secret">
+      <segment>
+        <source>sber.client_secret</source>
+        <target>Секрет приложения</target>
+      </segment>
+    </unit>
+    <unit id="sber.consent_revoked">
+      <segment>
+        <source>sber.consent_revoked</source>
+        <target>Согласие владельца счёта отозвано либо истекло: {cause}</target>
+      </segment>
+    </unit>
+    <unit id="sber.container">
+      <segment>
+        <source>sber.container</source>
+        <target>Сертификат шифрования</target>
+      </segment>
+    </unit>
+    <unit id="sber.guide.activate">
+      <segment>
+        <source>sber.guide.activate</source>
+        <target>В личном кабинете Sber API («Все продукты и услуги» → «Сбербанк API» → «Sber API») откройте карточку сервиса и нажмите «Активировать»</target>
+      </segment>
+    </unit>
+    <unit id="sber.guide.certificate">
+      <segment>
+        <source>sber.guide.certificate</source>
+        <target>В блоке «Сертификаты шифрования» нажмите «Сгенерировать сертификат», задайте пароль, нажмите «Создать сертификат» и «Скачать файл сертификата»; загрузите файл в поле «Сертификат шифрования», пароль — в поле «Пароль контейнера»</target>
+      </segment>
+    </unit>
+    <unit id="sber.guide.client">
+      <segment>
+        <source>sber.guide.client</source>
+        <target>Кнопкой «Сменить» учётных данных скопируйте Client_id в поле «Идентификатор приложения» и Client_secret — в поле «Секрет приложения»; секрет показывается один раз после «Обновить» и «Сгенерировать» у поля Client_secret</target>
+      </segment>
+    </unit>
+    <unit id="sber.guide.connect">
+      <segment>
+        <source>sber.guide.connect</source>
+        <target>Руководителем либо сотрудником с доверенностью в СберБизнесе откройте https://sbi.sberbank.ru:9443/ic/dcb/index.html#/shop/all-products?product_code=api, нажмите «Подключить Sber API», отметьте набор «Компаниям», укажите телефон, почту и ответственного, нажмите «Создать» и подпишите заявление кодом из SMS либо токеном</target>
+      </segment>
+    </unit>
+    <unit id="sber.guide.consent">
+      <segment>
+        <source>sber.guide.consent</source>
+        <target>Откройте {url} и нажмите «Дать согласие»: СберБизнес запросит у владельца счёта доступ к выписке</target>
+      </segment>
+    </unit>
+    <unit id="sber.guide.redirect">
+      <segment>
+        <source>sber.guide.redirect</source>
+        <target>В блоке «Параметры промышленного сервиса» нажмите карандаш у Redirect URI, впишите {url} и нажмите «Сохранить»</target>
+      </segment>
+    </unit>
+    <unit id="sber.issued">
+      <segment>
+        <source>sber.issued</source>
+        <target>Выдача токенов</target>
+      </segment>
+    </unit>
+    <unit id="sber.no_consent">
+      <segment>
+        <source>sber.no_consent</source>
+        <target>Согласия владельца счёта нет</target>
+      </segment>
+    </unit>
+    <unit id="sber.no_container">
+      <segment>
+        <source>sber.no_container</source>
+        <target>Сертификат шифрования не загружен</target>
+      </segment>
+    </unit>
+    <unit id="sber.no_tokens">
+      <segment>
+        <source>sber.no_tokens</source>
+        <target>Банк не выдал токены: {cause}</target>
+      </segment>
+    </unit>
+    <unit id="sber.secret_changed">
+      <segment>
+        <source>sber.secret_changed</source>
+        <target>Смена секрета</target>
+      </segment>
+    </unit>
+    <unit id="sber.secret_unchanged">
+      <segment>
+        <source>sber.secret_unchanged</source>
+        <target>Банк не сменил секрет приложения: {cause}</target>
+      </segment>
+    </unit>
+    <unit id="sber.state">
+      <segment>
+        <source>sber.state</source>
+        <target>Состояние связи с банком</target>
+      </segment>
+    </unit>
+    <unit id="sber.unconfigured">
+      <segment>
+        <source>sber.unconfigured</source>
+        <target>Сперва — идентификатор и секрет приложения, сертификат шифрования</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

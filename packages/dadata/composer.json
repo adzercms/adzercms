@@ -1,0 +1,45 @@
+{
+    "name": "adzercms/dadata",
+    "type": "adzercms-module",
+    "description": "DaData requisites directory: company and bank details by INN and BIC",
+    "keywords": [
+        "adzercms",
+        "symfony",
+        "dadata",
+        "requisites",
+        "inn"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4",
+        "adzercms/contracts": "^1.0",
+        "adzercms/organizations": "^1.0",
+        "symfony/dependency-injection": "7.4.*",
+        "symfony/http-client-contracts": "^3.7",
+        "symfony/translation": "7.4.*"
+    },
+    "provide": {
+        "adzercms/directory-implementation": "self.version"
+    },
+    "autoload": {
+        "psr-4": {
+            "AdzerCMS\\DaData\\": "src/"
+        }
+    },
+    "extra": {
+        "adzercms": {
+            "bundle": "AdzerCMS\\DaData\\DaDataBundle",
+            "description": {
+                "ru": "Справочник реквизитов DaData: реквизиты организаций и банков по ИНН и БИК"
+            },
+            "categories": ["data"],
+            "title": {
+                "en": "DaData",
+                "ru": "DaData"
+            }
+        },
+        "branch-alias": {
+            "dev-main": "1.0.x-dev"
+        }
+    }
+}

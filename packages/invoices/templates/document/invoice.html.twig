@@ -1,0 +1,75 @@
+<div class="doc">
+    <table class="doc-bank">
+        <tr>
+            <td colspan="2" style="width: 62%;">{{ seller.bankName }}<br><span class="doc-label">{{ 'invoices.document.payee_bank'|trans }}</span></td>
+            <td class="doc-cell" style="width: 10%;">{{ 'invoices.document.bik'|trans }}</td>
+            <td style="width: 28%;">{{ seller.bankBik }}</td>
+        </tr>
+        <tr>
+            <td style="width: 31%;">{{ 'invoices.inn'|trans({inn: seller.inn}) }}</td>
+            <td style="width: 31%;">{% if seller.kpp %}{{ 'invoices.document.kpp'|trans({kpp: seller.kpp}) }}{% endif %}</td>
+            <td class="doc-cell">{{ 'invoices.document.account'|trans }}</td>
+            <td>{{ seller.bankCorrespondent }}</td>
+        </tr>
+        <tr>
+            <td colspan="2">{{ seller.name }}<br><span class="doc-label">{{ 'invoices.document.payee'|trans }}</span></td>
+            <td class="doc-cell">{{ 'invoices.document.account'|trans }}</td>
+            <td>{{ seller.bankAccount }}</td>
+        </tr>
+    </table>
+
+    <div class="doc-title">{{ 'invoices.document.invoice_title'|trans({number: invoice.number, date: invoice.issuedAt}) }}</div>
+
+    {% include '@Invoices/document/_parties.html.twig' with {roles: {seller: 'invoices.document.supplier'|trans, payer: 'invoices.document.buyer'|trans}} %}
+
+    <table class="doc-table">
+        <thead>
+            <tr>
+                <th class="doc-num">№</th>
+                <th>{{ 'invoices.document.item'|trans }}</th>
+                <th class="doc-qty">{{ 'invoices.document.quantity'|trans }}</th>
+                <th class="doc-unit">{{ 'invoices.document.unit'|trans }}</th>
+                <th class="doc-sum">{{ 'invoices.document.price'|trans }}</th>
+                <th class="doc-sum">{{ 'invoices.document.sum'|trans }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="doc-num">1</td>
+                <td>{{ invoice.purpose }}</td>
+                <td class="doc-qty">1</td>
+                <td class="doc-unit">{{ 'invoices.document.piece'|trans }}</td>
+                <td class="doc-sum">{{ invoice.amount|exact }}</td>
+                <td class="doc-sum">{{ invoice.amount|exact }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <table class="doc-totals">
+        <tr><td>{{ 'invoices.document.total'|trans({amount: invoice.amount|exact})|raw }}</td></tr>
+        <tr><td>{{ vat }}</td></tr>
+        <tr><td>{{ 'invoices.document.due_total'|trans({amount: invoice.amount|exact})|raw }}</td></tr>
+    </table>
+
+    <div class="doc-words">{{ words }}</div>
+
+    {% if basis %}<div class="doc-note">{{ basis }}</div>{% endif %}
+
+    <table class="doc-signs">
+        <tr>
+            <td style="width: 60%;">
+                {% include '@Invoices/document/_sign.html.twig' with {
+                    role: directorPost ?: 'invoices.document.director'|trans, name: director, mark: signature
+                } %}
+                {% include '@Invoices/document/_sign.html.twig' with {
+                    role: 'invoices.document.accountant'|trans, name: accountant|default(director), mark: signature
+                } %}
+                {% if stamp %}<img class="doc-stamp" src="{{ stamp }}" alt="">{% endif %}
+            </td>
+            <td style="width: 40%; text-align: right;">
+                <img class="doc-qr-code" src="{{ qr }}" alt="">
+                <div class="doc-hint">{{ 'invoices.document.qr'|trans }}</div>
+            </td>
+        </tr>
+    </table>
+</div>

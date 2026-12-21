@@ -1,0 +1,51 @@
+{% set names = withUser ? logins(rows|map(row => row.user)) : [] %}
+{% embed '@Theme/_table.html.twig' %}
+    {% block above %}
+        <div class="stats">
+            <div class="stat-card">
+                <span class="stat-value">{{ totals.issued|money }}</span>
+                <span class="stat-label">{{ 'invoices.total.issued'|trans }}</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value plus">{{ totals.paid|money }}</span>
+                <span class="stat-label">{{ 'invoices.total.paid'|trans }}</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value">{{ totals.pending|money }}</span>
+                <span class="stat-label">{{ 'invoices.total.pending'|trans }}</span>
+            </div>
+        </div>
+    {% endblock %}
+
+    {% block row %}
+        <tr>
+            <td><a href="{{ path('invoice_show', {id: row.id}) }}"><strong>{{ row.number }}</strong></a></td>
+            {% if withUser %}
+                <td class="{{ table.aside('user') }}">{% include '@Theme/_user.html.twig' with {user: row.user, name: names[row.user.id]} only %}</td>
+            {% endif %}
+            <td class="{{ table.aside('payer') }}">{{ clip(row.payerRequisites.name, 30) }}</td>
+            <td class="{{ table.aside('issued') }}">{{ 'core.moment.day'|trans({at: row.issuedAt}) }}</td>
+            <td>{{ amount(row.amount, signed = false) }}</td>
+            <td>
+                {{ badge(row.status) }}
+                {% if row.actNumber %}<br>{{ clip('invoices.act_number'|trans({number: row.actNumber}), 20, 'muted') }}{% endif %}
+            </td>
+            <td class="row-actions">
+                {% if operator and not row.paid %}
+                    <form method="post" action="{{ path('admin_invoice_pay', {id: row.id}) }}"
+                          data-confirm="{{ 'invoices.confirm.pay'|trans({number: row.number, amount: row.amount|money}) }}">
+                        {{ csrf_field() }}{{ back_field() }}
+                        <button type="submit">{{ 'invoices.action.pay'|trans }}</button>
+                    </form>
+                {% endif %}
+                {% if row.pending %}
+                    <form method="post" action="{{ path(operator ? 'admin_invoice_cancel' : 'cabinet_invoice_cancel', {id: row.id}) }}"
+                          data-confirm="{{ 'invoices.confirm.cancel'|trans({number: row.number}) }}">
+                        {{ csrf_field() }}{{ back_field() }}
+                        <button type="submit" class="danger">{{ 'invoices.action.cancel'|trans }}</button>
+                    </form>
+                {% endif %}
+            </td>
+        </tr>
+    {% endblock %}
+{% endembed %}

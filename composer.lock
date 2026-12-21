@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "866a0e0c45ff35353d3fad5ffe3779e8",
+    "content-hash": "4fb7c7392493c6f2e0b1e6f320bb4ed7",
     "packages": [
         {
             "name": "adzercms/admin",
@@ -518,6 +518,65 @@
             }
         },
         {
+            "name": "adzercms/dadata",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/dadata",
+                "reference": "c1e7f9c99616b2170d21573c3c536167fa71b640"
+            },
+            "require": {
+                "adzercms/contracts": "^1.0",
+                "adzercms/organizations": "^1.0",
+                "php": ">=8.4",
+                "symfony/dependency-injection": "7.4.*",
+                "symfony/http-client-contracts": "^3.7",
+                "symfony/translation": "7.4.*"
+            },
+            "provide": {
+                "adzercms/directory-implementation": "self.version"
+            },
+            "type": "adzercms-module",
+            "extra": {
+                "adzercms": {
+                    "bundle": "AdzerCMS\\DaData\\DaDataBundle",
+                    "description": {
+                        "ru": "Справочник реквизитов DaData: реквизиты организаций и банков по ИНН и БИК"
+                    },
+                    "categories": [
+                        "data"
+                    ],
+                    "title": {
+                        "en": "DaData",
+                        "ru": "DaData"
+                    }
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "AdzerCMS\\DaData\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "DaData requisites directory: company and bank details by INN and BIC",
+            "keywords": [
+                "adzercms",
+                "dadata",
+                "inn",
+                "requisites",
+                "symfony"
+            ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
             "name": "adzercms/dompdf",
             "version": "dev-main",
             "dist": {
@@ -815,6 +874,89 @@
                 "adzercms",
                 "captcha",
                 "hcaptcha",
+                "symfony"
+            ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "adzercms/invoices",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/invoices",
+                "reference": "fea9e64ecfc13bb1bfa65c9f2dc0e788a80c3425"
+            },
+            "require": {
+                "adzercms/contracts": "^1.0",
+                "adzercms/core": "^1.0",
+                "adzercms/organizations": "^1.0",
+                "adzercms/pdf-implementation": "^1.0",
+                "adzercms/theme-implementation": "^1.0",
+                "doctrine/dbal": "^4.5",
+                "doctrine/doctrine-bundle": "^3.3",
+                "doctrine/migrations": "^3.9",
+                "doctrine/orm": "^3.7",
+                "doctrine/persistence": "^4.2",
+                "ext-mbstring": "*",
+                "kwn/number-to-words": "^3.0",
+                "php": ">=8.4",
+                "symfony/clock": "7.4.*",
+                "symfony/console": "7.4.*",
+                "symfony/dependency-injection": "7.4.*",
+                "symfony/framework-bundle": "7.4.*",
+                "symfony/http-foundation": "7.4.*",
+                "symfony/http-kernel": "7.4.*",
+                "symfony/polyfill-php86": "^1.43",
+                "symfony/routing": "7.4.*",
+                "symfony/security-http": "7.4.*",
+                "symfony/service-contracts": "^3.7",
+                "symfony/translation": "7.4.*",
+                "symfony/translation-contracts": "^3.7",
+                "twig/twig": "^3.30"
+            },
+            "require-dev": {
+                "adzercms/admin": "^1.0"
+            },
+            "suggest": {
+                "adzercms/payments": "acquirer payouts of site payments settled without the operator",
+                "adzercms/support": "inflows awaiting the operator in the staff digest"
+            },
+            "type": "adzercms-module",
+            "extra": {
+                "adzercms": {
+                    "bundle": "AdzerCMS\\Invoices\\InvoicesBundle",
+                    "description": {
+                        "ru": "Счета организациям: печатные документы и подтверждение поступлениями банка"
+                    },
+                    "categories": [
+                        "accounting"
+                    ],
+                    "title": {
+                        "en": "Invoices",
+                        "ru": "Счета"
+                    }
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "AdzerCMS\\Invoices\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Invoices to organizations: printed documents and confirmation by bank inflows",
+            "keywords": [
+                "adzercms",
+                "b2b",
+                "bank-statement",
+                "invoices",
                 "symfony"
             ],
             "transport-options": {
@@ -1304,6 +1446,85 @@
             }
         },
         {
+            "name": "adzercms/organizations",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/organizations",
+                "reference": "2b2390df1992dc8118d86d93dc74a2639b7e09f6"
+            },
+            "require": {
+                "adzercms/contracts": "^1.0",
+                "adzercms/core": "^1.0",
+                "adzercms/theme-implementation": "^1.0",
+                "doctrine/dbal": "^4.5",
+                "doctrine/doctrine-bundle": "^3.3",
+                "doctrine/migrations": "^3.9",
+                "doctrine/orm": "^3.7",
+                "doctrine/persistence": "^4.2",
+                "ext-ctype": "*",
+                "ext-imagick": "*",
+                "ext-mbstring": "*",
+                "php": ">=8.4",
+                "symfony/clock": "7.4.*",
+                "symfony/dependency-injection": "7.4.*",
+                "symfony/framework-bundle": "7.4.*",
+                "symfony/http-foundation": "7.4.*",
+                "symfony/polyfill-php86": "^1.43",
+                "symfony/routing": "7.4.*",
+                "symfony/security-http": "7.4.*",
+                "symfony/translation": "7.4.*",
+                "symfony/translation-contracts": "^3.7",
+                "twig/twig": "^3.30"
+            },
+            "require-dev": {
+                "adzercms/admin": "^1.0",
+                "adzercms/pages": "^1.0"
+            },
+            "suggest": {
+                "adzercms/pages": "operator contacts and requisites as a block of site pages"
+            },
+            "type": "adzercms-module",
+            "extra": {
+                "adzercms": {
+                    "bundle": "AdzerCMS\\Organizations\\OrganizationsBundle",
+                    "description": {
+                        "ru": "Организации: реквизиты, факсимиле и справочник реквизитов"
+                    },
+                    "categories": [
+                        "accounting"
+                    ],
+                    "title": {
+                        "en": "Organizations",
+                        "ru": "Организации"
+                    }
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "AdzerCMS\\Organizations\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Organizations: requisites, facsimiles and a requisites directory",
+            "keywords": [
+                "adzercms",
+                "b2b",
+                "organizations",
+                "requisites",
+                "symfony"
+            ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
             "name": "adzercms/pages",
             "version": "dev-main",
             "dist": {
@@ -1503,6 +1724,78 @@
                 "realtime",
                 "symfony",
                 "websocket"
+            ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "adzercms/sber",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/sber",
+                "reference": "29feee3551d388d4fdd5f077445970a1eb5f5403"
+            },
+            "require": {
+                "adzercms/contracts": "^1.0",
+                "adzercms/core": "^1.0",
+                "adzercms/invoices": "^1.0",
+                "doctrine/orm": "^3.7",
+                "ext-openssl": "*",
+                "php": ">=8.4",
+                "symfony/cache-contracts": "^3.7",
+                "symfony/clock": "7.4.*",
+                "symfony/dependency-injection": "7.4.*",
+                "symfony/http-client-contracts": "^3.7",
+                "symfony/lock": "7.4.*",
+                "symfony/routing": "7.4.*",
+                "symfony/translation": "7.4.*",
+                "symfony/translation-contracts": "^3.7"
+            },
+            "provide": {
+                "adzercms/bank-implementation": "self.version"
+            },
+            "require-dev": {
+                "adzercms/admin": "^1.0",
+                "adzercms/cabinet": "^1.0",
+                "adzercms/payments": "^1.0"
+            },
+            "type": "adzercms-module",
+            "extra": {
+                "adzercms": {
+                    "bundle": "AdzerCMS\\Sber\\SberBundle",
+                    "description": {
+                        "ru": "Поступления СберБизнеса: оплата счетов подтверждается выпиской"
+                    },
+                    "categories": [
+                        "accounting"
+                    ],
+                    "title": {
+                        "en": "SberBusiness",
+                        "ru": "СберБизнес"
+                    }
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "AdzerCMS\\Sber\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "SberBusiness bank inflows: invoice payments confirmed from the statement",
+            "keywords": [
+                "adzercms",
+                "bank-statement",
+                "invoices",
+                "sberbusiness",
+                "symfony"
             ],
             "transport-options": {
                 "symlink": true,
@@ -1901,6 +2194,71 @@
                 "symfony",
                 "tbank",
                 "tinkoff"
+            ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "adzercms/tbank-business",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/tbank-business",
+                "reference": "142c5715c9a568e473742e5e8a5c1d3604856ac1"
+            },
+            "require": {
+                "adzercms/contracts": "^1.0",
+                "adzercms/core": "^1.0",
+                "adzercms/invoices": "^1.0",
+                "php": ">=8.4",
+                "symfony/dependency-injection": "7.4.*",
+                "symfony/http-client-contracts": "^3.7",
+                "symfony/translation": "7.4.*"
+            },
+            "provide": {
+                "adzercms/bank-implementation": "self.version"
+            },
+            "require-dev": {
+                "adzercms/admin": "^1.0",
+                "adzercms/cabinet": "^1.0"
+            },
+            "type": "adzercms-module",
+            "extra": {
+                "adzercms": {
+                    "bundle": "AdzerCMS\\TBankBusiness\\TBankBusinessBundle",
+                    "description": {
+                        "ru": "Поступления Т-Бизнеса: оплата счетов подтверждается выпиской"
+                    },
+                    "categories": [
+                        "accounting"
+                    ],
+                    "title": {
+                        "en": "T-Business",
+                        "ru": "Т-Бизнес"
+                    }
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "AdzerCMS\\TBankBusiness\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "T-Business bank inflows: invoice payments confirmed from the statement",
+            "keywords": [
+                "adzercms",
+                "bank-statement",
+                "invoices",
+                "symfony",
+                "t-business",
+                "tbank"
             ],
             "transport-options": {
                 "symlink": true,
@@ -5140,6 +5498,60 @@
             ],
             "time": "2026-12-19T08:42:43+00:00",
             "published-time": "2026-12-19T08:44:46+00:00"
+        },
+        {
+            "name": "kwn/number-to-words",
+            "version": "3.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/kwn/number-to-words.git",
+                "reference": "d29174220281e9f80fda1e32c822cd2395f89974"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/kwn/number-to-words/zipball/d29174220281e9f80fda1e32c822cd2395f89974",
+                "reference": "d29174220281e9f80fda1e32c822cd2395f89974",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.2"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^11.5.55",
+                "squizlabs/php_codesniffer": "^3.7.2"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "NumberToWords\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Karol Wnuk",
+                    "email": "k.wnuk@ascetic.pl"
+                }
+            ],
+            "description": "Multi language standalone PHP number to words converter. Fully tested, open for extensions and new languages.",
+            "keywords": [
+                "currency",
+                "money",
+                "number",
+                "numbers",
+                "string",
+                "to",
+                "words"
+            ],
+            "support": {
+                "issues": "https://github.com/kwn/number-to-words/issues",
+                "source": "https://github.com/kwn/number-to-words/tree/3.0.1"
+            },
+            "time": "2026-07-13T19:20:14+00:00",
+            "published-time": "2026-07-13T19:29:22+00:00"
         },
         {
             "name": "laravel/serializable-closure",
@@ -18338,11 +18750,13 @@
         "adzercms/centrifugo": 20,
         "adzercms/contracts": 20,
         "adzercms/core": 20,
+        "adzercms/dadata": 20,
         "adzercms/dompdf": 20,
         "adzercms/expo": 20,
         "adzercms/extensions": 20,
         "adzercms/google-analytics": 20,
         "adzercms/hcaptcha": 20,
+        "adzercms/invoices": 20,
         "adzercms/leads": 20,
         "adzercms/mailing": 20,
         "adzercms/max-bot": 20,
@@ -18351,15 +18765,18 @@
         "adzercms/morphology-ru": 20,
         "adzercms/mts-marketolog": 20,
         "adzercms/opotopo": 20,
+        "adzercms/organizations": 20,
         "adzercms/pages": 20,
         "adzercms/payments": 20,
         "adzercms/realtime": 20,
+        "adzercms/sber": 20,
         "adzercms/sber-id": 20,
         "adzercms/shop": 20,
         "adzercms/smart-captcha": 20,
         "adzercms/sms-pilot": 20,
         "adzercms/support": 20,
         "adzercms/tbank": 20,
+        "adzercms/tbank-business": 20,
         "adzercms/telegram": 20,
         "adzercms/telegram-bot": 20,
         "adzercms/theme": 20,

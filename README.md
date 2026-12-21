@@ -17,7 +17,7 @@ Version 1.0 is still in development: the module API may change before it ships.
 - Settings live in the database with encrypted secrets; change them in the admin panel or from the console
 - Notifications by email, SMS and Telegram and MAX bots, quiet hours, a delivery log, bounce handling
 - Admin panel and customer account area, a replaceable theme
-- Ready modules: site pages of blocks, a visual page builder, website leads, online shop, payments, support, newsletters, real-time page updates, extension catalog, catalog export to the OPOTOPO marketplace
+- Ready modules: site pages of blocks, a visual page builder, website leads, online shop, payments, organizations and invoices, support, newsletters, real-time page updates, extension catalog, catalog export to the OPOTOPO marketplace
 - MySQL, MariaDB or PostgreSQL; sessions in Valkey or Redis, or in files without them
 - English and Russian
 
@@ -39,6 +39,7 @@ Each `packages/<name>` directory is the `adzercms/<name>` package:
 - `sms-pilot`, `mts-marketolog` — SMS delivery; `telegram-bot`, `max-bot` — messenger bots; `expo` — push notifications to the mobile app
 - `smart-captcha`, `turnstile`, `hcaptcha` — captcha
 - `tbank`, `yookassa` — online payments; `centrifugo` — real-time updates server
+- `organizations`, `invoices` — requisites of organizations, invoices and acts; `dadata` — requisites by INN; `sber`, `tbank-business` — invoice payments confirmed by the bank statement
 - `dompdf` — PDF documents from HTML
 - `morphology`, `morphology-ru` — Russian word forms: the pymorphy3 analyzer in PHP and its OpenCorpora dictionary
 - the root is the development app: it pulls in every package and runs the tests and checks

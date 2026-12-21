@@ -1,0 +1,63 @@
+{% include '@Theme/_modal_header.html.twig' with {title: 'invoices.inflow.title'|trans} only %}
+
+<div class="modal-body">
+    <div class="info-grid">
+        <div class="info-item">
+            <span class="info-label">{{ 'invoices.inflow_column.day'|trans }}</span>
+            <span class="info-value">{{ 'core.moment.day'|trans({at: inflow.day}) }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">{{ 'invoices.inflow_column.amount'|trans }}</span>
+            <span class="info-value">{{ amount(inflow.amount, signed = false) }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">{{ 'invoices.inflow_column.payer'|trans }}</span>
+            <span class="info-value">{{ inflow.payerName ?? blank() }}{% if inflow.payerInn %}<br>{{ 'invoices.inn'|trans({inn: inflow.payerInn}) }}{% endif %}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">{{ 'invoices.inflow_column.account'|trans }}</span>
+            <span class="info-value">{{ inflow.account }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">{{ 'core.column.status'|trans }}</span>
+            <span class="info-value">
+                {{ badge(inflow.state) }}
+                {% if inflow.invoice %}<br><a href="{{ path('invoice_show', {id: inflow.invoice.id}) }}">{{ 'invoices.invoice_number'|trans({number: inflow.invoice.number}) }}</a>{% endif %}
+            </span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">{{ 'invoices.inflow_column.purpose'|trans }}</span>
+            <span class="info-value">{{ inflow.purpose }}</span>
+        </div>
+    </div>
+
+    {% if inflow.waiting %}
+        {% if invoices %}
+            <form method="post" action="{{ path('admin_inflow_bind', {id: inflow.id}) }}"
+                  data-confirm="{{ 'invoices.confirm.bind'|trans({amount: inflow.amount|money}) }}">
+                {{ csrf_field() }}{{ back_field() }}
+                <div class="fields">
+                    <label class="field-wide">{{ 'invoices.inflow.invoice'|trans }}
+                        <select name="invoice" required>
+                            {% for invoice in invoices %}
+                                <option value="{{ invoice.id }}">{{ 'invoices.inflow.invoice_option'|trans({number: invoice.number, at: invoice.issuedAt, payer: invoice.payerRequisites.name, status: invoice.status.value}) }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                </div>
+                <div class="button-row">
+                    <button type="submit">{{ 'invoices.action.bind'|trans }}</button>
+                </div>
+            </form>
+        {% else %}
+            <p class="muted">{{ 'invoices.inflow.no_invoices'|trans }}</p>
+        {% endif %}
+        <form method="post" action="{{ path('admin_inflow_resolve', {id: inflow.id}) }}"
+              data-confirm="{{ 'invoices.confirm.resolve'|trans }}">
+            {{ csrf_field() }}{{ back_field() }}
+            <div class="button-row">
+                <button type="submit" class="secondary">{{ 'invoices.action.resolve'|trans }}</button>
+            </div>
+        </form>
+    {% endif %}
+</div>

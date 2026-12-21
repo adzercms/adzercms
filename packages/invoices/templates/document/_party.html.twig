@@ -1,0 +1,3 @@
+{{ party.name }}, {{ 'invoices.inn'|trans({inn: party.inn}) }}
+{%- if party.kpp %}, {{ 'invoices.document.kpp'|trans({kpp: party.kpp}) }}{% endif %}
+{%- if party.address %}, {{ party.address }}{% endif %}

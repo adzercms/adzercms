@@ -1,0 +1,22 @@
+{% embed '@Theme/_section.html.twig' with {heading: values.title, level: level} %}
+    {% block content %}
+        {% if data.name is defined %}
+            {% if data.contacts %}
+                <ul class="site-points">
+                    {% for contact in data.contacts %}
+                        {% if contact.mask is defined %}
+                            <li class="site-scripted"><h{{ level + 1 }}>{{ contact.label|trans }}</h{{ level + 1 }}><p>{{ contact.mask }} <button type="button" class="secondary small" data-phone="{{ contact.text }}" data-dial="{{ contact.href }}">{{ 'organizations.block.reveal'|trans }}</button></p></li>
+                        {% else %}
+                            <li><h{{ level + 1 }}>{{ contact.label|trans }}</h{{ level + 1 }}><p><a href="{{ contact.href }}">{{ contact.text }}</a></p></li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+                {% if data.contacts.phone.mask is defined %}<script type="module" src="{{ asset('bundles/organizations/contacts.js') }}"></script>{% endif %}
+            {% endif %}
+            <h{{ level + 1 }} class="site-facts-title">{{ data.name }}</h{{ level + 1 }}>
+            <dl class="site-facts">
+                {% for fact in data.requisites %}<dt>{{ fact.label|trans }}</dt><dd>{{ fact.value }}</dd>{% endfor %}
+            </dl>
+        {% endif %}
+    {% endblock %}
+{% endembed %}

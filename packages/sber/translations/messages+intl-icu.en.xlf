@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="en">
+  <file id="messages.en">
+    <unit id="sber.certificate">
+      <segment>
+        <source>sber.certificate</source>
+        <target>Certificate till</target>
+      </segment>
+    </unit>
+    <unit id="sber.client_id">
+      <segment>
+        <source>sber.client_id</source>
+        <target>Application ID</target>
+      </segment>
+    </unit>
+    <unit id="sber.client_secret">
+      <segment>
+        <source>sber.client_secret</source>
+        <target>Application secret</target>
+      </segment>
+    </unit>
+    <unit id="sber.consent_revoked">
+      <segment>
+        <source>sber.consent_revoked</source>
+        <target>The account owner's consent was revoked or expired: {cause}</target>
+      </segment>
+    </unit>
+    <unit id="sber.container">
+      <segment>
+        <source>sber.container</source>
+        <target>Encryption certificate</target>
+      </segment>
+    </unit>
+    <unit id="sber.guide.activate">
+      <segment>
+        <source>sber.guide.activate</source>
+        <target>In the Sber API personal area under all products and services, Sberbank API, Sber API open the service card and activate it</target>
+      </segment>
+    </unit>
+    <unit id="sber.guide.certificate">
+      <segment>
+        <source>sber.guide.certificate</source>
+        <target>In the encryption certificates block generate a certificate with a password and download its file; upload the file into "Encryption certificate" and enter the password into "Container password"</target>
+      </segment>
+    </unit>
+    <unit id="sber.guide.client">
+      <segment>
+        <source>sber.guide.client</source>
+        <target>Through "Change" of the credentials copy Client_id into "Application ID" and Client_secret into "Application secret"; the secret shows once after refresh and generate at the Client_secret field</target>
+      </segment>
+    </unit>
+    <unit id="sber.guide.connect">
+      <segment>
+        <source>sber.guide.connect</source>
+        <target>As the head of the company or an employee with a power of attorney, open https://sbi.sberbank.ru:9443/ic/dcb/index.html#/shop/all-products?product_code=api in SberBusiness, connect Sber API with the Companies set, the phone, email and responsible person, create the application and sign it with the SMS code or a token</target>
+      </segment>
+    </unit>
+    <unit id="sber.guide.consent">
+      <segment>
+        <source>sber.guide.consent</source>
+        <target>Open {url} and press "Give consent": SberBusiness asks the account owner to allow the statement</target>
+      </segment>
+    </unit>
+    <unit id="sber.guide.redirect">
+      <segment>
+        <source>sber.guide.redirect</source>
+        <target>In the production service parameters edit Redirect URI to {url} and save it</target>
+      </segment>
+    </unit>
+    <unit id="sber.issued">
+      <segment>
+        <source>sber.issued</source>
+        <target>Token issue</target>
+      </segment>
+    </unit>
+    <unit id="sber.no_consent">
+      <segment>
+        <source>sber.no_consent</source>
+        <target>No consent of the account owner</target>
+      </segment>
+    </unit>
+    <unit id="sber.no_container">
+      <segment>
+        <source>sber.no_container</source>
+        <target>The encryption certificate is not uploaded</target>
+      </segment>
+    </unit>
+    <unit id="sber.no_tokens">
+      <segment>
+        <source>sber.no_tokens</source>
+        <target>The bank did not issue tokens: {cause}</target>
+      </segment>
+    </unit>
+    <unit id="sber.secret_changed">
+      <segment>
+        <source>sber.secret_changed</source>
+        <target>Secret change</target>
+      </segment>
+    </unit>
+    <unit id="sber.secret_unchanged">
+      <segment>
+        <source>sber.secret_unchanged</source>
+        <target>The bank did not change the application secret: {cause}</target>
+      </segment>
+    </unit>
+    <unit id="sber.state">
+      <segment>
+        <source>sber.state</source>
+        <target>Bank connection state</target>
+      </segment>
+    </unit>
+    <unit id="sber.unconfigured">
+      <segment>
+        <source>sber.unconfigured</source>
+        <target>First — the application ID and secret, the encryption certificate</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

@@ -1,0 +1,16 @@
+<table class="doc-parties">
+    <tr>
+        <td class="doc-role">{{ roles.seller }}</td>
+        <td><strong>{% include '@Invoices/document/_party.html.twig' with {party: seller} only %}</strong></td>
+    </tr>
+    <tr>
+        <td class="doc-role">{{ roles.payer }}</td>
+        <td><strong>{% include '@Invoices/document/_party.html.twig' with {party: payer} only %}</strong></td>
+    </tr>
+    {% if roles.basis|default('') %}
+        <tr>
+            <td class="doc-role">{{ 'invoices.document.basis'|trans }}</td>
+            <td>{{ roles.basis }}</td>
+        </tr>
+    {% endif %}
+</table>

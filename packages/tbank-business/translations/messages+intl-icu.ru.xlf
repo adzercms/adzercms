@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="ru">
+  <file id="messages.ru">
+    <unit id="tbankbusiness.guide.ip">
+      <segment>
+        <source>tbankbusiness.guide.ip</source>
+        <target>Впишите статический внешний IP-адрес сервера сайта, выданный хостингом</target>
+      </segment>
+    </unit>
+    <unit id="tbankbusiness.guide.issue">
+      <segment>
+        <source>tbankbusiness.guide.issue</source>
+        <target>В Т-Бизнесе откройте выпуск токена https://business.tbank.ru/integrations/openapi/new-token</target>
+      </segment>
+    </unit>
+    <unit id="tbankbusiness.guide.scope">
+      <segment>
+        <source>tbankbusiness.guide.scope</source>
+        <target>В блоке «Выберите, к чему будет доступ через API» отметьте «Информация об операциях компании» и нажмите «Выпустить токен»</target>
+      </segment>
+    </unit>
+    <unit id="tbankbusiness.guide.token">
+      <segment>
+        <source>tbankbusiness.guide.token</source>
+        <target>Скопируйте токен в поле «Токен T-API»</target>
+      </segment>
+    </unit>
+    <unit id="tbankbusiness.token">
+      <segment>
+        <source>tbankbusiness.token</source>
+        <target>Токен T-API</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

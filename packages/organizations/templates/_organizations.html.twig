@@ -1,0 +1,23 @@
+{% set operator = scope == 'operator' %}
+{% set everyone = scope == 'everyone' %}
+{% set names = everyone ? logins(rows|map(row => row.user)) : [] %}
+
+{% embed '@Theme/_table.html.twig' %}
+    {% block row %}
+        {% set requisites = row.requisites %}
+        <tr class="clickable-row"
+            data-href="{{ path('organization_form', {scope: everyone ? row.user.id : scope, id: row.id}) }}">
+            <td><strong>{{ clip(requisites.name, 34) }}</strong>{{ caption(requisites.address) }}</td>
+            <td>{{ requisites.inn }}{{ caption(requisites.kpp ? 'organizations.kpp'|trans({kpp: requisites.kpp}) : '') }}</td>
+            {% if everyone %}
+                <td>{% include '@Theme/_user.html.twig' with {user: row.user, name: names[row.user.id]} only %}</td>
+            {% endif %}
+            {% if operator %}
+                <td class="{{ table.aside('bank') }}">{{ clip(requisites.bankName, 24) }}{{ caption(requisites.bankAccount) }}</td>
+                {% set facsimile = [row.signature ? 'organizations.facsimile.signature'|trans, row.stamp ? 'organizations.facsimile.stamp'|trans]|filter(mark => mark) %}
+                <td class="{{ table.aside('facsimile') }}">{{ facsimile is empty ? blank() : facsimile|join(', ') }}</td>
+            {% endif %}
+            <td>{{ badge(row.state) }}</td>
+        </tr>
+    {% endblock %}
+{% endembed %}

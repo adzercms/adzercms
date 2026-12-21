@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="en">
+  <file id="messages.en">
+    <unit id="tbankbusiness.guide.ip">
+      <segment>
+        <source>tbankbusiness.guide.ip</source>
+        <target>Enter the static external IP address of the site server given by the hosting</target>
+      </segment>
+    </unit>
+    <unit id="tbankbusiness.guide.issue">
+      <segment>
+        <source>tbankbusiness.guide.issue</source>
+        <target>In T-Business open the token issue https://business.tbank.ru/integrations/openapi/new-token</target>
+      </segment>
+    </unit>
+    <unit id="tbankbusiness.guide.scope">
+      <segment>
+        <source>tbankbusiness.guide.scope</source>
+        <target>Tick the company operations information in the API access block and issue the token</target>
+      </segment>
+    </unit>
+    <unit id="tbankbusiness.guide.token">
+      <segment>
+        <source>tbankbusiness.guide.token</source>
+        <target>Copy the token into "T-API token"</target>
+      </segment>
+    </unit>
+    <unit id="tbankbusiness.token">
+      <segment>
+        <source>tbankbusiness.token</source>
+        <target>T-API token</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

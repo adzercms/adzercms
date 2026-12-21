@@ -1,0 +1,59 @@
+<div class="doc">
+    <div class="doc-title doc-center">{{ 'invoices.document.act_title'|trans({number: invoice.actNumber, date: invoice.paidAt}) }}</div>
+
+    {% include '@Invoices/document/_parties.html.twig' with {roles: {
+        seller: 'invoices.document.contractor'|trans,
+        payer: 'invoices.document.customer'|trans,
+        basis: basis ?: 'invoices.document.basis_invoice'|trans({number: invoice.number, date: invoice.issuedAt}),
+    }} %}
+
+    <table class="doc-table">
+        <thead>
+            <tr>
+                <th class="doc-num">№</th>
+                <th>{{ 'invoices.document.service'|trans }}</th>
+                <th class="doc-qty">{{ 'invoices.document.quantity'|trans }}</th>
+                <th class="doc-unit">{{ 'invoices.document.unit'|trans }}</th>
+                <th class="doc-sum">{{ 'invoices.document.price'|trans }}</th>
+                <th class="doc-sum">{{ 'invoices.document.sum'|trans }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="doc-num">1</td>
+                <td>{{ invoice.purpose }}</td>
+                <td class="doc-qty">1</td>
+                <td class="doc-unit">{{ 'invoices.document.piece'|trans }}</td>
+                <td class="doc-sum">{{ invoice.amount|exact }}</td>
+                <td class="doc-sum">{{ invoice.amount|exact }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <table class="doc-totals">
+        <tr><td>{{ 'invoices.document.total'|trans({amount: invoice.amount|exact})|raw }}</td></tr>
+        <tr><td>{{ vat }}</td></tr>
+        <tr><td>{{ 'invoices.document.rendered_total'|trans({amount: invoice.amount|exact})|raw }}</td></tr>
+    </table>
+
+    <div class="doc-words">{{ words }}</div>
+
+    <div class="doc-note">{{ 'invoices.document.rendered'|trans }}</div>
+
+    <table class="doc-signs">
+        <tr>
+            <td style="width: 50%; padding-right: 10px;">
+                <div class="doc-party-title">{{ 'invoices.document.contractor_side'|trans }}</div>
+                {% include '@Invoices/document/_sign.html.twig' with {
+                    role: directorPost ?: 'invoices.document.director'|trans, name: director, mark: signature
+                } %}
+                {% if stamp %}<img class="doc-stamp" src="{{ stamp }}" alt="">{% endif %}
+            </td>
+            <td style="width: 50%; padding-left: 10px;">
+                <div class="doc-party-title">{{ 'invoices.document.customer_side'|trans }}</div>
+                {% include '@Invoices/document/_sign.html.twig' with {role: 'invoices.document.director'|trans, name: payer.director} %}
+                {% if payerSeal %}<div class="doc-hint">{{ 'invoices.document.seal'|trans }}</div>{% endif %}
+            </td>
+        </tr>
+    </table>
+</div>

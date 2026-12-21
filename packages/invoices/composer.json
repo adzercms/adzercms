@@ -1,0 +1,69 @@
+{
+    "name": "adzercms/invoices",
+    "type": "adzercms-module",
+    "description": "Invoices to organizations: printed documents and confirmation by bank inflows",
+    "keywords": [
+        "adzercms",
+        "symfony",
+        "invoices",
+        "b2b",
+        "bank-statement"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4",
+        "ext-mbstring": "*",
+        "adzercms/contracts": "^1.0",
+        "adzercms/core": "^1.0",
+        "adzercms/organizations": "^1.0",
+        "adzercms/pdf-implementation": "^1.0",
+        "adzercms/theme-implementation": "^1.0",
+        "doctrine/dbal": "^4.5",
+        "doctrine/doctrine-bundle": "^3.3",
+        "doctrine/migrations": "^3.9",
+        "doctrine/orm": "^3.7",
+        "doctrine/persistence": "^4.2",
+        "kwn/number-to-words": "^3.0",
+        "symfony/clock": "7.4.*",
+        "symfony/console": "7.4.*",
+        "symfony/dependency-injection": "7.4.*",
+        "symfony/framework-bundle": "7.4.*",
+        "symfony/http-foundation": "7.4.*",
+        "symfony/http-kernel": "7.4.*",
+        "symfony/polyfill-php86": "^1.43",
+        "symfony/routing": "7.4.*",
+        "symfony/security-http": "7.4.*",
+        "symfony/service-contracts": "^3.7",
+        "symfony/translation": "7.4.*",
+        "symfony/translation-contracts": "^3.7",
+        "twig/twig": "^3.30"
+    },
+    "require-dev": {
+        "adzercms/admin": "^1.0"
+    },
+    "suggest": {
+        "adzercms/payments": "acquirer payouts of site payments settled without the operator",
+        "adzercms/support": "inflows awaiting the operator in the staff digest"
+    },
+    "autoload": {
+        "psr-4": {
+            "AdzerCMS\\Invoices\\": "src/"
+        }
+    },
+    "extra": {
+        "adzercms": {
+            "bundle": "AdzerCMS\\Invoices\\InvoicesBundle",
+            "description": {
+                "ru": "Счета организациям: печатные документы и подтверждение поступлениями банка"
+            },
+            "categories": ["accounting"],
+            "title": {
+                "en": "Invoices",
+                "ru": "Счета"
+            }
+        },
+        "branch-alias": {
+            "dev-main": "1.0.x-dev"
+        }
+    }
+}

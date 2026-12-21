@@ -1,0 +1,941 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="ru">
+  <file id="messages.ru">
+    <unit id="invoices.act_number">
+      <segment>
+        <source>invoices.act_number</source>
+        <target>Акт № {number}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.action.bind">
+      <segment>
+        <source>invoices.action.bind</source>
+        <target>Оплатить счёт</target>
+      </segment>
+    </unit>
+    <unit id="invoices.action.cancel">
+      <segment>
+        <source>invoices.action.cancel</source>
+        <target>Отменить</target>
+      </segment>
+    </unit>
+    <unit id="invoices.action.issue">
+      <segment>
+        <source>invoices.action.issue</source>
+        <target>+ Счёт</target>
+      </segment>
+    </unit>
+    <unit id="invoices.action.pay">
+      <segment>
+        <source>invoices.action.pay</source>
+        <target>Оплачен</target>
+      </segment>
+    </unit>
+    <unit id="invoices.action.resolve">
+      <segment>
+        <source>invoices.action.resolve</source>
+        <target>Не за услуги</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.consent">
+      <segment>
+        <source>invoices.bank.consent</source>
+        <target>Дать согласие</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.consented">
+      <segment>
+        <source>invoices.bank.consented</source>
+        <target>Согласие владельца счёта получено</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.consented_label">
+      <segment>
+        <source>invoices.bank.consented_label</source>
+        <target>Согласие</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.denied">
+      <segment>
+        <source>invoices.bank.denied</source>
+        <target>Банк не выдал согласие: {reason}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.fault">
+      <segment>
+        <source>invoices.bank.fault</source>
+        <target>Отказ</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.fault_text">
+      <segment>
+        <source>invoices.bank.fault_text</source>
+        <target>{at, date, ::yMMddjmm}: {reason}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.link">
+      <segment>
+        <source>invoices.bank.link</source>
+        <target>Банк</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.no">
+      <segment>
+        <source>invoices.bank.no</source>
+        <target>нет</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.no_statement">
+      <segment>
+        <source>invoices.bank.no_statement</source>
+        <target>Банк не отдал выписку: {cause}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.renew">
+      <segment>
+        <source>invoices.bank.renew</source>
+        <target>Обновить согласие</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.state">
+      <segment>
+        <source>invoices.bank.state</source>
+        <target>Согласие не подтверждено — начните заново</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.unreachable">
+      <segment>
+        <source>invoices.bank.unreachable</source>
+        <target>Банк не ответил: {cause}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.unready">
+      <segment>
+        <source>invoices.bank.unready</source>
+        <target>Не настроено</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.yes">
+      <segment>
+        <source>invoices.bank.yes</source>
+        <target>дано</target>
+      </segment>
+    </unit>
+    <unit id="invoices.column.amount">
+      <segment>
+        <source>invoices.column.amount</source>
+        <target>Сумма</target>
+      </segment>
+    </unit>
+    <unit id="invoices.column.issued">
+      <segment>
+        <source>invoices.column.issued</source>
+        <target>Выставлен</target>
+      </segment>
+    </unit>
+    <unit id="invoices.column.number">
+      <segment>
+        <source>invoices.column.number</source>
+        <target>№</target>
+      </segment>
+    </unit>
+    <unit id="invoices.column.payer">
+      <segment>
+        <source>invoices.column.payer</source>
+        <target>Плательщик</target>
+      </segment>
+    </unit>
+    <unit id="invoices.column.user">
+      <segment>
+        <source>invoices.column.user</source>
+        <target>Пользователь</target>
+      </segment>
+    </unit>
+    <unit id="invoices.confirm.bind">
+      <segment>
+        <source>invoices.confirm.bind</source>
+        <target>Оплатить этим поступлением счёт на {amount}?</target>
+      </segment>
+    </unit>
+    <unit id="invoices.confirm.cancel">
+      <segment>
+        <source>invoices.confirm.cancel</source>
+        <target>Отменить счёт № {number}?</target>
+      </segment>
+    </unit>
+    <unit id="invoices.confirm.pay">
+      <segment>
+        <source>invoices.confirm.pay</source>
+        <target>Отметить счёт № {number} на {amount} оплаченным?</target>
+      </segment>
+    </unit>
+    <unit id="invoices.confirm.resolve">
+      <segment>
+        <source>invoices.confirm.resolve</source>
+        <target>Поступление не за услуги — убрать его из ждущих без оплаты счёта?</target>
+      </segment>
+    </unit>
+    <unit id="invoices.digest.line">
+      <segment>
+        <source>invoices.digest.line</source>
+        <target>поступление {day, date, ::yMMdd}, {amount} от {payer}: {purpose}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.digest.summary">
+      <segment>
+        <source>invoices.digest.summary</source>
+        <target>Поступлений ждут оператора: {count}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.account">
+      <segment>
+        <source>invoices.document.account</source>
+        <target>Сч. №</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.accountant">
+      <segment>
+        <source>invoices.document.accountant</source>
+        <target>Бухгалтер</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.act">
+      <segment>
+        <source>invoices.document.act</source>
+        <target>Акт</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.act_title">
+      <segment>
+        <source>invoices.document.act_title</source>
+        <target>Акт № {number} от {date, date, ::yMMdd}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.back">
+      <segment>
+        <source>invoices.document.back</source>
+        <target>← К счетам</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.balance">
+      <segment>
+        <source>invoices.document.balance</source>
+        <target>Сальдо на {date, date, ::yMMdd}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.basis">
+      <segment>
+        <source>invoices.document.basis</source>
+        <target>Основание:</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.basis_invoice">
+      <segment>
+        <source>invoices.document.basis_invoice</source>
+        <target>Счёт № {number} от {date, date, ::yMMdd}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.bik">
+      <segment>
+        <source>invoices.document.bik</source>
+        <target>БИК</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.buyer">
+      <segment>
+        <source>invoices.document.buyer</source>
+        <target>Покупатель:</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.contractor">
+      <segment>
+        <source>invoices.document.contractor</source>
+        <target>Исполнитель:</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.contractor_side">
+      <segment>
+        <source>invoices.document.contractor_side</source>
+        <target>Исполнитель</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.credit">
+      <segment>
+        <source>invoices.document.credit</source>
+        <target>Кредит</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.customer">
+      <segment>
+        <source>invoices.document.customer</source>
+        <target>Заказчик:</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.customer_side">
+      <segment>
+        <source>invoices.document.customer_side</source>
+        <target>Заказчик</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.date">
+      <segment>
+        <source>invoices.document.date</source>
+        <target>Дата</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.debit">
+      <segment>
+        <source>invoices.document.debit</source>
+        <target>Дебет</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.debt_payer">
+      <segment>
+        <source>invoices.document.debt_payer</source>
+        <target>По данным {seller} на {date, date, ::yMMdd} задолженность {payer} составляет {amount} руб.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.debt_seller">
+      <segment>
+        <source>invoices.document.debt_seller</source>
+        <target>По данным {seller} на {date, date, ::yMMdd} задолженность перед {payer} составляет {amount} руб.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.director">
+      <segment>
+        <source>invoices.document.director</source>
+        <target>Руководитель</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.document">
+      <segment>
+        <source>invoices.document.document</source>
+        <target>Документ</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.download">
+      <segment>
+        <source>invoices.document.download</source>
+        <target>Скачать</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.due_total">
+      <segment>
+        <source>invoices.document.due_total</source>
+        <target>Всего к оплате: &lt;strong&gt;{amount} руб.&lt;/strong&gt;</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.from_contractor">
+      <segment>
+        <source>invoices.document.from_contractor</source>
+        <target>От Исполнителя</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.from_customer">
+      <segment>
+        <source>invoices.document.from_customer</source>
+        <target>От Заказчика</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.invoice">
+      <segment>
+        <source>invoices.document.invoice</source>
+        <target>Счёт</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.invoice_title">
+      <segment>
+        <source>invoices.document.invoice_title</source>
+        <target>Счёт на оплату № {number} от {date, date, ::yMMdd}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.item">
+      <segment>
+        <source>invoices.document.item</source>
+        <target>Наименование</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.kpp">
+      <segment>
+        <source>invoices.document.kpp</source>
+        <target>КПП {kpp}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.no_debt">
+      <segment>
+        <source>invoices.document.no_debt</source>
+        <target>По состоянию на {date, date, ::yMMdd} задолженность отсутствует.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.no_operations">
+      <segment>
+        <source>invoices.document.no_operations</source>
+        <target>Операций за период нет</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.no_vat">
+      <segment>
+        <source>invoices.document.no_vat</source>
+        <target>Без НДС</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.payee">
+      <segment>
+        <source>invoices.document.payee</source>
+        <target>Получатель</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.payee_bank">
+      <segment>
+        <source>invoices.document.payee_bank</source>
+        <target>Банк получателя</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.piece">
+      <segment>
+        <source>invoices.document.piece</source>
+        <target>шт</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.price">
+      <segment>
+        <source>invoices.document.price</source>
+        <target>Цена</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.print">
+      <segment>
+        <source>invoices.document.print</source>
+        <target>Печать</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.qr">
+      <segment>
+        <source>invoices.document.qr</source>
+        <target>Оплата по QR в мобильном банке</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.quantity">
+      <segment>
+        <source>invoices.document.quantity</source>
+        <target>Кол-во</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.rendered">
+      <segment>
+        <source>invoices.document.rendered</source>
+        <target>Услуги оказаны в полном объёме и в срок. Претензий по объёму, качеству и срокам не заявлено.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.rendered_total">
+      <segment>
+        <source>invoices.document.rendered_total</source>
+        <target>Всего оказано услуг на сумму: &lt;strong&gt;{amount} руб.&lt;/strong&gt;</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.seal">
+      <segment>
+        <source>invoices.document.seal</source>
+        <target>М. П.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.service">
+      <segment>
+        <source>invoices.document.service</source>
+        <target>Наименование работ, услуг</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.statement_invoice">
+      <segment>
+        <source>invoices.document.statement_invoice</source>
+        <target>Счёт № {number}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.statement_parties">
+      <segment>
+        <source>invoices.document.statement_parties</source>
+        <target>между {seller} и {payer}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.statement_payment">
+      <segment>
+        <source>invoices.document.statement_payment</source>
+        <target>Оплата счёта № {number}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.statement_period">
+      <segment>
+        <source>invoices.document.statement_period</source>
+        <target>за период с {since, date, ::yMMdd} по {until, date, ::yMMdd}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.statement_title">
+      <segment>
+        <source>invoices.document.statement_title</source>
+        <target>Акт сверки взаимных расчётов</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.sum">
+      <segment>
+        <source>invoices.document.sum</source>
+        <target>Сумма</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.supplier">
+      <segment>
+        <source>invoices.document.supplier</source>
+        <target>Поставщик:</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.total">
+      <segment>
+        <source>invoices.document.total</source>
+        <target>Итого: &lt;strong&gt;{amount} руб.&lt;/strong&gt;</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.turnover">
+      <segment>
+        <source>invoices.document.turnover</source>
+        <target>Обороты за период</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.unit">
+      <segment>
+        <source>invoices.document.unit</source>
+        <target>Ед.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.vat">
+      <segment>
+        <source>invoices.document.vat</source>
+        <target>В том числе НДС {percent}% — {amount} руб.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.words">
+      <segment>
+        <source>invoices.document.words</source>
+        <target>{words} {padded} {kopecks, plural, one {копейка} few {копейки} many {копеек} other {копейки}}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.empty">
+      <segment>
+        <source>invoices.empty</source>
+        <target>Нет счетов</target>
+      </segment>
+    </unit>
+    <unit id="invoices.event.issued">
+      <segment>
+        <source>invoices.event.issued</source>
+        <target>Выставленный счёт</target>
+      </segment>
+    </unit>
+    <unit id="invoices.event.paid">
+      <segment>
+        <source>invoices.event.paid</source>
+        <target>Оплаченный счёт</target>
+      </segment>
+    </unit>
+    <unit id="invoices.file.act">
+      <segment>
+        <source>invoices.file.act</source>
+        <target>Акт</target>
+      </segment>
+    </unit>
+    <unit id="invoices.file.invoice">
+      <segment>
+        <source>invoices.file.invoice</source>
+        <target>Счёт</target>
+      </segment>
+    </unit>
+    <unit id="invoices.file.statement">
+      <segment>
+        <source>invoices.file.statement</source>
+        <target>Акт сверки</target>
+      </segment>
+    </unit>
+    <unit id="invoices.flash.cancelled">
+      <segment>
+        <source>invoices.flash.cancelled</source>
+        <target>Счёт № {number} снят</target>
+      </segment>
+    </unit>
+    <unit id="invoices.flash.inflow_bound">
+      <segment>
+        <source>invoices.flash.inflow_bound</source>
+        <target>Поступление оплатило счёт № {number}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.flash.inflow_resolved">
+      <segment>
+        <source>invoices.flash.inflow_resolved</source>
+        <target>Поступление отмечено: не за услуги</target>
+      </segment>
+    </unit>
+    <unit id="invoices.flash.issued">
+      <segment>
+        <source>invoices.flash.issued</source>
+        <target>Счёт № {number} выставлен</target>
+      </segment>
+    </unit>
+    <unit id="invoices.flash.paid">
+      <segment>
+        <source>invoices.flash.paid</source>
+        <target>Счёт № {number} на {amount} оплачен</target>
+      </segment>
+    </unit>
+    <unit id="invoices.form.amount">
+      <segment>
+        <source>invoices.form.amount</source>
+        <target>Сумма к оплате, ₽</target>
+      </segment>
+    </unit>
+    <unit id="invoices.form.payer">
+      <segment>
+        <source>invoices.form.payer</source>
+        <target>Плательщик</target>
+      </segment>
+    </unit>
+    <unit id="invoices.form.seller">
+      <segment>
+        <source>invoices.form.seller</source>
+        <target>Получатель</target>
+      </segment>
+    </unit>
+    <unit id="invoices.form.submit">
+      <segment>
+        <source>invoices.form.submit</source>
+        <target>Выставить</target>
+      </segment>
+    </unit>
+    <unit id="invoices.form.title">
+      <segment>
+        <source>invoices.form.title</source>
+        <target>Счёт на оплату</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow.acquired">
+      <segment>
+        <source>invoices.inflow.acquired</source>
+        <target>Эквайринг</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow.invoice">
+      <segment>
+        <source>invoices.inflow.invoice</source>
+        <target>Счёт той же суммы</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow.invoice_option">
+      <segment>
+        <source>invoices.inflow.invoice_option</source>
+        <target>№ {number} от {at, date, ::ddMMyyyy} — {payer}{status, select, cancelled { (отменён)} other {}}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow.no_invoices">
+      <segment>
+        <source>invoices.inflow.no_invoices</source>
+        <target>Выставленных и отменённых счетов на эту сумму нет</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow.paid">
+      <segment>
+        <source>invoices.inflow.paid</source>
+        <target>Оплатило счёт</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow.resolved">
+      <segment>
+        <source>invoices.inflow.resolved</source>
+        <target>Не за услуги</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow.title">
+      <segment>
+        <source>invoices.inflow.title</source>
+        <target>Поступление</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow.waiting">
+      <segment>
+        <source>invoices.inflow.waiting</source>
+        <target>Ожидает оператора</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow_column.account">
+      <segment>
+        <source>invoices.inflow_column.account</source>
+        <target>Расчётный счёт</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow_column.amount">
+      <segment>
+        <source>invoices.inflow_column.amount</source>
+        <target>Сумма</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow_column.day">
+      <segment>
+        <source>invoices.inflow_column.day</source>
+        <target>День</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow_column.payer">
+      <segment>
+        <source>invoices.inflow_column.payer</source>
+        <target>Плательщик</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow_column.purpose">
+      <segment>
+        <source>invoices.inflow_column.purpose</source>
+        <target>Назначение</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow_empty">
+      <segment>
+        <source>invoices.inflow_empty</source>
+        <target>Нет поступлений</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflows">
+      <segment>
+        <source>invoices.inflows</source>
+        <target>Поступления</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inn">
+      <segment>
+        <source>invoices.inn</source>
+        <target>ИНН {inn}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.invoice_number">
+      <segment>
+        <source>invoices.invoice_number</source>
+        <target>Счёт № {number}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.kind">
+      <segment>
+        <source>invoices.kind</source>
+        <target>Банк</target>
+      </segment>
+    </unit>
+    <unit id="invoices.mail.attached">
+      <segment>
+        <source>invoices.mail.attached</source>
+        <target>Документ приложен файлом.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.mail.cabinet">
+      <segment>
+        <source>invoices.mail.cabinet</source>
+        <target>Открыть кабинет</target>
+      </segment>
+    </unit>
+    <unit id="invoices.mail.issued.due">
+      <segment>
+        <source>invoices.mail.issued.due</source>
+        <target>Оплатить до {due, date, ::yMMdd}: после этого счёт отменяется.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.mail.issued.other">
+      <segment>
+        <source>invoices.mail.issued.other</source>
+        <target>Выставить счёт на другую сумму</target>
+      </segment>
+    </unit>
+    <unit id="invoices.mail.issued.payer">
+      <segment>
+        <source>invoices.mail.issued.payer</source>
+        <target>Плательщик {payer}, сумма {amount}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.mail.issued.subject">
+      <segment>
+        <source>invoices.mail.issued.subject</source>
+        <target>{brand}: счёт № {number}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.mail.issued.text">
+      <segment>
+        <source>invoices.mail.issued.text</source>
+        <target>Счёт № {number} от {issued, date, ::yMMdd} на {amount}, оплатить до {due, date, ::yMMdd}.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.mail.issued.until">
+      <segment>
+        <source>invoices.mail.issued.until</source>
+        <target>Средств хватит до {until, date, ::yMMdd}, дальше доступ закроется.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.mail.paid.act">
+      <segment>
+        <source>invoices.mail.paid.act</source>
+        <target>Акт № {act} приложен файлом.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.mail.paid.subject">
+      <segment>
+        <source>invoices.mail.paid.subject</source>
+        <target>{brand}: счёт № {number} оплачен</target>
+      </segment>
+    </unit>
+    <unit id="invoices.mail.paid.text">
+      <segment>
+        <source>invoices.mail.paid.text</source>
+        <target>Счёт № {number} на {amount} оплачен.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.mail.paid.title">
+      <segment>
+        <source>invoices.mail.paid.title</source>
+        <target>Счёт оплачен</target>
+      </segment>
+    </unit>
+    <unit id="invoices.menu.business">
+      <segment>
+        <source>invoices.menu.business</source>
+        <target>Бизнес</target>
+      </segment>
+    </unit>
+    <unit id="invoices.menu.invoices">
+      <segment>
+        <source>invoices.menu.invoices</source>
+        <target>Счета</target>
+      </segment>
+    </unit>
+    <unit id="invoices.menu.organizations">
+      <segment>
+        <source>invoices.menu.organizations</source>
+        <target>Организации</target>
+      </segment>
+    </unit>
+    <unit id="invoices.purpose">
+      <segment>
+        <source>invoices.purpose</source>
+        <target>Оплата по счёту, плательщик ИНН {inn}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.refusal.amount">
+      <segment>
+        <source>invoices.refusal.amount</source>
+        <target>Сумма счёта — положительное число</target>
+      </segment>
+    </unit>
+    <unit id="invoices.refusal.documents">
+      <segment>
+        <source>invoices.refusal.documents</source>
+        <target>По организации выставлены документы: удаление закрыто, снимите отметку «Действует»</target>
+      </segment>
+    </unit>
+    <unit id="invoices.refusal.inflow_settled">
+      <segment>
+        <source>invoices.refusal.inflow_settled</source>
+        <target>Поступление уже разобрано</target>
+      </segment>
+    </unit>
+    <unit id="invoices.refusal.no_invoice">
+      <segment>
+        <source>invoices.refusal.no_invoice</source>
+        <target>Счёт не найден</target>
+      </segment>
+    </unit>
+    <unit id="invoices.refusal.no_payer">
+      <segment>
+        <source>invoices.refusal.no_payer</source>
+        <target>Активной организации у пользователя нет</target>
+      </segment>
+    </unit>
+    <unit id="invoices.refusal.no_seller">
+      <segment>
+        <source>invoices.refusal.no_seller</source>
+        <target>Реквизиты оператора не заведены</target>
+      </segment>
+    </unit>
+    <unit id="invoices.refusal.other_amount">
+      <segment>
+        <source>invoices.refusal.other_amount</source>
+        <target>Сумма поступления не равна сумме счёта</target>
+      </segment>
+    </unit>
+    <unit id="invoices.refusal.paid">
+      <segment>
+        <source>invoices.refusal.paid</source>
+        <target>Счёт уже оплачен</target>
+      </segment>
+    </unit>
+    <unit id="invoices.refusal.settled">
+      <segment>
+        <source>invoices.refusal.settled</source>
+        <target>Счёт уже оплачен либо отменён</target>
+      </segment>
+    </unit>
+    <unit id="invoices.setting.basis">
+      <segment>
+        <source>invoices.setting.basis</source>
+        <target>Основание расчётов</target>
+      </segment>
+    </unit>
+    <unit id="invoices.setting.due_days">
+      <segment>
+        <source>invoices.setting.due_days</source>
+        <target>Срок оплаты счёта, дней</target>
+      </segment>
+    </unit>
+    <unit id="invoices.setting.vat_percent">
+      <segment>
+        <source>invoices.setting.vat_percent</source>
+        <target>Ставка НДС, %</target>
+      </segment>
+    </unit>
+    <unit id="invoices.status.cancelled">
+      <segment>
+        <source>invoices.status.cancelled</source>
+        <target>Отменён</target>
+      </segment>
+    </unit>
+    <unit id="invoices.status.paid">
+      <segment>
+        <source>invoices.status.paid</source>
+        <target>Оплачен</target>
+      </segment>
+    </unit>
+    <unit id="invoices.status.pending">
+      <segment>
+        <source>invoices.status.pending</source>
+        <target>Выставлен</target>
+      </segment>
+    </unit>
+    <unit id="invoices.title">
+      <segment>
+        <source>invoices.title</source>
+        <target>Счета</target>
+      </segment>
+    </unit>
+    <unit id="invoices.total.issued">
+      <segment>
+        <source>invoices.total.issued</source>
+        <target>Выставлено</target>
+      </segment>
+    </unit>
+    <unit id="invoices.total.paid">
+      <segment>
+        <source>invoices.total.paid</source>
+        <target>Оплачено</target>
+      </segment>
+    </unit>
+    <unit id="invoices.total.pending">
+      <segment>
+        <source>invoices.total.pending</source>
+        <target>Ожидает оплаты</target>
+      </segment>
+    </unit>
+    <unit id="invoices.user.kept">
+      <segment>
+        <source>invoices.user.kept</source>
+        <target>У пользователя есть счета: запись уходит в архив</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

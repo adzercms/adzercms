@@ -1,0 +1,46 @@
+{% extends '@Theme/panel.html.twig' %}
+
+{% block title %}{{ 'invoices.title'|trans }}{% endblock %}
+
+{% block actions %}
+    {% if tab == 'link' and link.consented is not null %}
+    <form method="post" action="{{ path('admin_bank_consent') }}">
+        {{ csrf_field() }}<button type="submit" class="secondary">{{ (link.consented ? 'invoices.bank.renew' : 'invoices.bank.consent')|trans }}</button>
+    </form>
+    {% endif %}
+{% endblock %}
+
+{% block page %}
+{% include '@Invoices/admin/_tabs.html.twig' %}
+
+{% if tab == 'link' %}
+<div class="info-grid">
+    {% if link.consented is not null %}
+    <div class="info-item">
+        <span class="info-label">{{ 'invoices.bank.consented_label'|trans }}</span>
+        <span class="info-value">{{ (link.consented ? 'invoices.bank.yes' : 'invoices.bank.no')|trans }}</span>
+    </div>
+    {% endif %}
+    {% for fact in link.facts %}
+    <div class="info-item">
+        <span class="info-label">{{ fact.label|trans }}</span>
+        <span class="info-value">{{ fact.value ? fact.value|trans : blank() }}</span>
+    </div>
+    {% endfor %}
+    <div class="info-item">
+        <span class="info-label">{{ 'core.column.status'|trans }}</span>
+        <span class="info-value">
+            {%- if link.fault -%}
+                {{ 'invoices.bank.fault_text'|trans({at: link.faultAt, reason: link.fault}) }}
+            {%- elseif link.ready -%}
+                {{ 'core.state.active'|trans }}
+            {%- else -%}
+                {{ 'invoices.bank.unready'|trans }}
+            {%- endif -%}
+        </span>
+    </div>
+</div>
+{% else %}
+{% include '@Invoices/admin/_inflows.html.twig' %}
+{% endif %}
+{% endblock %}

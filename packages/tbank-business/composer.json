@@ -1,0 +1,51 @@
+{
+    "name": "adzercms/tbank-business",
+    "type": "adzercms-module",
+    "description": "T-Business bank inflows: invoice payments confirmed from the statement",
+    "keywords": [
+        "adzercms",
+        "symfony",
+        "tbank",
+        "t-business",
+        "bank-statement",
+        "invoices"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4",
+        "adzercms/contracts": "^1.0",
+        "adzercms/core": "^1.0",
+        "adzercms/invoices": "^1.0",
+        "symfony/dependency-injection": "7.4.*",
+        "symfony/http-client-contracts": "^3.7",
+        "symfony/translation": "7.4.*"
+    },
+    "require-dev": {
+        "adzercms/admin": "^1.0",
+        "adzercms/cabinet": "^1.0"
+    },
+    "provide": {
+        "adzercms/bank-implementation": "self.version"
+    },
+    "autoload": {
+        "psr-4": {
+            "AdzerCMS\\TBankBusiness\\": "src/"
+        }
+    },
+    "extra": {
+        "adzercms": {
+            "bundle": "AdzerCMS\\TBankBusiness\\TBankBusinessBundle",
+            "description": {
+                "ru": "Поступления Т-Бизнеса: оплата счетов подтверждается выпиской"
+            },
+            "categories": ["accounting"],
+            "title": {
+                "en": "T-Business",
+                "ru": "Т-Бизнес"
+            }
+        },
+        "branch-alias": {
+            "dev-main": "1.0.x-dev"
+        }
+    }
+}

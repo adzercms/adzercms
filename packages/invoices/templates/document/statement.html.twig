@@ -1,0 +1,76 @@
+<div class="doc">
+    <div class="doc-title doc-center">{{ 'invoices.document.statement_title'|trans }}</div>
+    <div class="doc-sub">
+        {{ 'invoices.document.statement_period'|trans({since: period.since(), until: until}) }}<br>
+        {{ 'invoices.document.statement_parties'|trans({seller: seller.name, payer: payer.name}) }}
+    </div>
+
+    {% include '@Invoices/document/_parties.html.twig' with {roles: {seller: 'invoices.document.contractor'|trans, payer: 'invoices.document.customer'|trans}} %}
+
+    <table class="doc-table">
+        <thead>
+            <tr>
+                <th class="doc-num">№</th>
+                <th class="doc-date">{{ 'invoices.document.date'|trans }}</th>
+                <th>{{ 'invoices.document.document'|trans }}</th>
+                <th class="doc-sum">{{ 'invoices.document.debit'|trans }}</th>
+                <th class="doc-sum">{{ 'invoices.document.credit'|trans }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="doc-line-total">
+                <td colspan="3">{{ 'invoices.document.balance'|trans({date: period.since()}) }}</td>
+                <td class="doc-sum">{{ opening > 0 ? opening|exact }}</td>
+                <td class="doc-sum">{{ opening < 0 ? (0 - opening)|exact }}</td>
+            </tr>
+            {% for row in rows %}
+                <tr>
+                    <td class="doc-num">{{ loop.index }}</td>
+                    <td class="doc-date">{{ 'core.moment.day'|trans({at: row.date}) }}</td>
+                    <td>{{ row.name|trans }}</td>
+                    <td class="doc-sum">{{ row.debit > 0 ? row.debit|exact }}</td>
+                    <td class="doc-sum">{{ row.credit > 0 ? row.credit|exact }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" class="doc-center">{{ 'invoices.document.no_operations'|trans }}</td></tr>
+            {% endfor %}
+            <tr class="doc-line-total">
+                <td colspan="3">{{ 'invoices.document.turnover'|trans }}</td>
+                <td class="doc-sum">{{ debit|exact }}</td>
+                <td class="doc-sum">{{ credit|exact }}</td>
+            </tr>
+            <tr class="doc-line-total">
+                <td colspan="3">{{ 'invoices.document.balance'|trans({date: until}) }}</td>
+                <td class="doc-sum">{{ closing > 0 ? closing|exact }}</td>
+                <td class="doc-sum">{{ closing < 0 ? (0 - closing)|exact }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="doc-note">
+        {% if closing > 0 %}
+            {{ 'invoices.document.debt_payer'|trans({seller: seller.name, payer: payer.name, date: until, amount: closing|exact}) }}
+        {% elseif closing < 0 %}
+            {{ 'invoices.document.debt_seller'|trans({seller: seller.name, payer: payer.name, date: until, amount: (0 - closing)|exact}) }}
+        {% else %}
+            {{ 'invoices.document.no_debt'|trans({date: until}) }}
+        {% endif %}
+    </div>
+
+    <table class="doc-signs">
+        <tr>
+            <td style="width: 50%; padding-right: 10px;">
+                <div class="doc-party-title">{{ 'invoices.document.from_contractor'|trans }}</div>
+                {% include '@Invoices/document/_sign.html.twig' with {
+                    role: directorPost ?: 'invoices.document.director'|trans, name: director, mark: signature
+                } %}
+                {% if stamp %}<img class="doc-stamp" src="{{ stamp }}" alt="">{% endif %}
+            </td>
+            <td style="width: 50%; padding-left: 10px;">
+                <div class="doc-party-title">{{ 'invoices.document.from_customer'|trans }}</div>
+                {% include '@Invoices/document/_sign.html.twig' with {role: 'invoices.document.director'|trans, name: payer.director} %}
+                {% if payerSeal %}<div class="doc-hint">{{ 'invoices.document.seal'|trans }}</div>{% endif %}
+            </td>
+        </tr>
+    </table>
+</div>

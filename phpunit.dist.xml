@@ -51,6 +51,9 @@
         <testsuite name="Centrifugo">
             <directory>packages/centrifugo/tests</directory>
         </testsuite>
+        <testsuite name="DaData">
+            <directory>packages/dadata/tests</directory>
+        </testsuite>
         <testsuite name="Dompdf">
             <directory>packages/dompdf/tests</directory>
         </testsuite>
@@ -63,6 +66,10 @@
         </testsuite>
         <testsuite name="HCaptcha">
             <directory>packages/hcaptcha/tests</directory>
+        </testsuite>
+        <testsuite name="Invoices">
+            <directory>packages/invoices/tests</directory>
+            <file>packages/core/tests/Schema/MigrationsTest.php</file>
         </testsuite>
         <testsuite name="Leads">
             <directory>packages/leads/tests</directory>
@@ -84,6 +91,10 @@
             <directory>packages/opotopo/tests</directory>
             <file>packages/core/tests/Schema/MigrationsTest.php</file>
         </testsuite>
+        <testsuite name="Organizations">
+            <directory>packages/organizations/tests</directory>
+            <file>packages/core/tests/Schema/MigrationsTest.php</file>
+        </testsuite>
         <testsuite name="Pages">
             <directory>packages/pages/tests</directory>
             <file>packages/core/tests/Schema/MigrationsTest.php</file>
@@ -98,6 +109,9 @@
         </testsuite>
         <testsuite name="Realtime">
             <directory>packages/realtime/tests</directory>
+        </testsuite>
+        <testsuite name="Sber">
+            <directory>packages/sber/tests</directory>
         </testsuite>
         <testsuite name="SberId">
             <directory>packages/sber-id/tests</directory>
@@ -118,6 +132,9 @@
         </testsuite>
         <testsuite name="TBank">
             <directory>packages/tbank/tests</directory>
+        </testsuite>
+        <testsuite name="TBankBusiness">
+            <directory>packages/tbank-business/tests</directory>
         </testsuite>
         <testsuite name="Theme">
             <directory>packages/theme/tests</directory>

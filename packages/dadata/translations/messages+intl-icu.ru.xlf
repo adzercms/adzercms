@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="ru">
+  <file id="messages.ru">
+    <unit id="dadata.guide.key">
+      <segment>
+        <source>dadata.guide.key</source>
+        <target>Откройте профиль https://dadata.ru/profile/#info и скопируйте «API-ключ» в поле «Ключ API»</target>
+      </segment>
+    </unit>
+    <unit id="dadata.guide.signup">
+      <segment>
+        <source>dadata.guide.signup</source>
+        <target>Зарегистрируйтесь на https://dadata.ru/ и подтвердите почту</target>
+      </segment>
+    </unit>
+    <unit id="dadata.token">
+      <segment>
+        <source>dadata.token</source>
+        <target>Ключ API</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

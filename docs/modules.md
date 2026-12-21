@@ -87,6 +87,26 @@ Users can disconnect a notification bot without setting a password. If the same 
 
 An enabled counter brings a cookie notice bar to the bottom of the pages: the counter runs from the first page, the bar names the counter services, links the privacy policy from the `legal.privacy_url` setting and has a single accept button. A visitor opts out of cookies in the browser settings. Administrators and impersonated records get neither the bar nor the counters.
 
+## Invoice organizations
+
+The `organizations` module keeps requisites of your organization and of the organizations of users, `invoices` issues invoices to them with acts and reconciliation acts as PDF files. The other modules are optional: `dadata` fills in requisites by INN and BIC, `sber` or `tbank-business` reads the bank statement and marks invoices as paid.
+
+```sh
+composer require adzercms/organizations adzercms/invoices adzercms/dompdf adzercms/dadata adzercms/tbank-business
+```
+
+```dotenv
+MODULES=Organizations,Invoices
+PDF_MODULE=Dompdf
+DIRECTORY_MODULES=DaData
+BANK_MODULE=TBankBusiness
+```
+
+- Add your own organization with its bank details, signature and stamp on the settings page of the Organizations module: without an active one the invoice and organization sections stay hidden
+- `invoices.vat_percent`, `invoices.due_days` and `invoices.basis` — the VAT rate, the term of payment in days and the contract the documents refer to
+- The settings pages of DaData and of the bank module list the steps to get their keys
+- The [scheduler](installation.md#scheduler) reads the statement and cancels invoices past their term. An inflow that matches no single invoice waits for an administrator in the invoices section
+
 ## Sell on OPOTOPO
 
 The `opotopo` module turns the catalogs of other modules into seller listings on the [OPOTOPO](https://opotopo.com) marketplace through its Seller API: new items become listings, changed ones are updated, and the listings of items gone from a catalog are archived. A module offers its catalog only when `opotopo` is installed.

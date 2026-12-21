@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="en">
+  <file id="messages.en">
+    <unit id="organizations.action.add">
+      <segment>
+        <source>organizations.action.add</source>
+        <target>+ Organization</target>
+      </segment>
+    </unit>
+    <unit id="organizations.block.contacts">
+      <segment>
+        <source>organizations.block.contacts</source>
+        <target>Contacts and requisites</target>
+      </segment>
+    </unit>
+    <unit id="organizations.block.reveal">
+      <segment>
+        <source>organizations.block.reveal</source>
+        <target>show</target>
+      </segment>
+    </unit>
+    <unit id="organizations.block.title">
+      <segment>
+        <source>organizations.block.title</source>
+        <target>Title</target>
+      </segment>
+    </unit>
+    <unit id="organizations.column.bank">
+      <segment>
+        <source>organizations.column.bank</source>
+        <target>Bank</target>
+      </segment>
+    </unit>
+    <unit id="organizations.column.facsimile">
+      <segment>
+        <source>organizations.column.facsimile</source>
+        <target>Facsimile</target>
+      </segment>
+    </unit>
+    <unit id="organizations.column.inn">
+      <segment>
+        <source>organizations.column.inn</source>
+        <target>INN</target>
+      </segment>
+    </unit>
+    <unit id="organizations.column.name">
+      <segment>
+        <source>organizations.column.name</source>
+        <target>Name</target>
+      </segment>
+    </unit>
+    <unit id="organizations.column.user">
+      <segment>
+        <source>organizations.column.user</source>
+        <target>User</target>
+      </segment>
+    </unit>
+    <unit id="organizations.empty">
+      <segment>
+        <source>organizations.empty</source>
+        <target>No organizations</target>
+      </segment>
+    </unit>
+    <unit id="organizations.facsimile.drop">
+      <segment>
+        <source>organizations.facsimile.drop</source>
+        <target>Remove</target>
+      </segment>
+    </unit>
+    <unit id="organizations.facsimile.signature">
+      <segment>
+        <source>organizations.facsimile.signature</source>
+        <target>Signature</target>
+      </segment>
+    </unit>
+    <unit id="organizations.facsimile.stamp">
+      <segment>
+        <source>organizations.facsimile.stamp</source>
+        <target>Stamp</target>
+      </segment>
+    </unit>
+    <unit id="organizations.facsimile.upload">
+      <segment>
+        <source>organizations.facsimile.upload</source>
+        <target>Upload</target>
+      </segment>
+    </unit>
+    <unit id="organizations.flash.dropped">
+      <segment>
+        <source>organizations.flash.dropped</source>
+        <target>Organization deleted</target>
+      </segment>
+    </unit>
+    <unit id="organizations.flash.image_dropped">
+      <segment>
+        <source>organizations.flash.image_dropped</source>
+        <target>Image removed</target>
+      </segment>
+    </unit>
+    <unit id="organizations.flash.image_kept">
+      <segment>
+        <source>organizations.flash.image_kept</source>
+        <target>Image uploaded</target>
+      </segment>
+    </unit>
+    <unit id="organizations.flash.saved">
+      <segment>
+        <source>organizations.flash.saved</source>
+        <target>Requisites saved</target>
+      </segment>
+    </unit>
+    <unit id="organizations.form.account">
+      <segment>
+        <source>organizations.form.account</source>
+        <target>Settlement account</target>
+      </segment>
+    </unit>
+    <unit id="organizations.form.accountant">
+      <segment>
+        <source>organizations.form.accountant</source>
+        <target>Accountant</target>
+      </segment>
+    </unit>
+    <unit id="organizations.form.address">
+      <segment>
+        <source>organizations.form.address</source>
+        <target>Address</target>
+      </segment>
+    </unit>
+    <unit id="organizations.form.bik">
+      <segment>
+        <source>organizations.form.bik</source>
+        <target>Bank BIK</target>
+      </segment>
+    </unit>
+    <unit id="organizations.form.correspondent">
+      <segment>
+        <source>organizations.form.correspondent</source>
+        <target>Correspondent account</target>
+      </segment>
+    </unit>
+    <unit id="organizations.form.create">
+      <segment>
+        <source>organizations.form.create</source>
+        <target>Create organization</target>
+      </segment>
+    </unit>
+    <unit id="organizations.form.drop">
+      <segment>
+        <source>organizations.form.drop</source>
+        <target>Delete organization</target>
+      </segment>
+    </unit>
+    <unit id="organizations.form.drop_confirm">
+      <segment>
+        <source>organizations.form.drop_confirm</source>
+        <target>Delete organization {name}?</target>
+      </segment>
+    </unit>
+    <unit id="organizations.form.head">
+      <segment>
+        <source>organizations.form.head</source>
+        <target>Head</target>
+      </segment>
+    </unit>
+    <unit id="organizations.form.kpp">
+      <segment>
+        <source>organizations.form.kpp</source>
+        <target>KPP</target>
+      </segment>
+    </unit>
+    <unit id="organizations.form.new">
+      <segment>
+        <source>organizations.form.new</source>
+        <target>New organization</target>
+      </segment>
+    </unit>
+    <unit id="organizations.form.ogrn">
+      <segment>
+        <source>organizations.form.ogrn</source>
+        <target>OGRN</target>
+      </segment>
+    </unit>
+    <unit id="organizations.form.okved">
+      <segment>
+        <source>organizations.form.okved</source>
+        <target>OKVED</target>
+      </segment>
+    </unit>
+    <unit id="organizations.form.position">
+      <segment>
+        <source>organizations.form.position</source>
+        <target>Position</target>
+      </segment>
+    </unit>
+    <unit id="organizations.form.site">
+      <segment>
+        <source>organizations.form.site</source>
+        <target>Website</target>
+      </segment>
+    </unit>
+    <unit id="organizations.form.title">
+      <segment>
+        <source>organizations.form.title</source>
+        <target>Organization requisites</target>
+      </segment>
+    </unit>
+    <unit id="organizations.form.user">
+      <segment>
+        <source>organizations.form.user</source>
+        <target>User</target>
+      </segment>
+    </unit>
+    <unit id="organizations.form.without_seal">
+      <segment>
+        <source>organizations.form.without_seal</source>
+        <target>No seal</target>
+      </segment>
+    </unit>
+    <unit id="organizations.kind">
+      <segment>
+        <source>organizations.kind</source>
+        <target>Organization directory</target>
+      </segment>
+    </unit>
+    <unit id="organizations.kpp">
+      <segment>
+        <source>organizations.kpp</source>
+        <target>KPP {kpp}</target>
+      </segment>
+    </unit>
+    <unit id="organizations.lookup.bank">
+      <segment>
+        <source>organizations.lookup.bank</source>
+        <target>No bank with this BIK found</target>
+      </segment>
+    </unit>
+    <unit id="organizations.lookup.off">
+      <segment>
+        <source>organizations.lookup.off</source>
+        <target>The organization directory is not connected: requisites are entered by hand</target>
+      </segment>
+    </unit>
+    <unit id="organizations.lookup.party">
+      <segment>
+        <source>organizations.lookup.party</source>
+        <target>No organization with this INN found</target>
+      </segment>
+    </unit>
+    <unit id="organizations.menu.organizations">
+      <segment>
+        <source>organizations.menu.organizations</source>
+        <target>Organizations</target>
+      </segment>
+    </unit>
+    <unit id="organizations.own">
+      <segment>
+        <source>organizations.own</source>
+        <target>Own details</target>
+      </segment>
+    </unit>
+    <unit id="organizations.refusal.account">
+      <segment>
+        <source>organizations.refusal.account</source>
+        <target>Account — 20 digits</target>
+      </segment>
+    </unit>
+    <unit id="organizations.refusal.bik">
+      <segment>
+        <source>organizations.refusal.bik</source>
+        <target>BIK — 9 digits</target>
+      </segment>
+    </unit>
+    <unit id="organizations.refusal.email">
+      <segment>
+        <source>organizations.refusal.email</source>
+        <target>The email has a mistake</target>
+      </segment>
+    </unit>
+    <unit id="organizations.refusal.inn">
+      <segment>
+        <source>organizations.refusal.inn</source>
+        <target>INN — 10 or 12 digits</target>
+      </segment>
+    </unit>
+    <unit id="organizations.refusal.inn_taken">
+      <segment>
+        <source>organizations.refusal.inn_taken</source>
+        <target>An organization with this INN already exists</target>
+      </segment>
+    </unit>
+    <unit id="organizations.refusal.kpp">
+      <segment>
+        <source>organizations.refusal.kpp</source>
+        <target>KPP — 9 digits</target>
+      </segment>
+    </unit>
+    <unit id="organizations.refusal.name">
+      <segment>
+        <source>organizations.refusal.name</source>
+        <target>Enter the name</target>
+      </segment>
+    </unit>
+    <unit id="organizations.refusal.ogrn">
+      <segment>
+        <source>organizations.refusal.ogrn</source>
+        <target>OGRN — 13 digits, OGRNIP — 15</target>
+      </segment>
+    </unit>
+    <unit id="organizations.refusal.okved">
+      <segment>
+        <source>organizations.refusal.okved</source>
+        <target>OKVED — a code like XX.XX</target>
+      </segment>
+    </unit>
+    <unit id="organizations.refusal.phone">
+      <segment>
+        <source>organizations.refusal.phone</source>
+        <target>Phone is a Russian number of 11 digits</target>
+      </segment>
+    </unit>
+    <unit id="organizations.refusal.site">
+      <segment>
+        <source>organizations.refusal.site</source>
+        <target>Website is an http:// or https:// address</target>
+      </segment>
+    </unit>
+    <unit id="organizations.setting.phone_masked">
+      <segment>
+        <source>organizations.setting.phone_masked</source>
+        <target>Hide part of the phone on the site</target>
+      </segment>
+    </unit>
+    <unit id="organizations.title">
+      <segment>
+        <source>organizations.title</source>
+        <target>Organizations</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

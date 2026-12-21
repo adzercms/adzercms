@@ -1,0 +1,941 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="en">
+  <file id="messages.en">
+    <unit id="invoices.act_number">
+      <segment>
+        <source>invoices.act_number</source>
+        <target>Act No. {number}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.action.bind">
+      <segment>
+        <source>invoices.action.bind</source>
+        <target>Pay the invoice</target>
+      </segment>
+    </unit>
+    <unit id="invoices.action.cancel">
+      <segment>
+        <source>invoices.action.cancel</source>
+        <target>Cancel</target>
+      </segment>
+    </unit>
+    <unit id="invoices.action.issue">
+      <segment>
+        <source>invoices.action.issue</source>
+        <target>+ Invoice</target>
+      </segment>
+    </unit>
+    <unit id="invoices.action.pay">
+      <segment>
+        <source>invoices.action.pay</source>
+        <target>Paid</target>
+      </segment>
+    </unit>
+    <unit id="invoices.action.resolve">
+      <segment>
+        <source>invoices.action.resolve</source>
+        <target>Not for services</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.consent">
+      <segment>
+        <source>invoices.bank.consent</source>
+        <target>Give consent</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.consented">
+      <segment>
+        <source>invoices.bank.consented</source>
+        <target>The account owner's consent received</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.consented_label">
+      <segment>
+        <source>invoices.bank.consented_label</source>
+        <target>Consent</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.denied">
+      <segment>
+        <source>invoices.bank.denied</source>
+        <target>The bank did not give consent: {reason}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.fault">
+      <segment>
+        <source>invoices.bank.fault</source>
+        <target>Failure</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.fault_text">
+      <segment>
+        <source>invoices.bank.fault_text</source>
+        <target>{at, date, ::yMMddjmm}: {reason}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.link">
+      <segment>
+        <source>invoices.bank.link</source>
+        <target>Bank</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.no">
+      <segment>
+        <source>invoices.bank.no</source>
+        <target>no</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.no_statement">
+      <segment>
+        <source>invoices.bank.no_statement</source>
+        <target>The bank did not give the statement: {cause}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.renew">
+      <segment>
+        <source>invoices.bank.renew</source>
+        <target>Renew consent</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.state">
+      <segment>
+        <source>invoices.bank.state</source>
+        <target>Consent not confirmed — start again</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.unreachable">
+      <segment>
+        <source>invoices.bank.unreachable</source>
+        <target>The bank did not answer: {cause}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.unready">
+      <segment>
+        <source>invoices.bank.unready</source>
+        <target>Not set up</target>
+      </segment>
+    </unit>
+    <unit id="invoices.bank.yes">
+      <segment>
+        <source>invoices.bank.yes</source>
+        <target>given</target>
+      </segment>
+    </unit>
+    <unit id="invoices.column.amount">
+      <segment>
+        <source>invoices.column.amount</source>
+        <target>Amount</target>
+      </segment>
+    </unit>
+    <unit id="invoices.column.issued">
+      <segment>
+        <source>invoices.column.issued</source>
+        <target>Issued</target>
+      </segment>
+    </unit>
+    <unit id="invoices.column.number">
+      <segment>
+        <source>invoices.column.number</source>
+        <target>No.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.column.payer">
+      <segment>
+        <source>invoices.column.payer</source>
+        <target>Payer</target>
+      </segment>
+    </unit>
+    <unit id="invoices.column.user">
+      <segment>
+        <source>invoices.column.user</source>
+        <target>User</target>
+      </segment>
+    </unit>
+    <unit id="invoices.confirm.bind">
+      <segment>
+        <source>invoices.confirm.bind</source>
+        <target>Pay the invoice for {amount} with this inflow?</target>
+      </segment>
+    </unit>
+    <unit id="invoices.confirm.cancel">
+      <segment>
+        <source>invoices.confirm.cancel</source>
+        <target>Cancel invoice No. {number}?</target>
+      </segment>
+    </unit>
+    <unit id="invoices.confirm.pay">
+      <segment>
+        <source>invoices.confirm.pay</source>
+        <target>Mark invoice No. {number} for {amount} as paid?</target>
+      </segment>
+    </unit>
+    <unit id="invoices.confirm.resolve">
+      <segment>
+        <source>invoices.confirm.resolve</source>
+        <target>The inflow is not for services — take it off the waiting ones without paying an invoice?</target>
+      </segment>
+    </unit>
+    <unit id="invoices.digest.line">
+      <segment>
+        <source>invoices.digest.line</source>
+        <target>inflow {day, date, ::yMMdd}, {amount} from {payer}: {purpose}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.digest.summary">
+      <segment>
+        <source>invoices.digest.summary</source>
+        <target>Inflows awaiting the operator: {count}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.account">
+      <segment>
+        <source>invoices.document.account</source>
+        <target>Acc. No.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.accountant">
+      <segment>
+        <source>invoices.document.accountant</source>
+        <target>Accountant</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.act">
+      <segment>
+        <source>invoices.document.act</source>
+        <target>Act</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.act_title">
+      <segment>
+        <source>invoices.document.act_title</source>
+        <target>Act No. {number} of {date, date, ::yMMdd}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.back">
+      <segment>
+        <source>invoices.document.back</source>
+        <target>← To invoices</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.balance">
+      <segment>
+        <source>invoices.document.balance</source>
+        <target>Balance on {date, date, ::yMMdd}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.basis">
+      <segment>
+        <source>invoices.document.basis</source>
+        <target>Basis:</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.basis_invoice">
+      <segment>
+        <source>invoices.document.basis_invoice</source>
+        <target>Invoice No. {number} of {date, date, ::yMMdd}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.bik">
+      <segment>
+        <source>invoices.document.bik</source>
+        <target>BIK</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.buyer">
+      <segment>
+        <source>invoices.document.buyer</source>
+        <target>Buyer:</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.contractor">
+      <segment>
+        <source>invoices.document.contractor</source>
+        <target>Contractor:</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.contractor_side">
+      <segment>
+        <source>invoices.document.contractor_side</source>
+        <target>Contractor</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.credit">
+      <segment>
+        <source>invoices.document.credit</source>
+        <target>Credit</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.customer">
+      <segment>
+        <source>invoices.document.customer</source>
+        <target>Customer:</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.customer_side">
+      <segment>
+        <source>invoices.document.customer_side</source>
+        <target>Customer</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.date">
+      <segment>
+        <source>invoices.document.date</source>
+        <target>Date</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.debit">
+      <segment>
+        <source>invoices.document.debit</source>
+        <target>Debit</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.debt_payer">
+      <segment>
+        <source>invoices.document.debt_payer</source>
+        <target>According to {seller} on {date, date, ::yMMdd} the debt of {payer} is {amount} RUB.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.debt_seller">
+      <segment>
+        <source>invoices.document.debt_seller</source>
+        <target>According to {seller} on {date, date, ::yMMdd} the debt to {payer} is {amount} RUB.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.director">
+      <segment>
+        <source>invoices.document.director</source>
+        <target>Head</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.document">
+      <segment>
+        <source>invoices.document.document</source>
+        <target>Document</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.download">
+      <segment>
+        <source>invoices.document.download</source>
+        <target>Download</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.due_total">
+      <segment>
+        <source>invoices.document.due_total</source>
+        <target>Total due: &lt;strong&gt;{amount} RUB.&lt;/strong&gt;</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.from_contractor">
+      <segment>
+        <source>invoices.document.from_contractor</source>
+        <target>For the Contractor</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.from_customer">
+      <segment>
+        <source>invoices.document.from_customer</source>
+        <target>For the Customer</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.invoice">
+      <segment>
+        <source>invoices.document.invoice</source>
+        <target>Invoice</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.invoice_title">
+      <segment>
+        <source>invoices.document.invoice_title</source>
+        <target>Invoice No. {number} of {date, date, ::yMMdd}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.item">
+      <segment>
+        <source>invoices.document.item</source>
+        <target>Item</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.kpp">
+      <segment>
+        <source>invoices.document.kpp</source>
+        <target>KPP {kpp}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.no_debt">
+      <segment>
+        <source>invoices.document.no_debt</source>
+        <target>As of {date, date, ::yMMdd} there is no debt.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.no_operations">
+      <segment>
+        <source>invoices.document.no_operations</source>
+        <target>No operations for the period</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.no_vat">
+      <segment>
+        <source>invoices.document.no_vat</source>
+        <target>No VAT</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.payee">
+      <segment>
+        <source>invoices.document.payee</source>
+        <target>Payee</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.payee_bank">
+      <segment>
+        <source>invoices.document.payee_bank</source>
+        <target>Payee bank</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.piece">
+      <segment>
+        <source>invoices.document.piece</source>
+        <target>pcs</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.price">
+      <segment>
+        <source>invoices.document.price</source>
+        <target>Price</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.print">
+      <segment>
+        <source>invoices.document.print</source>
+        <target>Print</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.qr">
+      <segment>
+        <source>invoices.document.qr</source>
+        <target>Payment by QR in the mobile bank</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.quantity">
+      <segment>
+        <source>invoices.document.quantity</source>
+        <target>Qty</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.rendered">
+      <segment>
+        <source>invoices.document.rendered</source>
+        <target>The services were rendered in full and on time. No claims on scope, quality and terms.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.rendered_total">
+      <segment>
+        <source>invoices.document.rendered_total</source>
+        <target>Total services rendered for: &lt;strong&gt;{amount} RUB.&lt;/strong&gt;</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.seal">
+      <segment>
+        <source>invoices.document.seal</source>
+        <target>L. S.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.service">
+      <segment>
+        <source>invoices.document.service</source>
+        <target>Works, services</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.statement_invoice">
+      <segment>
+        <source>invoices.document.statement_invoice</source>
+        <target>Invoice No. {number}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.statement_parties">
+      <segment>
+        <source>invoices.document.statement_parties</source>
+        <target>between {seller} and {payer}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.statement_payment">
+      <segment>
+        <source>invoices.document.statement_payment</source>
+        <target>Payment of invoice No. {number}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.statement_period">
+      <segment>
+        <source>invoices.document.statement_period</source>
+        <target>for the period from {since, date, ::yMMdd} to {until, date, ::yMMdd}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.statement_title">
+      <segment>
+        <source>invoices.document.statement_title</source>
+        <target>Statement of mutual settlements</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.sum">
+      <segment>
+        <source>invoices.document.sum</source>
+        <target>Amount</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.supplier">
+      <segment>
+        <source>invoices.document.supplier</source>
+        <target>Supplier:</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.total">
+      <segment>
+        <source>invoices.document.total</source>
+        <target>Total: &lt;strong&gt;{amount} RUB.&lt;/strong&gt;</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.turnover">
+      <segment>
+        <source>invoices.document.turnover</source>
+        <target>Turnover for the period</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.unit">
+      <segment>
+        <source>invoices.document.unit</source>
+        <target>Unit</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.vat">
+      <segment>
+        <source>invoices.document.vat</source>
+        <target>Including VAT {percent}% — {amount} RUB.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.document.words">
+      <segment>
+        <source>invoices.document.words</source>
+        <target>{words} {padded} {kopecks, plural, one {kopeck} other {kopecks}}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.empty">
+      <segment>
+        <source>invoices.empty</source>
+        <target>No invoices</target>
+      </segment>
+    </unit>
+    <unit id="invoices.event.issued">
+      <segment>
+        <source>invoices.event.issued</source>
+        <target>Issued invoice</target>
+      </segment>
+    </unit>
+    <unit id="invoices.event.paid">
+      <segment>
+        <source>invoices.event.paid</source>
+        <target>Paid invoice</target>
+      </segment>
+    </unit>
+    <unit id="invoices.file.act">
+      <segment>
+        <source>invoices.file.act</source>
+        <target>Act</target>
+      </segment>
+    </unit>
+    <unit id="invoices.file.invoice">
+      <segment>
+        <source>invoices.file.invoice</source>
+        <target>Invoice</target>
+      </segment>
+    </unit>
+    <unit id="invoices.file.statement">
+      <segment>
+        <source>invoices.file.statement</source>
+        <target>Statement</target>
+      </segment>
+    </unit>
+    <unit id="invoices.flash.cancelled">
+      <segment>
+        <source>invoices.flash.cancelled</source>
+        <target>Invoice No. {number} cancelled</target>
+      </segment>
+    </unit>
+    <unit id="invoices.flash.inflow_bound">
+      <segment>
+        <source>invoices.flash.inflow_bound</source>
+        <target>The inflow paid invoice No. {number}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.flash.inflow_resolved">
+      <segment>
+        <source>invoices.flash.inflow_resolved</source>
+        <target>Inflow marked as not for services</target>
+      </segment>
+    </unit>
+    <unit id="invoices.flash.issued">
+      <segment>
+        <source>invoices.flash.issued</source>
+        <target>Invoice No. {number} issued</target>
+      </segment>
+    </unit>
+    <unit id="invoices.flash.paid">
+      <segment>
+        <source>invoices.flash.paid</source>
+        <target>Invoice No. {number} for {amount} paid</target>
+      </segment>
+    </unit>
+    <unit id="invoices.form.amount">
+      <segment>
+        <source>invoices.form.amount</source>
+        <target>Amount due, ₽</target>
+      </segment>
+    </unit>
+    <unit id="invoices.form.payer">
+      <segment>
+        <source>invoices.form.payer</source>
+        <target>Payer</target>
+      </segment>
+    </unit>
+    <unit id="invoices.form.seller">
+      <segment>
+        <source>invoices.form.seller</source>
+        <target>Payee</target>
+      </segment>
+    </unit>
+    <unit id="invoices.form.submit">
+      <segment>
+        <source>invoices.form.submit</source>
+        <target>Issue</target>
+      </segment>
+    </unit>
+    <unit id="invoices.form.title">
+      <segment>
+        <source>invoices.form.title</source>
+        <target>Invoice</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow.acquired">
+      <segment>
+        <source>invoices.inflow.acquired</source>
+        <target>Acquiring</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow.invoice">
+      <segment>
+        <source>invoices.inflow.invoice</source>
+        <target>Invoice of the same amount</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow.invoice_option">
+      <segment>
+        <source>invoices.inflow.invoice_option</source>
+        <target>No. {number} of {at, date, ::ddMMyyyy} — {payer}{status, select, cancelled { (cancelled)} other {}}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow.no_invoices">
+      <segment>
+        <source>invoices.inflow.no_invoices</source>
+        <target>No issued or cancelled invoices of this amount</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow.paid">
+      <segment>
+        <source>invoices.inflow.paid</source>
+        <target>Paid an invoice</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow.resolved">
+      <segment>
+        <source>invoices.inflow.resolved</source>
+        <target>Not for services</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow.title">
+      <segment>
+        <source>invoices.inflow.title</source>
+        <target>Inflow</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow.waiting">
+      <segment>
+        <source>invoices.inflow.waiting</source>
+        <target>Awaiting the operator</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow_column.account">
+      <segment>
+        <source>invoices.inflow_column.account</source>
+        <target>Bank account</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow_column.amount">
+      <segment>
+        <source>invoices.inflow_column.amount</source>
+        <target>Amount</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow_column.day">
+      <segment>
+        <source>invoices.inflow_column.day</source>
+        <target>Day</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow_column.payer">
+      <segment>
+        <source>invoices.inflow_column.payer</source>
+        <target>Payer</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow_column.purpose">
+      <segment>
+        <source>invoices.inflow_column.purpose</source>
+        <target>Purpose</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflow_empty">
+      <segment>
+        <source>invoices.inflow_empty</source>
+        <target>No inflows</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inflows">
+      <segment>
+        <source>invoices.inflows</source>
+        <target>Inflows</target>
+      </segment>
+    </unit>
+    <unit id="invoices.inn">
+      <segment>
+        <source>invoices.inn</source>
+        <target>INN {inn}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.invoice_number">
+      <segment>
+        <source>invoices.invoice_number</source>
+        <target>Invoice No. {number}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.kind">
+      <segment>
+        <source>invoices.kind</source>
+        <target>Bank</target>
+      </segment>
+    </unit>
+    <unit id="invoices.mail.attached">
+      <segment>
+        <source>invoices.mail.attached</source>
+        <target>The document is attached as a file.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.mail.cabinet">
+      <segment>
+        <source>invoices.mail.cabinet</source>
+        <target>Open the cabinet</target>
+      </segment>
+    </unit>
+    <unit id="invoices.mail.issued.due">
+      <segment>
+        <source>invoices.mail.issued.due</source>
+        <target>Pay till {due, date, ::yMMdd}: after that the invoice is cancelled.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.mail.issued.other">
+      <segment>
+        <source>invoices.mail.issued.other</source>
+        <target>Issue an invoice for another amount</target>
+      </segment>
+    </unit>
+    <unit id="invoices.mail.issued.payer">
+      <segment>
+        <source>invoices.mail.issued.payer</source>
+        <target>Payer {payer}, amount {amount}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.mail.issued.subject">
+      <segment>
+        <source>invoices.mail.issued.subject</source>
+        <target>{brand}: invoice No. {number}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.mail.issued.text">
+      <segment>
+        <source>invoices.mail.issued.text</source>
+        <target>Invoice No. {number} of {issued, date, ::yMMdd} for {amount}, pay till {due, date, ::yMMdd}.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.mail.issued.until">
+      <segment>
+        <source>invoices.mail.issued.until</source>
+        <target>Funds last till {until, date, ::yMMdd}, then access closes.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.mail.paid.act">
+      <segment>
+        <source>invoices.mail.paid.act</source>
+        <target>Act No. {act} is attached as a file.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.mail.paid.subject">
+      <segment>
+        <source>invoices.mail.paid.subject</source>
+        <target>{brand}: invoice No. {number} paid</target>
+      </segment>
+    </unit>
+    <unit id="invoices.mail.paid.text">
+      <segment>
+        <source>invoices.mail.paid.text</source>
+        <target>Invoice No. {number} for {amount} paid.</target>
+      </segment>
+    </unit>
+    <unit id="invoices.mail.paid.title">
+      <segment>
+        <source>invoices.mail.paid.title</source>
+        <target>Invoice paid</target>
+      </segment>
+    </unit>
+    <unit id="invoices.menu.business">
+      <segment>
+        <source>invoices.menu.business</source>
+        <target>Business</target>
+      </segment>
+    </unit>
+    <unit id="invoices.menu.invoices">
+      <segment>
+        <source>invoices.menu.invoices</source>
+        <target>Invoices</target>
+      </segment>
+    </unit>
+    <unit id="invoices.menu.organizations">
+      <segment>
+        <source>invoices.menu.organizations</source>
+        <target>Organizations</target>
+      </segment>
+    </unit>
+    <unit id="invoices.purpose">
+      <segment>
+        <source>invoices.purpose</source>
+        <target>Payment by invoice, payer INN {inn}</target>
+      </segment>
+    </unit>
+    <unit id="invoices.refusal.amount">
+      <segment>
+        <source>invoices.refusal.amount</source>
+        <target>The invoice amount is a positive number</target>
+      </segment>
+    </unit>
+    <unit id="invoices.refusal.documents">
+      <segment>
+        <source>invoices.refusal.documents</source>
+        <target>The organization has issued documents: deletion is closed, uncheck «Active»</target>
+      </segment>
+    </unit>
+    <unit id="invoices.refusal.inflow_settled">
+      <segment>
+        <source>invoices.refusal.inflow_settled</source>
+        <target>The inflow is already resolved</target>
+      </segment>
+    </unit>
+    <unit id="invoices.refusal.no_invoice">
+      <segment>
+        <source>invoices.refusal.no_invoice</source>
+        <target>The invoice is not found</target>
+      </segment>
+    </unit>
+    <unit id="invoices.refusal.no_payer">
+      <segment>
+        <source>invoices.refusal.no_payer</source>
+        <target>The user has no active organization</target>
+      </segment>
+    </unit>
+    <unit id="invoices.refusal.no_seller">
+      <segment>
+        <source>invoices.refusal.no_seller</source>
+        <target>Operator requisites are not set</target>
+      </segment>
+    </unit>
+    <unit id="invoices.refusal.other_amount">
+      <segment>
+        <source>invoices.refusal.other_amount</source>
+        <target>The inflow amount differs from the invoice amount</target>
+      </segment>
+    </unit>
+    <unit id="invoices.refusal.paid">
+      <segment>
+        <source>invoices.refusal.paid</source>
+        <target>The invoice is already paid</target>
+      </segment>
+    </unit>
+    <unit id="invoices.refusal.settled">
+      <segment>
+        <source>invoices.refusal.settled</source>
+        <target>The invoice is already paid or cancelled</target>
+      </segment>
+    </unit>
+    <unit id="invoices.setting.basis">
+      <segment>
+        <source>invoices.setting.basis</source>
+        <target>Payment basis</target>
+      </segment>
+    </unit>
+    <unit id="invoices.setting.due_days">
+      <segment>
+        <source>invoices.setting.due_days</source>
+        <target>Invoice payment term, days</target>
+      </segment>
+    </unit>
+    <unit id="invoices.setting.vat_percent">
+      <segment>
+        <source>invoices.setting.vat_percent</source>
+        <target>VAT rate, %</target>
+      </segment>
+    </unit>
+    <unit id="invoices.status.cancelled">
+      <segment>
+        <source>invoices.status.cancelled</source>
+        <target>Cancelled</target>
+      </segment>
+    </unit>
+    <unit id="invoices.status.paid">
+      <segment>
+        <source>invoices.status.paid</source>
+        <target>Paid</target>
+      </segment>
+    </unit>
+    <unit id="invoices.status.pending">
+      <segment>
+        <source>invoices.status.pending</source>
+        <target>Issued</target>
+      </segment>
+    </unit>
+    <unit id="invoices.title">
+      <segment>
+        <source>invoices.title</source>
+        <target>Invoices</target>
+      </segment>
+    </unit>
+    <unit id="invoices.total.issued">
+      <segment>
+        <source>invoices.total.issued</source>
+        <target>Issued</target>
+      </segment>
+    </unit>
+    <unit id="invoices.total.paid">
+      <segment>
+        <source>invoices.total.paid</source>
+        <target>Paid</target>
+      </segment>
+    </unit>
+    <unit id="invoices.total.pending">
+      <segment>
+        <source>invoices.total.pending</source>
+        <target>Awaiting payment</target>
+      </segment>
+    </unit>
+    <unit id="invoices.user.kept">
+      <segment>
+        <source>invoices.user.kept</source>
+        <target>The user has invoices: the record goes to the archive</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

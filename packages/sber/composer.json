@@ -1,0 +1,58 @@
+{
+    "name": "adzercms/sber",
+    "type": "adzercms-module",
+    "description": "SberBusiness bank inflows: invoice payments confirmed from the statement",
+    "keywords": [
+        "adzercms",
+        "symfony",
+        "sberbusiness",
+        "bank-statement",
+        "invoices"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4",
+        "ext-openssl": "*",
+        "adzercms/contracts": "^1.0",
+        "adzercms/core": "^1.0",
+        "adzercms/invoices": "^1.0",
+        "doctrine/orm": "^3.7",
+        "symfony/cache-contracts": "^3.7",
+        "symfony/clock": "7.4.*",
+        "symfony/dependency-injection": "7.4.*",
+        "symfony/http-client-contracts": "^3.7",
+        "symfony/lock": "7.4.*",
+        "symfony/routing": "7.4.*",
+        "symfony/translation": "7.4.*",
+        "symfony/translation-contracts": "^3.7"
+    },
+    "require-dev": {
+        "adzercms/admin": "^1.0",
+        "adzercms/cabinet": "^1.0",
+        "adzercms/payments": "^1.0"
+    },
+    "provide": {
+        "adzercms/bank-implementation": "self.version"
+    },
+    "autoload": {
+        "psr-4": {
+            "AdzerCMS\\Sber\\": "src/"
+        }
+    },
+    "extra": {
+        "adzercms": {
+            "bundle": "AdzerCMS\\Sber\\SberBundle",
+            "description": {
+                "ru": "Поступления СберБизнеса: оплата счетов подтверждается выпиской"
+            },
+            "categories": ["accounting"],
+            "title": {
+                "en": "SberBusiness",
+                "ru": "СберБизнес"
+            }
+        },
+        "branch-alias": {
+            "dev-main": "1.0.x-dev"
+        }
+    }
+}

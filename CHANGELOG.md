@@ -9,6 +9,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 - Sites can limit the translation editor to plain public texts and name the page or block of each text before its first view.
 
 - First public version: the core, contracts, project template, admin, cabinet, theme and the modules listed in [What's in the repository](README.md#whats-in-the-repository)
+- `adzercms/organizations`, `adzercms/invoices`, `adzercms/dadata`, `adzercms/sber`, `adzercms/tbank-business`: requisites of organizations filled in by INN, invoices, acts and reconciliation acts for them, payments confirmed by the statement of SberBusiness or T-Business
 - `adzercms/morphology`: Russian word form analysis — the pymorphy3 analyzer in PHP gives every parse of a token of letters and digits with its OpenCorpora tag, normal form and score as pymorphy3 does; the dictionary is `adzercms/morphology-ru`
 - Panel layout `brand.layout`: sections on the side or in a bar under the header; fragment place `Fragment::TOP` of the top layout: its fragments replace the panel header, the admin bar and the sidebar
 - The staff digest of `adzercms/support` gives the address of each deed that has a page: `DigestSection` of a module returns `DigestLine` — a text and an address

@@ -1,0 +1,24 @@
+{% extends '@Theme/panel.html.twig' %}
+
+{% block title %}{{ title|trans }}{% endblock %}
+
+{% block actions %}
+    <button type="button" class="secondary" data-print="#document">{{ 'invoices.document.print'|trans }}</button>
+    <a class="button" href="{{ path(file, params) }}">{{ 'invoices.document.download'|trans }}</a>
+    {% if invoice is defined and invoice.actNumber and document != constant('AdzerCMS\\Invoices\\Documents::ACT') %}
+        <a class="button secondary" href="{{ path('invoice_act', {id: invoice.id}) }}">{{ 'invoices.document.act'|trans }}</a>
+    {% elseif invoice is defined and invoice.actNumber %}
+        <a class="button secondary" href="{{ path('invoice_show', {id: invoice.id}) }}">{{ 'invoices.document.invoice'|trans }}</a>
+    {% endif %}
+    <a class="button secondary" href="{{ back }}">{{ 'invoices.document.back'|trans }}</a>
+{% endblock %}
+
+{% block page %}
+{% if periods is defined %}
+    {% include '@Theme/_period.html.twig' with {route: 'invoice_statement', params: {organization: payer_id}} %}
+{% endif %}
+
+<div class="doc-sheet">
+    <iframe id="document" title="{{ title|trans }}" data-fit srcdoc="{{ include(constant('AdzerCMS\\Invoices\\Documents::PAGE'))|e }}"></iframe>
+</div>
+{% endblock %}

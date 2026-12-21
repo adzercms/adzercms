@@ -1,0 +1,124 @@
+{% set target = {scope: scope, id: id} %}
+{% set found = values.name is not empty %}
+
+<div id="organization">
+    {% if error %}<p class="flash flash-error">{{ error|trans }}</p>{% endif %}
+    {% if notice %}<p class="muted">{{ notice|trans }}</p>{% endif %}
+    {% if owner %}
+        <p>{{ 'organizations.form.user'|trans }} {% include '@Theme/_user.html.twig' with {user: owner} only %}</p>
+    {% endif %}
+
+    <form hx-post="{{ path('organization_form', target) }}" hx-target="#organization" hx-swap="outerHTML">
+        {{ csrf_field() }}
+        {{ back_field() }}
+        <div class="fields">
+            <label>{{ 'organizations.column.inn'|trans }}
+                <input type="text" name="inn" inputmode="numeric" value="{{ values.inn }}" required
+                       {% if directory %}hx-post="{{ path('organization_lookup', target) }}" hx-vals='{"kind": "party"}'
+                       hx-trigger="change" hx-include="closest form" hx-target="#organization" hx-swap="outerHTML"{% endif %}>
+            </label>
+            {% if not guided or found %}
+                <label>{{ 'organizations.form.kpp'|trans }}
+                    <input type="text" name="kpp" inputmode="numeric" value="{{ values.kpp }}" {{ guided ? 'readonly' }}>
+                </label>
+                <label>{{ 'organizations.form.ogrn'|trans }}
+                    <input type="text" name="ogrn" inputmode="numeric" value="{{ values.ogrn }}" {{ guided ? 'readonly' }}>
+                </label>
+                <label>{{ 'organizations.form.okved'|trans }}
+                    <input type="text" name="okved" inputmode="decimal" value="{{ values.okved }}" {{ guided ? 'readonly' }}>
+                </label>
+                <label class="field-wide">{{ 'organizations.column.name'|trans }}
+                    <input type="text" name="name" value="{{ values.name }}" required {{ guided ? 'readonly' }}>
+                </label>
+                <label class="field-wide">{{ 'organizations.form.address'|trans }}
+                    <input type="text" name="address" value="{{ values.address }}" {{ guided ? 'readonly' }}>
+                </label>
+                <label>{{ 'organizations.form.head'|trans }}
+                    <input type="text" name="director" value="{{ values.director }}" {{ guided ? 'readonly' }}>
+                </label>
+                <label>{{ 'organizations.form.position'|trans }}
+                    <input type="text" name="director_post" value="{{ values.director_post }}" {{ guided ? 'readonly' }}>
+                </label>
+                {% if operator %}
+                    <label>{{ 'organizations.form.accountant'|trans }}
+                        <input type="text" name="accountant" value="{{ values.accountant }}">
+                    </label>
+                    <label>{{ 'organizations.form.bik'|trans }}
+                        <input type="text" name="bank_bik" inputmode="numeric" value="{{ values.bank_bik }}"
+                               {% if directory %}hx-post="{{ path('organization_lookup', target) }}" hx-vals='{"kind": "bank"}'
+                               hx-trigger="change" hx-include="closest form" hx-target="#organization" hx-swap="outerHTML"{% endif %}>
+                    </label>
+                    <label class="field-wide">{{ 'organizations.column.bank'|trans }}
+                        <input type="text" name="bank_name" value="{{ values.bank_name }}">
+                    </label>
+                    <label>{{ 'organizations.form.account'|trans }}
+                        <input type="text" name="bank_account" inputmode="numeric" value="{{ values.bank_account }}">
+                    </label>
+                    <label>{{ 'organizations.form.correspondent'|trans }}
+                        <input type="text" name="bank_correspondent" inputmode="numeric" value="{{ values.bank_correspondent }}">
+                    </label>
+                    <label>{{ 'core.contact.phone'|trans }}
+                        <input type="tel" name="phone" value="{{ values.phone }}">
+                    </label>
+                    <label>{{ 'core.contact.email'|trans }}
+                        <input type="email" name="email" value="{{ values.email }}">
+                    </label>
+                    <label class="field-wide">{{ 'organizations.form.site'|trans }}
+                        <input type="url" name="site" value="{{ values.site }}">
+                    </label>
+                {% endif %}
+                {% for module in fields %}
+                    {% include module.template with module.context only %}
+                {% endfor %}
+                <div class="field-wide checks">
+                    {% for name, check in checks %}
+                        {% include '@Theme/_check.html.twig' with {name: name, on: check.on, label: check.label|trans} only %}
+                    {% endfor %}
+                    {% if not operator %}
+                        {% include '@Theme/_check.html.twig' with {name: 'without_seal', on: values.without_seal == '1', label: 'organizations.form.without_seal'|trans} only %}
+                    {% endif %}
+                    {% include '@Theme/_check.html.twig' with {name: 'active', on: values.active == '1', label: 'core.state.active'|trans} only %}
+                </div>
+            {% endif %}
+        </div>
+        {% if not guided or found %}
+            <div class="button-row">
+                <button type="submit">{{ (organization.id ? 'core.action.save' : 'organizations.form.create')|trans }}</button>
+                {% if organization.id %}
+                    <button type="submit" class="danger" form="organization-drop">{{ 'organizations.form.drop'|trans }}</button>
+                {% endif %}
+            </div>
+        {% endif %}
+    </form>
+
+    {% if organization.id %}
+        <form id="organization-drop" method="post" action="{{ path('organization_drop', {scope: scope, id: organization.id}) }}"
+              data-confirm="{{ 'organizations.form.drop_confirm'|trans({name: values.name}) }}">
+            {{ csrf_field() }}
+        </form>
+    {% endif %}
+
+    {% if operator and organization.id %}
+        <h3>{{ 'organizations.column.facsimile'|trans }}</h3>
+        <div class="fields">
+            {% for kind in ['signature', 'stamp'] %}
+                {% set action = path('organization_facsimile', {scope: scope, id: organization.id, kind: kind}) %}
+                <div class="field">
+                    <form method="post" enctype="multipart/form-data" action="{{ action }}">
+                        {{ csrf_field() }}
+                        <label>{{ ('organizations.facsimile.' ~ kind)|trans }}
+                            {% include '@Theme/_file.html.twig' with {name: 'image', accept: 'image/*', required: true} only %}
+                        </label>
+                        <button type="submit" class="secondary">{{ 'organizations.facsimile.upload'|trans }}</button>
+                    </form>
+                    {% if kind == 'signature' ? organization.signature : organization.stamp %}
+                        <form method="post" action="{{ action }}">
+                            {{ csrf_field() }}
+                            <button type="submit" class="danger">{{ 'organizations.facsimile.drop'|trans }}</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>

@@ -1,0 +1,7 @@
+<table class="doc-sign">
+    <tr>
+        <td class="doc-sign-role">{{ role }}</td>
+        <td class="doc-sign-line">{% if mark|default(null) %}<img class="doc-facsimile" src="{{ mark }}" alt="">{% endif %}</td>
+        <td class="doc-sign-name">{{ name|signer }}</td>
+    </tr>
+</table>

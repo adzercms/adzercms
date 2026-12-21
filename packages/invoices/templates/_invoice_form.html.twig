@@ -1,0 +1,39 @@
+{% include '@Theme/_modal_header.html.twig' with {title: 'invoices.form.title'|trans} only %}
+
+<div class="modal-body">
+    {% if payers is empty or sellers is empty %}
+        <p class="muted">{{ (payers is empty ? 'invoices.refusal.no_payer' : 'invoices.refusal.no_seller')|trans }}</p>
+    {% else %}
+        <form method="post" action="{{ path(action, params) }}">
+            {{ csrf_field() }}
+            <div class="fields">
+                {% if payers|length > 1 %}
+                    <label>{{ 'invoices.form.payer'|trans }}
+                        <select name="payer">
+                            {% for payer in payers %}
+                                <option value="{{ payer.id }}">{{ payer.requisites.name }}, {{ 'invoices.inn'|trans({inn: payer.requisites.inn}) }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                {% endif %}
+                {% if sellers|length > 1 %}
+                    <label>{{ 'invoices.form.seller'|trans }}
+                        <select name="seller">
+                            {% for seller in sellers %}
+                                <option value="{{ seller.id }}">{{ seller.requisites.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                {% endif %}
+                {% if amount %}
+                    <input type="hidden" name="amount" value="{{ amount }}">
+                {% else %}
+                    <label>{{ 'invoices.form.amount'|trans }}
+                        <input type="number" name="amount" min="1" step="1" value="{{ suggested }}" required autofocus>
+                    </label>
+                {% endif %}
+            </div>
+            <button type="submit">{{ 'invoices.form.submit'|trans }}</button>
+        </form>
+    {% endif %}
+</div>

@@ -1,0 +1,18 @@
+{% extends '@Theme/panel.html.twig' %}
+
+{% block title %}{{ 'organizations.form.title'|trans }}{% endblock %}
+
+{% block heading %}<span class="record-title">{{ organization.requisites.name }} {{ badge(organization.state) }}</span>{% endblock %}
+
+{% block actions %}
+    {% for link in links %}
+        <a class="button secondary" href="{{ path(link.route, link.params) }}">{{ link.label|trans }}</a>
+    {% endfor %}
+    <a class="button secondary" href="{{ listing }}">{{ 'core.action.to_list'|trans }}</a>
+{% endblock %}
+
+{% block page %}
+<div class="section">
+    {% include '@Organizations/_organization_form.html.twig' %}
+</div>
+{% endblock %}

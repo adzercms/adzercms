@@ -1,0 +1,17 @@
+{% embed '@Theme/_table.html.twig' %}
+    {% block row %}
+        <tr class="clickable-row" data-record="{{ path('admin_inflow', {id: row.id}) }}">
+            <td>{{ 'core.moment.day'|trans({at: row.day}) }}</td>
+            <td>{{ amount(row.amount, signed = false) }}</td>
+            <td class="{{ table.aside('payer') }}">
+                {{ clip(row.payerName, 30) }}
+                {% if row.payerInn %}<br>{{ clip('invoices.inn'|trans({inn: row.payerInn}), 20, 'muted') }}{% endif %}
+            </td>
+            <td class="{{ table.aside('purpose') }}">{{ clip(row.purpose, 40) }}</td>
+            <td>
+                {{ badge(row.state) }}
+                {% if row.invoice %}<br><a href="{{ path('invoice_show', {id: row.invoice.id}) }}">{{ 'invoices.invoice_number'|trans({number: row.invoice.number}) }}</a>{% endif %}
+            </td>
+        </tr>
+    {% endblock %}
+{% endembed %}
