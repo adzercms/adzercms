@@ -16,6 +16,7 @@ use AdzerCMS\Core\Ui\Back;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Core\Ui\Once;
 use AdzerCMS\Core\Ui\PageTabs;
+use AdzerCMS\Core\Ui\Period;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,6 +24,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
+use function Symfony\Component\Clock\now;
 use function Symfony\Component\Translation\t;
 
 #[Route('/admin/finance')]
@@ -43,7 +45,7 @@ final class FinanceController extends AbstractController
             return $this->render($fragment['template'], $fragment['context']);
         }
 
-        return $this->render('@Balance/admin/finance.html.twig', ['tabs' => $tabs, 'tab' => $tab, 'fragment' => $fragment]);
+        return $this->render('@Balance/admin/finance.html.twig', ['tabs' => $tabs, 'tab' => $tab, 'fragment' => $fragment, 'period' => Period::ledger($request, now())->query()]);
     }
 
     #[Route('/entry/{id}', name: 'admin_finance_entry', requirements: ['id' => '\d+'], methods: ['POST'])]

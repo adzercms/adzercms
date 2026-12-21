@@ -43,14 +43,14 @@ final readonly class Operations
      *
      * @return array<string, mixed>
      */
-    public function listing(Request $request, string $route, ?User $user, array $sticky): array
+    public function listing(Request $request, string $route, ?User $user, array $sticky, ?Period $period = null, ?LedgerKind $only = null): array
     {
         $now = now();
-        $period = Period::ledger($request, $now);
+        $period ??= Period::ledger($request, $now);
         $table = Table::of($request, $route, self::columns(null === $user), 'at', t('balance.empty'), false,
             filters: [
                 Filter::search(),
-                Filter::select('kind', t('balance.column.kind'), $this->kinds->labels())->on('kind'),
+                ...null === $only ? [Filter::select('kind', t('balance.column.kind'), $this->kinds->labels())->on('kind')] : [],
                 Filter::select('status', t('core.column.status'), [self::DONE => State::Done->label()] + Labels::of(PaymentStatus::cases()))->on('status'),
                 ...$period->filters($this->entries->firstYear($now, $user), $now),
             ],
@@ -60,7 +60,7 @@ final readonly class Operations
         return [
             'table' => $table,
             'withUser' => null === $user,
-            'rows' => $this->page($table, $user, $period),
+            'rows' => $this->page($table, $user, $period, $only),
         ];
     }
 
@@ -89,9 +89,9 @@ final readonly class Operations
     }
 
     /** @return list<Operation> */
-    private function page(Table $table, ?User $user, Period $period): array
+    private function page(Table $table, ?User $user, Period $period, ?LedgerKind $only): array
     {
-        [$where, $params] = self::narrowing($table, $user, $period);
+        [$where, $params] = self::narrowing($table, $user, $period, $only);
         $table->total((int) $this->connection->fetchOne(\sprintf('SELECT COUNT(*) FROM (%s %s) counted', self::union(), $where), $params));
 
         return array_map($this->operation(...), $this->connection->fetchAllAssociative(
@@ -117,7 +117,7 @@ final readonly class Operations
     }
 
     /** @return array{string, array<string, mixed>} */
-    private static function narrowing(Table $table, ?User $user, Period $period): array
+    private static function narrowing(Table $table, ?User $user, Period $period, ?LedgerKind $only): array
     {
         [$where, $params] = $table->narrowing();
         [$since, $until] = $period->bounds();
@@ -131,6 +131,11 @@ final readonly class Operations
         if (null !== $user) {
             $where[] = 'owner_id = :owner';
             $params['owner'] = $user->getId();
+        }
+
+        if (null !== $only) {
+            $where[] = 'kind = :kind';
+            $params['kind'] = $only->key();
         }
 
         $term = $table->term();
