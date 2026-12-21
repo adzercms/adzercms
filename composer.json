@@ -1,7 +1,7 @@
 {
     "name": "adzercms/engine",
     "type": "project",
-    "description": "AdzerCMS development application: all engine packages from path repositories",
+    "description": "Free open-source engine on Symfony for websites, online shops and customer accounts",
     "license": "MIT",
     "minimum-stability": "stable",
     "prefer-stable": true,

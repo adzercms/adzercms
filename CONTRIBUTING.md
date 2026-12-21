@@ -12,7 +12,7 @@ Thanks for helping out! Issues and pull requests go to [adzercms/adzercms](https
 
 ## Pull requests
 
-Set up the development application as described in [Development](README.md#development) and run the checks from [Tests](README.md#tests) before you push. CI runs every test suite on every supported database and PHP version. The rules for code, gates and tests are in [Engine development](docs/engine-development.md).
+Set up the development application and run its checks before you push: [Getting started](docs/engine-development.md#getting-started). CI runs every test suite on every supported database and PHP version. The rules for code, gates and tests are in [Engine development](docs/engine-development.md).
 
 A good pull request:
 

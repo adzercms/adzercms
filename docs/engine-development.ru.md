@@ -4,11 +4,29 @@
 
 Правила, по которым пишутся код и тесты самого движка. Как сделать свой модуль, рассказано в разделе [Свой модуль](module-development.ru.md).
 
+## С чего начать
+
+```sh
+git clone https://github.com/adzercms/adzercms.git
+cd adzercms
+composer install
+git config core.hooksPath .githooks
+```
+
+В корне лежит приложение для разработки: оно подключает все пакеты и запускает тесты и проверки. Настраивается оно как обычный сайт: окружение и администратор — по [установке](installation.ru.md#окружение), база — командой `bin/console doctrine:migrations:migrate`.
+
+Для тестов нужна отдельная пустая база, её адрес записывается в `.env.test.local`: `DATABASE_URL=...`. База одна на все наборы, и каждый прогон создаёт схему заново.
+
+```sh
+bin/phpunit --testsuite Core
+vendor/bin/adzercms-check
+```
+
 ## Монорепозиторий
 
 - Каждый пакет лежит в `packages/<имя>/`: код — в `src/` с namespace `AdzerCMS\<Имя>\`, тесты — в namespace `AdzerCMS\<Имя>\Tests\`. Остальные каталоги устроены так, как описано в разделе [Раскладка пакета](module-development.ru.md#раскладка-пакета).
 - `contracts` — библиотека (`library`) с версиями по SemVer, `morphology` и его словарь `morphology-ru` — тоже библиотеки, `core` — бандл Symfony (`symfony-bundle`), `skeleton` — шаблон проекта. Все остальные пакеты — модули (`adzercms-module`).
-- Приложение для разработки подключает `packages/*` как path-репозиторий.
+- Приложение для разработки берёт пакеты из `packages/*` как из path-репозитория.
 - Все пакеты `symfony/*` держатся одной LTS-версии, её задаёт `extra.symfony.require`.
 - `composer install` и `composer update` ставят JavaScript-библиотеки из `importmap.php` каждого пакета в `assets/vendor/`.
 - Выпуск — тег SemVer `v<версия>` на `main`, один на все пакеты. В `extra.branch-alias` ветка `main` каждого пакета названа `<major>.<minor>.x-dev` следующего выпуска.

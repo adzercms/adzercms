@@ -4,11 +4,29 @@ English | [Русский](engine-development.ru.md)
 
 The rules the engine's own code and tests follow. To build a module of your own, see [Writing a module](module-development.md).
 
+## Getting started
+
+```sh
+git clone https://github.com/adzercms/adzercms.git
+cd adzercms
+composer install
+git config core.hooksPath .githooks
+```
+
+The root holds the development application: it takes all the packages and runs the tests and checks. It's set up like any site: the environment and the administrator as in [Installation](installation.md#environment), the database with `bin/console doctrine:migrations:migrate`.
+
+The tests need an empty database of their own, its address goes into `.env.test.local`: `DATABASE_URL=...`. All suites share the database, and each run recreates the schema.
+
+```sh
+bin/phpunit --testsuite Core
+vendor/bin/adzercms-check
+```
+
 ## Monorepository
 
 - Every package lives in `packages/<name>/`: code goes in `src/` under the namespace `AdzerCMS\<Name>\`, tests under `AdzerCMS\<Name>\Tests\`. Other directories follow [Package layout](module-development.md#package-layout).
 - `contracts` is a `library` versioned by SemVer, `morphology` and its dictionary `morphology-ru` are libraries too, `core` is a `symfony-bundle`, `skeleton` is the project template. Every other package is an `adzercms-module`.
-- The development application pulls in `packages/*` as a path repository.
+- The development application takes the packages from `packages/*` as from a path repository.
 - All `symfony/*` packages stay on one LTS version, set by `extra.symfony.require`.
 - `composer install` and `composer update` put the JavaScript libraries from each package's `importmap.php` into `assets/vendor/`.
 - A release is a SemVer tag `v<version>` on `main`, shared by all packages. In `extra.branch-alias`, the `main` branch of each package is aliased to `<major>.<minor>.x-dev` of the next release.

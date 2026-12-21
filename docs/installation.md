@@ -118,3 +118,10 @@ Jobs of the modules, if the modules are enabled:
 - `adzercms:support`, daily at 3:10 — closes tickets the user hasn't answered for a long time
 - `adzercms:extensions`, daily at 3:20 — refreshes package descriptions in the extension catalog from their Composer repositories
 - `adzercms:opotopo`, hourly at minute 30 — exports the module catalogs to [OPOTOPO](modules.md#sell-on-opotopo): sends new and changed items, archives the listings of dropped ones; run by hand, `--full` sends every item and `--catalog <name>` exports one catalog
+
+## Console
+
+- `adzercms:admin <login>` — makes a user an administrator or creates a new one, the password comes through `--stdin`
+- `adzercms:setting [key] [value]` — shows and changes settings; secrets come only through `--stdin`
+- `adzercms:setting --export` and `adzercms:setting --import` — move settings to another database as JSON. Secrets stay encrypted by `APP_SECRET`, so the other site needs the same key
+- `adzercms:cache` — switches the site to a fresh cache build, with `--migrate` it migrates the database first; `--prune` removes builds no process uses
