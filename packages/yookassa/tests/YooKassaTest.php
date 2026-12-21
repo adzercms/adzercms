@@ -8,9 +8,10 @@ use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\HttpAnswers;
 use AdzerCMS\Core\Tests\SchemaTestCase;
-use AdzerCMS\Payments\Acquiring\Closing;
 use AdzerCMS\Payments\Acquiring\PaymentOffer;
+use AdzerCMS\Payments\Entity\Closing;
 use AdzerCMS\Payments\Entity\Payment;
+use AdzerCMS\Payments\ItemSubject;
 use AdzerCMS\Payments\PaymentConfirming;
 use AdzerCMS\Payments\PaymentService;
 use AdzerCMS\Payments\PaymentStatus;
@@ -48,7 +49,7 @@ final class YooKassaTest extends SchemaTestCase
             YooKassaService::TAXATION => '2',
             YooKassaService::VAT => '1',
             YooKassaService::PAYMENT_MODE => 'full_prepayment',
-            YooKassaService::PAYMENT_SUBJECT => 'service',
+            YooKassaService::PAYMENT_SUBJECT => 'payment',
             YooKassaService::CLOSING_SUBJECT => 'service',
         ]);
         self::service(HttpAnswers::class)->respond(function (string $method, string $url, array $options): JsonMockResponse {
@@ -108,7 +109,7 @@ final class YooKassaTest extends SchemaTestCase
                 'amount' => ['value' => '250.00', 'currency' => 'RUB'],
                 'vat_code' => 1,
                 'payment_mode' => 'full_prepayment',
-                'payment_subject' => 'service',
+                'payment_subject' => 'payment',
             ]],
         ], $sent['body']['receipt']);
         self::assertTrue($payment->isAdvance());
@@ -156,19 +157,35 @@ final class YooKassaTest extends SchemaTestCase
         $this->answers = [['id' => 'rc-1', 'type' => 'payment', 'payment_id' => 'op-16', 'status' => 'pending']];
         $payment = $this->registered('500.00', 'op-16')->markAdvance(true);
 
-        self::assertNull(self::service(PaymentService::class)->close($payment, new Closing('320.50', 'Hosting of sites', null, self::EMAIL, 'payer-1-2026-10')));
+        self::assertNull(self::service(PaymentService::class)->close($this->closing($payment, '320.50')));
 
         $sent = $this->sent[0];
         $amount = ['value' => '320.50', 'currency' => 'RUB'];
         self::assertSame('https://api.yookassa.ru/v3/receipts', $sent['url']);
-        self::assertSame('payer-1-2026-10', $sent['headers']['idempotence-key'] ?? null);
+        self::assertSame($payment->getNumber().'-service-2026-10', $sent['headers']['idempotence-key'] ?? null);
         self::assertSame(['payment', 'op-16', true], [$sent['body']['type'], $sent['body']['payment_id'], $sent['body']['send']]);
         self::assertSame(['email' => self::EMAIL], $sent['body']['customer']);
-        self::assertSame([['description' => 'Hosting of sites', 'quantity' => '1', 'amount' => $amount, 'vat_code' => 1, 'payment_mode' => 'full_payment', 'payment_subject' => 'service']], $sent['body']['items']);
+        self::assertSame([['description' => 'Hosting of sites', 'quantity' => '1.00', 'amount' => $amount, 'vat_code' => 1, 'payment_mode' => 'full_payment', 'payment_subject' => 'service']], $sent['body']['items']);
         self::assertSame([['type' => 'prepayment', 'amount' => $amount]], $sent['body']['settlements']);
 
         $this->answers = [['id' => 'rc-2', 'type' => 'payment', 'payment_id' => 'op-16', 'status' => 'canceled']];
-        self::assertInstanceOf(Refusal::class, self::service(PaymentService::class)->close($payment, new Closing('100.00', 'Hosting of sites', null, self::EMAIL, 'payer-1-2026-11')), 'the cancelled receipt is a refusal');
+        self::assertInstanceOf(Refusal::class, self::service(PaymentService::class)->close($this->closing($payment, '100.00')), 'the cancelled receipt is a refusal');
+    }
+
+    #[Group('ACMS-PAY-0055')]
+    public function testItemNamesItsSubjectAndOneWithoutItTakesTheSettings(): void
+    {
+        $this->answers = [['id' => 'op-17', 'status' => 'pending', 'confirmation' => ['confirmation_url' => 'https://yoomoney.ru/pay']]];
+        $payment = self::service(PaymentService::class)->order([
+            ['name' => 'Mug', 'quantity' => 2, 'price' => '100.00', 'subject' => ItemSubject::Goods->value],
+            ['name' => 'Delivery', 'quantity' => 1, 'price' => '50.00', 'subject' => ItemSubject::Service->value],
+            ['name' => 'Top-up', 'quantity' => 1, 'price' => '10.00'],
+        ], YooKassaService::METHOD_PAGE, 'Order', null, self::EMAIL, 'https://village.example.org/');
+        self::assertInstanceOf(Payment::class, $payment);
+
+        self::service(PaymentService::class)->start($payment);
+
+        self::assertSame(['commodity', 'service', 'payment'], array_column($this->sent[0]['body']['receipt']['items'] ?? [], 'payment_subject'));
     }
 
     #[Group('ACMS-PAY-0038')]
@@ -318,6 +335,11 @@ final class YooKassaTest extends SchemaTestCase
         $this->em->flush();
 
         return $payment;
+    }
+
+    private function closing(Payment $payment, string $amount): Closing
+    {
+        return new Closing($payment, 'service', '2026-10', [['name' => 'Hosting of sites', 'quantity' => 1, 'price' => $amount]], $amount, null, self::EMAIL);
     }
 
     private function offer(Payment $payment): PaymentOffer

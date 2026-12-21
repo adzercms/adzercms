@@ -50,6 +50,9 @@ class LedgerEntry
     #[ORM\JoinColumn(nullable: true, unique: true)]
     private ?Payment $payment;
 
+    #[ORM\Column(nullable: true)]
+    private ?int $subject;
+
     public function __construct(
         User $user,
         LedgerKind $kind,
@@ -58,6 +61,7 @@ class LedgerEntry
         ?\DateTimeImmutable $at = null,
         ?Payment $payment = null,
         bool $manual = false,
+        ?int $subject = null,
     ) {
         $this->user = $user;
         $this->kind = $kind->key();
@@ -66,6 +70,7 @@ class LedgerEntry
         $this->occurredAt = $at ?? now();
         $this->payment = $payment;
         $this->manual = $manual;
+        $this->subject = $subject;
     }
 
     public function getId(): ?int

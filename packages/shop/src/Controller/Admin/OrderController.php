@@ -9,6 +9,7 @@ use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Shop\Entity\Order;
+use AdzerCMS\Shop\OrderReceipts;
 use AdzerCMS\Shop\Orders;
 use AdzerCMS\Shop\OrderStatus;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -27,7 +28,7 @@ final class OrderController extends AbstractController
     private const LIST = 'admin_shop_orders';
     private const ORDER = 'admin_shop_order';
 
-    public function __construct(private readonly Orders $orders)
+    public function __construct(private readonly Orders $orders, private readonly OrderReceipts $receipts)
     {
     }
 
@@ -57,6 +58,9 @@ final class OrderController extends AbstractController
         $this->addFlash('success', $order->isRefunded()
             ? t('shop.flash.refunded', ['number' => $order->getId(), 'sum' => Money::precise($order->getTotal())])
             : t('shop.flash.staged', ['number' => $order->getId()]));
+        if ($order->isRefunded() && $this->receipts->returned($order)) {
+            $this->addFlash('warning', t('shop.flash.return_receipt', ['number' => $order->getId()]));
+        }
 
         return $this->redirectToRoute(self::ORDER, ['id' => $order->getId()], Response::HTTP_SEE_OTHER);
     }

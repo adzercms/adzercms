@@ -9,13 +9,16 @@ use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\HttpAnswers;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Core\Ui\Money;
-use AdzerCMS\Payments\Acquiring\Closing;
 use AdzerCMS\Payments\Acquiring\PaymentOffer;
+use AdzerCMS\Payments\Closings;
+use AdzerCMS\Payments\Entity\Closing;
 use AdzerCMS\Payments\Entity\Payment;
+use AdzerCMS\Payments\ItemSubject;
 use AdzerCMS\Payments\PaymentConfirmed;
 use AdzerCMS\Payments\PaymentConfirming;
 use AdzerCMS\Payments\PaymentService;
 use AdzerCMS\Payments\PaymentStatus;
+use AdzerCMS\Payments\Repository\ClosingRepository;
 use AdzerCMS\Payments\Repository\PaymentRepository;
 use AdzerCMS\TBank\TBankService;
 use PHPUnit\Framework\Attributes\Group;
@@ -385,19 +388,59 @@ final class TBankTest extends SchemaTestCase
         $this->respond([TBankService::class => ['Success' => true]]);
         $service = self::service(PaymentService::class);
         $payment = $this->registered('500.00', '900001')->markAdvance(true);
+        $closing = new Closing($payment, 'service', '2026-10', [
+            ['name' => 'Hosting of sites', 'quantity' => 1, 'price' => '120.50'],
+            ['name' => 'Mug', 'quantity' => 2, 'price' => '100.00', 'subject' => ItemSubject::Goods->value],
+        ], '320.50', self::PHONE, null);
 
-        self::assertNull($service->close($payment, new Closing('320.50', 'Hosting of sites', self::PHONE, null, 'payer-1-2026-10')));
+        self::assertNull($service->close($closing));
 
         self::assertSame('https://securepay.tinkoff.ru/cashbox/SendClosingReceipt', $this->urls['SendClosingReceipt']);
         $sent = $this->sent('SendClosingReceipt');
         self::assertSame('900001', $sent['PaymentId']);
         self::assertSame(['Electronic' => 0, 'AdvancePayment' => 32050], $sent['Receipt']['Payments']);
-        self::assertSame('full_payment', $sent['Receipt']['Items'][0]['PaymentMethod']);
-        self::assertSame(32050, $sent['Receipt']['Items'][0]['Amount']);
+        self::assertSame(
+            [['Hosting of sites', 1, 12050, 'full_payment', 'service'], ['Mug', 2, 20000, 'full_payment', 'commodity']],
+            array_map(static fn (array $item): array => [$item['Name'], $item['Quantity'], $item['Amount'], $item['PaymentMethod'], $item['PaymentObject']], $sent['Receipt']['Items']),
+            'the item without a subject takes the one of the settings',
+        );
 
-        $refusal = $service->close($payment->markAdvance(false), new Closing('320.50', 'Hosting of sites', self::PHONE, null, 'payer-1-2026-11'));
+        $payment->markAdvance(false);
+        $refusal = $service->close(clone $closing);
         self::assertInstanceOf(Refusal::class, $refusal);
         self::assertSame(self::phrase('payments.refusal.closing'), self::phrase($refusal->reason));
+    }
+
+    #[Group('ACMS-CORE-0044')]
+    #[Group('ACMS-PAY-0021')]
+    #[Group('ACMS-PAY-0056')]
+    #[Group('ACMS-PAY-0057')]
+    public function testRoundSendsRecordedClosingOnceAndTakesTheRefusedOneAgain(): void
+    {
+        $closings = self::service(Closings::class);
+        $item = [['name' => 'Mug', 'quantity' => 1, 'price' => '100.00']];
+        $payment = $this->registered('500.00', '900001')->confirm('500.00', '900001')->markAdvance(true);
+        foreach (['1', '1', '2'] as $number) {
+            self::assertNull($closings->record($payment, 'purchase', $number, $item, self::PHONE, null));
+        }
+        $closings->reopen('purchase', '2', false);
+        $this->respond([TBankService::class => ['Success' => false, 'Message' => 'Cashbox unavailable']]);
+
+        $refused = self::command('adzercms:payments');
+        self::assertSame(Command::FAILURE, $refused->execute([]));
+        self::assertStringContainsString('closing receipt refused: '.$payment->getNumber().'-purchase-1 — '.self::phrase('payments.refusal.provider', ['reason' => 'Cashbox unavailable']), $refused->getDisplay());
+
+        $this->respond([TBankService::class => ['Success' => true]]);
+        $sent = self::command('adzercms:payments');
+        self::assertSame(Command::SUCCESS, $sent->execute([]));
+        self::assertStringContainsString('closing receipts: '.$payment->getNumber().'-purchase-1 100.00', $sent->getDisplay());
+
+        $this->requests = [];
+        self::assertSame(Command::SUCCESS, self::command('adzercms:payments')->execute([]));
+        self::assertSame([], $this->requests, 'the closing withdrawn before sending and the sent one do not go to the bank');
+
+        $closings->reopen('purchase', '1', true);
+        self::assertSame([[], true], [self::service(ClosingRepository::class)->closed([$payment]), $closings->returned('purchase', '1')], 'the returned sum waits for a closing again');
     }
 
     #[Group('ACMS-PAY-0012')]

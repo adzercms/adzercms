@@ -85,7 +85,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/balance",
-                "reference": "f2557fcf0fd8aa4c273f17e2b0ed42c1e8e4b6d4"
+                "reference": "7151e7a3e277e871062485b5bb9e1a8420fb86e8"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -106,6 +106,7 @@
                 "symfony/framework-bundle": "7.4.*",
                 "symfony/http-foundation": "7.4.*",
                 "symfony/http-kernel": "7.4.*",
+                "symfony/polyfill-php86": "^1.43",
                 "symfony/routing": "7.4.*",
                 "symfony/security-http": "7.4.*",
                 "symfony/translation": "7.4.*",

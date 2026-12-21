@@ -9,10 +9,10 @@ use AdzerCMS\Core\Setting\Settings;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Payments\Acquiring\AcquiringService;
 use AdzerCMS\Payments\Acquiring\Addresses;
-use AdzerCMS\Payments\Acquiring\Closing;
 use AdzerCMS\Payments\Acquiring\PaymentCallback;
 use AdzerCMS\Payments\Acquiring\PaymentFailed;
 use AdzerCMS\Payments\Acquiring\PaymentOffer;
+use AdzerCMS\Payments\Entity\Closing;
 use AdzerCMS\Payments\Entity\Payment;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -142,7 +142,7 @@ final readonly class BankTransferService implements AcquiringService
         throw new PaymentFailed('a transfer saves no card');
     }
 
-    public function close(Payment $payment, Closing $closing): void
+    public function close(Closing $closing): void
     {
         throw new PaymentFailed('a transfer gives no receipt');
     }

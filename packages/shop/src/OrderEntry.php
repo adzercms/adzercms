@@ -11,7 +11,7 @@ use function Symfony\Component\Translation\t;
 
 enum OrderEntry: string implements LedgerKind
 {
-    case Purchase = 'purchase';
+    case Purchase = OrderReceipts::SERIES;
 
     public function key(): string
     {

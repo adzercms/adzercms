@@ -7,6 +7,7 @@ namespace AdzerCMS\Balance\Repository;
 use AdzerCMS\Balance\Entity\LedgerEntry;
 use AdzerCMS\Balance\EntryKind;
 use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Payments\Entity\Closing;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\Query;
@@ -45,6 +46,25 @@ class LedgerEntryRepository extends ServiceEntityRepository
         }
 
         return self::moment($builder->getQuery()->getSingleScalarResult());
+    }
+
+    /** @return list<LedgerEntry> */
+    public function advances(string $series, string $number, \DateTimeImmutable $until): array
+    {
+        return $this->createQueryBuilder('e')
+            ->addSelect('p', 'u')
+            ->join('e.payment', 'p')
+            ->join('e.user', 'u')
+            ->where('p.advance = true')
+            ->andWhere('e.occurredAt < :until')
+            ->andWhere('e.amount > (SELECT COALESCE(SUM(c.amount), 0) FROM '.Closing::class.' c WHERE c.payment = p AND c.returnedAt IS NULL)')
+            ->andWhere('NOT EXISTS (SELECT n.id FROM '.Closing::class.' n WHERE n.payment = p AND n.series = :series AND n.number = :number)')
+            ->setParameter('until', $until)
+            ->setParameter('series', $series)
+            ->setParameter('number', $number)
+            ->orderBy('e.id', \SortDirection::Ascending)
+            ->getQuery()
+            ->getResult();
     }
 
     public function firstYear(\DateTimeImmutable $fallback, ?User $user = null): int

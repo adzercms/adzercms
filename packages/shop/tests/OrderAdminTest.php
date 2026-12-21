@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop\Tests;
 
+use AdzerCMS\Balance\Ledger;
 use AdzerCMS\Balance\Tests\Balances;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Ui\Money;
+use AdzerCMS\Payments\Entity\Closing;
+use AdzerCMS\Payments\Entity\Payment;
+use AdzerCMS\Payments\Repository\ClosingRepository;
 use AdzerCMS\Realtime\Tests\Heralded;
 use AdzerCMS\Shop\Controller\Admin\OrderController;
 use AdzerCMS\Shop\Entity\Order;
@@ -20,6 +24,7 @@ use AdzerCMS\Shop\PaymentMethod;
 use AdzerCMS\Shop\Receipt;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\DomCrawler\Crawler;
 
 use function Symfony\Component\Translation\t;
@@ -145,6 +150,78 @@ final class OrderAdminTest extends ShopTestCase
         self::assertSame(self::phrase('shop.refusal.refunded'), $refused->filter('.flash-error')->text());
         self::service(OrderBalance::class)->refund($this->reread($order));
         self::assertSame('450.00', $this->account($buyer)->getBalance(), 'a parallel cancellation returns nothing twice');
+    }
+
+    #[Group('ACMS-SHOP-0032')]
+    #[Group('ACMS-SHOP-0033')]
+    #[Group('ACMS-PAY-0057')]
+    #[Group('ACMS-US-0042')]
+    #[Group('ACMS-US-0043')]
+    public function testDoneOrderFromTheBalanceClosesTheAdvanceAndItsCancellationRemindsOfTheReceipt(): void
+    {
+        $buyer = $this->record('79990000021');
+        $advance = $this->paid('1000.00');
+        self::service(Ledger::class)->credit($buyer, '1000.00', '', $advance);
+        $order = $this->order('Анна', PaymentMethod::Balance, payer: $buyer);
+        self::service(OrderBalance::class)->pay($order, $buyer);
+        $page = '/admin/shop/orders/'.$order->getId();
+        self::assertSame([], $this->closings(), 'goods not handed over yet');
+
+        $this->post($page, [OrderController::STATUS => OrderStatus::Done->value]);
+        self::assertSame([[$advance->getId(), '450.00', [['Кружка', 1, '450.00', 'goods']], '79991234567']], $this->closings());
+
+        $this->post($page, [OrderController::STATUS => OrderStatus::InProgress->value]);
+        self::assertSame([], $this->closings(), 'the unsent receipt leaves with the status');
+
+        $this->post($page, [OrderController::STATUS => OrderStatus::Done->value]);
+        self::service(ClosingRepository::class)->findOneBy([])?->send();
+        $this->em->flush();
+        $this->post($page, [OrderController::STATUS => OrderStatus::Cancelled->value]);
+
+        self::assertSame(self::phrase('shop.flash.return_receipt', ['number' => $order->getId()]), self::toast($this->client->followRedirect(), 'warning'));
+        self::assertSame('1000.00', $this->account($buyer)->getBalance());
+    }
+
+    #[Group('ACMS-SHOP-0032')]
+    #[Group('ACMS-US-0042')]
+    #[TestWith([true, 1])]
+    #[TestWith([false, 0])]
+    public function testDoneOrderPaidOnlineClosesOnlyPaymentWithAdvanceReceipt(bool $advance, int $closings): void
+    {
+        $order = $this->order('Анна', PaymentMethod::Online);
+        $order->bill((int) $this->paid('450.00')->markAdvance($advance)->getId());
+        $order->settle();
+        $this->em->flush();
+
+        $this->post('/admin/shop/orders/'.$order->getId(), [OrderController::STATUS => OrderStatus::Done->value]);
+
+        self::assertCount($closings, $this->closings());
+        self::assertSame(OrderStatus::Done, $this->reread($order)->getStatus());
+    }
+
+    private function paid(string $amount): Payment
+    {
+        $payment = (new Payment([], $amount, 'card', 'Оплата', '79991234567', null, null, 'http://localhost/', new \DateInterval('P1D')))
+            ->confirm($amount, null)
+            ->markAdvance(true);
+        $this->em->persist($payment);
+        $this->em->flush();
+
+        return $payment;
+    }
+
+    /** @return list<array{?int, string, list<array{string, int, string, ?string}>, ?string}> */
+    private function closings(): array
+    {
+        return array_map(
+            static fn (Closing $closing): array => [
+                $closing->getPayment()->getId(),
+                $closing->getAmount(),
+                array_map(static fn (array $item): array => [$item['name'], $item['quantity'], $item['price'], $item['subject'] ?? null], $closing->getItems()),
+                $closing->getPhone(),
+            ],
+            self::service(ClosingRepository::class)->findAll(),
+        );
     }
 
     private function order(string $name, PaymentMethod $payment, ?OrderStatus $status = null, string $phone = '79991234567', ?string $email = null, ?User $payer = null): Order

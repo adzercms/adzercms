@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Payments\Acquiring;
 
 use AdzerCMS\Contracts\Setting\Owner;
+use AdzerCMS\Payments\Entity\Closing;
 use AdzerCMS\Payments\Entity\Payment;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\HttpFoundation\Request;
@@ -56,5 +57,5 @@ interface AcquiringService extends Owner
     public function forget(string $payer, string $token): void;
 
     /** @throws PaymentFailed */
-    public function close(Payment $payment, Closing $closing): void;
+    public function close(Closing $closing): void;
 }

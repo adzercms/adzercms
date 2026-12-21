@@ -13,7 +13,6 @@ use AdzerCMS\Payments\PaymentService;
 use AdzerCMS\Payments\PaymentStatus;
 use AdzerCMS\Shop\Controller\CheckoutController;
 use AdzerCMS\Shop\Entity\Order;
-use AdzerCMS\Shop\Entity\OrderItem;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -28,6 +27,7 @@ final readonly class OrderPayments
         private UrlGeneratorInterface $urls,
         private TranslatorInterface $translator,
         private Orders $orders,
+        private OrderReceipts $receipts,
         private ?PaymentService $acquiring = null,
     ) {
     }
@@ -50,18 +50,8 @@ final readonly class OrderPayments
             return new Refusal(t('shop.refusal.online'));
         }
 
-        $items = array_map(static fn (OrderItem $item): array => [
-            'name' => null === $item->getVariant() ? $item->getName() : $item->getName().', '.$item->getVariant(),
-            'quantity' => $item->getQuantity(),
-            'price' => $item->getPrice(),
-        ], $order->getItems());
-        $delivery = $order->getDeliveryPrice();
-        if (null !== $delivery) {
-            $items[] = ['name' => $this->translator->trans('shop.cart.delivery'), 'quantity' => 1, 'price' => $delivery];
-        }
-
         $payment = $this->acquiring->order(
-            $items,
+            $this->receipts->items($order),
             $method,
             $this->translator->trans('shop.order.title', ['number' => $order->getId()]),
             $order->getPhone(),

@@ -6,10 +6,10 @@ namespace AdzerCMS\Shop\Tests\Fixture;
 
 use AdzerCMS\Payments\Acquiring\AcquiringService;
 use AdzerCMS\Payments\Acquiring\Addresses;
-use AdzerCMS\Payments\Acquiring\Closing;
 use AdzerCMS\Payments\Acquiring\PaymentCallback;
 use AdzerCMS\Payments\Acquiring\PaymentFailed;
 use AdzerCMS\Payments\Acquiring\PaymentOffer;
+use AdzerCMS\Payments\Entity\Closing;
 use AdzerCMS\Payments\Entity\Payment;
 use AdzerCMS\Payments\PaymentStatus;
 use Symfony\Component\HttpFoundation\Request;
@@ -109,7 +109,7 @@ final class Till implements AcquiringService
         throw new PaymentFailed('the till keeps no cards');
     }
 
-    public function close(Payment $payment, Closing $closing): void
+    public function close(Closing $closing): void
     {
         throw new PaymentFailed('the till takes no advances');
     }

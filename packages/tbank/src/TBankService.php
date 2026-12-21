@@ -13,11 +13,12 @@ use AdzerCMS\Payments\Acquiring\AcquiringService;
 use AdzerCMS\Payments\Acquiring\Addresses;
 use AdzerCMS\Payments\Acquiring\BoundCard;
 use AdzerCMS\Payments\Acquiring\CardPrint;
-use AdzerCMS\Payments\Acquiring\Closing;
 use AdzerCMS\Payments\Acquiring\PaymentCallback;
 use AdzerCMS\Payments\Acquiring\PaymentFailed;
 use AdzerCMS\Payments\Acquiring\PaymentOffer;
+use AdzerCMS\Payments\Entity\Closing;
 use AdzerCMS\Payments\Entity\Payment;
+use AdzerCMS\Payments\ItemSubject;
 use AdzerCMS\Payments\PaymentStatus;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,6 +28,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 
 use function Symfony\Component\Translation\t;
 
+/** @phpstan-import-type Item from Payment */
 final readonly class TBankService implements AcquiringService, Guided
 {
     public const API_URL = 'payment.tbank.api_url';
@@ -61,7 +63,8 @@ final readonly class TBankService implements AcquiringService, Guided
     private const NO_RECEIPT = 'none';
     private const TAXATIONS = ['osn', 'usn_income', 'usn_income_outcome', 'esn', 'patent'];
     private const VATS = ['none', 'vat0', 'vat5', 'vat7', 'vat10', 'vat22', 'vat105', 'vat107', 'vat110', 'vat122'];
-    private const PAYMENT_METHODS = ['full_prepayment', 'prepayment', 'advance', 'full_payment', 'partial_payment', 'credit', 'credit_payment'];
+    private const SETTLED = 'full_payment';
+    private const PAYMENT_METHODS = ['full_prepayment', 'prepayment', 'advance', self::SETTLED, 'partial_payment', 'credit', 'credit_payment'];
     private const ADVANCES = ['full_prepayment', 'prepayment', 'advance'];
     private const PAYMENT_OBJECTS = ['commodity', 'excise', 'job', 'service', 'gambling_bet', 'gambling_prize', 'lottery', 'lottery_prize', 'intellectual_activity', 'payment', 'agent_commission', 'composite', 'another'];
 
@@ -237,13 +240,12 @@ final readonly class TBankService implements AcquiringService, Guided
         $this->call('RemoveCard', ['CustomerKey' => $payer, 'CardId' => $token]);
     }
 
-    public function close(Payment $payment, Closing $closing): void
+    public function close(Closing $closing): void
     {
-        $minor = Money::toMinorUnits($closing->amount);
         $answer = $this->call(self::CLOSING, [
-            'PaymentId' => $payment->getOperationId(),
-            'Receipt' => $this->receipt($closing->phone, $closing->email, [$this->item($closing->item, $minor, 1, 'full_payment', $this->settings->get(self::CLOSING_OBJECT))]) + [
-                'Payments' => ['Electronic' => 0, 'AdvancePayment' => $minor],
+            'PaymentId' => $closing->getPayment()->getOperationId(),
+            'Receipt' => $this->receipt($closing->getPhone(), $closing->getEmail(), $this->items($closing->getItems(), self::SETTLED, self::CLOSING_OBJECT)) + [
+                'Payments' => ['Electronic' => 0, 'AdvancePayment' => Money::toMinorUnits($closing->getAmount())],
             ],
         ]);
 
@@ -271,13 +273,7 @@ final readonly class TBankService implements AcquiringService, Guided
             'FailURL' => $addresses->return,
         ];
         if ($receipts) {
-            $request['Receipt'] = $this->receipt($payment->getPhone(), $payment->getEmail(), array_map(fn (array $item): array => $this->item(
-                $item['name'],
-                Money::toMinorUnits($item['price']),
-                $item['quantity'],
-                $method,
-                $this->settings->get(self::PAYMENT_OBJECT),
-            ), $payment->getItems()));
+            $request['Receipt'] = $this->receipt($payment->getPhone(), $payment->getEmail(), $this->items($payment->getItems(), $method, self::PAYMENT_OBJECT));
         }
         if (null !== $payment->getPayer()) {
             $request['CustomerKey'] = $payment->getPayer();
@@ -339,18 +335,26 @@ final readonly class TBankService implements AcquiringService, Guided
         return $contacts + ['Taxation' => $this->settings->get(self::TAXATION), 'Items' => $items];
     }
 
-    /** @return array<string, int|string> */
-    private function item(string $name, int $price, int $quantity, string $method, string $object): array
+    /**
+     * @param list<Item> $items
+     *
+     * @return list<array<string, int|string>>
+     */
+    private function items(array $items, string $method, string $object): array
     {
-        return [
-            'Name' => mb_substr($name, 0, self::NAME_LENGTH),
-            'Price' => $price,
-            'Quantity' => $quantity,
-            'Amount' => $price * $quantity,
+        return array_map(fn (array $item): array => [
+            'Name' => mb_substr($item['name'], 0, self::NAME_LENGTH),
+            'Price' => Money::toMinorUnits($item['price']),
+            'Quantity' => $item['quantity'],
+            'Amount' => Money::toMinorUnits($item['price']) * $item['quantity'],
             'Tax' => $this->settings->get(self::VAT),
             'PaymentMethod' => $method,
-            'PaymentObject' => $object,
-        ];
+            'PaymentObject' => match (ItemSubject::tryFrom($item['subject'] ?? '')) {
+                ItemSubject::Goods => 'commodity',
+                ItemSubject::Service => 'service',
+                null => $this->settings->get($object),
+            },
+        ], $items);
     }
 
     /**

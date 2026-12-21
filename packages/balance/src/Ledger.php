@@ -36,9 +36,9 @@ final readonly class Ledger
         return $account;
     }
 
-    public function record(User $user, LedgerKind $kind, string $amount, string $description, ?\DateTimeImmutable $at = null): LedgerEntry
+    public function record(User $user, LedgerKind $kind, string $amount, string $description, ?\DateTimeImmutable $at = null, ?int $subject = null): LedgerEntry
     {
-        return $this->em->wrapInTransaction(fn (): LedgerEntry => $this->write(new LedgerEntry($user, $kind, $amount, $description, $at)));
+        return $this->em->wrapInTransaction(fn (): LedgerEntry => $this->write(new LedgerEntry($user, $kind, $amount, $description, $at, subject: $subject)));
     }
 
     public function append(LedgerEntry $entry, string $amount, string $tail): LedgerEntry

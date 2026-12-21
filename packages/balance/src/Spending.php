@@ -46,14 +46,15 @@ final readonly class Spending
             : null;
     }
 
-    /** @param \Closure(): string $purchase */
+    /** @param \Closure(): Subject $purchase */
     public function spend(User $user, LedgerKind $kind, string $amount, \Closure $purchase): ?Refusal
     {
         $refusal = $this->em->wrapInTransaction(function () use ($user, $kind, $amount, $purchase): ?Refusal {
             $this->ledger->lock($user);
             $refusal = $this->shortage($user, $amount);
             if (null === $refusal) {
-                $this->ledger->record($user, $kind, Money::sub('0', $amount), $purchase());
+                $subject = $purchase();
+                $this->ledger->record($user, $kind, Money::sub('0', $amount), $subject->description, subject: $subject->id);
             }
 
             return $refusal;
@@ -65,16 +66,16 @@ final readonly class Spending
         return $refusal;
     }
 
-    /** @param \Closure(): ?string $return */
+    /** @param \Closure(): ?Subject $return */
     public function refund(User $user, LedgerKind $kind, string $amount, \Closure $return): void
     {
         $returned = $this->em->wrapInTransaction(function () use ($user, $kind, $amount, $return): bool {
             $this->ledger->lock($user);
-            $description = $return();
-            if (null === $description) {
+            $subject = $return();
+            if (null === $subject) {
                 return false;
             }
-            $this->ledger->record($user, $kind, $amount, $description);
+            $this->ledger->record($user, $kind, $amount, $subject->description, subject: $subject->id);
 
             return true;
         });

@@ -307,6 +307,12 @@
         <target>Убрано из корзины: {name}</target>
       </segment>
     </unit>
+    <unit id="shop.flash.return_receipt">
+      <segment>
+        <source>shop.flash.return_receipt</source>
+        <target>Чек на товары заказа №{number} уже ушёл покупателю: пробейте на своей кассе чек возврата</target>
+      </segment>
+    </unit>
     <unit id="shop.flash.staged">
       <segment>
         <source>shop.flash.staged</source>

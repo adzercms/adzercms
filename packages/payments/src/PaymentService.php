@@ -9,11 +9,11 @@ use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Payments\Acquiring\AcquiringService;
 use AdzerCMS\Payments\Acquiring\Addresses;
-use AdzerCMS\Payments\Acquiring\Closing;
 use AdzerCMS\Payments\Acquiring\PaymentCallback;
 use AdzerCMS\Payments\Acquiring\PaymentFailed;
 use AdzerCMS\Payments\Acquiring\PaymentOffer;
 use AdzerCMS\Payments\Controller\PaymentController;
+use AdzerCMS\Payments\Entity\Closing;
 use AdzerCMS\Payments\Entity\Payment;
 use AdzerCMS\Payments\Repository\PaymentRepository;
 use Doctrine\DBAL\LockMode;
@@ -192,19 +192,22 @@ final class PaymentService
         return null;
     }
 
-    public function close(Payment $payment, Closing $closing): ?Refusal
+    public function unclosable(Closing $closing): ?Refusal
     {
-        if (!$payment->isAdvance()) {
-            return new Refusal(t('payments.refusal.closing'));
-        }
+        return $closing->getPayment()->isAdvance()
+            ? $this->contacts($closing->getPhone(), $closing->getEmail())
+            : new Refusal(t('payments.refusal.closing'));
+    }
 
-        $refusal = $this->contacts($closing->phone, $closing->email);
+    public function close(Closing $closing): ?Refusal
+    {
+        $refusal = $this->unclosable($closing);
         if (null !== $refusal) {
             return $refusal;
         }
 
         try {
-            $this->module()->close($payment, $closing);
+            $this->module()->close($closing);
         } catch (PaymentFailed $failure) {
             return self::failed($failure);
         }
@@ -394,7 +397,7 @@ final class PaymentService
     }
 
     /** @param list<Item> $items */
-    private static function sum(array $items): string
+    public static function sum(array $items): string
     {
         $amount = Money::normalize('0');
         foreach ($items as $item) {

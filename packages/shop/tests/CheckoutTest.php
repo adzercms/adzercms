@@ -172,6 +172,7 @@ final class CheckoutTest extends ShopTestCase
 
     #[Group('ACMS-SHOP-0017')]
     #[Group('ACMS-SHOP-0018')]
+    #[Group('ACMS-SHOP-0033')]
     #[Group('ACMS-US-0042')]
     public function testVisitorPaysOnlineRightAfterOrder(): void
     {
@@ -189,7 +190,7 @@ final class CheckoutTest extends ShopTestCase
         $this->client->followRedirect();
         self::assertResponseRedirects(Till::PAGE.$payment->getNumber());
         self::assertSame(
-            ['sbp', [['name' => 'Кружка, 250 мл', 'quantity' => 2, 'price' => '450.50'], ['name' => self::phrase('shop.cart.delivery'), 'quantity' => 1, 'price' => '300.00']], '1201.00', self::phrase('shop.order.title', ['number' => $order->getId()]), '79991234567', 'anna@example.test', $page],
+            ['sbp', [['name' => 'Кружка, 250 мл', 'quantity' => 2, 'price' => '450.50', 'subject' => 'goods'], ['name' => self::phrase('shop.cart.delivery'), 'quantity' => 1, 'price' => '300.00', 'subject' => 'service']], '1201.00', self::phrase('shop.order.title', ['number' => $order->getId()]), '79991234567', 'anna@example.test', $page],
             [$payment->getMethod(), $payment->getItems(), $payment->getAmount(), $payment->getDescription(), $payment->getPhone(), $payment->getEmail(), $payment->getBack()],
         );
         self::assertSame([OrderStatus::AwaitingPayment, false], [$order->getStatus(), $order->isPaid()]);

@@ -44,6 +44,12 @@ final class Kinds
         return $this->all()[$key] ?? new DroppedKind($key);
     }
 
+    /** @return list<string> */
+    public function uncounted(): array
+    {
+        return array_keys(array_filter($this->all(), static fn (LedgerKind $kind): bool => !$kind->counted()));
+    }
+
     /** @return array<string, TranslatableInterface> */
     public function labels(): array
     {

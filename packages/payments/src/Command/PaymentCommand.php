@@ -5,16 +5,17 @@ declare(strict_types=1);
 namespace AdzerCMS\Payments\Command;
 
 use AdzerCMS\Contracts\Schedule\Scheduled;
+use AdzerCMS\Payments\Closings;
 use AdzerCMS\Payments\PaymentService;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 
-#[AsCommand(name: 'adzercms:payments', description: 'Settles started payments by asking the provider and cancels stale ones')]
+#[AsCommand(name: 'adzercms:payments', description: 'Settles started payments by asking the provider, cancels stale ones and sends closing receipts')]
 #[Scheduled('*/5 * * * *')]
 final class PaymentCommand
 {
-    public function __construct(private readonly PaymentService $payments)
+    public function __construct(private readonly PaymentService $payments, private readonly Closings $closings)
     {
     }
 
@@ -32,10 +33,16 @@ final class PaymentCommand
 
         if ([] !== $round['failures']) {
             $output->writeln(\sprintf('provider did not answer: %s', implode('; ', $round['failures'])));
-
-            return Command::FAILURE;
         }
 
-        return Command::SUCCESS;
+        $closings = $this->closings->round();
+        if ([] !== $closings['sent']) {
+            $output->writeln(\sprintf('closing receipts: %s', implode(', ', $closings['sent'])));
+        }
+        if ([] !== $closings['failures']) {
+            $output->writeln(\sprintf('closing receipt refused: %s', implode('; ', $closings['failures'])));
+        }
+
+        return [] === $round['failures'] && [] === $closings['failures'] ? Command::SUCCESS : Command::FAILURE;
     }
 }

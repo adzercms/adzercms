@@ -9,6 +9,7 @@ use AdzerCMS\Balance\BalanceAdjusted;
 use AdzerCMS\Balance\Ledger;
 use AdzerCMS\Balance\Reserve;
 use AdzerCMS\Balance\Spending;
+use AdzerCMS\Balance\Subject;
 use AdzerCMS\Balance\Tests\Fixture\PurchaseKind;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Tests\Accounts;
@@ -49,16 +50,16 @@ final class SpendingTest extends SchemaTestCase
         }]);
 
         self::assertSame('70.00', $spending->available($user));
-        $refusal = $spending->spend($user, PurchaseKind::Purchase, '80', static fn (): string => self::fail('a refused purchase leaves no record of the module'));
+        $refusal = $spending->spend($user, PurchaseKind::Purchase, '80', static fn (): Subject => self::fail('a refused purchase leaves no record of the module'));
         self::assertSame(self::phrase(t('balance.refusal.short', ['sum' => Money::precise('10')])), self::reason($refusal));
         self::assertCount(0, $this->levels);
 
-        self::assertNull($spending->spend($user, PurchaseKind::Purchase, '70', static fn (): string => 'Order 7'));
+        self::assertNull($spending->spend($user, PurchaseKind::Purchase, '70', static fn (): Subject => new Subject(7, 'Order 7')));
         self::assertSame('30.00', $this->account($user)->getBalance());
 
-        $spending->refund($user, PurchaseKind::Purchase, '70', static fn (): ?string => null);
+        $spending->refund($user, PurchaseKind::Purchase, '70', static fn (): ?Subject => null);
         self::assertSame('30.00', $this->account($user)->getBalance(), 'a purchase returned by a parallel request is not returned twice');
-        $spending->refund($user, PurchaseKind::Purchase, '70', static fn (): string => 'Refund for order 7');
+        $spending->refund($user, PurchaseKind::Purchase, '70', static fn (): Subject => new Subject(7, 'Refund for order 7'));
         self::assertSame('100.00', $this->account($user)->getBalance());
         self::assertSame([$outer, $outer], $this->levels, 'a purchase and its refund are announced after the commit');
     }

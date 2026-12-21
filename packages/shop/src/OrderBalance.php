@@ -6,6 +6,7 @@ namespace AdzerCMS\Shop;
 
 use AdzerCMS\Balance\Controller\Cabinet\BalanceController;
 use AdzerCMS\Balance\Spending;
+use AdzerCMS\Balance\Subject;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Ui\Money;
@@ -22,6 +23,7 @@ final readonly class OrderBalance
         private EntityManagerInterface $em,
         private TranslatorInterface $translator,
         private ShopSettings $settings,
+        private OrderReceipts $receipts,
         private ?Spending $spending = null,
     ) {
     }
@@ -50,12 +52,12 @@ final readonly class OrderBalance
 
     public function pay(Order $order, User $payer): ?Refusal
     {
-        return null === $this->spending ? new Refusal(t('shop.refusal.balance_off')) : $this->spending->spend($payer, OrderEntry::Purchase, $order->getTotal(), function () use ($order): string {
+        return null === $this->spending ? new Refusal(t('shop.refusal.balance_off')) : $this->spending->spend($payer, OrderEntry::Purchase, $order->getTotal(), function () use ($order): Subject {
             $order->settle();
             $this->em->persist($order);
             $this->em->flush();
 
-            return $this->translator->trans('shop.order.title', ['number' => $order->getId()]);
+            return new Subject((int) $order->getId(), $this->translator->trans('shop.order.title', ['number' => $order->getId()]));
         });
     }
 
@@ -66,15 +68,16 @@ final readonly class OrderBalance
             return new Refusal(t('shop.refusal.balance_off'));
         }
 
-        $this->spending->refund($payer, OrderEntry::Purchase, $order->getTotal(), function () use ($order): ?string {
+        $this->spending->refund($payer, OrderEntry::Purchase, $order->getTotal(), function () use ($order): ?Subject {
             $this->em->refresh($order, LockMode::PESSIMISTIC_WRITE);
             if ($order->isRefunded()) {
                 return null;
             }
+            $this->receipts->reopen($order, true);
             $order->refund();
             $this->em->flush();
 
-            return $this->translator->trans('shop.ledger.refund', ['number' => $order->getId()]);
+            return new Subject((int) $order->getId(), $this->translator->trans('shop.ledger.refund', ['number' => $order->getId()]));
         });
 
         return null;

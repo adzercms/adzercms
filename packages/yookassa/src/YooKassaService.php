@@ -13,12 +13,13 @@ use AdzerCMS\Payments\Acquiring\AcquiringService;
 use AdzerCMS\Payments\Acquiring\Addresses;
 use AdzerCMS\Payments\Acquiring\BoundCard;
 use AdzerCMS\Payments\Acquiring\CardPrint;
-use AdzerCMS\Payments\Acquiring\Closing;
 use AdzerCMS\Payments\Acquiring\PaymentCallback;
 use AdzerCMS\Payments\Acquiring\PaymentFailed;
 use AdzerCMS\Payments\Acquiring\PaymentOffer;
 use AdzerCMS\Payments\Controller\PaymentController;
+use AdzerCMS\Payments\Entity\Closing;
 use AdzerCMS\Payments\Entity\Payment;
+use AdzerCMS\Payments\ItemSubject;
 use AdzerCMS\Payments\PaymentStatus;
 use Symfony\Component\HttpFoundation\IpUtils;
 use Symfony\Component\HttpFoundation\Request;
@@ -30,6 +31,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 
 use function Symfony\Component\Translation\t;
 
+/** @phpstan-import-type Item from Payment */
 final readonly class YooKassaService implements AcquiringService, Guided
 {
     public const API = 'https://api.yookassa.ru/v3/';
@@ -59,7 +61,8 @@ final readonly class YooKassaService implements AcquiringService, Guided
     private const NO_RECEIPT = 'none';
     private const TAXATIONS = ['1', '2', '3', '4', '5', '6'];
     private const VATS = ['1', '2', '7', '8', '3', '4', '11', '9', '10', '5', '6', '12'];
-    private const MODES = ['full_prepayment', 'partial_prepayment', 'advance', 'full_payment', 'partial_payment', 'credit', 'credit_payment'];
+    private const SETTLED = 'full_payment';
+    private const MODES = ['full_prepayment', 'partial_prepayment', 'advance', self::SETTLED, 'partial_payment', 'credit', 'credit_payment'];
     private const ADVANCES = ['full_prepayment', 'partial_prepayment', 'advance'];
     private const SUBJECTS = ['commodity', 'excise', 'job', 'service', 'gambling_bet', 'gambling_prize', 'lottery', 'lottery_prize', 'intellectual_activity', 'payment', 'agent_commission', 'property_right', 'non_operating_gain', 'insurance_premium', 'sales_tax', 'resort_fee', 'composite', 'another'];
 
@@ -220,15 +223,14 @@ final readonly class YooKassaService implements AcquiringService, Guided
     {
     }
 
-    public function close(Payment $payment, Closing $closing): void
+    public function close(Closing $closing): void
     {
-        $sum = ['value' => Money::normalize($closing->amount), 'currency' => Money::CURRENCY];
         $answer = $this->call('POST', 'receipts', [
             'type' => 'payment',
-            'payment_id' => $payment->getOperationId(),
+            'payment_id' => $closing->getPayment()->getOperationId(),
             'send' => true,
-            'settlements' => [['type' => 'prepayment', 'amount' => $sum]],
-        ] + $this->receipt($closing->phone, $closing->email, [$this->item($closing->item, '1', $sum, 'full_payment', $this->settings->get(self::CLOSING_SUBJECT))]), $closing->key);
+            'settlements' => [['type' => 'prepayment', 'amount' => self::amount($closing->getAmount())]],
+        ] + $this->receipt($closing->getPhone(), $closing->getEmail(), $this->items($closing->getItems(), self::SETTLED, self::CLOSING_SUBJECT)), $closing->key());
 
         if (!\is_string($answer['id'] ?? null)) {
             throw new PaymentFailed(self::fault($answer));
@@ -317,20 +319,14 @@ final readonly class YooKassaService implements AcquiringService, Guided
         $receipts = self::NO_RECEIPT !== $this->settings->get(self::TAXATION);
 
         $request = [
-            'amount' => ['value' => Money::normalize($payment->getAmount()), 'currency' => Money::CURRENCY],
+            'amount' => self::amount($payment->getAmount()),
             'capture' => true,
             'description' => mb_substr($payment->getDescription(), 0, self::DESCRIPTION_LENGTH),
             'metadata' => ['number' => $payment->getNumber()],
             'confirmation' => ['type' => 'redirect', 'return_url' => $addresses->return],
         ];
         if ($receipts) {
-            $request['receipt'] = $this->receipt($payment->getPhone(), $payment->getEmail(), array_map(fn (array $item): array => $this->item(
-                $item['name'],
-                $item['quantity'].'.00',
-                ['value' => Money::normalize($item['price']), 'currency' => Money::CURRENCY],
-                $mode,
-                $this->settings->get(self::PAYMENT_SUBJECT),
-            ), $payment->getItems()));
+            $request['receipt'] = $this->receipt($payment->getPhone(), $payment->getEmail(), $this->items($payment->getItems(), $mode, self::PAYMENT_SUBJECT));
         }
         if ($payment->remembers()) {
             $request['save_payment_method'] = true;
@@ -358,20 +354,30 @@ final readonly class YooKassaService implements AcquiringService, Guided
     }
 
     /**
-     * @param array<string, string> $amount
+     * @param list<Item> $items
      *
-     * @return array<string, mixed>
+     * @return list<array<string, mixed>>
      */
-    private function item(string $description, string $quantity, array $amount, string $mode, string $subject): array
+    private function items(array $items, string $mode, string $subject): array
     {
-        return [
-            'description' => mb_substr($description, 0, self::DESCRIPTION_LENGTH),
-            'quantity' => $quantity,
-            'amount' => $amount,
+        return array_map(fn (array $item): array => [
+            'description' => mb_substr($item['name'], 0, self::DESCRIPTION_LENGTH),
+            'quantity' => $item['quantity'].'.00',
+            'amount' => self::amount($item['price']),
             'vat_code' => (int) $this->settings->get(self::VAT),
             'payment_mode' => $mode,
-            'payment_subject' => $subject,
-        ];
+            'payment_subject' => match (ItemSubject::tryFrom($item['subject'] ?? '')) {
+                ItemSubject::Goods => 'commodity',
+                ItemSubject::Service => 'service',
+                null => $this->settings->get($subject),
+            },
+        ], $items);
+    }
+
+    /** @return array{value: string, currency: string} */
+    private static function amount(string $sum): array
+    {
+        return ['value' => Money::normalize($sum), 'currency' => Money::CURRENCY];
     }
 
     /**

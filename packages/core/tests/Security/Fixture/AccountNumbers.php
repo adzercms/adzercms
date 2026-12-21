@@ -12,7 +12,7 @@ final class AccountNumbers implements Identifier
     {
         $users = [];
         foreach ($identifiers as $identifier) {
-            if (1 === preg_match('/^u(\d+)$/', $identifier, $match)) {
+            if (1 === preg_match('/^u([1-9]\d*)$/', $identifier, $match)) {
                 $users[$identifier] = (int) $match[1];
             }
         }

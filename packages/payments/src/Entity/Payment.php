@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Payments\Entity;
 
 use AdzerCMS\Payments\Acquiring\PaymentOffer;
+use AdzerCMS\Payments\ItemSubject;
 use AdzerCMS\Payments\PaymentStatus;
 use AdzerCMS\Payments\Repository\PaymentRepository;
 use Doctrine\DBAL\Types\Types;
@@ -12,7 +13,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 use function Symfony\Component\Clock\now;
 
-/** @phpstan-type Item array{name: string, quantity: int, price: string} */
+/** @phpstan-type Item array{name: string, quantity: int, price: string, subject?: value-of<ItemSubject>} */
 #[ORM\Entity(repositoryClass: PaymentRepository::class)]
 #[ORM\Table(name: 'payment')]
 #[ORM\Index(name: 'idx_payment_status_time', columns: ['status', 'created_at'])]

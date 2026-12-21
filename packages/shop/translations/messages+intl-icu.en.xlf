@@ -307,6 +307,12 @@
         <target>Removed from the cart: {name}</target>
       </segment>
     </unit>
+    <unit id="shop.flash.return_receipt">
+      <segment>
+        <source>shop.flash.return_receipt</source>
+        <target>The buyer already has the receipt for the goods of order #{number}: issue a refund receipt at your cash register</target>
+      </segment>
+    </unit>
     <unit id="shop.flash.staged">
       <segment>
         <source>shop.flash.staged</source>

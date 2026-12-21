@@ -11,6 +11,7 @@ use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Core\Ui\Table;
 use AdzerCMS\Shop\Entity\Order;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -25,6 +26,7 @@ final readonly class Orders
         private Notifier $notifier,
         private UserRepository $users,
         private OrderBalance $funds,
+        private OrderReceipts $receipts,
     ) {
     }
 
@@ -99,16 +101,23 @@ final readonly class Orders
 
     public function stage(Order $order, OrderStatus $status): ?Refusal
     {
-        if ($order->isRefunded()) {
-            return new Refusal(t('shop.refusal.refunded'));
-        }
-        if (OrderStatus::Cancelled === $status && PaymentMethod::Balance === $order->getPayment()) {
+        if (OrderStatus::Cancelled === $status && PaymentMethod::Balance === $order->getPayment() && !$order->isRefunded()) {
             return $this->funds->refund($order);
         }
-        $order->stage($status);
-        $this->em->flush();
 
-        return null;
+        return $this->em->wrapInTransaction(function () use ($order, $status): ?Refusal {
+            $refusal = OrderStatus::Done === $status ? $this->receipts->handOver($order) : null;
+            $this->em->refresh($order, LockMode::PESSIMISTIC_WRITE);
+            if (null !== $refusal || $order->isRefunded()) {
+                return $refusal ?? new Refusal(t('shop.refusal.refunded'));
+            }
+            if (OrderStatus::Done !== $status) {
+                $this->receipts->reopen($order, false);
+            }
+            $order->stage($status);
+
+            return null;
+        });
     }
 
     public function announce(Order $order): void
