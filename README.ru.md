@@ -95,10 +95,6 @@ vendor/bin/adzercms-check
 
 Как предложить правку, сообщить об уязвимости, правила общения и журнал изменений — на английском: [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [CHANGELOG.md](CHANGELOG.md).
 
-## Планы
-
-Установка модулей из админки и проверка модулей сторонних авторов.
-
 ## Лицензия
 
 [MIT](LICENSE). `morphology` — MIT с уведомлениями pymorphy3 и DAWG-Python: [packages/morphology/LICENSE](packages/morphology/LICENSE). Словарь `morphology-ru` — CC BY-SA 3.0: [packages/morphology-ru/LICENSE](packages/morphology-ru/LICENSE).

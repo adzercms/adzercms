@@ -95,10 +95,6 @@ Suite names are the `<testsuite>` entries in `phpunit.dist.xml`. `vendor/bin/adz
 
 [CONTRIBUTING.md](CONTRIBUTING.md), [Security policy](SECURITY.md), [Code of Conduct](CODE_OF_CONDUCT.md), [Changelog](CHANGELOG.md).
 
-## Roadmap
-
-Installing modules from the admin panel and checking third-party modules.
-
 ## License
 
 [MIT](LICENSE). `morphology` — MIT with the notices of pymorphy3 and DAWG-Python: [packages/morphology/LICENSE](packages/morphology/LICENSE). The `morphology-ru` dictionary — CC BY-SA 3.0: [packages/morphology-ru/LICENSE](packages/morphology-ru/LICENSE).
