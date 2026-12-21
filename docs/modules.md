@@ -87,6 +87,24 @@ Users can disconnect a notification bot without setting a password. If the same 
 
 An enabled counter brings a cookie notice bar to the bottom of the pages: the counter runs from the first page, the bar names the counter services, links the privacy policy from the `legal.privacy_url` setting and has a single accept button. A visitor opts out of cookies in the browser settings. Administrators and impersonated records get neither the bar nor the counters.
 
+## Keep user balances
+
+The `balance` module gives each user a balance: users top it up online and see the history of operations, an administrator credits, charges and corrects it. Online top-ups need the `payments` module and a payment provider: `tbank`, `yookassa` or `bank-transfer`, where an administrator confirms each transfer.
+
+```sh
+composer require adzercms/balance adzercms/yookassa
+```
+
+```dotenv
+MODULES=Payments,Balance
+PAYMENT_MODULE=YooKassa
+```
+
+- `balance.min_amount`, `balance.presets` and `balance.default_amount` — the minimum top-up, the preset amounts separated by commas and the amount the form offers
+- Users who signed up earlier get their accounts when the database is updated. The account number, for example `u000123`, also works as a login
+- A user with a balance or a debt can't delete their account. A user with operations is archived instead of being deleted
+- Your own module charges a purchase with `AdzerCMS\Balance\Ledger::record()` and a movement kind it declares
+
 ## Invoice organizations
 
 The `organizations` module keeps requisites of your organization and of the organizations of users, `invoices` issues invoices to them with acts and reconciliation acts as PDF files. The other modules are optional: `dadata` fills in requisites by INN and BIC, `sber` or `tbank-business` reads the bank statement and marks invoices as paid.

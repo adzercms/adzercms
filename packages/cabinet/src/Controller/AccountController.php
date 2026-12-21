@@ -9,6 +9,7 @@ use AdzerCMS\Cabinet\Login\ServiceProof;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Contracts\Ui\Badge;
 use AdzerCMS\Contracts\Ui\CabinetEntry;
+use AdzerCMS\Contracts\Ui\Fragment;
 use AdzerCMS\Contracts\Ui\Tabs;
 use AdzerCMS\Core\Account\AccountDeletion;
 use AdzerCMS\Core\Account\Avatars;
@@ -33,6 +34,7 @@ use AdzerCMS\Core\Security\CsrfGuard;
 use AdzerCMS\Core\Session\Logins;
 use AdzerCMS\Core\Setting\Language;
 use AdzerCMS\Core\Ui\Back;
+use AdzerCMS\Core\Ui\Fragments;
 use AdzerCMS\Core\Ui\Intent;
 use AdzerCMS\Core\Ui\PageTabs;
 use Doctrine\ORM\EntityManagerInterface;
@@ -64,18 +66,18 @@ final class AccountController extends AbstractController
 
     #[Route('/cabinet', name: 'cabinet_account', methods: ['GET'])]
     #[IsGranted(Role::USER)]
-    public function account(#[CurrentUser] User $user, Request $request, PageTabs $pages): Response
+    public function account(#[CurrentUser] User $user, Request $request, PageTabs $pages, Fragments $fragments): Response
     {
         $id = (int) $user->getId();
         $tabs = $pages->of(Tabs::CABINET_HOME, $id);
         $asked = $request->query->getString('tab');
         $tab = isset($tabs[$asked]) ? $asked : array_key_first($tabs);
 
-        if (null === $tab) {
+        if (null === $tab && !$fragments->declares(Fragment::CABINET_HOME)) {
             return $this->redirect($this->url(CabinetEntry::Profile));
         }
 
-        $fragment = $pages->render($tabs, $tab, $id, $request, ['tab' => $tab]);
+        $fragment = null === $tab ? null : $pages->render($tabs, $tab, $id, $request, ['tab' => $tab]);
 
         if (null !== $fragment && $request->headers->has('HX-Request')) {
             return $this->render($fragment['template'], $fragment['context']);

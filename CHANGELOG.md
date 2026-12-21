@@ -10,6 +10,8 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 - First public version: the core, contracts, project template, admin, cabinet, theme and the modules listed in [What's in the repository](README.md#whats-in-the-repository)
 - `adzercms/organizations`, `adzercms/invoices`, `adzercms/dadata`, `adzercms/sber`, `adzercms/tbank-business`: requisites of organizations filled in by INN, invoices, acts and reconciliation acts for them, payments confirmed by the statement of SberBusiness or T-Business
+- `adzercms/balance`: a balance of each user with an account number that also signs in — top-ups by the payment modules with preset amounts, the history of operations, changes and corrections by the administrator, a notice of each credit and of its revocation; a module records its own movements through `Ledger` with the kinds of its `LedgerKinds` service, adds its parts to the pages at `Places`, its tabs and the kinds an administrator enters through `OperatorEntry`
+- The home page of the cabinet opens when a module gives it a fragment, not only a tab
 - `adzercms/morphology`: Russian word form analysis — the pymorphy3 analyzer in PHP gives every parse of a token of letters and digits with its OpenCorpora tag, normal form and score as pymorphy3 does; the dictionary is `adzercms/morphology-ru`
 - Panel layout `brand.layout`: sections on the side or in a bar under the header; fragment place `Fragment::TOP` of the top layout: its fragments replace the panel header, the admin bar and the sidebar
 - The staff digest of `adzercms/support` gives the address of each deed that has a page: `DigestSection` of a module returns `DigestLine` — a text and an address

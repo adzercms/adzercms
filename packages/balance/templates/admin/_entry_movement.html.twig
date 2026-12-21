@@ -1,0 +1,6 @@
+<label data-when="{{ when }}">{{ 'balance.column.at'|trans }}
+    <input type="datetime-local" name="at" value="{{ at }}">
+</label>
+<label class="field-wide" data-when="{{ when }}">{{ 'balance.column.comment'|trans }}
+    <input type="text" name="comment" maxlength="{{ constant('AdzerCMS\\Balance\\Entity\\LedgerEntry::DESCRIPTION_LIMIT') }}">
+</label>

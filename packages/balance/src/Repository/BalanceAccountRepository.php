@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AdzerCMS\Balance\Repository;
+
+use AdzerCMS\Balance\Entity\BalanceAccount;
+use AdzerCMS\Balance\Numbering;
+use AdzerCMS\Contracts\Account\Identifier;
+use AdzerCMS\Core\Entity\User;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
+
+/** @extends ServiceEntityRepository<BalanceAccount> */
+class BalanceAccountRepository extends ServiceEntityRepository implements Identifier
+{
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, BalanceAccount::class);
+    }
+
+    public function users(array $identifiers): array
+    {
+        if ([] === $identifiers) {
+            return [];
+        }
+
+        $users = [];
+        foreach ($this->createQueryBuilder('a')
+            ->select('a.number, IDENTITY(a.user) AS user')
+            ->where('a.number IN (:numbers)')
+            ->setParameter('numbers', $identifiers)
+            ->getQuery()
+            ->getScalarResult() as $row) {
+            $users[(string) $row['number']] = (int) $row['user'];
+        }
+
+        return $users;
+    }
+
+    public function logins(array $users): array
+    {
+        $numbers = [];
+        foreach ($this->createQueryBuilder('a')
+            ->select('IDENTITY(a.user) AS user, a.number')
+            ->where('a.user IN (:users)')
+            ->setParameter('users', $users)
+            ->getQuery()
+            ->getScalarResult() as $row) {
+            $numbers[(int) $row['user']] = (string) $row['number'];
+        }
+
+        return $numbers;
+    }
+
+    public function findByNumber(string $number): ?User
+    {
+        return $this->findOneBy(['number' => $number])?->getUser();
+    }
+
+    /** @param list<string> $issued */
+    public function nextNumber(array $issued = []): string
+    {
+        return Numbering::next(BalanceAccount::NUMBER_PREFIX, [...$this->createQueryBuilder('a')
+            ->select('a.number')
+            ->where('a.number LIKE :prefix')
+            ->setParameter('prefix', BalanceAccount::NUMBER_PREFIX.'%')
+            ->getQuery()
+            ->getSingleColumnResult(), ...$issued]);
+    }
+}

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4fb7c7392493c6f2e0b1e6f320bb4ed7",
+    "content-hash": "07e1cade742c86f8bfd9839f11aa63be",
     "packages": [
         {
             "name": "adzercms/admin",
@@ -73,6 +73,88 @@
                 "adzercms",
                 "backoffice",
                 "symfony"
+            ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "adzercms/balance",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/balance",
+                "reference": "e746d4f9bfe941aab803ae6a697997ce1e376646"
+            },
+            "require": {
+                "adzercms/contracts": "^1.0",
+                "adzercms/core": "^1.0",
+                "adzercms/payments": "^1.0",
+                "adzercms/theme-implementation": "^1.0",
+                "doctrine/dbal": "^4.5",
+                "doctrine/doctrine-bundle": "^3.3",
+                "doctrine/migrations": "^3.9",
+                "doctrine/orm": "^3.7",
+                "doctrine/persistence": "^4.2",
+                "ext-mbstring": "*",
+                "php": ">=8.4",
+                "psr/event-dispatcher": "^1.0",
+                "symfony/clock": "7.4.*",
+                "symfony/dependency-injection": "7.4.*",
+                "symfony/event-dispatcher": "7.4.*",
+                "symfony/framework-bundle": "7.4.*",
+                "symfony/http-foundation": "7.4.*",
+                "symfony/http-kernel": "7.4.*",
+                "symfony/routing": "7.4.*",
+                "symfony/security-http": "7.4.*",
+                "symfony/translation": "7.4.*",
+                "symfony/translation-contracts": "^3.7",
+                "twig/twig": "^3.30"
+            },
+            "require-dev": {
+                "adzercms/admin": "^1.0",
+                "adzercms/bank-transfer": "^1.0",
+                "adzercms/cabinet": "^1.0",
+                "adzercms/realtime": "^1.0"
+            },
+            "suggest": {
+                "adzercms/realtime": "the balance as a live entity"
+            },
+            "type": "adzercms-module",
+            "extra": {
+                "adzercms": {
+                    "bundle": "AdzerCMS\\Balance\\BalanceBundle",
+                    "description": {
+                        "ru": "Баланс пользователя: пополнение онлайн-оплатой, история операций и правка администратором"
+                    },
+                    "categories": [
+                        "payments"
+                    ],
+                    "title": {
+                        "en": "User balance",
+                        "ru": "Баланс пользователя"
+                    }
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "AdzerCMS\\Balance\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "User balance: top-ups by online payment, operation history and changes by the administrator",
+            "keywords": [
+                "adzercms",
+                "balance",
+                "ledger",
+                "symfony",
+                "top-up"
             ],
             "transport-options": {
                 "symlink": true,
@@ -18744,6 +18826,7 @@
     "minimum-stability": "stable",
     "stability-flags": {
         "adzercms/admin": 20,
+        "adzercms/balance": 20,
         "adzercms/bank-transfer": 20,
         "adzercms/builder": 20,
         "adzercms/cabinet": 20,

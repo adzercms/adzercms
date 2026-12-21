@@ -12,7 +12,7 @@ use Symfony\Component\Translation\TranslatableMessage;
 
 final class Ledger implements Columns
 {
-    public const BALANCE = 'balance';
+    public const BALANCE = 'ledger';
     public const LABEL = 'Ledger balance';
 
     /** @var array<int, string> */

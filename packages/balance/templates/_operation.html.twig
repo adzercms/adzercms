@@ -1,0 +1,84 @@
+{% set editable = operator and operation.manual %}
+{% set revocable = operator and operation.revocable %}
+{% set action = editable ? path('admin_finance_entry', {id: operation.id}) : (revocable ? path('admin_finance_revoke', {id: operation.id})) %}
+
+{% include '@Theme/_modal_header.html.twig' with {title: 'balance.operation.title'|trans} only %}
+
+<form class="modal-body" method="post" {{ action ? 'action=' ~ action }}>
+    {% if action %}
+        {{ csrf_field() }}{{ back_field() }}
+    {% endif %}
+
+    <div class="info-grid">
+        <div class="info-item">
+            <span class="info-label">{{ 'balance.operation.number'|trans }}</span>
+            <span class="info-value">#{{ operation.id }}</span>
+        </div>
+        {% if operator %}
+            <div class="info-item">
+                <span class="info-label">{{ 'balance.column.user'|trans }}</span>
+                <span class="info-value">{{ operation.number }}</span>
+            </div>
+        {% endif %}
+        <div class="info-item">
+            <span class="info-label">{{ 'balance.column.kind'|trans }}</span>
+            <span class="info-value">{{ operation.kind.label|trans }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">{{ 'core.column.status'|trans }}</span>
+            <span class="info-value">{{ badge(operation.state) }}</span>
+        </div>
+        {% if operation.payment %}
+            <div class="info-item">
+                <span class="info-label">{{ 'balance.operation.order'|trans }}</span>
+                <span class="info-value">{{ operation.payment }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">{{ 'balance.operation.method'|trans }}</span>
+                <span class="info-value">{{ operation.method ? payment_method(operation.method)|trans : blank() }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">{{ 'balance.operation.provider_id'|trans }}</span>
+                <span class="info-value">{{ operation.operationId ?? blank() }}</span>
+            </div>
+        {% endif %}
+        {% if not editable %}
+            <div class="info-item">
+                <span class="info-label">{{ 'balance.column.at'|trans }}</span>
+                <span class="info-value">{{ 'core.moment.day_time'|trans({at: operation.at}) }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">{{ 'balance.column.amount'|trans }}</span>
+                <span class="info-value">{{ amount(operation.amount) }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">{{ 'balance.column.comment'|trans }}</span>
+                <span class="info-value">{{ operation.description ?: blank() }}</span>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if editable %}
+        <div class="fields">
+            <label>{{ 'balance.column.at'|trans }}
+                <input type="datetime-local" name="at" value="{{ operation.at|date('Y-m-d\\TH:i') }}" required>
+            </label>
+            <label>{{ 'balance.column.amount'|trans }}
+                <input type="text" name="amount" value="{{ operation.amount|plain }}" required inputmode="decimal">
+            </label>
+            <label class="field-wide">{{ 'balance.column.comment'|trans }}
+                <input type="text" name="description" value="{{ operation.description }}" maxlength="{{ constant('AdzerCMS\\Balance\\Entity\\LedgerEntry::DESCRIPTION_LIMIT') }}">
+            </label>
+        </div>
+        <div class="button-row">
+            <button type="submit">{{ 'core.action.save'|trans }}</button>
+            <button type="submit" name="drop" value="1" class="danger"
+                    data-confirm="{{ 'balance.operation.drop_confirm'|trans({id: operation.id, amount: operation.amount|money}) }}">{{ 'balance.operation.drop'|trans }}</button>
+        </div>
+    {% elseif revocable %}
+        <div class="button-row">
+            <button type="submit" class="danger"
+                    data-confirm="{{ 'balance.operation.revoke_confirm'|trans({id: operation.id, amount: operation.amount|money, number: operation.number}) }}">{{ 'balance.operation.revoke'|trans }}</button>
+        </div>
+    {% endif %}
+</form>

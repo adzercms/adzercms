@@ -1,0 +1,41 @@
+{% set others = fragments(constant('AdzerCMS\\Balance\\Places::TOP_UP_METHODS'), user.id) %}
+{% if methods is empty and others is empty %}
+    <p class="muted">{{ 'balance.top_up.unavailable'|trans }}</p>
+{% else %}
+<form class="pay" method="post" action="{{ path('cabinet_payment_order') }}">
+    {{ csrf_field() }}
+    <h2>{{ 'balance.top_up.title'|trans }}</h2>
+
+    {% if contactless %}
+        {% import '@Theme/_refusal.html.twig' as refusal %}
+        {{ refusal.reason(contactless) }}
+    {% endif %}
+
+    {% if presets %}
+        <p class="muted">{{ 'balance.top_up.choose'|trans }}</p>
+        <div class="amounts">
+            {% for preset in presets %}
+                <button type="button" class="{{ preset == amount ? 'active' }}" data-amount="{{ preset|plain }}">{{ preset|money }}</button>
+            {% endfor %}
+        </div>
+        <p class="muted">{{ 'balance.top_up.own'|trans }}</p>
+    {% endif %}
+
+    <label class="money">
+        <input type="number" name="amount" min="{{ minimum|plain }}" step="1" value="{{ amount|plain }}" aria-label="{{ 'balance.column.amount'|trans }}" required>
+    </label>
+
+    {% for part in fragments(constant('AdzerCMS\\Balance\\Places::TOP_UP_FIELDS'), user.id) %}{% include part.template with part.context only %}{% endfor %}
+
+    <div class="pay-methods">
+        {% for key, label in methods %}
+            <button class="{{ loop.first ? '' : 'secondary' }}" type="submit" name="method" value="{{ key }}" {{ contactless ? 'disabled' }}>{{ label|trans }}</button>
+        {% endfor %}
+        {% for part in others %}{% include part.template with part.context|merge({secondary: methods is not empty}) only %}{% endfor %}
+    </div>
+
+    <p class="muted">{{ 'balance.top_up.minimum'|trans({minimum: minimum|money}) }}</p>
+</form>
+{% endif %}
+
+{% for part in fragments(constant('AdzerCMS\\Balance\\Places::TOP_UP'), user.id) %}{% include part.template with part.context only %}{% endfor %}

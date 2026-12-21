@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace AdzerCMS\Cabinet;
 
 use AdzerCMS\Contracts\Ui\Area;
+use AdzerCMS\Contracts\Ui\Fragment;
 use AdzerCMS\Contracts\Ui\Menu;
 use AdzerCMS\Contracts\Ui\MenuItem;
 use AdzerCMS\Contracts\Ui\Tabs;
 use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Ui\Fragments;
 use AdzerCMS\Core\Ui\PageTabs;
 use Symfony\Bundle\SecurityBundle\Security;
 
@@ -20,6 +22,7 @@ final readonly class CabinetItems implements Menu
 
     public function __construct(
         private PageTabs $pages,
+        private Fragments $fragments,
         private Security $security,
     ) {
     }
@@ -31,7 +34,7 @@ final readonly class CabinetItems implements Menu
         }
 
         $user = $this->security->getUser();
-        $home = $user instanceof User && [] !== $this->pages->of(Tabs::CABINET_HOME, $user->getId());
+        $home = $user instanceof User && ($this->fragments->declares(Fragment::CABINET_HOME) || [] !== $this->pages->of(Tabs::CABINET_HOME, $user->getId()));
         $record = t('core.menu.record');
 
         return [

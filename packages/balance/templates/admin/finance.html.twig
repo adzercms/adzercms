@@ -1,0 +1,11 @@
+{% extends '@Theme/panel.html.twig' %}
+
+{% block title %}{{ 'balance.menu.finance'|trans }}{% endblock %}
+
+{% block page %}
+{% if tabs|length > 1 %}
+    {% include '@Theme/_tabs.html.twig' with {tabs: tabs|map((entry, key) => {label: entry.tab.label, count: entry.tab.count, href: path('admin_finance', {tab: key}), active: key == tab})} only %}
+{% endif %}
+
+{% include fragment.template with fragment.context %}
+{% endblock %}

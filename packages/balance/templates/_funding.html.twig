@@ -1,0 +1,16 @@
+{% set account = balance_account(user) %}
+{% set operator = operator|default(false) %}
+<div class="stats" id="live-funding" data-live>
+    <div class="stat-card">
+        <span class="stat-value {{ account.balance < 0 ? 'minus' : 'plus' }}">{{ account.balance|money }}</span>
+        <span class="stat-label">{{ 'balance.title'|trans }}</span>
+    </div>
+    {% for part in fragments(constant('AdzerCMS\\Balance\\Places::FUNDING'), user.id) %}{% include part.template with part.context only %}{% endfor %}
+    {% if operator %}
+        {% for part in fragments(constant('AdzerCMS\\Balance\\Places::ACCOUNT'), user.id) %}{% include part.template with part.context only %}{% endfor %}
+        <div class="stat-card">
+            <span class="stat-value">{{ account.lastPaymentAt ? 'core.moment.day'|trans({at: account.lastPaymentAt}) : blank() }}</span>
+            <span class="stat-label">{{ 'balance.last_payment'|trans }}</span>
+        </div>
+    {% endif %}
+</div>

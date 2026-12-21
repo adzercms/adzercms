@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AdzerCMS\Balance\Tests\Fixture;
+
+use AdzerCMS\Balance\SuggestedTopUp;
+use AdzerCMS\Core\Entity\User;
+
+final readonly class Fee implements SuggestedTopUp
+{
+    public function __construct(private string $amount)
+    {
+    }
+
+    public function amount(User $user): string
+    {
+        return $this->amount;
+    }
+}

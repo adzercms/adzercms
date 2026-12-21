@@ -1,0 +1,25 @@
+{% include '@Theme/_modal_header.html.twig' with {title: 'balance.entry.title'|trans} only %}
+
+<div class="modal-body">
+    <form method="post" action="{{ path('admin_user_entry', {id: user.id}) }}">
+        {{ csrf_field() }}
+        <div class="fields">
+            <label>{{ 'balance.column.kind'|trans }}
+                <select name="kind">
+                    {% for form in forms %}
+                        {% for kind in form.kinds %}
+                            <option value="{{ kind.key }}">{{ kind.label|trans }}</option>
+                        {% endfor %}
+                    {% endfor %}
+                </select>
+            </label>
+            <label>{{ 'balance.entry.amount'|trans }}
+                <input type="text" name="amount" inputmode="decimal" placeholder="{{ 'balance.entry.amount_hint'|trans }}" required>
+            </label>
+            {% for form in forms %}
+                {% include form.template with form.context|merge({when: 'kind=' ~ form.kinds|map(kind => kind.key)|join('|')}) only %}
+            {% endfor %}
+        </div>
+        <button type="submit">{{ 'balance.entry.submit'|trans }}</button>
+    </form>
+</div>

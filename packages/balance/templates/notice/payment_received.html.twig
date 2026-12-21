@@ -1,0 +1,17 @@
+{% extends '@Core/notice/_layout.html.twig' %}
+{% import '@Core/notice/_macros.html.twig' as mail %}
+
+{% block subject %}{{ 'balance.notice.payment_received.subject'|trans({brand: brand.title}) }}{% endblock %}
+
+{% block text %}
+{{ 'balance.notice.payment_received.body'|trans({amount: amount|money, number: account_number(user)}) }}
+{{ 'balance.notice.balance'|trans({balance: balance_account(user).balance|money}) }}
+{% endblock %}
+
+{% block content %}
+<h2>{{ 'balance.notice.payment_received.title'|trans }}</h2>
+<p>{{ 'balance.notice.payment_received.body'|trans({amount: amount|money, number: account_number(user)}) }}</p>
+<p>{{ 'balance.notice.balance'|trans({balance: balance_account(user).balance|money}) }}</p>
+{% for part in fragments(constant('AdzerCMS\\Balance\\Places::NOTICE'), user.id) %}{% include part.template with part.context only %}{% endfor %}
+{% if cabinet('home', absolute: true) %}{{ mail.button(cabinet('home', absolute: true), 'balance.notice.cabinet'|trans) }}{% endif %}
+{% endblock %}

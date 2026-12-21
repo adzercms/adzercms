@@ -1,0 +1,11 @@
+{% extends '@Theme/panel.html.twig' %}
+
+{% block title %}{{ 'balance.title'|trans }}{% endblock %}
+
+{% block page %}
+{% include '@Balance/_funding.html.twig' with {user: user} only %}
+
+{% include '@Theme/_tabs.html.twig' with {tabs: tabs|map((entry, key) => {label: entry.tab.label, count: entry.tab.count, href: path('cabinet_payment', {tab: key}), active: key == tab})} only %}
+
+{% include fragment.template with fragment.context %}
+{% endblock %}

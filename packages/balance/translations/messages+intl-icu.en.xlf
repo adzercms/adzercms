@@ -1,0 +1,407 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="en">
+  <file id="messages.en">
+    <unit id="balance.column.amount">
+      <segment>
+        <source>balance.column.amount</source>
+        <target>Amount</target>
+      </segment>
+    </unit>
+    <unit id="balance.column.at">
+      <segment>
+        <source>balance.column.at</source>
+        <target>Date</target>
+      </segment>
+    </unit>
+    <unit id="balance.column.comment">
+      <segment>
+        <source>balance.column.comment</source>
+        <target>Comment</target>
+      </segment>
+    </unit>
+    <unit id="balance.column.kind">
+      <segment>
+        <source>balance.column.kind</source>
+        <target>Type</target>
+      </segment>
+    </unit>
+    <unit id="balance.column.number">
+      <segment>
+        <source>balance.column.number</source>
+        <target>No.</target>
+      </segment>
+    </unit>
+    <unit id="balance.column.user">
+      <segment>
+        <source>balance.column.user</source>
+        <target>User</target>
+      </segment>
+    </unit>
+    <unit id="balance.empty">
+      <segment>
+        <source>balance.empty</source>
+        <target>No operations</target>
+      </segment>
+    </unit>
+    <unit id="balance.entry.amount">
+      <segment>
+        <source>balance.entry.amount</source>
+        <target>Amount, ₽</target>
+      </segment>
+    </unit>
+    <unit id="balance.entry.amount_hint">
+      <segment>
+        <source>balance.entry.amount_hint</source>
+        <target>100 or -50</target>
+      </segment>
+    </unit>
+    <unit id="balance.entry.done">
+      <segment>
+        <source>balance.entry.done</source>
+        <target>Balance changed by {amount}</target>
+      </segment>
+    </unit>
+    <unit id="balance.entry.submit">
+      <segment>
+        <source>balance.entry.submit</source>
+        <target>Record</target>
+      </segment>
+    </unit>
+    <unit id="balance.entry.title">
+      <segment>
+        <source>balance.entry.title</source>
+        <target>Change balance</target>
+      </segment>
+    </unit>
+    <unit id="balance.event.payment_received">
+      <segment>
+        <source>balance.event.payment_received</source>
+        <target>Payment received</target>
+      </segment>
+    </unit>
+    <unit id="balance.event.payment_revoked">
+      <segment>
+        <source>balance.event.payment_revoked</source>
+        <target>Payment credit revoked</target>
+      </segment>
+    </unit>
+    <unit id="balance.kind.adjustment">
+      <segment>
+        <source>balance.kind.adjustment</source>
+        <target>Adjustment</target>
+      </segment>
+    </unit>
+    <unit id="balance.kind.carryover">
+      <segment>
+        <source>balance.kind.carryover</source>
+        <target>Balance carryover</target>
+      </segment>
+    </unit>
+    <unit id="balance.kind.dropped">
+      <segment>
+        <source>balance.kind.dropped</source>
+        <target>Operation of a removed module ({key})</target>
+      </segment>
+    </unit>
+    <unit id="balance.kind.payment">
+      <segment>
+        <source>balance.kind.payment</source>
+        <target>Top-up</target>
+      </segment>
+    </unit>
+    <unit id="balance.last_payment">
+      <segment>
+        <source>balance.last_payment</source>
+        <target>Last payment</target>
+      </segment>
+    </unit>
+    <unit id="balance.menu.finance">
+      <segment>
+        <source>balance.menu.finance</source>
+        <target>Finance</target>
+      </segment>
+    </unit>
+    <unit id="balance.notice.balance">
+      <segment>
+        <source>balance.notice.balance</source>
+        <target>Balance {balance}.</target>
+      </segment>
+    </unit>
+    <unit id="balance.notice.cabinet">
+      <segment>
+        <source>balance.notice.cabinet</source>
+        <target>Open the cabinet</target>
+      </segment>
+    </unit>
+    <unit id="balance.notice.payment_received.body">
+      <segment>
+        <source>balance.notice.payment_received.body</source>
+        <target>Payment of {amount} received, user {number}.</target>
+      </segment>
+    </unit>
+    <unit id="balance.notice.payment_received.short">
+      <segment>
+        <source>balance.notice.payment_received.short</source>
+        <target>Payment of {amount} received. Balance {balance}.</target>
+      </segment>
+    </unit>
+    <unit id="balance.notice.payment_received.subject">
+      <segment>
+        <source>balance.notice.payment_received.subject</source>
+        <target>{brand}: payment received</target>
+      </segment>
+    </unit>
+    <unit id="balance.notice.payment_received.title">
+      <segment>
+        <source>balance.notice.payment_received.title</source>
+        <target>Payment received</target>
+      </segment>
+    </unit>
+    <unit id="balance.notice.payment_revoked.body">
+      <segment>
+        <source>balance.notice.payment_revoked.body</source>
+        <target>The {amount} payment credit of user {number} is revoked.</target>
+      </segment>
+    </unit>
+    <unit id="balance.notice.payment_revoked.short">
+      <segment>
+        <source>balance.notice.payment_revoked.short</source>
+        <target>The {amount} payment credit is revoked. Balance {balance}.</target>
+      </segment>
+    </unit>
+    <unit id="balance.notice.payment_revoked.subject">
+      <segment>
+        <source>balance.notice.payment_revoked.subject</source>
+        <target>{brand}: payment credit revoked</target>
+      </segment>
+    </unit>
+    <unit id="balance.notice.payment_revoked.title">
+      <segment>
+        <source>balance.notice.payment_revoked.title</source>
+        <target>Payment credit revoked</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.amended">
+      <segment>
+        <source>balance.operation.amended</source>
+        <target>The operation is corrected, the balance is recalculated</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.drop">
+      <segment>
+        <source>balance.operation.drop</source>
+        <target>Delete the operation</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.drop_confirm">
+      <segment>
+        <source>balance.operation.drop_confirm</source>
+        <target>Delete the operation #{id} of {amount}? The user's balance changes by its amount.</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.dropped">
+      <segment>
+        <source>balance.operation.dropped</source>
+        <target>The operation is deleted, the balance is recalculated</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.method">
+      <segment>
+        <source>balance.operation.method</source>
+        <target>Payment method</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.number">
+      <segment>
+        <source>balance.operation.number</source>
+        <target>Number</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.order">
+      <segment>
+        <source>balance.operation.order</source>
+        <target>Order</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.payment_note">
+      <segment>
+        <source>balance.operation.payment_note</source>
+        <target>Payment {id}</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.provider_id">
+      <segment>
+        <source>balance.operation.provider_id</source>
+        <target>Provider operation</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.revoke">
+      <segment>
+        <source>balance.operation.revoke</source>
+        <target>Revoke the credit</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.revoke_confirm">
+      <segment>
+        <source>balance.operation.revoke_confirm</source>
+        <target>Revoke the credit of operation #{id} for {amount}? The operation is deleted, the balance of {number} goes down by this sum.</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.revoked">
+      <segment>
+        <source>balance.operation.revoked</source>
+        <target>The credit of operation #{id} for {amount} is revoked</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.title">
+      <segment>
+        <source>balance.operation.title</source>
+        <target>Operation</target>
+      </segment>
+    </unit>
+    <unit id="balance.refusal.amend">
+      <segment>
+        <source>balance.refusal.amend</source>
+        <target>The amount is a number and the date is a date with time</target>
+      </segment>
+    </unit>
+    <unit id="balance.refusal.amount">
+      <segment>
+        <source>balance.refusal.amount</source>
+        <target>Enter the amount as a number other than zero</target>
+      </segment>
+    </unit>
+    <unit id="balance.refusal.archive_only">
+      <segment>
+        <source>balance.refusal.archive_only</source>
+        <target>A user with account operations can't be deleted, only archived</target>
+      </segment>
+    </unit>
+    <unit id="balance.refusal.automatic">
+      <segment>
+        <source>balance.refusal.automatic</source>
+        <target>This operation was made automatically: its amount and comment can't be changed</target>
+      </segment>
+    </unit>
+    <unit id="balance.refusal.contactless">
+      <segment>
+        <source>balance.refusal.contactless</source>
+        <target>Add a phone or email to your profile: the receipt goes there</target>
+      </segment>
+    </unit>
+    <unit id="balance.refusal.entry">
+      <segment>
+        <source>balance.refusal.entry</source>
+        <target>Enter a comment and the operation date</target>
+      </segment>
+    </unit>
+    <unit id="balance.refusal.gone">
+      <segment>
+        <source>balance.refusal.gone</source>
+        <target>The operation is already deleted</target>
+      </segment>
+    </unit>
+    <unit id="balance.refusal.has_balance">
+      <segment>
+        <source>balance.refusal.has_balance</source>
+        <target>The account has a balance: spend or withdraw it first</target>
+      </segment>
+    </unit>
+    <unit id="balance.refusal.has_debt">
+      <segment>
+        <source>balance.refusal.has_debt</source>
+        <target>The account has a debt: pay it off first</target>
+      </segment>
+    </unit>
+    <unit id="balance.refusal.kind">
+      <segment>
+        <source>balance.refusal.kind</source>
+        <target>Choose the type of the operation</target>
+      </segment>
+    </unit>
+    <unit id="balance.refusal.unrevocable">
+      <segment>
+        <source>balance.refusal.unrevocable</source>
+        <target>This credit can't be revoked: only a payment confirmed by the administrator can</target>
+      </segment>
+    </unit>
+    <unit id="balance.setting.default_amount">
+      <segment>
+        <source>balance.setting.default_amount</source>
+        <target>Default top-up amount</target>
+      </segment>
+    </unit>
+    <unit id="balance.setting.min_amount">
+      <segment>
+        <source>balance.setting.min_amount</source>
+        <target>Minimum top-up, ₽</target>
+      </segment>
+    </unit>
+    <unit id="balance.setting.presets">
+      <segment>
+        <source>balance.setting.presets</source>
+        <target>Preset top-up amounts</target>
+      </segment>
+    </unit>
+    <unit id="balance.tab.history">
+      <segment>
+        <source>balance.tab.history</source>
+        <target>Operation history</target>
+      </segment>
+    </unit>
+    <unit id="balance.tab.operations">
+      <segment>
+        <source>balance.tab.operations</source>
+        <target>Operations</target>
+      </segment>
+    </unit>
+    <unit id="balance.tab.top_up">
+      <segment>
+        <source>balance.tab.top_up</source>
+        <target>Top-up</target>
+      </segment>
+    </unit>
+    <unit id="balance.title">
+      <segment>
+        <source>balance.title</source>
+        <target>Balance</target>
+      </segment>
+    </unit>
+    <unit id="balance.top_up.choose">
+      <segment>
+        <source>balance.top_up.choose</source>
+        <target>Choose an amount</target>
+      </segment>
+    </unit>
+    <unit id="balance.top_up.item">
+      <segment>
+        <source>balance.top_up.item</source>
+        <target>Top-up of the personal account {number} balance</target>
+      </segment>
+    </unit>
+    <unit id="balance.top_up.minimum">
+      <segment>
+        <source>balance.top_up.minimum</source>
+        <target>Minimum {minimum}</target>
+      </segment>
+    </unit>
+    <unit id="balance.top_up.own">
+      <segment>
+        <source>balance.top_up.own</source>
+        <target>Or enter your own amount</target>
+      </segment>
+    </unit>
+    <unit id="balance.top_up.title">
+      <segment>
+        <source>balance.top_up.title</source>
+        <target>Top up the balance</target>
+      </segment>
+    </unit>
+    <unit id="balance.top_up.unavailable">
+      <segment>
+        <source>balance.top_up.unavailable</source>
+        <target>Online payment isn't set up. Contact us to top up the balance.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

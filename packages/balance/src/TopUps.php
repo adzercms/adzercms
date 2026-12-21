@@ -1,0 +1,178 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AdzerCMS\Balance;
+
+use AdzerCMS\Balance\Controller\Cabinet\BalanceController;
+use AdzerCMS\Balance\Entity\LedgerEntry;
+use AdzerCMS\Balance\Repository\LedgerEntryRepository;
+use AdzerCMS\Contracts\Refusal;
+use AdzerCMS\Contracts\Ui\CabinetEntry;
+use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Notice\Notifier;
+use AdzerCMS\Core\Ui\Entries;
+use AdzerCMS\Core\Ui\Money;
+use AdzerCMS\Payments\Entity\Payment;
+use AdzerCMS\Payments\PaymentConfirmed;
+use AdzerCMS\Payments\PaymentConfirming;
+use AdzerCMS\Payments\PaymentRevoked;
+use AdzerCMS\Payments\PaymentRevoking;
+use AdzerCMS\Payments\PaymentService;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+use function Symfony\Component\Translation\t;
+
+final readonly class TopUps
+{
+    private const STEP = 100;
+
+    /** @param iterable<SuggestedTopUp> $suggestions */
+    public function __construct(
+        private PaymentService $payments,
+        private LedgerEntryRepository $entries,
+        private Ledger $ledger,
+        private BalanceAccounts $accounts,
+        private BalanceSettings $settings,
+        private Notifier $notifier,
+        private UrlGeneratorInterface $urls,
+        private Entries $ui,
+        private TranslatorInterface $translator,
+        #[AutowireIterator(SuggestedTopUp::class)]
+        private iterable $suggestions,
+    ) {
+    }
+
+    public function minimum(): string
+    {
+        return Money::greatest($this->payments->floor(), $this->settings->minimum());
+    }
+
+    /** @return list<string> */
+    public function presets(): array
+    {
+        $minimum = $this->minimum();
+
+        return array_values(array_filter(
+            $this->settings->presets(),
+            static fn (string $preset): bool => Money::isPositive($preset) && Money::compare($preset, $minimum) >= 0,
+        ));
+    }
+
+    public function suggested(User $user, ?string $short = null): string
+    {
+        $minimum = $this->minimum();
+        $amount = Money::normalize('0');
+        foreach ($this->suggestions as $suggestion) {
+            $amount = Money::greatest($amount, $suggestion->amount($user));
+        }
+        if (Money::isZero($amount)) {
+            $presets = $this->presets();
+            $amount = [] === $presets ? $minimum : array_reduce($presets, Money::least(...), $presets[0]);
+        }
+
+        $debt = Money::sub('0', $this->accounts->of($user)->getBalance());
+        if (Money::isPositive($debt)) {
+            $amount = Money::add($amount, $debt);
+        }
+
+        foreach ([$short, $this->settings->usual(), $minimum] as $floor) {
+            $amount = null === $floor ? $amount : Money::greatest($amount, $floor);
+        }
+
+        return Money::upTo($amount, self::STEP);
+    }
+
+    public function contactless(User $user): ?Refusal
+    {
+        return null === $user->getPhone() && null === $user->getEmail()
+            ? $this->ui->refusal(t('balance.refusal.contactless'), CabinetEntry::Contacts)
+            : null;
+    }
+
+    public function whole(string $amount): string
+    {
+        return Money::wholeUp(Money::greatest($amount, $this->minimum()));
+    }
+
+    public function item(User $user): string
+    {
+        return $this->translator->trans('balance.top_up.item', ['number' => $this->accounts->number($user)]);
+    }
+
+    public function order(User $user, string $amount, string $method, bool $remember = false, ?string $back = null): Payment|Refusal
+    {
+        $refusal = $this->contactless($user);
+        if (null !== $refusal) {
+            return $refusal;
+        }
+
+        $item = $this->item($user);
+
+        return $this->payments->order(
+            [['name' => $item, 'quantity' => 1, 'price' => $this->whole(Money::parse($amount) ?? '0')]],
+            $method,
+            $item,
+            $user->getPhone(),
+            $user->getEmail(),
+            $back ?? $this->urls->generate(BalanceController::PAGE, [], UrlGeneratorInterface::ABSOLUTE_URL),
+            $this->accounts->number($user),
+            $remember,
+        );
+    }
+
+    public function revoke(LedgerEntry $entry): ?Refusal
+    {
+        $payment = $entry->getPayment();
+
+        return null !== $payment && $this->payments->revoke($payment) ? null : new Refusal(t('balance.refusal.unrevocable'));
+    }
+
+    #[AsEventListener]
+    public function confirming(PaymentConfirming $event): void
+    {
+        $user = $this->payer($event->payment);
+        if (null !== $user) {
+            $this->ledger->credit($user, $event->payment->getAmount(), '', $event->payment);
+        }
+    }
+
+    #[AsEventListener]
+    public function confirmed(PaymentConfirmed $event): void
+    {
+        $this->announce($event->payment, BalanceEvent::PaymentReceived);
+    }
+
+    #[AsEventListener]
+    public function revoking(PaymentRevoking $event): void
+    {
+        $entry = $this->entries->findOneBy(['payment' => $event->payment]);
+        if (null !== $entry) {
+            $this->ledger->revoke($entry);
+        }
+    }
+
+    #[AsEventListener]
+    public function revoked(PaymentRevoked $event): void
+    {
+        $this->announce($event->payment, BalanceEvent::PaymentRevoked);
+    }
+
+    private function announce(Payment $payment, BalanceEvent $event): void
+    {
+        $user = $this->payer($payment);
+        if (null !== $user) {
+            $this->notifier->notify($user, $event, ['amount' => $payment->getAmount()]);
+        }
+    }
+
+    private function payer(Payment $payment): ?User
+    {
+        $payer = $payment->getPayer();
+
+        return null === $payer || $payment->isBinding() ? null : $this->accounts->findByNumber($payer);
+    }
+}

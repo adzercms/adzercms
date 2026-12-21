@@ -1,0 +1,407 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="ru">
+  <file id="messages.ru">
+    <unit id="balance.column.amount">
+      <segment>
+        <source>balance.column.amount</source>
+        <target>Сумма</target>
+      </segment>
+    </unit>
+    <unit id="balance.column.at">
+      <segment>
+        <source>balance.column.at</source>
+        <target>Дата</target>
+      </segment>
+    </unit>
+    <unit id="balance.column.comment">
+      <segment>
+        <source>balance.column.comment</source>
+        <target>Комментарий</target>
+      </segment>
+    </unit>
+    <unit id="balance.column.kind">
+      <segment>
+        <source>balance.column.kind</source>
+        <target>Тип</target>
+      </segment>
+    </unit>
+    <unit id="balance.column.number">
+      <segment>
+        <source>balance.column.number</source>
+        <target>№</target>
+      </segment>
+    </unit>
+    <unit id="balance.column.user">
+      <segment>
+        <source>balance.column.user</source>
+        <target>Пользователь</target>
+      </segment>
+    </unit>
+    <unit id="balance.empty">
+      <segment>
+        <source>balance.empty</source>
+        <target>Нет операций</target>
+      </segment>
+    </unit>
+    <unit id="balance.entry.amount">
+      <segment>
+        <source>balance.entry.amount</source>
+        <target>Сумма, ₽</target>
+      </segment>
+    </unit>
+    <unit id="balance.entry.amount_hint">
+      <segment>
+        <source>balance.entry.amount_hint</source>
+        <target>100 или -50</target>
+      </segment>
+    </unit>
+    <unit id="balance.entry.done">
+      <segment>
+        <source>balance.entry.done</source>
+        <target>Баланс изменён на {amount}</target>
+      </segment>
+    </unit>
+    <unit id="balance.entry.submit">
+      <segment>
+        <source>balance.entry.submit</source>
+        <target>Внести</target>
+      </segment>
+    </unit>
+    <unit id="balance.entry.title">
+      <segment>
+        <source>balance.entry.title</source>
+        <target>Изменить баланс</target>
+      </segment>
+    </unit>
+    <unit id="balance.event.payment_received">
+      <segment>
+        <source>balance.event.payment_received</source>
+        <target>Зачисление платежа</target>
+      </segment>
+    </unit>
+    <unit id="balance.event.payment_revoked">
+      <segment>
+        <source>balance.event.payment_revoked</source>
+        <target>Отмена зачисления платежа</target>
+      </segment>
+    </unit>
+    <unit id="balance.kind.adjustment">
+      <segment>
+        <source>balance.kind.adjustment</source>
+        <target>Корректировка</target>
+      </segment>
+    </unit>
+    <unit id="balance.kind.carryover">
+      <segment>
+        <source>balance.kind.carryover</source>
+        <target>Перенос остатка</target>
+      </segment>
+    </unit>
+    <unit id="balance.kind.dropped">
+      <segment>
+        <source>balance.kind.dropped</source>
+        <target>Операция удалённого модуля ({key})</target>
+      </segment>
+    </unit>
+    <unit id="balance.kind.payment">
+      <segment>
+        <source>balance.kind.payment</source>
+        <target>Пополнение</target>
+      </segment>
+    </unit>
+    <unit id="balance.last_payment">
+      <segment>
+        <source>balance.last_payment</source>
+        <target>Последний платёж</target>
+      </segment>
+    </unit>
+    <unit id="balance.menu.finance">
+      <segment>
+        <source>balance.menu.finance</source>
+        <target>Финансы</target>
+      </segment>
+    </unit>
+    <unit id="balance.notice.balance">
+      <segment>
+        <source>balance.notice.balance</source>
+        <target>Баланс {balance}.</target>
+      </segment>
+    </unit>
+    <unit id="balance.notice.cabinet">
+      <segment>
+        <source>balance.notice.cabinet</source>
+        <target>Открыть кабинет</target>
+      </segment>
+    </unit>
+    <unit id="balance.notice.payment_received.body">
+      <segment>
+        <source>balance.notice.payment_received.body</source>
+        <target>Платёж {amount} зачислен, пользователь {number}.</target>
+      </segment>
+    </unit>
+    <unit id="balance.notice.payment_received.short">
+      <segment>
+        <source>balance.notice.payment_received.short</source>
+        <target>Платёж {amount} зачислен. Баланс {balance}.</target>
+      </segment>
+    </unit>
+    <unit id="balance.notice.payment_received.subject">
+      <segment>
+        <source>balance.notice.payment_received.subject</source>
+        <target>{brand}: платёж зачислен</target>
+      </segment>
+    </unit>
+    <unit id="balance.notice.payment_received.title">
+      <segment>
+        <source>balance.notice.payment_received.title</source>
+        <target>Платёж зачислен</target>
+      </segment>
+    </unit>
+    <unit id="balance.notice.payment_revoked.body">
+      <segment>
+        <source>balance.notice.payment_revoked.body</source>
+        <target>Зачисление платежа {amount} отменено, пользователь {number}.</target>
+      </segment>
+    </unit>
+    <unit id="balance.notice.payment_revoked.short">
+      <segment>
+        <source>balance.notice.payment_revoked.short</source>
+        <target>Зачисление платежа {amount} отменено. Баланс {balance}.</target>
+      </segment>
+    </unit>
+    <unit id="balance.notice.payment_revoked.subject">
+      <segment>
+        <source>balance.notice.payment_revoked.subject</source>
+        <target>{brand}: зачисление платежа отменено</target>
+      </segment>
+    </unit>
+    <unit id="balance.notice.payment_revoked.title">
+      <segment>
+        <source>balance.notice.payment_revoked.title</source>
+        <target>Зачисление платежа отменено</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.amended">
+      <segment>
+        <source>balance.operation.amended</source>
+        <target>Операция исправлена, баланс пересчитан</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.drop">
+      <segment>
+        <source>balance.operation.drop</source>
+        <target>Удалить операцию</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.drop_confirm">
+      <segment>
+        <source>balance.operation.drop_confirm</source>
+        <target>Удалить операцию #{id} на {amount}? Баланс пользователя изменится на её сумму.</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.dropped">
+      <segment>
+        <source>balance.operation.dropped</source>
+        <target>Операция удалена, баланс пересчитан</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.method">
+      <segment>
+        <source>balance.operation.method</source>
+        <target>Способ оплаты</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.number">
+      <segment>
+        <source>balance.operation.number</source>
+        <target>Номер</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.order">
+      <segment>
+        <source>balance.operation.order</source>
+        <target>Заказ</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.payment_note">
+      <segment>
+        <source>balance.operation.payment_note</source>
+        <target>Платёж {id}</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.provider_id">
+      <segment>
+        <source>balance.operation.provider_id</source>
+        <target>Операция провайдера</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.revoke">
+      <segment>
+        <source>balance.operation.revoke</source>
+        <target>Отменить зачисление</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.revoke_confirm">
+      <segment>
+        <source>balance.operation.revoke_confirm</source>
+        <target>Отменить зачисление операции #{id} на {amount}? Операция удалится, баланс {number} уменьшится на эту сумму.</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.revoked">
+      <segment>
+        <source>balance.operation.revoked</source>
+        <target>Зачисление операции #{id} на {amount} отменено</target>
+      </segment>
+    </unit>
+    <unit id="balance.operation.title">
+      <segment>
+        <source>balance.operation.title</source>
+        <target>Операция</target>
+      </segment>
+    </unit>
+    <unit id="balance.refusal.amend">
+      <segment>
+        <source>balance.refusal.amend</source>
+        <target>Сумма и дата операции задаются числом и датой со временем</target>
+      </segment>
+    </unit>
+    <unit id="balance.refusal.amount">
+      <segment>
+        <source>balance.refusal.amount</source>
+        <target>Введите сумму числом, не ноль</target>
+      </segment>
+    </unit>
+    <unit id="balance.refusal.archive_only">
+      <segment>
+        <source>balance.refusal.archive_only</source>
+        <target>Пользователь с операциями по счёту не удаляется — только архив</target>
+      </segment>
+    </unit>
+    <unit id="balance.refusal.automatic">
+      <segment>
+        <source>balance.refusal.automatic</source>
+        <target>Операция создана автоматически: её сумму и комментарий изменить нельзя</target>
+      </segment>
+    </unit>
+    <unit id="balance.refusal.contactless">
+      <segment>
+        <source>balance.refusal.contactless</source>
+        <target>Укажите телефон или почту в профиле: на них придёт чек</target>
+      </segment>
+    </unit>
+    <unit id="balance.refusal.entry">
+      <segment>
+        <source>balance.refusal.entry</source>
+        <target>Нужны комментарий и дата операции</target>
+      </segment>
+    </unit>
+    <unit id="balance.refusal.gone">
+      <segment>
+        <source>balance.refusal.gone</source>
+        <target>Операция уже удалена</target>
+      </segment>
+    </unit>
+    <unit id="balance.refusal.has_balance">
+      <segment>
+        <source>balance.refusal.has_balance</source>
+        <target>На счёте остаток — сначала потратьте или выведите его</target>
+      </segment>
+    </unit>
+    <unit id="balance.refusal.has_debt">
+      <segment>
+        <source>balance.refusal.has_debt</source>
+        <target>На счёте долг — сначала погасите его</target>
+      </segment>
+    </unit>
+    <unit id="balance.refusal.kind">
+      <segment>
+        <source>balance.refusal.kind</source>
+        <target>Выберите тип операции</target>
+      </segment>
+    </unit>
+    <unit id="balance.refusal.unrevocable">
+      <segment>
+        <source>balance.refusal.unrevocable</source>
+        <target>Это зачисление не отменить: отменяется только оплата, подтверждённая администратором</target>
+      </segment>
+    </unit>
+    <unit id="balance.setting.default_amount">
+      <segment>
+        <source>balance.setting.default_amount</source>
+        <target>Сумма пополнения по умолчанию</target>
+      </segment>
+    </unit>
+    <unit id="balance.setting.min_amount">
+      <segment>
+        <source>balance.setting.min_amount</source>
+        <target>Минимум пополнения, ₽</target>
+      </segment>
+    </unit>
+    <unit id="balance.setting.presets">
+      <segment>
+        <source>balance.setting.presets</source>
+        <target>Готовые суммы пополнения</target>
+      </segment>
+    </unit>
+    <unit id="balance.tab.history">
+      <segment>
+        <source>balance.tab.history</source>
+        <target>История операций</target>
+      </segment>
+    </unit>
+    <unit id="balance.tab.operations">
+      <segment>
+        <source>balance.tab.operations</source>
+        <target>Операции</target>
+      </segment>
+    </unit>
+    <unit id="balance.tab.top_up">
+      <segment>
+        <source>balance.tab.top_up</source>
+        <target>Пополнение</target>
+      </segment>
+    </unit>
+    <unit id="balance.title">
+      <segment>
+        <source>balance.title</source>
+        <target>Баланс</target>
+      </segment>
+    </unit>
+    <unit id="balance.top_up.choose">
+      <segment>
+        <source>balance.top_up.choose</source>
+        <target>Выберите сумму</target>
+      </segment>
+    </unit>
+    <unit id="balance.top_up.item">
+      <segment>
+        <source>balance.top_up.item</source>
+        <target>Пополнение баланса лицевого счёта {number}</target>
+      </segment>
+    </unit>
+    <unit id="balance.top_up.minimum">
+      <segment>
+        <source>balance.top_up.minimum</source>
+        <target>Минимум {minimum}</target>
+      </segment>
+    </unit>
+    <unit id="balance.top_up.own">
+      <segment>
+        <source>balance.top_up.own</source>
+        <target>Или введите свою сумму</target>
+      </segment>
+    </unit>
+    <unit id="balance.top_up.title">
+      <segment>
+        <source>balance.top_up.title</source>
+        <target>Пополнить баланс</target>
+      </segment>
+    </unit>
+    <unit id="balance.top_up.unavailable">
+      <segment>
+        <source>balance.top_up.unavailable</source>
+        <target>Онлайн-оплата не настроена. Свяжитесь с нами, чтобы пополнить баланс.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

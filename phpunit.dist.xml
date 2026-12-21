@@ -39,6 +39,10 @@
         <testsuite name="Admin">
             <directory>packages/admin/tests</directory>
         </testsuite>
+        <testsuite name="Balance">
+            <directory>packages/balance/tests</directory>
+            <file>packages/core/tests/Schema/MigrationsTest.php</file>
+        </testsuite>
         <testsuite name="BankTransfer">
             <directory>packages/bank-transfer/tests</directory>
         </testsuite>
