@@ -1,7 +1,7 @@
 {
     "name": "adzercms/payments",
     "type": "adzercms-module",
-    "description": "Online payments: payment history, confirmations and payment provider modules",
+    "description": "Accepts online payments through the chosen payment service and keeps their history",
     "keywords": [
         "adzercms",
         "symfony",
@@ -39,7 +39,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Payments\\PaymentsBundle",
             "description": {
-                "ru": "Онлайн-оплата: история платежей, подтверждения и модули платёжных систем"
+                "ru": "Принимает онлайн-оплату через выбранный платёжный сервис и хранит историю платежей"
             },
             "categories": ["payments"],
             "title": {

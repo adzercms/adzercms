@@ -1,7 +1,7 @@
 {
     "name": "adzercms/builder",
     "type": "adzercms-module",
-    "description": "Visual page builder: the site pages in an editor with blocks, style and screen widths",
+    "description": "Site pages in a visual editor: place blocks, set their style and check the page at different screen widths",
     "keywords": [
         "adzercms",
         "symfony",
@@ -50,12 +50,12 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Builder\\BuilderBundle",
             "description": {
-                "ru": "Визуальный конструктор страниц: страницы сайта в редакторе с блоками, стилем и ширинами экрана"
+                "ru": "Страницы сайта в визуальном редакторе: расстановка блоков, их стиль и вид на разных экранах"
             },
             "categories": ["content"],
             "title": {
                 "en": "Page builder",
-                "ru": "Конструктор"
+                "ru": "Конструктор страниц"
             }
         },
         "branch-alias": {

@@ -1,7 +1,7 @@
 {
     "name": "adzercms/dompdf",
     "type": "adzercms-module",
-    "description": "PDF documents from HTML markup with Dompdf",
+    "description": "Creates PDF files of documents, such as invoices, with the Dompdf library",
     "keywords": [
         "adzercms",
         "symfony",
@@ -30,7 +30,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Dompdf\\DompdfBundle",
             "description": {
-                "ru": "Документы PDF из разметки HTML на Dompdf"
+                "ru": "Создаёт файлы PDF для документов, например счетов, с помощью библиотеки Dompdf"
             },
             "title": {
                 "en": "Dompdf",

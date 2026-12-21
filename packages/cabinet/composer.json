@@ -1,7 +1,7 @@
 {
     "name": "adzercms/cabinet",
     "type": "adzercms-module",
-    "description": "Customer account: sign-up and sign-in, profile, sessions and pages of modules",
+    "description": "Sign-up, sign-in, profile, active sessions and pages of the installed modules for the customers of the site",
     "keywords": [
         "adzercms",
         "symfony",
@@ -36,11 +36,11 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Cabinet\\CabinetBundle",
             "description": {
-                "ru": "Кабинет клиента: регистрация и вход, профиль, сеансы и страницы модулей"
+                "ru": "Регистрация, вход, профиль, активные сеансы и страницы установленных модулей для клиентов сайта"
             },
             "title": {
                 "en": "Customer account",
-                "ru": "Кабинет клиента"
+                "ru": "Личный кабинет"
             }
         },
         "branch-alias": {

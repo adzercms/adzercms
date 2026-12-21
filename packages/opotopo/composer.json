@@ -1,7 +1,7 @@
 {
     "name": "adzercms/opotopo",
     "type": "adzercms-module",
-    "description": "Catalogs of the site go to OPOTOPO as seller listings through the Seller API",
+    "description": "Publishes the catalogs of the site as listings on OPOTOPO and updates them",
     "keywords": [
         "adzercms",
         "symfony",
@@ -49,7 +49,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Opotopo\\OpotopoBundle",
             "description": {
-                "ru": "Каталоги сайта уходят на OPOTOPO позициями продавца через Seller API"
+                "ru": "Размещает каталоги сайта объявлениями на OPOTOPO и обновляет их"
             },
             "categories": ["commerce"],
             "title": {

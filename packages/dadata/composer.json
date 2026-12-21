@@ -1,7 +1,7 @@
 {
     "name": "adzercms/dadata",
     "type": "adzercms-module",
-    "description": "DaData requisites directory: company and bank details by INN and BIC",
+    "description": "Fills in company details by INN and bank details by BIC from the DaData directory",
     "keywords": [
         "adzercms",
         "symfony",
@@ -30,7 +30,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\DaData\\DaDataBundle",
             "description": {
-                "ru": "Справочник реквизитов DaData: реквизиты организаций и банков по ИНН и БИК"
+                "ru": "Заполняет реквизиты организации по ИНН и банка по БИК из справочника DaData"
             },
             "categories": ["data"],
             "title": {

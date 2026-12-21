@@ -1,7 +1,7 @@
 {
     "name": "adzercms/support",
     "type": "adzercms-module",
-    "description": "Customer support: tickets with attachments, a digest for staff and a knowledge base",
+    "description": "Customer requests with files, replies of the staff and a knowledge base",
     "keywords": [
         "adzercms",
         "symfony",
@@ -51,12 +51,12 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Support\\SupportBundle",
             "description": {
-                "ru": "Поддержка клиентов: обращения с вложениями, сводка сотрудникам и база знаний"
+                "ru": "Обращения клиентов с файлами, ответы сотрудников и база знаний"
             },
             "categories": ["support"],
             "title": {
                 "en": "Customer support",
-                "ru": "Поддержка"
+                "ru": "Поддержка клиентов"
             }
         },
         "branch-alias": {

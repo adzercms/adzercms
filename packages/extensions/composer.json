@@ -1,7 +1,7 @@
 {
     "name": "adzercms/extensions",
     "type": "adzercms-module",
-    "description": "Extension catalog: modules, themes and site templates with prices and demos",
+    "description": "A public catalog of modules, themes and site templates with prices, where other authors can add their extensions",
     "keywords": [
         "adzercms",
         "symfony",
@@ -49,7 +49,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Extensions\\ExtensionsBundle",
             "description": {
-                "ru": "Каталог расширений: модули, темы и шаблоны сайтов с ценами и демо"
+                "ru": "Публичный каталог модулей, тем и шаблонов сайтов с ценами, куда другие авторы могут добавить свои расширения"
             },
             "categories": ["content"],
             "title": {

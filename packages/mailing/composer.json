@@ -1,7 +1,7 @@
 {
     "name": "adzercms/mailing",
     "type": "adzercms-module",
-    "description": "Mailings to chosen users by email, SMS and messenger bots",
+    "description": "Sends messages to chosen users by email, SMS and messenger bots",
     "keywords": [
         "adzercms",
         "symfony",
@@ -36,7 +36,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Mailing\\MailingBundle",
             "description": {
-                "ru": "Рассылки выбранным пользователям по почте, SMS и ботам мессенджеров"
+                "ru": "Отправляет сообщения выбранным пользователям по почте, SMS и через ботов мессенджеров"
             },
             "categories": ["messaging", "marketing"],
             "title": {

@@ -12,7 +12,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/admin",
-                "reference": "398cbff5a22eebf5bc22fe56a02d1d300fbf1e91"
+                "reference": "3ad201862a3043cccb05711f7f50edc7c277f107"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -47,7 +47,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Admin\\AdminBundle",
                     "description": {
-                        "ru": "Админка: содержимое, пользователи и настройки сайта"
+                        "ru": "Пользователи, настройки, модули и содержимое сайта в одной панели"
                     },
                     "title": {
                         "en": "Admin panel",
@@ -66,7 +66,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Admin panel: content, users and settings of the site",
+            "description": "Users, settings, modules and content of the site in one panel",
             "keywords": [
                 "admin",
                 "admin-panel",
@@ -85,7 +85,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/balance",
-                "reference": "e746d4f9bfe941aab803ae6a697997ce1e376646"
+                "reference": "f2557fcf0fd8aa4c273f17e2b0ed42c1e8e4b6d4"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -126,7 +126,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Balance\\BalanceBundle",
                     "description": {
-                        "ru": "Баланс пользователя: пополнение онлайн-оплатой, история операций и правка администратором"
+                        "ru": "Клиент пополняет баланс онлайн и видит историю операций, администратор при необходимости меняет баланс вручную"
                     },
                     "categories": [
                         "payments"
@@ -148,7 +148,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "User balance: top-ups by online payment, operation history and changes by the administrator",
+            "description": "Customers top up their balance online and see its operations, the administrator changes it by hand when needed",
             "keywords": [
                 "adzercms",
                 "balance",
@@ -167,7 +167,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/bank-transfer",
-                "reference": "731e0d20a05b5364a3d18dbb38e631621a2501e0"
+                "reference": "7542e41927d8879a066bb5c77b547e2c44c94342"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -198,13 +198,13 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\BankTransfer\\BankTransferBundle",
                     "description": {
-                        "ru": "Оплата переводом на карту либо телефон получателя с подтверждением оператором"
+                        "ru": "Клиент переводит деньги на карту или по номеру телефона, а администратор подтверждает оплату"
                     },
                     "categories": [
                         "payments"
                     ],
                     "title": {
-                        "en": "Transfer payment",
+                        "en": "Payment by transfer",
                         "ru": "Оплата переводом"
                     }
                 },
@@ -220,7 +220,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Payment by a transfer to the card or the phone of the recipient, confirmed by the operator",
+            "description": "The customer pays by a transfer to a card or a phone number, and the administrator confirms the payment",
             "keywords": [
                 "adzercms",
                 "bank-transfer",
@@ -239,7 +239,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/builder",
-                "reference": "2e0625e2bba176bfc5ad281894df2b5048616368"
+                "reference": "0609787613578cb2a56b6330eb781eb8f2622a98"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -277,14 +277,14 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Builder\\BuilderBundle",
                     "description": {
-                        "ru": "Визуальный конструктор страниц: страницы сайта в редакторе с блоками, стилем и ширинами экрана"
+                        "ru": "Страницы сайта в визуальном редакторе: расстановка блоков, их стиль и вид на разных экранах"
                     },
                     "categories": [
                         "content"
                     ],
                     "title": {
                         "en": "Page builder",
-                        "ru": "Конструктор"
+                        "ru": "Конструктор страниц"
                     }
                 },
                 "branch-alias": {
@@ -299,7 +299,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Visual page builder: the site pages in an editor with blocks, style and screen widths",
+            "description": "Site pages in a visual editor: place blocks, set their style and check the page at different screen widths",
             "keywords": [
                 "adzercms",
                 "grapesjs",
@@ -318,7 +318,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/cabinet",
-                "reference": "49a845a32608f28d6ee288385dab556cb5d5e548"
+                "reference": "14a3b2954c93a0746884186bb6c7af6a872e8522"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -342,11 +342,11 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Cabinet\\CabinetBundle",
                     "description": {
-                        "ru": "Кабинет клиента: регистрация и вход, профиль, сеансы и страницы модулей"
+                        "ru": "Регистрация, вход, профиль, активные сеансы и страницы установленных модулей для клиентов сайта"
                     },
                     "title": {
                         "en": "Customer account",
-                        "ru": "Кабинет клиента"
+                        "ru": "Личный кабинет"
                     }
                 },
                 "branch-alias": {
@@ -361,7 +361,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Customer account: sign-up and sign-in, profile, sessions and pages of modules",
+            "description": "Sign-up, sign-in, profile, active sessions and pages of the installed modules for the customers of the site",
             "keywords": [
                 "adzercms",
                 "dashboard",
@@ -380,7 +380,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/centrifugo",
-                "reference": "1927dadafc46c7b5225a84c4e9a7b26bb165cfdf"
+                "reference": "99ef1913830e398ed83af06b67e52da113c99b1a"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -400,7 +400,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Centrifugo\\CentrifugoBundle",
                     "description": {
-                        "ru": "Обновление страниц без перезагрузки через сервер Centrifugo"
+                        "ru": "Подключает сервер Centrifugo, который доставляет обновления страниц без перезагрузки"
                     },
                     "title": {
                         "en": "Centrifugo",
@@ -419,7 +419,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Live page updates through a Centrifugo server",
+            "description": "Connects a Centrifugo server that delivers page updates without reloading",
             "keywords": [
                 "adzercms",
                 "centrifugo",
@@ -438,7 +438,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/contracts",
-                "reference": "6c32d603e8310598c17dfd60365b2df4d76aea59"
+                "reference": "a77b3180e60313f256256c863e104b17293e3e91"
             },
             "require": {
                 "php": ">=8.4",
@@ -461,7 +461,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Interfaces, module kinds and events that AdzerCMS modules build on",
+            "description": "Interfaces, module kinds and events for AdzerCMS modules",
             "keywords": [
                 "adzercms",
                 "contracts",
@@ -480,7 +480,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/core",
-                "reference": "a3d91d96a5bd2516e725e7a4d510b371f3a21466"
+                "reference": "a9d92ebe45db69591b3182a731e3c73b3970e96f"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -585,7 +585,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "The AdzerCMS core: modules, accounts and sign-in, settings with encrypted secrets and notifications",
+            "description": "AdzerCMS core: modules, accounts and sign-in, settings with encrypted secrets and notifications",
             "keywords": [
                 "adzercms",
                 "authentication",
@@ -605,7 +605,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/dadata",
-                "reference": "c1e7f9c99616b2170d21573c3c536167fa71b640"
+                "reference": "0d41f8ee9c99df53cad53bcf7aa7f11cb4d62aa8"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -623,7 +623,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\DaData\\DaDataBundle",
                     "description": {
-                        "ru": "Справочник реквизитов DaData: реквизиты организаций и банков по ИНН и БИК"
+                        "ru": "Заполняет реквизиты организации по ИНН и банка по БИК из справочника DaData"
                     },
                     "categories": [
                         "data"
@@ -645,7 +645,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "DaData requisites directory: company and bank details by INN and BIC",
+            "description": "Fills in company details by INN and bank details by BIC from the DaData directory",
             "keywords": [
                 "adzercms",
                 "dadata",
@@ -664,7 +664,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/dompdf",
-                "reference": "b40ce548ad799dd297e7dafc0c3f22ed8ba599a9"
+                "reference": "09cb1021eaca75c4254e2d3fea3bce3ee8713c04"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -682,7 +682,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Dompdf\\DompdfBundle",
                     "description": {
-                        "ru": "Документы PDF из разметки HTML на Dompdf"
+                        "ru": "Создаёт файлы PDF для документов, например счетов, с помощью библиотеки Dompdf"
                     },
                     "title": {
                         "en": "Dompdf",
@@ -701,7 +701,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "PDF documents from HTML markup with Dompdf",
+            "description": "Creates PDF files of documents, such as invoices, with the Dompdf library",
             "keywords": [
                 "adzercms",
                 "dompdf",
@@ -720,7 +720,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/expo",
-                "reference": "a374883d1d5cbcaec34336d7a52756f4a23af7e6"
+                "reference": "6a888ef2fd5cfde4cd52c0c48958c358bb959930"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -739,7 +739,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Expo\\ExpoBundle",
                     "description": {
-                        "ru": "Push-уведомления в мобильное приложение сайта через Expo Push Service"
+                        "ru": "Отправляет push-уведомления в мобильное приложение сайта через Expo Push Service"
                     },
                     "title": {
                         "en": "Expo",
@@ -758,7 +758,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Push notifications to the site's mobile app through Expo Push Service",
+            "description": "Sends push notifications to the mobile app of the site through Expo Push Service",
             "keywords": [
                 "adzercms",
                 "expo",
@@ -777,7 +777,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/extensions",
-                "reference": "f6dee8179ea1037da4f1d1134a345f5814855426"
+                "reference": "e2220e156bf6693eb78257a5ac06ad2fd1adbbd3"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -814,7 +814,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Extensions\\ExtensionsBundle",
                     "description": {
-                        "ru": "Каталог расширений: модули, темы и шаблоны сайтов с ценами и демо"
+                        "ru": "Публичный каталог модулей, тем и шаблонов сайтов с ценами, куда другие авторы могут добавить свои расширения"
                     },
                     "categories": [
                         "content"
@@ -836,7 +836,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Extension catalog: modules, themes and site templates with prices and demos",
+            "description": "A public catalog of modules, themes and site templates with prices, where other authors can add their extensions",
             "keywords": [
                 "adzercms",
                 "catalog",
@@ -855,7 +855,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/google-analytics",
-                "reference": "4e1b851e1ff95a2234022f005a43ff63c6a08f2a"
+                "reference": "f2896e5cd645297be39dc0d08f6b9688f99ac513"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -872,7 +872,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\GoogleAnalytics\\GoogleAnalyticsBundle",
                     "description": {
-                        "ru": "Счётчик Google Analytics на страницах после согласия на cookie"
+                        "ru": "Добавляет на страницы счётчик Google Analytics после согласия посетителя на cookie"
                     },
                     "categories": [
                         "marketing"
@@ -894,7 +894,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Google Analytics counter on pages after cookie consent",
+            "description": "Adds the Google Analytics counter to pages after the visitor accepts cookies",
             "keywords": [
                 "adzercms",
                 "analytics",
@@ -913,7 +913,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/hcaptcha",
-                "reference": "782ec24addae6d0b7a95159ea112aca3e77045d2"
+                "reference": "310947496f45c944f21352f365d25e029dfb4185"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -929,7 +929,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\HCaptcha\\HCaptchaBundle",
                     "description": {
-                        "ru": "Защита форм от спама hCaptcha"
+                        "ru": "Защищает формы от спама с помощью hCaptcha"
                     },
                     "categories": [
                         "security"
@@ -951,7 +951,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "hCaptcha spam protection of forms",
+            "description": "Protects forms from spam with hCaptcha",
             "keywords": [
                 "adzercms",
                 "captcha",
@@ -969,7 +969,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/invoices",
-                "reference": "fea9e64ecfc13bb1bfa65c9f2dc0e788a80c3425"
+                "reference": "11115994bd8d11397bb862ebabfa4d34ca881cde"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1011,14 +1011,14 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Invoices\\InvoicesBundle",
                     "description": {
-                        "ru": "Счета организациям: печатные документы и подтверждение поступлениями банка"
+                        "ru": "Выставляет организациям счета и акты и отмечает оплату счетов по выписке банка"
                     },
                     "categories": [
                         "accounting"
                     ],
                     "title": {
-                        "en": "Invoices",
-                        "ru": "Счета"
+                        "en": "Invoices for companies",
+                        "ru": "Счета юрлицам"
                     }
                 },
                 "branch-alias": {
@@ -1033,7 +1033,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Invoices to organizations: printed documents and confirmation by bank inflows",
+            "description": "Issues invoices and acts to companies and marks invoices paid by the bank statement",
             "keywords": [
                 "adzercms",
                 "b2b",
@@ -1052,7 +1052,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/leads",
-                "reference": "6bf3f90361209e50e678362177cfe0c227207d70"
+                "reference": "5902f656d41acd029d4891c9687b0aa1491c0577"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1091,7 +1091,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Leads\\LeadsBundle",
                     "description": {
-                        "ru": "Заявки с сайта: окно заявки на любой странице, стадии воронки, менеджеры и сроки"
+                        "ru": "Окно заявки на любой странице и работа с заявками в админке: этапы, менеджеры и сроки"
                     },
                     "categories": [
                         "marketing"
@@ -1113,7 +1113,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Website leads: a lead window on any page, funnel stages, managers and deadlines",
+            "description": "A request window on any page and work with requests in the admin panel: stages, managers and deadlines",
             "keywords": [
                 "adzercms",
                 "crm",
@@ -1132,7 +1132,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/mailing",
-                "reference": "f2a5bae6848b90c03a1c298fe8c03506809d46de"
+                "reference": "959be8a9f04d21f0252940271b62b6c1daa14e1d"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1156,7 +1156,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Mailing\\MailingBundle",
                     "description": {
-                        "ru": "Рассылки выбранным пользователям по почте, SMS и ботам мессенджеров"
+                        "ru": "Отправляет сообщения выбранным пользователям по почте, SMS и через ботов мессенджеров"
                     },
                     "categories": [
                         "messaging",
@@ -1179,7 +1179,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Mailings to chosen users by email, SMS and messenger bots",
+            "description": "Sends messages to chosen users by email, SMS and messenger bots",
             "keywords": [
                 "adzercms",
                 "broadcast",
@@ -1198,7 +1198,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/max-bot",
-                "reference": "88056acaaf16fe72fbbf70a1af9f6047432ca1df"
+                "reference": "85ba37137fa7156b85ee42611a3bf1b570411d8a"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1216,7 +1216,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\MaxBot\\MaxBotBundle",
                     "description": {
-                        "ru": "Бот мессенджера MAX для оповещений"
+                        "ru": "Отправляет пользователям уведомления сайта в мессенджере MAX"
                     },
                     "categories": [
                         "messaging"
@@ -1238,7 +1238,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "MAX messenger bot for notifications",
+            "description": "Sends notifications of the site to users in the MAX messenger",
             "keywords": [
                 "adzercms",
                 "bot",
@@ -1257,7 +1257,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/mobile",
-                "reference": "06db536c80c71c23bb7f6c2f28b8aef8d9dced79"
+                "reference": "847306a835908e58e8290d3fbf08599a6d66ab45"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1285,7 +1285,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Mobile\\MobileBundle",
                     "description": {
-                        "ru": "API мобильного приложения: содержимое сайта для его мобильного приложения"
+                        "ru": "Отдаёт содержимое сайта его мобильному приложению и запоминает устройства для push-уведомлений"
                     },
                     "title": {
                         "en": "Mobile app",
@@ -1304,7 +1304,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Mobile app API: the site's content for its mobile app",
+            "description": "Gives the content of the site to its mobile app and remembers devices for push notifications",
             "keywords": [
                 "adzercms",
                 "api",
@@ -1322,7 +1322,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/morphology",
-                "reference": "0ff2146d5cfd4dcf09c660288ee64d2fd39b41e4"
+                "reference": "4fa91a8be24b9077662824a3a900d26575cf1b2e"
             },
             "require": {
                 "adzercms/morphology-ru": "^1.0",
@@ -1345,7 +1345,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Russian word form analysis: the pymorphy3 analyzer and DAWG-Python ported to PHP",
+            "description": "Russian word forms in PHP: a port of the pymorphy3 analyzer and DAWG-Python",
             "keywords": [
                 "adzercms",
                 "lemmatization",
@@ -1364,7 +1364,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/morphology-ru",
-                "reference": "72dc0f81186baad7f0030613e8898a8b2b0728dd"
+                "reference": "714114e598908cdc08566b26f833093204737ca2"
             },
             "type": "library",
             "extra": {
@@ -1375,7 +1375,7 @@
             "license": [
                 "CC-BY-SA-3.0"
             ],
-            "description": "Russian dictionary of adzercms/morphology: the OpenCorpora dictionary as compiled by pymorphy3-dicts-ru",
+            "description": "Russian dictionary for adzercms/morphology: the OpenCorpora dictionary compiled by pymorphy3-dicts-ru",
             "keywords": [
                 "adzercms",
                 "dictionary",
@@ -1394,7 +1394,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/mts-marketolog",
-                "reference": "4aac7326480a7245903fe39d9918a56167d268f3"
+                "reference": "f111527b35dbf96ae91ae756efb38879b6e29c73"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1414,7 +1414,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\MtsMarketolog\\MtsMarketologBundle",
                     "description": {
-                        "ru": "SMS через МТС Маркетолог: оповещения и коды подтверждения"
+                        "ru": "Отправляет уведомления и коды подтверждения по SMS через МТС Маркетолог"
                     },
                     "categories": [
                         "messaging"
@@ -1436,7 +1436,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "SMS through MTS Marketolog: notifications and confirmation codes",
+            "description": "Sends notifications and confirmation codes by SMS through MTS Marketolog",
             "keywords": [
                 "adzercms",
                 "mts",
@@ -1455,7 +1455,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/opotopo",
-                "reference": "4920a3959c8e11f97e552fae079e742db5410164"
+                "reference": "508e4d985361efddfca832393470a2a6a16a74a8"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1492,7 +1492,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Opotopo\\OpotopoBundle",
                     "description": {
-                        "ru": "Каталоги сайта уходят на OPOTOPO позициями продавца через Seller API"
+                        "ru": "Размещает каталоги сайта объявлениями на OPOTOPO и обновляет их"
                     },
                     "categories": [
                         "commerce"
@@ -1514,7 +1514,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Catalogs of the site go to OPOTOPO as seller listings through the Seller API",
+            "description": "Publishes the catalogs of the site as listings on OPOTOPO and updates them",
             "keywords": [
                 "adzercms",
                 "marketplace",
@@ -1533,7 +1533,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/organizations",
-                "reference": "2b2390df1992dc8118d86d93dc74a2639b7e09f6"
+                "reference": "b252c9b14e3c4ea197a9f016b555c3631f95fd5f"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1571,7 +1571,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Organizations\\OrganizationsBundle",
                     "description": {
-                        "ru": "Организации: реквизиты, факсимиле и справочник реквизитов"
+                        "ru": "Реквизиты, печати и подписи организаций для счетов и других документов"
                     },
                     "categories": [
                         "accounting"
@@ -1593,7 +1593,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Organizations: requisites, facsimiles and a requisites directory",
+            "description": "Details, stamps and signatures of companies for invoices and other documents",
             "keywords": [
                 "adzercms",
                 "b2b",
@@ -1612,7 +1612,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/pages",
-                "reference": "eb443190b3e076d26f24af2411bf9b0d8dd8ff33"
+                "reference": "d898b79c935f5ab73bda9778a0c29d94ecd6ccd4"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1645,7 +1645,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Pages\\PagesBundle",
                     "description": {
-                        "ru": "Страницы сайта: страницы из блоков с живыми блоками модулей, меню шапки, SEO страниц"
+                        "ru": "Страницы сайта из блоков, меню в шапке, заголовки и описания страниц для поисковиков"
                     },
                     "categories": [
                         "content"
@@ -1667,7 +1667,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Site pages: pages of blocks with the live blocks of modules, a header menu, page SEO",
+            "description": "Site pages made of blocks, the header menu, page titles and descriptions for search engines",
             "keywords": [
                 "adzercms",
                 "cms",
@@ -1686,7 +1686,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/payments",
-                "reference": "5b6156709c963ebd898fd0248fa066a4927ae62a"
+                "reference": "e4180d432559593f3accf74d578cea96c4ba6aec"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1714,7 +1714,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Payments\\PaymentsBundle",
                     "description": {
-                        "ru": "Онлайн-оплата: история платежей, подтверждения и модули платёжных систем"
+                        "ru": "Принимает онлайн-оплату через выбранный платёжный сервис и хранит историю платежей"
                     },
                     "categories": [
                         "payments"
@@ -1736,7 +1736,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Online payments: payment history, confirmations and payment provider modules",
+            "description": "Accepts online payments through the chosen payment service and keeps their history",
             "keywords": [
                 "acquiring",
                 "adzercms",
@@ -1754,7 +1754,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/realtime",
-                "reference": "ca1e29a73024128b247c58a2acdab00de71810c4"
+                "reference": "ec9aa7ac31dfb5f4b356ed7e5712dfe0749d8649"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1780,7 +1780,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Realtime\\RealtimeBundle",
                     "description": {
-                        "ru": "Живые страницы: части страницы обновляются без перезагрузки"
+                        "ru": "Обновляет части страницы без перезагрузки, как только меняются данные"
                     },
                     "title": {
                         "en": "Live pages",
@@ -1799,7 +1799,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Live pages: parts of a page refresh without reloading",
+            "description": "Updates parts of a page without reloading as soon as the data changes",
             "keywords": [
                 "adzercms",
                 "live-updates",
@@ -1818,7 +1818,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/sber",
-                "reference": "29feee3551d388d4fdd5f077445970a1eb5f5403"
+                "reference": "a12dcd148c1bd6b41973231bae21d22260ea5247"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1849,7 +1849,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Sber\\SberBundle",
                     "description": {
-                        "ru": "Поступления СберБизнеса: оплата счетов подтверждается выпиской"
+                        "ru": "Отмечает оплату счетов по выписке СберБизнеса"
                     },
                     "categories": [
                         "accounting"
@@ -1871,7 +1871,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "SberBusiness bank inflows: invoice payments confirmed from the statement",
+            "description": "Marks invoices paid by the SberBusiness statement",
             "keywords": [
                 "adzercms",
                 "bank-statement",
@@ -1890,7 +1890,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/sber-id",
-                "reference": "0efb6f89b5bf42c679fc93006f7511876c36e531"
+                "reference": "28b2d404117657bbc6f1010816a737fdc32f6341"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1907,7 +1907,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\SberId\\SberIdBundle",
                     "description": {
-                        "ru": "Вход через Сбер ID с привязкой к учётной записи"
+                        "ru": "Вход через Сбер ID и его привязка к уже созданному аккаунту"
                     },
                     "categories": [
                         "security"
@@ -1929,7 +1929,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Sign-in with Sber ID linked to the account",
+            "description": "Sign-in with Sber ID and linking it to an existing account",
             "keywords": [
                 "adzercms",
                 "openid-connect",
@@ -1948,7 +1948,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/shop",
-                "reference": "05107a2cdad3021d6fb264d2dfcc98e701ece4df"
+                "reference": "4dc636b0d9597d7874c9ba0ca713ce3517520beb"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1987,7 +1987,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Shop\\ShopBundle",
                     "description": {
-                        "ru": "Интернет-магазин: товары с вариантами и фото, корзина, заказы с самовывозом или доставкой и оплатой онлайн или при получении"
+                        "ru": "Товары с фото и вариантами, корзина, доставка или самовывоз, оплата онлайн или при получении"
                     },
                     "categories": [
                         "commerce"
@@ -2009,7 +2009,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Online shop for AdzerCMS: products with variants and photos, a cart, orders with pickup or delivery and payment online or on receipt",
+            "description": "Products with photos and variants, a cart, delivery or pickup, payment online or on receipt",
             "keywords": [
                 "adzercms",
                 "cart",
@@ -2028,7 +2028,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/smart-captcha",
-                "reference": "ba6a5fcbc9559d4ed8d9012602295c640b945faf"
+                "reference": "53b1600fa5723e59fc3d6ab4a1165b6792dc9b70"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2044,7 +2044,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\SmartCaptcha\\SmartCaptchaBundle",
                     "description": {
-                        "ru": "Защита форм от спама Yandex SmartCaptcha"
+                        "ru": "Защищает формы от спама с помощью Yandex SmartCaptcha"
                     },
                     "categories": [
                         "security"
@@ -2066,7 +2066,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Yandex SmartCaptcha spam protection of forms",
+            "description": "Protects forms from spam with Yandex SmartCaptcha",
             "keywords": [
                 "adzercms",
                 "captcha",
@@ -2085,7 +2085,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/sms-pilot",
-                "reference": "2c2495bcbc1cd50eff824a1f9c2b14d9b8191000"
+                "reference": "98e66c109f16c6f91ce537919b4f18d4ed7742f5"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2104,7 +2104,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\SmsPilot\\SmsPilotBundle",
                     "description": {
-                        "ru": "SMS через SMSPilot: оповещения и коды подтверждения"
+                        "ru": "Отправляет уведомления и коды подтверждения по SMS через SMSPilot"
                     },
                     "categories": [
                         "messaging"
@@ -2126,7 +2126,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "SMS through SMSPilot: notifications and confirmation codes",
+            "description": "Sends notifications and confirmation codes by SMS through SMSPilot",
             "keywords": [
                 "adzercms",
                 "sms",
@@ -2145,7 +2145,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/support",
-                "reference": "3f25410f1f64577350c36cfc1fc09b23ee8ebb22"
+                "reference": "6abfc2e22dcca5ec27a584edb6389255fbefda4d"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2184,14 +2184,14 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Support\\SupportBundle",
                     "description": {
-                        "ru": "Поддержка клиентов: обращения с вложениями, сводка сотрудникам и база знаний"
+                        "ru": "Обращения клиентов с файлами, ответы сотрудников и база знаний"
                     },
                     "categories": [
                         "support"
                     ],
                     "title": {
                         "en": "Customer support",
-                        "ru": "Поддержка"
+                        "ru": "Поддержка клиентов"
                     }
                 },
                 "branch-alias": {
@@ -2206,7 +2206,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Customer support: tickets with attachments, a digest for staff and a knowledge base",
+            "description": "Customer requests with files, replies of the staff and a knowledge base",
             "keywords": [
                 "adzercms",
                 "helpdesk",
@@ -2225,7 +2225,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/tbank",
-                "reference": "b50420ca42f62b422c06dddecf61086685de823f"
+                "reference": "c238640d141a0b4fc8d43b46f75e4ba0dfe8a8bc"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2246,7 +2246,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\TBank\\TBankBundle",
                     "description": {
-                        "ru": "Онлайн-оплата Т-Банка"
+                        "ru": "Принимает онлайн-оплату через Т-Банк"
                     },
                     "categories": [
                         "payments"
@@ -2268,7 +2268,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "T-Bank online payments",
+            "description": "Accepts online payments through T-Bank",
             "keywords": [
                 "acquiring",
                 "adzercms",
@@ -2288,7 +2288,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/tbank-business",
-                "reference": "142c5715c9a568e473742e5e8a5c1d3604856ac1"
+                "reference": "53fb4fd6a9cd55a657b97c31d7cbcc9c6aef1b4a"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2311,7 +2311,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\TBankBusiness\\TBankBusinessBundle",
                     "description": {
-                        "ru": "Поступления Т-Бизнеса: оплата счетов подтверждается выпиской"
+                        "ru": "Отмечает оплату счетов по выписке Т-Бизнеса"
                     },
                     "categories": [
                         "accounting"
@@ -2333,7 +2333,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "T-Business bank inflows: invoice payments confirmed from the statement",
+            "description": "Marks invoices paid by the T-Business statement",
             "keywords": [
                 "adzercms",
                 "bank-statement",
@@ -2353,7 +2353,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/telegram",
-                "reference": "7e3f41cf4c7c8703eef35b0dee78096899d9bf4a"
+                "reference": "92c854cd331466cd91dd3b22949fff7959f82927"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2370,7 +2370,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Telegram\\TelegramBundle",
                     "description": {
-                        "ru": "Вход через Telegram с привязкой к учётной записи"
+                        "ru": "Вход через Telegram и его привязка к уже созданному аккаунту"
                     },
                     "categories": [
                         "security"
@@ -2392,7 +2392,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Sign-in with Telegram linked to the account",
+            "description": "Sign-in with Telegram and linking it to an existing account",
             "keywords": [
                 "adzercms",
                 "openid-connect",
@@ -2411,7 +2411,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/telegram-bot",
-                "reference": "30d9862cf7610a14fe5dbc0439523b5e09183a19"
+                "reference": "759b6a6d9e5dc3dbf47ae06f290865990b0b0833"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2431,7 +2431,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\TelegramBot\\TelegramBotBundle",
                     "description": {
-                        "ru": "Бот Telegram для оповещений"
+                        "ru": "Отправляет пользователям уведомления сайта в Telegram"
                     },
                     "categories": [
                         "messaging"
@@ -2453,7 +2453,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Telegram bot for notifications",
+            "description": "Sends notifications of the site to users in Telegram",
             "keywords": [
                 "adzercms",
                 "bot",
@@ -2472,7 +2472,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/theme",
-                "reference": "eed7024835f5f70825e5390787456decc63117fd"
+                "reference": "407e7f132594a52f960f8efe4f0536660992243d"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2494,7 +2494,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Theme\\ThemeBundle",
                     "description": {
-                        "ru": "Тема по умолчанию: раскладка страниц, компоненты интерфейса и стили"
+                        "ru": "Раскладка, компоненты и стили сайта, админки и личного кабинета"
                     },
                     "title": {
                         "en": "Default theme",
@@ -2513,7 +2513,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Default theme: page layout, interface components and styles",
+            "description": "Layout, components and styles of the site, the admin panel and the customer account",
             "keywords": [
                 "adzercms",
                 "symfony",
@@ -2532,7 +2532,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/turnstile",
-                "reference": "0d1e2eb7d6c4af9f498d9cf22323cdcd4be80fce"
+                "reference": "f835f9229fe3b58827b64f4d5a1b80a64ee91f14"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2548,7 +2548,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Turnstile\\TurnstileBundle",
                     "description": {
-                        "ru": "Защита форм от спама Cloudflare Turnstile"
+                        "ru": "Защищает формы от спама с помощью Cloudflare Turnstile"
                     },
                     "categories": [
                         "security"
@@ -2570,7 +2570,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Cloudflare Turnstile spam protection of forms",
+            "description": "Protects forms from spam with Cloudflare Turnstile",
             "keywords": [
                 "adzercms",
                 "captcha",
@@ -2589,7 +2589,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/vk-id",
-                "reference": "8e3e91fa73c7bea20e48c89a8fbf42c4411b7e3f"
+                "reference": "24059176ad269622d664a8d74292c85a1598a0e0"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2606,7 +2606,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\VkId\\VkIdBundle",
                     "description": {
-                        "ru": "Вход через VK ID с привязкой к учётной записи"
+                        "ru": "Вход через VK ID и его привязка к уже созданному аккаунту"
                     },
                     "categories": [
                         "security"
@@ -2628,7 +2628,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Sign-in with VK ID linked to the account",
+            "description": "Sign-in with VK ID and linking it to an existing account",
             "keywords": [
                 "adzercms",
                 "oauth2",
@@ -2647,7 +2647,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/yandex-id",
-                "reference": "18ab22b8f490da958c2451376363edc32dcd9c98"
+                "reference": "5139d0d6a015b75dd2471f9e1ea537ad876e4eba"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2664,7 +2664,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\YandexId\\YandexIdBundle",
                     "description": {
-                        "ru": "Вход через Яндекс ID с привязкой к учётной записи"
+                        "ru": "Вход через Яндекс ID и его привязка к уже созданному аккаунту"
                     },
                     "categories": [
                         "security"
@@ -2686,7 +2686,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Sign-in with Yandex ID linked to the account",
+            "description": "Sign-in with Yandex ID and linking it to an existing account",
             "keywords": [
                 "adzercms",
                 "oauth2",
@@ -2705,7 +2705,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/yandex-metrika",
-                "reference": "ad9f5c7f956eb657a31568a867e23b6857e4e9f7"
+                "reference": "ad67292a154cc6ade73ca0dffa38a3870af0d18e"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2725,7 +2725,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\YandexMetrika\\YandexMetrikaBundle",
                     "description": {
-                        "ru": "Счётчик Яндекс Метрики на страницах после согласия на cookie, выгрузка ему офлайн-конверсий и посещаемость сайта в админке"
+                        "ru": "Добавляет счётчик Яндекс Метрики после согласия посетителя на cookie, передаёт в неё офлайн-конверсии и показывает посещаемость в админке"
                     },
                     "categories": [
                         "marketing"
@@ -2747,7 +2747,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Yandex Metrica counter on pages after cookie consent, offline conversions upload to it and the site traffic in the admin",
+            "description": "Adds the Yandex Metrica counter after the visitor accepts cookies, sends offline conversions to it and shows the traffic in the admin panel",
             "keywords": [
                 "adzercms",
                 "analytics",
@@ -2766,7 +2766,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/yookassa",
-                "reference": "e6eb5876e95ef5cb252271c963d5025d485f093d"
+                "reference": "e5cd15d99aa621eb46b701d7a31b914aae0fe54c"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2790,7 +2790,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\YooKassa\\YooKassaBundle",
                     "description": {
-                        "ru": "Онлайн-оплата ЮKassa"
+                        "ru": "Принимает онлайн-оплату через ЮKassa"
                     },
                     "categories": [
                         "payments"
@@ -2812,7 +2812,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "YooKassa online payments",
+            "description": "Accepts online payments through YooKassa",
             "keywords": [
                 "acquiring",
                 "adzercms",

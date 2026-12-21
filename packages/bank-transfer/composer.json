@@ -1,7 +1,7 @@
 {
     "name": "adzercms/bank-transfer",
     "type": "adzercms-module",
-    "description": "Payment by a transfer to the card or the phone of the recipient, confirmed by the operator",
+    "description": "The customer pays by a transfer to a card or a phone number, and the administrator confirms the payment",
     "keywords": [
         "adzercms",
         "symfony",
@@ -43,11 +43,11 @@
         "adzercms": {
             "bundle": "AdzerCMS\\BankTransfer\\BankTransferBundle",
             "description": {
-                "ru": "Оплата переводом на карту либо телефон получателя с подтверждением оператором"
+                "ru": "Клиент переводит деньги на карту или по номеру телефона, а администратор подтверждает оплату"
             },
             "categories": ["payments"],
             "title": {
-                "en": "Transfer payment",
+                "en": "Payment by transfer",
                 "ru": "Оплата переводом"
             }
         },

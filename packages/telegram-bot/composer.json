@@ -1,7 +1,7 @@
 {
     "name": "adzercms/telegram-bot",
     "type": "adzercms-module",
-    "description": "Telegram bot for notifications",
+    "description": "Sends notifications of the site to users in Telegram",
     "keywords": [
         "adzercms",
         "symfony",
@@ -32,7 +32,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\TelegramBot\\TelegramBotBundle",
             "description": {
-                "ru": "Бот Telegram для оповещений"
+                "ru": "Отправляет пользователям уведомления сайта в Telegram"
             },
             "categories": ["messaging"],
             "title": {

@@ -1,7 +1,7 @@
 {
     "name": "adzercms/leads",
     "type": "adzercms-module",
-    "description": "Website leads: a lead window on any page, funnel stages, managers and deadlines",
+    "description": "A request window on any page and work with requests in the admin panel: stages, managers and deadlines",
     "keywords": [
         "adzercms",
         "symfony",
@@ -51,7 +51,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Leads\\LeadsBundle",
             "description": {
-                "ru": "Заявки с сайта: окно заявки на любой странице, стадии воронки, менеджеры и сроки"
+                "ru": "Окно заявки на любой странице и работа с заявками в админке: этапы, менеджеры и сроки"
             },
             "categories": ["marketing"],
             "title": {

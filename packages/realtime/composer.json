@@ -1,7 +1,7 @@
 {
     "name": "adzercms/realtime",
     "type": "adzercms-module",
-    "description": "Live pages: parts of a page refresh without reloading",
+    "description": "Updates parts of a page without reloading as soon as the data changes",
     "keywords": [
         "adzercms",
         "symfony",
@@ -38,7 +38,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Realtime\\RealtimeBundle",
             "description": {
-                "ru": "Живые страницы: части страницы обновляются без перезагрузки"
+                "ru": "Обновляет части страницы без перезагрузки, как только меняются данные"
             },
             "title": {
                 "en": "Live pages",

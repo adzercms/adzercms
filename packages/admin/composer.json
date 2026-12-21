@@ -1,7 +1,7 @@
 {
     "name": "adzercms/admin",
     "type": "adzercms-module",
-    "description": "Admin panel: content, users and settings of the site",
+    "description": "Users, settings, modules and content of the site in one panel",
     "keywords": [
         "adzercms",
         "symfony",
@@ -47,7 +47,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Admin\\AdminBundle",
             "description": {
-                "ru": "Админка: содержимое, пользователи и настройки сайта"
+                "ru": "Пользователи, настройки, модули и содержимое сайта в одной панели"
             },
             "title": {
                 "en": "Admin panel",

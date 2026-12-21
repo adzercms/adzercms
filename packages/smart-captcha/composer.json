@@ -1,7 +1,7 @@
 {
     "name": "adzercms/smart-captcha",
     "type": "adzercms-module",
-    "description": "Yandex SmartCaptcha spam protection of forms",
+    "description": "Protects forms from spam with Yandex SmartCaptcha",
     "keywords": [
         "adzercms",
         "symfony",
@@ -28,7 +28,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\SmartCaptcha\\SmartCaptchaBundle",
             "description": {
-                "ru": "Защита форм от спама Yandex SmartCaptcha"
+                "ru": "Защищает формы от спама с помощью Yandex SmartCaptcha"
             },
             "categories": ["security"],
             "title": {

@@ -1,7 +1,7 @@
 {
     "name": "adzercms/contracts",
     "type": "library",
-    "description": "Interfaces, module kinds and events that AdzerCMS modules build on",
+    "description": "Interfaces, module kinds and events for AdzerCMS modules",
     "keywords": [
         "adzercms",
         "symfony",

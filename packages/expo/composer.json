@@ -1,7 +1,7 @@
 {
     "name": "adzercms/expo",
     "type": "adzercms-module",
-    "description": "Push notifications to the site's mobile app through Expo Push Service",
+    "description": "Sends push notifications to the mobile app of the site through Expo Push Service",
     "keywords": [
         "adzercms",
         "symfony",
@@ -31,7 +31,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Expo\\ExpoBundle",
             "description": {
-                "ru": "Push-уведомления в мобильное приложение сайта через Expo Push Service"
+                "ru": "Отправляет push-уведомления в мобильное приложение сайта через Expo Push Service"
             },
             "title": {
                 "en": "Expo",

@@ -1,7 +1,7 @@
 {
     "name": "adzercms/organizations",
     "type": "adzercms-module",
-    "description": "Organizations: requisites, facsimiles and a requisites directory",
+    "description": "Details, stamps and signatures of companies for invoices and other documents",
     "keywords": [
         "adzercms",
         "symfony",
@@ -50,7 +50,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Organizations\\OrganizationsBundle",
             "description": {
-                "ru": "Организации: реквизиты, факсимиле и справочник реквизитов"
+                "ru": "Реквизиты, печати и подписи организаций для счетов и других документов"
             },
             "categories": ["accounting"],
             "title": {

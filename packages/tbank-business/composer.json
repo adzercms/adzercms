@@ -1,7 +1,7 @@
 {
     "name": "adzercms/tbank-business",
     "type": "adzercms-module",
-    "description": "T-Business bank inflows: invoice payments confirmed from the statement",
+    "description": "Marks invoices paid by the T-Business statement",
     "keywords": [
         "adzercms",
         "symfony",
@@ -36,7 +36,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\TBankBusiness\\TBankBusinessBundle",
             "description": {
-                "ru": "Поступления Т-Бизнеса: оплата счетов подтверждается выпиской"
+                "ru": "Отмечает оплату счетов по выписке Т-Бизнеса"
             },
             "categories": ["accounting"],
             "title": {

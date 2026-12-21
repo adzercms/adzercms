@@ -1,7 +1,7 @@
 {
     "name": "adzercms/tbank",
     "type": "adzercms-module",
-    "description": "T-Bank online payments",
+    "description": "Accepts online payments through T-Bank",
     "keywords": [
         "adzercms",
         "symfony",
@@ -34,7 +34,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\TBank\\TBankBundle",
             "description": {
-                "ru": "Онлайн-оплата Т-Банка"
+                "ru": "Принимает онлайн-оплату через Т-Банк"
             },
             "categories": ["payments"],
             "title": {

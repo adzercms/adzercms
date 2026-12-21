@@ -1,7 +1,7 @@
 {
     "name": "adzercms/module-skeleton",
     "type": "project",
-    "description": "Starter repository for an AdzerCMS module with the bundle, a test, translation catalogs and the module check in CI",
+    "description": "Template of an AdzerCMS module repository: a bundle, a test, translations and the module check in CI",
     "keywords": ["adzercms", "symfony", "module", "skeleton", "bundle"],
     "license": "MIT",
     "require": {

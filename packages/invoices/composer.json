@@ -1,7 +1,7 @@
 {
     "name": "adzercms/invoices",
     "type": "adzercms-module",
-    "description": "Invoices to organizations: printed documents and confirmation by bank inflows",
+    "description": "Issues invoices and acts to companies and marks invoices paid by the bank statement",
     "keywords": [
         "adzercms",
         "symfony",
@@ -54,12 +54,12 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Invoices\\InvoicesBundle",
             "description": {
-                "ru": "Счета организациям: печатные документы и подтверждение поступлениями банка"
+                "ru": "Выставляет организациям счета и акты и отмечает оплату счетов по выписке банка"
             },
             "categories": ["accounting"],
             "title": {
-                "en": "Invoices",
-                "ru": "Счета"
+                "en": "Invoices for companies",
+                "ru": "Счета юрлицам"
             }
         },
         "branch-alias": {

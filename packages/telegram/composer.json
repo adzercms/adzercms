@@ -1,7 +1,7 @@
 {
     "name": "adzercms/telegram",
     "type": "adzercms-module",
-    "description": "Sign-in with Telegram linked to the account",
+    "description": "Sign-in with Telegram and linking it to an existing account",
     "keywords": [
         "adzercms",
         "symfony",
@@ -29,7 +29,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Telegram\\TelegramBundle",
             "description": {
-                "ru": "Вход через Telegram с привязкой к учётной записи"
+                "ru": "Вход через Telegram и его привязка к уже созданному аккаунту"
             },
             "categories": ["security"],
             "title": {

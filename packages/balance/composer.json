@@ -1,7 +1,7 @@
 {
     "name": "adzercms/balance",
     "type": "adzercms-module",
-    "description": "User balance: top-ups by online payment, operation history and changes by the administrator",
+    "description": "Customers top up their balance online and see its operations, the administrator changes it by hand when needed",
     "keywords": [
         "adzercms",
         "symfony",
@@ -53,7 +53,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Balance\\BalanceBundle",
             "description": {
-                "ru": "Баланс пользователя: пополнение онлайн-оплатой, история операций и правка администратором"
+                "ru": "Клиент пополняет баланс онлайн и видит историю операций, администратор при необходимости меняет баланс вручную"
             },
             "categories": ["payments"],
             "title": {

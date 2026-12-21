@@ -1,7 +1,7 @@
 {
     "name": "adzercms/sber",
     "type": "adzercms-module",
-    "description": "SberBusiness bank inflows: invoice payments confirmed from the statement",
+    "description": "Marks invoices paid by the SberBusiness statement",
     "keywords": [
         "adzercms",
         "symfony",
@@ -43,7 +43,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Sber\\SberBundle",
             "description": {
-                "ru": "Поступления СберБизнеса: оплата счетов подтверждается выпиской"
+                "ru": "Отмечает оплату счетов по выписке СберБизнеса"
             },
             "categories": ["accounting"],
             "title": {

@@ -1,7 +1,7 @@
 {
     "name": "adzercms/sms-pilot",
     "type": "adzercms-module",
-    "description": "SMS through SMSPilot: notifications and confirmation codes",
+    "description": "Sends notifications and confirmation codes by SMS through SMSPilot",
     "keywords": [
         "adzercms",
         "symfony",
@@ -31,7 +31,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\SmsPilot\\SmsPilotBundle",
             "description": {
-                "ru": "SMS через SMSPilot: оповещения и коды подтверждения"
+                "ru": "Отправляет уведомления и коды подтверждения по SMS через SMSPilot"
             },
             "categories": ["messaging"],
             "title": {

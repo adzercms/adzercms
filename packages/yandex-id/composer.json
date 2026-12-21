@@ -1,7 +1,7 @@
 {
     "name": "adzercms/yandex-id",
     "type": "adzercms-module",
-    "description": "Sign-in with Yandex ID linked to the account",
+    "description": "Sign-in with Yandex ID and linking it to an existing account",
     "keywords": [
         "adzercms",
         "symfony",
@@ -29,7 +29,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\YandexId\\YandexIdBundle",
             "description": {
-                "ru": "Вход через Яндекс ID с привязкой к учётной записи"
+                "ru": "Вход через Яндекс ID и его привязка к уже созданному аккаунту"
             },
             "categories": ["security"],
             "title": {

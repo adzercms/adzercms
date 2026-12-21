@@ -1,7 +1,7 @@
 {
     "name": "adzercms/core",
     "type": "symfony-bundle",
-    "description": "The AdzerCMS core: modules, accounts and sign-in, settings with encrypted secrets and notifications",
+    "description": "AdzerCMS core: modules, accounts and sign-in, settings with encrypted secrets and notifications",
     "keywords": [
         "adzercms",
         "symfony",

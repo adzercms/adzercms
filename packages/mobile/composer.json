@@ -1,7 +1,7 @@
 {
     "name": "adzercms/mobile",
     "type": "adzercms-module",
-    "description": "Mobile app API: the site's content for its mobile app",
+    "description": "Gives the content of the site to its mobile app and remembers devices for push notifications",
     "keywords": [
         "adzercms",
         "symfony",
@@ -39,7 +39,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Mobile\\MobileBundle",
             "description": {
-                "ru": "API мобильного приложения: содержимое сайта для его мобильного приложения"
+                "ru": "Отдаёт содержимое сайта его мобильному приложению и запоминает устройства для push-уведомлений"
             },
             "title": {
                 "en": "Mobile app",

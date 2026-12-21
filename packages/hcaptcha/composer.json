@@ -1,7 +1,7 @@
 {
     "name": "adzercms/hcaptcha",
     "type": "adzercms-module",
-    "description": "hCaptcha spam protection of forms",
+    "description": "Protects forms from spam with hCaptcha",
     "keywords": [
         "adzercms",
         "symfony",
@@ -27,7 +27,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\HCaptcha\\HCaptchaBundle",
             "description": {
-                "ru": "Защита форм от спама hCaptcha"
+                "ru": "Защищает формы от спама с помощью hCaptcha"
             },
             "categories": ["security"],
             "title": {

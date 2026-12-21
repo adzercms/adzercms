@@ -1,7 +1,7 @@
 {
     "name": "adzercms/pages",
     "type": "adzercms-module",
-    "description": "Site pages: pages of blocks with the live blocks of modules, a header menu, page SEO",
+    "description": "Site pages made of blocks, the header menu, page titles and descriptions for search engines",
     "keywords": [
         "adzercms",
         "symfony",
@@ -45,7 +45,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Pages\\PagesBundle",
             "description": {
-                "ru": "Страницы сайта: страницы из блоков с живыми блоками модулей, меню шапки, SEO страниц"
+                "ru": "Страницы сайта из блоков, меню в шапке, заголовки и описания страниц для поисковиков"
             },
             "categories": ["content"],
             "title": {

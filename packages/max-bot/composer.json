@@ -1,7 +1,7 @@
 {
     "name": "adzercms/max-bot",
     "type": "adzercms-module",
-    "description": "MAX messenger bot for notifications",
+    "description": "Sends notifications of the site to users in the MAX messenger",
     "keywords": [
         "adzercms",
         "symfony",
@@ -30,7 +30,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\MaxBot\\MaxBotBundle",
             "description": {
-                "ru": "Бот мессенджера MAX для оповещений"
+                "ru": "Отправляет пользователям уведомления сайта в мессенджере MAX"
             },
             "categories": ["messaging"],
             "title": {

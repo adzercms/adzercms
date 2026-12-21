@@ -10,7 +10,7 @@
     <unit id="extensions.catalog.description">
       <segment>
         <source>extensions.catalog.description</source>
-        <target>Модули, интеграции, темы, шаблоны сайтов и мини-приложения для AdzerCMS — бесплатные и платные, с демо</target>
+        <target>Модули, интеграции и темы для сайтов на AdzerCMS: страницы, магазин, оплата, счета, вход через сервисы, уведомления. Установка — кнопкой в админке или через Composer.</target>
       </segment>
     </unit>
     <unit id="extensions.catalog.title">

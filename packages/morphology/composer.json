@@ -1,7 +1,7 @@
 {
     "name": "adzercms/morphology",
     "type": "library",
-    "description": "Russian word form analysis: the pymorphy3 analyzer and DAWG-Python ported to PHP",
+    "description": "Russian word forms in PHP: a port of the pymorphy3 analyzer and DAWG-Python",
     "keywords": [
         "adzercms",
         "morphology",

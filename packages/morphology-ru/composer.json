@@ -1,7 +1,7 @@
 {
     "name": "adzercms/morphology-ru",
     "type": "library",
-    "description": "Russian dictionary of adzercms/morphology: the OpenCorpora dictionary as compiled by pymorphy3-dicts-ru",
+    "description": "Russian dictionary for adzercms/morphology: the OpenCorpora dictionary compiled by pymorphy3-dicts-ru",
     "keywords": [
         "adzercms",
         "morphology",

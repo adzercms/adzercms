@@ -1,7 +1,7 @@
 {
     "name": "adzercms/shop",
     "type": "adzercms-module",
-    "description": "Online shop for AdzerCMS: products with variants and photos, a cart, orders with pickup or delivery and payment online or on receipt",
+    "description": "Products with photos and variants, a cart, delivery or pickup, payment online or on receipt",
     "keywords": [
         "adzercms",
         "symfony",
@@ -51,7 +51,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Shop\\ShopBundle",
             "description": {
-                "ru": "Интернет-магазин: товары с вариантами и фото, корзина, заказы с самовывозом или доставкой и оплатой онлайн или при получении"
+                "ru": "Товары с фото и вариантами, корзина, доставка или самовывоз, оплата онлайн или при получении"
             },
             "categories": ["commerce"],
             "title": {

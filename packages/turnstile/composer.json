@@ -1,7 +1,7 @@
 {
     "name": "adzercms/turnstile",
     "type": "adzercms-module",
-    "description": "Cloudflare Turnstile spam protection of forms",
+    "description": "Protects forms from spam with Cloudflare Turnstile",
     "keywords": [
         "adzercms",
         "symfony",
@@ -28,7 +28,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Turnstile\\TurnstileBundle",
             "description": {
-                "ru": "Защита форм от спама Cloudflare Turnstile"
+                "ru": "Защищает формы от спама с помощью Cloudflare Turnstile"
             },
             "categories": ["security"],
             "title": {

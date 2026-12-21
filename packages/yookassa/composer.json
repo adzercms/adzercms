@@ -1,7 +1,7 @@
 {
     "name": "adzercms/yookassa",
     "type": "adzercms-module",
-    "description": "YooKassa online payments",
+    "description": "Accepts online payments through YooKassa",
     "keywords": [
         "adzercms",
         "symfony",
@@ -36,7 +36,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\YooKassa\\YooKassaBundle",
             "description": {
-                "ru": "Онлайн-оплата ЮKassa"
+                "ru": "Принимает онлайн-оплату через ЮKassa"
             },
             "categories": ["payments"],
             "title": {
