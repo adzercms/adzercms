@@ -319,6 +319,12 @@
         <target>Choose the type of the operation</target>
       </segment>
     </unit>
+    <unit id="balance.refusal.short">
+      <segment>
+        <source>balance.refusal.short</source>
+        <target>{sum} short on the balance — top it up</target>
+      </segment>
+    </unit>
     <unit id="balance.refusal.unrevocable">
       <segment>
         <source>balance.refusal.unrevocable</source>

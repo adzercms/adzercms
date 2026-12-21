@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Shop\Controller;
 
 use AdzerCMS\Contracts\Refusal;
+use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Site\Hosts;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Shop\Cart;
@@ -19,6 +20,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
 use function Symfony\Component\Translation\t;
 
@@ -38,17 +40,17 @@ final class CheckoutController extends AbstractController
     }
 
     #[Route('/cart', name: self::CART, methods: ['GET'])]
-    public function cart(): Response
+    public function cart(#[CurrentUser] ?User $user): Response
     {
-        return $this->page([], []);
+        return $this->page($user, [], []);
     }
 
     #[Route('/order', name: 'shop_order_take', methods: ['POST'])]
-    public function take(Request $request): Response
+    public function take(Request $request, #[CurrentUser] ?User $user): Response
     {
-        $order = $this->checkout->take($request);
+        $order = $this->checkout->take($request, $user);
         if (\is_array($order)) {
-            return $this->page($request->request->all(), $order, Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->page($user, $request->request->all(), $order, Response::HTTP_UNPROCESSABLE_ENTITY);
         }
         if (PaymentMethod::Online === $order?->getPayment()) {
             return $this->offer($order);
@@ -101,7 +103,7 @@ final class CheckoutController extends AbstractController
      * @param array<string, mixed>   $input
      * @param array<string, Refusal> $refusals
      */
-    private function page(array $input, array $refusals, int $status = Response::HTTP_OK): Response
+    private function page(?User $user, array $input, array $refusals, int $status = Response::HTTP_OK): Response
     {
         $lines = $this->cart->lines();
         $total = Cart::total($lines);
@@ -111,9 +113,9 @@ final class CheckoutController extends AbstractController
             'lines' => $lines,
             'total' => $total,
             'charged' => null === $delivery ? null : Money::add($total, $delivery),
-            'closed' => $this->checkout->closed(),
+            'closed' => $this->checkout->closed($user, $lines),
             'receipts' => $this->settings->receipts(),
-            'payments' => $this->settings->payments(),
+            'payments' => $this->checkout->payments($user, $lines),
             'points' => $this->settings->points(),
             'delivery' => $delivery,
             'input' => $input,

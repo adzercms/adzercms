@@ -319,6 +319,12 @@
         <target>Выберите тип операции</target>
       </segment>
     </unit>
+    <unit id="balance.refusal.short">
+      <segment>
+        <source>balance.refusal.short</source>
+        <target>На балансе не хватает {sum} — пополните его</target>
+      </segment>
+    </unit>
     <unit id="balance.refusal.unrevocable">
       <segment>
         <source>balance.refusal.unrevocable</source>

@@ -36,9 +36,12 @@
     },
     "require-dev": {
         "adzercms/admin": "^1.0",
+        "adzercms/balance": "^1.0",
+        "adzercms/cabinet": "^1.0",
         "adzercms/payments": "^1.0"
     },
     "suggest": {
+        "adzercms/balance": "payment of orders from the balance of the user",
         "adzercms/payments": "online payment of orders",
         "adzercms/realtime": "orders as live entities"
     },

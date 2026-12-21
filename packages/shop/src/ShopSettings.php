@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop;
 
+use AdzerCMS\Balance\Spending;
 use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Owner;
 use AdzerCMS\Contracts\Setting\Type;
@@ -20,6 +21,7 @@ final readonly class ShopSettings implements Owner
     public const DELIVERY = 'shop.delivery';
     public const DELIVERY_PRICE = 'shop.delivery_price';
     public const ONLINE = 'shop.online';
+    public const BALANCE = 'shop.balance';
     public const ON_RECEIPT = 'shop.on_receipt';
 
     /** @param iterable<PickupPoints> $sources */
@@ -28,6 +30,7 @@ final readonly class ShopSettings implements Owner
         #[AutowireIterator(PickupPoints::class)]
         private iterable $sources,
         private ?PaymentService $acquiring = null,
+        private ?Spending $spending = null,
     ) {
     }
 
@@ -38,6 +41,7 @@ final readonly class ShopSettings implements Owner
             new Field(self::DELIVERY, t('shop.setting.delivery'), Type::Toggle),
             new Field(self::DELIVERY_PRICE, t('shop.setting.delivery_price'), Type::Decimal),
             null === $this->acquiring ? null : new Field(self::ONLINE, t('shop.setting.online'), Type::Toggle),
+            null === $this->spending ? null : new Field(self::BALANCE, t('shop.setting.balance'), Type::Toggle),
             new Field(self::ON_RECEIPT, t('shop.setting.on_receipt'), Type::Toggle),
         ]));
     }
@@ -76,6 +80,11 @@ final readonly class ShopSettings implements Owner
         }
 
         return $choices;
+    }
+
+    public function balance(): bool
+    {
+        return null !== $this->spending && $this->settings->on(self::BALANCE);
     }
 
     public function deliveryPrice(): ?string

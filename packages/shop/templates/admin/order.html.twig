@@ -34,9 +34,10 @@
     {% if order.comment %}<p class="page-lead">{{ order.comment|nl2br }}</p>{% endif %}
 </div>
 
+{% if refusal %}<p class="flash flash-error">{{ refusal.reason|trans }}</p>{% endif %}
+{% if not order.refunded %}
 <div class="section">
     <div class="section-head"><h3>{{ 'core.column.status'|trans }}</h3></div>
-    {% if refusal %}<p class="flash flash-error">{{ refusal.reason|trans }}</p>{% endif %}
     <form method="post" action="{{ path('admin_shop_order_stage', {id: order.id}) }}">
         {{ csrf_field() }}
         <div class="fields">
@@ -52,4 +53,5 @@
         <button type="submit">{{ 'core.action.save'|trans }}</button>
     </form>
 </div>
+{% endif %}
 {% endblock %}

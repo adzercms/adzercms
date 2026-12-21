@@ -11,6 +11,7 @@ use function Symfony\Component\Translation\t;
 enum PaymentMethod: string
 {
     case Online = 'online';
+    case Balance = 'balance';
     case OnReceipt = 'receipt';
 
     public function label(): TranslatableInterface

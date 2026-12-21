@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop;
 
+use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Notice\Notifier;
 use AdzerCMS\Core\Repository\UserRepository;
 use AdzerCMS\Core\Ui\Column;
@@ -23,6 +24,7 @@ final readonly class Orders
         private EntityManagerInterface $em,
         private Notifier $notifier,
         private UserRepository $users,
+        private OrderBalance $funds,
     ) {
     }
 
@@ -93,6 +95,20 @@ final readonly class Orders
         $rows = $table->paginate($builder->getQuery());
 
         return ['table' => $table, 'rows' => $rows];
+    }
+
+    public function stage(Order $order, OrderStatus $status): ?Refusal
+    {
+        if ($order->isRefunded()) {
+            return new Refusal(t('shop.refusal.refunded'));
+        }
+        if (OrderStatus::Cancelled === $status && PaymentMethod::Balance === $order->getPayment()) {
+            return $this->funds->refund($order);
+        }
+        $order->stage($status);
+        $this->em->flush();
+
+        return null;
     }
 
     public function announce(Order $order): void

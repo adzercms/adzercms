@@ -7,10 +7,10 @@ namespace AdzerCMS\Shop\Controller\Admin;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Account\Role;
+use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Shop\Entity\Order;
 use AdzerCMS\Shop\Orders;
 use AdzerCMS\Shop\OrderStatus;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,7 +27,7 @@ final class OrderController extends AbstractController
     private const LIST = 'admin_shop_orders';
     private const ORDER = 'admin_shop_order';
 
-    public function __construct(private readonly Orders $orders, private readonly EntityManagerInterface $em)
+    public function __construct(private readonly Orders $orders)
     {
     }
 
@@ -50,9 +50,13 @@ final class OrderController extends AbstractController
         if (null === $status || !\in_array($status, OrderStatus::MANUAL, true)) {
             return $this->card($order, new Refusal(t('shop.refusal.status')));
         }
-        $order->stage($status);
-        $this->em->flush();
-        $this->addFlash('success', t('shop.flash.staged', ['number' => $order->getId()]));
+        $refusal = $this->orders->stage($order, $status);
+        if (null !== $refusal) {
+            return $this->card($order, $refusal);
+        }
+        $this->addFlash('success', $order->isRefunded()
+            ? t('shop.flash.refunded', ['number' => $order->getId(), 'sum' => Money::precise($order->getTotal())])
+            : t('shop.flash.staged', ['number' => $order->getId()]));
 
         return $this->redirectToRoute(self::ORDER, ['id' => $order->getId()], Response::HTTP_SEE_OTHER);
     }

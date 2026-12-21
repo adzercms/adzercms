@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop\Entity;
 
+use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Shop\OrderStatus;
 use AdzerCMS\Shop\PaymentMethod;
 use AdzerCMS\Shop\Receipt;
@@ -19,6 +20,7 @@ use function Symfony\Component\Clock\now;
 #[ORM\UniqueConstraint(name: 'uniq_shop_order_key', columns: ['page_key'])]
 #[ORM\Index(name: 'idx_shop_order_status_arrived', columns: ['status', 'arrived'])]
 #[ORM\Index(name: 'idx_shop_order_payment', columns: ['payment_id'])]
+#[ORM\Index(name: 'idx_shop_order_payer', columns: ['payer_id'])]
 class Order
 {
     public const KEY = 32;
@@ -77,6 +79,9 @@ class Order
         private ?string $deliveryPrice,
         #[ORM\Column(type: Types::DECIMAL, precision: 12, scale: 2)]
         private string $total,
+        #[ORM\ManyToOne]
+        #[ORM\JoinColumn(onDelete: 'SET NULL')]
+        private ?User $payer = null,
     ) {
         $this->key = bin2hex(random_bytes(self::KEY / 2));
         $this->status = PaymentMethod::Online === $payment ? OrderStatus::AwaitingPayment : OrderStatus::New;
@@ -154,9 +159,19 @@ class Order
         return $this->paymentId;
     }
 
+    public function getPayer(): ?User
+    {
+        return $this->payer;
+    }
+
     public function isPaid(): bool
     {
         return $this->paid;
+    }
+
+    public function isRefunded(): bool
+    {
+        return PaymentMethod::Balance === $this->payment && !$this->paid;
     }
 
     public function getStatus(): OrderStatus
@@ -191,6 +206,12 @@ class Order
         if (OrderStatus::AwaitingPayment === $this->status) {
             $this->status = OrderStatus::New;
         }
+    }
+
+    public function refund(): void
+    {
+        $this->paid = false;
+        $this->status = OrderStatus::Cancelled;
     }
 
     public function stage(OrderStatus $status): void

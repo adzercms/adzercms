@@ -35,6 +35,11 @@ enum PurchaseKind: string implements LedgerKind, LedgerKinds
         return self::Purchase === $this;
     }
 
+    public function spends(): bool
+    {
+        return self::Purchase === $this;
+    }
+
     public function kinds(): array
     {
         return self::cases();

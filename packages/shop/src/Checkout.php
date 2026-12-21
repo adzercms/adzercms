@@ -6,6 +6,7 @@ namespace AdzerCMS\Shop;
 
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Account\ContactKind;
+use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Core\Ui\PublicForm;
 use AdzerCMS\Shop\Entity\Order;
@@ -33,20 +34,34 @@ final readonly class Checkout
         private PublicForm $form,
         private OrderPayments $paying,
         private Orders $orders,
+        private OrderBalance $funds,
     ) {
     }
 
-    public function closed(): ?Refusal
+    /** @param list<CartLine> $lines */
+    public function closed(?User $user, array $lines): ?Refusal
     {
         return match (true) {
             [] === $this->settings->receipts() => new Refusal(t('shop.refusal.no_receipt')),
-            [] === $this->settings->payments() => new Refusal(t('shop.refusal.no_payment')),
+            [] === $this->payments($user, $lines) => $this->funds->closed() ?? new Refusal(t('shop.refusal.no_payment')),
             default => null,
         };
     }
 
+    /**
+     * @param list<CartLine> $lines
+     *
+     * @return list<PaymentChoice>
+     */
+    public function payments(?User $user, array $lines): array
+    {
+        $delivery = \in_array(Receipt::Pickup, $this->settings->receipts(), true) ? null : $this->settings->deliveryPrice();
+
+        return array_values(array_filter([...$this->settings->payments(), $this->funds->choice($user, Money::add(Cart::total($lines), $delivery ?? '0'))]));
+    }
+
     /** @return Order|array<string, Refusal>|null */
-    public function take(Request $request): Order|array|null
+    public function take(Request $request, ?User $user): Order|array|null
     {
         $input = $request->request;
         if (PublicForm::trapped($input)) {
@@ -54,13 +69,14 @@ final readonly class Checkout
         }
 
         $lines = $this->cart->lines();
-        $closed = [] === $lines ? new Refusal(t('shop.refusal.empty')) : $this->closed();
+        $closed = [] === $lines ? new Refusal(t('shop.refusal.empty')) : $this->closed($user, $lines);
         if (null !== $closed) {
             return [self::FORM => $closed];
         }
 
         $receipt = self::chosen($this->settings->receipts(), $input->getString(self::RECEIPT), static fn (Receipt $receipt): string => $receipt->value);
-        $payment = self::chosen($this->settings->payments(), $input->getString(self::PAYMENT), static fn (PaymentChoice $choice): string => $choice->value());
+        $payment = self::chosen($this->payments($user, $lines), $input->getString(self::PAYMENT), static fn (PaymentChoice $choice): string => $choice->value());
+        $payer = PaymentMethod::Balance === $payment?->method ? $user : null;
         $point = self::chosen($this->settings->points(), $input->getString(self::POINT), static fn (PickupPoint $point): string => $point->key);
         $price = Receipt::Delivery === $receipt ? $this->settings->deliveryPrice() : null;
         $total = Money::add(Cart::total($lines), $price ?? '0');
@@ -77,7 +93,12 @@ final readonly class Checkout
             self::RECEIPT => null === $receipt ? new Refusal(t('shop.refusal.receipt')) : null,
             self::POINT => Receipt::Pickup === $receipt && null === $point ? new Refusal(t('shop.refusal.point')) : null,
             self::ADDRESS => Receipt::Delivery === $receipt && ('' === $delivery || mb_strlen($delivery) > Order::ADDRESS) ? new Refusal(t('shop.refusal.address', ['limit' => Order::ADDRESS])) : null,
-            self::PAYMENT => null === $payment ? new Refusal(t('shop.refusal.payment')) : (null === $payment->online ? null : $this->paying->below($total)),
+            self::PAYMENT => match (true) {
+                null === $payment => new Refusal(t('shop.refusal.payment')),
+                null !== $payment->online => $this->paying->below($total),
+                null !== $payer => $this->funds->shortage($payer, $total),
+                default => null,
+            },
             self::COMMENT => mb_strlen($comment) > Order::COMMENT ? new Refusal(t('shop.refusal.comment', ['limit' => Order::COMMENT])) : null,
         ]);
         if ([] !== $refusals || null === $receipt || null === $payment || null === $phone) {
@@ -101,12 +122,20 @@ final readonly class Checkout
             $payment->method,
             $price,
             $total,
+            $payer,
         );
         foreach ($lines as $line) {
             $order->hold($line->product, $line->product->getName(), $line->variant?->getName(), $line->price(), $line->quantity);
         }
-        $this->em->persist($order);
-        $this->em->flush();
+        if (null === $payer) {
+            $this->em->persist($order);
+            $this->em->flush();
+        } else {
+            $refusal = $this->funds->pay($order, $payer);
+            if (null !== $refusal) {
+                return [self::PAYMENT => $refusal];
+            }
+        }
         $this->cart->clear();
         if (null === $payment->online) {
             $this->orders->announce($order);
@@ -127,6 +156,6 @@ final readonly class Checkout
      */
     private static function chosen(array $offered, string $asked, \Closure $key): mixed
     {
-        return 1 === \count($offered) ? $offered[0] : array_find($offered, static fn (mixed $choice): bool => $asked === $key($choice));
+        return 1 === \count($offered) && '' === $asked ? $offered[0] : array_find($offered, static fn (mixed $choice): bool => $asked === $key($choice));
     }
 }

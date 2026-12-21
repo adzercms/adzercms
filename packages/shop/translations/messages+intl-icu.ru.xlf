@@ -295,6 +295,12 @@
         <target>Товар {name} сохранён</target>
       </segment>
     </unit>
+    <unit id="shop.flash.refunded">
+      <segment>
+        <source>shop.flash.refunded</source>
+        <target>Заказ №{number} отменён: {sum} возвращены на баланс покупателя</target>
+      </segment>
+    </unit>
     <unit id="shop.flash.removed">
       <segment>
         <source>shop.flash.removed</source>
@@ -305,6 +311,18 @@
       <segment>
         <source>shop.flash.staged</source>
         <target>Заказ №{number}: статус сохранён</target>
+      </segment>
+    </unit>
+    <unit id="shop.ledger.purchase">
+      <segment>
+        <source>shop.ledger.purchase</source>
+        <target>Заказ в магазине</target>
+      </segment>
+    </unit>
+    <unit id="shop.ledger.refund">
+      <segment>
+        <source>shop.ledger.refund</source>
+        <target>Возврат за заказ №{number}</target>
       </segment>
     </unit>
     <unit id="shop.menu.orders">
@@ -373,6 +391,12 @@
         <target>Оплата: {method}</target>
       </segment>
     </unit>
+    <unit id="shop.order.refunded">
+      <segment>
+        <source>shop.order.refunded</source>
+        <target>деньги возвращены на баланс</target>
+      </segment>
+    </unit>
     <unit id="shop.order.send">
       <segment>
         <source>shop.order.send</source>
@@ -395,6 +419,18 @@
       <segment>
         <source>shop.page.product</source>
         <target>Товар «{name}»</target>
+      </segment>
+    </unit>
+    <unit id="shop.payment.balance">
+      <segment>
+        <source>shop.payment.balance</source>
+        <target>С баланса</target>
+      </segment>
+    </unit>
+    <unit id="shop.payment.balance_left">
+      <segment>
+        <source>shop.payment.balance_left</source>
+        <target>С баланса, доступно {sum}</target>
       </segment>
     </unit>
     <unit id="shop.payment.online">
@@ -461,6 +497,18 @@
       <segment>
         <source>shop.refusal.address</source>
         <target>Укажите адрес доставки — до {limit} знаков</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.balance">
+      <segment>
+        <source>shop.refusal.balance</source>
+        <target>Заказ оплачивается с баланса личного кабинета: войдите и пополните его</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.balance_off">
+      <segment>
+        <source>shop.refusal.balance_off</source>
+        <target>Модуль баланса выключен: списать или вернуть деньги за заказ нельзя</target>
       </segment>
     </unit>
     <unit id="shop.refusal.buyer">
@@ -583,6 +631,12 @@
         <target>Выберите способ получения</target>
       </segment>
     </unit>
+    <unit id="shop.refusal.refunded">
+      <segment>
+        <source>shop.refusal.refunded</source>
+        <target>Деньги за заказ возвращены на баланс: статус больше не меняется</target>
+      </segment>
+    </unit>
     <unit id="shop.refusal.status">
       <segment>
         <source>shop.refusal.status</source>
@@ -599,6 +653,12 @@
       <segment>
         <source>shop.refusal.variant</source>
         <target>У варианта — название до {limit} знаков и положительная цена</target>
+      </segment>
+    </unit>
+    <unit id="shop.setting.balance">
+      <segment>
+        <source>shop.setting.balance</source>
+        <target>Оплата с баланса</target>
       </segment>
     </unit>
     <unit id="shop.setting.delivery">

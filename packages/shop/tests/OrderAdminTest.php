@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop\Tests;
 
+use AdzerCMS\Balance\Tests\Balances;
+use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Tests\Configuration;
+use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Realtime\Tests\Heralded;
 use AdzerCMS\Shop\Controller\Admin\OrderController;
 use AdzerCMS\Shop\Entity\Order;
 use AdzerCMS\Shop\LiveOrders;
+use AdzerCMS\Shop\OrderBalance;
 use AdzerCMS\Shop\Orders;
 use AdzerCMS\Shop\OrderSlice;
 use AdzerCMS\Shop\OrderStatus;
@@ -17,8 +22,12 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\DomCrawler\Crawler;
 
+use function Symfony\Component\Translation\t;
+
 final class OrderAdminTest extends ShopTestCase
 {
+    use Balances;
+    use Configuration;
     use Heralded;
 
     private const LIST = '/admin/shop/orders';
@@ -114,9 +123,33 @@ final class OrderAdminTest extends ShopTestCase
         self::assertSame(OrderStatus::InProgress, $this->reread($order)->getStatus());
     }
 
-    private function order(string $name, PaymentMethod $payment, ?OrderStatus $status = null, string $phone = '79991234567', ?string $email = null): Order
+    #[Group('ACMS-SHOP-0031')]
+    #[Group('ACMS-US-0043')]
+    public function testCancelledOrderReturnsMoneyToTheBalanceOnceAndForGood(): void
     {
-        $order = new Order($name, $phone, $email, Receipt::Pickup, 'center', 'Ленина, 1', null, null, $payment, null, '450.00');
+        $buyer = $this->record('79990000021');
+        $order = $this->order('Анна', PaymentMethod::Balance, payer: $buyer);
+        $order->settle();
+        $this->em->flush();
+        $page = '/admin/shop/orders/'.$order->getId();
+
+        $this->post($page, [OrderController::STATUS => OrderStatus::Cancelled->value]);
+
+        self::assertResponseRedirects($page, 303);
+        $shown = $this->client->followRedirect();
+        self::assertSame(self::phrase(t('shop.flash.refunded', ['number' => $order->getId(), 'sum' => Money::precise('450')])), self::toast($shown, 'success'));
+        self::assertCount(0, $shown->filter('select[name="'.OrderController::STATUS.'"]'));
+        self::assertSame([OrderStatus::Cancelled, '450.00'], [$this->reread($order)->getStatus(), $this->account($buyer)->getBalance()]);
+
+        $refused = $this->post($page, [OrderController::STATUS => OrderStatus::InProgress->value]);
+        self::assertSame(self::phrase('shop.refusal.refunded'), $refused->filter('.flash-error')->text());
+        self::service(OrderBalance::class)->refund($this->reread($order));
+        self::assertSame('450.00', $this->account($buyer)->getBalance(), 'a parallel cancellation returns nothing twice');
+    }
+
+    private function order(string $name, PaymentMethod $payment, ?OrderStatus $status = null, string $phone = '79991234567', ?string $email = null, ?User $payer = null): Order
+    {
+        $order = new Order($name, $phone, $email, Receipt::Pickup, 'center', 'Ленина, 1', null, null, $payment, null, '450.00', $payer);
         $order->hold(null, 'Кружка', null, '450.00', 1);
         if (null !== $status) {
             $order->stage($status);

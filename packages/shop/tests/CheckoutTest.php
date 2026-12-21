@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop\Tests;
 
+use AdzerCMS\Balance\Repository\LedgerEntryRepository;
+use AdzerCMS\Balance\Tests\Balances;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Account\Status;
 use AdzerCMS\Core\Entity\Notice;
@@ -16,6 +18,7 @@ use AdzerCMS\Payments\Entity\Payment;
 use AdzerCMS\Payments\PaymentStatus;
 use AdzerCMS\Shop\Entity\Order;
 use AdzerCMS\Shop\Entity\Product;
+use AdzerCMS\Shop\OrderEntry;
 use AdzerCMS\Shop\OrderStatus;
 use AdzerCMS\Shop\PickupPoint;
 use AdzerCMS\Shop\Receipt;
@@ -32,6 +35,7 @@ use function Symfony\Component\Translation\t;
 
 final class CheckoutTest extends ShopTestCase
 {
+    use Balances;
     use Configuration;
     use Delivery;
 
@@ -278,9 +282,7 @@ final class CheckoutTest extends ShopTestCase
         $this->configure([ShopSettings::PICKUP => '1', ShopSettings::ONLINE => $online, ShopSettings::ON_RECEIPT => '1']);
         $this->fill(1);
 
-        $page = $this->arrive(self::CART);
-
-        self::assertSame($ways, $page->filter('input[name="payment"]')->each(static fn (Crawler $way): string => (string) $way->attr('value')));
+        self::assertSame($ways, $this->ways());
     }
 
     /** @return iterable<string, array{bool, string, list<string>}> */
@@ -306,6 +308,67 @@ final class CheckoutTest extends ShopTestCase
         self::assertResponseStatusCodeSame(422);
         self::assertSame(self::phrase(t('shop.refusal.floor', ['floor' => Money::precise('1000')])), $page->filter('.field-refusal')->text());
         self::assertSame(0, $this->em->getRepository(Order::class)->count());
+    }
+
+    #[Group('ACMS-SHOP-0030')]
+    #[Group('ACMS-SHOP-0017')]
+    #[Group('ACMS-US-0042')]
+    public function testSignedInBuyerPaysFromBalanceThatCoversTheOrder(): void
+    {
+        $this->configure([ShopSettings::PICKUP => '1', ShopSettings::BALANCE => '1', ShopSettings::ON_RECEIPT => '1']);
+        $this->fill(2);
+        self::assertSame([], $this->ways(), 'a visitor pays on receipt only');
+
+        $buyer = $this->record('79990000021');
+        $this->fund($buyer, '1000');
+        $this->client->loginUser($buyer);
+        $page = $this->arrive(self::CART);
+        self::assertStringContainsString(self::phrase(t('shop.payment.balance_left', ['sum' => Money::precise('1000')])), $page->filter('form[action="'.self::ORDER.'"]')->text());
+
+        $this->post(self::ORDER, ['name' => 'Анна', 'phone' => '89991234567', 'payment' => 'balance']);
+
+        $order = $this->em->getRepository(Order::class)->findOneBy([]) ?? self::fail('the order is taken');
+        self::assertSame([OrderStatus::New, true, $buyer->getId()], [$order->getStatus(), $order->isPaid(), $order->getPayer()?->getId()]);
+        self::assertContains(self::phrase('shop.payment.balance').', '.self::phrase('shop.order.paid'), $this->client->followRedirect()->filter('.info-value')->each(static fn (Crawler $value): string => $value->text()));
+        self::assertSame('99.00', $this->account($buyer)->getBalance());
+        $entry = self::service(LedgerEntryRepository::class)->findOneBy(['kind' => OrderEntry::Purchase->key()]) ?? self::fail('the purchase is in the history');
+        self::assertSame(['-901.00', self::phrase('shop.order.title', ['number' => $order->getId()])], [$entry->getAmount(), $entry->getDescription()]);
+
+        $this->fill(2);
+        self::assertSame([], $this->ways(), 'the rest of the balance does not cover the order');
+    }
+
+    #[Group('ACMS-SHOP-0030')]
+    #[Group('ACMS-US-0042')]
+    public function testShortageOfDeliveryIsRefusedWithWayToTopUp(): void
+    {
+        $this->configure([ShopSettings::PICKUP => '1', ShopSettings::DELIVERY => '1', ShopSettings::DELIVERY_PRICE => '300', ShopSettings::BALANCE => '1', ShopSettings::ON_RECEIPT => '1']);
+        $buyer = $this->record('79990000021');
+        $this->fund($buyer, '500');
+        $this->client->loginUser($buyer);
+        $this->fill(1);
+
+        $page = $this->post(self::ORDER, ['name' => 'Анна', 'phone' => '89991234567', 'receipt' => 'delivery', 'address' => 'Мира, 5', 'payment' => 'balance']);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(self::phrase(t('balance.refusal.short', ['sum' => Money::precise('250.50')])), $page->filter('.field-refusal a[href^="/payment?amount="]')->text());
+        self::assertSame([0, '500.00'], [$this->em->getRepository(Order::class)->count(), $this->account($buyer)->getBalance()]);
+    }
+
+    #[Group('ACMS-SHOP-0014')]
+    #[Group('ACMS-US-0042')]
+    public function testShopPaidOnlyFromBalanceLeadsVisitorToIt(): void
+    {
+        $this->configure([ShopSettings::PICKUP => '1', ShopSettings::BALANCE => '1']);
+        $this->fill(1);
+
+        self::assertSame(self::phrase('shop.refusal.balance'), $this->arrive(self::CART)->filter('.flash-warning a[href="/payment"]')->text());
+    }
+
+    /** @return list<string> */
+    private function ways(): array
+    {
+        return $this->arrive(self::CART)->filter('input[name="payment"]')->each(static fn (Crawler $way): string => (string) $way->attr('value'));
     }
 
     private function fill(int $quantity): void

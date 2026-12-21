@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop;
 
+use AdzerCMS\Balance\LedgerKinds;
 use AdzerCMS\Contracts\Module\CoreKind;
 use AdzerCMS\Contracts\Module\Kind;
 use AdzerCMS\Contracts\Module\Module;
@@ -23,7 +24,11 @@ final class ShopBundle extends Module
     {
         $container->services()->defaults()->autowire()->autoconfigure()
             ->load('AdzerCMS\\Shop\\', '../src/')
-            ->exclude(['../src/Entity/', '../src/ShopBundle.php', '../src/LiveOrders.php']);
+            ->exclude(['../src/Entity/', '../src/ShopBundle.php', '../src/LiveOrders.php', '../src/OrderEntry.php', '../src/OrderEntries.php']);
+
+        if (interface_exists(LedgerKinds::class)) {
+            $container->services()->set(OrderEntries::class)->autowire()->autoconfigure();
+        }
 
         if (interface_exists(LiveEntities::class)) {
             $container->services()->set(LiveOrders::class)->autowire()->autoconfigure();

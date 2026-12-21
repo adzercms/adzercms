@@ -13,4 +13,6 @@ interface LedgerKind extends Titled
     public function money(): bool;
 
     public function counted(): bool;
+
+    public function spends(): bool;
 }

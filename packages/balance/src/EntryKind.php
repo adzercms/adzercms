@@ -33,4 +33,9 @@ enum EntryKind: string implements LedgerKind
     {
         return true;
     }
+
+    public function spends(): bool
+    {
+        return false;
+    }
 }
