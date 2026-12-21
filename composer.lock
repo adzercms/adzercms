@@ -481,7 +481,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/core",
-                "reference": "a9d92ebe45db69591b3182a731e3c73b3970e96f"
+                "reference": "a36532ed7c1cfb29184630441cbccd60eb53d7d8"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -555,7 +555,8 @@
                 "zbateson/mail-mime-parser": "^4.0.8"
             },
             "suggest": {
-                "ext-imagick": "photos of settings and module records"
+                "ext-imagick": "photos of settings and module records",
+                "ext-zend-opcache": "bytecode cache reset by the first request after a code swap"
             },
             "bin": [
                 "bin/adzercms-adopt",

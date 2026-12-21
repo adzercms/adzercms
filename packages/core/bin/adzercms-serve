@@ -1,4 +1,8 @@
 #!/bin/sh
 set -eu
 
-exec bin/php -d variables_order=EGPCS -S "${1:?usage: adzercms-serve HOST:PORT}" -t public "$(dirname "$(readlink -f "$0")")/adzercms-serve.php"
+address=${1:?usage: adzercms-serve HOST:PORT}
+router=$(pwd -P)/var/build/serve.php
+mkdir -p var/build
+cp "$(dirname "$(readlink -f "$0")")/adzercms-serve.php" "$router"
+exec bin/php -d variables_order=EGPCS -S "$address" -t public "$router"

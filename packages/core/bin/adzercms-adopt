@@ -7,6 +7,7 @@ shift
 
 scripts=$(dirname "$(readlink -f "$0")")
 mkdir -p var/build var/cache var/files var/lock var/log var/share
+trap 'touch var/build/swapped' EXIT
 if "$scripts/adzercms-stale" "$copy"; then
     cp "$scripts/../config/hold.php" var/build/hold.php
     mv vendor "$copy/vendor.live"

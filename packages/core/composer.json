@@ -83,7 +83,8 @@
         "zbateson/mail-mime-parser": "^4.0.8"
     },
     "suggest": {
-        "ext-imagick": "photos of settings and module records"
+        "ext-imagick": "photos of settings and module records",
+        "ext-zend-opcache": "bytecode cache reset by the first request after a code swap"
     },
     "autoload": {
         "psr-4": {

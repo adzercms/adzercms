@@ -42,6 +42,11 @@ final class HoldTest extends TestCase
             }
         }
         PHP;
+    private const CODE = <<<'PHP'
+        <?php
+        require_once dirname(__DIR__).'/config/hold.php';
+        echo require dirname(__DIR__).'/code.php';
+        PHP;
     private const STEP = __DIR__.'/Fixture/step';
     private const CORE = '/vendor/adzercms/core';
 
@@ -157,6 +162,32 @@ final class HoldTest extends TestCase
         yield 'modules job' => [true];
     }
 
+    #[Group('ACMS-CORE-1229')]
+    public function testRequestAfterHoldRunsCodeSwappedUnderItPastStaleOpcache(): void
+    {
+        $files = new Filesystem();
+        $copy = $this->root.'/var/stage';
+        self::stock($this->root);
+        self::stock($copy);
+        $files->dumpFile($this->root.'/var/composer.installed', hash('sha256', '{}')."\n");
+        $files->dumpFile($this->root.'/public/index.php', self::CODE);
+        $files->dumpFile($this->root.'/code.php', "<?php return 'before';\n");
+        $address = $this->serve('opcache.enable=1', 'opcache.validate_timestamps=0');
+        $started = time();
+        self::assertSame([200, false, 'before'], $this->get($address));
+
+        $this->close();
+        $files->dumpFile($this->root.'/code.php', "<?php return 'after';\n");
+        while (time() <= $started) {
+            usleep(10000);
+        }
+        (new Process([$copy.'/vendor/bin/adzercms-adopt', $copy], $this->root, ['APP_BUILD' => 'build'], timeout: 10))->mustRun();
+        $this->open();
+
+        self::assertSame([200, false, 'after'], $this->get($address), 'the first request after the hold runs the swapped code');
+        self::assertSame([200, false, 'after'], $this->get($address), 'the reset cache serves the swapped code');
+    }
+
     #[Group('ACMS-CORE-0967')]
     public function testDescendantsOfEnteredProcessAndCoveredConsolePassClosedEntry(): void
     {
@@ -199,9 +230,9 @@ final class HoldTest extends TestCase
         return new Process([\PHP_BINARY, $this->root.'/bin/console', ...$arguments], timeout: 10);
     }
 
-    private function serve(): string
+    private function serve(string ...$settings): string
     {
-        $this->server = new Process([\PHP_BINARY, '-S', '127.0.0.1:0', $this->root.'/public/index.php'], $this->root);
+        $this->server = new Process([\PHP_BINARY, ...array_merge(...array_map(static fn (string $setting): array => ['-d', $setting], $settings)), '-S', '127.0.0.1:0', $this->root.'/public/index.php'], $this->root);
         $this->server->start();
         $address = '';
         $this->server->waitUntil(static function (string $type, string $output) use (&$address): bool {

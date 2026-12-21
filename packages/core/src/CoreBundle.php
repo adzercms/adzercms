@@ -81,6 +81,7 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
     private const LOCK_KIND = 'flock';
     private const LOCK_FACTORY = 'lock.default.factory';
     private const SYSTEM_CACHE = 'adzercms.cache.system';
+    private const CACHE_SEED = 'adzercms';
     private const TEMPLATE_CACHE = 'twig.template_cache.chain';
     private const TEMPLATE_CACHE_BUILT = 'twig.template_cache.readonly_cache';
     private const TRANSLATOR = 'adzercms.translator';
@@ -167,7 +168,7 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
             ] + ($test ? ['storage_factory_id' => 'session.storage.factory.mock_file'] : []),
             'enabled_locales' => self::LOCALES,
             'translator' => ['fallbacks' => [self::FALLBACK_LOCALE], 'cache_dir' => '%kernel.build_dir%/translations'],
-            'cache' => ['system' => self::SYSTEM_CACHE],
+            'cache' => ['system' => self::SYSTEM_CACHE, 'prefix_seed' => self::CACHE_SEED],
             'mailer' => ['dsn' => $test ? self::TEST_MAILER : MailTransport::DSN],
             'asset_mapper' => ['paths' => [self::IMPORTMAP_VENDOR => 'vendor'], 'public_prefix' => '%'.Kernel::ASSETS.'%', 'missing_import_mode' => 'strict', 'importmap_polyfill' => false],
             'lock' => self::LOCK_KIND,

@@ -98,6 +98,31 @@ final class KernelTest extends KernelTestCase
         yield 'with modules' => ['Theme', 'test_%s', 'App_KernelTestDebugContainer_%s', '/assets/%s/'];
     }
 
+    #[Group('ACMS-CORE-1230')]
+    public function testDataPoolOutlivesChangeOfModuleSet(): void
+    {
+        [$server, $env] = [$_SERVER, $_ENV];
+        $registry = Registry::installed();
+        $key = 'kept'.bin2hex(random_bytes(4));
+
+        try {
+            ModuleSuite::select($registry, []);
+            self::bootKernel();
+            $pool = self::service(CacheItemPoolInterface::class, 'cache.app');
+            $pool->save($pool->getItem($key)->set(true));
+            self::ensureKernelShutdown();
+
+            ModuleSuite::select($registry, array_filter([$registry->find('Theme')]));
+            self::bootKernel();
+            $pool = self::service(CacheItemPoolInterface::class, 'cache.app');
+            self::assertTrue($pool->getItem($key)->isHit(), 'an item of the data pool outlives the change of the module set');
+            $pool->deleteItem($key);
+        } finally {
+            self::ensureKernelShutdown();
+            [$_SERVER, $_ENV] = [$server, $env];
+        }
+    }
+
     #[Group('ACMS-CORE-0045')]
     public function testKernelWithoutDebugRunsOnBuildOfPointerAndCommandSwitchesInstance(): void
     {
