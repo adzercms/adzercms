@@ -182,6 +182,11 @@ class Extension implements Placed, Moderated
         return $this->version;
     }
 
+    public function isReleased(): bool
+    {
+        return null !== $this->version && Package::stable($this->version);
+    }
+
     public function getSource(): ?string
     {
         return $this->source;

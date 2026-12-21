@@ -8,6 +8,7 @@ use AdzerCMS\Support\Entity\Ticket;
 use AdzerCMS\Support\Repository\TicketRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function Symfony\Component\Clock\now;
@@ -23,6 +24,7 @@ final readonly class StaffDigest
         private TicketRepository $tickets,
         private SupportSettings $support,
         private TranslatorInterface $translator,
+        private UrlGeneratorInterface $urls,
         private EntityManagerInterface $em,
         #[AutowireIterator(DigestSection::class)]
         private iterable $sections,
@@ -42,7 +44,10 @@ final readonly class StaffDigest
         if ([] !== $tickets) {
             $summary[] = $this->translator->trans('support.digest.tickets', ['count' => \count($tickets)]);
             $lines = $this->shown(array_map(
-                fn (Ticket $ticket): string => $fresh ? $this->fresh($ticket) : $this->waiting($ticket, $now, $deadline),
+                fn (Ticket $ticket): DigestLine => new DigestLine(
+                    $fresh ? $this->fresh($ticket) : $this->waiting($ticket, $now, $deadline),
+                    $this->urls->generate('support_ticket', ['id' => $ticket->getId()], UrlGeneratorInterface::ABSOLUTE_URL),
+                ),
                 $tickets,
             ));
         }
@@ -81,13 +86,16 @@ final readonly class StaffDigest
     }
 
     /**
-     * @param list<string> $lines
+     * @param list<DigestLine> $lines
      *
      * @return list<string>
      */
     private function shown(array $lines): array
     {
-        $shown = \array_slice($lines, 0, self::SHOWN);
+        $shown = array_map(
+            static fn (DigestLine $line): string => null === $line->url ? $line->text : $line->text.' '.$line->url,
+            \array_slice($lines, 0, self::SHOWN),
+        );
 
         if (\count($lines) > self::SHOWN) {
             $shown[] = $this->translator->trans('support.digest.more', ['count' => \count($lines) - self::SHOWN]);

@@ -43,6 +43,10 @@ final readonly class ExtensionsListings implements OpotopoCatalog
     public function records(): iterable
     {
         foreach ($this->extensions->operated() as $extension) {
+            if (!$extension->isReleased()) {
+                continue;
+            }
+
             yield $this->records->record($extension->getName(), [
                 'name' => $extension->getName(),
                 'title' => $extension->getTitle()->trans($this->translator),

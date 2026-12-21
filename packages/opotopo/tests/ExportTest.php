@@ -10,6 +10,7 @@ use AdzerCMS\Opotopo\GitDigest;
 use AdzerCMS\Opotopo\ItemDigest;
 use AdzerCMS\Opotopo\OpotopoSettings;
 use AdzerCMS\Opotopo\Tests\Fixture\ShelfCatalog;
+use AdzerCMS\Support\DigestLine;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\Console\Command\Command;
@@ -108,13 +109,14 @@ final class ExportTest extends SchemaTestCase
         $listed = $this->client->request('GET', self::SETTINGS)->filter('#sources input')->each(static fn (Crawler $field): string => (string) $field->attr('value'));
         self::assertSame([$this->gitSources['P-1']['deployPublicKey'], $this->gitSources['P-1']['webhookUrl']], $listed);
         $refusals = self::service(GitDigest::class)->lines();
-        self::assertSame([
-            self::phrase('opotopo.digest.git.fetch', ['catalog' => ShelfCatalog::NAME, 'sku' => 'P-1', 'repository' => self::REPOSITORY, 'error' => 'GIT_UNAVAILABLE', 'details' => '{"reason":"Permission denied (publickey)"}']),
-            self::phrase('opotopo.digest.git.tag', ['catalog' => ShelfCatalog::NAME, 'sku' => 'P-1', 'tag' => 'v1.0.0', 'commit' => 'abc1234', 'error' => 'VERSION_TAKEN', 'details' => '[]']),
+        $page = 'http://localhost'.self::SETTINGS.'#sources';
+        self::assertEquals([
+            new DigestLine(self::phrase('opotopo.digest.git.fetch', ['catalog' => ShelfCatalog::NAME, 'sku' => 'P-1', 'repository' => self::REPOSITORY, 'error' => 'GIT_UNAVAILABLE', 'details' => '{"reason":"Permission denied (publickey)"}']), $page),
+            new DigestLine(self::phrase('opotopo.digest.git.tag', ['catalog' => ShelfCatalog::NAME, 'sku' => 'P-1', 'tag' => 'v1.0.0', 'commit' => 'abc1234', 'error' => 'VERSION_TAKEN', 'details' => '[]']), $page),
         ], $refusals);
 
         self::assertSame(Command::SUCCESS, self::command('adzercms:opotopo')->execute([]));
-        self::assertSame($refusals, self::service(GitDigest::class)->lines(), 'an unchanged item keeps the last answer');
+        self::assertEquals($refusals, self::service(GitDigest::class)->lines(), 'an unchanged item keeps the last answer');
 
         unset(self::shelf()->rows['p']['git']);
         self::assertSame(Command::SUCCESS, self::command('adzercms:opotopo')->execute([]));
@@ -158,6 +160,6 @@ final class ExportTest extends SchemaTestCase
     /** @return list<string> */
     private static function digest(): array
     {
-        return self::service(ItemDigest::class)->lines();
+        return array_map(static fn (DigestLine $line): string => $line->text, self::service(ItemDigest::class)->lines());
     }
 }

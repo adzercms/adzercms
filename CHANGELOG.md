@@ -11,6 +11,8 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 - First public version: the core, contracts, project template, admin, cabinet, theme and the modules listed in [What's in the repository](README.md#whats-in-the-repository)
 - `adzercms/morphology`: Russian word form analysis — the pymorphy3 analyzer in PHP gives every parse of a token of letters and digits with its OpenCorpora tag, normal form and score as pymorphy3 does; the dictionary is `adzercms/morphology-ru`
 - Panel layout `brand.layout`: sections on the side or in a bar under the header; fragment place `Fragment::TOP` of the top layout: its fragments replace the panel header, the admin bar and the sidebar
+- The staff digest of `adzercms/support` gives the address of each deed that has a page: `DigestSection` of a module returns `DigestLine` — a text and an address
+- The address of a list with the `record` parameter opens the dialog of the record over the list
 - `adzercms-refresh` reinstalls the installed packages whose patches changed in `patches.lock.json` of cweagans/composer-patches
 - The theme file field sends the picked file to the server at once with progress in the field; the form takes it under the field name as before, a dialog form sent before the upload ends closes at once and goes when the upload ends, its row in the list shows the progress; leaving the page earlier asks first
 - A theme file field that takes only photos opens a crop window for each picked photo (Cropper.js): a frame smaller than the photo replaces the file with the crop before the upload

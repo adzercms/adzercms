@@ -10,7 +10,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 #[AutoconfigureTag]
 interface DigestSection
 {
-    /** @return list<string> */
+    /** @return list<DigestLine> */
     public function lines(): array;
 
     public function summary(int $count): TranslatableInterface;

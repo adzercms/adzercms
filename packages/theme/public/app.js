@@ -990,6 +990,12 @@ if (hashed) {
 }
 document.querySelectorAll('.tabs > .tab.active').forEach(revealTab);
 enhance(document);
-document.querySelector('dialog[data-open]')?.showModal();
+const addressed = document.querySelector('#record[data-open]');
+if (addressed) {
+    const page = new URL(location.href);
+    page.searchParams.delete('record');
+    history.replaceState(history.state, '', page);
+    htmx.ajax('GET', addressed.dataset.open, {target: addressed});
+}
 document.querySelector('form[data-autosubmit]')?.requestSubmit();
 showToasts();

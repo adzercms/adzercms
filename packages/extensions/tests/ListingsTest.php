@@ -20,12 +20,14 @@ final class ListingsTest extends CatalogTestCase
     #[Group('ACMS-US-0038')]
     #[Group('ACMS-EXT-0006')]
     #[Group('ACMS-EXT-0020')]
+    #[Group('ACMS-EXT-0027')]
     public function testPublishedOperatorEntriesGoToOpotopoAsRepositoryListingsWithLicensePrice(): void
     {
         $this->connect();
         $this->pictured($this->entry('acme/shop', price: '1500.00', package: self::package('Online store', title: ['en' => 'Shop'])), 'front.png');
         $this->entry('acme/blog', package: self::package('Blog posts'));
         $this->entry('acme/draft');
+        $this->entry('acme/branch', package: self::package('Module without a release', version: '1.0.x-dev'));
         $author = $this->author('+79990000001');
         $this->entry('acme/theirs', package: self::package('Their module', author: $author->getKey()), author: $author)->decide(Decision::Published);
         $this->em->flush();

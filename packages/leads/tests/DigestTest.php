@@ -25,6 +25,6 @@ final class DigestTest extends LeadsTestCase
         $digest = self::service(StaffDigest::class)->collect(false);
 
         self::assertSame(self::phrase('leads.digest.summary', ['count' => 1]), $digest['summary']);
-        self::assertSame([self::phrase('leads.digest.line', ['number' => $overdue->getId(), 'name' => 'Вера', 'due' => $due, 'topic' => 'Кран'])], $digest['lines']);
+        self::assertSame([\sprintf('%s http://localhost/admin/leads/%d', self::phrase('leads.digest.line', ['number' => $overdue->getId(), 'name' => 'Вера', 'due' => $due, 'topic' => 'Кран']), $overdue->getId())], $digest['lines']);
     }
 }

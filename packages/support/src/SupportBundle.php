@@ -23,7 +23,7 @@ final class SupportBundle extends Module
     {
         $container->services()->defaults()->autowire()->autoconfigure()
             ->load('AdzerCMS\\Support\\', '../src/')
-            ->exclude(['../src/Entity/', '../src/SupportBundle.php', '../src/LiveTickets.php']);
+            ->exclude(['../src/Entity/', '../src/SupportBundle.php', '../src/DigestLine.php', '../src/LiveTickets.php']);
 
         if (interface_exists(LiveEntities::class)) {
             $container->services()->set(LiveTickets::class)->autowire()->autoconfigure();

@@ -44,10 +44,15 @@ final readonly class Package
         return self::from($manifest, $version, null);
     }
 
+    public static function stable(string $version): bool
+    {
+        return self::STABLE === VersionParser::parseStability($version);
+    }
+
     /** @param array<mixed> $answer */
     public static function of(string $name, array $answer): ?self
     {
-        $stable = array_values(array_filter(self::versions($name, $answer), static fn (array $version): bool => self::STABLE === VersionParser::parseStability($version['version'])));
+        $stable = array_values(array_filter(self::versions($name, $answer), static fn (array $version): bool => self::stable($version['version'])));
         if ([] === $stable) {
             return null;
         }

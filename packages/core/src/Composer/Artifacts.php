@@ -20,7 +20,6 @@ final readonly class Artifacts
     private const MANIFEST = 'composer.json';
     private const ARCHIVE = '.zip';
     private const NAME = '{^[a-z0-9]([_.-]?[a-z0-9]+)*/[a-z0-9](([_.]|-{1,2})?[a-z0-9]+)*$}D';
-    private const STABLE = 'stable';
     private const RESOURCES = '__MACOSX/';
 
     public function __construct(
@@ -112,7 +111,7 @@ final readonly class Artifacts
             return null;
         }
 
-        return self::STABLE === VersionParser::parseStability($normalized) ? ['name' => $name, 'version' => $version, 'normalized' => $normalized] : null;
+        return Package::stable($normalized) ? ['name' => $name, 'version' => $version, 'normalized' => $normalized] : null;
     }
 
     /** @return array<mixed>|null */

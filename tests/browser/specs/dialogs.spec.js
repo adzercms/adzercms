@@ -87,6 +87,24 @@ test('[ACMS-UI-0132] consent keeps its submission, the page back on the dialog e
     await leaves(page);
 });
 
+test('[ACMS-UI-0197] the address of a record opens its dialog and becomes the address of the list', async ({ page }) => {
+    const dialog = await page.locator('tr[data-record]').first().getAttribute('data-record');
+    await page.route((url) => url.pathname === TEXTS && url.searchParams.has('record'), async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({ response, body: (await response.text()).replace('id="record"', `id="record" data-open="${dialog}"`) });
+    });
+
+    await page.goto(`${TEXTS}?record=1`);
+    await expect(record(page)).toBeVisible();
+    await expect(page).toHaveURL(LISTED);
+    await settled(page, 1);
+
+    await record(page).locator('.modal-close').click();
+    await expect(record(page)).toBeHidden();
+    await expect(page).toHaveURL(LISTED);
+    await settled(page, 0);
+});
+
 test('[ACMS-UI-0133] leaving from a dialog goes from the bare entry', async ({ page }) => {
     await page.route((url) => url.pathname.startsWith(`${TEXTS}/`), (route) => (route.request().method() === 'POST'
         ? route.fulfill({ status: 204, headers: { 'HX-Redirect': TEXTS } })

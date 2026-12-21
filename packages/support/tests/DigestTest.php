@@ -32,6 +32,7 @@ final class DigestTest extends SupportTestCase
     }
 
     #[Group('ACMS-SUP-0012')]
+    #[Group('ACMS-SUP-0037')]
     #[Group('ACMS-US-0010')]
     public function testStaffDigestMarksOverdueTicketsByTheirWaitingTime(): void
     {
@@ -45,10 +46,12 @@ final class DigestTest extends SupportTestCase
         $daily = $digest->collect(false, $now)['lines'][0];
         $event = $digest->collect(true, $now)['lines'][0];
 
+        $page = 'http://localhost/support/'.$ticket->getId();
         foreach (['#'.$ticket->getId(), (string) $user->getId(), '72', 'No connection'] as $part) {
             self::assertStringContainsString($part, $daily, 'the daily digest: number, user, waiting time, subject');
         }
-        self::assertSame(\sprintf('#%d %d, %s, %s', $ticket->getId(), $user->getId(), $ticket->getDepartment(), 'No connection'), $event, 'the event digest: number, user, department, subject');
+        self::assertStringEndsWith(' '.$page, $daily);
+        self::assertSame(\sprintf('#%d %d, %s, %s %s', $ticket->getId(), $user->getId(), $ticket->getDepartment(), 'No connection', $page), $event, 'the event digest: number, user, department, subject, page');
     }
 
     #[Group('ACMS-SUP-0012')]

@@ -33,8 +33,9 @@ use function Symfony\Component\Translation\t;
 #[IsGranted(Role::ADMIN)]
 final class LeadController extends AbstractController
 {
+    public const LEAD = 'admin_lead';
+
     private const LIST = 'admin_leads';
-    private const LEAD = 'admin_lead';
 
     public function __construct(
         private readonly LeadRows $rows,

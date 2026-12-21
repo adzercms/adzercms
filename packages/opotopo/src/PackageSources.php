@@ -16,6 +16,8 @@ use function Symfony\Component\Translation\t;
 
 final readonly class PackageSources implements Fragment
 {
+    public const TABLE = 'sources';
+
     public function __construct(private RequestStack $requests, private ItemRegistry $items)
     {
     }
@@ -37,7 +39,7 @@ final readonly class PackageSources implements Fragment
             Column::live('repository', t('opotopo.sources.repository'), static fn (GitSource $source): string => $source->getRepositoryUrl()),
             Column::live('key', t('opotopo.sources.key'), static fn (GitSource $source): string => $source->getDeployKey())->aside(),
             Column::live('webhook', t('opotopo.sources.webhook'), static fn (GitSource $source): string => $source->getWebhookUrl())->aside(),
-        ], 'position', sticky: ['key' => Registry::lowerKey(OpotopoBundle::class)], live: true, id: 'sources');
+        ], 'position', sticky: ['key' => Registry::lowerKey(OpotopoBundle::class)], live: true, id: self::TABLE);
 
         return ['template' => '@Opotopo/_sources.html.twig', 'context' => ['table' => $table, 'rows' => $table->rows($sources)]];
     }
