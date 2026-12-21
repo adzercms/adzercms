@@ -49,20 +49,16 @@ final class TranslationPlacesWebTest extends SchemaTestCase
         $places->confirm(PlaceKind::Letter, CoreEvent::PasswordReset->key(), null, false, $key, now());
         self::service(Texts::class)->save($locale, self::DOMAIN, self::MESSAGE, self::TEXT);
 
-        try {
-            $screen = $this->client->request('GET', self::CABINET.'/admin/references?'.http_build_query(['q' => 'Our-crew']));
-            self::assertResponseIsSuccessful();
-            $row = $screen->filter('tr.clickable-row[data-record$="/'.self::MESSAGE.'"]');
-            self::assertCount(1, $row);
-            $cell = $row->filter('td')->eq(1);
+        $screen = $this->client->request('GET', self::CABINET.'/admin/references?'.http_build_query(['q' => 'Our-crew']));
+        self::assertResponseIsSuccessful();
+        $row = $screen->filter('tr.clickable-row[data-record$="/'.self::MESSAGE.'"]');
+        self::assertCount(1, $row);
+        $cell = $row->filter('td')->eq(1);
 
-            self::assertSame([
-                [self::SITE.self::SHELF.self::FRAGMENT, self::SHELF_TITLE],
-                [self::NOTES.self::FRAGMENT, self::phrase(t('admin.menu.users'))],
-                [null, self::phrase(t('admin.translations.letter', ['kind' => t(CoreEvent::PasswordReset->key())]))],
-            ], $cell->filter('div')->each(static fn (Crawler $place): array => [$place->filter('a')->count() > 0 ? $place->filter('a')->attr('href') : null, trim($place->text())]));
-        } finally {
-            self::service(Texts::class)->save($locale, self::DOMAIN, self::MESSAGE, '');
-        }
+        self::assertSame([
+            [self::SITE.self::SHELF.self::FRAGMENT, self::SHELF_TITLE],
+            [self::NOTES.self::FRAGMENT, self::phrase(t('admin.menu.users'))],
+            [null, self::phrase(t('admin.translations.letter', ['kind' => t(CoreEvent::PasswordReset->key())]))],
+        ], $cell->filter('div')->each(static fn (Crawler $place): array => [$place->filter('a')->count() > 0 ? $place->filter('a')->attr('href') : null, trim($place->text())]));
     }
 }

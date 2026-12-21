@@ -78,7 +78,7 @@ final class HoldTest extends TestCase
         $this->close();
         if ($moving) {
             $files = new Filesystem();
-            $files->copy($this->root.self::CORE.'/config/hold.php', $this->root.'/var/lock/hold.php');
+            $files->copy($this->root.self::CORE.'/config/hold.php', $this->root.'/var/build/hold.php');
             $files->remove($this->root.'/vendor');
         }
 

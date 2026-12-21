@@ -84,6 +84,7 @@ git commit -m 'Site'
 - A deployment script brings the site to a fetched commit with `vendor/bin/adzercms-refresh --revision <commit>`: the copy takes the files the commit changes over the uncommitted edits of the tree, and the tree fast-forwards to it under the same hold. `--set 'NAME=VALUE ...'` builds one module set per option in the same copy, then migrates and switches each; `--unchecked` skips the check of the copy for a commit already checked where it was made; arguments after `--` run as a command under the hold after the switch
 - If the site lives in a subdirectory of the repository, set `git config core.hooksPath <subdirectory>/.githooks`
 - The web server document root is `public/`
+- The web process writes only to `var/cache`, `var/files`, `var/lock`, `var/log` and `var/share`. Close the rest of the site to it for writing, `var/build` with the compiled cache included: by a separate PHP-FPM user, by `ReadOnlyPaths=` and `ReadWritePaths=` of its systemd unit or by Landlock. The hooks, the scheduler and the console run as the owner of the files
 
 Create an administrator (the password comes through stdin):
 

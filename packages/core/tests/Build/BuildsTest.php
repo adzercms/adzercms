@@ -22,13 +22,13 @@ final class BuildsTest extends TestCase
 
     protected function tearDown(): void
     {
-        (new Filesystem())->remove($this->root);
+        (new Filesystem())->remove([$this->root, $this->root.'-runtime']);
     }
 
     #[Group('ACMS-CORE-0045')]
     public function testCacheWithoutBuildPointerStaysFlatAndUntouched(): void
     {
-        $builds = new Builds($this->root);
+        $builds = $this->builds();
         touch($this->root.'/App_KernelProdContainer.php');
 
         self::assertNull($builds->hold(null));
@@ -38,9 +38,12 @@ final class BuildsTest extends TestCase
 
     #[Group('ACMS-CORE-0045')]
     #[Group('ACMS-CORE-0939')]
+    #[Group('ACMS-CORE-1224')]
     public function testRunningProcessKeepsItsBuildWhileFreeOnesAreRemoved(): void
     {
-        $builds = new Builds($this->root);
+        $builds = $this->builds();
+        $runtime = $this->root.'-runtime/';
+        (new Filesystem())->mkdir([$runtime.'b1', $runtime.'b3']);
         touch($this->root.'/App_KernelProdContainer.php');
         (new Filesystem())->dumpFile($this->root.'/ContainerAbc/getRouterService.php', '<?php');
 
@@ -61,6 +64,7 @@ final class BuildsTest extends TestCase
         self::assertDirectoryExists($this->root.'/b1');
         self::assertDirectoryExists($this->root.'/b2');
         self::assertDirectoryExists($this->root.'/b4');
+        self::assertSame([true, false], [is_dir($runtime.'b1'), is_dir($runtime.'b3')], 'the runtime cache leaves with its build');
 
         $job->stop(0);
 
@@ -70,6 +74,21 @@ final class BuildsTest extends TestCase
         $running->release();
 
         self::assertSame(['b1'], $builds->prune());
+    }
+
+    #[Group('ACMS-CORE-1223')]
+    public function testProcessTakesBuildOfPointerWithoutWritingIntoBuilds(): void
+    {
+        $builds = $this->builds();
+        $builds->switchTo('b1');
+        $before = scandir($this->root);
+        $builds->hold(null)?->release();
+
+        self::assertSame($before, scandir($this->root));
+
+        (new Filesystem())->remove($this->root.'/b1.lock');
+        $this->expectExceptionObject(new \RuntimeException('lock of build b1 is not opened'));
+        $builds->hold(null);
     }
 
     #[Group('ACMS-CORE-0939')]
@@ -115,12 +134,17 @@ final class BuildsTest extends TestCase
     {
         $this->expectExceptionObject(new \LogicException('cache build name "../prod" is invalid'));
 
-        (new Builds($this->root))->switchTo('../prod');
+        $this->builds()->switchTo('../prod');
+    }
+
+    private function builds(string $set = ''): Builds
+    {
+        return new Builds($this->root.$set, $this->root.'-runtime'.$set);
     }
 
     private function set(string $root, string $build, int $switched): Builds
     {
-        $builds = new Builds($this->root.'/'.$root);
+        $builds = $this->builds('/'.$root);
         $builds->switchTo($build);
         (new Filesystem())->mkdir($this->root.'/'.$root.'/'.$build);
         touch($this->root.'/'.$root.'/build', time() + $switched);

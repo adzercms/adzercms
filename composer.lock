@@ -398,7 +398,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/core",
-                "reference": "a5feee56368e2344f6a4cec7f413fcfba871f57b"
+                "reference": "a3d91d96a5bd2516e725e7a4d510b371f3a21466"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -438,6 +438,7 @@
                 "psr/event-dispatcher": "^1.0",
                 "symfony/asset": "7.4.*",
                 "symfony/asset-mapper": "7.4.*",
+                "symfony/cache-contracts": "^3.7",
                 "symfony/clock": "7.4.*",
                 "symfony/config": "7.4.*",
                 "symfony/console": "7.4.*",

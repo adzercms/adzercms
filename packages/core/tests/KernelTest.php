@@ -14,6 +14,7 @@ use AdzerCMS\Core\Module\Selection;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\AssetMapper\Path\PublicAssetsPathResolverInterface;
@@ -21,14 +22,53 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Command\LazyCommand;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Finder\Finder;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Twig\Environment;
 
 final class KernelTest extends KernelTestCase
 {
     use Container;
+
+    /** @var (\Closure(): void)|null */
+    private ?\Closure $rejoin = null;
+
+    protected function tearDown(): void
+    {
+        parent::tearDown();
+        if (null !== $this->rejoin) {
+            ($this->rejoin)();
+        }
+    }
+
+    /** @return array{string, string} */
+    private function apart(): array
+    {
+        $own = bin2hex(random_bytes(4));
+        $base = sys_get_temp_dir().'/adzercms-kernel-'.$own;
+        [$server, $env, $cookies] = [$_SERVER, $_ENV, $_COOKIE];
+        $this->rejoin = static function () use ($base, $server, $env, $cookies): void {
+            [$_SERVER, $_ENV, $_COOKIE] = [$server, $env, $cookies];
+            (new Filesystem())->remove($base);
+        };
+
+        return [$_SERVER['APP_BUILD_DIR'] = $base, $_SERVER['APP_CACHE_DIR'] = $base.'/runtime-'.$own];
+    }
+
+    /** @return array<string, int> */
+    private static function files(string $directory): array
+    {
+        $files = [];
+        foreach ((new Finder())->files()->ignoreDotFiles(false)->in($directory) as $file) {
+            $files[$file->getPathname()] = $file->getInode();
+        }
+        ksort($files);
+
+        return $files;
+    }
 
     #[Group('ACMS-CORE-0018')]
     #[DataProvider('moduleSets')]
@@ -42,7 +82,7 @@ final class KernelTest extends KernelTestCase
             $kernel = self::bootKernel();
             $id = $kernel instanceof Kernel ? $kernel->modules()->id() : self::fail('the kernel of the development application is not the engine kernel');
 
-            self::assertSame(\sprintf($cache, $id), basename($kernel->getCacheDir()));
+            self::assertSame(\sprintf($cache, $id), basename($kernel->getBuildDir()));
             self::assertSame(\sprintf($container, $id), (new \ReflectionClass($kernel->getContainer()))->getShortName());
             self::assertSame(\sprintf($static, $id), self::service(PublicAssetsPathResolverInterface::class, 'asset_mapper.public_assets_path_resolver')->resolvePublicPath(''));
         } finally {
@@ -61,91 +101,94 @@ final class KernelTest extends KernelTestCase
     #[Group('ACMS-CORE-0045')]
     public function testKernelWithoutDebugRunsOnBuildOfPointerAndCommandSwitchesInstance(): void
     {
-        $cache = sys_get_temp_dir().'/adzercms-kernel-'.bin2hex(random_bytes(4));
-        $_SERVER['APP_CACHE_DIR'] = $cache;
-        $builds = new Builds($cache.'/test');
+        [$base, $runtime] = $this->apart();
+        $builds = new Builds($base.'/test', $runtime.'/test');
+        $builds->switchTo('b1');
+        $running = self::bootKernel(['debug' => false]);
+        self::assertSame([$base.'/test/b1', $runtime.'/test/b1'], [$running->getBuildDir(), $running->getCacheDir()]);
 
-        try {
-            $builds->switchTo('b1');
-            $running = self::bootKernel(['debug' => false]);
-            self::assertSame($cache.'/test/b1', $running->getCacheDir());
+        $_SERVER[Builds::ENV] = 'b2';
+        $refresh = new CommandTester((new Application(self::createKernel(['debug' => false])))->find('adzercms:cache'));
+        $refresh->execute([]);
 
-            $_SERVER[Builds::ENV] = 'b2';
-            $refresh = new CommandTester((new Application(self::createKernel(['debug' => false])))->find('adzercms:cache'));
-            $refresh->execute([]);
+        self::assertSame(Command::SUCCESS, $refresh->getStatusCode());
+        self::assertSame('b2', $builds->current());
+        self::assertDirectoryExists($base.'/test/b1');
 
-            self::assertSame(Command::SUCCESS, $refresh->getStatusCode());
-            self::assertSame('b2', $builds->current());
-            self::assertDirectoryExists($cache.'/test/b1');
+        self::ensureKernelShutdown();
 
-            self::ensureKernelShutdown();
+        self::assertSame(['b1'], $builds->prune());
+    }
 
-            self::assertSame(['b1'], $builds->prune());
-        } finally {
-            unset($_SERVER['APP_CACHE_DIR'], $_SERVER[Builds::ENV]);
-            (new Filesystem())->remove($cache);
-        }
+    #[Group('ACMS-CORE-1223')]
+    #[Group('ACMS-CORE-1224')]
+    public function testRunningProcessLeavesBuildAloneAndKeepsNoPhpInRuntimeCache(): void
+    {
+        [$base, $runtime] = $this->apart();
+        (new Builds($base.'/test', $runtime.'/test'))->switchTo('b1');
+        self::bootKernel(['debug' => false]);
+        self::ensureKernelShutdown();
+        $built = self::files($base.'/test');
+
+        self::bootKernel(['debug' => false]);
+        $pool = self::service(CacheItemPoolInterface::class, 'cache.system');
+        $pool->save($pool->getItem('rules')->set(['kept']));
+        self::service(Environment::class, 'twig')->createTemplate('{{ 1 }}')->render();
+
+        self::assertSame($built, self::files($base.'/test'), 'a process on the build writes nothing into the builds');
+        self::assertSame(['kept'], $pool->getItem('rules')->get());
+        $kept = self::files($runtime);
+        self::assertNotSame([], $kept, 'the system pool lives in the runtime cache');
+        self::assertSame([], array_filter(array_keys($kept), static fn (string $file): bool => str_contains((string) file_get_contents($file), '<?php')));
     }
 
     #[Group('ACMS-CORE-1184')]
     public function testPruneRemovesFreeBuildsOfEveryModuleSetKeepingTheirPointers(): void
     {
-        $cache = sys_get_temp_dir().'/adzercms-kernel-'.bin2hex(random_bytes(4));
-        $_SERVER['APP_CACHE_DIR'] = $cache;
-        $roots = [$cache.'/test', $cache.'/test_0123456789abcdef'];
-
-        try {
-            foreach ($roots as $root) {
-                (new Filesystem())->mkdir([$root.'/b0', $root.'/b1']);
-                (new Builds($root))->switchTo('b1');
-            }
-            $prune = new CommandTester((new Application(self::createKernel(['debug' => false])))->find('adzercms:cache'));
-            $prune->execute(['--prune' => true]);
-
-            self::assertSame(Command::SUCCESS, $prune->getStatusCode());
-            self::assertSame(
-                [['b1'], ['b1']],
-                array_map(static fn (string $root): array => array_values(preg_grep('/^b\d+$/', scandir($root) ?: []) ?: []), $roots),
-                'the free build of each set goes, the build of its pointer stays',
-            );
-        } finally {
-            unset($_SERVER['APP_CACHE_DIR']);
-            (new Filesystem())->remove($cache);
+        [$base, $runtime] = $this->apart();
+        $roots = [$base.'/test', $base.'/test_0123456789abcdef'];
+        foreach ($roots as $root) {
+            (new Filesystem())->mkdir([$root.'/b0', $root.'/b1']);
+            (new Builds($root, $runtime.'/'.basename($root)))->switchTo('b1');
         }
+        $prune = new CommandTester((new Application(self::createKernel(['debug' => false])))->find('adzercms:cache'));
+        $prune->execute(['--prune' => true]);
+
+        self::assertSame(Command::SUCCESS, $prune->getStatusCode());
+        self::assertSame(
+            [['b1'], ['b1']],
+            array_map(static fn (string $root): array => array_values(preg_grep('/^b\d+$/', scandir($root) ?: []) ?: []), $roots),
+            'the free build of each set goes, the build of its pointer stays',
+        );
     }
 
     #[Group('ACMS-CORE-1175')]
     public function testDebugCacheWithoutBuildPointerIsDroppedOnChangeOfPackages(): void
     {
-        $cache = sys_get_temp_dir().'/adzercms-kernel-'.bin2hex(random_bytes(4));
-        $_SERVER['APP_CACHE_DIR'] = $cache;
+        [$base, $runtime] = $this->apart();
         $files = new Filesystem();
         $boot = static function (): string {
-            $dir = self::bootKernel()->getCacheDir();
+            $dir = self::bootKernel()->getBuildDir();
             self::ensureKernelShutdown();
 
             return $dir;
         };
 
-        try {
-            $dir = $boot();
-            $files->dumpFile($dir.'/stale', '');
-            $boot();
-            self::assertFileExists($dir.'/stale', 'the cache of unchanged packages stays');
+        $dir = $boot();
+        self::assertStringStartsWith($base.'/test', $dir);
+        $files->dumpFile($dir.'/stale', '');
+        $boot();
+        self::assertFileExists($dir.'/stale', 'the cache of unchanged packages stays');
 
-            $files->dumpFile($dir.'/.packages', 'other');
-            $boot();
-            self::assertFileDoesNotExist($dir.'/stale', 'a change of packages drops the cache');
+        $files->dumpFile($dir.'/.packages', 'other');
+        $boot();
+        self::assertFileDoesNotExist($dir.'/stale', 'a change of packages drops the cache');
 
-            $files->dumpFile($dir.'/stale', '');
-            $files->dumpFile($dir.'/.packages', 'other');
-            (new Builds($dir))->switchTo('b1');
-            $boot();
-            self::assertFileExists($dir.'/stale', 'a cache under a build pointer stays');
-        } finally {
-            unset($_SERVER['APP_CACHE_DIR']);
-            $files->remove($cache);
-        }
+        $files->dumpFile($dir.'/stale', '');
+        $files->dumpFile($dir.'/.packages', 'other');
+        (new Builds($dir, $runtime.'/'.basename($dir)))->switchTo('b1');
+        $boot();
+        self::assertFileExists($dir.'/stale', 'a cache under a build pointer stays');
     }
 
     #[Group('ACMS-CORE-0045')]
@@ -154,25 +197,16 @@ final class KernelTest extends KernelTestCase
     #[DataProvider('liveSelections')]
     public function testKernelWithoutDebugTakesModulesOfSwitchedBuildNotOfDotenvEdit(string $dotenv, string $cached): void
     {
-        [$server, $env] = [$_SERVER, $_ENV];
-        $cache = sys_get_temp_dir().'/adzercms-kernel-'.bin2hex(random_bytes(4));
-        $_SERVER['APP_CACHE_DIR'] = $cache;
+        [$base] = $this->apart();
+        $_SERVER[Builds::ENV] = 'b1';
+        $refresh = new CommandTester((new Application(self::createKernel(['debug' => false])))->find('adzercms:cache'));
+        self::assertSame(Command::SUCCESS, $refresh->execute([]));
+        unset($_SERVER[Builds::ENV]);
+        $_SERVER['THEME_MODULE'] = $_ENV['THEME_MODULE'] = 'Threadbare';
+        $_SERVER['SYMFONY_DOTENV_VARS'] = $dotenv;
+        $set = Selection::of(Registry::installed(), static fn (string $name): string => 'THEME_MODULE' === $name ? 'Threadbare' : '')->id();
 
-        try {
-            $_SERVER[Builds::ENV] = 'b1';
-            $refresh = new CommandTester((new Application(self::createKernel(['debug' => false])))->find('adzercms:cache'));
-            self::assertSame(Command::SUCCESS, $refresh->execute([]));
-            unset($_SERVER[Builds::ENV]);
-            $_SERVER['THEME_MODULE'] = $_ENV['THEME_MODULE'] = 'Threadbare';
-            $_SERVER['SYMFONY_DOTENV_VARS'] = $dotenv;
-            $set = Selection::of(Registry::installed(), static fn (string $name): string => 'THEME_MODULE' === $name ? 'Threadbare' : '')->id();
-
-            self::assertSame($cache.'/'.\sprintf($cached, $set), self::bootKernel(['debug' => false])->getCacheDir());
-        } finally {
-            self::ensureKernelShutdown();
-            [$_SERVER, $_ENV] = [$server, $env];
-            (new Filesystem())->remove($cache);
-        }
+        self::assertSame($base.'/'.\sprintf($cached, $set), self::bootKernel(['debug' => false])->getBuildDir());
     }
 
     /** @return iterable<string, array{string, string}> */
@@ -189,41 +223,34 @@ final class KernelTest extends KernelTestCase
     #[DataProvider('previewMarks')]
     public function testPreviewBuildServesRequestOfValidMarkUntilOrdinarySwitch(?int $term, string $theme, bool $previewed): void
     {
-        $cache = sys_get_temp_dir().'/adzercms-kernel-'.bin2hex(random_bytes(4));
-        $_SERVER['APP_CACHE_DIR'] = $cache;
-        $cached = static fn (): string => self::bootKernel(['debug' => false])->getCacheDir();
+        [$base] = $this->apart();
+        $built = static fn (): string => self::bootKernel(['debug' => false])->getBuildDir();
         $switch = static function (string $build, bool $preview): void {
             $_SERVER[Builds::ENV] = $build;
             self::assertSame(Command::SUCCESS, (new CommandTester((new Application(self::createKernel(['debug' => false])))->find('adzercms:cache')))->execute($preview ? ['--preview' => true] : []));
             unset($_SERVER[Builds::ENV]);
         };
 
-        try {
-            $switch('b1', false);
-            $_SERVER['THEME_MODULE'] = $_ENV['THEME_MODULE'] = 'Threadbare';
-            $switch('b2', true);
-            unset($_SERVER['THEME_MODULE'], $_ENV['THEME_MODULE']);
-            $set = Selection::of(Registry::installed(), static fn (string $name): string => 'THEME_MODULE' === $name ? 'Threadbare' : '')->id();
-            if (null !== $term) {
-                $_COOKIE[Preview::COOKIE] = Preview::mark($theme, time() + $term, Selection::environment('APP_SECRET'));
-            }
-
-            self::assertSame($previewed ? $cache.'/test_'.$set.'/b2' : $cache.'/test/b1', $cached());
-            self::assertSame(
-                $previewed ? ['template' => '@Core/preview/bar.html.twig', 'context' => ['theme' => 'Threadbare']] : null,
-                self::service(PreviewMark::class)->fragment(null),
-                'the page of the preview carries the bar of its theme',
-            );
-            self::ensureKernelShutdown();
-
-            $switch('b3', false);
-
-            self::assertSame($cache.'/test/b3', $cached(), 'an ordinary switch drops the preview');
-        } finally {
-            self::ensureKernelShutdown();
-            unset($_SERVER['APP_CACHE_DIR'], $_SERVER[Builds::ENV], $_SERVER['THEME_MODULE'], $_ENV['THEME_MODULE'], $_COOKIE[Preview::COOKIE]);
-            (new Filesystem())->remove($cache);
+        $switch('b1', false);
+        $_SERVER['THEME_MODULE'] = $_ENV['THEME_MODULE'] = 'Threadbare';
+        $switch('b2', true);
+        unset($_SERVER['THEME_MODULE'], $_ENV['THEME_MODULE']);
+        $set = Selection::of(Registry::installed(), static fn (string $name): string => 'THEME_MODULE' === $name ? 'Threadbare' : '')->id();
+        if (null !== $term) {
+            $_COOKIE[Preview::COOKIE] = Preview::mark($theme, time() + $term, Selection::environment('APP_SECRET'));
         }
+
+        self::assertSame($previewed ? $base.'/test_'.$set.'/b2' : $base.'/test/b1', $built());
+        self::assertSame(
+            $previewed ? ['template' => '@Core/preview/bar.html.twig', 'context' => ['theme' => 'Threadbare']] : null,
+            self::service(PreviewMark::class)->fragment(null),
+            'the page of the preview carries the bar of its theme',
+        );
+        self::ensureKernelShutdown();
+
+        $switch('b3', false);
+
+        self::assertSame($base.'/test/b3', $built(), 'an ordinary switch drops the preview');
     }
 
     /** @return iterable<string, array{?int, string, bool}> */

@@ -45,7 +45,6 @@ use AdzerCMS\Core\Session\Logins;
 use AdzerCMS\Core\Setting\Brand;
 use AdzerCMS\Core\Site\Hosts;
 use AdzerCMS\Core\Site\HostUrls;
-use AdzerCMS\Core\Text\TextLoader;
 use AdzerCMS\Core\Text\Texts;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\PublicForm;
@@ -53,6 +52,7 @@ use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\Migrations\Metadata\Storage\MetadataStorage;
 use Doctrine\Migrations\Version\Comparator;
 use Facile\DoctrineMySQLComeBack\Doctrine\DBAL\Connection;
+use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -80,6 +80,9 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
     private const LOCK_DIR = '%kernel.project_dir%/var/lock/%kernel.environment%';
     private const LOCK_KIND = 'flock';
     private const LOCK_FACTORY = 'lock.default.factory';
+    private const SYSTEM_CACHE = 'adzercms.cache.system';
+    private const TEMPLATE_CACHE = 'twig.template_cache.chain';
+    private const TEMPLATE_CACHE_BUILT = 'twig.template_cache.readonly_cache';
     private const TRANSLATOR = 'adzercms.translator';
     private const TRANSLATOR_DEFAULT = 'translator.default';
     private const IMPORTMAP_READER = 'asset_mapper.importmap.config_reader';
@@ -163,7 +166,8 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
                 'gc_probability' => self::SESSION_GC_PROBABILITY,
             ] + ($test ? ['storage_factory_id' => 'session.storage.factory.mock_file'] : []),
             'enabled_locales' => self::LOCALES,
-            'translator' => ['fallbacks' => [self::FALLBACK_LOCALE]],
+            'translator' => ['fallbacks' => [self::FALLBACK_LOCALE], 'cache_dir' => '%kernel.build_dir%/translations'],
+            'cache' => ['system' => self::SYSTEM_CACHE],
             'mailer' => ['dsn' => $test ? self::TEST_MAILER : MailTransport::DSN],
             'asset_mapper' => ['paths' => [self::IMPORTMAP_VENDOR => 'vendor'], 'public_prefix' => '%'.Kernel::ASSETS.'%', 'missing_import_mode' => 'strict', 'importmap_polyfill' => false],
             'lock' => self::LOCK_KIND,
@@ -196,6 +200,10 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
         $builder->setAlias(self::TRANSLATOR, 'translator')->setPublic(true);
         $container->parameters()->set(self::LOCK_DIRECTORY, self::LOCK_DIR);
         $builder->register(self::LOCKS, FlockStore::class)->setArguments(['%'.self::LOCK_DIRECTORY.'%']);
+        $builder->setDefinition(self::SYSTEM_CACHE, new ChildDefinition('cache.adapter.filesystem'))
+            ->setAbstract(true)
+            ->replaceArgument(2, '%kernel.cache_dir%/pools/system')
+            ->addTag('cache.pool', ['clearer' => 'cache.system_clearer', 'reset' => 'reset']);
         $builder->register(self::MIGRATION_MARKS, \Closure::class)
             ->setFactory([\Closure::class, 'fromCallable'])
             ->setArguments([[MigrationMarks::class, 'of']]);
@@ -215,6 +223,9 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
         self::texts($container);
         Schedule::collect($container);
         $container->getDefinition(self::LOCK_FACTORY)->replaceArgument(0, new Reference(self::LOCKS));
+        if ($container->hasDefinition(self::TEMPLATE_CACHE)) {
+            $container->getDefinition(self::TEMPLATE_CACHE)->replaceArgument(0, [new Reference(self::TEMPLATE_CACHE_BUILT)]);
+        }
 
         if ($container->hasDefinition(self::ROUTER)) {
             $router = $container->getDefinition(self::ROUTER);
@@ -262,12 +273,6 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
                     if (str_ends_with($path, '.xlf') && array_any($roots, static fn (string $root): bool => str_starts_with($path, $root.'/'))) {
                         $files[$locale][] = $path;
                     }
-                }
-            }
-
-            foreach ($files as $locale => $paths) {
-                foreach (array_unique(array_map(Texts::domain(...), $paths)) as $domain) {
-                    $translator->addMethodCall('addResource', [TextLoader::FORMAT, TextLoader::FORMAT, $locale, $domain]);
                 }
             }
         }

@@ -8,10 +8,8 @@ use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Entity\Text;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Translation\Loader\XliffFileLoader;
 use Symfony\Component\Translation\MessageCatalogue;
-use Symfony\Component\Translation\Translator;
 
 use function Symfony\Component\Translation\t;
 
@@ -24,10 +22,7 @@ final readonly class Texts
         private EntityManagerInterface $em,
         #[Autowire(param: self::FILES)]
         private array $files,
-        #[Autowire('%kernel.cache_dir%/translations')]
-        private string $cache,
-        #[Autowire(service: 'translator.default')]
-        private Translator $translator,
+        private EditedTexts $edited,
     ) {
     }
 
@@ -56,12 +51,7 @@ final readonly class Texts
     /** @return array<string, array<string, string>> */
     public function stored(string $locale): array
     {
-        $stored = [];
-        foreach ($this->em->getRepository(Text::class)->findBy(['locale' => $locale]) as $text) {
-            $stored[$text->domain][$text->message] = $text->value();
-        }
-
-        return $stored;
+        return $this->edited->of($locale);
     }
 
     public function save(string $locale, string $domain, string $message, string $value): ?Refusal
@@ -86,8 +76,7 @@ final readonly class Texts
         }
 
         $this->em->flush();
-        (new Filesystem())->remove(glob($this->cache.'/catalogue.*') ?: []);
-        $this->translator->setFallbackLocales($this->translator->getFallbackLocales());
+        $this->edited->forget();
 
         return null;
     }

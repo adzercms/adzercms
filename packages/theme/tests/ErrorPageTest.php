@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Theme\Tests;
 
 use AdzerCMS\Core\Tests\SchemaTestCase;
+use AdzerCMS\Core\Text\EditedTexts;
 use AdzerCMS\Core\Ui\Entries;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -19,9 +20,13 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final class ErrorPageTest extends SchemaTestCase
 {
     #[Group('ACMS-UI-0153')]
+    #[Group('ACMS-CORE-1226')]
     #[DataProvider('statuses')]
     public function testErrorPageOutsideDebugIsThemePageOfItsStatus(int $status, bool $site): void
     {
+        $edits = self::service(EditedTexts::class);
+        $edits->apply();
+        $edits->reset();
         $stack = self::service(RequestStack::class);
         $holder = self::service(DebugDataHolder::class, 'doctrine.debug_data_holder');
         $stack->push(new Request(attributes: ['showException' => false]));

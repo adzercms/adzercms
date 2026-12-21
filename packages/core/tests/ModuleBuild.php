@@ -15,8 +15,8 @@ use Symfony\Component\HttpKernel\KernelInterface;
 
 final readonly class ModuleBuild
 {
-    private const CACHE = 'APP_CACHE_DIR';
-    private const SURFACE_CACHE = '/var/cache/surface';
+    private const BUILDS = 'APP_BUILD_DIR';
+    private const SURFACE_BUILDS = '/var/build/surface';
 
     public function __construct(private Registry $registry)
     {
@@ -39,7 +39,7 @@ final readonly class ModuleBuild
         }
         $kernel = new Kernel('test', true);
         $_SERVER[Kernel::SURFACE] = '1';
-        $_SERVER[self::CACHE] = $kernel->getProjectDir().self::SURFACE_CACHE;
+        $_SERVER[self::BUILDS] = $kernel->getProjectDir().self::SURFACE_BUILDS;
         try {
             $kernel->boot();
 

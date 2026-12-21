@@ -25,6 +25,7 @@ final class ShownTexts implements TranslatorInterface, TranslatorBagInterface, L
     public function __construct(
         #[AutowireDecorated]
         private readonly TranslatorInterface&TranslatorBagInterface&LocaleAwareInterface $translator,
+        private readonly EditedTexts $edited,
     ) {
     }
 
@@ -42,6 +43,7 @@ final class ShownTexts implements TranslatorInterface, TranslatorBagInterface, L
     /** @param array<array-key, mixed> $parameters */
     public function trans(string $id, array $parameters = [], ?string $domain = null, ?string $locale = null): string
     {
+        $this->edited->apply();
         $top = array_key_last($this->shown);
         if (null !== $top) {
             $plain = str_replace(MessageCatalogue::INTL_DOMAIN_SUFFIX, '', $domain ?? self::DOMAIN);
@@ -55,12 +57,16 @@ final class ShownTexts implements TranslatorInterface, TranslatorBagInterface, L
 
     public function getCatalogue(?string $locale = null): MessageCatalogueInterface
     {
+        $this->edited->apply();
+
         return $this->translator->getCatalogue($locale);
     }
 
     /** @return MessageCatalogueInterface[] */
     public function getCatalogues(): array
     {
+        $this->edited->apply();
+
         return $this->translator->getCatalogues();
     }
 

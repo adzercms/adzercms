@@ -16,7 +16,6 @@ use AdzerCMS\Core\Setting\Settings;
 use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Browser;
 use AdzerCMS\Core\Tests\SchemaTestCase;
-use AdzerCMS\Core\Text\Texts;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -38,6 +37,7 @@ final class TranslationsWebTest extends SchemaTestCase
 
     #[Group('ACMS-CORE-0995')]
     #[Group('ACMS-CORE-1041')]
+    #[Group('ACMS-CORE-1223')]
     #[Group('ACMS-US-0004')]
     public function testAdminTranslatesTextOfEachLanguageAndRestoresCatalogOne(): void
     {
@@ -45,29 +45,27 @@ final class TranslationsWebTest extends SchemaTestCase
         $instance = $language->instance();
         $other = (string) array_key_first(array_diff_key($language->choices(), [$instance => true]));
         $catalog = self::phrase(self::MESSAGE);
+        $files = glob(self::parameter('kernel.build_dir').'/translations/catalogue.*.php') ?: self::fail('the build holds no catalogs');
+        $built = array_map(fileinode(...), $files);
 
-        try {
-            self::assertSame([[self::text($instance), $catalog]], $this->rows('', $catalog), 'the site language comes first');
+        self::assertSame([[self::text($instance), $catalog]], $this->rows('', $catalog), 'the site language comes first');
 
-            $this->post(self::text($other), ['value' => 'Crew']);
-            self::assertSame([[self::text($other), 'Crew']], $this->rows($other, 'Crew'));
-            self::assertSame($catalog, $this->label(), 'another language keeps the text of the site language');
+        $this->post(self::text($other), ['value' => 'Crew']);
+        self::assertSame([[self::text($other), 'Crew']], $this->rows($other, 'Crew'));
+        self::assertSame($catalog, $this->label(), 'another language keeps the text of the site language');
 
-            $this->post(self::text($instance), ['value' => 'Команда']);
-            self::assertResponseHeaderSame('HX-Trigger', TranslationsController::CHANGED);
-            self::assertSame('Команда', $this->label());
+        $this->post(self::text($instance), ['value' => 'Команда']);
+        self::assertResponseHeaderSame('HX-Trigger', TranslationsController::CHANGED);
+        self::assertSame('Команда', $this->label());
 
-            $broken = $this->post(self::text($instance), ['value' => '{Команда']);
-            self::assertSame(self::phrase('core.text.broken'), trim($broken->filter('.flash-error')->text()));
-            self::assertSame('Команда', $this->label());
+        $broken = $this->post(self::text($instance), ['value' => '{Команда']);
+        self::assertSame(self::phrase('core.text.broken'), trim($broken->filter('.flash-error')->text()));
+        self::assertSame('Команда', $this->label());
 
-            $this->post(self::text($instance), ['reset' => '1']);
-            self::assertSame($catalog, $this->label());
-        } finally {
-            foreach ([$instance, $other] as $locale) {
-                self::service(Texts::class)->save($locale, self::DOMAIN, self::MESSAGE, '');
-            }
-        }
+        $this->post(self::text($instance), ['reset' => '1']);
+        self::assertSame($catalog, $this->label());
+        clearstatcache();
+        self::assertSame($built, array_map(fileinode(...), $files), 'the edits leave the catalogs of the build alone');
     }
 
     #[Group('ACMS-US-0004')]

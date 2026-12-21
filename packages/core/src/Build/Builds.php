@@ -15,30 +15,29 @@ final readonly class Builds
     private const NAME = '/^[\w-]+$/';
     private const SET = '[0-9a-f]{16}';
 
-    public function __construct(private string $root)
+    public function __construct(private string $root, private string $runtime)
     {
     }
 
-    public static function root(string $cache, string $set): string
+    public static function root(string $base, string $set): string
     {
-        return '' === $set ? $cache : $cache.'_'.$set;
-    }
-
-    /** @return list<string> */
-    public static function roots(string $cache): array
-    {
-        return array_values(array_filter(
-            [$cache, ...preg_grep('~_'.self::SET.'$~', glob($cache.'_*', \GLOB_ONLYDIR) ?: []) ?: []],
-            is_dir(...),
-        ));
+        return '' === $set ? $base : $base.'_'.$set;
     }
 
     /** @return list<string> */
-    public static function strays(string $cache, string $assets): array
+    public static function sets(string $base): array
+    {
+        $roots = preg_grep('~^'.preg_quote($base.'_', '~').self::SET.'$~', glob($base.'_*', \GLOB_ONLYDIR) ?: []) ?: [];
+
+        return [...is_dir($base) ? [''] : [], ...array_values(array_map(static fn (string $root): string => substr($root, \strlen($base) + 1), $roots))];
+    }
+
+    /** @return list<string> */
+    public static function strays(string $base, string $assets): array
     {
         $strays = [];
         foreach (array_diff(is_dir($assets) ? scandir($assets) ?: [] : [], ['.', '..']) as $entry) {
-            if (!is_dir(self::root($cache, 1 === preg_match('~^'.self::SET.'$~', $entry) ? $entry : ''))) {
+            if (!is_dir(self::root($base, 1 === preg_match('~^'.self::SET.'$~', $entry) ? $entry : ''))) {
                 $strays[] = $assets.'/'.$entry;
             }
         }
@@ -69,7 +68,16 @@ final readonly class Builds
                 return null;
             }
 
-            $lock = $this->lock($build);
+            $lock = null === $fixed ? @fopen($this->file($build), 'r') : $this->lock($build);
+
+            if (false === $lock) {
+                if ($build !== $this->current()) {
+                    continue;
+                }
+
+                throw new \RuntimeException(\sprintf('lock of build %s is not opened', $build));
+            }
+
             flock($lock, \LOCK_SH);
             $stat = fstat($lock);
 
@@ -83,7 +91,8 @@ final readonly class Builds
 
     public function switchTo(string $build): void
     {
-        (new Filesystem())->dumpFile($this->root.'/'.self::POINTER, self::checked($build)."\n");
+        fclose($this->lock(self::checked($build)));
+        (new Filesystem())->dumpFile($this->root.'/'.self::POINTER, $build."\n");
     }
 
     /** @return list<string> */
@@ -108,7 +117,7 @@ final readonly class Builds
         $removed = $this->remove($names);
 
         if (\count($removed) === \count($names)) {
-            (new Filesystem())->remove($this->root);
+            (new Filesystem())->remove([$this->root, $this->runtime]);
         }
 
         return $removed;
@@ -143,7 +152,7 @@ final readonly class Builds
             $lock = $this->lock($name);
 
             if (flock($lock, \LOCK_EX | \LOCK_NB)) {
-                (new Filesystem())->remove([$this->root.'/'.$name, $this->root.'/'.$name.self::LOCK]);
+                (new Filesystem())->remove([$this->root.'/'.$name, $this->runtime.'/'.$name, $this->file($name)]);
                 $removed[] = $name;
             }
 
@@ -159,9 +168,14 @@ final readonly class Builds
     private function lock(string $name)
     {
         (new Filesystem())->mkdir($this->root);
-        $lock = fopen($this->root.'/'.$name.self::LOCK, 'c');
+        $lock = fopen($this->file($name), 'c');
 
         return false === $lock ? throw new \RuntimeException(sprintf('lock of build %s is not opened', $name)) : $lock;
+    }
+
+    private function file(string $name): string
+    {
+        return $this->root.'/'.$name.self::LOCK;
     }
 
     private static function checked(string $build): string

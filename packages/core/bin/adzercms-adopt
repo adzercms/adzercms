@@ -6,17 +6,18 @@ shift
 : "${APP_BUILD:?build of the copy}"
 
 scripts=$(dirname "$(readlink -f "$0")")
+mkdir -p var/build var/cache var/files var/lock var/log var/share
 if "$scripts/adzercms-stale" "$copy"; then
-    cp "$scripts/../config/hold.php" var/lock/hold.php
+    cp "$scripts/../config/hold.php" var/build/hold.php
     mv vendor "$copy/vendor.live"
     mv "$copy/vendor" vendor
     sha256sum "$copy/composer.lock" | cut -d' ' -f1 > var/composer.installed
     if [ -f "$copy/patches.lock.json" ]; then cp "$copy/patches.lock.json" var/patches.installed; else rm -f var/patches.installed; fi
 fi
 
-for build in "$copy"/var/cache/*/"$APP_BUILD"; do
+for build in "$copy"/var/build/*/"$APP_BUILD"; do
     [ -d "$build" ] || continue
-    builds=var/cache/$(basename "$(dirname "$build")")
+    builds=var/build/$(basename "$(dirname "$build")")
     mkdir -p "$builds"
     mv "$build" "$builds/"
 done

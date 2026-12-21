@@ -80,7 +80,7 @@ final class MigrationsTest extends SchemaTestCase
         $connection = $this->em->getConnection();
         $connection->rollBack();
         $cache = sys_get_temp_dir().'/adzercms-switch-'.bin2hex(random_bytes(4));
-        $_SERVER['APP_CACHE_DIR'] = $cache;
+        $_SERVER['APP_BUILD_DIR'] = $_SERVER['APP_CACHE_DIR'] = $cache;
         $_SERVER[Builds::ENV] = 'b1';
         try {
             (new SchemaTool($this->em))->dropDatabase();
@@ -93,7 +93,7 @@ final class MigrationsTest extends SchemaTestCase
             self::assertTrue($connection->createSchemaManager()->tablesExist(['setting', self::ledger()]), 'the switch migrated the database');
             self::assertSame('b1', $kernel->builds()->current());
         } finally {
-            unset($_SERVER['APP_CACHE_DIR'], $_SERVER[Builds::ENV]);
+            unset($_SERVER['APP_BUILD_DIR'], $_SERVER['APP_CACHE_DIR'], $_SERVER[Builds::ENV]);
             (new Filesystem())->remove($cache);
             self::remigrate();
         }

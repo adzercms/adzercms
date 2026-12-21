@@ -26,6 +26,7 @@ use function Symfony\Component\Clock\now;
 abstract class Kernel extends BaseKernel
 {
     use MicroKernelTrait {
+        getBuildDir as private configuredBuildDir;
         getCacheDir as private configuredCacheDir;
         registerBundles as private configuredBundles;
         configureContainer as private configuredContainer;
@@ -40,6 +41,8 @@ abstract class Kernel extends BaseKernel
     private const TEST_SERVICES = '/tests/services.php';
     private const ASSETS_ROOT = '/assets/';
     private const PUBLIC = '/public';
+    private const BUILDS = '/var/build/';
+    private const BUILDS_ENV = 'APP_BUILD_DIR';
     private const SELECTION = '.selection';
     private const PREVIEW = '.preview';
     private const SECRET = 'APP_SECRET';
@@ -51,7 +54,7 @@ abstract class Kernel extends BaseKernel
 
     private ?Selection $modules = null;
     private ?HeldBuild $held = null;
-    private ?string $cacheDir = null;
+    private ?string $buildDir = null;
     private ?string $previewed = null;
 
     public function registerBundles(): iterable
@@ -63,18 +66,35 @@ abstract class Kernel extends BaseKernel
         }
     }
 
-    public function getCacheDir(): string
+    public function getBuildDir(): string
     {
-        if (null === $this->cacheDir) {
+        if (null === $this->buildDir) {
             $this->held = $this->debug ? null : $this->builds()->hold(Builds::fixed());
-            $this->cacheDir = null === $this->held ? $this->buildsRoot() : $this->buildsRoot().'/'.$this->held->name;
+            $this->buildDir = $this->directory($this->buildsBase());
 
             if ($this->debug && null === $this->builds()->current()) {
-                self::dropStale($this->cacheDir);
+                self::dropStale($this->buildDir);
             }
         }
 
-        return $this->cacheDir;
+        return $this->buildDir;
+    }
+
+    public function getCacheDir(): string
+    {
+        $build = $this->getBuildDir();
+
+        return $this->debug ? $build : $this->directory($this->configuredCacheDir());
+    }
+
+    private function directory(string $base): string
+    {
+        return Builds::root($base, $this->modules()->id()).(null === $this->held ? '' : '/'.$this->held->name);
+    }
+
+    private function buildsBase(): string
+    {
+        return isset($_SERVER[self::BUILDS_ENV]) ? $this->configuredBuildDir() : $this->getProjectDir().self::BUILDS.$this->environment;
     }
 
     private static function dropStale(string $dir): void
@@ -97,40 +117,42 @@ abstract class Kernel extends BaseKernel
 
     public function cacheBuild(): ?string
     {
-        $this->getCacheDir();
+        $this->getBuildDir();
 
         return $this->held?->name;
     }
 
     public function builds(): Builds
     {
-        return new Builds($this->buildsRoot());
+        return $this->buildsOf($this->modules()->id());
     }
 
     /** @return list<Builds> */
     public function currentBuilds(): array
     {
-        return array_map(static fn (string $root): Builds => new Builds($root), $this->currentRoots());
+        return array_map($this->buildsOf(...), $this->currentSets());
     }
 
     /** @return list<Builds> */
     public function otherBuilds(): array
     {
-        return array_map(
-            static fn (string $root): Builds => new Builds($root),
-            array_values(array_diff(Builds::roots($this->configuredCacheDir()), $this->currentRoots())),
-        );
+        return array_map($this->buildsOf(...), array_values(array_diff(Builds::sets($this->buildsBase()), $this->currentSets())));
+    }
+
+    private function buildsOf(string $set): Builds
+    {
+        return new Builds(Builds::root($this->buildsBase(), $set), Builds::root($this->configuredCacheDir(), $set));
     }
 
     /** @return list<string> */
     public function strayAssets(): array
     {
-        return Builds::strays($this->configuredCacheDir(), $this->getProjectDir().self::PUBLIC.rtrim(self::ASSETS_ROOT, '/'));
+        return Builds::strays($this->buildsBase(), $this->getProjectDir().self::PUBLIC.rtrim(self::ASSETS_ROOT, '/'));
     }
 
     public function preview(): Preview
     {
-        return new Preview($this->configuredCacheDir().self::PREVIEW);
+        return new Preview($this->buildsBase().self::PREVIEW);
     }
 
     public function previewed(): ?string
@@ -145,7 +167,7 @@ abstract class Kernel extends BaseKernel
         parent::shutdown();
         $this->held?->release();
         $this->held = null;
-        $this->cacheDir = null;
+        $this->buildDir = null;
     }
 
     public function modules(): Selection
@@ -213,7 +235,7 @@ abstract class Kernel extends BaseKernel
     }
 
     /** @return list<string> */
-    private function currentRoots(): array
+    private function currentSets(): array
     {
         $kept = $this->preview()->read();
         try {
@@ -222,12 +244,12 @@ abstract class Kernel extends BaseKernel
             $preview = null;
         }
 
-        return [$this->buildsRoot(), ...null === $preview ? [] : [Builds::root($this->configuredCacheDir(), $preview)]];
+        return [$this->modules()->id(), ...null === $preview ? [] : [$preview]];
     }
 
     private function selectionFile(): string
     {
-        return $this->configuredCacheDir().self::SELECTION;
+        return $this->buildsBase().self::SELECTION;
     }
 
     private function configureContainer(ContainerConfigurator $container): void
@@ -275,11 +297,6 @@ abstract class Kernel extends BaseKernel
     protected function getKernelParameters(): array
     {
         return parent::getKernelParameters() + [self::ASSETS => self::ASSETS_ROOT.$this->mark('', '/')];
-    }
-
-    private function buildsRoot(): string
-    {
-        return Builds::root($this->configuredCacheDir(), $this->modules()->id());
     }
 
     private function mark(string $before, string $after = ''): string
