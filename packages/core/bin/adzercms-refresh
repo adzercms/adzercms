@@ -78,7 +78,7 @@ fi
 exchanging=1
 if [ -n "$revision" ]; then
     before=$(git rev-parse HEAD)
-    ADZERCMS_REFRESHED=$root git merge --ff-only --quiet "$revision"
+    git -c core.hooksPath=/dev/null merge --ff-only --quiet "$revision"
 fi
 # shellcheck disable=SC2086
 (IFS=$nl && set -f && exec "$next/vendor/bin/adzercms-adopt" "$next" $sets)
@@ -90,3 +90,4 @@ if [ -z "$held" ]; then
 fi
 
 bin/php bin/console doctrine:schema:validate || true
+[ "$before" = "$revision" ] || env -u ADZERCMS_ENTRY -u APP_BUILD ADZERCMS_REFRESHED="$root" git hook run --ignore-missing post-merge -- 0 || true

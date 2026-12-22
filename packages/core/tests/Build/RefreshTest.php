@@ -191,14 +191,14 @@ final class RefreshTest extends TestCase
 
         $calls = $this->refresh(null, '--revision', 'revision');
         $copied = file($this->root.'/copied', \FILE_IGNORE_NEW_LINES) ?: [];
-        $steps = ['copy bin/console asset-map:compile --no-interaction', 'bin/console adzercms:failing next/var/failing/1', 'merged '.$this->root, 'bin/console adzercms:cache --migrate --failing=next/var/failing/1'];
+        $steps = ['copy bin/console asset-map:compile --no-interaction', 'bin/console adzercms:failing next/var/failing/1', 'bin/console adzercms:cache --migrate --failing=next/var/failing/1', 'bin/console adzercms:cache --prune', 'merged '.$this->root];
 
         self::assertSame(
             [true, false, false, 'revised', 'edited'],
             [\in_array('./src/Added.php', $copied, true), \in_array('./src/Removed.php', $copied, true), \in_array('./src/Dropped.php', $copied, true), file_get_contents($this->root.'/var/checked/Kernel.php'), file_get_contents($this->root.'/var/checked/Edited.php')],
             'the copy is the live tree after the fast-forward: the revision over the uncommitted edits of the tree',
         );
-        self::assertSame($steps, array_values(array_intersect($calls, $steps)), 'the live tree fast-forwards after the copy builds and its own build answers for its pages, its merge hook sees the refresh done');
+        self::assertSame($steps, array_values(array_intersect($calls, $steps)), 'the live tree switches after the copy builds and its own build answers for its pages, its merge hook runs once the site is open and sees the refresh done');
         self::assertSame([$revision, 'revised'], [$git('rev-parse', 'HEAD'), file_get_contents($this->root.'/src/Kernel.php')]);
     }
 
