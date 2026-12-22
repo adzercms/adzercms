@@ -883,6 +883,12 @@
         <target>Width</target>
       </segment>
     </unit>
+    <unit id="pages.style.z-index">
+      <segment>
+        <source>pages.style.z-index</source>
+        <target>Layer</target>
+      </segment>
+    </unit>
     <unit id="pages.tab.menu">
       <segment>
         <source>pages.tab.menu</source>

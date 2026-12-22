@@ -82,6 +82,7 @@ final class StyleTest extends SchemaTestCase
         yield 'property outside the list' => [['' => ['desktop' => ['display' => 'none']]]];
         yield 'placement outside its words' => [['title' => ['desktop' => ['position' => 'fixed']]]];
         yield 'place of the block itself' => [['' => ['desktop' => ['left' => '10%']]]];
+        yield 'layer outside the whole numbers' => [['title' => ['desktop' => ['z-index' => '1.5']]]];
         yield 'value outside the form of its property' => [['' => ['desktop' => ['color' => '#fff;background:url(//x)']]]];
         yield 'unknown screen width' => [['' => ['watch' => ['color' => '#fff']]]];
         yield 'element key outside its form' => [['Title}' => ['desktop' => ['color' => '#fff']]]];

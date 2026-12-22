@@ -10,5 +10,6 @@ enum Kind: string
     case Length = 'length';
     case Choice = 'choice';
     case Fraction = 'fraction';
+    case Order = 'order';
     case Picture = 'picture';
 }

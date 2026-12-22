@@ -48,6 +48,10 @@ const SPAN = 480;
 const ARROWS = {left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1]};
 const LEAP = 10;
 const FRAME = '.gjs-frame-wrapper';
+const SELECTING = 'command:run:select-comp';
+const LAYER = 'z-index';
+const LAYERS = {raise: at => at + 1, lower: at => at - 1, front: (at, last) => last, back: () => 0};
+const ACTION = 'data-action';
 
 const root = document.querySelector('[data-builder]');
 const blocks = JSON.parse(root.dataset.blocks);
@@ -213,6 +217,7 @@ const field = ({property, label, kind, keywords, units, signed}) => ({
             fromStyle: (style, {name}) => ({src: LAYERED.exec(style[name] ?? '')?.[1] ?? ''}),
         },
         fraction: {type: 'slider', min: 0, max: 1, step: 0.01},
+        order: {type: 'number', min: 0, max: 999},
         length: {type: 'number', units, fixedValues: keywords.map(({id}) => id), ...(signed ? {} : {min: 0})},
     }[kind],
 });
@@ -418,6 +423,27 @@ const grow = body => {
     }
 };
 
+const layer = component => Number(computed(component).zIndex) || 0;
+
+const restack = (component, move) => {
+    const order = component.parent().components().filter(lifted).sort((one, other) => layer(one) - layer(other));
+    const from = order.indexOf(component);
+    order.splice(from, 1);
+    order.splice(Math.max(0, Math.min(order.length, move(from, order.length))), 0, component);
+    order.forEach((one, at) => layer(one) === at || dress(one, {[LAYER]: String(at)}));
+};
+
+const item = (action, command) => ({label: icons[action], attributes: {title: actions[action], [ACTION]: action}, command});
+
+const tools = component => {
+    const shown = component.get('toolbar');
+    const own = shown.filter(({attributes: given}) => !Object.hasOwn(LAYERS, given?.[ACTION]));
+    if (lifted(component) !== shown.length > own.length) {
+        component.set({toolbar: lifted(component) ? [...Object.keys(LAYERS).map(action => item(action, `builder-${action}`)), ...own] : own}, {noUndo: true});
+        component.emitUpdate('toolbar');
+    }
+};
+
 const pointed = () => container().findType(BODY).find(body => {
     const {left, right, top, bottom} = box(body);
 
@@ -436,6 +462,12 @@ const land = component => {
     if (widest.id !== editor.getDevice()) {
         const under = others.length > 0 ? on(widest, () => Math.max(...others.map(one => box(one).bottom)) - box(body).top) : place.top;
         put(component, {...place, top: under}, {screen: widest});
+    }
+    for (const screen of screens) {
+        const [own, front] = on(screen, () => [layer(component), Math.max(0, ...others.filter(lifted).map(layer))]);
+        if (front > own) {
+            dress(component, {[LAYER]: String(front)}, {screen});
+        }
     }
     grow(body);
 };
@@ -463,7 +495,6 @@ const setup = editor => {
     types.addType(BLOCK, {model: {
         defaults: {draggable: (source, target) => target.get('type') === BLOCKS, droppable: false, copyable: false, editable: false, unstylable: placement, traits: []},
         init() {
-            const item = (action, command) => ({label: icons[action], attributes: {title: actions[action], 'data-action': action}, command});
             this.set('toolbar', [
                 ...(this.get('block').dialog ? [item('edit', VALUES)] : []),
                 item('up', UP),
@@ -516,6 +547,14 @@ const setup = editor => {
         adding = ed.getSelected().index() + 1;
         library.showModal();
     }});
+
+    for (const [action, move] of Object.entries(LAYERS)) {
+        editor.Commands.add(`builder-${action}`, {run: ed => restack(ed.getSelected(), move)});
+    }
+    const layered = component => component && ELEMENTS.has(component.get('type')) && tools(component);
+    editor.on('component:select:before', layered);
+    editor.on('frame:updated undo redo', () => layered(editor.getSelected()));
+    editor.on(SELECTING, () => editor.getSelected()?.emitUpdate('toolbar'));
 
     editor.AssetManager.addType(PICTURE_ASSET, {view: {
         template() {

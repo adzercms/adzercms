@@ -55,6 +55,12 @@
         <target>Добавить блок ниже</target>
       </segment>
     </unit>
+    <unit id="builder.action.back">
+      <segment>
+        <source>builder.action.back</source>
+        <target>Под всеми</target>
+      </segment>
+    </unit>
     <unit id="builder.action.copy">
       <segment>
         <source>builder.action.copy</source>
@@ -65,6 +71,24 @@
       <segment>
         <source>builder.action.down</source>
         <target>Ниже</target>
+      </segment>
+    </unit>
+    <unit id="builder.action.front">
+      <segment>
+        <source>builder.action.front</source>
+        <target>Поверх всех</target>
+      </segment>
+    </unit>
+    <unit id="builder.action.lower">
+      <segment>
+        <source>builder.action.lower</source>
+        <target>Слой ниже</target>
+      </segment>
+    </unit>
+    <unit id="builder.action.raise">
+      <segment>
+        <source>builder.action.raise</source>
+        <target>Слой выше</target>
       </segment>
     </unit>
     <unit id="builder.action.up">

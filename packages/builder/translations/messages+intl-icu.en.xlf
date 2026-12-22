@@ -55,6 +55,12 @@
         <target>Add a block below</target>
       </segment>
     </unit>
+    <unit id="builder.action.back">
+      <segment>
+        <source>builder.action.back</source>
+        <target>Send to back</target>
+      </segment>
+    </unit>
     <unit id="builder.action.copy">
       <segment>
         <source>builder.action.copy</source>
@@ -65,6 +71,24 @@
       <segment>
         <source>builder.action.down</source>
         <target>Move down</target>
+      </segment>
+    </unit>
+    <unit id="builder.action.front">
+      <segment>
+        <source>builder.action.front</source>
+        <target>Bring to front</target>
+      </segment>
+    </unit>
+    <unit id="builder.action.lower">
+      <segment>
+        <source>builder.action.lower</source>
+        <target>Layer down</target>
+      </segment>
+    </unit>
+    <unit id="builder.action.raise">
+      <segment>
+        <source>builder.action.raise</source>
+        <target>Layer up</target>
       </segment>
     </unit>
     <unit id="builder.action.up">

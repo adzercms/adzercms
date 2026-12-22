@@ -16,11 +16,13 @@ enum Property: string implements Titled
     private const NUMBER = '\d{1,4}(?:\.\d{1,2})?';
     private const COLOR = '#[0-9a-f]{3,4}|#[0-9a-f]{6}|#[0-9a-f]{8}|rgba?\(\d{1,3}, ?\d{1,3}, ?\d{1,3}(?:, ?(?:0|1|0?\.\d{1,3}))?\)';
     private const FRACTION = '0|1|0?\.\d{1,2}';
+    private const ORDER = '\d{1,3}';
     private const PICTURE = '[0-9a-f]{32}\.webp';
 
     case Position = 'position';
     case Left = 'left';
     case Top = 'top';
+    case Layer = 'z-index';
     case Color = 'color';
     case Background = 'background-color';
     case Picture = 'background-image';
@@ -73,6 +75,7 @@ enum Property: string implements Titled
             self::Position, self::FontWeight, self::FontStyle, self::TextAlign, self::TextTransform, self::TextDecoration, self::BorderStyle,
             self::PictureSize, self::PicturePosition, self::PictureRepeat, self::PictureScroll => Kind::Choice,
             self::Opacity => Kind::Fraction,
+            self::Layer => Kind::Order,
             default => Kind::Length,
         };
     }
@@ -80,7 +83,7 @@ enum Property: string implements Titled
     public function group(): Group
     {
         return match ($this) {
-            self::Position, self::Left, self::Top => Group::Place,
+            self::Position, self::Left, self::Top, self::Layer => Group::Place,
             self::Color, self::FontSize, self::FontWeight, self::FontStyle, self::LineHeight, self::LetterSpacing, self::TextAlign, self::TextTransform, self::TextDecoration => Group::Text,
             self::Background, self::Picture, self::Overlay, self::PictureSize, self::PicturePosition, self::PictureRepeat, self::PictureScroll => Group::Background,
             self::BorderColor, self::BorderWidth, self::BorderStyle, self::BorderRadius, self::Opacity => Group::Decoration,
@@ -139,6 +142,7 @@ enum Property: string implements Titled
             Kind::Picture => [self::PICTURE],
             Kind::Choice => [],
             Kind::Fraction => [self::FRACTION],
+            Kind::Order => [self::ORDER],
             Kind::Length => [($this->signed() ? '-?' : '').'(?:0|'.self::NUMBER.'(?:'.implode('|', array_map($quoted, $this->units())).'))'],
         };
 

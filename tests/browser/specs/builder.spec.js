@@ -119,6 +119,7 @@ test.describe('a page of the site', () => {
         const frame = page.locator('iframe.gjs-frame');
         const screens = JSON.parse(await page.locator('[data-builder]').getAttribute('data-screens'));
         const room = await page.locator('[data-canvas]').boundingBox();
+        await canvas(page).locator(READY).first().waitFor();
 
         await page.evaluate(() => {
             document.body.append(Object.assign(document.createElement('div'), { style: 'width: 200vw; height: 200vh' }));
@@ -637,6 +638,43 @@ test.describe('a page of the site', () => {
         expect(sent[0].blocks[0].style, 'saving sends both places of an element').toMatchObject({ e1: { desktop: place, phone: place }, e2: { desktop: place, phone: place } });
     });
 
+    test('[ACMS-BLD-0044][ACMS-PAGE-0033][ACMS-FLOW-0022] a free element goes over and under its neighbours by the actions of its panel, a new one stands over them', async ({ page }) => {
+        const root = page.locator('[data-builder]');
+        const blocks = JSON.parse(await root.getAttribute('data-blocks'));
+        const free = await root.getAttribute('data-free');
+        test.skip(!JSON.parse(await root.getAttribute('data-types')).some((one) => one.type === free), 'the instance has no free block');
+        const ready = canvas(page).locator(READY);
+        const body = ready.first().locator('.site-free-body');
+        const elements = body.locator('> [data-element]');
+        const action = (name) => page.locator(`.gjs-toolbar-item[data-action="${name}"]`);
+        const order = () => elements.evaluateAll((nodes) => nodes
+            .map((node, at) => [Number(getComputedStyle(node).zIndex) || 0, at, node.dataset.element])
+            .sort(([one, before], [other, after]) => one - other || before - after).map(([, , key]) => key));
+
+        const head = await still(ready.first());
+        await drop(page, `[data-type="${free}"]`, { x: head.x + head.width / 2, y: head.y + head.height / 4 });
+        await expect(ready).toHaveCount(blocks.length + 1);
+        const room = await still(body);
+        for (const [at, kind] of ['text', 'button', 'box'].entries()) {
+            await drop(page, `[data-element-kind="${kind}"]`, { x: room.x + room.width / 4, y: room.y + 20 + at * 90 });
+            await expect(elements).toHaveCount(at + 1);
+        }
+        expect(await order(), 'a new element stands over the others').toEqual(['e1', 'e2', 'e3']);
+
+        await elements.first().click();
+        for (const [name, layers] of [['raise', ['e2', 'e1', 'e3']], ['front', ['e2', 'e3', 'e1']], ['lower', ['e2', 'e1', 'e3']], ['back', ['e1', 'e2', 'e3']], ['front', ['e2', 'e3', 'e1']]]) {
+            await action(name).click();
+            await expect.poll(order, `the action "${name}" moves the element`).toEqual(layers);
+        }
+        await drop(page, '[data-element-kind="line"]', { x: room.x + room.width / 4, y: room.y + room.height - 20 });
+        await expect.poll(order, 'the next element stands over the layers').toEqual(['e2', 'e3', 'e1', 'e4']);
+
+        const sent = await saving(page);
+        await page.click('[data-save-document]');
+        await expect(page.locator('[data-status]')).toHaveText('saved');
+        expect(sent[0].blocks[0].style, 'saving sends the layers').toMatchObject({ e3: { desktop: { 'z-index': '1' } }, e1: { desktop: { 'z-index': '2' } }, e4: { desktop: { 'z-index': '2' } } });
+    });
+
     test('[ACMS-BLD-0041][ACMS-FLOW-0022] the first element taken out of the flow keeps the places of its neighbours, undo returns the flow', async ({ page }) => {
         const root = page.locator('[data-builder]');
         const blocks = JSON.parse(await root.getAttribute('data-blocks'));
@@ -655,8 +693,12 @@ test.describe('a page of the site', () => {
         const flow = await places();
         const height = await canvas(page).locator(`#${target.anchor}`).evaluate((node) => node.offsetHeight);
         const moved = await elements.first().boundingBox();
+        await elements.first().click();
+        await expect(page.locator('.gjs-toolbar-item').first(), 'the element shows its panel').toBeVisible();
+        await expect(page.locator('.gjs-toolbar-item[data-action="front"]'), 'an element of the flow has no layers').toHaveCount(0);
         await pull(page, { x: moved.x + moved.width / 2, y: moved.y + moved.height / 2 }, { x: 30, y: 0 });
         await expect(elements.first()).toHaveCSS('position', 'absolute');
+        await expect(page.locator('.gjs-toolbar-item[data-action="front"]'), 'a free one has').toBeVisible();
         const near = (await places()).slice(1).flatMap((one, at) => one.map((value, axis) => Math.abs(value - flow[at + 1][axis])));
         expect(Math.max(...near), 'the neighbours stay in their places').toBeLessThanOrEqual(1);
         expect(await canvas(page).locator(`#${target.anchor}`).evaluate((node) => node.offsetHeight), 'the block keeps its height').toBeGreaterThanOrEqual(height);
