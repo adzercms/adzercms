@@ -373,12 +373,6 @@
         <target>Адрес: / либо слова из строчных букв, цифр и дефиса через /</target>
       </segment>
     </unit>
-    <unit id="pages.refusal.picture">
-      <segment>
-        <source>pages.refusal.picture</source>
-        <target>{field}: картинка не найдена, загрузите её снова</target>
-      </segment>
-    </unit>
     <unit id="pages.refusal.path_former">
       <segment>
         <source>pages.refusal.path_former</source>
@@ -395,6 +389,12 @@
       <segment>
         <source>pages.refusal.path_route</source>
         <target>Адрес {path} занят разделом сайта либо кабинета</target>
+      </segment>
+    </unit>
+    <unit id="pages.refusal.picture">
+      <segment>
+        <source>pages.refusal.picture</source>
+        <target>{field}: картинка не найдена, загрузите её снова</target>
       </segment>
     </unit>
     <unit id="pages.refusal.style">
@@ -511,6 +511,12 @@
         <target>Рамка</target>
       </segment>
     </unit>
+    <unit id="pages.style.group.place">
+      <segment>
+        <source>pages.style.group.place</source>
+        <target>Место</target>
+      </segment>
+    </unit>
     <unit id="pages.style.group.size">
       <segment>
         <source>pages.style.group.size</source>
@@ -527,6 +533,18 @@
       <segment>
         <source>pages.style.group.text</source>
         <target>Текст</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.height">
+      <segment>
+        <source>pages.style.height</source>
+        <target>Высота</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.left">
+      <segment>
+        <source>pages.style.left</source>
+        <target>Слева</target>
       </segment>
     </unit>
     <unit id="pages.style.letter-spacing">
@@ -607,6 +625,12 @@
         <target>Внутренний отступ сверху</target>
       </segment>
     </unit>
+    <unit id="pages.style.position">
+      <segment>
+        <source>pages.style.position</source>
+        <target>Размещение</target>
+      </segment>
+    </unit>
     <unit id="pages.style.text-align">
       <segment>
         <source>pages.style.text-align</source>
@@ -623,6 +647,12 @@
       <segment>
         <source>pages.style.text-transform</source>
         <target>Регистр</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.top">
+      <segment>
+        <source>pages.style.top</source>
+        <target>Сверху</target>
       </segment>
     </unit>
     <unit id="pages.style.value.100">
@@ -677,6 +707,12 @@
       <segment>
         <source>pages.style.value.900</source>
         <target>900 — чёрный</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.value.absolute">
+      <segment>
+        <source>pages.style.value.absolute</source>
+        <target>Свободно</target>
       </segment>
     </unit>
     <unit id="pages.style.value.auto">
@@ -809,6 +845,12 @@
       <segment>
         <source>pages.style.value.solid</source>
         <target>Сплошная</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.value.static">
+      <segment>
+        <source>pages.style.value.static</source>
+        <target>В потоке</target>
       </segment>
     </unit>
     <unit id="pages.style.value.top">

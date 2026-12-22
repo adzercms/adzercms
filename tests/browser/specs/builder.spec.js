@@ -40,6 +40,43 @@ const hold = (page, line) => expect.poll(
     'the placeholder shows the place before the release',
 ).toBeLessThan(5);
 
+const drop = async (page, from, { x, y }) => {
+    await page.locator(`[data-palette] ${from}`).hover();
+    await page.mouse.down();
+    await page.mouse.move(x, y, { steps: 10 });
+    await page.mouse.move(x, y);
+    await expect.poll(() => page.locator('.gjs-placeholder').evaluateAll((nodes) => nodes.some((node) => node.style.display === 'block')), 'the block takes the element').toBe(true);
+    await page.mouse.up();
+};
+
+const pull = async (page, { x, y }, by) => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + by.x, y + by.y, { steps: 10 });
+    await page.mouse.up();
+};
+
+const still = async (element) => {
+    let last = '';
+    await expect.poll(async () => {
+        const before = last;
+        last = JSON.stringify(await element.boundingBox());
+        return last === before;
+    }, 'the canvas takes its width').toBe(true);
+
+    return element.boundingBox();
+};
+
+const stands = (element, { x, y }, message) => expect.poll(async () => {
+    const place = await element.boundingBox();
+    return Math.max(Math.abs(place.x - x), Math.abs(place.y - y));
+}, message).toBeLessThan(6);
+
+const used = (element) => element.evaluate((node) => {
+    const { left, top } = node.ownerDocument.defaultView.getComputedStyle(node);
+    return { left: parseFloat(left), top: parseFloat(top) };
+});
+
 const served = async (page, address, absent) => {
     test.skip(!(await page.request.get(address)).ok(), absent);
     await page.goto(address);
@@ -415,7 +452,8 @@ test.describe('a page of the site', () => {
 
         await drag('[data-element-kind="text"]', body);
         await expect(body.locator('[data-element]')).toHaveCount(1);
-        await drag('[data-element-kind="button"]', body, true);
+        const room = await body.boundingBox();
+        await drop(page, '[data-element-kind="button"]', { x: room.x + room.width / 4, y: room.y + room.height * 3 / 4 });
         await expect(body.locator('[data-element]'), 'the elements go into the free block').toHaveCount(2);
 
         const text = body.locator('.prose[data-element]');
@@ -477,6 +515,99 @@ test.describe('a page of the site', () => {
         await page.mouse.up();
         await expect(page.locator('[data-pictures-panel]'), 'a dropped picture opens the panel of pictures').toBeVisible();
         await expect(ready.first().locator('.site-free-body > img[data-element]')).toHaveCount(1);
+    });
+
+    test('[ACMS-BLD-0040][ACMS-BLD-0042][ACMS-BLD-0043][ACMS-PAGE-0033][ACMS-FLOW-0022] an element of a free block stands where it is dropped, goes by the mouse and the arrows, takes its size by the edges, a phone keeps a place of its own', async ({ page }) => {
+        const root = page.locator('[data-builder]');
+        const blocks = JSON.parse(await root.getAttribute('data-blocks'));
+        const free = await root.getAttribute('data-free');
+        test.skip(!JSON.parse(await root.getAttribute('data-types')).some((one) => one.type === free), 'the instance has no free block');
+        const ready = canvas(page).locator(READY);
+        const body = ready.first().locator('.site-free-body');
+        const text = body.locator('.prose[data-element]');
+
+        const head = await still(ready.first());
+        await drop(page, `[data-type="${free}"]`, { x: head.x + head.width / 2, y: head.y + head.height / 4 });
+        await expect(ready).toHaveCount(blocks.length + 1);
+
+        const room = await still(body);
+        await drop(page, '[data-element-kind="text"]', { x: room.x + room.width / 4, y: room.y + room.height / 3 });
+        await expect(text).toHaveCSS('position', 'absolute');
+        await stands(text, { x: room.x + room.width / 4, y: room.y + room.height / 3 }, 'the element stands at the pointer of the drop');
+        expect((await body.boundingBox()).height, 'the block keeps the height it was shown with').toBeCloseTo(room.height, -1);
+
+        const before = await text.boundingBox();
+        await pull(page, { x: before.x + before.width / 2, y: before.y + before.height / 2 }, { x: 60, y: 70 });
+        await stands(text, { x: before.x + 60, y: before.y + 70 }, 'the element goes with the mouse');
+
+        const set = await used(text);
+        await page.keyboard.press('ArrowRight');
+        await page.keyboard.press('Shift+ArrowUp');
+        await expect.poll(async () => Math.round((await used(text)).left - set.left), 'an arrow moves the element by a pixel').toBe(1);
+        expect(Math.round((await used(text)).top - set.top), 'an arrow with Shift moves it by ten').toBe(-10);
+
+        const edge = await page.locator('.gjs-resizer-h-cr').boundingBox();
+        await pull(page, { x: edge.x + edge.width / 2, y: edge.y + edge.height / 2 }, { x: -40, y: 0 });
+        await expect.poll(async () => Math.round((await text.boundingBox()).width - before.width), 'the edge takes the width of the element').toBeLessThan(-30);
+
+        const place = await used(text);
+        await page.click('[data-screen="phone"]');
+        await expect.poll(async () => (await used(text)).left, 'the place is a share of the width').toBeLessThan(place.left);
+        const narrow = await still(text);
+        const floor = await ready.first().boundingBox();
+        await pull(page, { x: narrow.x + narrow.width / 2, y: narrow.y + 8 }, { x: 0, y: floor.y + floor.height - narrow.y });
+        await expect.poll(async () => (await ready.first().boundingBox()).height, 'the block grows down to the element').toBeGreaterThan(floor.height + 10);
+        await page.click('[data-screen="desktop"]');
+        await expect.poll(async () => Object.values(await used(text)).map(Math.round), 'the place of a phone stays on its width').toEqual(Object.values(place).map(Math.round));
+
+        const sent = await saving(page);
+        await page.click('[data-save-document]');
+        await expect(page.locator('[data-status]')).toHaveText('saved');
+        const share = expect.stringMatching(/^\d+(\.\d+)?%$/);
+        const pixels = expect.stringMatching(/^\d+px$/);
+        expect(sent[0].blocks[0].style, 'saving sends the places of every width and the height of the block').toEqual({
+            '': { desktop: { 'min-height': pixels }, phone: { 'min-height': pixels } },
+            e1: { desktop: { position: 'absolute', left: share, top: pixels, width: share }, phone: { position: 'absolute', left: share, top: pixels } },
+        });
+    });
+
+    test('[ACMS-BLD-0041][ACMS-FLOW-0022] the first element taken out of the flow keeps the places of its neighbours, undo returns the flow', async ({ page }) => {
+        const root = page.locator('[data-builder]');
+        const blocks = JSON.parse(await root.getAttribute('data-blocks'));
+        const free = await root.getAttribute('data-free');
+        const target = blocks.find((block) => block.type === free && JSON.parse(block.values.elements ?? '[]').length > 1 && !JSON.stringify(block.style).includes('"position"'));
+        test.skip(!target, 'the page has no free block with elements in the flow');
+        const elements = canvas(page).locator(`#${target.anchor} .site-free-body > [data-element]`);
+        const places = () => elements.evaluateAll((nodes) => nodes.map((node) => {
+            const { left, top, width } = node.getBoundingClientRect();
+            const from = node.parentElement.getBoundingClientRect();
+            return [left - from.left, top - from.top, width].map(Math.round);
+        }));
+
+        await elements.first().scrollIntoViewIfNeeded();
+        await still(elements.first());
+        const flow = await places();
+        const height = await canvas(page).locator(`#${target.anchor}`).evaluate((node) => node.offsetHeight);
+        const moved = await elements.first().boundingBox();
+        await pull(page, { x: moved.x + moved.width / 2, y: moved.y + moved.height / 2 }, { x: 30, y: 0 });
+        await expect(elements.first()).toHaveCSS('position', 'absolute');
+        const near = (await places()).slice(1).flatMap((one, at) => one.map((value, axis) => Math.abs(value - flow[at + 1][axis])));
+        expect(Math.max(...near), 'the neighbours stay in their places').toBeLessThanOrEqual(1);
+        expect(await canvas(page).locator(`#${target.anchor}`).evaluate((node) => node.offsetHeight), 'the block keeps its height').toBeGreaterThanOrEqual(height);
+
+        const block = canvas(page).locator(`#${target.anchor}`);
+        await expect(elements.first()).toHaveClass(/gjs-selected/);
+        await block.click({ position: { x: 5, y: 5 } });
+        await expect(block).toHaveClass(/gjs-selected/);
+        const taken = await block.boundingBox();
+        const edge = await page.locator('.gjs-resizer-h-bc').boundingBox();
+        await pull(page, { x: edge.x + edge.width / 2, y: edge.y + edge.height / 2 }, { x: 0, y: 40 });
+        await expect.poll(async () => (await block.boundingBox()).height, 'the lower edge of the block takes its height').toBeGreaterThan(taken.height + 30);
+
+        await page.click('[data-undo]');
+        await page.click('[data-undo]');
+        await expect(elements.first(), 'one undo of the move returns the flow').toHaveCSS('position', 'static');
+        await expect.poll(places).toEqual(flow);
     });
 });
 

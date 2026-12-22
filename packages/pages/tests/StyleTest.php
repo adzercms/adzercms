@@ -66,6 +66,7 @@ final class StyleTest extends SchemaTestCase
 
     /** @param array<mixed> $rules */
     #[Group('ACMS-PAGE-0024')]
+    #[Group('ACMS-PAGE-0033')]
     #[DataProvider('refused')]
     public function testStyleOutsideItsListIsRefused(array $rules): void
     {
@@ -78,7 +79,9 @@ final class StyleTest extends SchemaTestCase
     /** @return iterable<string, array{array<mixed>}> */
     public static function refused(): iterable
     {
-        yield 'property outside the list' => [['' => ['desktop' => ['position' => 'fixed']]]];
+        yield 'property outside the list' => [['' => ['desktop' => ['display' => 'none']]]];
+        yield 'placement outside its words' => [['title' => ['desktop' => ['position' => 'fixed']]]];
+        yield 'place of the block itself' => [['' => ['desktop' => ['left' => '10%']]]];
         yield 'value outside the form of its property' => [['' => ['desktop' => ['color' => '#fff;background:url(//x)']]]];
         yield 'unknown screen width' => [['' => ['watch' => ['color' => '#fff']]]];
         yield 'element key outside its form' => [['Title}' => ['desktop' => ['color' => '#fff']]]];

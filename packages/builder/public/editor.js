@@ -38,6 +38,15 @@ const PARAGRAPHS = new Set(['p', 'div', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'
 const SHADE = 'var(--overlay)';
 const LAYERED = /url\("([^"]*)"\)$/;
 const COVER = {'background-size': 'cover', 'background-position': 'center', 'background-repeat': 'no-repeat'};
+const PLACE = 'place';
+const FREE = 'absolute';
+const DRAG = 'core:component-drag';
+const HEIGHT = 'min-height';
+const EDGES = ['tl', 'tc', 'tr', 'cl', 'cr', 'bl', 'bc', 'br'];
+const CROPPED = new Set([PICTURE, BOX]);
+const SPAN = 480;
+const ARROWS = {left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1]};
+const LEAP = 10;
 
 const root = document.querySelector('[data-builder]');
 const blocks = JSON.parse(root.dataset.blocks);
@@ -54,6 +63,7 @@ const icons = Object.fromEntries([...root.querySelectorAll('template[data-icon]'
 const canvas = root.querySelector('[data-canvas]');
 const library = root.querySelector('[data-library]');
 const pictured = new Set(sectors.flatMap(({properties}) => properties.filter(({kind}) => kind === 'picture').map(({property}) => property)));
+const placement = sectors.find(({id}) => id === PLACE).properties.map(({property}) => property);
 const anchors = new Set(blocks.map(block => block.anchor));
 const record = document.getElementById('record');
 const panel = root.querySelector('[data-pictures-panel]');
@@ -68,6 +78,7 @@ let editing = null;
 let picking = null;
 let fresh = 0;
 let adding = null;
+let pointer = null;
 
 const page = new DOMParser().parseFromString(await (await fetch(root.dataset.frame, {headers: {'X-Requested-With': 'XMLHttpRequest'}})).text(), 'text/html');
 const end = page.querySelector('[data-builder-end]');
@@ -323,15 +334,110 @@ const nodeOf = component => {
     }[component.get('type')]();
 };
 
+const box = component => component.getEl().getBoundingClientRect();
+
+const computed = component => {
+    const el = component.getEl();
+
+    return el.ownerDocument.defaultView.getComputedStyle(el);
+};
+
+const share = (value, whole) => `${Number((value / whole * 100).toFixed(2))}%`;
+
+const pixels = value => `${Math.round(value)}px`;
+
+const rule = (component, screen) => editor.Css.getIdRule(component.getId(), {mediaText: media(screen)})?.getStyle() ?? {};
+
+const dress = (component, style, {screen = screens.find(({id}) => id === editor.getDevice()), partial = false} = {}) =>
+    component.setStyle({...rule(component, screen), ...style}, {mediaText: media(screen), avoidStore: partial});
+
+const topmost = component => component.parent()?.get('type') === BODY;
+
+const lifted = component => topmost(component) && computed(component).position === FREE;
+
+const freed = (component, last) => screens.slice(0, screens.indexOf(last) + 1).reduce((position, screen) => rule(component, screen).position ?? position, '') === FREE;
+
+const spot = component => {
+    const {left, top} = computed(component);
+
+    return {left: parseFloat(left), top: parseFloat(top)};
+};
+
+const put = (component, {left, top, width}, options) => {
+    const room = box(component.parent()).width;
+    dress(component, {position: FREE, left: share(left, room), top: pixels(top), ...(width === undefined ? {} : {width: share(width, room)})}, options);
+};
+
+const loosen = (body, partial = false) => {
+    const flowing = body.components().filter(one => !lifted(one));
+    if (flowing.length === 0 && body.components().length > 0) {
+        return [];
+    }
+    const block = body.closestType(BLOCK);
+    const height = block.getEl().offsetHeight;
+    const inside = one => {
+        const [own, whole] = [box(one), box(body)];
+
+        return {left: own.left - whole.left, top: own.top - whole.top, width: own.width};
+    };
+    const places = flowing.map(inside);
+    flowing.forEach((one, at) => {
+        const {left, top, width} = places[at];
+        put(one, {left: 0, top: 0, ...(one.get('type') === BUTTON ? {} : {width})}, {partial});
+        const now = inside(one);
+        put(one, {left: left - now.left, top: top - now.top}, {partial});
+    });
+    dress(block, {[HEIGHT]: pixels(height)}, {partial});
+
+    return [...flowing, block];
+};
+
+const grow = body => {
+    const block = body.closestType(BLOCK);
+    const {bottom} = box(body);
+    const lacking = Math.max(bottom, ...body.components().filter(lifted).map(one => box(one).bottom)) - bottom;
+    if (lacking >= 1) {
+        dress(block, {[HEIGHT]: pixels(block.getEl().offsetHeight + Math.ceil(lacking))});
+    }
+};
+
+const land = component => {
+    const body = component.parent();
+    const {left, top, width: room} = box(body);
+    const natural = component.get('type') === BUTTON;
+    const width = natural ? box(component).width : Math.min(room, SPAN);
+    const place = {left: Math.max(0, Math.min(pointer.left - left, room - width)), top: Math.max(0, pointer.top - top), ...(natural ? {} : {width})};
+    const others = body.components().filter(one => one !== component);
+    const widest = screens.find(screen => others.every(other => freed(other, screen)));
+    if (widest.id !== editor.getDevice()) {
+        put(component, {...place, top: 0}, {screen: widest});
+    }
+    put(component, place);
+    grow(body);
+};
+
+const edges = component => {
+    const type = component.get('type');
+    if (type === BLOCK && component.get('block').type === free) {
+        return {keyHeight: HEIGHT, ...Object.fromEntries(EDGES.map(edge => [edge, edge === 'bc']))};
+    }
+    if (!ELEMENTS.has(type)) {
+        return false;
+    }
+    const fixed = lifted(component) ? '' : 'tl';
+
+    return Object.fromEntries(EDGES.map(edge => [edge, ![...fixed].some(side => edge.includes(side)) && (CROPPED.has(type) || edge === 'cl' || edge === 'cr')]));
+};
+
 const setup = editor => {
     const types = editor.DomComponents;
-    const placing = {draggable: (source, target) => HOLDERS.has(target.get('type')) || (loose && target.get('type') === BLOCKS && !HOLDERS.has(source.parent()?.get('type'))), copyable: false};
+    const placing = {unstylable: placement, draggable: (source, target) => HOLDERS.has(target.get('type')) || (loose && target.get('type') === BLOCKS && !HOLDERS.has(source.parent()?.get('type'))), copyable: false};
     const holding = source => ELEMENTS.has(source.get('type'));
     const never = () => false;
     types.addType(PART, {model: {defaults: LOCKED}});
     types.addType(BLOCKS, {model: {defaults: {...LOCKED, layerable: true, droppable: source => source.get('type') === BLOCK || (loose && ELEMENTS.has(source.get('type')))}}});
     types.addType(BLOCK, {model: {
-        defaults: {draggable: (source, target) => target.get('type') === BLOCKS, droppable: false, copyable: false, editable: false, traits: []},
+        defaults: {draggable: (source, target) => target.get('type') === BLOCKS, droppable: false, copyable: false, editable: false, unstylable: placement, traits: []},
         init() {
             const item = (action, command) => ({label: icons[action], attributes: {title: actions[action], 'data-action': action}, command});
             this.set('toolbar', [
@@ -346,11 +452,12 @@ const setup = editor => {
     }});
     types.addType(BODY, {model: {defaults: {...LOCKED, highlightable: true, droppable: holding}}});
     types.addType('link', {model: {defaults: {traits: [{name: 'href', label: traits.link}]}}});
-    types.addType(TEXT, {extend: 'text', isComponent: never, model: {defaults: {...placing, tagName: 'div', droppable: false, traits: []}}});
-    types.addType(PICTURE, {extend: 'image', isComponent: never, model: {defaults: {...placing, traits: [{name: 'alt', label: traits.alt}]}}});
-    types.addType(BUTTON, {extend: 'link', isComponent: never, model: {defaults: {...placing, droppable: false, traits: [{name: 'href', label: traits.link}]}}});
-    types.addType(LINE, {isComponent: never, model: {defaults: {...placing, tagName: 'hr', void: true, droppable: false, traits: []}}});
-    types.addType(BOX, {isComponent: never, model: {defaults: {...placing, tagName: 'div', droppable: holding, traits: []}}});
+    const titled = type => ({name: elements.find(({kind}) => type === `free-${kind}`).label});
+    types.addType(TEXT, {extend: 'text', isComponent: never, model: {defaults: {...placing, ...titled(TEXT), tagName: 'div', droppable: false, traits: []}}});
+    types.addType(PICTURE, {extend: 'image', isComponent: never, model: {defaults: {...placing, ...titled(PICTURE), traits: [{name: 'alt', label: traits.alt}]}}});
+    types.addType(BUTTON, {extend: 'link', isComponent: never, model: {defaults: {...placing, ...titled(BUTTON), droppable: false, traits: [{name: 'href', label: traits.link}]}}});
+    types.addType(LINE, {isComponent: never, model: {defaults: {...placing, ...titled(LINE), tagName: 'hr', void: true, droppable: false, traits: []}}});
+    types.addType(BOX, {isComponent: never, model: {defaults: {...placing, ...titled(BOX), tagName: 'div', droppable: holding, traits: []}}});
 
     editor.Commands.add('tlb-delete', {run: ed => {
         const component = ed.getSelected();
@@ -411,10 +518,75 @@ const setup = editor => {
         refusal.hidden = false;
     });
 
+    editor.Commands.add(DRAG, class extends editor.Commands.get(DRAG).constructor {
+        onStart() {
+            this.opts.onStart?.(this._getDragData());
+            this.loosened = loosen(this.target.parent(), true);
+            this.from = spot(this.target);
+        }
+
+        getPosition() {
+            return {x: this.from.left, y: this.from.top};
+        }
+
+        setPosition({x, y, end}) {
+            put(this.target, {left: x, top: y}, {partial: !end});
+            if (end) {
+                this.loosened.forEach(one => dress(one, {}));
+                grow(this.target.parent());
+                setTimeout(() => this.em.set('_cmpDrag', 0));
+            }
+        }
+    });
+    for (const [arrow, [x, y]] of Object.entries(ARROWS)) {
+        editor.Keymaps.add(`builder-${arrow}`, `${arrow}, shift+${arrow}`, (ed, sender, {event}) => {
+            const component = ed.getSelected();
+            if (component && lifted(component)) {
+                event.preventDefault();
+                const {left, top} = spot(component);
+                const step = event.shiftKey ? LEAP : 1;
+                put(component, {left: left + x * step, top: top + y * step});
+                grow(component.parent());
+            }
+        });
+    }
+    editor.on('component:resize:init', options => {
+        options.resizable = edges(options.component);
+    });
+    editor.on('component:resize:update', ({component, rect, style, updateStyle}) => {
+        if (component.get('type') === BLOCK) {
+            updateStyle({[HEIGHT]: pixels(rect.h)});
+
+            return;
+        }
+        const room = box(component.parent()).width;
+        const size = {...('width' in style ? {width: share(rect.w, room)} : {}), ...('height' in style ? {height: pixels(rect.h)} : {})};
+        if (lifted(component)) {
+            const {marginLeft, marginTop} = computed(component);
+            const {left, top} = spot(component);
+            const [x, y] = [rect.l - parseFloat(marginLeft), rect.t - parseFloat(marginTop)];
+            Object.assign(size, Math.abs(x - left) < 1 ? {} : {left: share(x, room)}, Math.abs(y - top) < 1 ? {} : {top: pixels(y)});
+        }
+        updateStyle(size);
+    });
+    const outgrown = component => lifted(component) && grow(component.parent());
+    editor.on('component:resize:end', ({component}) => outgrown(component));
+    editor.on('rte:disable', ({model}) => outgrown(model));
+    editor.on('component:update:src', component => component.getEl()?.addEventListener('load', () => outgrown(component), {once: true}));
+
     editor.on('component:add', component => {
         if (ELEMENTS.has(component.get('type'))) {
             keyed(component);
+            component.set(topmost(component) ? {dmode: FREE, unstylable: []} : {dmode: '', unstylable: placement}, {noUndo: true});
+            if (saved && component.parent().get('type') === BOX) {
+                for (const screen of screens.filter(one => placement.some(property => property in rule(component, one)))) {
+                    dress(component, Object.fromEntries(placement.map(property => [property, ''])), {screen});
+                }
+            }
         }
+    });
+    editor.on('canvas:dragover', ({clientX, clientY}) => {
+        pointer = {left: clientX, top: clientY};
     });
 
     const properties = root.querySelector('[data-properties]');
@@ -440,6 +612,11 @@ const setup = editor => {
             editor.UndoManager.start();
             if (parent.get('type') === BLOCKS) {
                 fill(null, loose, at, node);
+            } else if (parent.get('type') === BODY) {
+                loosen(parent);
+                const [added] = parent.append(element(node));
+                land(added);
+                settle(added);
             } else {
                 settle(parent.append(element(node), {at})[0]);
             }
@@ -487,12 +664,13 @@ const editor = grapesjs.init({
     height: '100%',
     width: 'auto',
     storageManager: false,
+    undoManager: {trackSelection: false},
     telemetry: false,
     cssIcons: '',
     panels: {defaults: []},
     protectedCss: '',
     canvas: {styles: [...page.head.querySelectorAll(SHEETS)].map(link => link.href)},
-    canvasCss: `${root.dataset.base}.${UNAVAILABLE}{padding:1rem;border:1px dashed;opacity:.6}.${FREE_BODY}:empty,[data-gjs-type="${BOX}"]:empty{min-height:3rem;outline:1px dashed}`,
+    canvasCss: `${root.dataset.base}.${UNAVAILABLE}{padding:1rem;border:1px dashed;opacity:.6}.${FREE_BODY}:empty,[data-gjs-type="${BOX}"]:empty{min-height:3rem;outline:1px dashed}.${FREE_BODY}:empty{min-height:20rem}`,
     deviceManager: {default: screens[0].id, devices: screens.map(({id, media, width}) => ({id, name: id, width: `${width}px`, widthMedia: media ? `${media}px` : ''}))},
     mediaCondition: 'max-width',
     domComponents: {disableTextInnerChilds: true},

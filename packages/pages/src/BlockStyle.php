@@ -6,6 +6,7 @@ namespace AdzerCMS\Pages;
 
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Pages\Entity\BlockRecord;
+use AdzerCMS\Pages\Style\Group;
 use AdzerCMS\Pages\Style\Kind;
 use AdzerCMS\Pages\Style\Property;
 use AdzerCMS\Pages\Style\Screen;
@@ -40,7 +41,7 @@ final class BlockStyle
                 }
                 foreach ($properties as $name => $value) {
                     $property = Property::tryFrom((string) $name);
-                    if (null === $property || !\is_string($value) || !$property->accepts($value)) {
+                    if (null === $property || !\is_string($value) || !$property->accepts($value) || (self::BLOCK === $target && Group::Place === $property->group())) {
                         return new Refusal(t('pages.refusal.style'));
                     }
                     if (Kind::Picture === $property->kind() && null !== $album && null === $album->path($value)) {

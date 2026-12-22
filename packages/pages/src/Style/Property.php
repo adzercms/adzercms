@@ -18,6 +18,9 @@ enum Property: string implements Titled
     private const FRACTION = '0|1|0?\.\d{1,2}';
     private const PICTURE = '[0-9a-f]{32}\.webp';
 
+    case Position = 'position';
+    case Left = 'left';
+    case Top = 'top';
     case Color = 'color';
     case Background = 'background-color';
     case Picture = 'background-image';
@@ -48,6 +51,7 @@ enum Property: string implements Titled
     case BorderRadius = 'border-radius';
     case Width = 'width';
     case MaxWidth = 'max-width';
+    case Height = 'height';
     case MinHeight = 'min-height';
     case Opacity = 'opacity';
 
@@ -66,7 +70,7 @@ enum Property: string implements Titled
         return match ($this) {
             self::Color, self::Background, self::Overlay, self::BorderColor => Kind::Color,
             self::Picture => Kind::Picture,
-            self::FontWeight, self::FontStyle, self::TextAlign, self::TextTransform, self::TextDecoration, self::BorderStyle,
+            self::Position, self::FontWeight, self::FontStyle, self::TextAlign, self::TextTransform, self::TextDecoration, self::BorderStyle,
             self::PictureSize, self::PicturePosition, self::PictureRepeat, self::PictureScroll => Kind::Choice,
             self::Opacity => Kind::Fraction,
             default => Kind::Length,
@@ -76,11 +80,12 @@ enum Property: string implements Titled
     public function group(): Group
     {
         return match ($this) {
+            self::Position, self::Left, self::Top => Group::Place,
             self::Color, self::FontSize, self::FontWeight, self::FontStyle, self::LineHeight, self::LetterSpacing, self::TextAlign, self::TextTransform, self::TextDecoration => Group::Text,
             self::Background, self::Picture, self::Overlay, self::PictureSize, self::PicturePosition, self::PictureRepeat, self::PictureScroll => Group::Background,
             self::BorderColor, self::BorderWidth, self::BorderStyle, self::BorderRadius, self::Opacity => Group::Decoration,
             self::PaddingTop, self::PaddingRight, self::PaddingBottom, self::PaddingLeft, self::MarginTop, self::MarginRight, self::MarginBottom, self::MarginLeft => Group::Spacing,
-            self::Width, self::MaxWidth, self::MinHeight => Group::Size,
+            self::Width, self::MaxWidth, self::Height, self::MinHeight => Group::Size,
         };
     }
 
@@ -88,6 +93,7 @@ enum Property: string implements Titled
     public function keywords(): array
     {
         return match ($this) {
+            self::Position => ['static', 'absolute'],
             self::Color, self::Background, self::Overlay, self::BorderColor => ['transparent'],
             self::PictureSize => ['cover', 'contain', 'auto'],
             self::PicturePosition => ['center', 'top', 'bottom', 'left', 'right'],
@@ -99,7 +105,7 @@ enum Property: string implements Titled
             self::TextTransform => ['none', 'uppercase', 'lowercase', 'capitalize'],
             self::TextDecoration => ['none', 'underline', 'line-through'],
             self::BorderStyle => ['none', 'solid', 'dashed', 'dotted'],
-            self::MarginTop, self::MarginRight, self::MarginBottom, self::MarginLeft, self::Width => ['auto'],
+            self::MarginTop, self::MarginRight, self::MarginBottom, self::MarginLeft, self::Width, self::Height => ['auto'],
             self::MaxWidth => ['none'],
             default => [],
         };
@@ -117,7 +123,7 @@ enum Property: string implements Titled
 
     public function signed(): bool
     {
-        return \in_array($this, [self::LetterSpacing, self::MarginTop, self::MarginRight, self::MarginBottom, self::MarginLeft], true);
+        return \in_array($this, [self::Left, self::Top, self::LetterSpacing, self::MarginTop, self::MarginRight, self::MarginBottom, self::MarginLeft], true);
     }
 
     public function accepts(string $value): bool
