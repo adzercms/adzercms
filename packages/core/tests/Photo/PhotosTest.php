@@ -24,6 +24,7 @@ final class PhotosTest extends KernelTestCase
     }
 
     #[Group('ACMS-CORE-0984')]
+    #[Group('ACMS-CORE-1243')]
     public function testPhotoStandsUprightWithinItsSideAsWebpWithoutMetadataAndLeaves(): void
     {
         $photos = self::service(Photos::class, 'test.'.Photos::class);
@@ -45,7 +46,7 @@ final class PhotosTest extends KernelTestCase
         self::assertFileDoesNotExist($path);
     }
 
-    #[Group('ACMS-CORE-0984')]
+    #[Group('ACMS-CORE-1243')]
     public function testFileOtherThanPictureIsRefusedByName(): void
     {
         $refusal = Photos::refusal([$this->scratch('price.txt', 'price list')]) ?? self::fail('the text is refused');

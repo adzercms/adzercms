@@ -15,7 +15,8 @@ final class SumTest extends KernelTestCase
 {
     use Container;
 
-    #[Group('ACMS-CORE-0037')]
+    #[Group('ACMS-CORE-1246')]
+    #[Group('ACMS-CORE-1248')]
     #[DataProvider('sums')]
     public function testSumGoesInTheLanguageOfTheReaderWithKopecksOnlyWhenAsked(string $locale, string $value, string $whole, string $precise): void
     {

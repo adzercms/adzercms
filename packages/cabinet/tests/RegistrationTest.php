@@ -74,7 +74,7 @@ final class RegistrationTest extends SchemaTestCase
     #[Group('ACMS-CORE-0070')]
     #[Group('ACMS-CORE-0094')]
     #[Group('ACMS-CORE-0102')]
-    #[Group('ACMS-CORE-1200')]
+    #[Group('ACMS-CORE-1251')]
     #[Group('ACMS-US-0001')]
     public function testPhoneLinkOpensRecordWithIssuedPassword(): void
     {
@@ -100,6 +100,7 @@ final class RegistrationTest extends SchemaTestCase
 
     #[Group('ACMS-CORE-0070')]
     #[Group('ACMS-CORE-1200')]
+    #[Group('ACMS-CORE-1251')]
     #[Group('ACMS-US-0001')]
     public function testMailLinkPageOpensCabinetAndMailsLoginAndPassword(): void
     {
@@ -223,7 +224,7 @@ final class RegistrationTest extends SchemaTestCase
         self::assertCount(0, self::service(NoticeRepository::class)->findAll());
     }
 
-    #[Group('ACMS-CORE-1200')]
+    #[Group('ACMS-CORE-1251')]
     #[Group('ACMS-US-0001')]
     public function testLinkOfContactTakenSinceOpensNoRecord(): void
     {

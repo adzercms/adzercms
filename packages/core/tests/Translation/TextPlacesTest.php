@@ -32,6 +32,7 @@ final class TextPlacesTest extends SchemaTestCase
 
     #[Group('ACMS-CORE-1216')]
     #[Group('ACMS-CORE-1217')]
+    #[Group('ACMS-CORE-1250')]
     public function testShownPageMarksItsTextsForSharedAnswerOrAdministrator(): void
     {
         $this->client->request('GET', self::SITE.'/fixture/site/places');
@@ -50,7 +51,7 @@ final class TextPlacesTest extends SchemaTestCase
         ]), $this->places());
     }
 
-    #[Group('ACMS-CORE-1216')]
+    #[Group('ACMS-CORE-1250')]
     public function testLetterAndNoticeMarkTheTextsOfTheirEventKind(): void
     {
         $this->configure(self::MAIL + self::RELAY);
