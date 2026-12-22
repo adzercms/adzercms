@@ -10,6 +10,7 @@ use Intervention\Image\Drivers\Imagick\Driver;
 use Intervention\Image\Encoders\WebpEncoder;
 use Intervention\Image\Exceptions\ImageException;
 use Intervention\Image\ImageManager;
+use Intervention\Image\Interfaces\ImageInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpClient\Exception\TransportException;
@@ -42,7 +43,7 @@ final readonly class Photos
     public static function refusal(array $photos): ?Refusal
     {
         foreach ($photos as $photo) {
-            if (($photo instanceof UploadedFile && !$photo->isValid()) || !\in_array($photo->getMimeType(), self::TYPES, true)) {
+            if (($photo instanceof UploadedFile && !$photo->isValid()) || !self::readable($photo)) {
                 return new Refusal(t('core.photo.type', ['name' => $photo instanceof UploadedFile ? $photo->getClientOriginalName() : $photo->getFilename()]));
             }
         }
@@ -54,7 +55,7 @@ final readonly class Photos
     {
         $name = bin2hex(random_bytes(16)).'.webp';
         (new Filesystem())->mkdir($this->directory.'/'.$place);
-        ImageManager::usingDriver(Driver::class)->decodePath($photo->getPathname())
+        self::decode($photo)
             ->scaleDown($side, $side)
             ->encode(new WebpEncoder(strip: true))
             ->save($this->directory.'/'.$place.'/'.$name);
@@ -126,5 +127,25 @@ final readonly class Photos
     public function clear(string $place): void
     {
         (new Filesystem())->remove($this->directory.'/'.$place);
+    }
+
+    private static function readable(File $photo): bool
+    {
+        if (!\in_array($photo->getMimeType(), self::TYPES, true)) {
+            return false;
+        }
+
+        try {
+            self::decode($photo);
+        } catch (ImageException) {
+            return false;
+        }
+
+        return true;
+    }
+
+    private static function decode(File $photo): ImageInterface
+    {
+        return ImageManager::usingDriver(Driver::class)->decodePath($photo->getPathname());
     }
 }

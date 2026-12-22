@@ -28,13 +28,15 @@ final class MailTransport implements TransportFactoryInterface
     public function create(Dsn $dsn): TransportInterface
     {
         $port = $this->settings->int(MailChannel::PORT, self::SMTPS_PORT);
+        $login = $this->settings->get(MailChannel::LOGIN) ?: null;
 
         return $this->smtp->create(new Dsn(
             self::SMTPS_PORT === $port ? 'smtps' : 'smtp',
             $this->settings->get(MailChannel::HOST),
-            $this->settings->get(MailChannel::LOGIN) ?: null,
+            $login,
             $this->settings->get(MailChannel::PASSWORD) ?: null,
             $port,
+            ['require_tls' => null !== $login],
         ));
     }
 

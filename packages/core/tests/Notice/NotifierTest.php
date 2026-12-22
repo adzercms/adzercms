@@ -532,7 +532,13 @@ final class NotifierTest extends SchemaTestCase
         self::assertSame('smtps://smtp.example.org', (string) $transport->create(Dsn::fromString(MailTransport::DSN)), 'the SMTPS port takes implicit TLS');
 
         $this->configure([MailChannel::PORT => '587']);
-        self::assertSame('smtp://smtp.example.org:587', (string) $transport->create(Dsn::fromString(MailTransport::DSN)));
+        $submission = $transport->create(Dsn::fromString(MailTransport::DSN));
+        self::assertSame('smtp://smtp.example.org:587', (string) $submission);
+        self::assertTrue($submission instanceof EsmtpTransport && $submission->isTlsRequired(), 'the password never goes without TLS');
+
+        $this->configure([MailChannel::LOGIN => '']);
+        $relay = $transport->create(Dsn::fromString(MailTransport::DSN));
+        self::assertFalse($relay instanceof EsmtpTransport && $relay->isTlsRequired(), 'a relay without a login works without TLS');
     }
 
     private function message(User $user, string $subject, string $text, string $item = ''): string

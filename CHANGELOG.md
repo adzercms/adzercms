@@ -6,7 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
-- The shop and the extension catalog give their pages breadcrumbs: `BreadcrumbList` data, links on a product and on the publishing guide; `breadcrumb_list()` of the core makes the data from the links in a template. The extension catalog is a page of the site design with an item in the site menu
+- The shop, the extension catalog and the template catalog give their pages breadcrumbs: `BreadcrumbList` data, links on a product and on the publishing guide; `breadcrumb_list()` of the core makes the data from the links in a template. The extension catalog is a page of the site design with an item in the site menu
 
 - An update, a module operation and a refresh ask the pages of the site before the switch to the new build: a page that starts to answer with a server error returns the site to the previous version
 
@@ -104,6 +104,8 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- A site without a name on Branding goes by its host in page titles, the footer, letters, link previews and search data instead of an empty name
+- A damaged photo is refused by its name in every form that takes photos: a file cut short by a broken upload answered with a server error and took the previous avatar, facsimile or settings photo with it
 - The `post-commit` hook of a site runs after the hold of a module operation: a hook with work of its own kept the site on 503 until it finished. The hooks of the operation no longer get the variables of the `.env` files, so a hook that serves another site leaves its database alone
 - The first module operation of a site that never built its cache in a copy no longer ends as interrupted: a process on the cache without a build keeps it until it exits
 - Composer of a module operation runs without the loaded console next to it: the job hands its process over to Composer and goes on in a new console under the same locks, so the memory of the two no longer adds up on a hosting account
@@ -121,6 +123,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Security
 
+- The mail server gets the login and the password only over TLS: on a port other than SMTPS a server without STARTTLS refuses the message instead of taking them in the clear. A relay without a login works as before
 - The web process no longer needs write access to anything it executes: the cache builds, their switch and the copy of the hold check live in `var/build` (`kernel.build_dir`, `APP_BUILD_DIR`), written by the console alone; `var/cache` keeps data of the running build without PHP files, the system cache pool goes there serialized, and an edited text is laid over the catalogs of the build at run time instead of rewriting them. A site takes `config/hold.php` of the current project template, its former builds in `var/cache` go by hand after the refresh; the web process writes only to `var/cache`, `var/files`, `var/lock`, `var/log` and `var/share`
 - Sign-in through a login service finds a user, fills empty contacts and creates a user only by a phone or email the service vouches for: `Profile::$phoneVerified` and `Profile::$emailVerified`, set by the login module from the service's verification claim or from the service binding the contact only after confirming it. Before, a profile carrying someone else's unverified phone or email signed in to that person's account. An unvouched contact of another user now turns the sign-in away; the Telegram, Sber ID, VK ID and Yandex ID modules vouch for the phone, the Yandex ID module also for the mailbox of its own login on a Yandex mail domain
 - Registration and password recovery in the cabinet take the public form limit of one address: past it, the form says to try later and sends no code. Before, only the pause of one contact held them back, so a bot could send codes to any number of addresses from one place

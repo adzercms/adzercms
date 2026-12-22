@@ -47,11 +47,19 @@ final class PhotosTest extends KernelTestCase
     }
 
     #[Group('ACMS-CORE-1243')]
-    public function testFileOtherThanPictureIsRefusedByName(): void
+    public function testOtherFileAndDamagedPhotoAreRefusedByName(): void
     {
-        $refusal = Photos::refusal([$this->scratch('price.txt', 'price list')]) ?? self::fail('the text is refused');
+        $canvas = new \Imagick();
+        $canvas->newImage(300, 100, 'red');
+        $canvas->addNoiseImage(\Imagick::NOISE_RANDOM);
+        $canvas->setImageFormat('png');
+        $photo = $canvas->getImageBlob();
 
-        self::assertSame(self::phrase('core.photo.type', ['name' => 'price.txt']), self::phrase($refusal->reason));
+        self::assertNull(Photos::refusal([$this->scratch('whole.png', $photo)]));
+        foreach (['price.txt' => 'price list', 'cut.png' => substr($photo, 0, intdiv(\strlen($photo), 2))] as $name => $content) {
+            $refusal = Photos::refusal([$this->scratch($name, $content)]) ?? self::fail($name.' is refused');
+            self::assertSame(self::phrase('core.photo.type', ['name' => $name]), self::phrase($refusal->reason));
+        }
     }
 
     private function scratch(string $name, string $content): File
