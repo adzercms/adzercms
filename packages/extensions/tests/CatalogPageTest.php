@@ -143,7 +143,7 @@ final class CatalogPageTest extends CatalogTestCase
         $graph = json_decode($this->arrive(self::PAGE)->filter('script[type="application/ld+json"]')->text(), true, flags: \JSON_THROW_ON_ERROR);
         $schema = $graph['@graph'][0];
 
-        self::assertSame('CollectionPage', $schema['@type']);
+        self::assertSame(['CollectionPage', 'BreadcrumbList'], array_column($graph['@graph'], '@type'));
         self::assertSame(
             [[1, 'acme/shop', 'https://shop.example.test', self::image($cover), '1500.00'], [2, 'acme/seo', self::SOURCE, null, '0']],
             array_map(static fn (array $element): array => [$element['position'], $element['item']['name'], $element['item']['url'], $element['item']['image'] ?? null, $element['item']['offers']['price']], $schema['mainEntity']['itemListElement']),
@@ -208,6 +208,7 @@ final class CatalogPageTest extends CatalogTestCase
     }
 
     #[Group('ACMS-EXT-0021')]
+    #[Group('ACMS-EXT-0029')]
     #[Group('ACMS-US-0044')]
     #[DataProvider('guided')]
     public function testGuideOpensFromCatalogAndMyExtensionsInReaderLanguage(string $entry, bool $signed, string $language, string $file): void
@@ -221,7 +222,10 @@ final class CatalogPageTest extends CatalogTestCase
         $guide = $this->client->click($page->selectLink(self::phrase('extensions.guide.link', locale: $language))->link());
 
         self::assertResponseIsSuccessful();
-        self::assertSame([substr((string) strtok((string) file_get_contents(self::GUIDE.$file), "\n"), 2)], $guide->filter('h1')->each(static fn (Crawler $title): string => $title->text()));
+        $title = substr((string) strtok((string) file_get_contents(self::GUIDE.$file), "\n"), 2);
+        self::assertSame([$title], $guide->filter('h1')->each(static fn (Crawler $heading): string => $heading->text()));
+        self::assertSame([self::phrase('extensions.catalog.title', locale: $language), $title], \array_slice($guide->filter('.site-crumbs > *:not([aria-hidden])')->each(static fn (Crawler $link): string => $link->text()), 1));
+        self::assertCount(1, $guide->filter('.site-nav a[href="'.self::PAGE.'"][aria-current]'), 'the guide belongs to the catalog section of the site menu');
     }
 
     /** @return iterable<string, array{string, bool, string, string}> */

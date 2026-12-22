@@ -1,4 +1,4 @@
-{% extends '@Theme/panel.html.twig' %}
+{% extends '@Design/layout.html.twig' %}
 
 {% block title %}{{ guide.title }}{% endblock %}
 
@@ -9,5 +9,8 @@
 {% endblock %}
 
 {% block page %}
-{% include '@Extensions/_guide.html.twig' %}
+{% embed '@Theme/_section.html.twig' with {heading: guide.title, level: 1, class: 'site-text'} %}
+    {% block eyebrow %}{% include '@Theme/_crumbs.html.twig' with {trail: trail} only %}{% endblock %}
+    {% block content %}{% include '@Extensions/_guide.html.twig' %}{% endblock %}
+{% endembed %}
 {% endblock %}

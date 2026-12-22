@@ -7,6 +7,7 @@ namespace AdzerCMS\Extensions\Controller;
 use AdzerCMS\Contracts\Module\Category;
 use AdzerCMS\Contracts\Module\ExtensionType;
 use AdzerCMS\Core\Http\ImmutableFileResponse;
+use AdzerCMS\Core\Seo\Breadcrumbs;
 use AdzerCMS\Core\Setting\Language;
 use AdzerCMS\Core\Site\Hosts;
 use AdzerCMS\Core\Ui\Filter;
@@ -22,9 +23,11 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function Symfony\Component\Translation\t;
 
+/** @phpstan-import-type Link from Breadcrumbs */
 final class CatalogController extends AbstractController
 {
     public const PAGE = 'extensions';
@@ -34,6 +37,8 @@ final class CatalogController extends AbstractController
     public function __construct(
         private readonly ExtensionRepository $extensions,
         private readonly ExtensionImages $images,
+        private readonly Breadcrumbs $breadcrumbs,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -51,13 +56,18 @@ final class CatalogController extends AbstractController
             return $this->render('@Extensions/_catalog.html.twig', $context);
         }
 
-        return $this->render('@Extensions/catalog.html.twig', $context);
+        return $this->render('@Extensions/catalog.html.twig', $context + ['trail' => $this->trail()]);
     }
 
     #[Route('/extensions/publishing', name: self::GUIDE, methods: ['GET'], defaults: [Hosts::ROLE => Hosts::SITE, Language::VISITOR => true])]
     public function guide(Request $request): Response
     {
-        return $this->render('@Extensions/guide.html.twig', ['guide' => Guide::read($request->getLocale())]);
+        $guide = Guide::read($request->getLocale());
+
+        return $this->render('@Extensions/guide.html.twig', [
+            'guide' => $guide,
+            'trail' => $this->trail(['name' => $guide->title, 'url' => $this->generateUrl(self::GUIDE, referenceType: UrlGeneratorInterface::ABSOLUTE_URL)]),
+        ]);
     }
 
     #[Route('/extensions/images/{file}', name: self::IMAGE, requirements: ['file' => '[^/]+'], methods: ['GET'], defaults: [Hosts::ROLE => Hosts::SHARED])]
@@ -79,5 +89,18 @@ final class CatalogController extends AbstractController
         $response->isNotModified($request);
 
         return $response;
+    }
+
+    /**
+     * @param Link ...$under
+     *
+     * @return non-empty-list<Link>
+     */
+    private function trail(array ...$under): array
+    {
+        return $this->breadcrumbs->trail([
+            ['name' => $this->translator->trans('extensions.catalog.title'), 'url' => $this->generateUrl(self::PAGE, referenceType: UrlGeneratorInterface::ABSOLUTE_URL)],
+            ...array_values($under),
+        ]);
     }
 }

@@ -6,6 +6,8 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- The shop and the extension catalog give their pages breadcrumbs: `BreadcrumbList` data, links on a product and on the publishing guide; `breadcrumb_list()` of the core makes the data from the links in a template. The extension catalog is a page of the site design with an item in the site menu
+
 - An update, a module operation and a refresh ask the pages of the site before the switch to the new build: a page that starts to answer with a server error returns the site to the previous version
 
 - `adzercms/mailing` sends a mailing from a queue by the `adzercms:mailing` job: outside quiet hours, on from where an interrupted run stopped without repeats; the admin panel shows the queue and takes a mailing out of it

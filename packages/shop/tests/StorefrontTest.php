@@ -211,6 +211,8 @@ final class StorefrontTest extends ShopTestCase
 
     #[Group('ACMS-SHOP-0007')]
     #[Group('ACMS-SHOP-0008')]
+    #[Group('ACMS-SEO-0031')]
+    #[Group('ACMS-US-0042')]
     public function testPagesDescribeProductsForSearch(): void
     {
         $low = $this->product($this->mugs, 'Низкая', '300');
@@ -218,20 +220,28 @@ final class StorefrontTest extends ShopTestCase
         $tall->show(self::file('a'));
         $this->em->flush();
 
-        $shop = self::schema($this->arrive(self::SHOP));
+        [$shop, $trail] = self::graph($this->arrive(self::SHOP));
         self::assertSame('CollectionPage', $shop['@type']);
+        self::assertSame([[2, self::absolute('shop')]], self::links($trail));
         self::assertSame(
             [[1, 'Низкая', self::absolute('shop_product', ['id' => $low->getId()])], [2, 'Высокая', self::absolute('shop_product', ['id' => $tall->getId()])]],
             array_map(static fn (array $element): array => [$element['position'], $element['name'], $element['url']], $shop['mainEntity']['itemListElement']),
         );
 
-        $product = self::schema($this->arrive('/shop/'.$tall->getId()));
+        $page = $this->arrive('/shop/'.$tall->getId());
+        [$product, $trail] = self::graph($page);
+        $category = self::absolute('shop').'#category-'.$this->mugs->getId();
+        self::assertSame([[2, self::absolute('shop')], [3, $category], [4, self::absolute('shop_product', ['id' => $tall->getId()])]], self::links($trail));
+        self::assertSame(
+            [[self::phrase('shop.storefront.title'), self::absolute('shop')], ['Кружки', $category], ['Высокая', null]],
+            \array_slice($page->filter('.site-crumbs > *:not([aria-hidden])')->each(static fn (Crawler $link): array => [$link->text(), $link->attr('href')]), 1),
+        );
         self::assertSame(['Product', 'Высокая', 'Кружки', [self::absolute('shop_photo', ['name' => self::file('a')])]], [$product['@type'], $product['name'], $product['category'], $product['image']]);
         self::assertSame(
             [['250 мл', '450.00', Money::CURRENCY], ['400 мл', '590.50', Money::CURRENCY]],
             array_map(static fn (array $offer): array => [$offer['name'], $offer['price'], $offer['priceCurrency']], $product['offers']),
         );
-        $single = self::schema($this->arrive('/shop/'.$low->getId()))['offers'];
+        $single = self::graph($this->arrive('/shop/'.$low->getId()))[0]['offers'];
         self::assertSame(['Offer', '300.00'], [$single['@type'], $single['price']]);
     }
 
@@ -288,11 +298,23 @@ final class StorefrontTest extends ShopTestCase
         return self::phrase(Money::precise($amount));
     }
 
-    /** @return array<string, mixed> */
-    private static function schema(Crawler $page): array
+    /** @return list<array<string, mixed>> */
+    private static function graph(Crawler $page): array
     {
-        /* @var array<string, mixed> */
-        return json_decode($page->filter('script[type="application/ld+json"]')->text(), true, flags: \JSON_THROW_ON_ERROR);
+        /* @var list<array<string, mixed>> */
+        return json_decode($page->filter('script[type="application/ld+json"]')->text(), true, flags: \JSON_THROW_ON_ERROR)['@graph'];
+    }
+
+    /**
+     * @param array<string, mixed> $trail
+     *
+     * @return list<array{mixed, mixed}>
+     */
+    private static function links(array $trail): array
+    {
+        self::assertSame('BreadcrumbList', $trail['@type']);
+
+        return array_values(array_map(static fn (array $link): array => [$link['position'], $link['item']], \array_slice($trail['itemListElement'], 1)));
     }
 
     /** @param array<string, int|string|null> $parameters */

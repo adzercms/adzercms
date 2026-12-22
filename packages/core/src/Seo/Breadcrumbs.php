@@ -7,6 +7,7 @@ namespace AdzerCMS\Core\Seo;
 use AdzerCMS\Core\Setting\Brand;
 use AdzerCMS\Core\Site\Hosts;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Twig\Attribute\AsTwigFunction;
 
 /**
  * @phpstan-type Link array{name: string, url: string}
@@ -37,6 +38,7 @@ final readonly class Breadcrumbs
      *
      * @return array<string, mixed>
      */
+    #[AsTwigFunction('breadcrumb_list')]
     public static function schema(array $trail): array
     {
         return [

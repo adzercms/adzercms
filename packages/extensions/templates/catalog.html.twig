@@ -1,4 +1,4 @@
-{% extends '@Theme/panel.html.twig' %}
+{% extends '@Design/layout.html.twig' %}
 
 {% block title %}{{ 'extensions.catalog.title'|trans }}{% endblock %}
 
@@ -9,8 +9,11 @@
     {% include '@Extensions/_schema.html.twig' %}
 {% endblock %}
 
-{% block actions %}{% include '@Extensions/_guide_link.html.twig' %}{% endblock %}
-
 {% block page %}
-{% include '@Extensions/_catalog.html.twig' %}
+{% embed '@Theme/_section.html.twig' with {heading: 'extensions.catalog.title'|trans, level: 1} %}
+    {% block content %}
+        <p class="button-row">{% include '@Extensions/_guide_link.html.twig' %}</p>
+        {% include '@Extensions/_catalog.html.twig' %}
+    {% endblock %}
+{% endembed %}
 {% endblock %}

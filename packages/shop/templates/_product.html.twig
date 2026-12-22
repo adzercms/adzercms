@@ -1,4 +1,5 @@
 {% embed '@Theme/_section.html.twig' with {heading: product.name, level: 1} %}
+    {% block eyebrow %}{% include '@Theme/_crumbs.html.twig' with {trail: trail} only %}{% endblock %}
     {% block content %}
         {% if product.photos is not empty %}
             <div class="photos">

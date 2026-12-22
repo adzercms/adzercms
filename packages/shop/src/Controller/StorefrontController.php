@@ -6,17 +6,22 @@ namespace AdzerCMS\Shop\Controller;
 
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Security\CsrfGuard;
+use AdzerCMS\Core\Seo\Breadcrumbs;
 use AdzerCMS\Core\Site\Hosts;
 use AdzerCMS\Core\Ui\Back;
 use AdzerCMS\Shop\Cart;
+use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Products;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function Symfony\Component\Translation\t;
 
+/** @phpstan-import-type Link from Breadcrumbs */
 #[Route('/shop', defaults: [Hosts::ROLE => Hosts::SITE])]
 final class StorefrontController extends AbstractController
 {
@@ -27,6 +32,8 @@ final class StorefrontController extends AbstractController
     public function __construct(
         private readonly Products $products,
         private readonly Cart $cart,
+        private readonly Breadcrumbs $breadcrumbs,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -41,13 +48,15 @@ final class StorefrontController extends AbstractController
             $groups[(int) $category->getId()]['products'][] = $product;
         }
 
-        return $this->render('@Shop/shop.html.twig', ['groups' => array_values($groups), 'products' => $products]);
+        return $this->render('@Shop/shop.html.twig', ['groups' => array_values($groups), 'products' => $products, 'trail' => $this->trail(null)]);
     }
 
     #[Route('/{id}', name: self::PRODUCT, requirements: ['id' => '\d+'], methods: ['GET'])]
     public function product(int $id): Response
     {
-        return $this->render('@Shop/product.html.twig', ['product' => $this->products->active([$id])[0] ?? throw $this->createNotFoundException()]);
+        $product = $this->products->active([$id])[0] ?? throw $this->createNotFoundException();
+
+        return $this->render('@Shop/product.html.twig', ['product' => $product, 'trail' => $this->trail($product)]);
     }
 
     #[Route('/cart', name: 'shop_cart_add', defaults: [CsrfGuard::OWN => true], methods: ['POST'])]
@@ -75,5 +84,19 @@ final class StorefrontController extends AbstractController
         }
 
         return $this->redirect(Back::of($request, $this->generateUrl(CheckoutController::CART)), Response::HTTP_SEE_OTHER);
+    }
+
+    /** @return non-empty-list<Link> */
+    private function trail(?Product $product): array
+    {
+        $shop = $this->generateUrl(self::PAGE, referenceType: UrlGeneratorInterface::ABSOLUTE_URL);
+        $links = [['name' => $this->translator->trans('shop.storefront.title'), 'url' => $shop]];
+        if (null !== $product) {
+            $category = $product->getCategory();
+            $links[] = ['name' => $category->getName(), 'url' => $shop.'#category-'.$category->getId()];
+            $links[] = ['name' => $product->getName(), 'url' => $this->generateUrl(self::PRODUCT, ['id' => $product->getId()], UrlGeneratorInterface::ABSOLUTE_URL)];
+        }
+
+        return $this->breadcrumbs->trail($links);
     }
 }
