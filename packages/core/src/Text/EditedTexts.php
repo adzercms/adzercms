@@ -56,8 +56,11 @@ final class EditedTexts implements ResetInterface
             return;
         }
 
-        foreach (array_map($this->translator->getCatalogue(...), $this->locales) as $catalogue) {
-            for (; null !== $catalogue; $catalogue = $catalogue->getFallbackCatalogue()) {
+        foreach ($this->locales as $locale) {
+            $this->translator->getCatalogue($locale);
+        }
+        foreach ($this->locales as $locale) {
+            for ($catalogue = $this->translator->getCatalogue($locale); null !== $catalogue; $catalogue = $catalogue->getFallbackCatalogue()) {
                 self::edit($catalogue, $this->stored[$catalogue->getLocale()] ?? []);
             }
         }
