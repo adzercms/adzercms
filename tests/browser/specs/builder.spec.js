@@ -38,6 +38,11 @@ const hold = (page, line) => expect.poll(
     'the placeholder shows the place before the release',
 ).toBeLessThan(5);
 
+const served = async (page, address, absent) => {
+    test.skip(!(await page.request.get(address)).ok(), absent);
+    await page.goto(address);
+};
+
 test.beforeEach(async ({ page, isMobile }) => {
     test.skip(isMobile, 'the editor works on a computer screen');
     caught = faults(page);
@@ -49,14 +54,14 @@ test.afterEach(() => {
 
 test.describe('a page of the site', () => {
     test.beforeEach(async ({ page }) => {
-        const listing = await page.goto(PAGES);
-        test.skip(!listing?.ok(), 'the instance has no pages module');
-        const record = await page.locator('tr[data-href]').first().getAttribute('data-href').catch(() => null);
-        test.skip(!record, 'the instance has no page');
-        await page.goto(record);
-        const editor = await page.locator('.card-actions a[href$="/builder"]').getAttribute('href').catch(() => null);
-        test.skip(!editor, 'the instance has no builder module');
-        await page.goto(editor);
+        await served(page, PAGES, 'the instance has no pages module');
+        const record = page.locator('tr[data-href]').first();
+        await record.or(page.locator('.empty-state')).first().waitFor();
+        test.skip(await record.count() === 0, 'the instance has no page');
+        await page.goto(await record.getAttribute('data-href'));
+        const editor = page.locator('.card-actions a[href$="/builder"]');
+        test.skip(await editor.count() === 0, 'the instance has no builder module');
+        await page.goto(await editor.getAttribute('href'));
     });
 
     test('[ACMS-BLD-0001][ACMS-US-0077] the editor shows the page on the site frame with its blocks in order', async ({ page }) => {
@@ -459,8 +464,7 @@ test.describe('a page of the site', () => {
 
 test.describe('a page of a project', () => {
     test.beforeEach(async ({ page }) => {
-        const listing = await page.goto(PROJECTS);
-        test.skip(!listing?.ok(), 'the instance has no builder module');
+        await served(page, PROJECTS, 'the instance has no builder module');
         await page.locator(`button[hx-get$="${PROJECTS}/new"]`).click();
         await page.locator('#record input[name="name"]').fill('Fiber');
         await page.locator('#record button[type="submit"]').click();
