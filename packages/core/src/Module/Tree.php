@@ -31,8 +31,8 @@ final readonly class Tree
     private const LOCKS = '/var/lock/';
     private const QUEUE = 'queue';
     private const HELD = ['refresh', 'entry', 'serve', 'served'];
-    private const ENTERED = 'adzercms.entry';
-    private const COVERED = 'ADZERCMS_ENTRY';
+    public const ENTERED = 'adzercms.entry';
+    public const COVERED = 'ADZERCMS_ENTRY';
     private const REFRESHED = 'ADZERCMS_REFRESHED';
     private const LITERAL = ':(literal)';
 

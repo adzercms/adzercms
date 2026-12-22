@@ -13,6 +13,8 @@ use AdzerCMS\Core\Tests\Notice\Fixture\Flare\FlareChannel;
 use AdzerCMS\Core\Tests\Notice\Fixture\NoticeController;
 use AdzerCMS\Core\Tests\Notice\Fixture\Relay\RelaySettings;
 use AdzerCMS\Core\Tests\Schedule\Fixture\Dormant;
+use AdzerCMS\Core\Tests\Schedule\Fixture\Fault;
+use AdzerCMS\Core\Tests\Schedule\Fixture\Killed;
 use AdzerCMS\Core\Tests\Schedule\Fixture\Tick;
 use AdzerCMS\Core\Tests\Security\Fixture\AccountController;
 use AdzerCMS\Core\Tests\Security\Fixture\AccountNumbers;
@@ -56,6 +58,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(GuideController::class)->autoconfigure()->autowire();
     $services->set(Tick::class)->autoconfigure();
     $services->set(Dormant::class)->autoconfigure();
+    $services->set(Fault::class)->autoconfigure();
+    $services->set(Killed::class)->autoconfigure();
     $services->set(LocalBase::class)->decorate(ComposerProcessRunnerInterface::class)->args([service('.inner')]);
     $services->set('logger', NullLogger::class);
     $services->alias('test.'.Photos::class, Photos::class)->public();

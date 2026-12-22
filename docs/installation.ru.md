@@ -102,6 +102,7 @@ printf '%s' "$PASSWORD" | bin/console adzercms:admin admin@example.com --stdin
 * * * * * /path/bin/php /path/bin/console adzercms:schedule
 ```
 
+- С расширениями `pcntl` и `posix` в PHP командной строки задания ответвляются от загруженного прогона и тратят меньше половины процессорного времени; без них каждое задание запускает свой PHP
 - У сайта без git нет `adzercms.php`: впишите `PHP_BINARY=/usr/bin/php8.4` в начало crontab
 - Операциям модулей нужны `composer` и `rsync` в `PATH` crontab
 - Время заданий — по часовому поясу PHP сайта

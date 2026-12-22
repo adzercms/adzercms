@@ -84,6 +84,8 @@
     },
     "suggest": {
         "ext-imagick": "photos of settings and module records",
+        "ext-pcntl": "scheduled jobs branched off the loaded run, together with ext-posix",
+        "ext-posix": "scheduled jobs branched off the loaded run, together with ext-pcntl",
         "ext-zend-opcache": "bytecode cache reset by the first request after a code swap"
     },
     "autoload": {
