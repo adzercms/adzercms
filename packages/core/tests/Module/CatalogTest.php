@@ -13,6 +13,8 @@ use AdzerCMS\Core\Composer\Source;
 use AdzerCMS\Core\Module\Catalog;
 use AdzerCMS\Core\Module\CatalogRow;
 use AdzerCMS\Core\Module\Marks;
+use AdzerCMS\Core\Module\ModuleAction;
+use AdzerCMS\Core\Module\Operations;
 use AdzerCMS\Core\Module\Opotopo;
 use AdzerCMS\Core\Module\Registry;
 use AdzerCMS\Core\Module\Sources;
@@ -295,6 +297,23 @@ final class CatalogTest extends SchemaTestCase
         yield 'another commit of the branch' => [true, false, true];
         yield 'the installed commit of the branch' => [true, true, false];
         yield 'a stable version against the branch' => [false, false, false];
+    }
+
+    #[Group('ACMS-CORE-1252')]
+    public function testEveryInstalledEngineRowIsUpdatedOnceEnginePackageOutsideModulesLags(): void
+    {
+        $this->listed(['adzercms/admin', 'adzercms/core']);
+        $this->branch('adzercms/admin', '1.0.x-dev', InstalledVersions::getReference('adzercms/admin'));
+        $this->branch('adzercms/core', '1.0.x-dev', type: 'library');
+        self::command('adzercms:modules')->execute([]);
+
+        $rows = array_column(self::service(Catalog::class)->rows()['rows'], null, 'name');
+        self::assertArrayNotHasKey('adzercms/core', $rows, 'a package outside modules is not a row of the catalog');
+        foreach (['adzercms/admin', 'adzercms/theme'] as $name) {
+            $row = $rows[$name] ?? self::fail(\sprintf('the installed module %s is not in the catalog', $name));
+            self::assertSame([false, true], [$row->newer, $row->updatable], $name);
+            self::assertContains(ModuleAction::Update, self::service(Operations::class)->actions($row), $name);
+        }
     }
 
     #[Group('ACMS-CORE-0960')]

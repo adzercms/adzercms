@@ -98,6 +98,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- Every installed `adzercms/*` module offers the update as soon as any installed `adzercms/*` package lags, the core and the contracts included: a change of the core alone reached no row of the Extensions section
 - A failed migration, switch or commit of a refresh or a module operation returns the site to its previous dependencies, build, files and module list before it opens; a commit made while a module operation is being prepared refuses the operation instead of being reverted by it
 - Users without a password can disconnect a notification bot that does not provide sign-in.
 - The job `adzercms:opotopo` of a site without a Seller API key succeeds: monitoring no longer reports an export that was never set up as failed

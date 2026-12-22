@@ -21,6 +21,7 @@ final readonly class CatalogRow
         public bool $selected,
         public bool $verified,
         public bool $installedVerified,
+        public bool $newer,
         public bool $updatable,
         public ?string $key,
         public ExtensionType $type,

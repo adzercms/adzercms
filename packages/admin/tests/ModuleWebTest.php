@@ -281,7 +281,8 @@ final class ModuleWebTest extends SchemaTestCase
         self::assertNotContains('acme/shop', $category);
         self::assertNotContains('adzercms/admin', $category);
         self::assertEqualsCanonicalizing(['acme/till', 'acme/shop'], $names('status='.ModuleScope::Available->value));
-        self::assertSame(['adzercms/admin'], $names('status='.ModuleScope::Updatable->value));
+        $engine = array_filter(self::service(ModuleCatalog::class)->rows()['rows'], static fn (CatalogRow $row): bool => null !== $row->installed && Registry::engine($row->name));
+        self::assertEqualsCanonicalizing(array_column($engine, 'name'), $names('status='.ModuleScope::Updatable->value));
         $installed = $names('status='.ModuleScope::Installed->value);
         self::assertContains('adzercms/admin', $installed);
         self::assertContains($idle->name, $installed);
@@ -485,9 +486,9 @@ final class ModuleWebTest extends SchemaTestCase
         $labels = static fn (ModuleAction ...$actions): array => array_map(static fn (ModuleAction $action): string => self::phrase($action->label()), $actions);
         $page = $this->client->request('GET', self::MODULES);
         self::assertSame($labels(ModuleAction::Install), self::actions($page, 'acme/shop'));
-        self::assertSame($labels(ModuleAction::Update), self::actions($page, 'adzercms/admin'), 'the update goes with a newer version of the catalog only');
-        self::assertSame($labels(ModuleAction::Disable, ModuleAction::Remove), self::actions($page, $chosen->name));
-        self::assertSame($labels(ModuleAction::Enable, ModuleAction::Remove), self::actions($page, $idle->name));
+        self::assertSame($labels(ModuleAction::Update), self::actions($page, 'adzercms/admin'));
+        self::assertSame($labels(ModuleAction::Update, ModuleAction::Disable, ModuleAction::Remove), self::actions($page, $chosen->name), 'a lagging package of the engine gives the update to its every installed row');
+        self::assertSame($labels(ModuleAction::Update, ModuleAction::Enable, ModuleAction::Remove), self::actions($page, $idle->name));
 
         $this->post('/admin/modules/operation/install?package=acme/shop');
         self::assertResponseRedirects(self::MODULES, message: 'the operation shows its progress in its row');

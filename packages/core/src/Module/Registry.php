@@ -15,6 +15,7 @@ final class Registry
     public const TYPE = 'adzercms-module';
     public const IMPLEMENTATION = '~^adzercms/([a-z0-9-]+)-implementation$~';
     public const MIGRATIONS = '/migrations';
+    public const ENGINE = 'adzercms/';
 
     private const ENVIRONMENT = 'APP_ENV';
     private const SUITES = 'test';
@@ -63,6 +64,11 @@ final class Registry
     {
         return InstalledVersions::getInstallPath($package)
             ?? throw new \LogicException(sprintf('module package %s has no install path', $package));
+    }
+
+    public static function engine(string $package): bool
+    {
+        return str_starts_with($package, self::ENGINE);
     }
 
     /** @param array<string, mixed> $manifests */

@@ -140,10 +140,10 @@ trait CatalogAnswers
         $this->packages[$name] = [array_replace_recursive(self::manifest($name, $version, $type, $provide, $categories, $translations), ['extra' => ['opotopo' => $opotopo]])];
     }
 
-    private function branch(string $name, string $alias, ?string $reference = null): void
+    private function branch(string $name, string $alias, ?string $reference = null, string $type = Registry::TYPE): void
     {
         $this->packages[$name] ??= [];
-        $this->packages[$name.'~dev'] = [['default-branch' => true] + array_replace_recursive(self::manifest($name, 'dev-main'), [
+        $this->packages[$name.'~dev'] = [['default-branch' => true] + array_replace_recursive(self::manifest($name, 'dev-main', $type), [
             'extra' => ['branch-alias' => ['dev-main' => $alias]],
             'source' => ['reference' => $reference ?? self::commit($name, 'dev-main')],
         ])];

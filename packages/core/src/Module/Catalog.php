@@ -72,7 +72,9 @@ final readonly class Catalog
             array_push($names, ...$listed ?? []);
         }
 
-        $names = array_values(array_diff(array_unique($names), array_keys($zipped)));
+        $libraries = self::libraries();
+        $taken = static fn (string $name, Package $package): bool => Registry::TYPE === $package->type || \in_array($name, $libraries, true);
+        $names = array_values(array_diff(array_unique([...$names, ...$libraries]), array_keys($zipped)));
         $lookup = $this->repositories->lookup($sources, $names);
         $rows = array_filter(
             $held,
@@ -80,12 +82,12 @@ final readonly class Catalog
             \ARRAY_FILTER_USE_BOTH,
         );
         foreach ($lookup->packages as $name => $package) {
-            if (null !== $package && Registry::TYPE === $package->type) {
+            if (null !== $package && $taken($name, $package)) {
                 $rows[$name] = ['package' => $package, 'repository' => $lookup->sources[$name]];
             }
         }
         foreach ($zipped as $name => $package) {
-            if (Registry::TYPE === $package->type) {
+            if ($taken($name, $package)) {
                 $rows[$name] = ['package' => $package, 'repository' => Artifacts::REPOSITORY];
             }
         }
@@ -116,10 +118,15 @@ final readonly class Catalog
 
         $marks = $held['marks'];
         $entries = $held['extensions']->entries ?? [];
+        $newer = array_filter(self::installed(), static fn (string $installed, string $name): bool => isset($held['packages'][$name]) && self::newer($held['packages'][$name]['package'], $installed, InstalledVersions::getReference($name)), \ARRAY_FILTER_USE_BOTH);
+        $engine = array_any(array_keys($newer), Registry::engine(...));
         $rows = [];
         foreach ($held['packages'] as $name => $row) {
+            if (Registry::TYPE !== $row['package']->type) {
+                continue;
+            }
             $kind = self::kind($row['package']->kind, $kinds);
-            $rows[$name] = new CatalogRow($name, $row['package'], $kind, $row['package']->version, null, $row['repository'], false, self::marked($marks, $name, $row['package']->reference), false, false, null, self::type($kind, $entries[$name] ?? null), $entries[$name]->demo ?? null, self::copies($entries[$name] ?? null));
+            $rows[$name] = new CatalogRow($name, $row['package'], $kind, $row['package']->version, null, $row['repository'], false, self::marked($marks, $name, $row['package']->reference), false, false, false, null, self::type($kind, $entries[$name] ?? null), $entries[$name]->demo ?? null, self::copies($entries[$name] ?? null));
         }
         foreach (array_unique(InstalledVersions::getInstalledPackagesByType(Registry::TYPE)) as $name) {
             $installed = (string) InstalledVersions::getPrettyVersion($name);
@@ -127,7 +134,6 @@ final readonly class Catalog
             $manifest = null === $offered ? Registry::manifest($name) : [];
             $module = $registry->package($name);
             $kind = $module->kind ?? CoreKind::Feature;
-            $reference = InstalledVersions::getReference($name);
             $rows[$name] = new CatalogRow(
                 $name,
                 $offered['package'] ?? Package::manifest(\is_array($manifest) ? $manifest : [], $installed),
@@ -137,8 +143,9 @@ final readonly class Catalog
                 $offered['repository'] ?? null,
                 null !== $module && \in_array($module->bundle, $this->bundles, true),
                 self::marked($marks, $name, $offered['package']->reference ?? null),
-                self::marked($marks, $name, $reference),
-                null !== $offered && self::newer($offered['package'], $installed, $reference),
+                self::marked($marks, $name, InstalledVersions::getReference($name)),
+                isset($newer[$name]),
+                isset($newer[$name]) || ($engine && Registry::engine($name)),
                 $module?->key,
                 self::type($kind, $entries[$name] ?? null),
                 $entries[$name]->demo ?? null,
@@ -189,13 +196,34 @@ final readonly class Catalog
         return null !== $reference && \in_array($reference, $marks[$name] ?? [], true);
     }
 
+    /** @return array<string, string> */
+    private static function installed(): array
+    {
+        $root = InstalledVersions::getRootPackage()['name'];
+        $installed = [];
+        foreach ([...InstalledVersions::getInstalledPackagesByType(Registry::TYPE), ...array_filter(InstalledVersions::getInstalledPackages(), Registry::engine(...))] as $name) {
+            $version = InstalledVersions::getPrettyVersion($name);
+            if (null !== $version && $root !== $name) {
+                $installed[$name] = $version;
+            }
+        }
+        ksort($installed);
+
+        return $installed;
+    }
+
+    /** @return list<string> */
+    private static function libraries(): array
+    {
+        return array_values(array_diff(array_keys(self::installed()), InstalledVersions::getInstalledPackagesByType(Registry::TYPE)));
+    }
+
     private function fingerprint(): string
     {
         $installed = [];
-        foreach (array_unique(InstalledVersions::getInstalledPackagesByType(Registry::TYPE)) as $name) {
-            $installed[$name] = InstalledVersions::getReference($name) ?? InstalledVersions::getPrettyVersion($name);
+        foreach (self::installed() as $name => $version) {
+            $installed[$name] = InstalledVersions::getReference($name) ?? $version;
         }
-        ksort($installed);
 
         return hash('xxh128', serialize([$this->sources->fingerprint(), $installed, $this->store->url()]));
     }

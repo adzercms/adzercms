@@ -10,8 +10,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 final readonly class Execution
 {
-    private const ENGINE = 'adzercms/';
-
     public function __construct(
         private Operations $operations,
         private Tree $tree,
@@ -31,7 +29,7 @@ final readonly class Execution
             ModuleAction::Enable => $this->toggle($subject, $package, true),
             ModuleAction::Disable => $this->toggle($subject, $package, false),
             ModuleAction::Install => $this->compose($subject, ['require', $package], fn (string $stage): array|string => $this->tree->enabling($stage, $package)),
-            ModuleAction::Update => $this->compose($subject, ['update', str_starts_with($package, self::ENGINE) ? self::ENGINE.'*' : $package, '--with-dependencies'], static fn (): array => []),
+            ModuleAction::Update => $this->compose($subject, ['update', Registry::engine($package) ? Registry::ENGINE.'*' : $package, '--with-dependencies'], static fn (): array => []),
             ModuleAction::Remove => $this->remove($subject, $package),
             ModuleAction::Preview => $this->preview($package),
         };

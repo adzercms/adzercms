@@ -175,7 +175,7 @@ final class ModuleController extends AbstractController
                 'card' => null === $module ? null : $this->generateUrl('admin_module', ['key' => $key]),
                 'version' => (string) ($row->installed ?? $row->version),
                 'verified' => (null === $row->installed ? $row->verified : $row->installedVerified) ? Badge::good(t('admin.modules.verified')) : null,
-                'update' => $row->updatable ? $row->version : null,
+                'update' => $row->newer ? $row->version : null,
                 'update_verified' => $row->verified ? Badge::good(t('admin.modules.verified')) : null,
                 'price' => null === $card ? null : $row->package->price,
                 'repository' => match ($row->repository) {
