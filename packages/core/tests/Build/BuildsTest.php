@@ -30,10 +30,18 @@ final class BuildsTest extends TestCase
     {
         $builds = $this->builds();
         touch($this->root.'/App_KernelProdContainer.php');
+        touch($this->root.'/App_KernelProdContainer.php.lock');
 
-        self::assertNull($builds->hold(null));
+        $running = $builds->hold(null) ?? self::fail('the process holds the flat cache');
+        self::assertNull($running->name);
         self::assertSame([], $builds->prune());
         self::assertFileExists($this->root.'/App_KernelProdContainer.php');
+
+        $builds->switchTo('b1');
+        self::assertSame([], $builds->prune(), 'the process started before the first build reads the flat cache on');
+
+        $running->release();
+        self::assertSame(['App_KernelProdContainer.php'], $builds->prune());
     }
 
     #[Group('ACMS-CORE-0045')]

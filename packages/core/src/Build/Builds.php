@@ -12,6 +12,7 @@ final readonly class Builds
 
     private const POINTER = 'build';
     private const LOCK = '.lock';
+    private const FLAT = 'flat';
     private const NAME = '/^[\w-]+$/';
     private const SET = '[0-9a-f]{16}';
 
@@ -65,7 +66,7 @@ final readonly class Builds
             $build = $fixed ?? $this->current();
 
             if (null === $build) {
-                return null;
+                return $this->flat();
             }
 
             $lock = null === $fixed ? @fopen($this->file($build), 'r') : $this->lock($build);
@@ -87,6 +88,14 @@ final readonly class Builds
 
             fclose($lock);
         }
+    }
+
+    private function flat(): ?HeldBuild
+    {
+        is_dir($this->root) || @mkdir($this->root, recursive: true);
+        $lock = @fopen($this->file(self::FLAT), 'c');
+
+        return false !== $lock && flock($lock, \LOCK_SH) ? new HeldBuild(null, $lock) : null;
     }
 
     public function switchTo(string $build): void
@@ -135,7 +144,7 @@ final readonly class Builds
     {
         return array_values(array_unique(array_map(
             static fn (string $entry): string => str_ends_with($entry, self::LOCK) ? substr($entry, 0, -\strlen(self::LOCK)) : $entry,
-            array_diff(scandir($this->root) ?: [], ['.', '..', self::POINTER]),
+            array_diff(scandir($this->root) ?: [], ['.', '..', self::POINTER, self::FLAT.self::LOCK]),
         )));
     }
 
@@ -147,8 +156,13 @@ final readonly class Builds
     private function remove(array $names): array
     {
         $removed = [];
+        $flat = $this->lock(self::FLAT);
+        $held = !flock($flat, \LOCK_EX | \LOCK_NB);
 
         foreach ($names as $name) {
+            if ($held && !(1 === preg_match(self::NAME, $name) && is_file($this->file($name)))) {
+                continue;
+            }
             $lock = $this->lock($name);
 
             if (flock($lock, \LOCK_EX | \LOCK_NB)) {
@@ -158,6 +172,7 @@ final readonly class Builds
 
             fclose($lock);
         }
+        fclose($flat);
 
         sort($removed);
 

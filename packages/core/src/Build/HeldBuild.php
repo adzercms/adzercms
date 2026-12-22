@@ -8,7 +8,7 @@ final readonly class HeldBuild
 {
     /** @param resource $lock */
     public function __construct(
-        public string $name,
+        public ?string $name,
         private mixed $lock,
     ) {
     }

@@ -89,7 +89,7 @@ abstract class Kernel extends BaseKernel
 
     private function directory(string $base): string
     {
-        return Builds::root($base, $this->modules()->id()).(null === $this->held ? '' : '/'.$this->held->name);
+        return Builds::root($base, $this->modules()->id()).(null === $this->held?->name ? '' : '/'.$this->held->name);
     }
 
     private function buildsBase(): string

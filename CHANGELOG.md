@@ -98,6 +98,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- The first module operation of a site that never built its cache in a copy no longer ends as interrupted: a process on the cache without a build keeps it until it exits
 - Composer of a module operation runs without the loaded console next to it: the job hands its process over to Composer and goes on in a new console under the same locks, so the memory of the two no longer adds up on a hosting account
 - Every installed `adzercms/*` module offers the update as soon as any installed `adzercms/*` package lags, the core and the contracts included: a change of the core alone reached no row of the Extensions section
 - A failed migration, switch or commit of a refresh or a module operation returns the site to its previous dependencies, build, files and module list before it opens; a commit made while a module operation is being prepared refuses the operation instead of being reverted by it
