@@ -19,7 +19,10 @@ final readonly class Package
     private const LIBRARY = 'library';
     private const UUID = '{^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$}';
 
-    /** @param list<Category> $categories */
+    /**
+     * @param list<Category> $categories
+     * @param list<string>   $requires
+     */
     public function __construct(
         public Localized $title,
         public Localized $description,
@@ -35,6 +38,7 @@ final readonly class Package
         public ?string $card = null,
         public ?string $archive = null,
         public ?string $advertisement = null,
+        public array $requires = [],
     ) {
     }
 
@@ -125,6 +129,7 @@ final readonly class Package
             self::link($version['extra']['opotopo']['url'] ?? null),
             self::link($version['dist']['url'] ?? null),
             self::uuid($version['extra']['opotopo']['advertisementId'] ?? null),
+            array_map(strval(...), array_keys(\is_array($version['require'] ?? null) ? $version['require'] : [])),
         );
     }
 

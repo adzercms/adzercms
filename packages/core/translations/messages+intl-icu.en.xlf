@@ -895,6 +895,12 @@
         <target>The package {package} already has an operation in progress</target>
       </segment>
     </unit>
+    <unit id="core.module.refusal.provider">
+      <segment>
+        <source>core.module.refusal.provider</source>
+        <target>The module {package} needs one of the modules: {packages}</target>
+      </segment>
+    </unit>
     <unit id="core.module.refusal.sources">
       <segment>
         <source>core.module.refusal.sources</source>
