@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Finder\Finder;
 use Symfony\Component\Process\Process;
 
 final class RefreshTest extends TestCase
@@ -182,26 +183,9 @@ final class RefreshTest extends TestCase
     #[DataProvider('repositories')]
     public function testRevisionReachesLiveTreeByFastForwardAfterItsCopyIsBuilt(bool $nested): void
     {
-        $top = $nested ? $this->base : $this->root;
         $files = new Filesystem();
-        $files->dumpFile($top.'/.gitignore', "var/\nvendor/\ncalls\ncopied\n");
-        $files->dumpFile($this->root.'/src/Removed.php', '');
-        $files->dumpFile($this->root.'/src/Edited.php', '');
-        $files->dumpFile($this->root.'/src/Dropped.php', '');
-        $files->symlink(self::FIXTURE.'post-merge', $this->root.'/var/hooks/post-merge');
-        $git = static fn (string ...$arguments): string => trim((new Process(['git', '-c', 'user.name=Site', '-c', 'user.email=site@acme.test', ...$arguments], $top))->mustRun()->getOutput());
-        $git('init', '--quiet');
-        $git('config', 'core.hooksPath', $this->root.'/var/hooks');
-        $git('add', '--all');
-        $git('commit', '--quiet', '--message', 'Site');
-        $git('checkout', '--quiet', '-b', 'revision');
-        $files->dumpFile($this->root.'/src/Kernel.php', 'revised');
-        $files->dumpFile($this->root.'/src/Added.php', '');
-        $files->remove($this->root.'/src/Removed.php');
-        $git('add', '--all');
-        $git('commit', '--quiet', '--message', 'Revision');
-        $revision = $git('rev-parse', 'HEAD');
-        $git('checkout', '--quiet', '-');
+        $git = $this->revise($nested ? $this->base : $this->root);
+        $revision = $git('rev-parse', 'revision');
         $files->dumpFile($this->root.'/src/Edited.php', 'edited');
         $files->remove($this->root.'/src/Dropped.php');
 
@@ -216,6 +200,41 @@ final class RefreshTest extends TestCase
         );
         self::assertSame($steps, array_values(array_intersect($calls, $steps)), 'the live tree fast-forwards after the copy builds, its merge hook sees the refresh done');
         self::assertSame([$revision, 'revised'], [$git('rev-parse', 'HEAD'), file_get_contents($this->root.'/src/Kernel.php')]);
+    }
+
+    /** @param list<string> $arguments */
+    #[Group('ACMS-CORE-1235')]
+    #[Group('ACMS-CORE-1236')]
+    #[Group('ACMS-CORE-1237')]
+    #[DataProvider('failures')]
+    public function testFailureUnderHoldReturnsLiveTree(string $failing, array $arguments): void
+    {
+        $files = new Filesystem();
+        foreach (['vendor/before', 'assets/vendor/before.js', 'public/assets/set/manifest.json', 'var/build/prod_set/build', 'var/build/prod.selection', 'var/build/prod.preview'] as $file) {
+            $files->dumpFile($this->root.'/'.$file, 'before');
+        }
+        $files->dumpFile($this->root.'/patches.lock.json', '{"patches": {}}');
+        $git = $this->revise($this->root);
+        $files->dumpFile($this->root.'/src/Edited.php', 'edited');
+        $files->dumpFile($this->root.'/var/failing', $failing);
+        $before = [$git('rev-parse', 'HEAD'), $git('status', '--porcelain'), $this->contents()];
+
+        $refresh = new Process([self::SCRIPTS.'adzercms-refresh', ...$arguments], $this->root, ['PHP_BINARY' => \PHP_BINARY]);
+
+        self::assertSame(1, $refresh->run());
+        self::assertStringEndsWith("step failed\n", $refresh->getOutput());
+        self::assertContains('bin/console adzercms:cache --migrate', array_map(static fn (string $call): string => explode(' PROBE=', $call)[0], file($this->root.'/calls', \FILE_IGNORE_NEW_LINES) ?: []));
+        self::assertSame($before, [$git('rev-parse', 'HEAD'), $git('status', '--porcelain'), $this->contents()], 'the live tree is as before the hold: dependencies with their marks, builds, selection, preview, static and commit');
+        self::assertSame([], glob($this->root.'/var/next*'));
+    }
+
+    /** @return iterable<string, array{string, list<string>}> */
+    public static function failures(): iterable
+    {
+        yield 'migration' => ['bin/console adzercms:cache --migrate', []];
+        yield 'migration of a later set' => ['bin/console adzercms:cache --migrate PROBE=two', ['--set', 'PROBE=one', '--set', 'PROBE=two']];
+        yield 'command of the caller' => ['bin/console slots', ['--', 'bin/php', 'bin/console', 'slots']];
+        yield 'migration of a revision' => ['bin/console adzercms:cache --migrate', ['--revision', 'revision']];
     }
 
     #[Group('ACMS-CORE-1181')]
@@ -242,7 +261,7 @@ final class RefreshTest extends TestCase
             return ['PROBE' => 'one'];
         };
 
-        self::assertNull((new Tree($this->root))->refresh('Install module acme/widget', [], $copy, $stage, static fn () => null));
+        self::assertNull((new Tree($this->root))->refresh('Install module acme/widget', [], $copy, $stage, static fn () => null, static fn () => self::fail('a done operation returns nothing')));
 
         self::assertSame(
             ['copy bin/console cache:warmup --env=test', 'copy bin/console importmap:install --no-interaction --env=test', 'copy bin/console cache:warmup PROBE=one', 'copy bin/console importmap:install --no-interaction PROBE=one', 'copy bin/console asset-map:compile --no-interaction PROBE=one', 'bin/console adzercms:cache --migrate PROBE=one', 'bin/console adzercms:cache --prune'],
@@ -271,6 +290,43 @@ final class RefreshTest extends TestCase
     {
         yield 'lock changed' => [true];
         yield 'lock kept' => [false];
+    }
+
+    /** @return \Closure(string...): string */
+    private function revise(string $top): \Closure
+    {
+        $files = new Filesystem();
+        $files->dumpFile($top.'/.gitignore', "var/\nvendor/\npublic/assets/\ncalls\ncopied\n");
+        foreach (['Removed', 'Edited', 'Dropped'] as $class) {
+            $files->dumpFile($this->root.'/src/'.$class.'.php', '');
+        }
+        $files->symlink(self::FIXTURE.'post-merge', $this->root.'/var/hooks/post-merge');
+        $git = static fn (string ...$arguments): string => trim((new Process(['git', '-c', 'user.name=Site', '-c', 'user.email=site@acme.test', ...$arguments], $top))->mustRun()->getOutput());
+        $git('init', '--quiet');
+        $git('config', 'core.hooksPath', $this->root.'/var/hooks');
+        $git('add', '--all');
+        $git('commit', '--quiet', '--message', 'Site');
+        $git('checkout', '--quiet', '-b', 'revision');
+        $files->dumpFile($this->root.'/src/Kernel.php', 'revised');
+        $files->dumpFile($this->root.'/src/Added.php', '');
+        $files->remove($this->root.'/src/Removed.php');
+        $git('add', '--all');
+        $git('commit', '--quiet', '--message', 'Revision');
+        $git('checkout', '--quiet', '-');
+
+        return $git;
+    }
+
+    /** @return array<string, string> */
+    private function contents(): array
+    {
+        $contents = [];
+        foreach ((new Finder())->files()->in($this->root)->ignoreDotFiles(false)->notPath('~^(calls|copied|var/(lock|hooks|checked)/|var/tests\.lock|var/build/(swapped|hold\.php)$)~') as $file) {
+            $contents[$file->getRelativePathname()] = $file->getContents();
+        }
+        ksort($contents);
+
+        return $contents;
     }
 
     /** @return list<string> */

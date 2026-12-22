@@ -135,7 +135,7 @@ final class HoldTest extends TestCase
                 self::stock($copy);
 
                 return [];
-            }, static fn () => null));
+            }, static fn () => null, static fn () => self::fail('a done operation returns nothing')));
         } else {
             (new Process([\dirname(__DIR__, 2).'/bin/adzercms-refresh', '--', 'bin/php', 'bin/console', 'slots'], $this->root))->mustRun();
         }

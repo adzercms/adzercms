@@ -20,6 +20,7 @@ use Symfony\Component\Filesystem\Path;
 final readonly class Staging
 {
     private const STAGE = 'var/stage';
+    private const PREVIOUS = 'var/previous';
     private const EXCLUDED = __DIR__.'/../../config/stage.exclude';
     private const ADOPTED = 'vendor';
     private const OPTIONS = ['--no-scripts', '--no-interaction', '--no-progress'];
@@ -50,25 +51,30 @@ final readonly class Staging
     {
         $active = $this->paths->create($this->tree->root);
         $stage = $this->paths->create(self::STAGE, $active);
+        $previous = $this->paths->create(self::PREVIOUS, $active);
         $excluded = [...file(self::EXCLUDED, \FILE_IGNORE_NEW_LINES | \FILE_SKIP_EMPTY_LINES) ?: [], ...Path::isBasePath($this->tree->root, $this->files) ? [Path::makeRelative($this->files, $this->tree->root)] : []];
+        $unmoved = [...$excluded, self::ADOPTED];
 
         try {
-            $outcome = $this->tree->refresh($subject, $environment, $stage->absolute(), function () use ($active, $stage, $excluded, $command, $selection): array|string {
-                $this->clean($active, $stage);
+            $outcome = $this->tree->refresh($subject, $environment, $stage->absolute(), function () use ($active, $stage, $previous, $excluded, $unmoved, $command, $selection): array|string {
+                $this->clean($active, $stage, $previous);
                 $this->beginner->begin($active, $stage, $this->lists->create(...$excluded), timeout: Tree::TIMEOUT);
+                $this->beginner->begin($active, $previous, $this->lists->create(...$unmoved), timeout: Tree::TIMEOUT);
                 if ([] !== $command) {
                     $this->enter($stage);
                     $this->stager->stage([...$command, ...self::OPTIONS], $active, $stage, timeout: Tree::TIMEOUT);
                 }
 
                 return $selection($stage->absolute());
-            }, function () use ($active, $stage, $excluded): void {
-                $this->committer->commit($stage, $active, $this->lists->create(...[...$excluded, self::ADOPTED]), timeout: Tree::TIMEOUT);
+            }, function () use ($active, $stage, $unmoved): void {
+                $this->committer->commit($stage, $active, $this->lists->create(...$unmoved), timeout: Tree::TIMEOUT);
+            }, function () use ($active, $previous, $unmoved): void {
+                $this->committer->commit($previous, $active, $this->lists->create(...$unmoved), timeout: Tree::TIMEOUT);
             });
         } catch (ExceptionInterface $failure) {
             $outcome = $failure->getMessage();
         }
-        $this->clean($active, $stage);
+        $this->clean($active, $stage, $previous);
 
         return $outcome;
     }
@@ -88,10 +94,12 @@ final readonly class Staging
         }
     }
 
-    private function clean(PathInterface $active, PathInterface $stage): void
+    private function clean(PathInterface $active, PathInterface ...$copies): void
     {
-        if (is_dir($stage->absolute())) {
-            $this->cleaner->clean($active, $stage, timeout: Tree::TIMEOUT);
+        foreach ($copies as $copy) {
+            if (is_dir($copy->absolute())) {
+                $this->cleaner->clean($active, $copy, timeout: Tree::TIMEOUT);
+            }
         }
     }
 }

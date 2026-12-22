@@ -411,12 +411,12 @@ final class ModuleWebTest extends SchemaTestCase
         file_put_contents($tree.'/'.$file, $content);
 
         $this->post('/admin/modules/operation/enable?package=adzercms/sms-pilot');
-        $refused = self::service(Tree::class)->refresh('Enable module adzercms/sms-pilot', [], $tree.'/var/stage', static fn (): array => ['SMS_MODULES' => 'SmsPilot'], static fn () => self::fail('a refused operation transfers nothing'));
+        $refused = self::service(Tree::class)->refresh('Enable module adzercms/sms-pilot', [], $tree.'/var/stage', static fn (): array => ['SMS_MODULES' => 'SmsPilot'], static fn () => self::fail('a refused operation transfers nothing'), static fn () => self::fail('a refused operation returns nothing'));
 
         self::assertSame(self::phrase($refusal, $parameters), self::toast($this->arrive(self::MODULES), 'error'));
         self::assertNull(self::service(ModuleOperationRepository::class)->findOneBy(['package' => 'adzercms/sms-pilot']));
         self::assertSame(self::phrase($refusal, $parameters), $refused instanceof Refusal ? self::phrase($refused->reason) : self::fail('the hold does not refuse'));
-        self::assertFileDoesNotExist($tree.'/refreshed.env');
+        self::assertFileDoesNotExist($tree.'/var/refreshed.env');
     }
 
     /** @return iterable<string, array{string, string, string, array<string, string>}> */
@@ -424,6 +424,46 @@ final class ModuleWebTest extends SchemaTestCase
     {
         yield 'uncommitted change' => ['notes.txt', 'draft', 'core.module.refusal.uncommitted', ['paths' => 'notes.txt']];
         yield 'selection in .env.local' => ['.env.local', "SMS_MODULES=Stale\n", 'core.module.refusal.local', ['names' => 'SMS_MODULES']];
+    }
+
+    #[Group('ACMS-CORE-1238')]
+    #[Group('ACMS-US-0004')]
+    public function testCommitDuringPreparationRefusesOperation(): void
+    {
+        $tree = $this->repository($this->tree());
+        $stage = static function () use ($tree): array {
+            file_put_contents($tree.'/notes.txt', 'noted');
+            foreach ([['add', '--all'], ['commit', '--quiet', '--message', 'Notes']] as $arguments) {
+                (new Process(['git', ...$arguments], $tree))->mustRun();
+            }
+
+            return ['SMS_MODULES' => 'SmsPilot'];
+        };
+
+        $refused = self::service(Tree::class)->refresh('Enable module adzercms/sms-pilot', [], $tree.'/var/stage', $stage, static fn () => self::fail('a refused operation transfers nothing'), static fn () => self::fail('a refused operation returns nothing'));
+
+        self::assertSame(self::phrase('core.module.refusal.moved'), $refused instanceof Refusal ? self::phrase($refused->reason) : self::fail('the hold does not refuse'));
+        self::assertFileDoesNotExist($tree.'/var/refreshed.env');
+    }
+
+    #[Group('ACMS-CORE-1235')]
+    #[Group('ACMS-CORE-1237')]
+    #[Group('ACMS-US-0004')]
+    public function testRefusedCommitOfOperationReturnsSiteUnderGit(): void
+    {
+        $tree = $this->repository($this->tree());
+        $git = static fn (string ...$arguments): string => trim((new Process(['git', ...$arguments], $tree))->mustRun()->getOutput());
+        $git('config', 'core.hooksPath', __DIR__.'/Fixture/refusing');
+        $head = $git('rev-parse', 'HEAD');
+
+        $this->post('/admin/modules/operation/enable?package=adzercms/sms-pilot');
+        self::command('adzercms:modules')->execute([]);
+        $this->em->clear();
+        $operation = self::service(ModuleOperationRepository::class)->findOneBy(['package' => 'adzercms/sms-pilot']) ?? self::fail('the operation is not filed');
+
+        self::assertSame([OperationState::Failed, 'refused by the hook'], [$operation->getState(), $operation->getOutput()]);
+        self::assertSame([$head, ''], [$git('rev-parse', 'HEAD'), $git('status', '--porcelain')], 'neither the index nor the files keep the change of the operation');
+        self::assertFileDoesNotExist($tree.'/.env');
     }
 
     #[Group('ACMS-CORE-0935')]
@@ -511,7 +551,7 @@ final class ModuleWebTest extends SchemaTestCase
         self::assertContains('THEME_MODULE=Threadbare', $built, 'the preview builds the selection with the theme');
         self::assertContains('ARGUMENTS=--preview', $built);
         self::assertContains('ADZERCMS_ENTRY='.$tree, $built, 'the preview build runs under the hold of the job');
-        self::assertFileDoesNotExist($tree.'/refreshed.env', 'the preview neither migrates nor switches the instance');
+        self::assertFileDoesNotExist($tree.'/var/refreshed.env', 'the preview neither migrates nor switches the instance');
         self::assertSame("?? notes.txt\n", (new Process(['git', 'status', '--porcelain'], $tree))->mustRun()->getOutput(), 'the preview leaves the tree and the selection as they are');
 
         $preview->keep('Threadbare', ['THEME_MODULE' => 'Threadbare']);
@@ -557,7 +597,7 @@ final class ModuleWebTest extends SchemaTestCase
         self::command('adzercms:modules')->execute([]);
         $this->em->clear();
         $operation = self::service(ModuleOperationRepository::class)->findOneBy(['package' => 'adzercms/sms-pilot']) ?? self::fail('the operation is not filed');
-        $refreshed = file($tree.'/refreshed.env', \FILE_IGNORE_NEW_LINES) ?: [];
+        $refreshed = file($tree.'/var/refreshed.env', \FILE_IGNORE_NEW_LINES) ?: [];
 
         self::assertContains('SMS_MODULES=SmsPilot', $refreshed, 'the refresh builds the new selection');
         self::assertContains('COPY='.$tree.'/var/stage', $refreshed, 'the site takes the selection built in the copy of the operation');
@@ -581,13 +621,14 @@ final class ModuleWebTest extends SchemaTestCase
     #[Group('ACMS-CORE-0940')]
     #[Group('ACMS-CORE-0946')]
     #[Group('ACMS-CORE-1178')]
+    #[Group('ACMS-CORE-1237')]
     #[Group('ACMS-US-0004')]
     #[DataProvider('compositions')]
-    public function testComposerOperationRunsInStagedCopyCommittedOnlyOnSuccess(ModuleAction $action, string $package, OperationState $state, array $locked, bool $zipped = false, ?string $check = null): void
+    public function testComposerOperationRunsInStagedCopyCommittedOnlyOnSuccess(ModuleAction $action, string $package, OperationState $state, array $locked, bool $zipped = false, ?string $check = null, ?string $failure = null): void
     {
         $tree = $this->tree(__DIR__.'/Fixture/site');
-        if (null !== $check) {
-            file_put_contents($tree.'/verify-refusal', $check);
+        foreach (array_filter(['verify-refusal' => $check, 'refusal' => $failure]) as $file => $output) {
+            file_put_contents($tree.'/'.$file, $output);
         }
         $this->answerCatalog();
         $this->listed([$package]);
@@ -612,12 +653,12 @@ final class ModuleWebTest extends SchemaTestCase
             array_values(array_filter(array_column($manifest['repositories'], 'name'), Sources::entry(...))),
             'the repositories carry the ZIP directory while it holds archives, then the base repositories',
         );
-        self::assertDirectoryDoesNotExist($tree.'/var/stage');
-        self::assertSame(OperationState::Done === $state, is_file($tree.'/refreshed.env'), 'the refresh follows a committed change only');
-        self::assertStringContainsString(null === $check ? '' : $check.' in '.$tree.'/var/stage', (string) $operation->getOutput(), 'the check of the staged copy refuses the transfer');
+        self::assertSame([], array_filter([$tree.'/var/stage', $tree.'/var/previous'], is_dir(...)));
+        self::assertSame(OperationState::Done === $state || null !== $failure, is_file($tree.'/var/refreshed.env'), 'the refresh follows a committed change only');
+        self::assertStringContainsString($failure ?? (null === $check ? '' : $check.' in '.$tree.'/var/stage'), (string) $operation->getOutput(), 'the check of the staged copy refuses the transfer');
     }
 
-    /** @return iterable<string, array{0: ModuleAction, 1: string, 2: OperationState, 3: list<string>, 4?: bool, 5?: string}> */
+    /** @return iterable<string, array{0: ModuleAction, 1: string, 2: OperationState, 3: list<string>, 4?: bool, 5?: ?string, 6?: string}> */
     public static function compositions(): iterable
     {
         yield 'install' => [ModuleAction::Install, 'acme/shop', OperationState::Done, ['acme/shop', 'adzercms/sms-pilot', 'adzercms/theme']];
@@ -626,6 +667,7 @@ final class ModuleWebTest extends SchemaTestCase
         yield 'remove' => [ModuleAction::Remove, 'adzercms/sms-pilot', OperationState::Done, ['adzercms/theme']];
         yield 'install of an uploaded ZIP' => [ModuleAction::Install, 'acme/zipped', OperationState::Done, ['acme/zipped', 'adzercms/sms-pilot', 'adzercms/theme'], true];
         yield 'install refused by the check of the copy' => [ModuleAction::Install, 'acme/shop', OperationState::Failed, ['adzercms/sms-pilot', 'adzercms/theme'], false, 'container of the copy fails'];
+        yield 'install returned after a failed migration' => [ModuleAction::Install, 'acme/shop', OperationState::Failed, ['adzercms/sms-pilot', 'adzercms/theme'], false, null, 'migration failed'];
     }
 
     /** @param list<string> $locked */
@@ -651,7 +693,7 @@ final class ModuleWebTest extends SchemaTestCase
 
         self::assertSame([$state, $refusal], [$operation->getState(), $operation->getOutput()]);
         self::assertEqualsCanonicalizing($locked, array_column($lock['packages'], 'name'));
-        self::assertSame(null === $selection ? [] : [$selection], array_values(preg_grep('/^MODULES=/', is_file($tree.'/refreshed.env') ? file($tree.'/refreshed.env', \FILE_IGNORE_NEW_LINES) ?: [] : []) ?: []), 'the refresh builds the selection with the installed module');
+        self::assertSame(null === $selection ? [] : [$selection], array_values(preg_grep('/^MODULES=/', is_file($tree.'/var/refreshed.env') ? file($tree.'/var/refreshed.env', \FILE_IGNORE_NEW_LINES) ?: [] : []) ?: []), 'the refresh builds the selection with the installed module');
         self::assertSame(null === $selection ? '' : $selection."\n", is_file($tree.'/.env.local') ? file_get_contents($tree.'/.env.local') : '');
     }
 
@@ -687,7 +729,7 @@ final class ModuleWebTest extends SchemaTestCase
 
         self::assertSame($state, $operation->getState(), (string) $operation->getOutput());
         self::assertEqualsCanonicalizing($locked, array_column($lock['packages'], 'name'));
-        self::assertSame(null === $selection ? [] : [$selection], array_values(preg_grep('/^SMS_MODULES=/', is_file($tree.'/refreshed.env') ? file($tree.'/refreshed.env', \FILE_IGNORE_NEW_LINES) ?: [] : []) ?: []), 'the refresh builds the selection without the removed module');
+        self::assertSame(null === $selection ? [] : [$selection], array_values(preg_grep('/^SMS_MODULES=/', is_file($tree.'/var/refreshed.env') ? file($tree.'/var/refreshed.env', \FILE_IGNORE_NEW_LINES) ?: [] : []) ?: []), 'the refresh builds the selection without the removed module');
         self::assertSame(null === $selection ? '' : $selection."\n", is_file($tree.'/.env.local') ? file_get_contents($tree.'/.env.local') : '');
     }
 
@@ -757,7 +799,7 @@ final class ModuleWebTest extends SchemaTestCase
 
     private function repository(string $tree): string
     {
-        file_put_contents($tree.'/.gitignore', "/.env.local\n/var/\n/vendor/\n/refreshed.env\n/committed.env\n/built.env\n");
+        file_put_contents($tree.'/.gitignore', "/.env.local\n/var/\n/vendor/\n/committed.env\n/built.env\n");
         file_put_contents($tree.'/.env.local', "APP_SECRET=kept\n");
         foreach ([['init', '--quiet'], ['config', 'user.name', 'Site'], ['config', 'user.email', 'site@acme.test'], ['config', 'core.hooksPath', __DIR__.'/Fixture/hooks'], ['add', '--all'], ['commit', '--quiet', '--message', 'Site']] as $arguments) {
             (new Process(['git', ...$arguments], $tree))->mustRun();

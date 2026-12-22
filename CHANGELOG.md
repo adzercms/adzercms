@@ -98,6 +98,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- A failed migration, switch or commit of a refresh or a module operation returns the site to its previous dependencies, build, files and module list before it opens; a commit made while a module operation is being prepared refuses the operation instead of being reverted by it
 - Users without a password can disconnect a notification bot that does not provide sign-in.
 - The transfer list of `adzercms/bank-transfer` and the order list of `adzercms/shop` refresh with their menu counters by themselves when a payment or an order comes, changes its state or expires, as tickets and leads do: both modules declare their entities live for `adzercms/realtime`
 

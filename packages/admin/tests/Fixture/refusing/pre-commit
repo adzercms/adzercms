@@ -1,0 +1,3 @@
+#!/bin/sh
+echo refused by the hook
+exit 1

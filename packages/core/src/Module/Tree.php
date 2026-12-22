@@ -23,6 +23,8 @@ final readonly class Tree
     private const SELECTOR = __DIR__.'/../../bin/adzercms-selection';
     private const BUILD = __DIR__.'/../../bin/adzercms-build';
     private const ADOPT = 'vendor/bin/adzercms-adopt';
+    private const ADOPTED = '/live/adopt';
+    private const RETURN = '--return';
     private const PRUNE = ['bin/php', 'bin/console', 'adzercms:cache', '--prune'];
     private const PREVIEW = '--preview';
     private const SHARED = '.env';
@@ -80,8 +82,9 @@ final readonly class Tree
      * @param array<string, string>                      $environment
      * @param \Closure(): (array<string, string>|string) $stage
      * @param \Closure(): void                           $transfer
+     * @param \Closure(): void                           $return
      */
-    public function refresh(string $subject, array $environment, string $copy, \Closure $stage, \Closure $transfer): Refusal|string|null
+    public function refresh(string $subject, array $environment, string $copy, \Closure $stage, \Closure $transfer, \Closure $return): Refusal|string|null
     {
         $entered = $GLOBALS[self::ENTERED] ?? null;
         if (\is_resource($entered)) {
@@ -90,6 +93,7 @@ final readonly class Tree
         $queue = $this->lock(self::QUEUE);
 
         try {
+            $committed = $this->committed();
             $selection = $stage();
             if (\is_string($selection)) {
                 return $selection;
@@ -101,7 +105,15 @@ final readonly class Tree
                 return $failure;
             }
 
-            return $this->held($subject, $environment, $selection, $sets, $copy, $transfer) ?? $this->run($this->prune, $environment);
+            $locks = array_map($this->lock(...), self::HELD);
+            try {
+                $outcome = $committed === $this->committed() ? $this->refusal(...array_keys($selection)) : new Refusal(t('core.module.refusal.moved'));
+                $outcome ??= $this->exchange($subject, $environment, $selection, $sets, $copy, $transfer, $return);
+            } finally {
+                array_map(fclose(...), array_reverse($locks));
+            }
+
+            return $outcome ?? $this->run($this->prune, $environment);
         } finally {
             fclose($queue);
         }
@@ -118,30 +130,42 @@ final readonly class Tree
      * @param array<string, string> $selection
      * @param list<string>          $sets
      * @param \Closure(): void      $transfer
+     * @param \Closure(): void      $return
      */
-    private function held(string $subject, array $environment, array $selection, array $sets, string $copy, \Closure $transfer): Refusal|string|null
+    private function exchange(string $subject, array $environment, array $selection, array $sets, string $copy, \Closure $transfer, \Closure $return): ?string
     {
-        $locks = array_map($this->lock(...), self::HELD);
+        $failure = null;
+        $done = false;
 
         try {
-            $refusal = $this->refusal(...array_keys($selection));
-            if (null !== $refusal) {
-                return $refusal;
-            }
             $transfer();
             $changed = $this->changed();
             $failure = $this->run([Path::makeAbsolute($this->adopt, $copy), $copy, ...$sets], $environment);
-            if (null !== $failure) {
-                return $failure;
+            if (null === $failure) {
+                $this->choose($selection);
+                $failure = null === $this->top() ? null : $this->commit($subject, [...$changed, ...([] === $selection ? [] : [self::SHARED])]);
             }
-            foreach ($selection as $name => $value) {
-                $this->choose($name, $value);
-            }
-
-            return null === $this->top() ? null : $this->commit($subject, [...$changed, ...([] === $selection ? [] : [self::SHARED])]);
+            $done = null === $failure;
         } finally {
-            array_map(fclose(...), array_reverse($locks));
+            $unreturned = $done ? null : $this->giveBack($environment, $copy, $return);
         }
+
+        return null === $unreturned ? $failure : trim($failure."\n".$unreturned);
+    }
+
+    /**
+     * @param array<string, string> $environment
+     * @param \Closure(): void      $return
+     */
+    private function giveBack(array $environment, string $copy, \Closure $return): ?string
+    {
+        $failure = is_file($copy.self::ADOPTED) ? $this->run(['sh', $copy.self::ADOPTED, self::RETURN, $copy], $environment) : null;
+        $return();
+        if (null !== $this->top()) {
+            $this->git('reset', '--quiet', '--', '.')->mustRun();
+        }
+
+        return $failure;
     }
 
     /**
@@ -180,16 +204,22 @@ final readonly class Tree
         return false !== $lock && flock($lock, \LOCK_EX) ? $lock : throw new \RuntimeException(\sprintf('lock %s of the instance is not taken', $name));
     }
 
-    private function choose(string $name, string $value): void
+    /** @param array<string, string> $selection */
+    private function choose(array $selection): void
     {
+        if ([] === $selection) {
+            return;
+        }
         $file = null === $this->top() ? self::LOCAL : self::SHARED;
         $lines = $this->lines($file);
-        $defining = self::defining($lines, $name);
 
-        foreach (\array_slice($defining, 1) as $repeated) {
-            unset($lines[$repeated]);
+        foreach ($selection as $name => $value) {
+            $defining = self::defining($lines, $name);
+            foreach (\array_slice($defining, 1) as $repeated) {
+                unset($lines[$repeated]);
+            }
+            $lines[$defining[0] ?? (array_key_last($lines) ?? -1) + 1] = $name.'='.$value;
         }
-        $lines[$defining[0] ?? \count($lines)] = $name.'='.$value;
 
         (new Filesystem())->dumpFile($this->root.'/'.$file, implode("\n", $lines)."\n");
     }
@@ -247,6 +277,17 @@ final readonly class Tree
         $commit = $this->git('commit', '--quiet', '--message', $subject, '--', ...$specs)->setEnv([self::REFRESHED => $this->real()]);
 
         return 0 === $commit->run() ? null : trim($commit->getOutput()."\n".$commit->getErrorOutput());
+    }
+
+    private function committed(): string
+    {
+        if (null === $this->top()) {
+            return '';
+        }
+        $tree = $this->git('rev-parse', '--verify', '--quiet', 'HEAD:./');
+        $tree->run();
+
+        return trim($tree->getOutput());
     }
 
     private function git(string ...$arguments): Process

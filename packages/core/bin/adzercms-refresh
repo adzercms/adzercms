@@ -35,8 +35,22 @@ else
     flock 5
 fi
 
+before=
+exchanging=
+finish() {
+    status=$?
+    trap - EXIT
+    if [ -n "$exchanging" ]; then
+        [ ! -f "$next/live/adopt" ] || sh "$next/live/adopt" --return "$next"
+        [ -z "$before" ] || [ "$(git rev-parse HEAD)" != "$revision" ] || git reset --quiet --keep "$before"
+    fi
+    rm -rf "$next" "$next.index"
+    exit "$status"
+}
+
 rm -rf "$next" "$next.index"
-trap 'rm -rf "$next" "$next.index"' EXIT
+trap finish EXIT
+trap 'exit 1' HUP INT TERM
 mkdir -p "$next"
 sed 's#^#/#' "$scripts/../config/stage.exclude" | rsync -a --exclude-from=- ./ "$next/"
 if [ -n "$revision" ]; then
@@ -59,10 +73,15 @@ if [ -z "$held" ]; then
     ADZERCMS_ENTRY=$root
     export ADZERCMS_ENTRY
 fi
-[ -z "$revision" ] || ADZERCMS_REFRESHED=$root git merge --ff-only --quiet "$revision"
+exchanging=1
+if [ -n "$revision" ]; then
+    before=$(git rev-parse HEAD)
+    ADZERCMS_REFRESHED=$root git merge --ff-only --quiet "$revision"
+fi
 # shellcheck disable=SC2086
 (IFS=$nl && set -f && exec "$next/vendor/bin/adzercms-adopt" "$next" $sets)
 [ $# -eq 0 ] || "$@"
+exchanging=
 if [ -z "$held" ]; then
     exec 9>&- 8>&- 7>&- 6>&-
     bin/php bin/console adzercms:cache --prune

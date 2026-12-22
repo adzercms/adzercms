@@ -883,6 +883,12 @@
         <target>У темы со своими миграциями нет предпросмотра: включите её</target>
       </segment>
     </unit>
+    <unit id="core.module.refusal.moved">
+      <segment>
+        <source>core.module.refusal.moved</source>
+        <target>Пока шла подготовка, у сайта появился новый коммит: повторите операцию</target>
+      </segment>
+    </unit>
     <unit id="core.module.refusal.open">
       <segment>
         <source>core.module.refusal.open</source>

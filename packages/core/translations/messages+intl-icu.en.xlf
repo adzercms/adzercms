@@ -883,6 +883,12 @@
         <target>A theme with its own migrations has no preview: enable it</target>
       </segment>
     </unit>
+    <unit id="core.module.refusal.moved">
+      <segment>
+        <source>core.module.refusal.moved</source>
+        <target>The site got a new commit while the operation was being prepared: start it again</target>
+      </segment>
+    </unit>
     <unit id="core.module.refusal.open">
       <segment>
         <source>core.module.refusal.open</source>
