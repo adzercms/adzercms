@@ -87,7 +87,7 @@ jobs:
           fi
           [ "$VISIBILITY" = public ] || exit 0
           packagist=https://packagist.org
-          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "$packagist/packages/$(jq -r .name composer.json).json")
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 --retry 5 --retry-all-errors "$packagist/packages/$(jq -r .name composer.json).json")
           if [ "$code" = 404 ]; then
             jq -n --arg repository "$GITHUB_SERVER_URL/$REPO" '{$repository}' \
               | curl -fsS --max-time 30 -X POST "$packagist/api/create-package" -H 'Content-Type: application/json' \
