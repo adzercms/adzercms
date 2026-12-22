@@ -1,0 +1,18 @@
+{% embed '@Theme/_table.html.twig' with {heading: 'mailing.queue'} %}
+    {% block row %}
+        {% set chosen = channels|filter(channel => channel.key == row.channel)|first %}
+        <tr>
+            <td class="{{ table.aside('at') }}">{{ moment(row.createdAt) }}</td>
+            <td class="{{ table.aside('body') }}">{{ clip(row.body, 40) }}</td>
+            <td class="{{ table.aside('channel') }}">
+                {%- if row.channel == '' -%}
+                    {{ 'mailing.channel_any'|trans }}
+                {%- else -%}
+                    {{ chosen ? chosen.label|trans : row.channel }}
+                    {%- if not chosen or not chosen.ready %}{{ caption('mailing.refusal.channel'|trans) }}{% endif -%}
+                {%- endif -%}
+            </td>
+            {% include '@Theme/_row_actions.html.twig' with {drop: path('admin_broadcast_drop', {number: row.id}), confirm: 'mailing.queue_drop'|trans} %}
+        </tr>
+    {% endblock %}
+{% endembed %}

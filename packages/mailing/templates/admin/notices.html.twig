@@ -20,6 +20,10 @@
 
         <button type="submit">{{ 'mailing.send'|trans }}</button>
     </form>
+
+    {% if rows %}
+        {% include '@Mailing/admin/_queue.html.twig' %}
+    {% endif %}
 {% else %}
     {% include '@Theme/_tabs.html.twig' with {tabs: channels|map(item => {label: item.label, href: path('admin_notices', {view: 'journal', tab: item.key}), active: tab == item.key})} only %}
 

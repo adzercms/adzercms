@@ -67,10 +67,16 @@
         <target>Operator broadcast</target>
       </segment>
     </unit>
-    <unit id="mailing.flash.sent">
+    <unit id="mailing.flash.dropped">
       <segment>
-        <source>mailing.flash.sent</source>
-        <target>Sent {sent}, deferred till the end of quiet hours {deferred}, refused {failed}</target>
+        <source>mailing.flash.dropped</source>
+        <target>The broadcast is out of the queue</target>
+      </segment>
+    </unit>
+    <unit id="mailing.flash.queued">
+      <segment>
+        <source>mailing.flash.queued</source>
+        <target>The broadcast is in the queue: {recipients, plural, one {# recipient} other {# recipients}}</target>
       </segment>
     </unit>
     <unit id="mailing.gateway.at">
@@ -151,10 +157,28 @@
         <target>{brand}: message to users</target>
       </segment>
     </unit>
+    <unit id="mailing.queue">
+      <segment>
+        <source>mailing.queue</source>
+        <target>Broadcast queue</target>
+      </segment>
+    </unit>
+    <unit id="mailing.queue_drop">
+      <segment>
+        <source>mailing.queue_drop</source>
+        <target>Take the broadcast out of the queue? The messages already sent stay with their recipients.</target>
+      </segment>
+    </unit>
     <unit id="mailing.recipients">
       <segment>
         <source>mailing.recipients</source>
         <target>Recipients</target>
+      </segment>
+    </unit>
+    <unit id="mailing.refusal.channel">
+      <segment>
+        <source>mailing.refusal.channel</source>
+        <target>Channel is not set up</target>
       </segment>
     </unit>
     <unit id="mailing.refusal.empty">
@@ -163,10 +187,22 @@
         <target>An empty message is not sent</target>
       </segment>
     </unit>
+    <unit id="mailing.refusal.finished">
+      <segment>
+        <source>mailing.refusal.finished</source>
+        <target>The broadcast is no longer in the queue</target>
+      </segment>
+    </unit>
     <unit id="mailing.refusal.long">
       <segment>
         <source>mailing.refusal.long</source>
         <target>The message is longer than {limit, plural, one {# character} other {# characters}}</target>
+      </segment>
+    </unit>
+    <unit id="mailing.refusal.nobody">
+      <segment>
+        <source>mailing.refusal.nobody</source>
+        <target>The scope has no recipients</target>
       </segment>
     </unit>
     <unit id="mailing.scope">

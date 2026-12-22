@@ -12,6 +12,7 @@ use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Module\Switches;
 use AdzerCMS\Core\Notice\Channel;
 use AdzerCMS\Core\Notice\Channels;
+use AdzerCMS\Core\Notice\MailChannel;
 use AdzerCMS\Core\Notice\QuietHours;
 use AdzerCMS\Core\Notice\Status;
 use AdzerCMS\Core\Repository\NoticeRepository;
@@ -23,10 +24,11 @@ use AdzerCMS\Core\Tests\Notice\Fixture\Chime\ChimeGateway;
 use AdzerCMS\Core\Tests\Notice\Fixture\Relay\RelayGateway;
 use AdzerCMS\Core\Tests\Queries;
 use AdzerCMS\Core\Tests\SchemaTestCase;
-use AdzerCMS\Mailing\Broadcast;
+use AdzerCMS\Mailing\Broadcasts;
 use AdzerCMS\Mailing\Tests\Fixture\CommentAudience;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DomCrawler\Crawler;
 
 final class BroadcastTest extends SchemaTestCase
@@ -104,9 +106,13 @@ final class BroadcastTest extends SchemaTestCase
         $mailed = $this->record('79991234562', 'mailed@example.org')->setPhone(null);
         $this->em->flush();
 
-        $sent = $this->broadcast(['channel' => '']);
+        $queued = $this->broadcast(['channel' => '']);
 
-        self::assertSame(self::phrase('mailing.flash.sent', ['sent' => 3, 'deferred' => 0, 'failed' => 0]), self::toast($sent, 'success'));
+        self::assertSame(self::phrase('mailing.flash.queued', ['recipients' => 3]), self::toast($queued, 'success'));
+        self::assertSame(1, self::queued($queued));
+        self::assertSame([], self::service(NoticeRepository::class)->findAll(), 'the form leaves the sending to the job');
+        self::assertStringEndsWith('sent 3, failed 0', $this->mailing());
+        self::assertSame('', $this->mailing(), 'a sent broadcast leaves the queue');
         self::assertSame(['chime', 'mail'], [$this->notice($chimed)->getChannel(), $this->notice($mailed)->getChannel()]);
         self::assertSame([['chime-1', self::BODY]], self::service(ChimeGateway::class)->sent);
         self::assertCount(1, $this->client->request('GET', '/admin/notices?view=journal&tab=mail')->filter('tbody tr')->reduce(static fn (Crawler $row): bool => str_contains($row->text(), 'mailed@example.org')));
@@ -120,47 +126,114 @@ final class BroadcastTest extends SchemaTestCase
         $user = $this->record('79991234561', 'human@example.org');
         $this->em->flush();
 
-        $sent = $this->broadcast(['channel' => ContactKind::Email->channel()]);
+        $this->broadcast(['channel' => ContactKind::Email->channel()]);
 
-        self::assertSame(self::phrase('mailing.flash.sent', ['sent' => 1, 'deferred' => 0, 'failed' => 0]), self::toast($sent, 'success'));
-        self::assertSame('/admin/notices?view=journal&tab=mail', $this->client->getRequest()->getRequestUri(), 'the outcome opens the journal of the channel');
+        self::assertStringEndsWith('sent 1, failed 0', $this->mailing());
         self::assertSame(ContactKind::Email->channel(), $this->notice($user)->getChannel(), 'the chosen channel does not give way to the phone');
         self::assertSame([], self::service(RelayGateway::class)->sent);
     }
 
-    #[Group('ACMS-CORE-0131')]
+    #[Group('ACMS-CORE-1260')]
     #[Group('ACMS-US-0005')]
-    public function testOutcomeNamesBroadcastDeferredByQuiet(): void
+    public function testBroadcastWaitsInQueueForItsChannel(): void
     {
-        self::mockTime('2026-10-16 23:30:00');
+        $this->configure(self::MAIL + self::RELAY);
+        $this->record('79991234561', 'human@example.org');
+        $this->broadcast(['channel' => ContactKind::Email->channel()]);
+        $this->configure([MailChannel::HOST => '']);
+
+        self::assertSame('', $this->mailing());
+        self::assertStringContainsString(self::phrase('mailing.refusal.channel'), $this->client->request('GET', '/admin/notices')->filter('#queue tbody tr')->text());
+
+        $this->configure(self::MAIL);
+        self::assertStringEndsWith('sent 1, failed 0', $this->mailing());
+        self::assertSame([], self::service(RelayGateway::class)->sent);
+    }
+
+    #[Group('ACMS-CORE-0131')]
+    #[Group('ACMS-CORE-1260')]
+    #[Group('ACMS-US-0005')]
+    public function testBroadcastWaitsInQueueForEndOfQuiet(): void
+    {
+        $clock = self::mockTime('2026-10-16 23:30:00');
         $this->configure(self::MAIL + self::QUIET);
         $user = $this->record('79991234561', 'human@example.org');
-        $this->em->flush();
 
-        $sent = $this->broadcast(['channel' => '']);
+        self::assertSame(1, self::queued($this->broadcast(['channel' => ''])));
+        self::assertSame('', $this->mailing());
+        self::assertSame([], self::service(NoticeRepository::class)->findAll());
 
-        self::assertSame(self::phrase('mailing.flash.sent', ['sent' => 0, 'deferred' => 1, 'failed' => 0]), self::toast($sent, 'success'));
-        self::assertSame(Status::Deferred, $this->notice($user)->getStatus());
+        $clock->sleep(8 * 3600);
+        self::assertStringEndsWith('sent 1, failed 0', $this->mailing());
+        self::assertSame(Status::Sent, $this->notice($user)->getStatus());
     }
 
-    /** @return iterable<string, array{string, string}> */
-    public static function bodies(): iterable
+    #[Group('ACMS-CORE-1260')]
+    #[Group('ACMS-US-0005')]
+    public function testBroadcastTakenOutOfQueueIsNotSent(): void
     {
-        yield 'empty' => [' ', 'mailing.refusal.empty'];
-        yield 'past the limit' => [str_repeat('a', Broadcast::LIMIT + 1), 'mailing.refusal.long'];
+        $this->configure(self::MAIL + self::RELAY);
+        $drop = $this->broadcast(['channel' => ''])->filter('#queue .row-actions form')->form();
+
+        $this->client->submit($drop);
+        $dropped = $this->client->followRedirect();
+        self::assertSame(self::phrase('mailing.flash.dropped'), self::toast($dropped, 'success'));
+        self::assertSame(0, self::queued($dropped));
+        self::assertSame('', $this->mailing());
+        self::assertSame([], self::service(NoticeRepository::class)->findAll());
+
+        $this->client->submit($drop);
+        self::assertSame(self::phrase('mailing.refusal.finished'), self::toast($this->client->followRedirect(), 'error'));
     }
 
-    #[DataProvider('bodies')]
+    #[Group('ACMS-CORE-0129')]
+    #[Group('ACMS-CORE-1261')]
+    public function testBroadcastCutShortGoesOnWithTheRestPastMidnight(): void
+    {
+        $clock = self::mockTime('2026-10-16 23:59:00');
+        $this->configure(self::CHIME);
+        foreach (['chime-1', 'chime-2'] as $at => $profile) {
+            $this->em->persist(new ConnectedService($this->record('7999123456'.$at), ChimeGateway::SERVICE, $profile, null));
+        }
+        $this->em->flush();
+        $this->broadcast(['channel' => '']);
+        $gateway = self::service(ChimeGateway::class);
+
+        $gateway->crashesAt = 'chime-2';
+        try {
+            $this->mailing();
+            self::fail('the run is not cut short');
+        } catch (\DomainException) {
+            $gateway->crashesAt = null;
+        }
+        $clock->sleep(120);
+
+        self::assertStringEndsWith('sent 1, failed 0', $this->mailing());
+        self::assertSame([['chime-1', self::BODY], ['chime-2', self::BODY]], $gateway->sent);
+    }
+
+    /** @return iterable<string, array{array<string, string>, string}> */
+    public static function refusals(): iterable
+    {
+        yield 'empty' => [['body' => ' '], 'mailing.refusal.empty'];
+        yield 'past the limit' => [['body' => str_repeat('a', Broadcasts::LIMIT + 1)], 'mailing.refusal.long'];
+        yield 'channel not set up' => [['channel' => 'chime'], 'mailing.refusal.channel'];
+        yield 'nobody in the scope' => [['scope' => CommentAudience::KEY, CommentAudience::KEY => 'South'], 'mailing.refusal.nobody'];
+        yield 'scope of no module' => [['scope' => 'gone'], 'mailing.refusal.nobody'];
+    }
+
+    /** @param array<string, string> $fields */
+    #[DataProvider('refusals')]
     #[Group('ACMS-CORE-0146')]
     #[Group('ACMS-US-0005')]
-    public function testBroadcastOutOfItsBoundsIsRefused(string $body, string $reason): void
+    public function testBroadcastOutOfItsBoundsIsRefused(array $fields, string $reason): void
     {
         $this->configure(self::MAIL + self::RELAY);
 
-        $refused = $this->broadcast(['body' => $body, 'channel' => '']);
+        $refused = $this->broadcast($fields + ['channel' => '']);
 
-        self::assertSame(self::phrase($reason, ['limit' => Broadcast::LIMIT]), self::toast($refused, 'error'));
-        self::assertSame([], self::service(NoticeRepository::class)->findAll());
+        self::assertSame(self::phrase($reason, ['limit' => Broadcasts::LIMIT]), self::toast($refused, 'error'));
+        self::assertSame(0, self::queued($refused));
     }
 
     #[Group('ACMS-US-0005')]
@@ -180,9 +253,22 @@ final class BroadcastTest extends SchemaTestCase
     /** @param array<string, string> $fields */
     private function broadcast(array $fields): Crawler
     {
-        $this->post('/admin/notices/broadcast', $fields + ['body' => self::BODY, 'scope' => Broadcast::EVERYONE]);
+        $this->post('/admin/notices/broadcast', $fields + ['body' => self::BODY, 'scope' => Broadcasts::EVERYONE]);
 
         return $this->client->followRedirect();
+    }
+
+    private function mailing(): string
+    {
+        $run = self::command('adzercms:mailing');
+        self::assertSame(Command::SUCCESS, $run->execute([]));
+
+        return trim($run->getDisplay());
+    }
+
+    private static function queued(Crawler $page): int
+    {
+        return $page->filter('#queue tbody tr')->count();
     }
 
     private function notice(User $user): Notice

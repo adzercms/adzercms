@@ -8,6 +8,8 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 - An update, a module operation and a refresh ask the pages of the site before the switch to the new build: a page that starts to answer with a server error returns the site to the previous version
 
+- `adzercms/mailing` sends a mailing from a queue by the `adzercms:mailing` job: outside quiet hours, on from where an interrupted run stopped without repeats; the admin panel shows the queue and takes a mailing out of it
+
 - The profile lists the ended logins of the last 180 days next to the active ones, with search and a status filter
 
 - Sites can limit the translation editor to plain public texts and name the page or block of each text before its first view.

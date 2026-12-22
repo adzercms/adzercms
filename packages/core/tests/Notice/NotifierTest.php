@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Core\Tests\Notice;
 
+use AdzerCMS\Contracts\Notice\BotGateway;
 use AdzerCMS\Core\Account\ContactKind;
+use AdzerCMS\Core\Entity\ConnectedService;
 use AdzerCMS\Core\Entity\Notice;
 use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Module\Switches;
 use AdzerCMS\Core\Notice\CoreEvent;
 use AdzerCMS\Core\Notice\Journal;
 use AdzerCMS\Core\Notice\MailChannel;
@@ -21,6 +24,7 @@ use AdzerCMS\Core\Setting\Toggle;
 use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\Delivery;
+use AdzerCMS\Core\Tests\Notice\Fixture\Chime\ChimeGateway;
 use AdzerCMS\Core\Tests\Notice\Fixture\Flare\FlareChannel;
 use AdzerCMS\Core\Tests\Notice\Fixture\NoticeController;
 use AdzerCMS\Core\Tests\Notice\Fixture\Relay\RelayGateway;
@@ -404,6 +408,33 @@ final class NotifierTest extends SchemaTestCase
         self::assertStringContainsString('Invoice 7 is issued</p>', (string) $email->getHtmlBody());
         self::assertSame([Status::Sent], array_map(static fn (Notice $notice): Status => $notice->getStatus(), $this->journal($user)));
         self::assertSame('', $this->notices(), 'a released letter goes once');
+    }
+
+    #[Group('ACMS-CORE-0131')]
+    public function testReleaseCutShortGoesOnWithTheRest(): void
+    {
+        $clock = self::mockTime(self::NIGHT);
+        $this->configure(self::QUIET + [ChimeGateway::SETTINGS.Switches::ENABLED => '1', ChimeGateway::SETTINGS.BotGateway::TOKEN => 'chime-token']);
+        foreach (['chime-1', 'chime-2'] as $at => $profile) {
+            $user = $this->record('7999123456'.$at);
+            $this->em->persist(new ConnectedService($user, ChimeGateway::SERVICE, $profile, null));
+            $this->em->flush();
+            self::service(Notifier::class)->message($user, 'Backup', 'Backup is done');
+        }
+        $clock->sleep(8 * 3600);
+        $gateway = self::service(ChimeGateway::class);
+
+        $gateway->crashesAt = 'chime-2';
+        try {
+            $this->notices();
+            self::fail('the run is not cut short');
+        } catch (\DomainException) {
+            $gateway->crashesAt = null;
+        }
+        $this->em->clear();
+
+        self::assertSame('notices sent: 1, failed: 0', $this->notices());
+        self::assertSame(['chime-1', 'chime-2'], array_column($gateway->sent, 0));
     }
 
     #[Group('ACMS-CORE-1077')]

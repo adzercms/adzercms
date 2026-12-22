@@ -67,10 +67,16 @@
         <target>Рассылка оператора</target>
       </segment>
     </unit>
-    <unit id="mailing.flash.sent">
+    <unit id="mailing.flash.dropped">
       <segment>
-        <source>mailing.flash.sent</source>
-        <target>Отправлено {sent}, отложено до конца тишины {deferred}, отказов {failed}</target>
+        <source>mailing.flash.dropped</source>
+        <target>Рассылка снята с очереди</target>
+      </segment>
+    </unit>
+    <unit id="mailing.flash.queued">
+      <segment>
+        <source>mailing.flash.queued</source>
+        <target>Рассылка в очереди: {recipients, plural, one {# адресат} few {# адресата} many {# адресатов} other {# адресата}}</target>
       </segment>
     </unit>
     <unit id="mailing.gateway.at">
@@ -151,10 +157,28 @@
         <target>{brand}: сообщение пользователям</target>
       </segment>
     </unit>
+    <unit id="mailing.queue">
+      <segment>
+        <source>mailing.queue</source>
+        <target>Очередь рассылок</target>
+      </segment>
+    </unit>
+    <unit id="mailing.queue_drop">
+      <segment>
+        <source>mailing.queue_drop</source>
+        <target>Снять рассылку с очереди? Ушедшие сообщения останутся у адресатов.</target>
+      </segment>
+    </unit>
     <unit id="mailing.recipients">
       <segment>
         <source>mailing.recipients</source>
         <target>Адресатов</target>
+      </segment>
+    </unit>
+    <unit id="mailing.refusal.channel">
+      <segment>
+        <source>mailing.refusal.channel</source>
+        <target>Канал не настроен</target>
       </segment>
     </unit>
     <unit id="mailing.refusal.empty">
@@ -163,10 +187,22 @@
         <target>Пустое сообщение не отправляется</target>
       </segment>
     </unit>
+    <unit id="mailing.refusal.finished">
+      <segment>
+        <source>mailing.refusal.finished</source>
+        <target>Рассылки в очереди уже нет</target>
+      </segment>
+    </unit>
     <unit id="mailing.refusal.long">
       <segment>
         <source>mailing.refusal.long</source>
         <target>Сообщение длиннее {limit, plural, one {# знака} few {# знаков} many {# знаков} other {# знака}}</target>
+      </segment>
+    </unit>
+    <unit id="mailing.refusal.nobody">
+      <segment>
+        <source>mailing.refusal.nobody</source>
+        <target>В охвате нет адресатов</target>
       </segment>
     </unit>
     <unit id="mailing.scope">

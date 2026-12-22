@@ -63,11 +63,11 @@ final class Notifier
      *
      * @return list<Notice>
      */
-    public function each(array $users, Event $event, array $context, ?string $item = null, ?Channel $only = null): array
+    public function each(array $users, Event $event, array $context, ?string $item = null, ?Channel $only = null, ?\DateTimeImmutable $window = null): array
     {
         $notices = [];
         foreach ($this->channels->reachingEach($users, $only) as $at => $reaching) {
-            $notice = $this->reach($users[$at], $reaching, $event, $context, self::idempotency($event, (string) $users[$at]->getId(), $item, null), $event->awaited());
+            $notice = $this->reach($users[$at], $reaching, $event, $context, self::idempotency($event, (string) $users[$at]->getId(), $item, $window), $event->awaited());
             if (null !== $notice) {
                 $notices[] = $notice;
             }
@@ -125,8 +125,8 @@ final class Notifier
             } else {
                 $this->send($channel, $notice, $notice->letter());
             }
+            $this->em->flush();
         }
-        $this->em->flush();
 
         return $deferred;
     }

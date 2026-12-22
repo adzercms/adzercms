@@ -15,7 +15,8 @@ use AdzerCMS\Core\Repository\NoticeRepository;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Core\Ui\Table;
-use AdzerCMS\Mailing\Broadcast;
+use AdzerCMS\Mailing\Broadcasts;
+use AdzerCMS\Mailing\Repository\BroadcastRepository;
 use AdzerCMS\Mailing\SmsAccount;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\InputBag;
@@ -33,7 +34,8 @@ final class NoticeController extends AbstractController
     public function __construct(
         private readonly NoticeRepository $notices,
         private readonly Channels $channels,
-        private readonly Broadcast $broadcast,
+        private readonly Broadcasts $broadcasts,
+        private readonly BroadcastRepository $queue,
         private readonly SmsAccount $account,
     ) {
     }
@@ -49,7 +51,7 @@ final class NoticeController extends AbstractController
         }
 
         if ('journal' !== $request->query->get('view')) {
-            return $this->render('@Mailing/admin/notices.html.twig', ['view' => 'broadcast', 'tab' => $tab, 'limit' => Broadcast::LIMIT] + $this->scope($request));
+            return $this->render('@Mailing/admin/notices.html.twig', ['view' => 'broadcast', 'tab' => $tab, 'limit' => Broadcasts::LIMIT, 'channels' => $channels] + $this->queue($request) + $this->scope($request));
         }
 
         $events = [];
@@ -110,18 +112,31 @@ final class NoticeController extends AbstractController
     public function send(Request $request): Response
     {
         [$scope, , $value] = $this->audience($request->request);
-        $channel = $this->channels->ready($request->request->getString('channel'));
-        $outcome = $this->broadcast->send($request->request->getString('body'), $scope, $value, $channel);
+        $outcome = $this->broadcasts->queue($request->request->getString('body'), $scope, $value, $request->request->getString('channel'));
+        $this->addFlash(...$outcome instanceof Refusal ? ['error', $outcome->reason] : ['success', t('mailing.flash.queued', ['recipients' => $outcome])]);
 
-        if ($outcome instanceof Refusal) {
-            $this->addFlash('error', $outcome->reason);
+        return $this->redirectToRoute('admin_notices');
+    }
 
-            return $this->redirectToRoute('admin_notices');
-        }
+    #[Route('/broadcast/{number}/drop', name: 'admin_broadcast_drop', requirements: ['number' => '\d+'], methods: ['POST'])]
+    public function drop(int $number): Response
+    {
+        $this->addFlash(...$this->broadcasts->drop($number) ? ['success', t('mailing.flash.dropped')] : ['error', t('mailing.refusal.finished')]);
 
-        $this->addFlash($outcome['failed'] > 0 ? 'error' : 'success', t('mailing.flash.sent', $outcome));
+        return $this->redirectToRoute('admin_notices');
+    }
 
-        return $this->redirectToRoute('admin_notices', array_filter(['view' => 'journal', 'tab' => $channel?->key()]));
+    /** @return array<string, mixed> */
+    private function queue(Request $request): array
+    {
+        $table = Table::of($request, 'admin_notices', [
+            Column::of('at', t('mailing.column.at'), 'b.createdAt'),
+            Column::of('body', t('mailing.column.body'), 'b.body'),
+            Column::of('channel', t('mailing.channel'), 'b.channel')->aside(),
+            Column::plain('actions'),
+        ], 'at', id: 'queue');
+
+        return ['table' => $table, 'rows' => $this->queue->listing($table)];
     }
 
     /** @return array<string, mixed> */
@@ -132,13 +147,13 @@ final class NoticeController extends AbstractController
 
         return [
             'scope' => $scope,
-            'everyone' => Broadcast::EVERYONE,
-            'audiences' => $this->broadcast->audiences(),
+            'everyone' => Broadcasts::EVERYONE,
+            'audiences' => $this->broadcasts->audiences(),
             'filter' => $filter,
             'value' => $value,
             'channel' => $channel?->key(),
             'sendable' => $this->channels->offered(),
-            'recipients' => \count($this->broadcast->reachable($scope, $value, $channel)),
+            'recipients' => \count($this->broadcasts->reachable($scope, $value, $channel)),
         ];
     }
 
@@ -149,8 +164,8 @@ final class NoticeController extends AbstractController
      */
     private function audience(InputBag $input): array
     {
-        $scope = $input->getString('scope', Broadcast::EVERYONE);
-        $filter = ($this->broadcast->audiences()[$scope] ?? null)?->filter();
+        $scope = $input->getString('scope', Broadcasts::EVERYONE);
+        $filter = ($this->broadcasts->audiences()[$scope] ?? null)?->filter();
 
         return [$scope, $filter, null === $filter ? '' : $filter->pick($input->getString($filter->name))];
     }

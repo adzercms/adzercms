@@ -118,6 +118,7 @@ Jobs of the core:
 Jobs of the modules, if the modules are enabled:
 
 - `adzercms:payments`, every 5 minutes — checks the status of unfinished payments with the payment service
+- `adzercms:mailing`, every minute — sends the queued mailings outside quiet hours
 - `adzercms:support`, daily at 3:10 — closes tickets the user hasn't answered for a long time
 - `adzercms:extensions`, daily at 3:20 — refreshes package descriptions in the extension catalog from their Composer repositories
 - `adzercms:opotopo`, hourly at minute 30 — exports the module catalogs to [OPOTOPO](modules.md#sell-on-opotopo): sends new and changed items, archives the listings of dropped ones; run by hand, `--full` sends every item and `--catalog <name>` exports one catalog

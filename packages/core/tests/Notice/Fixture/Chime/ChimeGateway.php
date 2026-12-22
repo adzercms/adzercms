@@ -18,6 +18,7 @@ final class ChimeGateway implements BotGateway
 
     /** @var list<array{string, string}> */
     public array $sent = [];
+    public ?string $crashesAt = null;
 
     public function credentials(): array
     {
@@ -31,6 +32,10 @@ final class ChimeGateway implements BotGateway
 
     public function send(Credentials $credentials, string $recipient, string $text): void
     {
+        if ($recipient === $this->crashesAt) {
+            throw new \DomainException('the run is cut short');
+        }
+
         $this->sent[] = [$recipient, $text];
     }
 }
