@@ -355,6 +355,12 @@
         <target>Свободный блок несёт элемент либо атрибут вне перечня конструктора</target>
       </segment>
     </unit>
+    <unit id="builder.refusal.empty">
+      <segment>
+        <source>builder.refusal.empty</source>
+        <target>В проекте нет страниц</target>
+      </segment>
+    </unit>
     <unit id="builder.refusal.file">
       <segment>
         <source>builder.refusal.file</source>

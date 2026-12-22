@@ -31,8 +31,13 @@ final readonly class Versions
     public function submit(Project $project, string $name, ?UploadedFile $cover): ProjectVersion|array
     {
         $name = trim($name);
+        $pages = $this->file->document($project);
         $refusals = array_filter([
-            self::NAME => '' === $name || mb_strlen($name) > Project::NAME ? new Refusal(t('builder.refusal.name', ['limit' => Project::NAME])) : null,
+            self::NAME => match (true) {
+                '' === $name || mb_strlen($name) > Project::NAME => new Refusal(t('builder.refusal.name', ['limit' => Project::NAME])),
+                [] === $pages => new Refusal(t('builder.refusal.empty')),
+                default => null,
+            },
             self::COVER => match (true) {
                 null !== $cover => Photos::refusal([$cover]),
                 null === $project->getCover() => new Refusal(t('builder.refusal.cover')),
@@ -59,7 +64,6 @@ final readonly class Versions
         $this->em->flush();
         $stale?->clear();
 
-        $pages = $this->file->document($project);
         $copied = $this->albums->copy($album, $this->albums->ofVersion($version), [...ProjectFile::names($pages), (string) $project->getCover()]);
         $version->snapshot(ProjectFile::renamed($pages, $copied), $copied[(string) $project->getCover()] ?? '');
         $this->em->flush();

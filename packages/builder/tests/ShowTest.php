@@ -68,6 +68,18 @@ final class ShowTest extends SchemaTestCase
     }
 
     #[Group('ACMS-BLD-0014')]
+    #[Group('ACMS-US-0079')]
+    public function testShowOfProjectWithoutHomePageOpensItsFirstPage(): void
+    {
+        $this->em->clear();
+        $this->em->remove($this->reread($this->home));
+        $this->em->flush();
+        $this->version($this->project, Decision::Published);
+
+        self::assertStringContainsString('Fiber since 2020', $this->client->request('GET', '/templates/'.$this->project->getToken())->filter('.site-main')->text());
+    }
+
+    #[Group('ACMS-BLD-0014')]
     #[Group('ACMS-BLD-0013')]
     #[Group('ACMS-BLD-0012')]
     #[Group('ACMS-US-0078')]

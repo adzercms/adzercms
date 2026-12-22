@@ -355,6 +355,12 @@
         <target>The free block holds an element or attribute the builder does not take</target>
       </segment>
     </unit>
+    <unit id="builder.refusal.empty">
+      <segment>
+        <source>builder.refusal.empty</source>
+        <target>The project has no pages</target>
+      </segment>
+    </unit>
     <unit id="builder.refusal.file">
       <segment>
         <source>builder.refusal.file</source>

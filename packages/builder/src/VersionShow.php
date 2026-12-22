@@ -32,7 +32,7 @@ final readonly class VersionShow
     public function view(Request $request, ProjectVersion $version, string $path, string $route, array $parameters): array
     {
         $pages = $version->getPages();
-        $page = array_find($pages, static fn (array $one): bool => $one['path'] === '/'.$path) ?? throw new NotFoundHttpException();
+        $page = array_find($pages, static fn (array $one): bool => $one['path'] === '/'.$path) ?? ('' === $path ? $pages[0] ?? null : null) ?? throw new NotFoundHttpException();
         SiteNav::replace($request, array_map(fn (array $one): SiteLink => new SiteLink(
             $one['title'],
             $this->urls->generate($route, $parameters + [self::PATH => ltrim($one['path'], '/')]),

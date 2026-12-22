@@ -9,6 +9,7 @@ use AdzerCMS\Builder\Entity\ProjectBlock;
 use AdzerCMS\Builder\Entity\ProjectPage;
 use AdzerCMS\Builder\ProjectAccess;
 use AdzerCMS\Builder\ProjectAlbums;
+use AdzerCMS\Builder\Repository\ProjectPageRepository;
 use AdzerCMS\Builder\Repository\ProjectVersionRepository;
 use AdzerCMS\Builder\Versions;
 use AdzerCMS\Core\Entity\User;
@@ -87,6 +88,20 @@ final class VersionsTest extends SchemaTestCase
         $this->post($base.'/drop');
         self::assertSame([], self::service(ProjectVersionRepository::class)->findAll());
         self::assertNull(self::service(ProjectAlbums::class)->ofVersion($versions[0])->path($versions[0]->getCover()), 'a deleted project takes its versions with their pictures');
+    }
+
+    #[Group('ACMS-BLD-0013')]
+    #[Group('ACMS-US-0078')]
+    public function testProjectWithoutPagesIsNotSubmitted(): void
+    {
+        foreach (self::service(ProjectPageRepository::class)->of($this->project) as $page) {
+            $this->em->remove($page);
+        }
+        $this->em->flush();
+
+        $this->post(self::SECTION.'/'.$this->project->getId().'/version', [Versions::NAME => 'Fiber'], [Versions::COVER => $this->picture('cover.png')]);
+        self::assertSelectorTextContains('.modal-body', self::phrase(t('builder.refusal.empty')));
+        self::assertSame([], self::service(ProjectVersionRepository::class)->findAll());
     }
 
     #[Group('ACMS-BLD-0013')]
