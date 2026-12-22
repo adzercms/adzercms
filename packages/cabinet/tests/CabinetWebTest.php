@@ -44,6 +44,8 @@ final class CabinetWebTest extends SchemaTestCase
 
     private const MOMENT = '2026-10-26 10:00:00';
     private const CONTACTS = '/profile?tab=contacts';
+    private const SECURITY = '/profile?tab=security';
+    private const LAPTOP = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36';
 
     #[Group('ACMS-UI-0068')]
     public function testRootWithoutPublicHomeLeadsToCabinetHome(): void
@@ -619,6 +621,38 @@ final class CabinetWebTest extends SchemaTestCase
         $this->post('/profile/password');
         self::assertEmailCount(0, null, 'the second link waits for the pause');
         self::assertSame(self::phrase('core.confirmation.too_often'), self::toast($this->client->followRedirect(), 'error'));
+    }
+
+    #[Group('ACMS-CORE-0923')]
+    #[Group('ACMS-CORE-1232')]
+    #[Group('ACMS-US-0002')]
+    public function testEndedLoginStaysInTheListAfterLiveOnes(): void
+    {
+        $this->record('79990000010');
+        foreach (['91.78.1.2', '91.78.1.3', '91.78.1.4'] as $address) {
+            $this->signIn('79990000010', self::PASSWORD, $this->browser(self::LAPTOP, $address));
+        }
+        $this->signIn('79990000010', self::PASSWORD);
+        $status = self::phrase('core.column.status');
+        $live = self::phrase('core.state.active');
+        $ended = self::phrase('core.login_state.ended');
+
+        $row = $this->client->request('GET', self::SECURITY)->filter('#rows tbody tr')
+            ->reduce(static fn (Crawler $line): bool => str_contains($line->text(), '91.78.1.3'));
+        $this->client->submit($row->filter('form')->form());
+        self::assertSame(self::phrase('cabinet.sessions.ended'), self::toast($this->client->followRedirect(), 'success'));
+
+        $list = $this->client->request('GET', self::SECURITY);
+        self::assertStringContainsString(self::phrase('cabinet.sessions.this'), $list->filter('#rows tbody tr')->first()->text(), 'the login of the request goes first');
+        self::assertSame([$live, $live, $live, $ended], $list->filter('#rows tbody td:nth-child(4)')->each(static fn (Crawler $cell): string => trim($cell->text())));
+        self::assertCount(2, $list->filter('#rows tbody form'), 'only other live logins can be ended');
+        self::assertSame($ended, trim(self::cell($list, '91.78.1.3', $status)->text()));
+
+        $this->client->submit($list->filter('#rows form[action="/profile/sessions"]')->form());
+        $list = $this->client->request('GET', self::SECURITY.'&state=1');
+        self::assertCount(1, $list->filter('#rows tbody tr'), 'only the login of the request stays live');
+        self::assertCount(0, $list->filter('#rows form[action="/profile/sessions"]'), 'there are no others to end');
+        self::assertCount(1, $this->client->request('GET', self::SECURITY.'&q=91.78.1.4')->filter('#rows tbody tr'));
     }
 
     #[Group('ACMS-UI-0029')]

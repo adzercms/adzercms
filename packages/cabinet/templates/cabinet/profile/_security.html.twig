@@ -15,36 +15,33 @@
     {% endif %}
 </div>
 
-<div class="section" id="sessions">
-    <div class="section-head">
-        <h3>{{ 'cabinet.sessions.title'|trans }}</h3>
-        {% if sessions|length > 1 %}
-            <form method="post" action="{{ path('cabinet_sessions_end') }}" class="card-actions"
-                  data-confirm="{{ 'cabinet.sessions.end_others_confirm'|trans }}">
-                {{ csrf_field() }}
-                <button type="submit" class="secondary small">{{ 'cabinet.sessions.end_others'|trans }}</button>
-            </form>
-        {% endif %}
-    </div>
-    <ul class="value-rows">
-        {% for login in sessions %}
-            <li class="value-row">
-                <div class="value-row-text">
-                    <span class="value-row-label">{{ login.device ?: blank() }} {{ login.handle == current ? badge(thisLogin) }}</span>
-                    <span class="value-row-value">{{ [login.place, login.address]|filter(part => part)|join(', ') ?: blank() }}</span>
-                    <span class="value-row-value">{{ 'cabinet.sessions.times'|trans({seen: login.seenAt, entered: login.enteredAt}) }}</span>
-                </div>
-                {% if login.handle != current %}
-                    <form method="post" action="{{ path('cabinet_session_end', {handle: login.handle}) }}" class="value-row-actions"
-                          data-confirm="{{ 'cabinet.sessions.end_confirm'|trans({device: login.device ?? ''}) }}">
-                        {{ csrf_field() }}
-                        <button class="secondary small" type="submit">{{ 'cabinet.sessions.end'|trans }}</button>
-                    </form>
-                {% endif %}
-            </li>
-        {% endfor %}
-    </ul>
-</div>
+{% embed '@Theme/_table.html.twig' with {
+    table: table,
+    rows: rows,
+    current: current,
+    thisLogin: thisLogin,
+    heading: 'cabinet.sessions.title',
+    actions: others ? [{route: 'cabinet_sessions_end', params: {}, post: true, label: 'cabinet.sessions.end_others', confirm: 'cabinet.sessions.end_others_confirm'}] : [],
+} only %}
+    {% block row %}
+        <tr>
+            <td><strong>{{ row.device ?: blank() }}</strong> {{ row.handle == current ? badge(thisLogin) }}{{ caption([row.place, row.address]|filter(part => part)|join(', ')) }}</td>
+            <td class="{{ table.aside('entered') }}">{{ moment(row.enteredAt) }}</td>
+            <td>{{ moment(row.seenAt) }}</td>
+            <td>{{ badge(row.state) }}</td>
+            {% embed '@Theme/_row_actions.html.twig' with {login: row, endable: row.live and row.handle != current} only %}
+                {% block before %}
+                    {% if endable %}
+                        <form method="post" action="{{ path('cabinet_session_end', {handle: login.handle}) }}" data-confirm="{{ 'cabinet.sessions.end_confirm'|trans({device: login.device ?? ''}) }}">
+                            {{ csrf_field() }}
+                            <button type="submit" class="secondary">{{ 'cabinet.sessions.end'|trans }}</button>
+                        </form>
+                    {% endif %}
+                {% endblock %}
+            {% endembed %}
+        </tr>
+    {% endblock %}
+{% endembed %}
 
 {% if deletion %}
     <div class="section">

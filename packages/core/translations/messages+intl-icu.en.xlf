@@ -739,6 +739,12 @@
         <target>No record has this {service} profile: sign in with your login and connect {service} in the profile</target>
       </segment>
     </unit>
+    <unit id="core.login_state.ended">
+      <segment>
+        <source>core.login_state.ended</source>
+        <target>Ended</target>
+      </segment>
+    </unit>
     <unit id="core.menu.record">
       <segment>
         <source>core.menu.record</source>

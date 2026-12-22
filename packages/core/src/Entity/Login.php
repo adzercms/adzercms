@@ -6,6 +6,7 @@ namespace AdzerCMS\Core\Entity;
 
 use AdzerCMS\Core\Repository\LoginRepository;
 use AdzerCMS\Core\Security\Mark;
+use AdzerCMS\Core\Session\LoginState;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -34,6 +35,9 @@ class Login
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $seenAt;
+
+    #[ORM\Column(options: ['default' => true])]
+    private bool $live = true;
 
     public function __construct(
         #[ORM\ManyToOne]
@@ -81,6 +85,21 @@ class Login
     public function getSeenAt(): \DateTimeImmutable
     {
         return $this->seenAt;
+    }
+
+    public function isLive(): bool
+    {
+        return $this->live;
+    }
+
+    public function getState(): LoginState
+    {
+        return $this->live ? LoginState::Live : LoginState::Ended;
+    }
+
+    public function end(): void
+    {
+        $this->live = false;
     }
 
     public function mark(): Mark

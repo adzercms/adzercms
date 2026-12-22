@@ -24,6 +24,7 @@ final class Logins
 {
     public const LIFETIME = 2592000;
     public const STEP = 300;
+    public const JOURNAL = 15552000;
     private const HANDLE = '_login';
     private const RENEW = '_login_renew';
 
@@ -52,7 +53,7 @@ final class Logins
         }
 
         $seen = $this->logins->seen($handle);
-        if (null === $seen) {
+        if (null === $seen || $seen < self::outdated()) {
             return false;
         }
 
@@ -75,7 +76,7 @@ final class Logins
         if (Status::Active === $user->getStatus()) {
             $this->logins->remark($handle, $user);
         } else {
-            $this->logins->drop($user, [$handle]);
+            $this->logins->end($user, $handle);
         }
     }
 
@@ -102,31 +103,30 @@ final class Logins
         ));
     }
 
-    /** @return list<Login> */
-    public function of(User $user): array
+    public function settle(User $user): int
     {
         $outdated = self::outdated();
-        $live = $dropped = [];
-        foreach ($this->logins->of($user) as $login) {
+        $live = 0;
+        foreach ($this->logins->live($user) as $login) {
             if ($login->getSeenAt() < $outdated || !$user->keeps($login->mark())) {
-                $dropped[] = $login->getHandle();
+                $login->end();
             } else {
-                $live[] = $login;
+                ++$live;
             }
         }
-        $this->logins->drop($user, $dropped);
+        $this->em->flush();
 
         return $live;
     }
 
     public function end(User $user, string $handle): bool
     {
-        return 0 < $this->logins->drop($user, [$handle]);
+        return 0 < $this->logins->end($user, $handle);
     }
 
     public function endOthers(User $user, Request $request): int
     {
-        return $this->logins->dropOthers($user, self::current($request));
+        return $this->logins->endOthers($user, self::current($request));
     }
 
     public function close(Request $request): void
@@ -139,7 +139,7 @@ final class Logins
 
     public function sweep(): int
     {
-        return $this->logins->sweep(self::outdated());
+        return $this->logins->sweep(now()->modify(\sprintf('-%d seconds', self::JOURNAL)));
     }
 
     public static function current(Request $request): ?string

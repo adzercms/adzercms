@@ -109,7 +109,7 @@ Add one line to the crontab of the user the site runs as; `/path` is the site di
 Jobs of the core:
 
 - `adzercms:notices`, every 15 minutes — sends notifications held back by quiet hours and reads the bounce mailbox: a bounced email fails its notification, and the address is marked undeliverable
-- `adzercms:sweep`, daily at 4:15 — removes ended sessions, old log entries and confirmations, and the cache of module sets the site has left; it also applies email changes confirmed by password once their delay is over
+- `adzercms:sweep`, daily at 4:15 — removes old sign-in records, log entries and confirmations, and the cache of module sets the site has left; it also applies email changes confirmed by password once their delay is over
 - `adzercms:modules`, every minute — applies module operations from the admin panel and refreshes the module catalog from its repositories with the verified marks once a day
 
 Jobs of the modules, if the modules are enabled:

@@ -751,6 +751,30 @@
         <target>Сервис отключён</target>
       </segment>
     </unit>
+    <unit id="cabinet.sessions.column.device">
+      <segment>
+        <source>cabinet.sessions.column.device</source>
+        <target>Устройство</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.sessions.column.entered">
+      <segment>
+        <source>cabinet.sessions.column.entered</source>
+        <target>Вход</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.sessions.column.seen">
+      <segment>
+        <source>cabinet.sessions.column.seen</source>
+        <target>Активность</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.sessions.empty">
+      <segment>
+        <source>cabinet.sessions.empty</source>
+        <target>Нет входов</target>
+      </segment>
+    </unit>
     <unit id="cabinet.sessions.end">
       <segment>
         <source>cabinet.sessions.end</source>
@@ -797,12 +821,6 @@
       <segment>
         <source>cabinet.sessions.this</source>
         <target>этот вход</target>
-      </segment>
-    </unit>
-    <unit id="cabinet.sessions.times">
-      <segment>
-        <source>cabinet.sessions.times</source>
-        <target>активность {seen, date, short} {seen, time, short}, вход {entered, date, short} {entered, time, short}</target>
       </segment>
     </unit>
     <unit id="cabinet.sessions.title">

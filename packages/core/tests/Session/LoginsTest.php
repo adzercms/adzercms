@@ -89,9 +89,11 @@ final class LoginsTest extends SchemaTestCase
         self::assertTrue($this->visit($laptop)->isRedirect('http://localhost/login'));
     }
 
-    #[Group('ACMS-CORE-0078')]
+    #[Group('ACMS-CORE-0923')]
+    #[Group('ACMS-CORE-1084')]
+    #[Group('ACMS-CORE-1232')]
     #[Group('ACMS-US-0002')]
-    public function testRestampedAndOutdatedLoginsLeaveTheList(): void
+    public function testRestampedAndOutdatedLoginsEndAndStayInJournal(): void
     {
         $clock = self::mockTime(self::MOMENT);
         $user = $this->record('+7 900 111-22-33');
@@ -103,16 +105,17 @@ final class LoginsTest extends SchemaTestCase
         $this->em->flush();
         $this->signIn(self::LOGIN, 'new-password');
 
-        self::assertCount(1, $this->logins($user), 'logins by the former password leave the list');
-        self::assertCount(1, self::service(LoginRepository::class)->of($this->reread($user)), 'the list removes them from the registry');
+        self::assertCount(1, $this->logins($user), 'logins by the former password are ended');
+        self::assertCount(3, self::service(LoginRepository::class)->findBy(['user' => $user]), 'the journal keeps them');
 
         $clock->sleep(Logins::LIFETIME + Logins::STEP + 1);
 
-        self::assertSame([], $this->logins($user), 'an expired login leaves the list');
+        self::assertFalse(self::service(Logins::class)->live($this->client->getRequest()), 'an expired login is refused before the list ends it');
+        self::assertSame([], $this->logins($user), 'an expired login is ended');
     }
 
-    #[Group('ACMS-CORE-1084')]
-    public function testSweepRemovesOnlyOutdatedLogins(): void
+    #[Group('ACMS-CORE-1232')]
+    public function testSweepRemovesOnlyLoginsPastJournalTerm(): void
     {
         $clock = self::mockTime(self::MOMENT);
         $user = $this->record('+7 900 111-22-33');
@@ -123,8 +126,13 @@ final class LoginsTest extends SchemaTestCase
         $sweep = self::command('adzercms:sweep');
 
         self::assertSame(Command::SUCCESS, $sweep->execute([]));
+        self::assertStringContainsString('logins removed: 0', $sweep->getDisplay());
+
+        $clock->sleep(Logins::JOURNAL - Logins::LIFETIME);
+        $sweep->execute([]);
+
         self::assertStringContainsString('logins removed: 1', $sweep->getDisplay());
-        self::assertCount(1, self::service(LoginRepository::class)->of($this->reread($user)));
+        self::assertCount(1, self::service(LoginRepository::class)->findBy(['user' => $user]));
     }
 
     #[Group('ACMS-CORE-0082')]
@@ -152,13 +160,15 @@ final class LoginsTest extends SchemaTestCase
     /** @return list<Login> */
     private function logins(User $user): array
     {
-        return self::service(Logins::class)->of($this->reread($user));
+        self::service(Logins::class)->settle($this->reread($user));
+
+        return self::service(LoginRepository::class)->live($this->reread($user));
     }
 
     private function entry(User $user, KernelBrowser $browser): Login
     {
         $handle = Logins::current($browser->getRequest());
-        foreach (self::service(LoginRepository::class)->of($this->reread($user)) as $login) {
+        foreach (self::service(LoginRepository::class)->live($this->reread($user)) as $login) {
             if ($login->getHandle() === $handle) {
                 return $login;
             }

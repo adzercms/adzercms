@@ -6,8 +6,8 @@ namespace AdzerCMS\Core\Repository;
 
 use AdzerCMS\Core\Entity\Login;
 use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Ui\Filter;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
@@ -27,6 +27,7 @@ final class LoginRepository extends ServiceEntityRepository
         $seen = $this->createQueryBuilder('l')
             ->select('l.seenAt')
             ->where('l.handle = :handle')
+            ->andWhere('l.live = true')
             ->setParameter('handle', $handle)
             ->getQuery()
             ->getOneOrNullResult();
@@ -64,41 +65,46 @@ final class LoginRepository extends ServiceEntityRepository
     }
 
     /** @return list<Login> */
-    public function of(User $user): array
+    public function live(User $user): array
     {
-        return $this->findBy(['user' => $user], ['seenAt' => 'DESC']);
+        return $this->findBy(['user' => $user, 'live' => true]);
     }
 
-    /** @param list<string> $handles */
-    public function drop(User $user, array $handles): int
+    public function searchQuery(User $user, string $term): QueryBuilder
     {
-        if ([] === $handles) {
-            return 0;
+        $builder = $this->createQueryBuilder('l')->where('l.user = :user')->setParameter('user', $user);
+        if ('' !== $term) {
+            $builder->andWhere(Filter::matching($builder, $term, ['l.device', 'l.place', 'l.address']));
         }
 
-        return $this->deletion()
-            ->where('l.user = :user')
-            ->andWhere('l.handle IN (:handles)')
+        return $builder;
+    }
+
+    public function end(User $user, string $handle): int
+    {
+        return $this->ending()
+            ->andWhere('l.user = :user')
+            ->andWhere('l.handle = :handle')
             ->setParameter('user', $user)
-            ->setParameter('handles', $handles, ArrayParameterType::STRING)
+            ->setParameter('handle', $handle)
             ->getQuery()
             ->execute();
     }
 
-    public function dropOthers(User $user, ?string $kept): int
+    public function endOthers(User $user, ?string $kept): int
     {
-        $deletion = $this->deletion()->where('l.user = :user')->setParameter('user', $user);
+        $ending = $this->ending()->andWhere('l.user = :user')->setParameter('user', $user);
         if (null !== $kept) {
-            $deletion->andWhere('l.handle <> :kept')->setParameter('kept', $kept);
+            $ending->andWhere('l.handle <> :kept')->setParameter('kept', $kept);
         }
 
-        return $deletion->getQuery()->execute();
+        return $ending->getQuery()->execute();
     }
 
     public function close(string $handle): void
     {
-        $this->deletion()
-            ->where('l.handle = :handle')
+        $this->ending()
+            ->andWhere('l.handle = :handle')
             ->setParameter('handle', $handle)
             ->getQuery()
             ->execute();
@@ -106,15 +112,16 @@ final class LoginRepository extends ServiceEntityRepository
 
     public function sweep(\DateTimeImmutable $before): int
     {
-        return $this->deletion()
+        return $this->createQueryBuilder('l')
+            ->delete()
             ->where('l.seenAt < :before')
             ->setParameter('before', $before, Types::DATETIME_IMMUTABLE)
             ->getQuery()
             ->execute();
     }
 
-    private function deletion(): QueryBuilder
+    private function ending(): QueryBuilder
     {
-        return $this->createQueryBuilder('l')->delete();
+        return $this->createQueryBuilder('l')->update()->set('l.live', 'false')->where('l.live = true');
     }
 }

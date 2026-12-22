@@ -739,6 +739,12 @@
         <target>Записи с этим профилем {service} нет: войдите логином и подключите {service} в профиле</target>
       </segment>
     </unit>
+    <unit id="core.login_state.ended">
+      <segment>
+        <source>core.login_state.ended</source>
+        <target>Завершён</target>
+      </segment>
+    </unit>
     <unit id="core.menu.record">
       <segment>
         <source>core.menu.record</source>

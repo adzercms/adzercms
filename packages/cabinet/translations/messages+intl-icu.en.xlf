@@ -751,6 +751,30 @@
         <target>Service disconnected</target>
       </segment>
     </unit>
+    <unit id="cabinet.sessions.column.device">
+      <segment>
+        <source>cabinet.sessions.column.device</source>
+        <target>Device</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.sessions.column.entered">
+      <segment>
+        <source>cabinet.sessions.column.entered</source>
+        <target>Logged in</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.sessions.column.seen">
+      <segment>
+        <source>cabinet.sessions.column.seen</source>
+        <target>Last active</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.sessions.empty">
+      <segment>
+        <source>cabinet.sessions.empty</source>
+        <target>No logins</target>
+      </segment>
+    </unit>
     <unit id="cabinet.sessions.end">
       <segment>
         <source>cabinet.sessions.end</source>
@@ -797,12 +821,6 @@
       <segment>
         <source>cabinet.sessions.this</source>
         <target>this login</target>
-      </segment>
-    </unit>
-    <unit id="cabinet.sessions.times">
-      <segment>
-        <source>cabinet.sessions.times</source>
-        <target>active {seen, date, short} {seen, time, short}, logged in {entered, date, short} {entered, time, short}</target>
       </segment>
     </unit>
     <unit id="cabinet.sessions.title">

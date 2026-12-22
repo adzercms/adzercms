@@ -6,6 +6,7 @@ namespace AdzerCMS\Cabinet\Controller;
 
 use AdzerCMS\Cabinet\ContactFlash;
 use AdzerCMS\Cabinet\Login\ServiceProof;
+use AdzerCMS\Cabinet\LoginRows;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Contracts\Ui\Badge;
 use AdzerCMS\Contracts\Ui\CabinetEntry;
@@ -97,7 +98,7 @@ final class AccountController extends AbstractController
         ConfirmationService $confirmations,
         ConnectedServiceRepository $linked,
         AccountDeletion $deletion,
-        Logins $sessions,
+        LoginRows $sessions,
         Language $language,
     ): Response {
         $asked = $request->query->getString(self::TAB);
@@ -108,11 +109,9 @@ final class AccountController extends AbstractController
             CabinetEntry::Security->value => [
                 'mailReady' => null !== $user->getEmail() && $notifier->reachable(ContactKind::Email),
                 'thisLogin' => Badge::good(t('cabinet.sessions.this')),
-                'current' => Logins::current($request),
-                'sessions' => $sessions->of($user),
                 'deletion' => $deletion->offered(),
                 'deletionRefusal' => $deletion->blocked($user),
-            ],
+            ] + $sessions->listing($request, 'cabinet_profile', $user, [self::TAB => $tab]),
             self::NOTICES => ['notices' => array_map(static fn (Channel $channel): array => [
                 'channel' => $channel,
                 'on' => $user->hears($channel->key()),
