@@ -8,6 +8,7 @@ use AdzerCMS\Contracts\Module\CoreKind;
 use AdzerCMS\Contracts\Module\Kind;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Build\PreviewMark;
+use AdzerCMS\Core\Composer\Source;
 use AdzerCMS\Core\Entity\ModuleOperation;
 use AdzerCMS\Core\Repository\ModuleOperationRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -20,6 +21,7 @@ final readonly class Operations
         private ModuleOperationRepository $operations,
         private EntityManagerInterface $em,
         private Catalog $catalog,
+        private Sources $sources,
         private Tree $tree,
         private PreviewMark $mark,
     ) {
@@ -76,6 +78,24 @@ final readonly class Operations
 
     public function file(string $package, ModuleAction $action): ?Refusal
     {
+        $outcome = $this->filed($package, $action);
+
+        return $outcome instanceof Refusal ? $outcome : null;
+    }
+
+    public function order(string $package, ModuleAction $action): ModuleOperation|Refusal|null
+    {
+        $down = array_intersect($this->catalog->refresh(), array_map(static fn (Source $source): string => $source->url, $this->sources->repositories()));
+        $row = $this->catalog->row($package);
+        if (ModuleAction::Update !== $action || null === $row?->installed || $row->updatable) {
+            return $this->filed($package, $action);
+        }
+
+        return [] === $down ? null : new Refusal(t('core.module.refusal.sources', ['sources' => implode(', ', $down)]));
+    }
+
+    private function filed(string $package, ModuleAction $action): ModuleOperation|Refusal
+    {
         $refusal = $this->refusal($package, $action);
         if (null !== $refusal) {
             return $refusal;
@@ -84,9 +104,10 @@ final readonly class Operations
             return new Refusal(t('core.module.refusal.open', ['package' => $package]));
         }
 
-        $this->em->persist(new ModuleOperation($package, $action));
+        $operation = new ModuleOperation($package, $action);
+        $this->em->persist($operation);
         $this->em->flush();
 
-        return null;
+        return $operation;
     }
 }

@@ -895,6 +895,12 @@
         <target>У пакета {package} уже есть операция в работе</target>
       </segment>
     </unit>
+    <unit id="core.module.refusal.sources">
+      <segment>
+        <source>core.module.refusal.sources</source>
+        <target>Проверить обновления нельзя: не отвечает {sources}</target>
+      </segment>
+    </unit>
     <unit id="core.module.refusal.uncommitted">
       <segment>
         <source>core.module.refusal.uncommitted</source>

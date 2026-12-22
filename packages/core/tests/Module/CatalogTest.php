@@ -7,6 +7,7 @@ namespace AdzerCMS\Core\Tests\Module;
 use AdzerCMS\Contracts\Module\Category;
 use AdzerCMS\Contracts\Module\CoreKind;
 use AdzerCMS\Contracts\Module\ExtensionType;
+use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Composer\Artifacts;
 use AdzerCMS\Core\Composer\Repositories;
 use AdzerCMS\Core\Composer\Source;
@@ -20,6 +21,8 @@ use AdzerCMS\Core\Module\Registry;
 use AdzerCMS\Core\Module\Sources;
 use AdzerCMS\Core\Module\Store;
 use AdzerCMS\Core\Module\StoreImages;
+use AdzerCMS\Core\Module\Tree;
+use AdzerCMS\Core\Repository\ModuleOperationRepository;
 use AdzerCMS\Core\Repository\ModuleSourceRepository;
 use AdzerCMS\Core\Setting\Catalog as SettingCatalog;
 use AdzerCMS\Core\Setting\Settings;
@@ -314,6 +317,33 @@ final class CatalogTest extends SchemaTestCase
             self::assertSame([false, true], [$row->newer, $row->updatable], $name);
             self::assertContains(ModuleAction::Update, self::service(Operations::class)->actions($row), $name);
         }
+    }
+
+    /** @param list<string> $unavailable */
+    #[Group('ACMS-CORE-1256')]
+    #[DataProvider('orders')]
+    public function testJobOrdersUpdateByCatalogTakenAnew(bool $newer, array $unavailable, bool $filed, ?string $refusal): void
+    {
+        self::getContainer()->set(Tree::class, new Tree('/'));
+        $this->host(self::OWN, 'acme/own', '1.0.0');
+        self::assertNull(self::service(Sources::class)->add(self::OWN));
+        $this->listed(['adzercms/admin']);
+        $this->branch('adzercms/admin', '1.0.x-dev', $newer ? null : InstalledVersions::getReference('adzercms/admin'));
+        $this->registry = null;
+        $this->unavailable = $unavailable;
+
+        $outcome = self::service(Operations::class)->order('adzercms/admin', ModuleAction::Update);
+
+        self::assertSame($filed ? $outcome : null, self::service(ModuleOperationRepository::class)->open('adzercms/admin'));
+        self::assertSame($refusal, $outcome instanceof Refusal ? self::phrase($outcome->reason) : null);
+    }
+
+    /** @return iterable<string, array{bool, list<string>, bool, ?string}> */
+    public static function orders(): iterable
+    {
+        yield 'version is newer' => [true, [], true, null];
+        yield 'nothing is newer' => [false, [], false, null];
+        yield 'source of modules is unavailable' => [false, [self::OWN], false, 'Updates cannot be checked: '.self::OWN.' does not answer'];
     }
 
     #[Group('ACMS-CORE-0960')]
