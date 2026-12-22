@@ -71,17 +71,21 @@ GEOIP_CITY_DB=/usr/share/GeoIP/GeoLite2-City.mmdb
 
 ```nginx
 root /path/public;
+client_max_body_size 16m;
 
 location / {
     try_files $uri /index.php$is_args$args;
 }
 
-location = /index.php {
+location ~ ^/index\.php(/|$) {
+    internal;
     fastcgi_pass unix:/run/php/php8.4-fpm.sock;
     include fastcgi_params;
     fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
 }
 ```
+
+Загружаемые файлы ограничивает и сам PHP: `upload_max_filesize` — размер одного файла, `post_max_size` — всего запроса. По умолчанию PHP принимает файлы до 2 МБ, а сайт разрешает вложения до 10 МБ. Поднимите оба предела PHP, а с ними и `client_max_body_size`, до нужного размера.
 
 Веб-процесс пишет только в `var/cache`, `var/files`, `var/lock`, `var/log` и `var/share`. Остальные файлы сайта, включая `var/build` со скомпилированным кешем, закройте ему на запись: отдельным пользователем PHP-FPM, параметрами `ReadOnlyPaths=` и `ReadWritePaths=` его юнита systemd или Landlock. Хуки, планировщик и консоль работают от владельца файлов.
 

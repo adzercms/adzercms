@@ -71,17 +71,21 @@ The document root is `public/`. Apache takes the rest from `public/.htaccess`; n
 
 ```nginx
 root /path/public;
+client_max_body_size 16m;
 
 location / {
     try_files $uri /index.php$is_args$args;
 }
 
-location = /index.php {
+location ~ ^/index\.php(/|$) {
+    internal;
     fastcgi_pass unix:/run/php/php8.4-fpm.sock;
     include fastcgi_params;
     fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
 }
 ```
+
+Uploads also have to fit the limits of PHP: `upload_max_filesize` for one file and `post_max_size` for the whole request. By default PHP takes files up to 2 MB, while the site itself allows attachments up to 10 MB; raise both PHP limits, and `client_max_body_size` with them, to the size you need.
 
 The web process writes only to `var/cache`, `var/files`, `var/lock`, `var/log` and `var/share`. Close the rest of the site to it for writing, `var/build` with the compiled cache included: by a separate PHP-FPM user, by `ReadOnlyPaths=` and `ReadWritePaths=` of its systemd unit or by Landlock. The hooks, the scheduler and the console run as the owner of the files.
 
