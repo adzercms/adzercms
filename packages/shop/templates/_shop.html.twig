@@ -10,7 +10,7 @@
 {% for group in groups %}
     {% embed '@Theme/_section.html.twig' with {heading: group.category.name, level: 2, id: 'category-' ~ group.category.id} %}
         {% block content %}
-            <div class="offer-grid">
+            <div class="offer-grid fixed">
                 {% for product in group.products %}
                     {% set page = path('shop_product', {id: product.id}) %}
                     <article class="offer-card clickable-row" id="product-{{ product.id }}" data-href="{{ page }}">

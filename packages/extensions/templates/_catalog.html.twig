@@ -15,8 +15,8 @@
                         <h2 class="listing-title">{{ title }}</h2>
                         {% if description %}<p>{{ description }}</p>{% endif %}
                         <dl class="listing-facts">
-                            <dt>{{ 'extensions.fact.section'|trans }}</dt><dd>{{ row.type.label|trans }}</dd>
-                            <dt>{{ 'extensions.fact.category'|trans }}</dt><dd>{{ row.categories|map(category => category.label|trans)|join(', ') }}</dd>
+                            <dt>{{ 'extensions.column.type'|trans }}</dt><dd>{{ row.type.label|trans }}</dd>
+                            <dt>{{ 'extensions.filter.category'|trans }}</dt><dd>{{ row.categories|map(category => category.label|trans)|join(', ') }}</dd>
                             <dt>{{ 'extensions.column.version'|trans }}</dt><dd>{{ row.version }}</dd>
                         </dl>
                     </div>

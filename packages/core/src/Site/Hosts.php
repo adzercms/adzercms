@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Core\Site;
 
+use AdzerCMS\Core\Account\Hostname;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\RouteCollection;
@@ -50,6 +51,11 @@ final readonly class Hosts
     public function isSite(string $host): bool
     {
         return null !== $this->site && $this->site->getHost() === $host;
+    }
+
+    public function name(): string
+    {
+        return Hostname::unicode(($this->site ?? $this->default)->getHost());
     }
 
     public function target(?string $role, RequestContext $current): ?RequestContext

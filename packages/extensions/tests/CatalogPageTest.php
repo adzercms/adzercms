@@ -51,8 +51,8 @@ final class CatalogPageTest extends CatalogTestCase
         $shop = $page->filter('.listing-row')->last();
         self::assertSame(
             [
-                [self::phrase('extensions.fact.section'), self::phrase(ExtensionType::Theme->label())],
-                [self::phrase('extensions.fact.category'), self::phrase(Category::Commerce->label()).', '.self::phrase(Category::Content->label())],
+                [self::phrase('extensions.column.type'), self::phrase(ExtensionType::Theme->label())],
+                [self::phrase('extensions.filter.category'), self::phrase(Category::Commerce->label()).', '.self::phrase(Category::Content->label())],
                 [self::phrase('extensions.column.version'), '1.0.0'],
             ],
             array_map(null, $shop->filter('.listing-facts dt')->each(static fn (Crawler $term): string => $term->text()), $shop->filter('.listing-facts dd')->each(static fn (Crawler $value): string => $value->text())),

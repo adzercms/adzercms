@@ -1,6 +1,6 @@
 {% extends '@Core/notice/_layout.html.twig' %}
 
-{% block subject %}{% if brand.title %}{{ brand.title }}: {% endif %}{{ subject }}{% endblock %}
+{% block subject %}{{ brand.title }}: {{ subject }}{% endblock %}
 
 {% block text %}{{ text }}{% endblock %}
 

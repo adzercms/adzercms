@@ -13,7 +13,7 @@
 {% embed '@Theme/_section.html.twig' with {heading: 'extensions.catalog.title'|trans, level: 1} %}
     {% block content %}
         <p class="button-row">{% include '@Extensions/_guide_link.html.twig' %}</p>
-        {% include '@Extensions/_catalog.html.twig' with {table: table, rows: rows} only %}
+        {% include '@Extensions/_catalog.html.twig' %}
     {% endblock %}
 {% endembed %}
 {% endblock %}

@@ -332,6 +332,8 @@ The frame draws the site menu with its own markup from the `site_menu()` Twig fu
 
 A route that search engines must not index, such as a preview, carries the default `AdzerCMS\Core\Seo\Unindexed::ROUTE` set to `true`: its answer gets the `X-Robots-Tag: noindex, nofollow` header whatever the frame.
 
+A public page of a module tells search engines its place on the site with a `BreadcrumbList`. The controller passes the links below the home page, each with a `name` and an absolute `url`, to `AdzerCMS\Core\Seo\Breadcrumbs::trail()`, which puts the home page first under the site name. The template adds `breadcrumb_list(trail)` to the `schema` list of `@Theme/_schema.html.twig`. A page below its section, such as a product of the shop, also shows the same links to the reader: `@Theme/_crumbs.html.twig` with `trail` in the `eyebrow` block of `@Theme/_section.html.twig`.
+
 A design replaces a template of another module with the file of the same name under its `templates/bundles/<Bundle>/`, such as `templates/bundles/PagesBundle/blocks/hero.html.twig`; the original stays reachable as `@!Pages/blocks/hero.html.twig`. A section of the design's layout that no block type of the feature modules expresses is a block type of the design itself, a service of `AdzerCMS\Pages\Block`. A block template, its replacement in a design included, puts the `id` of its context on its root element, as `@Theme/_section.html.twig` does: the block style of the page targets the block by it.
 
 ## Moderation

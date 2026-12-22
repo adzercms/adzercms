@@ -85,18 +85,6 @@
         <target>Extension decision</target>
       </segment>
     </unit>
-    <unit id="extensions.fact.category">
-      <segment>
-        <source>extensions.fact.category</source>
-        <target>Type</target>
-      </segment>
-    </unit>
-    <unit id="extensions.fact.section">
-      <segment>
-        <source>extensions.fact.section</source>
-        <target>Section</target>
-      </segment>
-    </unit>
     <unit id="extensions.filter.category">
       <segment>
         <source>extensions.filter.category</source>

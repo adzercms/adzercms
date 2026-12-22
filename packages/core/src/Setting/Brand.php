@@ -12,6 +12,7 @@ use AdzerCMS\Contracts\Ui\Palette;
 use AdzerCMS\Contracts\Ui\Scheme;
 use AdzerCMS\Core\Account\Theme;
 use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Site\Hosts;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -47,6 +48,7 @@ final class Brand implements Owner
         private readonly UrlGeneratorInterface $urls,
         private readonly Security $security,
         private readonly RequestStack $requests,
+        private readonly Hosts $hosts,
         #[AutowireIterator(Palette::class)]
         iterable $palettes,
     ) {
@@ -80,7 +82,9 @@ final class Brand implements Owner
 
     public function title(): string
     {
-        return $this->settings->get(self::TITLE);
+        $title = $this->settings->get(self::TITLE);
+
+        return '' === $title ? $this->hosts->name() : $title;
     }
 
     public function titleEnding(): string

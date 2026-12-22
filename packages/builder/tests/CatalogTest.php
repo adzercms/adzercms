@@ -22,6 +22,7 @@ final class CatalogTest extends SchemaTestCase
     use Templates;
 
     #[Group('ACMS-BLD-0015')]
+    #[Group('ACMS-SEO-0031')]
     #[Group('ACMS-US-0079')]
     public function testVisitorPicksOpenTemplateWithApprovedVersionNewOnesFirst(): void
     {
@@ -39,6 +40,10 @@ final class CatalogTest extends SchemaTestCase
         self::assertResponseIsSuccessful();
         self::assertSame([['Fiber', '/templates/'.$fiber->getToken()], ['Bakery', null]], $catalog->filter('[data-template]')->each(static fn (Crawler $card, int $index): array => [trim($card->filter('.offer-title')->text()), 0 === $index ? $card->filter('a')->attr('href') : null]), 'the catalog shows open projects with an approved version, the newest approval first, a card leading to the show');
         self::assertStringNotContainsString('author@example.org', $catalog->filter('.site-main')->html(), 'the catalog does not name the author');
+        self::assertSame([self::phrase('builder.catalog.title'), self::phrase('builder.catalog.templates')], $catalog->filter('.site-main h1, .site-main h2, .site-main .section-head h3')->each(static fn (Crawler $heading): string => $heading->text()), 'the heading of the page is not repeated over the list');
+        $graph = json_decode($catalog->filter('script[type="application/ld+json"]')->text(), true, flags: \JSON_THROW_ON_ERROR)['@graph'];
+        self::assertSame(['CollectionPage', 'BreadcrumbList'], array_column($graph, '@type'));
+        self::assertSame(['http://localhost/', 'http://localhost/templates'], array_column($graph[1]['itemListElement'], 'item'));
         $this->client->request('GET', (string) $catalog->filter('[data-template] img')->attr('src'));
         self::assertResponseHeaderSame('Content-Type', 'image/webp');
 

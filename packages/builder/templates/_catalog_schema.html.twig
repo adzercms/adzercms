@@ -16,4 +16,4 @@
         }),
     },
 } %}
-{% include '@Theme/_schema.html.twig' with {schema: [schema]} only %}
+{% include '@Theme/_schema.html.twig' with {schema: [schema, breadcrumb_list(trail)]} only %}
