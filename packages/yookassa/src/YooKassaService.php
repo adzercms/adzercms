@@ -61,6 +61,7 @@ final readonly class YooKassaService implements AcquiringService, Guided
     private const NO_RECEIPT = 'none';
     private const TAXATIONS = ['1', '2', '3', '4', '5', '6'];
     private const VATS = ['1', '2', '7', '8', '3', '4', '11', '9', '10', '5', '6', '12'];
+    private const MEASURE = 'piece';
     private const SETTLED = 'full_payment';
     private const MODES = ['full_prepayment', 'partial_prepayment', 'advance', self::SETTLED, 'partial_payment', 'credit', 'credit_payment'];
     private const ADVANCES = ['full_prepayment', 'partial_prepayment', 'advance'];
@@ -363,6 +364,7 @@ final readonly class YooKassaService implements AcquiringService, Guided
         return array_map(fn (array $item): array => [
             'description' => mb_substr($item['name'], 0, self::DESCRIPTION_LENGTH),
             'quantity' => $item['quantity'].'.00',
+            'measure' => self::MEASURE,
             'amount' => self::amount($item['price']),
             'vat_code' => (int) $this->settings->get(self::VAT),
             'payment_mode' => $mode,

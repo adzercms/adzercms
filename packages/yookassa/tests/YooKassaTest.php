@@ -71,6 +71,7 @@ final class YooKassaTest extends SchemaTestCase
     #[Group('ACMS-PAY-0018')]
     #[Group('ACMS-PAY-0019')]
     #[Group('ACMS-PAY-0035')]
+    #[Group('ACMS-PAY-0058')]
     #[Group('ACMS-PAY-0036')]
     #[Group('ACMS-CORE-1004')]
     #[TestWith(['2'])]
@@ -106,6 +107,7 @@ final class YooKassaTest extends SchemaTestCase
             'items' => [[
                 'description' => 'Hosting',
                 'quantity' => '2.00',
+                'measure' => 'piece',
                 'amount' => ['value' => '250.00', 'currency' => 'RUB'],
                 'vat_code' => 1,
                 'payment_mode' => 'full_prepayment',
@@ -165,7 +167,7 @@ final class YooKassaTest extends SchemaTestCase
         self::assertSame($payment->getNumber().'-service-2026-10', $sent['headers']['idempotence-key'] ?? null);
         self::assertSame(['payment', 'op-16', true], [$sent['body']['type'], $sent['body']['payment_id'], $sent['body']['send']]);
         self::assertSame(['email' => self::EMAIL], $sent['body']['customer']);
-        self::assertSame([['description' => 'Hosting of sites', 'quantity' => '1.00', 'amount' => $amount, 'vat_code' => 1, 'payment_mode' => 'full_payment', 'payment_subject' => 'service']], $sent['body']['items']);
+        self::assertSame([['description' => 'Hosting of sites', 'quantity' => '1.00', 'measure' => 'piece', 'amount' => $amount, 'vat_code' => 1, 'payment_mode' => 'full_payment', 'payment_subject' => 'service']], $sent['body']['items']);
         self::assertSame([['type' => 'prepayment', 'amount' => $amount]], $sent['body']['settlements']);
 
         $this->answers = [['id' => 'rc-2', 'type' => 'payment', 'payment_id' => 'op-16', 'status' => 'canceled']];
