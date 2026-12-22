@@ -35,7 +35,7 @@ vendor/bin/adzercms-check
 ## Core and modules
 
 - The core handles the module registry, accounts and sign-in, settings and secrets, and notifications. Everything else is done by modules: site features are feature modules, replaceable parts and external services are kind modules.
-- The core's kinds are listed in `AdzerCMS\Contracts\Module\CoreKind`. The admin, the cabinet and the theme take one module each; sign-in through a service, SMS sending, messenger bots, captcha and feature modules take a list. A feature module can declare kinds of its own in its package: `payments` declares acquiring, `realtime` declares the real-time update server.
+- The core's kinds are listed in `AdzerCMS\Contracts\Module\CoreKind`. The admin, the cabinet, the theme, the site design and PDF documents take one module each; sign-in through a service, SMS sending, messenger bots, captcha, analytics counters, ad platforms and feature modules take a list. A feature module can declare kinds of its own in its package: `payments` declares acquiring, `realtime` declares the real-time update server.
 - The core talks to a module only through interfaces. It knows nothing about the module's implementation, entities or routes, and the core's templates and queries contain no module fields. A module hands over finished page fragments and cell values; an empty fragment isn't shown.
 - A module's entities live in its own tables with the module prefix and can reference core records and each other.
 - The core holds a module by reference, and the module gets a core service through a closure: a direct reference back would turn the container into a cycle.

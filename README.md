@@ -53,10 +53,10 @@ The package `adzercms/<name>` is in the directory `packages/<name>`. Besides the
 
 ## Requirements
 
-- PHP 8.4 or 8.5 with `bcmath`, `intl`, `mbstring`, `sodium`, `xmlwriter` and `zip`
+- PHP 8.4 or 8.5 with `bcmath`, `intl`, `mbstring`, `sodium`, `xmlwriter` and `zip`, on the command line also `pcntl` and `posix`
 - Composer 2
 - MySQL, MariaDB or PostgreSQL
-- Optional: Valkey or Redis for sessions and [GeoLite2-City](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data) to show the sign-in city
+- Optional: `imagick` for uploaded photos, Valkey or Redis for sessions and [GeoLite2-City](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data) to show the sign-in city
 
 ## New site
 

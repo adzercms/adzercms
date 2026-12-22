@@ -6,10 +6,10 @@ A module is a Composer package of type `adzercms-module` with a Symfony bundle. 
 
 ## Enable a module
 
-Install the package and add the module name to the environment variable of its kind in `.env.local`:
+Require the package and add the module name to the environment variable of its kind, next to the names already there: in `.env` on a site under git, in `.env.local` otherwise.
 
 ```sh
-composer require acme/shop acme/pigeon
+composer require --no-install acme/shop acme/pigeon
 ```
 
 ```dotenv
@@ -36,13 +36,15 @@ The module name is the bundle class name without `Bundle`: for `ShopBundle` it's
 
 Separate several modules with commas. Feature modules can add their own kinds with their own variables.
 
-Then update the database:
+Then commit the change. The hook of the commit installs the packages, builds the site with the modules and creates their tables; a site outside git runs `vendor/bin/adzercms-refresh` instead:
 
 ```sh
-bin/console doctrine:migrations:migrate
+git commit -am 'Shop and SMS'
 ```
 
-An installed module that isn't enabled adds nothing: no services, routes, commands or tables. If a module name is unknown, or a module it depends on isn't enabled, the build stops and lists the available names.
+An installed module that isn't enabled adds nothing: no services, routes, commands or tables. If a module name is unknown, or a module it depends on isn't enabled, the build stops, lists the available names and leaves the site as it was.
+
+Tests and static analysis don't read `.env.local`: a site that keeps the module lists there repeats them in `.env.test`.
 
 ## Enable a module from the admin panel
 
@@ -93,7 +95,7 @@ An enabled counter brings a cookie notice bar to the bottom of the pages: the co
 The `balance` module gives each user a balance: users top it up online and see the history of operations, an administrator credits, charges and corrects it. Online top-ups need the `payments` module and a payment provider: `tbank`, `yookassa` or `bank-transfer`, where an administrator confirms each transfer.
 
 ```sh
-composer require adzercms/balance adzercms/yookassa
+composer require --no-install adzercms/balance adzercms/yookassa
 ```
 
 ```dotenv
@@ -111,7 +113,7 @@ PAYMENT_MODULE=YooKassa
 The `organizations` module keeps requisites of your organization and of the organizations of users, `invoices` issues invoices to them with acts and reconciliation acts as PDF files. The other modules are optional: `dadata` fills in requisites by INN and BIC, `sber` or `tbank-business` reads the bank statement and marks invoices as paid.
 
 ```sh
-composer require adzercms/organizations adzercms/invoices adzercms/dompdf adzercms/dadata adzercms/tbank-business
+composer require --no-install adzercms/organizations adzercms/invoices adzercms/dompdf adzercms/dadata adzercms/tbank-business
 ```
 
 ```dotenv

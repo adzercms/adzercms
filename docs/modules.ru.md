@@ -6,10 +6,10 @@
 
 ## Подключить модуль
 
-Установите пакет и впишите имя модуля в переменную окружения нужного вида в `.env.local`:
+Добавьте пакет в зависимости и допишите имя модуля в переменную окружения нужного вида к тем, что там уже есть: на сайте под git — в `.env`, иначе — в `.env.local`.
 
 ```sh
-composer require acme/shop acme/pigeon
+composer require --no-install acme/shop acme/pigeon
 ```
 
 ```dotenv
@@ -36,13 +36,15 @@ SMS_MODULES=Pigeon
 
 Несколько модулей перечисляются через запятую. Модули функций могут добавлять свои виды со своими переменными.
 
-Затем обновите базу:
+Затем закоммитьте изменение. Хук коммита ставит пакеты, собирает сайт с модулями и создаёт их таблицы; сайт вне git вместо коммита запускает `vendor/bin/adzercms-refresh`:
 
 ```sh
-bin/console doctrine:migrations:migrate
+git commit -am 'Shop and SMS'
 ```
 
-Установленный, но не подключённый модуль ничего не добавляет: ни сервисов, ни адресов, ни команд, ни таблиц. Если имя модуля неизвестно или не подключён модуль, без которого он не работает, сборка останавливается и показывает доступные имена.
+Установленный, но не подключённый модуль ничего не добавляет: ни сервисов, ни адресов, ни команд, ни таблиц. Если имя модуля неизвестно или не подключён модуль, без которого он не работает, сборка останавливается, показывает доступные имена, а сайт остаётся как был.
+
+Тесты и статический анализ `.env.local` не читают: сайт, который держит списки модулей там, повторяет их в `.env.test`.
 
 ## Подключить модуль из админки
 
@@ -93,7 +95,7 @@ printf '%s' "$PIGEON_TOKEN" | bin/console adzercms:setting sms.pigeon.token --st
 Модуль `balance` заводит каждому пользователю баланс: пользователь пополняет его онлайн и видит историю операций, администратор зачисляет, списывает и исправляет. Для пополнения онлайн нужны модуль `payments` и платёжная система: `tbank`, `yookassa` или `bank-transfer`, где каждый перевод подтверждает администратор.
 
 ```sh
-composer require adzercms/balance adzercms/yookassa
+composer require --no-install adzercms/balance adzercms/yookassa
 ```
 
 ```dotenv
@@ -111,7 +113,7 @@ PAYMENT_MODULE=YooKassa
 Модуль `organizations` хранит реквизиты вашей организации и организаций пользователей, `invoices` выставляет им счета с актами и актами сверки файлами PDF. Остальные модули — по желанию: `dadata` заполняет реквизиты по ИНН и БИК, `sber` или `tbank-business` читает выписку банка и отмечает счета оплаченными.
 
 ```sh
-composer require adzercms/organizations adzercms/invoices adzercms/dompdf adzercms/dadata adzercms/tbank-business
+composer require --no-install adzercms/organizations adzercms/invoices adzercms/dompdf adzercms/dadata adzercms/tbank-business
 ```
 
 ```dotenv

@@ -53,10 +53,10 @@ AdzerCMS — бесплатный открытый движок на Symfony д�
 
 ## Требования
 
-- PHP 8.4 или 8.5 с расширениями `bcmath`, `intl`, `mbstring`, `sodium`, `xmlwriter` и `zip`
+- PHP 8.4 или 8.5 с расширениями `bcmath`, `intl`, `mbstring`, `sodium`, `xmlwriter` и `zip`, для командной строки ещё `pcntl` и `posix`
 - Composer 2
 - MySQL, MariaDB или PostgreSQL
-- По желанию: Valkey или Redis для сессий и [GeoLite2-City](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data), чтобы показывать город входа
+- По желанию: `imagick` для загружаемых фото, Valkey или Redis для сессий и [GeoLite2-City](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data), чтобы показывать город входа
 
 ## Новый сайт
 

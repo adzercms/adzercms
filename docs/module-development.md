@@ -13,7 +13,7 @@ composer create-project adzercms/module-skeleton modules/pigeon --stability=dev 
 composer require acme/pigeon:@dev
 ```
 
-`create-project` asks for the package name, the namespace, the bundle class and what the module does, in English and in Russian. The new package is a feature module with its bundle, a test and CI that runs the [module check](#module-check). Its `composer.json` looks like this:
+`create-project` asks for the package name, the namespace, the bundle class and what the module does, in English and in Russian. The new package is a feature module with its bundle, a test and CI that runs the [module check](#module-check). [Enable it](modules.md#enable-a-module) to see it on the site. Here is the `composer.json` of a module that sends SMS:
 
 ```json
 {
@@ -334,7 +334,7 @@ A route that search engines must not index, such as a preview, carries the defau
 
 A public page of a module tells search engines its place on the site with a `BreadcrumbList`. The controller passes the links below the home page, each with a `name` and an absolute `url`, to `AdzerCMS\Core\Seo\Breadcrumbs::trail()`, which puts the home page first under the site name. The template adds `breadcrumb_list(trail)` to the `schema` list of `@Theme/_schema.html.twig`. A page below its section, such as a product of the shop, also shows the same links to the reader: `@Theme/_crumbs.html.twig` with `trail` in the `eyebrow` block of `@Theme/_section.html.twig`.
 
-A design replaces a template of another module with the file of the same name under its `templates/bundles/<Bundle>/`, such as `templates/bundles/PagesBundle/blocks/hero.html.twig`; the original stays reachable as `@!Pages/blocks/hero.html.twig`. A section of the design's layout that no block type of the feature modules expresses is a block type of the design itself, a service of `AdzerCMS\Pages\Block`. A block template, its replacement in a design included, puts the `id` of its context on its root element, as `@Theme/_section.html.twig` does: the block style of the page targets the block by it.
+A design replaces a template of another module with the file of the same name under its `templates/bundles/<Bundle>/`, such as `templates/bundles/PagesBundle/blocks/lead.html.twig`; the original stays reachable as `@!Pages/blocks/lead.html.twig`. A section of the design's layout that no block type of the feature modules expresses is a block type of the design itself, a service of `AdzerCMS\Pages\Block`. A block template, its replacement in a design included, puts the `id` of its context on its root element, as `@Theme/_section.html.twig` does: the block style of the page targets the block by it.
 
 ## Moderation
 
