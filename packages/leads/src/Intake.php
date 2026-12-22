@@ -11,12 +11,14 @@ use AdzerCMS\Core\Attachment\Attachments;
 use AdzerCMS\Core\Entity\StoredFile;
 use AdzerCMS\Core\Notice\Notifier;
 use AdzerCMS\Core\Repository\UserRepository;
+use AdzerCMS\Core\Security\CsrfGuard;
 use AdzerCMS\Core\Ui\Once;
 use AdzerCMS\Core\Ui\PublicForm;
 use AdzerCMS\Leads\Entity\Lead;
 use AdzerCMS\Leads\Entity\LeadAttachment;
 use AdzerCMS\Leads\Repository\StageRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\ParameterBag;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -70,26 +72,15 @@ final readonly class Intake
             return $refusals;
         }
 
-        $refusal = $this->subjects->check($input) ?? $this->form->refusal($request, self::class);
-        if (null !== $refusal) {
-            return [self::FORM => $refusal];
-        }
+        $uploads = array_values(array_filter($files, static fn (mixed $file): bool => $file instanceof UploadedFile));
+        $taken = $this->once->act(
+            'leads.take',
+            [http_build_query(array_diff_key($input->all(), [CsrfGuard::FIELD => null])), ...array_map(Once::digest(...), $uploads)],
+            fn (): true|Refusal => $this->accept($request, $uploads, $page),
+            true,
+        );
 
-        $kept = $this->kept($files);
-        if ($kept instanceof Refusal) {
-            return [self::FORM => $kept];
-        }
-
-        $lead = $this->lead($input, mb_substr($page, 0, Lead::PAGE));
-        $lead->getOrigin()->fill($this->marks->current());
-        $lead->price($this->subjects->attach($lead, $input));
-        foreach ($kept as $file) {
-            $this->em->persist(new LeadAttachment($lead, $file));
-        }
-        $this->em->flush();
-        $this->notifier->each($this->users->admins(), LeadsEvent::NewLead, ['lead' => $lead], (string) $lead->getId());
-
-        return [];
+        return $taken instanceof Refusal ? [self::FORM => $taken] : [];
     }
 
     /** @return Lead|array<string, Refusal> */
@@ -111,8 +102,34 @@ final readonly class Intake
         return $lead instanceof Refusal ? [self::FORM => $lead] : $lead;
     }
 
+    /** @param list<UploadedFile> $files */
+    private function accept(Request $request, array $files, string $page): true|Refusal
+    {
+        $input = $request->request;
+        $refusal = $this->subjects->check($input) ?? $this->form->refusal($request, self::class);
+        if (null !== $refusal) {
+            return $refusal;
+        }
+
+        $kept = $this->kept($files);
+        if ($kept instanceof Refusal) {
+            return $kept;
+        }
+
+        $lead = $this->lead($input, mb_substr($page, 0, Lead::PAGE));
+        $lead->getOrigin()->fill($this->marks->current());
+        $lead->price($this->subjects->attach($lead, $input));
+        foreach ($kept as $file) {
+            $this->em->persist(new LeadAttachment($lead, $file));
+        }
+        $this->em->flush();
+        $this->notifier->each($this->users->admins(), LeadsEvent::NewLead, ['lead' => $lead, 'details' => $this->subjects->details($lead)], (string) $lead->getId());
+
+        return true;
+    }
+
     /**
-     * @param array<mixed> $files
+     * @param list<UploadedFile> $files
      *
      * @return list<StoredFile>|Refusal
      */

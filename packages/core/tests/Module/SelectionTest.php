@@ -163,22 +163,54 @@ final class SelectionTest extends TestCase
         self::toggle(['MODULES' => 'Shop', 'TEST_GATEWAY' => 'Card', 'SMS_MODULES' => 'Pigeon'], 'Card', false);
     }
 
+    /**
+     * @param array<string, string> $environment
+     * @param array<string, string> $expected
+     */
+    #[Group('ACMS-CORE-1268')]
+    #[DataProvider('completions')]
+    public function testCompletionSelectsRequiredModulesOfSelectedOnes(array $environment, array $expected): void
+    {
+        self::assertSame($expected, Selection::completed(self::registry(), static fn (string $name): string => $environment[$name] ?? ''));
+    }
+
+    /** @return iterable<string, array{array<string, string>, array<string, string>}> */
+    public static function completions(): iterable
+    {
+        yield 'complete selection stays' => [['MODULES' => 'Shop', 'TEST_GATEWAY' => 'Card'], []];
+        yield 'requirements of requirements' => [['SMS_MODULES' => 'Drum, Pigeon'], ['TEST_GATEWAY' => 'Card', 'MODULES' => 'Shop']];
+    }
+
+    #[Group('ACMS-CORE-1268')]
+    public function testCompletionKeepsChosenModuleOfSingleKind(): void
+    {
+        $this->expectExceptionObject(new \LogicException('module "Pigeon" requires module "Card" selected in TEST_GATEWAY'));
+
+        Selection::completed(self::registry(), static fn (string $name): string => ['MODULES' => 'Shop', 'TEST_GATEWAY' => 'Cash', 'SMS_MODULES' => 'Pigeon'][$name] ?? '');
+    }
+
+    /**
+     * @param array<string, string> $environment
+     * @param list<string>          $enabled
+     */
     #[Group('ACMS-CORE-0993')]
-    #[DataProvider('enablings')]
-    public function testSelectionScriptEnablesModuleOnPackagesOfItsDirectory(string $package, int $code, string $output): void
+    #[Group('ACMS-CORE-1268')]
+    #[DataProvider('selections')]
+    public function testSelectionScriptGoesByPackagesOfItsDirectory(array $environment, array $enabled, int $code, string $output): void
     {
         $empty = array_fill_keys(array_map(static fn (Kind $kind): string => $kind->environment(), Registry::installed()->kinds()), '');
-        $script = new Process([\PHP_BINARY, \dirname(__DIR__, 2).'/bin/adzercms-selection', $package], ModuleSuite::root(), $empty);
+        $script = new Process([\PHP_BINARY, \dirname(__DIR__, 2).'/bin/adzercms-selection', ...$enabled], ModuleSuite::root(), $environment + $empty);
         $script->run();
 
         self::assertSame([$code, $output], [$script->getExitCode(), $script->getOutput().$script->getErrorOutput()]);
     }
 
-    /** @return iterable<string, array{string, int, string}> */
-    public static function enablings(): iterable
+    /** @return iterable<string, array{array<string, string>, list<string>, int, string}> */
+    public static function selections(): iterable
     {
-        yield 'enabled' => ['adzercms/sms-pilot', 0, "SMS_MODULES=SmsPilot\n"];
-        yield 'selection refused' => ['adzercms/tbank', 1, "module \"TBank\" requires module \"Payments\" selected in MODULES\n"];
+        yield 'enabled' => [[], ['adzercms/sms-pilot'], 0, "SMS_MODULES=SmsPilot\n"];
+        yield 'selection refused' => [[], ['adzercms/tbank'], 1, "module \"TBank\" requires module \"Payments\" selected in MODULES\n"];
+        yield 'completed' => [['THEME_MODULE' => 'Theme', 'PAYMENT_MODULE' => 'TBank'], [], 0, "MODULES=Payments\n"];
     }
 
     /** @param array<string, string> $environment */

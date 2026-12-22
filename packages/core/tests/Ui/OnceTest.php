@@ -17,7 +17,7 @@ use Symfony\Component\Translation\TranslatableMessage;
 final class OnceTest extends TestCase
 {
     #[Group('ACMS-UI-0067')]
-    public function testRepeatIsSkippedUnlessTheActionRefused(): void
+    public function testRepeatIsSkippedUnlessTheActionRefusedOrFailed(): void
     {
         $request = new Request();
         $request->setSession(new Session(new MockArraySessionStorage()));
@@ -29,6 +29,13 @@ final class OnceTest extends TestCase
         self::assertSame($refused, $once->act('order', [1], static fn (): Refusal => $refused));
         self::assertSame('done', $once->act('order', [1], static fn (): string => 'done'), 'a refused action opens the repeat');
         self::assertEquals(new Refusal(Once::repeat()), $once->act('order', [1], static fn (): string => 'again'), 'a repeat of a done action is skipped');
+        self::assertSame('done', $once->act('order', [1], static fn (): string => 'again', 'done'), 'a repeat answers the outcome named by the action');
         self::assertSame('other', $once->act('order', [2], static fn (): string => 'other'), 'other values are another action');
+        try {
+            $once->act('order', [3], static fn (): never => throw new \RuntimeException('failed'));
+            self::fail('the failure of the action is hidden');
+        } catch (\RuntimeException) {
+            self::assertSame('done', $once->act('order', [3], static fn (): string => 'done'), 'a failed action opens the repeat');
+        }
     }
 }

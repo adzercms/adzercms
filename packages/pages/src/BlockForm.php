@@ -29,7 +29,6 @@ final readonly class BlockForm
 
     private const ADD = 'pages.block';
     private const SUMMARY = ' · ';
-    private const DIGEST = 'xxh128';
     private const UPLOAD = 'upload-';
 
     public function __construct(
@@ -101,8 +100,7 @@ final readonly class BlockForm
         if ([] !== $refusals) {
             return $refusals;
         }
-        $digests = array_map(static fn (UploadedFile $upload): string => (string) hash_file(self::DIGEST, $upload->getPathname()), $uploads);
-        $block = $this->once->act(self::ADD, [(int) $page->getId(), $type->key(), strtr(json_encode($values, \JSON_THROW_ON_ERROR), $digests)], function () use ($page, $type, $values, $uploads): PageBlock {
+        $block = $this->once->act(self::ADD, [(int) $page->getId(), $type->key(), strtr(json_encode($values, \JSON_THROW_ON_ERROR), array_map(Once::digest(...), $uploads))], function () use ($page, $type, $values, $uploads): PageBlock {
             $block = new PageBlock($page, $type->key(), self::placed($values, $uploads, $this->pictures));
             $block->place(\count($this->blocks->of($page)) + 1);
             $this->em->persist($block);

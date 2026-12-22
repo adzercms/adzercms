@@ -101,14 +101,14 @@ final class WindowTest extends SchemaTestCase
         $this->record('79990000013', 'member@site.test');
         $this->em->flush();
 
-        $this->take([Intake::TOPIC => self::TOPIC, Intake::NAME => 'Анна', Intake::PHONE => '79990000002', Intake::MESSAGE => 'Нужен на неделю']);
+        $this->take([Intake::TOPIC => self::TOPIC, ItemSubject::FIELD => '1', Intake::NAME => 'Анна', Intake::PHONE => '79990000002', Intake::MESSAGE => 'Нужен на неделю']);
         $this->take([Intake::NAME => 'Борис', Intake::EMAIL => 'boris@site.test']);
 
         $leads = self::service(LeadRepository::class)->findBy([], ['id' => 'ASC']);
         $notices = self::service(NoticeRepository::class)->findBy(['event' => LeadsEvent::NewLead->key()], ['id' => 'ASC']);
         self::assertSame(['admin@site.test', 'admin@site.test'], array_map(static fn (Notice $notice): string => $notice->getRecipient(), $notices), 'each lead reaches the active administrators only');
         self::assertSame($admin->getId(), $notices[0]->getUser()?->getId());
-        foreach ([self::TOPIC, 'Анна', '+7 999 000-00-02', 'Нужен на неделю', 'http://localhost/admin/leads/'.$leads[0]->getId()] as $field) {
+        foreach ([self::TOPIC, 'Анна', '+7 999 000-00-02', 'Нужен на неделю', ItemSubject::LABEL.': '.ItemSubject::PRICE, 'http://localhost/admin/leads/'.$leads[0]->getId()] as $field) {
             self::assertStringContainsString($field, $notices[0]->getBody());
         }
         self::assertStringContainsString('/admin/leads/'.$leads[1]->getId(), $notices[1]->getBody());
@@ -159,13 +159,32 @@ final class WindowTest extends SchemaTestCase
         self::assertSame(0, self::service(LeadRepository::class)->count([]));
     }
 
+    #[Group('ACMS-UI-0067')]
+    #[Group('ACMS-US-0040')]
+    public function testRepeatedSendIsAcceptedWithoutSecondLead(): void
+    {
+        $this->configure([LeadSettings::ATTACHMENT_MAX_MB => '1', LeadSettings::ATTACHMENT_TYPES => 'pdf'] + self::MAIL);
+        $this->record('79990000011', 'admin@site.test')->setRole(Role::Admin);
+        $this->em->flush();
+        $count = fn (): array => [self::service(LeadRepository::class)->count([]), self::service(NoticeRepository::class)->count(['event' => LeadsEvent::NewLead->key()])];
+
+        foreach (['brief', 'brief'] as $content) {
+            $this->take([Intake::PHONE => '79990000002'], [$this->scratchFile('brief.pdf', $content)]);
+            self::assertResponseHeaderSame('HX-Redirect', self::PAGE);
+        }
+        self::assertSame([1, 1], $count(), 'the repeat gives neither a lead nor a notice');
+
+        $this->take([Intake::PHONE => '79990000002'], [$this->scratchFile('brief.pdf', 'another brief')]);
+        self::assertSame([2, 2], $count(), 'another file is another lead');
+    }
+
     #[Group('ACMS-LEAD-0010')]
     #[Group('ACMS-UI-0140')]
     #[Group('ACMS-US-0040')]
     public function testLeadsOfAddressBeyondLimitAreRefused(): void
     {
         for ($lead = 0; $lead < PublicForm::LIMIT; ++$lead) {
-            $this->take([Intake::PHONE => '79990000002']);
+            $this->take([Intake::PHONE => '7999000010'.$lead]);
             self::assertResponseHeaderSame('HX-Redirect', self::PAGE);
         }
 

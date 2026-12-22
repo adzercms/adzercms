@@ -71,6 +71,35 @@ test('[ACMS-UI-0092] a fragment form goes once until its answer, then again', as
     await expect.poll(() => sent.length, 'the press after the answer sends again').toBe(2);
 });
 
+test('[ACMS-UI-0092] a fragment form answered by a move goes once until the page comes', async ({ page }) => {
+    const { sent, release } = await hold(page, (path) => path.startsWith(`${TEXTS}/`), { status: 204, headers: { 'HX-Redirect': SENDING } });
+    let arrive;
+    const arrived = new Promise((resolve) => { arrive = resolve; });
+    await page.route((url) => url.pathname === SENDING, async (route) => {
+        await arrived;
+
+        return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>moved</title>' });
+    });
+    await page.locator('tr[data-record]').first().click();
+    const button = page.locator('#record button[type="submit"]:not([name])');
+    await expect(button).toBeVisible();
+
+    const held = await button.elementHandle();
+    const moving = page.waitForRequest((request) => new URL(request.url()).pathname === SENDING);
+    await button.click();
+    release();
+    await moving;
+    const progressing = await held.evaluate((pressed) => {
+        pressed.click();
+
+        return document.querySelector('.running-bar.page') !== null;
+    });
+    arrive();
+    await page.waitForURL(`**${SENDING}`);
+    expect(progressing, 'the progress stays until the page comes').toBe(true);
+    expect(sent, 'the press after the answer sends nothing').toHaveLength(1);
+});
+
 test('[ACMS-UI-0092] a dialog form closes its dialog without the progress', async ({ page }) => {
     await page.locator('tr[data-record]').first().click();
     const record = page.locator('#record');

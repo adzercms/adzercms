@@ -1,5 +1,3 @@
-import htmx from 'htmx.org';
-
 const ANCHOR = '#lead';
 const PARAMETER = /^lead([A-Z].*)$/;
 const dialog = document.getElementById('lead');
@@ -16,7 +14,10 @@ const query = opener => {
     return params;
 };
 
-const open = opener => htmx.ajax('GET', `${dialog.dataset.window}?${query(opener)}`, {target: dialog, swap: 'innerHTML'});
+const open = async opener => {
+    const {default: htmx} = await import('htmx.org');
+    await htmx.ajax('GET', `${dialog.dataset.window}?${query(opener)}`, {target: dialog, swap: 'innerHTML'});
+};
 
 const anchored = link => link.hash === ANCHOR && link.origin === location.origin
     && link.pathname === location.pathname && link.search === location.search;

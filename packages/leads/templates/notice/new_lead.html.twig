@@ -8,6 +8,9 @@
 {% if value is not null %}{{ ('leads.field.' ~ field)|trans }}: {{ value }}
 {% endif %}
 {% endfor %}
+{% for detail in details %}
+{{ detail.label|trans }}: {{ detail.value }}
+{% endfor %}
 {% endblock %}
 
 {% block text %}

@@ -453,6 +453,7 @@ const running = show => {
 
 const polling = element => (element?.getAttribute('hx-trigger') ?? '').includes('every');
 
+const LEAVING = ['HX-Redirect', 'HX-Refresh'];
 let approved = null;
 let sending = new WeakSet();
 
@@ -521,6 +522,9 @@ document.addEventListener('htmx:confirm', event => {
 });
 document.addEventListener('htmx:beforeRequest', event => running(!polling(event.detail.elt)));
 document.addEventListener('htmx:afterRequest', event => {
+    if (LEAVING.some(header => event.detail.xhr?.getResponseHeader(header))) {
+        return;
+    }
     sending.delete(event.detail.elt);
     running(false);
 });

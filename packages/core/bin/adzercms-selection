@@ -7,7 +7,7 @@ use AdzerCMS\Core\Module\Selection;
 
 require './vendor/autoload.php';
 
-$selection = Selection::switched($argv[1] ?? '', true);
+$selection = isset($argv[1]) ? Selection::switched($argv[1], true) : Selection::supplemented();
 if (is_string($selection)) {
     fwrite(\STDERR, $selection."\n");
     exit(1);

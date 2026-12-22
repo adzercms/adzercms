@@ -713,6 +713,27 @@ final class ModuleWebTest extends SchemaTestCase
         yield 'selection refused' => ['module "Shop" requires module "Till" selected in MODULES', OperationState::Failed, ['adzercms/sms-pilot', 'adzercms/theme'], null];
     }
 
+    #[Group('ACMS-CORE-1268')]
+    #[Group('ACMS-US-0004')]
+    public function testUpdateSelectsModulesItsVersionsRequire(): void
+    {
+        $tree = $this->tree(__DIR__.'/Fixture/site');
+        file_put_contents($tree.'/selection-required', "MODULES=Till\n");
+        $this->answerCatalog();
+        $this->listed(['adzercms/sms-pilot']);
+        $this->branch('adzercms/sms-pilot', '1.0.x-dev');
+        self::command('adzercms:modules')->execute([]);
+
+        $this->post('/admin/modules/operation/update?package=adzercms/sms-pilot');
+        self::command('adzercms:modules')->execute([]);
+        $this->em->clear();
+        $operation = self::service(ModuleOperationRepository::class)->findOneBy(['package' => 'adzercms/sms-pilot']) ?? self::fail('the operation is not filed');
+
+        self::assertSame(OperationState::Done, $operation->getState(), (string) $operation->getOutput());
+        self::assertContains('MODULES=Till', file($tree.'/var/refreshed.env', \FILE_IGNORE_NEW_LINES) ?: [], 'the refresh builds the completed selection');
+        self::assertSame("MODULES=Till\n", file_get_contents($tree.'/.env.local'));
+    }
+
     /** @param list<string> $locked */
     #[Group('ACMS-CORE-0992')]
     #[Group('ACMS-US-0004')]

@@ -55,9 +55,9 @@ final readonly class Tree
     }
 
     /** @return array<string, string>|string */
-    public function enabling(string $directory, string $package): array|string
+    public function selection(string $directory, string ...$enabled): array|string
     {
-        $process = new Process([\PHP_BINARY, $this->selector, $package], $directory, null, null, self::TIMEOUT);
+        $process = new Process([\PHP_BINARY, $this->selector, ...array_values($enabled)], $directory, null, null, self::TIMEOUT);
         if (0 !== $process->run()) {
             return trim($process->getErrorOutput()."\n".$process->getOutput());
         }

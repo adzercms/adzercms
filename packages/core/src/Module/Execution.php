@@ -37,7 +37,8 @@ final readonly class Execution
     {
         $package = $operation->getPackage();
         $selection = match ($operation->getAction()) {
-            ModuleAction::Install => fn (string $stage): array|string => $this->tree->enabling($stage, $package),
+            ModuleAction::Install => fn (string $stage): array|string => $this->tree->selection($stage, $package),
+            ModuleAction::Update => fn (string $stage): array|string => $this->tree->selection($stage),
             ModuleAction::Remove => static fn (): array|string => Selection::switched($package, false),
             default => static fn (): array => [],
         };

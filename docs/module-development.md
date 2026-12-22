@@ -42,7 +42,7 @@ composer require acme/pigeon:@dev
 }
 ```
 
-`extra.adzercms.bundle` points to the bundle class. The class name without `Bundle` is the module key, and it must be unique among installed modules. If your module requires another module's package, that module has to be enabled too.
+`extra.adzercms.bundle` points to the bundle class. The class name without `Bundle` is the module key, and it must be unique among installed modules. If your module requires another module's package, that module has to be enabled too. When a new version of your module adds such a requirement, an update from the admin panel enables the required module on the site itself.
 
 `description` says in English what the module does, and `extra.adzercms.description` translates it into the other engine languages. The Extensions section of the admin panel shows it in the reader's language, for packages that aren't installed yet too. `vendor/bin/adzercms-check` rejects a module without the description or without one of its translations.
 

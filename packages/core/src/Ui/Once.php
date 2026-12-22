@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Core\Ui;
 
 use AdzerCMS\Contracts\Refusal;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
@@ -14,6 +15,7 @@ use function Symfony\Component\Translation\t;
 final class Once
 {
     private const BAG = 'once';
+    private const DIGEST = 'xxh128';
     private const WINDOW = 15;
     private const KEPT = 20;
 
@@ -26,21 +28,33 @@ final class Once
         return t('core.once.repeat');
     }
 
+    public static function digest(UploadedFile $file): string
+    {
+        return $file->isValid() ? (string) hash_file(self::DIGEST, $file->getPathname()) : (string) $file->getError();
+    }
+
     /**
      * @template T
      *
      * @param list<scalar|null> $payload
      * @param \Closure(): T     $act
+     * @param T|null            $repeat  the outcome of a repeat, a refusal by default
      *
      * @return T|Refusal
      */
-    public function act(string $action, array $payload, \Closure $act): mixed
+    public function act(string $action, array $payload, \Closure $act, mixed $repeat = null): mixed
     {
         if (!$this->fresh($action, $payload)) {
-            return new Refusal(self::repeat());
+            return $repeat ?? new Refusal(self::repeat());
         }
 
-        $done = $act();
+        try {
+            $done = $act();
+        } catch (\Throwable $failure) {
+            $this->forget($action, $payload);
+
+            throw $failure;
+        }
         if ($done instanceof Refusal) {
             $this->forget($action, $payload);
         }

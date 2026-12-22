@@ -58,6 +58,51 @@ final readonly class Selection
         return [$name, $value];
     }
 
+    /**
+     * @param \Closure(string): string $environment
+     *
+     * @return array<string, string>
+     */
+    public static function completed(Registry $registry, \Closure $environment): array
+    {
+        $keys = [];
+        foreach ($registry->kinds() as $kind) {
+            $keys[$kind->environment()] = self::keys($environment($kind->environment()));
+        }
+
+        $added = [];
+        $queue = array_merge(...array_values($keys));
+        while (null !== $key = array_shift($queue)) {
+            foreach ($registry->find($key)->requires ?? [] as $package) {
+                $required = $registry->package($package);
+                if (null === $required) {
+                    continue;
+                }
+                $name = $required->kind->environment();
+                if (\in_array($required->key, $keys[$name], true) || ($required->kind->single() && [] !== $keys[$name])) {
+                    continue;
+                }
+                $keys[$name][] = $required->key;
+                $queue[] = $required->key;
+                $added[$name] = implode(',', $keys[$name]);
+            }
+        }
+
+        self::of($registry, static fn (string $variable): string => $added[$variable] ?? $environment($variable));
+
+        return $added;
+    }
+
+    /** @return array<string, string>|string */
+    public static function supplemented(): array|string
+    {
+        try {
+            return self::completed(Registry::installed(), self::environment(...));
+        } catch (\LogicException $refusal) {
+            return $refusal->getMessage();
+        }
+    }
+
     /** @return array<string, string>|string */
     public static function switched(string $package, bool $on): array|string
     {

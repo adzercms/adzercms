@@ -6,6 +6,8 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- An update by the module operation enables the modules that new versions of the enabled ones require
+- The letter about a new lead carries the details of its subject; the lead window loads htmx at its first opening, not with the page
 - The shop, the extension catalog and the template catalog give their pages breadcrumbs: `BreadcrumbList` data, links on a product and on the publishing guide; `breadcrumb_list()` of the core makes the data from the links in a template. The extension catalog is a page of the site design with an item in the site menu
 
 - An update, a module operation and a refresh ask the pages of the site before the switch to the new build: a page that starts to answer with a server error returns the site to the previous version
@@ -108,6 +110,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- A repeated send of the lead window is accepted without a second lead and notice; a form answered by a redirect of the page takes no press until the new page comes; an action that failed with an error opens its repeat at once
 - A site without a name on Branding goes by its host in page titles, the footer, letters, link previews and search data instead of an empty name
 - A column label of a list wraps between words and syllables on a phone, not between any two letters: a narrow column stood its label up letter by letter
 - A damaged photo is refused by its name in every form that takes photos: a file cut short by a broken upload answered with a server error and took the previous avatar, facsimile or settings photo with it
