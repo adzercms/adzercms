@@ -448,19 +448,31 @@
     <unit id="builder.screen.desktop">
       <segment>
         <source>builder.screen.desktop</source>
-        <target>Computer</target>
+        <target>Computer, from {from} px</target>
       </segment>
     </unit>
     <unit id="builder.screen.phone">
       <segment>
         <source>builder.screen.phone</source>
-        <target>Phone</target>
+        <target>Phone on its side, {from}–{to} px</target>
+      </segment>
+    </unit>
+    <unit id="builder.screen.phone-narrow">
+      <segment>
+        <source>builder.screen.phone-narrow</source>
+        <target>Phone, up to {to} px</target>
       </segment>
     </unit>
     <unit id="builder.screen.tablet">
       <segment>
         <source>builder.screen.tablet</source>
-        <target>Tablet</target>
+        <target>Tablet, {from}–{to} px</target>
+      </segment>
+    </unit>
+    <unit id="builder.screen.tablet-wide">
+      <segment>
+        <source>builder.screen.tablet-wide</source>
+        <target>Tablet on its side, {from}–{to} px</target>
       </segment>
     </unit>
     <unit id="builder.settings">

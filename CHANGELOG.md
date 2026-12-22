@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- Two more screen widths of block style and of the page builder: a tablet and a phone on their side. The tablet width starts at 959 px instead of 1024, the phone one at 639 px instead of 640; `Screen::width()` replaces the constants `Screen::TABLET` and `Screen::PHONE` of `adzercms/pages`. A page wider than the canvas of the builder is shown whole at a smaller scale, so a laptop edits the computer width
 - The page builder shows the settings of the page beside the canvas while nothing is selected and saves them with the page; the title and the path of a page of a project change there too. `PageForm::settings()` and `PageForm::change()` of `adzercms/pages` give and take the settings of a page
 - An update by the module operation enables the modules that new versions of the enabled ones require
 - The letter about a new lead carries the details of its subject; the lead window loads htmx at its first opening, not with the page

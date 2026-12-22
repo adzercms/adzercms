@@ -26,7 +26,8 @@
     <header class="builder-bar">
         <div class="builder-screens">
             {% for screen in screens %}
-                <button type="button" class="secondary small" data-screen="{{ screen.id }}" aria-pressed="{{ loop.first ? 'true' : 'false' }}">{{ screen.label|trans }}</button>
+                {% set label = screen.label|trans %}
+                <button type="button" class="secondary small" data-screen="{{ screen.id }}" aria-pressed="{{ loop.first ? 'true' : 'false' }}" aria-label="{{ label }}" title="{{ label }}">{{ icon.glyph(screen.icon) }}</button>
             {% endfor %}
         </div>
         <p class="builder-status" role="status" data-status></p>

@@ -78,16 +78,31 @@ test.describe('a page of the site', () => {
         await expect(page.locator('[data-layers] .gjs-layer-name:visible'), 'the layers are the page and its blocks').toHaveText([/./, ...blocks.map((block) => block.label)]);
     });
 
-    test('[ACMS-BLD-0001][ACMS-FLOW-0022] a screen width of the bar narrows the canvas to it', async ({ page }) => {
+    test('[ACMS-BLD-0039][ACMS-PAGE-0032][ACMS-FLOW-0022] a screen width of the bar gives the canvas a page of that width, one wider than the canvas is shown whole', async ({ page }) => {
         const frame = page.locator('iframe.gjs-frame');
-        const wide = (await frame.boundingBox()).width;
+        const screens = JSON.parse(await page.locator('[data-builder]').getAttribute('data-screens'));
+        const room = await page.locator('[data-canvas]').boundingBox();
 
-        await page.click('[data-screen="phone"]');
-        await expect.poll(async () => (await frame.boundingBox()).width).toBeLessThan(wide);
-        await expect(page.locator('[data-screen="phone"]')).toHaveAttribute('aria-pressed', 'true');
+        await page.evaluate(() => {
+            document.body.append(Object.assign(document.createElement('div'), { style: 'width: 200vw; height: 200vh' }));
+            window.scrollTo(200, 200);
+        });
+        expect(await page.locator('[data-builder]').boundingBox(), 'the editor takes the whole window and stays in it').toEqual({ x: 0, y: 0, ...page.viewportSize() });
 
-        await page.click('[data-screen="desktop"]');
-        await expect.poll(async () => (await frame.boundingBox()).width).toBe(wide);
+        expect(screens.map((screen) => screen.id)).toEqual(['desktop', 'tablet-wide', 'tablet', 'phone', 'phone-narrow']);
+        for (const [at, { id, media }] of [...screens.entries()].reverse()) {
+            const button = page.locator(`[data-screen="${id}"]`);
+            await button.click();
+            await expect(button).toHaveAttribute('aria-pressed', 'true');
+            await expect.poll(() => canvas(page).locator('body').evaluate((body, [from, to]) => {
+                const { innerWidth } = body.ownerDocument.defaultView;
+                return innerWidth >= from && innerWidth <= to;
+            }, [(screens[at + 1]?.media ?? 0) + 1, media ?? 10000]), `the page takes the width ${id}`).toBe(true);
+            await expect.poll(async () => {
+                const shown = await frame.boundingBox();
+                return [shown.x >= room.x - 1, shown.x + shown.width <= room.x + room.width + 1, Math.abs(shown.y - room.y) <= 1, Math.abs(shown.height - room.height) <= 1];
+            }, `the page of the width ${id} fits the canvas`).toEqual([true, true, true, true]);
+        }
     });
 
     test('[ACMS-BLD-0002][ACMS-FLOW-0022] a block leaves after a question, the document goes whole on saving, leaving with unsaved changes asks', async ({ page }) => {

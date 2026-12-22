@@ -27,7 +27,7 @@ final class StyleTest extends SchemaTestCase
 
         $style = BlockStyle::rules([
             'title' => ['tablet' => ['font-size' => '24px', 'margin-left' => 'auto']],
-            '' => ['phone' => ['padding-top' => '1rem'], 'desktop' => ['color' => '#1a2b3c', 'padding-top' => '2rem']],
+            '' => ['phone-narrow' => ['padding-top' => '0'], 'phone' => ['padding-top' => '1rem'], 'tablet-wide' => ['color' => '#445566'], 'desktop' => ['color' => '#1a2b3c', 'padding-top' => '2rem']],
         ], null);
         self::assertIsArray($style);
         $block->restyle($style);
@@ -38,8 +38,10 @@ final class StyleTest extends SchemaTestCase
         $id = 'block-'.$block->getId();
         self::assertSame($id, $page->filter('.site-text')->attr('id'), 'the section of the block carries its anchor');
         self::assertSame(BlockStyle::BASE.'#'.$id.'{color:#1a2b3c;padding-top:2rem}'
-            .'@media (max-width:'.Screen::TABLET.'px){#'.$id.' [data-element=title]{font-size:24px;margin-left:auto}}'
-            .'@media (max-width:'.Screen::PHONE.'px){#'.$id.'{padding-top:1rem}}', $page->filter('head style')->last()->text(), 'the computer rules go for every width, the tablet and the phone rules follow under their widths');
+            .'@media (max-width:'.Screen::TabletWide->width().'px){#'.$id.'{color:#445566}}'
+            .'@media (max-width:'.Screen::Tablet->width().'px){#'.$id.' [data-element=title]{font-size:24px;margin-left:auto}}'
+            .'@media (max-width:'.Screen::Phone->width().'px){#'.$id.'{padding-top:1rem}}'
+            .'@media (max-width:'.Screen::PhoneNarrow->width().'px){#'.$id.'{padding-top:0}}', $page->filter('head style')->last()->text(), 'the computer rules go for every width, the rules of a narrower width follow those of a wider one');
     }
 
     #[Group('ACMS-PAGE-0027')]
@@ -56,7 +58,7 @@ final class StyleTest extends SchemaTestCase
 
         $id = 'block-'.$block->getId();
         self::assertSame(BlockStyle::BASE.'#'.$id.'{background-image:linear-gradient(var(--overlay),var(--overlay)),url("'.$pictures->entry($name)['src'].'");--overlay:#00000080}'
-            .'@media (max-width:'.Screen::PHONE.'px){#'.$id.'{--overlay:#0000}}', $this->client->request('GET', '/')->filter('head style')->last()->text(), 'the picture goes under the shade of its width at the address of the album');
+            .'@media (max-width:'.Screen::Phone->width().'px){#'.$id.'{--overlay:#0000}}', $this->client->request('GET', '/')->filter('head style')->last()->text(), 'the picture goes under the shade of its width at the address of the album');
 
         $refusal = BlockStyle::rules(['' => ['desktop' => ['background-image' => str_repeat('a', 32).'.webp']]], $pictures);
         self::assertInstanceOf(Refusal::class, $refusal, 'a name outside the album is refused');

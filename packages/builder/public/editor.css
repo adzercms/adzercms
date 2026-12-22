@@ -1,7 +1,8 @@
-.builder-page { overflow: hidden; }
-.builder { display: grid; grid-template-areas: "bar bar bar" "side canvas style"; grid-template-columns: 16rem 1fr 16rem; grid-template-rows: auto 1fr; height: 100vh; }
+html:has(.builder-page) { overflow: hidden; scrollbar-gutter: auto; }
+.builder { position: fixed; inset: 0; display: grid; grid-template-areas: "bar bar bar" "side canvas style"; grid-template-columns: 16rem minmax(0, 1fr) 16rem; grid-template-rows: auto minmax(0, 1fr); overflow: clip; }
 .builder-bar { grid-area: bar; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; padding: 0.5rem 1rem; border-bottom: 1px solid var(--border); background: var(--surface); }
 .builder-screens { display: flex; gap: 0.25rem; margin-right: auto; }
+.builder-screens svg { width: 1.25rem; height: 1.25rem; }
 .builder-status:empty { display: none; }
 .builder-status { margin: 0; padding: 0.3rem 0.75rem; font-size: 13px; }
 .builder-screens [aria-pressed="true"] { border-color: var(--primary); color: var(--primary-text); }
@@ -9,7 +10,7 @@
 .builder-style { grid-area: style; overflow: auto; border-left: 1px solid var(--border); background: var(--surface); }
 .builder-heading { margin: 0; padding: 0.75rem 1rem; font-size: 14px; }
 .builder-style .fields { grid-template-columns: minmax(0, 1fr); padding: 0 1rem; }
-.builder-canvas { grid-area: canvas; position: relative; min-height: 0; }
+.builder-canvas { grid-area: canvas; position: relative; }
 .builder-canvas .gjs-cv-canvas { top: 0; width: 100%; height: 100%; }
 .builder-library { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.5rem; }
 .builder .gjs-one-bg { background-color: var(--surface); }

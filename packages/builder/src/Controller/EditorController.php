@@ -30,7 +30,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function Symfony\Component\Translation\t;
@@ -56,7 +55,13 @@ final class EditorController extends AbstractController
     private const PICTURES = '_pictures';
     private const FILES = 'files';
     private const DRAWN = 'block';
-    private const PREVIEW = [Screen::Tablet->value => 768, Screen::Phone->value => 375];
+    private const DEVICES = [
+        Screen::Desktop->value => ['icon' => 'desktop'],
+        Screen::TabletWide->value => ['icon' => 'tablet-wide', 'width' => 1024],
+        Screen::Tablet->value => ['icon' => 'tablet', 'width' => 768],
+        Screen::Phone->value => ['icon' => 'phone-wide', 'width' => 568],
+        Screen::PhoneNarrow->value => ['icon' => 'phone', 'width' => 375],
+    ];
 
     public function __construct(
         private readonly PageDocument $document,
@@ -87,9 +92,8 @@ final class EditorController extends AbstractController
             'screens' => array_map(static fn (Screen $screen): array => [
                 'id' => $screen->value,
                 'media' => $screen->width(),
-                'width' => self::PREVIEW[$screen->value] ?? null,
-                'label' => self::label($screen),
-            ], Screen::cases()),
+                'label' => t('builder.screen.'.$screen->value, ['from' => (string) $screen->start(), 'to' => (string) $screen->width()]),
+            ] + self::DEVICES[$screen->value] + ['width' => $screen->start()], Screen::cases()),
             'sectors' => $this->sectors(),
             'pictures' => $document->album()->listed(),
             'upload' => $this->url($document, self::PICTURES),
@@ -238,14 +242,5 @@ final class EditorController extends AbstractController
             'pick' => true,
             'album' => ['route' => $route, 'params' => $parameters],
         ]);
-    }
-
-    private static function label(Screen $screen): TranslatableInterface
-    {
-        return match ($screen) {
-            Screen::Desktop => t('builder.screen.desktop'),
-            Screen::Tablet => t('builder.screen.tablet'),
-            Screen::Phone => t('builder.screen.phone'),
-        };
     }
 }
