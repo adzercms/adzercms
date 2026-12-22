@@ -111,6 +111,19 @@ final class MaxBotTest extends SchemaTestCase
         self::assertSame(self::BOT.' '.MaxBotGateway::SERVICE.' pong', json_decode((string) end($this->bodies), true)['text'] ?? null);
     }
 
+    #[Group('ACMS-CORE-0126')]
+    public function testTakenUpdateIsAnsweredWithSuccessWhenTheAnswerOfTheBotIsRefused(): void
+    {
+        self::service(HttpAnswers::class)->respond(static fn (): JsonMockResponse => new JsonMockResponse(['message' => 'too many requests'], ['http_code' => 429]));
+
+        $this->update([
+            'update_type' => 'message_created',
+            'message' => ['body' => ['text' => EchoListener::HEARD], 'sender' => ['user_id' => (int) self::SENDER]],
+        ], self::service(Channels::class)->webhookSecret(self::BOT));
+
+        self::assertResponseIsSuccessful();
+    }
+
     #[Group('ACMS-CORE-0123')]
     #[Group('ACMS-CORE-0124')]
     #[Group('ACMS-US-0002')]

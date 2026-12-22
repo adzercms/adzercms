@@ -20,6 +20,7 @@ use AdzerCMS\Core\Account\UserRows;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Notice\CoreEvent;
 use AdzerCMS\Core\Notice\Notifier;
+use AdzerCMS\Core\Notice\Secret;
 use AdzerCMS\Core\Notice\Status as NoticeStatus;
 use AdzerCMS\Core\Repository\UserRepository;
 use AdzerCMS\Core\Setting\Toggle;
@@ -228,7 +229,7 @@ final class UserController extends AbstractController
         $this->em->flush();
 
         $notice = Toggle::On === Toggle::tryFrom($request->request->getString('mail'))
-            ? $notifier->notifyMail($user, CoreEvent::PasswordIssued, ['password' => $password])
+            ? $notifier->notifyMail($user, CoreEvent::PasswordIssued, ['password' => new Secret($password)])
             : null;
 
         return $this->render('@Admin/admin/_user_password.html.twig', [

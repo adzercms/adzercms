@@ -18,6 +18,8 @@ use function Symfony\Component\Clock\now;
 
 final class Notifier
 {
+    private const HIDDEN = '••••••';
+
     public function __construct(
         private readonly Channels $channels,
         private readonly NoticeRepository $notices,
@@ -148,15 +150,16 @@ final class Notifier
             return null;
         }
 
-        $quiet = !$awaited && $this->quiet->holds();
+        $secrets = array_map(static fn (Secret $secret): string => $secret->value, array_filter($context, static fn (mixed $value): bool => $value instanceof Secret));
+        $quiet = !$awaited && [] === $secrets && $this->quiet->holds();
         $last = null;
         foreach ($reaching as [$channel, $recipient]) {
             $letter = $this->language->speak($user, fn (): Letter => $this->places->notice(
                 $event->key(),
                 $channel->markup(),
-                fn (): Letter => $this->letter($channel, $event, $context + ['user' => $user], $attachments),
+                fn (): Letter => $this->letter($channel, $event, $secrets + $context + ['user' => $user], $attachments),
             ));
-            $last = new Notice($user, $event->key(), $channel->key(), $recipient, $letter->text);
+            $last = new Notice($user, $event->key(), $channel->key(), $recipient, strtr($letter->text, array_fill_keys($secrets, self::HIDDEN)));
             $this->em->persist($last);
             if ($quiet) {
                 $last->defer($letter);

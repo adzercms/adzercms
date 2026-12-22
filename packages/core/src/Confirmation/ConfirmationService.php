@@ -17,6 +17,7 @@ use AdzerCMS\Core\Entity\Notice;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Notice\CoreEvent;
 use AdzerCMS\Core\Notice\Notifier;
+use AdzerCMS\Core\Notice\Secret;
 use AdzerCMS\Core\Repository\ConfirmationRepository;
 use AdzerCMS\Core\Repository\MailChangeRepository;
 use AdzerCMS\Core\Repository\UserRepository;
@@ -58,7 +59,7 @@ final readonly class ConfirmationService
         $code = $this->secrets->code(Purpose::Password, $user);
 
         return null !== $code && self::sent($this->notifier->contact($phone, CoreEvent::PasswordReset, [
-            'code' => $code,
+            'code' => new Secret($code),
             'minutes' => Kind::Code->minutes(),
         ], $user));
     }
@@ -95,7 +96,7 @@ final readonly class ConfirmationService
 
         return self::outcome(null === $known
             ? $this->notifier->contact($contact, CoreEvent::Registration, [
-                'url' => $this->url(CabinetEntry::RegisterConfirm, ['token' => $token]),
+                'url' => $this->link(CabinetEntry::RegisterConfirm, $token),
                 'minutes' => Kind::Link->minutes(),
             ])
             : $this->notifier->contact($contact, CoreEvent::RegistrationKnown, [
@@ -135,7 +136,7 @@ final readonly class ConfirmationService
 
             return null === $code ? ContactOutcome::TooOften : self::outcome($this->notifier->contact($phone, CoreEvent::ContactRelease, [
                 'contact' => $mail,
-                'code' => $code,
+                'code' => new Secret($code),
                 'minutes' => Kind::Code->minutes(),
             ], $user));
         });
@@ -325,7 +326,7 @@ final readonly class ConfirmationService
         $confirmation->use();
         $this->em->flush();
         $this->events->dispatch(new ContactConfirmed($user, $kind, $contact));
-        $this->notifier->contact($contact, CoreEvent::Registered, ['password' => $password], $user);
+        $this->notifier->contact($contact, CoreEvent::Registered, ['password' => new Secret($password)], $user);
 
         return $user;
     }
@@ -365,7 +366,7 @@ final readonly class ConfirmationService
         $token = $this->secrets->link($purpose, $user, $contact);
 
         return null === $token ? ContactOutcome::TooOften : self::outcome($this->notifier->notifyMail($user, $event, [
-            'url' => $this->url($entry, ['token' => $token]),
+            'url' => $this->link($entry, $token),
             'minutes' => Kind::Link->minutes(),
         ]));
     }
@@ -376,7 +377,7 @@ final readonly class ConfirmationService
 
         return null === $token ? ContactOutcome::TooOften : self::outcome($this->notifier->notifyMail($user, CoreEvent::ContactRelease, [
             'contact' => $contact,
-            'url' => $this->url(CabinetEntry::ContactRelease, ['token' => $token]),
+            'url' => $this->link(CabinetEntry::ContactRelease, $token),
             'minutes' => Kind::Link->minutes(),
         ]), ContactOutcome::Former);
     }
@@ -386,7 +387,7 @@ final readonly class ConfirmationService
         $code = $this->secrets->code(Purpose::Contact, $user, $contact);
 
         return null === $code ? ContactOutcome::TooOften : self::outcome($this->notifier->contact($contact, CoreEvent::ContactConfirm, [
-            'code' => $code,
+            'code' => new Secret($code),
             'minutes' => Kind::Code->minutes(),
         ], $user));
     }
@@ -396,7 +397,7 @@ final readonly class ConfirmationService
         $token = $this->secrets->link($purpose, $user, $contact);
 
         return null === $token ? ContactOutcome::TooOften : self::outcome($this->notifier->contact($contact, CoreEvent::ContactConfirm, [
-            'url' => $this->url(CabinetEntry::ContactConfirm, ['token' => $token]),
+            'url' => $this->link(CabinetEntry::ContactConfirm, $token),
             'minutes' => Kind::Link->minutes(),
         ], $user));
     }
@@ -426,7 +427,7 @@ final readonly class ConfirmationService
             'prior' => $prior,
             'contact' => $contact,
             'until' => $until,
-            'url' => $this->url(CabinetEntry::ContactRevert, ['token' => $token]),
+            'url' => $this->link(CabinetEntry::ContactRevert, $token),
         ], $user);
     }
 
@@ -445,6 +446,11 @@ final readonly class ConfirmationService
     private function byContact(ContactKind $kind, string $contact): ?User
     {
         return $this->users->findOneBy([ContactKind::Phone === $kind ? 'phone' : 'email' => $contact]);
+    }
+
+    private function link(CabinetEntry $entry, string $token): Secret
+    {
+        return new Secret($this->url($entry, ['token' => $token]));
     }
 
     /** @param array<string, string> $params */

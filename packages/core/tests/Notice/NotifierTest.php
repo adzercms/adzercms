@@ -13,6 +13,7 @@ use AdzerCMS\Core\Notice\MailChannel;
 use AdzerCMS\Core\Notice\MailTransport;
 use AdzerCMS\Core\Notice\Notifier;
 use AdzerCMS\Core\Notice\QuietHours;
+use AdzerCMS\Core\Notice\Secret;
 use AdzerCMS\Core\Notice\Status;
 use AdzerCMS\Core\Repository\NoticeRepository;
 use AdzerCMS\Core\Setting\Brand;
@@ -414,6 +415,26 @@ final class NotifierTest extends SchemaTestCase
 
         self::assertSame(self::SENT, $this->contact('guest@example.org'));
         self::assertEmailCount(1);
+    }
+
+    #[Group('ACMS-CORE-1077')]
+    #[Group('ACMS-CORE-1259')]
+    public function testSecretGoesPastQuietAndMutedChannelAndStaysOutOfJournal(): void
+    {
+        self::mockTime(self::NIGHT);
+        $this->configure(self::MAIL + self::QUIET);
+        $user = $this->mute($this->record('+7 900 111-22-33', 'owner@example.org'));
+        $notifier = self::service(Notifier::class);
+
+        $issued = $notifier->notifyMail($user, CoreEvent::PasswordIssued, ['password' => new Secret('p<a>"ss')]) ?? self::fail('the issued password is not sent');
+        self::assertSame(Status::Sent, $issued->getStatus());
+        self::assertStringContainsString('p<a>"ss', $this->letterText());
+        self::assertStringNotContainsString('p<a>"ss', $issued->getBody());
+
+        $link = $notifier->mail('guest@example.org', CoreEvent::Message, ['subject' => 'Invitation', 'text' => new Secret('https://example.org/key')]) ?? self::fail('the message is not sent');
+        self::assertSame(Status::Sent, $link->getStatus());
+        self::assertSame('https://example.org/key', $this->letterText());
+        self::assertStringNotContainsString('key', $link->getBody());
     }
 
     #[Group('ACMS-CORE-0132')]

@@ -32,6 +32,6 @@ enum CoreEvent: string implements Event
 
     public function awaited(): bool
     {
-        return self::Message !== $this && self::PasswordIssued !== $this;
+        return self::Message !== $this;
     }
 }
