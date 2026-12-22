@@ -13,6 +13,7 @@ use AdzerCMS\Core\Module\ComposerRunner;
 use AdzerCMS\Core\Module\Execution;
 use AdzerCMS\Core\Module\Handover;
 use AdzerCMS\Core\Module\Marks;
+use AdzerCMS\Core\Module\NewSite;
 use AdzerCMS\Core\Module\Operations;
 use AdzerCMS\Core\Module\Opotopo;
 use AdzerCMS\Core\Module\Relay;
@@ -74,6 +75,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(Store::class)->arg('$httpClient', new Reference(Repositories::CLIENT));
     $services->set(StoreImages::class);
     $services->set(Catalog::class);
+    $services->set(NewSite::class);
     $services->set(Tree::class);
     $services->set(Operations::class);
     $services->set(Staging::class);
