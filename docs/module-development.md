@@ -282,7 +282,7 @@ A field with `page:` goes to that System page instead of the module page, after 
 
 ## Scheduled jobs
 
-A console command of the module becomes a job of the [scheduler](installation.md#scheduler) with the `AdzerCMS\Contracts\Schedule\Scheduled` attribute next to `AsCommand`: its argument is a cron expression, and the command takes no arguments. A job runs in its own process; the next run skips it while it's still going, so it needs no lock against itself. An invalid expression stops the container build.
+A console command of the module becomes a job of the [scheduler](installation.md#scheduler) with the `AdzerCMS\Contracts\Schedule\Scheduled` attribute next to `AsCommand`: its argument is a cron expression, and the command takes no arguments. A job runs in its own process; the next run skips it while it's still going, so it needs no lock against itself. Monitoring sees its exit code: return an error only when the work failed; a job of a module that is switched off or not set up yet has nothing to do and succeeds. An invalid expression stops the container build.
 
 ## Values in texts
 

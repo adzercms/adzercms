@@ -100,6 +100,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 - A failed migration, switch or commit of a refresh or a module operation returns the site to its previous dependencies, build, files and module list before it opens; a commit made while a module operation is being prepared refuses the operation instead of being reverted by it
 - Users without a password can disconnect a notification bot that does not provide sign-in.
+- The job `adzercms:opotopo` of a site without a Seller API key succeeds: monitoring no longer reports an export that was never set up as failed
 - The transfer list of `adzercms/bank-transfer` and the order list of `adzercms/shop` refresh with their menu counters by themselves when a payment or an order comes, changes its state or expires, as tickets and leads do: both modules declare their entities live for `adzercms/realtime`
 
 - A module operation started by `adzercms:schedule` no longer waits forever for the hold: the run starts the due jobs and exits, each job enters the site by itself, and the hold check opens its locks close-on-exec, so a started process holds no entry of its parent

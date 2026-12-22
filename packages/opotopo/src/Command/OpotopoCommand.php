@@ -37,7 +37,7 @@ final class OpotopoCommand
         if (null === $config) {
             $output->writeln(\sprintf('not configured: %s', OpotopoSettings::KEY));
 
-            return Command::FAILURE;
+            return Command::SUCCESS;
         }
 
         if (null !== $catalog && !isset($this->export->named()[$catalog])) {

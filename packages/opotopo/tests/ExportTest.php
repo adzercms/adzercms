@@ -127,8 +127,9 @@ final class ExportTest extends SchemaTestCase
 
     #[Group('ACMS-OTO-0002')]
     #[Group('ACMS-OTO-0006')]
+    #[Group('ACMS-CORE-1239')]
     #[DataProvider('refusals')]
-    public function testJobRefusesWithoutConnectionUnknownCatalogOrUnavailableMarketplace(string $case, string $said): void
+    public function testJobSucceedsWithoutConnectionAndRefusesUnknownCatalogOrUnavailableMarketplace(string $case, int $code, string $said): void
     {
         self::shelf()->rows = ['b' => ['sku' => 'B-2', 'title' => 'Blog module', 'price' => '900.00', 'category' => self::CATEGORY]];
         self::mockTime();
@@ -140,16 +141,16 @@ final class ExportTest extends SchemaTestCase
 
         $job = self::command('adzercms:opotopo');
 
-        self::assertSame(Command::FAILURE, $job->execute('catalog' === $case ? ['--catalog' => 'missing'] : []));
+        self::assertSame($code, $job->execute('catalog' === $case ? ['--catalog' => 'missing'] : []));
         self::assertStringContainsString($said, $job->getDisplay());
     }
 
-    /** @return iterable<string, array{string, string}> */
+    /** @return iterable<string, array{string, int, string}> */
     public static function refusals(): iterable
     {
-        yield 'without key' => ['key', 'not configured'];
-        yield 'unknown catalog' => ['catalog', 'unknown catalog missing, catalogs: shelf'];
-        yield 'marketplace unavailable after retries' => ['down', 'OPOTOPO unavailable: 503'];
+        yield 'without key' => ['key', Command::SUCCESS, 'not configured'];
+        yield 'unknown catalog' => ['catalog', Command::FAILURE, 'unknown catalog missing, catalogs: shelf'];
+        yield 'marketplace unavailable after retries' => ['down', Command::FAILURE, 'OPOTOPO unavailable: 503'];
     }
 
     private static function shelf(): ShelfCatalog
