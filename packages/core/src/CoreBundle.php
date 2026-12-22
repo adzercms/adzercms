@@ -70,6 +70,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final class CoreBundle extends AbstractBundle implements CompilerPassInterface
 {
     public const LOCK_DIRECTORY = 'adzercms.lock_dir';
+    public const SCHEDULE_DIRECTORY = 'adzercms.schedule_dir';
     private const RECONNECT_ATTEMPTS = 1;
     private const TEST_HASHER = ['algorithm' => 'auto', 'cost' => 4, 'time_cost' => 3, 'memory_cost' => 10];
     private const SESSION_GC_PROBABILITY = 1;
@@ -78,6 +79,7 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
     private const TEST_MAILER = 'null://null';
     private const LOCKS = 'adzercms.locks';
     private const LOCK_DIR = '%kernel.project_dir%/var/lock/%kernel.environment%';
+    private const SCHEDULE_DIR = '%kernel.project_dir%/var/schedule/%kernel.environment%';
     private const LOCK_KIND = 'flock';
     private const LOCK_FACTORY = 'lock.default.factory';
     private const SYSTEM_CACHE = 'adzercms.cache.system';
@@ -200,6 +202,7 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
         $container->import('../config/services.php');
         $builder->setAlias(self::TRANSLATOR, 'translator')->setPublic(true);
         $container->parameters()->set(self::LOCK_DIRECTORY, self::LOCK_DIR);
+        $container->parameters()->set(self::SCHEDULE_DIRECTORY, self::SCHEDULE_DIR);
         $builder->register(self::LOCKS, FlockStore::class)->setArguments(['%'.self::LOCK_DIRECTORY.'%']);
         $builder->setDefinition(self::SYSTEM_CACHE, new ChildDefinition('cache.adapter.filesystem'))
             ->setAbstract(true)

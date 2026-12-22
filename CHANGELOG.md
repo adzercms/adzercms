@@ -8,6 +8,8 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 - Sites can limit the translation editor to plain public texts and name the page or block of each text before its first view.
 
+- `adzercms:schedule` keeps the exit code of the last run of each job in `var/schedule/<environment>/<job name>` for monitoring
+
 - `Hostname::host()` of the core checks the host of a machine an operator enters: a fully qualified name or an IP address
 
 - First public version: the core, contracts, project template, admin, cabinet, theme and the modules listed in [Modules](README.md#modules)

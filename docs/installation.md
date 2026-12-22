@@ -96,7 +96,7 @@ The engine updates with `composer update --no-install` and a commit of `composer
 
 ## Scheduler
 
-Add one line to the crontab of the user the site runs as; `/path` is the site directory. Every minute `adzercms:schedule` starts the due jobs of the core and the enabled modules, each in its own process, and skips a job still running from an earlier minute. The run exits right after starting them and each job enters the site by itself; the jobs write to the output of the run, which isn't suppressed, so the error of a failed job lands there.
+Add one line to the crontab of the user the site runs as; `/path` is the site directory. Every minute `adzercms:schedule` starts the due jobs of the core and the enabled modules, each in its own process, and skips a job still running from an earlier minute. The run exits right after starting them and each job enters the site by itself; the jobs write to the output of the run, which isn't suppressed, so the error of a failed job lands there. The exit code of the last run of each job is kept in `var/schedule/prod/<job name>`, the time it ended is the time of the file; a monitoring system reads failed jobs from there.
 
 ```crontab
 * * * * * /path/bin/php /path/bin/console adzercms:schedule
