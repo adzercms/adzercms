@@ -105,6 +105,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 ### Fixed
 
 - A site without a name on Branding goes by its host in page titles, the footer, letters, link previews and search data instead of an empty name
+- A column label of a list wraps between words and syllables on a phone, not between any two letters: a narrow column stood its label up letter by letter
 - A damaged photo is refused by its name in every form that takes photos: a file cut short by a broken upload answered with a server error and took the previous avatar, facsimile or settings photo with it
 - The `post-commit` hook of a site runs after the hold of a module operation: a hook with work of its own kept the site on 503 until it finished. The hooks of the operation no longer get the variables of the `.env` files, so a hook that serves another site leaves its database alone
 - The first module operation of a site that never built its cache in a copy no longer ends as interrupted: a process on the cache without a build keeps it until it exits
