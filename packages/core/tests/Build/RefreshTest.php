@@ -158,7 +158,7 @@ final class RefreshTest extends TestCase
         $build = trim((string) file_get_contents($this->root.'/public/assets/set/manifest.json'));
 
         self::assertSame(
-            ['copy bin/console cache:warmup', 'copy bin/console importmap:install --no-interaction', 'copy bin/console asset-map:compile --no-interaction', 'bin/console adzercms:cache --migrate', 'bin/console adzercms:cache --prune', 'bin/console doctrine:schema:validate'],
+            ['copy bin/console cache:warmup', 'copy bin/console importmap:install --no-interaction', 'copy bin/console asset-map:compile --no-interaction', 'bin/console adzercms:failing next/var/failing/1', 'bin/console adzercms:cache --migrate --failing=next/var/failing/1', 'bin/console adzercms:cache --prune', 'bin/console doctrine:schema:validate'],
             array_values(array_filter($calls, static fn (string $call): bool => !str_contains($call, '--env=test') && 1 === preg_match('/^(copy )?bin\/console /', $call))),
             'the copy builds the cache and the static, the live tree migrates and switches on them in one process, then the free builds go',
         );
@@ -191,14 +191,14 @@ final class RefreshTest extends TestCase
 
         $calls = $this->refresh(null, '--revision', 'revision');
         $copied = file($this->root.'/copied', \FILE_IGNORE_NEW_LINES) ?: [];
-        $steps = ['copy bin/console asset-map:compile --no-interaction', 'merged '.$this->root, 'bin/console adzercms:cache --migrate'];
+        $steps = ['copy bin/console asset-map:compile --no-interaction', 'bin/console adzercms:failing next/var/failing/1', 'merged '.$this->root, 'bin/console adzercms:cache --migrate --failing=next/var/failing/1'];
 
         self::assertSame(
             [true, false, false, 'revised', 'edited'],
             [\in_array('./src/Added.php', $copied, true), \in_array('./src/Removed.php', $copied, true), \in_array('./src/Dropped.php', $copied, true), file_get_contents($this->root.'/var/checked/Kernel.php'), file_get_contents($this->root.'/var/checked/Edited.php')],
             'the copy is the live tree after the fast-forward: the revision over the uncommitted edits of the tree',
         );
-        self::assertSame($steps, array_values(array_intersect($calls, $steps)), 'the live tree fast-forwards after the copy builds, its merge hook sees the refresh done');
+        self::assertSame($steps, array_values(array_intersect($calls, $steps)), 'the live tree fast-forwards after the copy builds and its own build answers for its pages, its merge hook sees the refresh done');
         self::assertSame([$revision, 'revised'], [$git('rev-parse', 'HEAD'), file_get_contents($this->root.'/src/Kernel.php')]);
     }
 
@@ -216,14 +216,14 @@ final class RefreshTest extends TestCase
         $files->dumpFile($this->root.'/patches.lock.json', '{"patches": {}}');
         $git = $this->revise($this->root);
         $files->dumpFile($this->root.'/src/Edited.php', 'edited');
-        $files->dumpFile($this->root.'/var/failing', $failing);
+        $files->dumpFile($this->root.'/var/refused', $failing);
         $before = [$git('rev-parse', 'HEAD'), $git('status', '--porcelain'), $this->contents()];
 
         $refresh = new Process([self::SCRIPTS.'adzercms-refresh', ...$arguments], $this->root, ['PHP_BINARY' => \PHP_BINARY]);
 
         self::assertSame(1, $refresh->run());
         self::assertStringEndsWith("step failed\n", $refresh->getOutput());
-        self::assertContains('bin/console adzercms:cache --migrate', array_map(static fn (string $call): string => explode(' PROBE=', $call)[0], file($this->root.'/calls', \FILE_IGNORE_NEW_LINES) ?: []));
+        self::assertContains('bin/console adzercms:cache --migrate', array_map(static fn (string $call): string => explode(' --failing=', $call)[0], file($this->root.'/calls', \FILE_IGNORE_NEW_LINES) ?: []));
         self::assertSame($before, [$git('rev-parse', 'HEAD'), $git('status', '--porcelain'), $this->contents()], 'the live tree is as before the hold: dependencies with their marks, builds, selection, preview, static and commit');
         self::assertSame([], glob($this->root.'/var/next*'));
     }
@@ -231,10 +231,29 @@ final class RefreshTest extends TestCase
     /** @return iterable<string, array{string, list<string>}> */
     public static function failures(): iterable
     {
-        yield 'migration' => ['bin/console adzercms:cache --migrate', []];
-        yield 'migration of a later set' => ['bin/console adzercms:cache --migrate PROBE=two', ['--set', 'PROBE=one', '--set', 'PROBE=two']];
+        yield 'migration' => ['bin/console adzercms:cache --migrate *', []];
+        yield 'migration of a later set' => ['bin/console adzercms:cache --migrate * PROBE=two', ['--set', 'PROBE=one', '--set', 'PROBE=two']];
         yield 'command of the caller' => ['bin/console slots', ['--', 'bin/php', 'bin/console', 'slots']];
-        yield 'migration of a revision' => ['bin/console adzercms:cache --migrate', ['--revision', 'revision']];
+        yield 'migration of a revision' => ['bin/console adzercms:cache --migrate *', ['--revision', 'revision']];
+    }
+
+    /** @param list<string> $known */
+    #[Group('ACMS-CORE-1255')]
+    #[DataProvider('currentBuilds')]
+    public function testSwitchOfSetTakesFailingRoutesOfItsCurrentBuild(string $unloaded, array $known): void
+    {
+        (new Filesystem())->dumpFile($this->root.'/var/refused', $unloaded);
+
+        $calls = $this->refresh(null, '--set', 'PROBE=one', '--set', 'PROBE=two');
+
+        self::assertSame($known, array_values(preg_grep('/^known /', $calls) ?: []));
+    }
+
+    /** @return iterable<string, array{string, list<string>}> */
+    public static function currentBuilds(): iterable
+    {
+        yield 'builds load' => ['', ['known build current one', 'known build current two']];
+        yield 'build of a set does not load' => ['bin/console adzercms:failing * PROBE=one', ['known ', 'known build current two']];
     }
 
     #[Group('ACMS-CORE-1181')]
@@ -245,13 +264,14 @@ final class RefreshTest extends TestCase
 
         $set = static fn (string $probe): array => ['copy bin/console cache:warmup PROBE='.$probe, 'copy bin/console importmap:install --no-interaction PROBE='.$probe, 'copy bin/console asset-map:compile --no-interaction PROBE='.$probe];
         self::assertSame(
-            [...$set('one'), ...$set('two'), 'bin/console adzercms:cache --migrate PROBE=one', 'bin/console adzercms:cache --migrate PROBE=two', 'bin/console slots', 'bin/console adzercms:cache --prune', 'bin/console doctrine:schema:validate'],
+            [...$set('one'), ...$set('two'), 'bin/console adzercms:failing next/var/failing/1 PROBE=one', 'bin/console adzercms:failing next/var/failing/2 PROBE=two', 'bin/console adzercms:cache --migrate --failing=next/var/failing/1 PROBE=one', 'bin/console adzercms:cache --migrate --failing=next/var/failing/2 PROBE=two', 'bin/console slots', 'bin/console adzercms:cache --prune', 'bin/console doctrine:schema:validate'],
             array_values(array_filter($calls, static fn (string $call): bool => !str_contains($call, '--env=test') && 1 === preg_match('/^(copy )?bin\/console /', $call))),
             'each set builds in the one copy, then migrates and switches, and the command of the caller follows',
         );
     }
 
     #[Group('ACMS-CORE-1181')]
+    #[Group('ACMS-CORE-1255')]
     public function testOperationBuildsAndSwitchesItsSelectionAsSetPastCheckOfCopy(): void
     {
         $copy = $this->root.'/var/stage';
@@ -264,9 +284,9 @@ final class RefreshTest extends TestCase
         self::assertNull((new Tree($this->root))->refresh('Install module acme/widget', [], $copy, $stage, static fn () => null, static fn () => self::fail('a done operation returns nothing')));
 
         self::assertSame(
-            ['copy bin/console cache:warmup --env=test', 'copy bin/console importmap:install --no-interaction --env=test', 'copy bin/console cache:warmup PROBE=one', 'copy bin/console importmap:install --no-interaction PROBE=one', 'copy bin/console asset-map:compile --no-interaction PROBE=one', 'bin/console adzercms:cache --migrate PROBE=one', 'bin/console adzercms:cache --prune'],
-            array_values(preg_grep('/^(copy )?bin\/console /', file($this->root.'/calls', \FILE_IGNORE_NEW_LINES) ?: []) ?: []),
-            'the check of the copy takes the selection of the test environment, the build and the switch take the selection of the operation',
+            ['copy bin/console cache:warmup --env=test', 'copy bin/console importmap:install --no-interaction --env=test', 'copy bin/console cache:warmup PROBE=one', 'copy bin/console importmap:install --no-interaction PROBE=one', 'copy bin/console asset-map:compile --no-interaction PROBE=one', 'bin/console adzercms:failing stage/var/failing/1', 'bin/console adzercms:cache --migrate --failing=stage/var/failing/1 PROBE=one', 'bin/console adzercms:cache --prune'],
+            array_values(preg_grep('/^(copy )?bin\/console /', $this->calls()) ?: []),
+            'the check of the copy takes the selection of the test environment, the pages are asked without the selection of the operation, the build and the switch take it',
         );
         self::assertContains('PROBE=one', file($this->root.'/.env.local', \FILE_IGNORE_NEW_LINES) ?: []);
     }
@@ -343,6 +363,12 @@ final class RefreshTest extends TestCase
         self::assertStringContainsString($refusal ?? '', $refresh->getOutput());
         self::assertSame([], glob($this->root.'/var/next*'));
 
-        return file($this->root.'/calls', \FILE_IGNORE_NEW_LINES) ?: [];
+        return $this->calls();
+    }
+
+    /** @return list<string> */
+    private function calls(): array
+    {
+        return preg_replace('#'.preg_quote($this->root, '#').'/var/(?=(?:next|stage)/)#', '', file($this->root.'/calls', \FILE_IGNORE_NEW_LINES) ?: []);
     }
 }

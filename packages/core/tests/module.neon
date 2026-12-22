@@ -1,5 +1,6 @@
 parameters:
     level: 8
+    tmpDir: %currentWorkingDirectory%/var/module-check
     symfony:
         consoleApplicationLoader: console-application.php
     doctrine:

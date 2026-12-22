@@ -141,13 +141,14 @@ final class HoldTest extends TestCase
         }
 
         $steps = file($this->root.'/steps', \FILE_IGNORE_NEW_LINES) ?: [];
-        $covered = preg_grep('/^live (?!doctrine:schema:validate |adzercms:cache --prune )/', $steps) ?: [];
+        $covered = preg_grep('/^live (?!doctrine:schema:validate |adzercms:cache --prune |adzercms:failing )/', $steps) ?: [];
         $state = static fn (string $step, int $fields = 4): string => implode(' ', \array_slice(explode(' ', $step), -$fields));
         self::assertSame("entered\n", file_get_contents($this->root.'/served'), 'requests are served while the holder awaits an entered job');
         self::assertNotSame([], $covered);
         self::assertSame(!$job, [] !== preg_grep('/^live slots /', $covered), 'the command of the caller runs under the hold');
         self::assertSame([$this->root.' left closed closed'], array_values(array_unique(array_map($state, $covered))), 'steps of the live tree go after the entered process left, covered by the hold, requests and jobs closed');
         self::assertSame([$this->root.' left open open'], array_values(array_map($state, preg_grep('/^live adzercms:cache --prune /', $steps) ?: [])), 'builds without processes go once after the hold');
+        self::assertSame(['running open open'], array_values(array_map(static fn (string $step): string => $state($step, 3), preg_grep('/^live adzercms:failing /', $steps) ?: [])), 'the current build answers for its pages before the hold');
         self::assertSame(
             ['open open'],
             array_values(array_unique(array_map(static fn (string $step): string => $state($step, 2), preg_grep('/^copy /', $steps) ?: []))),

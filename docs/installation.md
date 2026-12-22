@@ -127,3 +127,4 @@ Jobs of the modules, if the modules are enabled:
 - `adzercms:setting [key] [value]` — shows and changes settings; secrets come only through `--stdin`
 - `adzercms:setting --export` and `adzercms:setting --import` — move settings to another database as JSON. Secrets stay encrypted by `APP_SECRET`, so the other site needs the same key
 - `adzercms:cache` — switches the site to a fresh cache build, with `--migrate` it migrates the database first; `--prune` removes builds no process uses
+- `adzercms:failing <file>` — opens the home page, the login page and a page of each kind on the site and writes the routes that answer with a server error to the file; with that file in `--failing`, `adzercms:cache` refuses the switch when any other page fails

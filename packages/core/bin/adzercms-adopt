@@ -61,7 +61,9 @@ if [ -d "$copy/assets/vendor" ]; then
 fi
 
 [ $# -gt 0 ] || set -- ''
+set=0
 for assignments; do
+    set=$((set + 1))
     # shellcheck disable=SC2086
-    env $assignments bin/php bin/console adzercms:cache --migrate
+    env $assignments bin/php bin/console adzercms:cache --migrate --failing="$copy/var/failing/$set"
 done

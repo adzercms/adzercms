@@ -64,6 +64,8 @@ APP_BUILD=$(date +%Y%m%d%H%M%S)-$$
 export APP_BUILD
 # shellcheck disable=SC2086
 (IFS=$nl && set -f && exec "$scripts/adzercms-prepare" $unchecked "$next" $sets)
+# shellcheck disable=SC2086
+(IFS=$nl && set -f && exec "$scripts/adzercms-failing" "$next" $sets)
 
 if [ -z "$held" ]; then
     flock 9

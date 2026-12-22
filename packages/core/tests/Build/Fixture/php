@@ -9,12 +9,15 @@ case $* in
     'bin/console cache:warmup') mkdir -p "var/build/prod_set/$APP_BUILD" ;;
     'bin/console importmap:install --no-interaction') mkdir -p assets/vendor && touch assets/vendor/library.js ;;
     'bin/console asset-map:compile --no-interaction') mkdir -p public/assets/set && printf '%s\n' "$APP_BUILD" > public/assets/set/manifest.json ;;
-    'bin/console adzercms:cache --migrate')
+    'bin/console adzercms:cache --migrate --failing='*)
+        printf 'known %s\n' "$(cat "${4#--failing=}" 2>/dev/null)" >> "$root/calls"
         printf '%s\n' "$APP_BUILD" > var/build/prod_set/build
         printf '%s\n' "$APP_BUILD" > var/build/prod.selection
         rm -f var/build/prod.preview
         ;;
 esac
-[ "$(cat "$root/var/failing" 2>/dev/null)" != "$call${PROBE:+ PROBE=$PROBE}" ] || { printf 'step failed\n'; exit 1; }
+# shellcheck disable=SC2254
+case "$call${PROBE:+ PROBE=$PROBE}" in $(cat "$root/var/refused" 2>/dev/null)) printf 'step failed\n'; exit 1 ;; esac
+case $* in 'bin/console adzercms:failing '*) mkdir -p "${3%/*}" && printf 'build %s%s\n' "${APP_BUILD:-current}" "${PROBE:+ $PROBE}" > "$3" ;; esac
 for argument; do case $argument in --working-dir=*) copy=${argument#--working-dir=} ;; esac; done
 [ -z "${copy:-}" ] || touch "$copy/vendor/installed"

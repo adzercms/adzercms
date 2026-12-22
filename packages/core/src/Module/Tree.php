@@ -20,6 +20,7 @@ final readonly class Tree
     public const TIMEOUT = 1800;
 
     private const PREPARE = __DIR__.'/../../bin/adzercms-prepare';
+    private const FAILING = __DIR__.'/../../bin/adzercms-failing';
     private const SELECTOR = __DIR__.'/../../bin/adzercms-selection';
     private const BUILD = __DIR__.'/../../bin/adzercms-build';
     private const ADOPT = 'vendor/bin/adzercms-adopt';
@@ -100,7 +101,7 @@ final readonly class Tree
             }
             $environment = [...$environment, Builds::ENV => now()->format('YmdHis').'-'.getmypid()];
             $sets = [] === $selection ? [] : [implode(' ', array_map(static fn (string $name, string $value): string => $name.'='.$value, array_keys($selection), $selection))];
-            $failure = $this->run([$this->prepare, $copy, ...$sets], $environment);
+            $failure = $this->run([$this->prepare, $copy, ...$sets], $environment) ?? $this->run([self::FAILING, $copy], $environment);
             if (null !== $failure) {
                 return $failure;
             }
