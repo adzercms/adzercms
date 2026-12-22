@@ -571,6 +571,72 @@ test.describe('a page of the site', () => {
         });
     });
 
+    test('[ACMS-BLD-0043][ACMS-FLOW-0022] a free block grows down to the picture of its element when it loads, on every width', async ({ page }) => {
+        const root = page.locator('[data-builder]');
+        const blocks = JSON.parse(await root.getAttribute('data-blocks'));
+        const free = await root.getAttribute('data-free');
+        test.skip(!JSON.parse(await root.getAttribute('data-types')).some((one) => one.type === free), 'the instance has no free block');
+        const ready = canvas(page).locator(READY);
+        const picture = ready.first().locator('.site-free-body > img[data-element]');
+        const panel = page.locator('[data-pictures-panel]');
+        const tall = await page.evaluate(() => Object.assign(document.createElement('canvas'), { width: 100, height: 400 }).toDataURL('image/png').split(',')[1]);
+
+        const head = await still(ready.first());
+        await drop(page, `[data-type="${free}"]`, { x: head.x + head.width / 2, y: head.y + head.height / 4 });
+        await expect(ready).toHaveCount(blocks.length + 1);
+        const room = await still(ready.first().locator('.site-free-body'));
+        await drop(page, '[data-element-kind="picture"]', { x: room.x + room.width / 4, y: room.y + room.height / 2 });
+        await expect(panel).toBeVisible();
+        const listed = await panel.locator('.gjs-am-asset').count();
+        await panel.locator('input[type="file"]').setInputFiles({ name: 'tall.png', mimeType: 'image/png', buffer: Buffer.from(tall, 'base64') });
+        await expect(panel.locator('.gjs-am-asset')).toHaveCount(listed + 1);
+        await panel.locator('.gjs-am-asset').first().click();
+        await expect(panel).toBeHidden();
+
+        await expect.poll(() => picture.evaluate((node) => node.offsetHeight / node.offsetWidth), 'the element shows the chosen picture').toBeCloseTo(4, 0);
+        for (const screen of ['desktop', 'phone']) {
+            await page.click(`[data-screen="${screen}"]`);
+            await still(picture);
+            await expect.poll(async () => {
+                const [shown, block] = [await picture.boundingBox(), await ready.first().boundingBox()];
+                return shown.y + shown.height - block.y - block.height;
+            }, `the block ends under the picture on the width ${screen}`).toBeLessThanOrEqual(1);
+        }
+    });
+
+    test('[ACMS-BLD-0041][ACMS-FLOW-0022] an element dropped on the width of a phone takes a place on the computer width too', async ({ page }) => {
+        const root = page.locator('[data-builder]');
+        const blocks = JSON.parse(await root.getAttribute('data-blocks'));
+        const free = await root.getAttribute('data-free');
+        test.skip(!JSON.parse(await root.getAttribute('data-types')).some((one) => one.type === free), 'the instance has no free block');
+        const ready = canvas(page).locator(READY);
+        const body = ready.first().locator('.site-free-body');
+        const text = body.locator('.prose[data-element]');
+
+        const head = await still(ready.first());
+        await drop(page, `[data-type="${free}"]`, { x: head.x + head.width / 2, y: head.y + head.height / 4 });
+        await expect(ready).toHaveCount(blocks.length + 1);
+        await page.click('[data-screen="phone"]');
+        const room = await still(body);
+        await drop(page, '[data-element-kind="text"]', { x: room.x + 4, y: room.y + room.height / 2 });
+        await stands(text, { x: room.x + 4, y: room.y + room.height / 2 }, 'the element stands at the pointer of the drop');
+        await drop(page, '[data-element-kind="line"]', { x: room.x + 4, y: room.y + room.height / 4 });
+
+        await page.click('[data-screen="desktop"]');
+        const wide = await still(body);
+        const line = await body.locator('hr[data-element]').boundingBox();
+        const above = await text.boundingBox();
+        expect((await used(text)).top, 'the first element keeps its height in the block').toBeCloseTo(room.height / 2, -1);
+        expect(line.y, 'the next one goes under the elements the computer width has').toBeGreaterThanOrEqual(above.y + above.height);
+        expect(wide.y + wide.height, 'the block is tall enough for both').toBeGreaterThanOrEqual(line.y + line.height - 1);
+
+        const sent = await saving(page);
+        await page.click('[data-save-document]');
+        await expect(page.locator('[data-status]')).toHaveText('saved');
+        const place = { position: 'absolute', left: expect.stringMatching(/%$/), top: expect.stringMatching(/^\d+px$/), width: expect.stringMatching(/%$/) };
+        expect(sent[0].blocks[0].style, 'saving sends both places of an element').toMatchObject({ e1: { desktop: place, phone: place }, e2: { desktop: place, phone: place } });
+    });
+
     test('[ACMS-BLD-0041][ACMS-FLOW-0022] the first element taken out of the flow keeps the places of its neighbours, undo returns the flow', async ({ page }) => {
         const root = page.locator('[data-builder]');
         const blocks = JSON.parse(await root.getAttribute('data-blocks'));

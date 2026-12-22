@@ -47,6 +47,7 @@ const CROPPED = new Set([PICTURE, BOX]);
 const SPAN = 480;
 const ARROWS = {left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1]};
 const LEAP = 10;
+const FRAME = '.gjs-frame-wrapper';
 
 const root = document.querySelector('[data-builder]');
 const blocks = JSON.parse(root.dataset.blocks);
@@ -355,7 +356,22 @@ const topmost = component => component.parent()?.get('type') === BODY;
 
 const lifted = component => topmost(component) && computed(component).position === FREE;
 
-const freed = (component, last) => screens.slice(0, screens.indexOf(last) + 1).reduce((position, screen) => rule(component, screen).position ?? position, '') === FREE;
+const freed = (component, last) => screens.slice(0, screens.indexOf(last) + 1).reduce((position, screen) => rule(component, screen).position || position, '') === FREE;
+
+const spread = ({media: limit, width}) => (limit ? width : Math.max(width, canvas.clientWidth));
+
+const on = (screen, measure) => {
+    const {style} = editor.Canvas.getFrameEl().closest(FRAME);
+    const {width, transition} = style;
+    style.transition = 'none';
+    style.width = pixels(spread(screen));
+    const measured = measure();
+    style.width = width;
+    box(editor.getWrapper());
+    style.transition = transition;
+
+    return measured;
+};
 
 const spot = component => {
     const {left, top} = computed(component);
@@ -394,12 +410,19 @@ const loosen = (body, partial = false) => {
 
 const grow = body => {
     const block = body.closestType(BLOCK);
-    const {bottom} = box(body);
-    const lacking = Math.max(bottom, ...body.components().filter(lifted).map(one => box(one).bottom)) - bottom;
-    if (lacking >= 1) {
-        dress(block, {[HEIGHT]: pixels(block.getEl().offsetHeight + Math.ceil(lacking))});
+    for (const screen of screens) {
+        const [height, lacking] = on(screen, () => [block.getEl().offsetHeight, Math.max(...body.components().filter(lifted).map(one => box(one).bottom)) - box(body).bottom]);
+        if (lacking >= 1) {
+            dress(block, {[HEIGHT]: pixels(height + Math.ceil(lacking))}, {screen});
+        }
     }
 };
+
+const pointed = () => container().findType(BODY).find(body => {
+    const {left, right, top, bottom} = box(body);
+
+    return pointer.left >= left && pointer.left <= right && pointer.top >= top && pointer.top <= bottom;
+});
 
 const land = component => {
     const body = component.parent();
@@ -409,10 +432,11 @@ const land = component => {
     const place = {left: Math.max(0, Math.min(pointer.left - left, room - width)), top: Math.max(0, pointer.top - top), ...(natural ? {} : {width})};
     const others = body.components().filter(one => one !== component);
     const widest = screens.find(screen => others.every(other => freed(other, screen)));
-    if (widest.id !== editor.getDevice()) {
-        put(component, {...place, top: 0}, {screen: widest});
-    }
     put(component, place);
+    if (widest.id !== editor.getDevice()) {
+        const under = others.length > 0 ? on(widest, () => Math.max(...others.map(one => box(one).bottom)) - box(body).top) : place.top;
+        put(component, {...place, top: under}, {screen: widest});
+    }
     grow(body);
 };
 
@@ -578,11 +602,6 @@ const setup = editor => {
         if (ELEMENTS.has(component.get('type'))) {
             keyed(component);
             component.set(topmost(component) ? {dmode: FREE, unstylable: []} : {dmode: '', unstylable: placement}, {noUndo: true});
-            if (saved && component.parent().get('type') === BOX) {
-                for (const screen of screens.filter(one => placement.some(property => property in rule(component, one)))) {
-                    dress(component, Object.fromEntries(placement.map(property => [property, ''])), {screen});
-                }
-            }
         }
     });
     editor.on('canvas:dragover', ({clientX, clientY}) => {
@@ -610,11 +629,12 @@ const setup = editor => {
             const node = nodeOf(component);
             component.remove();
             editor.UndoManager.start();
-            if (parent.get('type') === BLOCKS) {
+            const body = parent.get('type') === BLOCKS ? pointed() : parent;
+            if (!body) {
                 fill(null, loose, at, node);
-            } else if (parent.get('type') === BODY) {
-                loosen(parent);
-                const [added] = parent.append(element(node));
+            } else if (body.get('type') === BODY) {
+                loosen(body);
+                const [added] = body.append(element(node));
                 land(added);
                 settle(added);
             } else {
@@ -765,9 +785,8 @@ const save = async button => {
 };
 
 const fit = id => {
-    const {media: limit, width: device} = screens.find(screen => screen.id === id);
     const {clientWidth: room, clientHeight: height} = canvas;
-    const width = limit ? device : Math.max(device, room);
+    const width = spread(screens.find(screen => screen.id === id));
     const zoom = Math.min(1, room / width);
     editor.Devices.get(id).set({width: `${width}px`, height: zoom < 1 ? `${height / zoom}px` : ''});
     editor.setDevice(id);
