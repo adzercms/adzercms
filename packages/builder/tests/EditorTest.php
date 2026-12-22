@@ -24,6 +24,8 @@ final class EditorTest extends SchemaTestCase
     use Accounts;
     use Browser;
 
+    private const SETTINGS = ['title' => 'Tariffs', 'path' => '/tariffs', 'former' => '', 'description' => '', 'published' => '1', 'menu_label' => ''];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -66,7 +68,7 @@ final class EditorTest extends SchemaTestCase
         $save = '/admin/pages/'.$page->getId().'/builder';
         $opened = (string) $this->client->request('GET', $save)->filter('[data-builder]')->attr('data-version');
 
-        $this->post($save, ['document' => json_encode(['version' => $opened, 'blocks' => [['id' => $retired->getId(), 'values' => $retired->getValues(), 'style' => []], ['id' => $text->getId(), 'values' => $text->getValues(), 'style' => []]]])]);
+        $this->post($save, ['document' => json_encode(['version' => $opened, 'settings' => self::SETTINGS, 'blocks' => [['id' => $retired->getId(), 'values' => $retired->getValues(), 'style' => []], ['id' => $text->getId(), 'values' => $text->getValues(), 'style' => []]]])]);
         self::assertResponseIsSuccessful();
         $saved = json_decode((string) $this->client->getResponse()->getContent(), true);
         self::assertSame(self::phrase(t('builder.saved')), $saved['message']);
@@ -75,10 +77,46 @@ final class EditorTest extends SchemaTestCase
         self::assertNull($pictures->path($picture), 'a removed block takes its picture');
         self::assertSame($saved['version'], $this->client->request('GET', $save)->filter('[data-builder]')->attr('data-version'), 'the editor goes on from the saved page');
 
-        $this->post($save, ['document' => json_encode(['version' => $opened, 'blocks' => [['id' => $text->getId(), 'values' => $text->getValues(), 'style' => []], ['id' => $retired->getId(), 'values' => $retired->getValues(), 'style' => []]]])]);
+        $this->post($save, ['document' => json_encode(['version' => $opened, 'settings' => self::SETTINGS, 'blocks' => [['id' => $text->getId(), 'values' => $text->getValues(), 'style' => []], ['id' => $retired->getId(), 'values' => $retired->getValues(), 'style' => []]]])]);
         self::assertResponseStatusCodeSame(422);
         self::assertSame(['message' => self::phrase(t('builder.refusal.document'))], json_decode((string) $this->client->getResponse()->getContent(), true), 'a page changed after the editor opened is not overwritten');
         self::assertSame(['retired', 'text'], array_map(static fn (PageBlock $block): string => $block->getType(), self::service(PageBlockRepository::class)->findBy(['page' => $page->getId()], ['position' => 'ASC'])));
+    }
+
+    #[Group('ACMS-BLD-0002')]
+    #[Group('ACMS-BLD-0038')]
+    #[Group('ACMS-FLOW-0022')]
+    #[Group('ACMS-US-0077')]
+    public function testOwnerChangesSettingsOfPageWithItsDocument(): void
+    {
+        [$page, [$text]] = $this->page(['text' => ['title' => 'About us', 'text' => 'We build networks']]);
+        $editor = '/admin/pages/'.$page->getId().'/builder';
+        $opened = $this->client->request('GET', $editor);
+        $version = $opened->filter('[data-builder]')->attr('data-version');
+        self::assertEquals(self::SETTINGS, $opened->filter('[data-settings] form')->form()->getValues(), 'the editor shows the settings of the page');
+        $save = fn (array $settings, array $blocks): Crawler => $this->post($editor, ['document' => json_encode(['version' => $version, 'settings' => $settings + self::SETTINGS, 'blocks' => $blocks])]);
+
+        $save(['title' => 'Plans', 'path' => 'Our plans'], []);
+        self::assertResponseStatusCodeSame(422);
+        $refused = json_decode((string) $this->client->getResponse()->getContent(), true);
+        $reason = self::phrase(t('pages.refusal.path'));
+        $fields = new Crawler($refused['settings']);
+        self::assertSame([$reason, $reason, 'Plans'], [$refused['message'], $fields->filter('[name="path"] ~ .field-refusal')->text(), $fields->filter('[name="title"]')->attr('value')], 'a refused setting keeps its reason and what the owner entered');
+        self::assertSame(['Tariffs', 1], [$this->reread($page)->getTitle(), self::service(PageBlockRepository::class)->count(['page' => $page->getId()])], 'a refused document is saved by no part');
+
+        $save(['title' => 'Plans', 'path' => '/plans', 'description' => 'All plans', 'menu_label' => 'Prices'], [['id' => $text->getId(), 'values' => $text->getValues(), 'style' => []]]);
+        self::assertResponseIsSuccessful();
+        self::assertTrue(json_decode((string) $this->client->getResponse()->getContent(), true)['reopen'], 'the editor opens the saved page anew');
+        $reopened = $this->client->request('GET', $editor);
+        self::assertSame(self::phrase(t('builder.saved')), self::toast($reopened, 'success'));
+        self::assertEquals(
+            ['title' => 'Plans', 'path' => '/plans', 'former' => '/tariffs', 'description' => 'All plans', 'menu_label' => 'Prices', 'published' => '1'],
+            $reopened->filter('[data-settings] form')->form()->getValues(),
+            'the settings are the ones of the page record: the previous path leads to the new one',
+        );
+
+        $save([], [['id' => $text->getId(), 'values' => $text->getValues(), 'style' => []]]);
+        self::assertResponseStatusCodeSame(422, 'settings changed after the editor opened are not overwritten');
     }
 
     #[Group('ACMS-BLD-0003')]
@@ -110,13 +148,13 @@ final class EditorTest extends SchemaTestCase
         self::assertSame('Fiber at home', (new Crawler($filled['html']))->filter('#'.$filled['anchor'].' h1')->text(), 'the canvas takes the block the server draws at its place');
         self::assertSame(['title' => 'Internet', 'picture' => $first], $this->reread($hero)->getValues(), 'the dialog writes nothing before saving');
 
-        $this->post($editor, ['document' => json_encode(['version' => $builder->attr('data-version'), 'blocks' => [['id' => $hero->getId(), 'values' => $filled['values'], 'style' => []]]])]);
+        $this->post($editor, ['document' => json_encode(['version' => $builder->attr('data-version'), 'settings' => self::SETTINGS, 'blocks' => [['id' => $hero->getId(), 'values' => $filled['values'], 'style' => []]]])]);
         self::assertResponseIsSuccessful();
         self::assertEquals($filled['values'], $this->reread($hero)->getValues(), 'saving takes the values of the dialog');
         self::assertNull($pictures->path($first), 'a replaced picture takes its file on saving');
 
         $version = json_decode((string) $this->client->getResponse()->getContent(), true)['version'];
-        $this->post($editor, ['document' => json_encode(['version' => $version, 'blocks' => [['id' => $hero->getId(), 'values' => ['title' => 'Fiber at home', 'picture' => 'gone.webp'], 'style' => []]]])]);
+        $this->post($editor, ['document' => json_encode(['version' => $version, 'settings' => self::SETTINGS, 'blocks' => [['id' => $hero->getId(), 'values' => ['title' => 'Fiber at home', 'picture' => 'gone.webp'], 'style' => []]]])]);
         self::assertResponseStatusCodeSame(422);
         self::assertSame(['message' => self::phrase(t('pages.refusal.picture', ['field' => self::phrase(t('pages.field.picture'))]))], json_decode((string) $this->client->getResponse()->getContent(), true), 'saving checks the values of the document');
     }
@@ -167,12 +205,12 @@ final class EditorTest extends SchemaTestCase
             self::phrase(t('pages.refusal.link', ['field' => self::phrase(t('pages.field.link'))])) => ['values' => ['link' => 'ftp://example.com']] + $call,
         ];
         foreach ($refusals as $reason => $entry) {
-            $this->post($editor, ['document' => json_encode(['version' => $version, 'blocks' => [$entry, $kept]])]);
+            $this->post($editor, ['document' => json_encode(['version' => $version, 'settings' => self::SETTINGS, 'blocks' => [$entry, $kept]])]);
             self::assertResponseStatusCodeSame(422);
             self::assertSame(['message' => $reason], json_decode((string) $this->client->getResponse()->getContent(), true), 'a new block takes the types of the enabled modules and the check of its values');
         }
 
-        $this->post($editor, ['document' => json_encode(['version' => $version, 'blocks' => [$call, $kept]])]);
+        $this->post($editor, ['document' => json_encode(['version' => $version, 'settings' => self::SETTINGS, 'blocks' => [$call, $kept]])]);
         self::assertResponseIsSuccessful();
         $stored = self::service(PageBlockRepository::class)->findBy(['page' => $page->getId()], ['position' => 'ASC']);
         self::assertSame(['call', 'text'], array_map(static fn (PageBlock $block): string => $block->getType(), $stored), 'a new block takes its place in the document');
@@ -196,12 +234,12 @@ final class EditorTest extends SchemaTestCase
         self::assertEqualsCanonicalizing(array_map(static fn (Property $property): string => $property->value, Property::cases()), $panel, 'the panel of style carries the list of block style once');
 
         $style = ['' => ['desktop' => ['color' => '#445566'], 'phone' => ['padding-top' => '1rem']]];
-        $this->post($editor, ['document' => json_encode(['version' => $builder->attr('data-version'), 'blocks' => [['id' => $text->getId(), 'values' => $text->getValues(), 'style' => $style]]])]);
+        $this->post($editor, ['document' => json_encode(['version' => $builder->attr('data-version'), 'settings' => self::SETTINGS, 'blocks' => [['id' => $text->getId(), 'values' => $text->getValues(), 'style' => $style]]])]);
         self::assertResponseIsSuccessful();
         self::assertEquals($style, $this->reread($text)->getStyle(), 'saving takes the rules of every screen width');
 
         $version = json_decode((string) $this->client->getResponse()->getContent(), true)['version'];
-        $this->post($editor, ['document' => json_encode(['version' => $version, 'blocks' => [['id' => $text->getId(), 'values' => $text->getValues(), 'style' => ['' => ['desktop' => ['position' => 'fixed']]]]]])]);
+        $this->post($editor, ['document' => json_encode(['version' => $version, 'settings' => self::SETTINGS, 'blocks' => [['id' => $text->getId(), 'values' => $text->getValues(), 'style' => ['' => ['desktop' => ['position' => 'fixed']]]]]])]);
         self::assertResponseStatusCodeSame(422);
         self::assertSame(['message' => self::phrase(t('pages.refusal.style'))], json_decode((string) $this->client->getResponse()->getContent(), true), 'saving checks the style against its list');
         self::assertEquals($style, $this->reread($text)->getStyle());
@@ -238,7 +276,7 @@ final class EditorTest extends SchemaTestCase
             ]],
         ];
         $style = ['intro' => ['desktop' => ['color' => '#112233']], 'call' => ['phone' => ['width' => '100%']]];
-        $this->post($editor, ['document' => json_encode(['version' => $builder->attr('data-version'), 'blocks' => [
+        $this->post($editor, ['document' => json_encode(['version' => $builder->attr('data-version'), 'settings' => self::SETTINGS, 'blocks' => [
             ['id' => null, 'type' => FreeBlock::KEY, 'values' => [FreeBlock::ELEMENTS => json_encode($tree)], 'style' => $style],
             ['id' => $text->getId(), 'values' => $text->getValues(), 'style' => []],
         ]])]);
@@ -271,7 +309,7 @@ final class EditorTest extends SchemaTestCase
         $editor = '/admin/pages/'.$page->getId().'/builder';
         $version = (string) $this->client->request('GET', $editor)->filter('[data-builder]')->attr('data-version');
 
-        $this->post($editor, ['document' => json_encode(['version' => $version, 'blocks' => [['id' => null, 'type' => FreeBlock::KEY, 'values' => [FreeBlock::ELEMENTS => json_encode($tree)], 'style' => []]]])]);
+        $this->post($editor, ['document' => json_encode(['version' => $version, 'settings' => self::SETTINGS, 'blocks' => [['id' => null, 'type' => FreeBlock::KEY, 'values' => [FreeBlock::ELEMENTS => json_encode($tree)], 'style' => []]]])]);
         self::assertResponseStatusCodeSame(422);
         self::assertSame(['message' => self::phrase(t($reason, ['link' => 'javascript:alert(1)']))], json_decode((string) $this->client->getResponse()->getContent(), true));
         self::assertSame([], self::service(PageBlockRepository::class)->findBy(['page' => $page->getId()]));

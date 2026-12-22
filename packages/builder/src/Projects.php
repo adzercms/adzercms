@@ -103,23 +103,12 @@ final readonly class Projects
     public function add(Project $project, InputBag $input): ProjectPage|array
     {
         $pages = $this->pages->of($project);
-        $title = trim($input->getString(self::TITLE));
-        $path = Page::parse($input->getString(self::PATH));
-        $holder = null === $path ? null : array_find($pages, static fn (ProjectPage $page): bool => $page->getPath() === $path);
-        $refusals = array_filter([
-            self::TITLE => match (true) {
-                '' === $title || mb_strlen($title) > Page::TITLE => new Refusal(t('pages.refusal.title', ['limit' => Page::TITLE])),
-                \count($pages) >= self::PAGES => new Refusal(t('builder.refusal.pages', ['limit' => self::PAGES])),
-                default => null,
-            },
-            self::PATH => match (true) {
-                null === $path => new Refusal(t('pages.refusal.path')),
-                null !== $holder => new Refusal(t('pages.refusal.path_page', ['path' => $path, 'title' => $holder->getTitle()])),
-                default => null,
-            },
-        ]);
-        if ([] !== $refusals || null === $path) {
-            return $refusals;
+        [$title, $path] = self::entered($pages, $input->getString(self::TITLE), $input->getString(self::PATH));
+        if (!$title instanceof Refusal && \count($pages) >= self::PAGES) {
+            $title = new Refusal(t('builder.refusal.pages', ['limit' => self::PAGES]));
+        }
+        if ($title instanceof Refusal || $path instanceof Refusal) {
+            return self::refusals($title, $path);
         }
 
         $page = new ProjectPage($project, $title, $path);
@@ -129,6 +118,23 @@ final readonly class Projects
         $this->em->flush();
 
         return $page;
+    }
+
+    /**
+     * @param array<string, string> $input
+     *
+     * @return array<string, Refusal>
+     */
+    public function change(ProjectPage $page, array $input): array
+    {
+        $others = array_filter($this->pages->of($page->getProject()), static fn (ProjectPage $other): bool => $other !== $page);
+        [$title, $path] = self::entered($others, $input[self::TITLE] ?? '', $input[self::PATH] ?? '');
+        if ($title instanceof Refusal || $path instanceof Refusal) {
+            return self::refusals($title, $path);
+        }
+        $page->edit($title, $path);
+
+        return [];
     }
 
     public function grant(Project $project, ProjectAccess $access): void
@@ -164,5 +170,32 @@ final readonly class Projects
         foreach ($albums as $album) {
             $album->clear();
         }
+    }
+
+    /**
+     * @param array<ProjectPage> $others
+     *
+     * @return array{string|Refusal, string|Refusal}
+     */
+    private static function entered(array $others, string $title, string $path): array
+    {
+        $title = trim($title);
+        $path = Page::parse($path);
+        $holder = null === $path ? null : array_find($others, static fn (ProjectPage $page): bool => $page->getPath() === $path);
+
+        return [
+            '' === $title || mb_strlen($title) > Page::TITLE ? new Refusal(t('pages.refusal.title', ['limit' => Page::TITLE])) : $title,
+            match (true) {
+                null === $path => new Refusal(t('pages.refusal.path')),
+                null !== $holder => new Refusal(t('pages.refusal.path_page', ['path' => $path, 'title' => $holder->getTitle()])),
+                default => $path,
+            },
+        ];
+    }
+
+    /** @return array<string, Refusal> */
+    private static function refusals(string|Refusal $title, string|Refusal $path): array
+    {
+        return array_filter([self::TITLE => $title, self::PATH => $path], static fn (string|Refusal $field): bool => $field instanceof Refusal);
     }
 }

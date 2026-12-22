@@ -57,6 +57,8 @@ const anchors = new Set(blocks.map(block => block.anchor));
 const record = document.getElementById('record');
 const panel = root.querySelector('[data-pictures-panel]');
 const refusal = panel.querySelector('[data-pictures-refusal]');
+const settings = root.querySelector('[data-settings]');
+const fields = settings.querySelector('form');
 let version = root.dataset.version;
 let saved = '';
 let agreed = null;
@@ -419,6 +421,7 @@ const setup = editor => {
     editor.on('component:toggled', () => {
         properties.hidden = !editor.getSelected()?.getTraits().length;
         design.hidden = !editor.getSelected();
+        settings.hidden = !design.hidden;
     });
 
     editor.on('block:drag:start', () => editor.UndoManager.stop());
@@ -530,7 +533,7 @@ const valuesOf = component => {
 
     return tree.length > 0 ? {elements: JSON.stringify(tree)} : {};
 };
-const documentOf = () => ({version, blocks: placed().map(component => {
+const documentOf = () => ({version, settings: Object.fromEntries(new FormData(fields)), blocks: placed().map(component => {
     const {id, type} = component.get('block');
 
     return {id, type, values: valuesOf(component), style: styleOf(component)};
@@ -552,7 +555,17 @@ const save = async button => {
     try {
         const response = await fetch(root.dataset.save, {method: 'POST', body});
         const answer = await response.json();
+        if (answer.reopen) {
+            leaving = true;
+            location.reload();
+
+            return;
+        }
         status(answer.message, !response.ok);
+        if (answer.settings) {
+            fields.innerHTML = answer.settings;
+            editor.select();
+        }
         if (response.ok) {
             version = answer.version;
             answer.blocks.forEach(({id, anchor}, at) => {
@@ -638,6 +651,9 @@ root.addEventListener('click', event => {
         for (const button of root.querySelectorAll('[data-screen]')) {
             button.setAttribute('aria-pressed', String(button === screen));
         }
+    }
+    if (event.target.closest('[data-settings-open]')) {
+        editor.select();
     }
     if (event.target.closest('[data-undo]')) {
         editor.UndoManager.undo();

@@ -12,6 +12,7 @@ use AdzerCMS\Pages\Controller\PageController;
 use AdzerCMS\Pages\Entity\BlockRecord;
 use AdzerCMS\Pages\Entity\Page;
 use AdzerCMS\Pages\Entity\PageBlock;
+use AdzerCMS\Pages\PageForm;
 use AdzerCMS\Pages\Pictures;
 use AdzerCMS\Pages\Repository\PageBlockRepository;
 use AdzerCMS\Pages\Site;
@@ -23,12 +24,28 @@ final readonly class SiteDocument implements Document
         private PageBlockRepository $blocks,
         private Pictures $pictures,
         private Site $site,
+        private PageForm $form,
     ) {
     }
 
     public function title(): string
     {
         return $this->page->getTitle();
+    }
+
+    public function settings(): array
+    {
+        return $this->form->settings($this->page);
+    }
+
+    public function fields(): string
+    {
+        return '@Pages/admin/_fields.html.twig';
+    }
+
+    public function change(array $settings): array
+    {
+        return $this->form->change($this->page, $settings);
     }
 
     public function blocks(): array

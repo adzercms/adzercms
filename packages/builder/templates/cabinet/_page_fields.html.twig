@@ -1,0 +1,11 @@
+{% import '@Theme/_refusal.html.twig' as refusal %}
+<div class="fields">
+    <label>{{ 'pages.field.title'|trans }}
+        <input type="text" name="title" maxlength="{{ constant('AdzerCMS\\Pages\\Entity\\Page::TITLE') }}" value="{{ input.title ?? '' }}" required>
+        {{ refusal.of(refusals, 'title') }}
+    </label>
+    <label>{{ 'pages.field.path'|trans }}
+        <input type="text" name="path" maxlength="{{ constant('AdzerCMS\\Pages\\Entity\\Page::PATH') }}" value="{{ input.path ?? '' }}" placeholder="/" required>
+        {{ refusal.of(refusals, 'path') }}
+    </label>
+</div>

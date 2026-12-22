@@ -118,12 +118,12 @@ final class ProjectsTest extends SchemaTestCase
         self::assertResponseHeaderSame('Content-Type', 'image/webp');
 
         $hero = ['id' => null, 'type' => 'hero', 'values' => ['title' => 'Fiber', 'picture' => self::service(Pictures::class)->store($this->picture('site.png'))], 'style' => []];
-        $this->post($editor, ['document' => json_encode(['version' => $builder->attr('data-version'), 'blocks' => [$hero]])]);
+        $this->post($editor, ['document' => json_encode(['version' => $builder->attr('data-version'), 'settings' => ['title' => 'Fiber', 'path' => '/'], 'blocks' => [$hero]])]);
         self::assertResponseStatusCodeSame(422);
         self::assertSame(['message' => self::phrase(t('pages.refusal.picture', ['field' => self::phrase(t('pages.field.picture'))]))], json_decode((string) $this->client->getResponse()->getContent(), true), 'a block takes the pictures of its project only');
 
         $hero['values']['picture'] = $entry['name'];
-        $this->post($editor, ['document' => json_encode(['version' => $builder->attr('data-version'), 'blocks' => [$hero]])]);
+        $this->post($editor, ['document' => json_encode(['version' => $builder->attr('data-version'), 'settings' => ['title' => 'Fiber', 'path' => '/'], 'blocks' => [$hero]])]);
         self::assertResponseIsSuccessful();
         [$block] = self::service(ProjectBlockRepository::class)->of($home);
         self::assertSame(['hero', $hero['values']], [$block->getType(), $block->getValues()], 'saving keeps the blocks of the page of the project');
@@ -137,6 +137,31 @@ final class ProjectsTest extends SchemaTestCase
         self::assertResponseStatusCodeSame(404, 'a page of another user is not open in the editor');
         $this->client->request('GET', $entry['src']);
         self::assertResponseStatusCodeSame(404, 'the pictures of a project go to its owner only');
+    }
+
+    #[Group('ACMS-BLD-0038')]
+    #[Group('ACMS-BLD-0023')]
+    #[Group('ACMS-US-0078')]
+    public function testOwnerChangesTitleAndPathOfPageOfProjectInEditor(): void
+    {
+        [$project, $home] = $this->project();
+        $about = new ProjectPage($project, 'About', '/about');
+        $about->place(2);
+        $this->em->persist($about);
+        $this->em->flush();
+        $editor = self::SECTION.'/'.$project->getId().'/pages/'.$about->getId().'/editor';
+        $opened = $this->client->request('GET', $editor);
+        $settings = $opened->filter('[data-settings] form')->form()->getValues();
+        self::assertSame(['title' => 'About', 'path' => '/about'], $settings);
+        $save = fn (array $changed): Crawler => $this->post($editor, ['document' => json_encode(['version' => $opened->filter('[data-builder]')->attr('data-version'), 'settings' => $changed + $settings, 'blocks' => []])]);
+
+        $save(['path' => '/']);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(self::phrase(t('pages.refusal.path_page', ['path' => '/', 'title' => $home->getTitle()])), json_decode((string) $this->client->getResponse()->getContent(), true)['message'], 'a path of another page of the project is refused');
+
+        $save(['title' => 'Our team', 'path' => 'team']);
+        self::assertResponseIsSuccessful();
+        self::assertSame([['Fiber', '/'], ['Our team', '/team']], $this->pages($project));
     }
 
     #[Group('ACMS-BLD-0016')]
@@ -194,7 +219,7 @@ final class ProjectsTest extends SchemaTestCase
         self::assertResponseStatusCodeSame(422);
         self::assertSame(['message' => self::phrase(t('builder.refusal.pictures', ['limit' => Projects::PICTURES]))], json_decode((string) $this->client->getResponse()->getContent(), true));
 
-        $this->post($editor, ['document' => json_encode(['version' => $builder->attr('data-version'), 'blocks' => []])]);
+        $this->post($editor, ['document' => json_encode(['version' => $builder->attr('data-version'), 'settings' => ['title' => 'Fiber', 'path' => '/'], 'blocks' => []])]);
         self::assertResponseStatusCodeSame(422);
         self::assertSame(['message' => self::phrase(t('builder.refusal.size', ['megabytes' => Projects::SIZE]))], json_decode((string) $this->client->getResponse()->getContent(), true), 'the size counts all the pages of the project');
     }

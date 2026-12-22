@@ -76,6 +76,8 @@ final class EditorController extends AbstractController
 
         return $this->render('@Builder/editor.html.twig', [
             'title' => $document->title(),
+            'fields' => $document->fields(),
+            'settings' => $document->settings(),
             'exit' => $this->generateUrl($exit, $parameters),
             'frame' => $this->url($document, self::FRAME),
             'save' => $this->url($document, self::SAVE),
@@ -117,14 +119,25 @@ final class EditorController extends AbstractController
     {
         $sent = json_decode($request->request->getString(self::DOCUMENT), true);
         $outcome = \is_array($sent) ? $this->document->save($document, $sent) : new Refusal(t('builder.refusal.document'));
+        if ($outcome instanceof Refusal) {
+            return $this->json(['message' => $outcome->reason->trans($this->translator)], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+        if (isset($outcome[PageDocument::REFUSALS])) {
+            return $this->json([
+                'message' => array_values($outcome[PageDocument::REFUSALS])[0]->reason->trans($this->translator),
+                PageDocument::SETTINGS => $this->renderView($document->fields(), ['input' => $sent[PageDocument::SETTINGS], 'refusals' => $outcome[PageDocument::REFUSALS]]),
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+        if ($outcome[PageDocument::REOPEN]) {
+            $this->addFlash('success', t('builder.saved'));
+        }
 
-        return $outcome instanceof Refusal
-            ? $this->json(['message' => $outcome->reason->trans($this->translator)], Response::HTTP_UNPROCESSABLE_ENTITY)
-            : $this->json([
-                'message' => $this->translator->trans('builder.saved'),
-                PageDocument::VERSION => $outcome[PageDocument::VERSION],
-                PageDocument::BLOCKS => array_map(static fn (BlockRecord $block): array => [PageDocument::ID => $block->getId(), 'anchor' => BlockStyle::anchor($block)], $outcome[PageDocument::BLOCKS]),
-            ]);
+        return $this->json([
+            'message' => $this->translator->trans('builder.saved'),
+            PageDocument::REOPEN => $outcome[PageDocument::REOPEN],
+            PageDocument::VERSION => $outcome[PageDocument::VERSION],
+            PageDocument::BLOCKS => array_map(static fn (BlockRecord $block): array => [PageDocument::ID => $block->getId(), 'anchor' => BlockStyle::anchor($block)], $outcome[PageDocument::BLOCKS]),
+        ]);
     }
 
     #[Route(self::ON_SITE.'/frame', name: self::EDITOR.self::FRAME, requirements: self::NUMBERS, defaults: self::SITE, methods: ['GET'])]

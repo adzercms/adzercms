@@ -1,0 +1,25 @@
+{% import '@Theme/_refusal.html.twig' as refusal %}
+<div class="fields">
+    <label>{{ 'pages.field.title'|trans }}
+        <input type="text" name="title" maxlength="{{ constant('AdzerCMS\\Pages\\Entity\\Page::TITLE') }}" value="{{ input.title ?? '' }}" required>
+        {{ refusal.of(refusals, 'title') }}
+    </label>
+    <label>{{ 'pages.field.path'|trans }}
+        <input type="text" name="path" maxlength="{{ constant('AdzerCMS\\Pages\\Entity\\Page::PATH') }}" value="{{ input.path ?? '' }}" required>
+        {{ refusal.of(refusals, 'path') }}
+    </label>
+    <label>{{ 'pages.field.former'|trans }}
+        <textarea name="former" rows="3">{{ input.former ?? '' }}</textarea>
+        {{ refusal.of(refusals, 'former') }}
+    </label>
+    <label class="field-wide">{{ 'pages.field.description'|trans }}
+        <textarea name="description" rows="3">{{ input.description ?? '' }}</textarea>
+        {{ refusal.of(refusals, 'description') }}
+    </label>
+    {% include '@Theme/_text_values.html.twig' only %}
+    {% include '@Theme/_check.html.twig' with {name: 'published', on: input.published ?? false, label: 'pages.field.published'|trans} only %}
+    <label>{{ 'pages.field.menu_label'|trans }}
+        <input type="text" name="menu_label" maxlength="{{ constant('AdzerCMS\\Pages\\Entity\\Page::MENU') }}" value="{{ input.menu_label ?? '' }}" placeholder="{{ input.title ?? '' }}">
+        {{ refusal.of(refusals, 'menu_label') }}
+    </label>
+</div>

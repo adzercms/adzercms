@@ -52,7 +52,7 @@ final readonly class PageForm
     public function add(InputBag $input): Page|array
     {
         $title = $this->title($input->getString(self::TITLE));
-        $path = $this->path($input, null);
+        $path = $this->path($input->getString(self::PATH), null);
         if ($title instanceof Refusal || $path instanceof Refusal) {
             return self::refusals([self::TITLE => $title, self::PATH => $path]);
         }
@@ -102,12 +102,31 @@ final readonly class PageForm
      */
     public function save(Page $page, InputBag $input): array
     {
-        $title = $this->title($input->getString(self::TITLE));
-        $path = $this->path($input, $page);
-        $former = $path instanceof Refusal ? [] : $this->former($input, $page, $path);
-        $description = trim($input->getString(self::DESCRIPTION));
+        $entered = [];
+        foreach ([self::TITLE, self::PATH, self::FORMER, self::DESCRIPTION, self::PUBLISHED, self::MENU_LABEL] as $field) {
+            $entered[$field] = $input->getString($field);
+        }
+        $refusals = $this->change($page, $entered);
+        if ([] === $refusals) {
+            $this->em->flush();
+        }
+
+        return $refusals;
+    }
+
+    /**
+     * @param array<string, string> $input
+     *
+     * @return array<string, Refusal>
+     */
+    public function change(Page $page, array $input): array
+    {
+        $title = $this->title($input[self::TITLE] ?? '');
+        $path = $this->path($input[self::PATH] ?? '', $page);
+        $former = $path instanceof Refusal ? [] : $this->former($input[self::FORMER] ?? '', $page, $path);
+        $description = trim($input[self::DESCRIPTION] ?? '');
         $unknown = $this->values->refusal($description, t('pages.field.description'));
-        $label = trim($input->getString(self::MENU_LABEL));
+        $label = trim($input[self::MENU_LABEL] ?? '');
         $long = mb_strlen($label) > Page::MENU ? new Refusal(t('pages.refusal.menu_label', ['limit' => Page::MENU])) : null;
         if ($title instanceof Refusal || $path instanceof Refusal || $former instanceof Refusal || null !== $unknown || null !== $long) {
             return self::refusals([self::TITLE => $title, self::PATH => $path, self::FORMER => $former instanceof Refusal ? $former : null, self::DESCRIPTION => $unknown, self::MENU_LABEL => $long]);
@@ -122,12 +141,24 @@ final readonly class PageForm
             $title,
             $path,
             '' === $description ? null : $description,
-            $input->getBoolean(self::PUBLISHED),
+            '1' === ($input[self::PUBLISHED] ?? ''),
             '' === $label ? null : $label,
         );
-        $this->em->flush();
 
         return [];
+    }
+
+    /** @return array<string, string> */
+    public function settings(Page $page): array
+    {
+        return [
+            self::TITLE => $page->getTitle(),
+            self::PATH => $page->getPath(),
+            self::FORMER => implode("\n", array_map(static fn (PagePath $former): string => $former->getPath(), $this->paths->of($page))),
+            self::DESCRIPTION => $page->getDescription() ?? '',
+            self::PUBLISHED => $page->isPublished() ? '1' : '',
+            self::MENU_LABEL => $page->getMenuLabel() ?? '',
+        ];
     }
 
     public function title(string $input): string|Refusal
@@ -138,11 +169,6 @@ final readonly class PageForm
         }
 
         return $this->values->refusal($title, t('pages.field.title')) ?? $title;
-    }
-
-    public function lines(Page $page): string
-    {
-        return implode("\n", array_map(static fn (PagePath $former): string => $former->getPath(), $this->paths->of($page)));
     }
 
     public function drop(Page $page): void
@@ -170,10 +196,9 @@ final readonly class PageForm
         return array_filter($fields, static fn (string|Refusal|null $field): bool => $field instanceof Refusal);
     }
 
-    /** @param InputBag<string> $input */
-    private function path(InputBag $input, ?Page $page): string|Refusal
+    private function path(string $input, ?Page $page): string|Refusal
     {
-        $path = Page::parse($input->getString(self::PATH));
+        $path = Page::parse($input);
         if (null === $path) {
             return new Refusal(t('pages.refusal.path'));
         }
@@ -186,15 +211,11 @@ final readonly class PageForm
         return $this->routed($path) ? new Refusal(t('pages.refusal.path_route', ['path' => $path])) : $path;
     }
 
-    /**
-     * @param InputBag<string> $input
-     *
-     * @return list<string>|Refusal
-     */
-    private function former(InputBag $input, Page $page, string $path): array|Refusal
+    /** @return list<string>|Refusal */
+    private function former(string $input, Page $page, string $path): array|Refusal
     {
         $former = [];
-        foreach (preg_split('/\R/u', $input->getString(self::FORMER)) ?: [] as $line) {
+        foreach (preg_split('/\R/u', $input) ?: [] as $line) {
             $line = trim($line);
             $parsed = '' === $line ? $path : Page::parse($line, Page::FORMER);
             if (null === $parsed) {

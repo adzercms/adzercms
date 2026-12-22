@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- The page builder shows the settings of the page beside the canvas while nothing is selected and saves them with the page; the title and the path of a page of a project change there too. `PageForm::settings()` and `PageForm::change()` of `adzercms/pages` give and take the settings of a page
 - An update by the module operation enables the modules that new versions of the enabled ones require
 - The letter about a new lead carries the details of its subject; the lead window loads htmx at its first opening, not with the page
 - The shop, the extension catalog and the template catalog give their pages breadcrumbs: `BreadcrumbList` data, links on a product and on the publishing guide; `breadcrumb_list()` of the core makes the data from the links in a template. The extension catalog is a page of the site design with an item in the site menu

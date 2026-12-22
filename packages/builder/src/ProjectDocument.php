@@ -31,12 +31,28 @@ final readonly class ProjectDocument implements Document
         private PhotoAlbum $album,
         private Site $site,
         private UrlGeneratorInterface $urls,
+        private Projects $projects,
     ) {
     }
 
     public function title(): string
     {
         return $this->page->getTitle();
+    }
+
+    public function settings(): array
+    {
+        return [Projects::TITLE => $this->page->getTitle(), Projects::PATH => $this->page->getPath()];
+    }
+
+    public function fields(): string
+    {
+        return '@Builder/cabinet/_page_fields.html.twig';
+    }
+
+    public function change(array $settings): array
+    {
+        return $this->projects->change($this->page, $settings);
     }
 
     public function blocks(): array

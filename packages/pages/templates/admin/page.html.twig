@@ -1,7 +1,5 @@
 {% extends '@Theme/panel.html.twig' %}
 
-{% import '@Theme/_refusal.html.twig' as refusal %}
-
 {% block title %}{{ page.title }}{% endblock %}
 
 {% block heading %}<span class="record-title">{{ page.title }}</span>{% endblock %}
@@ -19,30 +17,7 @@
 <div class="section">
     <form method="post" action="{{ path('admin_page_save', {id: page.id}) }}">
         {{ csrf_field() }}
-        <div class="fields">
-            <label>{{ 'pages.field.title'|trans }}
-                <input type="text" name="title" maxlength="{{ constant('AdzerCMS\\Pages\\Entity\\Page::TITLE') }}" value="{{ input.title ?? page.title }}" required>
-                {{ refusal.of(refusals, 'title') }}
-            </label>
-            <label>{{ 'pages.field.path'|trans }}
-                <input type="text" name="path" maxlength="{{ constant('AdzerCMS\\Pages\\Entity\\Page::PATH') }}" value="{{ input.path ?? page.path }}" required>
-                {{ refusal.of(refusals, 'path') }}
-            </label>
-            <label>{{ 'pages.field.former'|trans }}
-                <textarea name="former" rows="3">{{ input.former ?? former }}</textarea>
-                {{ refusal.of(refusals, 'former') }}
-            </label>
-            <label class="field-wide">{{ 'pages.field.description'|trans }}
-                <textarea name="description" rows="3">{{ input.description ?? page.description }}</textarea>
-                {{ refusal.of(refusals, 'description') }}
-            </label>
-            {% include '@Theme/_text_values.html.twig' only %}
-            {% include '@Theme/_check.html.twig' with {name: 'published', on: input ? (input.published ?? false) : page.published, label: 'pages.field.published'|trans} only %}
-            <label>{{ 'pages.field.menu_label'|trans }}
-                <input type="text" name="menu_label" maxlength="{{ constant('AdzerCMS\\Pages\\Entity\\Page::MENU') }}" value="{{ input.menu_label ?? page.getMenuLabel() }}" placeholder="{{ page.title }}">
-                {{ refusal.of(refusals, 'menu_label') }}
-            </label>
-        </div>
+        {% include '@Pages/admin/_fields.html.twig' with {input: input, refusals: refusals} only %}
         <button type="submit">{{ 'core.action.save'|trans }}</button>
     </form>
 </div>

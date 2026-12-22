@@ -20,6 +20,9 @@ use function Symfony\Component\Translation\t;
 final readonly class PageDocument
 {
     public const VERSION = 'version';
+    public const SETTINGS = 'settings';
+    public const REFUSALS = 'refusals';
+    public const REOPEN = 'reopen';
     public const BLOCKS = 'blocks';
     public const ID = 'id';
     public const TYPE = 'type';
@@ -41,7 +44,7 @@ final readonly class PageDocument
     {
         $blocks = $document->blocks();
 
-        return [self::VERSION => self::version($blocks), self::BLOCKS => array_map(fn (BlockRecord $block): array => [
+        return [self::VERSION => self::version($document->settings(), $blocks), self::BLOCKS => array_map(fn (BlockRecord $block): array => [
             self::ID => (int) $block->getId(),
             'anchor' => BlockStyle::anchor($block),
             ...$this->entry($block->getType()),
@@ -59,7 +62,7 @@ final readonly class PageDocument
     /**
      * @param array<mixed> $sent
      *
-     * @return array{version: string, blocks: list<BlockRecord>}|Refusal
+     * @return array{version: string, blocks: list<BlockRecord>, reopen: bool}|array{refusals: non-empty-array<string, Refusal>}|Refusal
      */
     public function save(Document $document, array $sent): array|Refusal
     {
@@ -67,8 +70,10 @@ final readonly class PageDocument
         foreach ($document->blocks() as $block) {
             $stored[(int) $block->getId()] = $block;
         }
+        $opened = $document->settings();
+        $settings = self::values($sent[self::SETTINGS] ?? null);
         $entries = $sent[self::BLOCKS] ?? null;
-        if (!\is_array($entries) || ($sent[self::VERSION] ?? null) !== self::version($stored)) {
+        if (null === $settings || !\is_array($entries) || ($sent[self::VERSION] ?? null) !== self::version($opened, $stored)) {
             return new Refusal(t('builder.refusal.document'));
         }
 
@@ -85,6 +90,10 @@ final readonly class PageDocument
         $refusal = $document->sizeRefusal(array_map(static fn (array $one): array => [$one[1], $one[2]], $kept));
         if (null !== $refusal) {
             return $refusal;
+        }
+        $refusals = $document->change($settings);
+        if ([] !== $refusals) {
+            return [self::REFUSALS => $refusals];
         }
 
         $before = PhotoAlbum::records($stored);
@@ -103,7 +112,9 @@ final readonly class PageDocument
         $this->em->flush();
         $document->album()->drop(array_diff($before, PhotoAlbum::blocks(array_map(static fn (array $one): array => ['values' => $one[1], 'style' => $one[2]], $kept))));
 
-        return [self::VERSION => self::version($placed), self::BLOCKS => $placed];
+        $settled = $document->settings();
+
+        return [self::VERSION => self::version($settled, $placed), self::BLOCKS => $placed, self::REOPEN => $settled !== $opened];
     }
 
     /** @return array<string, string>|null */
@@ -191,10 +202,13 @@ final readonly class PageDocument
         return $type instanceof FreeBlock ? $type->stored($values, $album) : $this->form->stored($type, $values, $album);
     }
 
-    /** @param iterable<BlockRecord> $blocks */
-    private static function version(iterable $blocks): string
+    /**
+     * @param array<string, string> $settings
+     * @param iterable<BlockRecord> $blocks
+     */
+    private static function version(array $settings, iterable $blocks): string
     {
-        $state = [];
+        $state = [$settings];
         foreach ($blocks as $block) {
             $state[] = [$block->getId(), $block->getType(), self::sorted($block->getValues()), self::sorted($block->getStyle())];
         }

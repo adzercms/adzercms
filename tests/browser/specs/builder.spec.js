@@ -22,6 +22,8 @@ const saving = async (page) => {
     return sent;
 };
 
+const entered = (page) => page.locator('[data-settings] form').evaluate((form) => Object.fromEntries(new FormData(form)));
+
 const carry = async (page, from, to, below = false) => {
     await from.hover();
     await page.mouse.down();
@@ -92,6 +94,7 @@ test.describe('a page of the site', () => {
         const root = page.locator('[data-builder]');
         const blocks = JSON.parse(await root.getAttribute('data-blocks'));
         const version = await root.getAttribute('data-version');
+        const settings = await entered(page);
         const question = page.locator('#confirm');
         const drop = async (answer) => {
             await canvas(page).locator(READY).first().click();
@@ -115,7 +118,7 @@ test.describe('a page of the site', () => {
         await page.click('[data-save-document]');
         await expect(page.locator('[data-status]')).toHaveText('saved');
         expect(sent).toHaveLength(1);
-        expect(sent[0], 'the whole document goes: the version it opened and the blocks it keeps in order with their values and style').toEqual({ version, blocks: blocks.slice(1).map((block) => ({ id: block.id, type: block.type, values: block.values, style: block.style })) });
+        expect(sent[0], 'the whole document goes: the version it opened, the settings of the page and the blocks it keeps in order with their values and style').toEqual({ version, settings, blocks: blocks.slice(1).map((block) => ({ id: block.id, type: block.type, values: block.values, style: block.style })) });
 
         await page.click('[data-exit]');
         await expect(page, 'leaving after saving goes without a question').toHaveURL(/\/admin\/pages\/\d+$/);
@@ -523,6 +526,46 @@ test.describe('a page of a project', () => {
         await page.click('[data-exit]');
         await expect(page, 'the editor leaves to the pages of the project').toHaveURL(/\/builder\/projects\/\d+$/);
         await expect(page.locator('tr[data-href]'), 'a page of the project opens in the editor').toHaveAttribute('data-href', editor);
+    });
+
+    test('[ACMS-BLD-0038][ACMS-FLOW-0022] the settings of the page show without a selection and go with the page, a refused one names its reason at the field, the saved ones open the page anew', async ({ page }) => {
+        const settings = page.locator('[data-settings]');
+        const design = page.locator('[data-design]');
+        const title = settings.locator('[name="title"]');
+        const save = page.locator('[data-save-document]');
+        await expect(settings, 'the column shows the settings of the page').toBeVisible();
+        await expect(design).toBeHidden();
+
+        const heading = await canvas(page).locator('.site-title').boundingBox();
+        await carry(page, page.locator('[data-palette] [data-element-kind="text"]'), canvas(page).locator('.site-main'));
+        await hold(page, heading.y + heading.height);
+        await page.mouse.up();
+        await expect(canvas(page).locator(READY)).toHaveCount(1);
+        await canvas(page).locator(READY).click({ position: { x: 5, y: 5 } });
+        await expect(design, 'a selected block takes the column').toBeVisible();
+        await expect(settings).toBeHidden();
+
+        await page.click('[data-settings-open]');
+        await expect(settings, 'the button of the bar drops the selection').toBeVisible();
+        await expect(design).toBeHidden();
+        await title.fill('Fiber to every flat');
+        await settings.locator('[name="path"]').fill('/Our plans');
+        await canvas(page).locator(READY).click({ position: { x: 5, y: 5 } });
+        await save.click();
+        await expect(settings.locator('.field-refusal'), 'the refusal shows at its field').toBeVisible();
+        await expect(page.locator('[data-status]')).toHaveClass(/flash-error/);
+        await expect(title, 'the refusal keeps what is entered').toHaveValue('Fiber to every flat');
+        await expect(canvas(page).locator(READY), 'the refusal keeps the blocks').toHaveCount(1);
+        caught = caught.filter((fault) => !/status of 422|^\{"message":/.test(fault));
+
+        await settings.locator('[name="path"]').fill('/plans');
+        await save.click();
+        await expect(page.locator('.toast-success'), 'the page opens anew').toBeVisible();
+        await expect(title).toHaveValue('Fiber to every flat');
+        await expect(canvas(page).locator('.site-title'), 'the canvas takes the saved title').toContainText('Fiber to every flat');
+        await expect(canvas(page).locator(READY), 'the blocks go with the settings').toHaveCount(1);
+        await page.click('[data-exit]');
+        await expect(page, 'leaving after saving goes without a question').toHaveURL(/\/builder\/projects\/\d+$/);
     });
 
     test('[ACMS-BLD-0019][ACMS-US-0077] the file of the project goes to the section "Site", the home path the site takes refuses it', async ({ page }) => {

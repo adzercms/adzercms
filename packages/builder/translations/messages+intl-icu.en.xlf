@@ -463,6 +463,12 @@
         <target>Tablet</target>
       </segment>
     </unit>
+    <unit id="builder.settings">
+      <segment>
+        <source>builder.settings</source>
+        <target>Page settings</target>
+      </segment>
+    </unit>
     <unit id="builder.show.copy">
       <segment>
         <source>builder.show.copy</source>

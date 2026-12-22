@@ -30,6 +30,7 @@
             {% endfor %}
         </div>
         <p class="builder-status" role="status" data-status></p>
+        <button type="button" class="secondary small" data-settings-open>{{ 'builder.settings'|trans }}</button>
         <button type="button" class="secondary small" data-undo>{{ 'builder.undo'|trans }}</button>
         <button type="button" class="secondary small" data-redo>{{ 'builder.redo'|trans }}</button>
         <button type="button" class="small" data-save-document>{{ 'core.action.save'|trans }}</button>
@@ -44,6 +45,10 @@
     </aside>
     <div class="builder-canvas" data-canvas></div>
     <aside class="builder-style">
+        <section data-settings>
+            <h2 class="builder-heading">{{ 'builder.settings'|trans }}</h2>
+            <form>{% include fields with {input: settings, refusals: []} only %}</form>
+        </section>
         <section data-properties hidden>
             <h2 class="builder-heading">{{ 'builder.traits'|trans }}</h2>
             <div data-traits-panel></div>

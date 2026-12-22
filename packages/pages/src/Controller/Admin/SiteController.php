@@ -124,9 +124,8 @@ final class SiteController extends AbstractController
         return $this->render('@Pages/admin/page.html.twig', [
             'page' => $page,
             'open' => $page->isPublished() ? $this->site->url($page) : $this->generateUrl(PageController::PREVIEW, ['id' => $page->getId()]),
-            'former' => $this->form->lines($page),
             'refusals' => $refusals,
-            'input' => $input,
+            'input' => $input ?? $this->form->settings($page),
             'blocks' => $this->blocks->listing($page, $request),
         ], new Response(status: [] === $refusals ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY));
     }

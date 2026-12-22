@@ -13,6 +13,18 @@ interface Document
 {
     public function title(): string;
 
+    /** @return array<string, string> */
+    public function settings(): array;
+
+    public function fields(): string;
+
+    /**
+     * @param array<string, string> $settings
+     *
+     * @return array<string, Refusal>
+     */
+    public function change(array $settings): array;
+
     /** @return list<BlockRecord> */
     public function blocks(): array;
 

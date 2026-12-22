@@ -8,6 +8,7 @@ use AdzerCMS\Builder\Repository\ProjectBlockRepository;
 use AdzerCMS\Builder\Repository\ProjectPageRepository;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Pages\PageForm;
 use AdzerCMS\Pages\Pictures;
 use AdzerCMS\Pages\Repository\PageBlockRepository;
 use AdzerCMS\Pages\Repository\PageRepository;
@@ -34,6 +35,8 @@ final readonly class Documents implements ValueResolverInterface
         private ProjectBlockRepository $projectBlocks,
         private ProjectAlbums $albums,
         private Site $site,
+        private PageForm $form,
+        private Projects $projects,
         private Security $security,
         private UrlGeneratorInterface $urls,
     ) {
@@ -60,7 +63,7 @@ final readonly class Documents implements ValueResolverInterface
             throw new AccessDeniedException();
         }
 
-        return new SiteDocument($this->pages->find($id) ?? throw new NotFoundHttpException(), $this->pageBlocks, $this->pictures, $this->site);
+        return new SiteDocument($this->pages->find($id) ?? throw new NotFoundHttpException(), $this->pageBlocks, $this->pictures, $this->site, $this->form);
     }
 
     private function project(int $project, int $id): ProjectDocument
@@ -68,6 +71,6 @@ final readonly class Documents implements ValueResolverInterface
         $user = $this->security->getUser();
         $page = $user instanceof User ? $this->projectPages->owned($user, $project, $id) : throw new AccessDeniedException();
 
-        return new ProjectDocument($page ?? throw new NotFoundHttpException(), $this->projectBlocks, $this->projectPages, $this->albums->of($page->getProject()), $this->site, $this->urls);
+        return new ProjectDocument($page ?? throw new NotFoundHttpException(), $this->projectBlocks, $this->projectPages, $this->albums->of($page->getProject()), $this->site, $this->urls, $this->projects);
     }
 }

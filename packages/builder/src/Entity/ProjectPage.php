@@ -54,6 +54,12 @@ class ProjectPage implements Placed
         return $this->path;
     }
 
+    public function edit(string $title, string $path): void
+    {
+        $this->title = $title;
+        $this->path = $path;
+    }
+
     public function getPosition(): int
     {
         return $this->position;
