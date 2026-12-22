@@ -1,0 +1,2 @@
+#!/bin/sh
+exec bin/php hook "$(basename "$0")"

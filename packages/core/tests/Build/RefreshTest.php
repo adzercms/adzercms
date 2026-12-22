@@ -199,6 +199,7 @@ final class RefreshTest extends TestCase
             'the copy is the live tree after the fast-forward: the revision over the uncommitted edits of the tree',
         );
         self::assertSame($steps, array_values(array_intersect($calls, $steps)), 'the live tree switches after the copy builds and its own build answers for its pages, its merge hook runs once the site is open and sees the refresh done');
+        self::assertLessThan(2, \count(preg_grep('/^merged by settings$/', $calls) ?: []), 'the merge itself leaves the hooks of the git settings to the run after the hold');
         self::assertSame([$revision, 'revised'], [$git('rev-parse', 'HEAD'), file_get_contents($this->root.'/src/Kernel.php')]);
     }
 
@@ -291,6 +292,26 @@ final class RefreshTest extends TestCase
         self::assertContains('PROBE=one', file($this->root.'/.env.local', \FILE_IGNORE_NEW_LINES) ?: []);
     }
 
+    #[Group('ACMS-CORE-1257')]
+    public function testCommitGateOfSiteRefusesOperation(): void
+    {
+        $files = new Filesystem();
+        $git = $this->revise($this->root);
+        $files->symlink(self::FIXTURE.'hook', $this->root.'/var/hooks/pre-commit');
+        $files->dumpFile($this->root.'/var/refused', 'hook pre-commit');
+        $before = $git('rev-parse', 'HEAD');
+        $copy = $this->root.'/var/stage';
+        $kernel = fn (string $content) => fn () => $files->dumpFile($this->root.'/src/Kernel.php', $content);
+        $stage = function () use ($copy): array {
+            (new Process(['rsync', '-a', '--exclude=/var', $this->root.'/', $copy.'/']))->mustRun();
+
+            return [];
+        };
+
+        self::assertSame('step failed', (new Tree($this->root))->refresh('Update module acme/widget', [], $copy, $stage, $kernel('updated'), $kernel('')));
+        self::assertSame([$before, ''], [$git('rev-parse', 'HEAD'), $git('status', '--porcelain')]);
+    }
+
     /** @return iterable<string, array{bool}> */
     public static function repositories(): iterable
     {
@@ -324,6 +345,8 @@ final class RefreshTest extends TestCase
         $git = static fn (string ...$arguments): string => trim((new Process(['git', '-c', 'user.name=Site', '-c', 'user.email=site@acme.test', ...$arguments], $top))->mustRun()->getOutput());
         $git('init', '--quiet');
         $git('config', 'core.hooksPath', $this->root.'/var/hooks');
+        $git('config', 'hook.site.event', 'post-merge');
+        $git('config', 'hook.site.command', "echo 'merged by settings' >> '".$this->root."/calls' #");
         $git('add', '--all');
         $git('commit', '--quiet', '--message', 'Site');
         $git('checkout', '--quiet', '-b', 'revision');

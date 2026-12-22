@@ -78,7 +78,7 @@ fi
 exchanging=1
 if [ -n "$revision" ]; then
     before=$(git rev-parse HEAD)
-    git -c core.hooksPath=/dev/null merge --ff-only --quiet "$revision"
+    git -c core.hooksPath=/dev/null -c hook.post-merge.enabled=false merge --ff-only --quiet "$revision"
 fi
 # shellcheck disable=SC2086
 (IFS=$nl && set -f && exec "$next/vendor/bin/adzercms-adopt" "$next" $sets)

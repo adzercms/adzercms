@@ -39,6 +39,8 @@ final readonly class Tree
     public const COVERED = 'ADZERCMS_ENTRY';
     private const REFRESHED = 'ADZERCMS_REFRESHED';
     private const LITERAL = ':(literal)';
+    private const HOOK = ['git', 'hook', 'run', '--ignore-missing'];
+    private const UNHOOKED = ['-c', 'core.hooksPath=/dev/null', '-c', 'hook.post-commit.enabled=false'];
 
     /** @param list<string> $prune */
     public function __construct(
@@ -114,7 +116,15 @@ final readonly class Tree
                 array_map(fclose(...), array_reverse($locks));
             }
 
-            return $outcome ?? $this->run($this->prune, $environment);
+            if (null !== $outcome) {
+                return $outcome;
+            }
+            $failure = $this->run($this->prune, $environment);
+            if ($committed !== $this->committed()) {
+                $this->run([...self::HOOK, 'post-commit'], [self::COVERED => false, self::REFRESHED => $this->real()]);
+            }
+
+            return $failure;
         } finally {
             flock($queue, \LOCK_UN);
             fclose($queue);
@@ -191,19 +201,12 @@ final readonly class Tree
     }
 
     /**
-     * @param list<string>          $command
-     * @param array<string, string> $environment
+     * @param list<string>                $command
+     * @param array<string, string|false> $environment
      */
     private function run(array $command, array $environment): ?string
     {
-        $loaded = array_filter(explode(',', Selection::environment(self::LOADED)));
-        $process = new Process(
-            $command,
-            $this->root,
-            [...array_fill_keys([...$loaded, self::LOADED], false), 'PHP_BINARY' => \PHP_BINARY, self::COVERED => $this->root, ...$environment],
-            null,
-            self::TIMEOUT,
-        );
+        $process = $this->process($command, ['PHP_BINARY' => \PHP_BINARY, self::COVERED => $this->root, ...$environment]);
 
         $output = '';
         try {
@@ -296,9 +299,10 @@ final readonly class Tree
         if (0 === $this->git('diff', '--cached', '--quiet', '--', ...$specs)->run()) {
             return null;
         }
-        $commit = $this->git('commit', '--quiet', '--message', $subject, '--', ...$specs)->setEnv([self::REFRESHED => $this->real()]);
+        $refreshed = [self::REFRESHED => $this->real()];
 
-        return 0 === $commit->run() ? null : trim($commit->getOutput()."\n".$commit->getErrorOutput());
+        return $this->run([...self::HOOK, 'pre-commit'], $refreshed)
+            ?? $this->run(['git', ...self::UNHOOKED, 'commit', '--no-verify', '--quiet', '--message', $subject, '--', ...$specs], $refreshed);
     }
 
     public function committed(): string
@@ -314,7 +318,18 @@ final readonly class Tree
 
     private function git(string ...$arguments): Process
     {
-        return new Process(['git', ...$arguments], $this->root, null, null, self::TIMEOUT);
+        return $this->process(['git', ...array_values($arguments)], []);
+    }
+
+    /**
+     * @param list<string>                $command
+     * @param array<string, string|false> $environment
+     */
+    private function process(array $command, array $environment): Process
+    {
+        $loaded = array_filter(explode(',', Selection::environment(self::LOADED)));
+
+        return new Process($command, $this->root, [...array_fill_keys([...$loaded, self::LOADED], false), ...$environment], null, self::TIMEOUT);
     }
 
     private function top(): ?string

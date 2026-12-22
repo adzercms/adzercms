@@ -118,6 +118,7 @@ final class HoldTest extends TestCase
     #[Group('ACMS-CORE-1182')]
     #[Group('ACMS-CORE-1184')]
     #[Group('ACMS-CORE-1221')]
+    #[Group('ACMS-CORE-1257')]
     #[DataProvider('holders')]
     public function testHolderServesRequestsUntilEnteredJobsLeaveThenCoversItsStepsClosed(bool $job): void
     {
@@ -131,18 +132,27 @@ final class HoldTest extends TestCase
 
         if ($job) {
             $copy = $this->root.'/var/stage';
+            $files->dumpFile($this->root.'/.gitignore', "/*\n!/notes.txt\n");
+            foreach (['pre-commit', 'post-commit'] as $hook) {
+                $files->symlink(__DIR__.'/Fixture/hook', $this->root.'/var/hooks/'.$hook);
+            }
+            foreach ([['init', '--quiet'], ['config', 'user.name', 'Site'], ['config', 'user.email', 'site@acme.test'], ['commit', '--quiet', '--allow-empty', '--message', 'Site'], ['config', 'core.hooksPath', $this->root.'/var/hooks']] as $arguments) {
+                (new Process(['git', ...$arguments], $this->root))->mustRun();
+            }
             self::assertNull((new Tree($this->root))->refresh('Refresh', [], $copy, static function () use ($copy): array {
                 self::stock($copy);
 
                 return [];
-            }, static fn () => null, static fn () => self::fail('a done operation returns nothing')));
+            }, fn () => $files->dumpFile($this->root.'/notes.txt', 'noted'), static fn () => self::fail('a done operation returns nothing')));
         } else {
             (new Process([\dirname(__DIR__, 2).'/bin/adzercms-refresh', '--', 'bin/php', 'bin/console', 'slots'], $this->root))->mustRun();
         }
 
         $steps = file($this->root.'/steps', \FILE_IGNORE_NEW_LINES) ?: [];
-        $covered = preg_grep('/^live (?!doctrine:schema:validate |adzercms:cache --prune |adzercms:failing )/', $steps) ?: [];
+        $covered = preg_grep('/^live (?!doctrine:schema:validate |adzercms:cache --prune |adzercms:failing |post-commit )/', $steps) ?: [];
         $state = static fn (string $step, int $fields = 4): string => implode(' ', \array_slice(explode(' ', $step), -$fields));
+        self::assertSame($job, [] !== preg_grep('/^live pre-commit /', $covered), 'the commit gate of the site judges the operation under the hold');
+        self::assertSame($job ? ['live post-commit  left open open'] : [], array_values(preg_grep('/^live post-commit /', $steps) ?: []), 'the hook of the commit runs once after the hold and enters on its own');
         self::assertSame("entered\n", file_get_contents($this->root.'/served'), 'requests are served while the holder awaits an entered job');
         self::assertNotSame([], $covered);
         self::assertSame(!$job, [] !== preg_grep('/^live slots /', $covered), 'the command of the caller runs under the hold');
