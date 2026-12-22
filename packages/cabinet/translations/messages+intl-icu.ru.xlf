@@ -766,7 +766,7 @@
     <unit id="cabinet.sessions.column.seen">
       <segment>
         <source>cabinet.sessions.column.seen</source>
-        <target>Активность</target>
+        <target>Был в сети</target>
       </segment>
     </unit>
     <unit id="cabinet.sessions.empty">
