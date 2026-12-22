@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "61450f9c27fc8aeb050f9dee73bf8474",
+    "content-hash": "4b39ff479925a458ba3740a00a350bb5",
     "packages": [
         {
             "name": "adzercms/admin",
@@ -18888,7 +18888,9 @@
         "ext-iconv": "*"
     },
     "platform-dev": {
-        "ext-imagick": "*"
+        "ext-imagick": "*",
+        "ext-pcntl": "*",
+        "ext-posix": "*"
     },
     "plugin-api-version": "2.11.0"
 }

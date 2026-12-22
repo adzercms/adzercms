@@ -75,6 +75,8 @@
     },
     "require-dev": {
         "ext-imagick": "*",
+        "ext-pcntl": "*",
+        "ext-posix": "*",
         "adzercms/threadbare": "^1.0@dev",
         "adzercms/trespass": "^1.0@dev",
         "adzercms/underlay": "^1.0@dev",

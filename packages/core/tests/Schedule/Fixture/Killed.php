@@ -13,11 +13,12 @@ final class Killed
 {
     public const NAME = 'adzercms-test:killed';
     public const CRON = '* * * * *';
-    public const OUTCOME = 128 + \SIGKILL;
+    public const OUTCOME = 128 + self::SIGNAL;
+    private const SIGNAL = 9;
 
     public function __invoke(): never
     {
-        posix_kill(posix_getpid(), \SIGKILL);
+        posix_kill(posix_getpid(), self::SIGNAL);
 
         exit;
     }
