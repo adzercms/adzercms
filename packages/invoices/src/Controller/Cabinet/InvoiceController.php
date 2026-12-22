@@ -38,10 +38,7 @@ final class InvoiceController extends AbstractController
     #[Route('/invoices', name: 'cabinet_invoices', methods: ['GET'])]
     public function index(#[CurrentUser] User $user, Request $request): Response
     {
-        if (!$this->invoices->ready()) {
-            throw $this->createNotFoundException();
-        }
-
+        $this->open();
         $now = now();
         $period = Period::ledger($request, $now);
         $context = $this->rows->listing($request, 'cabinet_invoices', $user, $period, $period->filters((int) $now->format('Y') - 1, $now)) + [
@@ -56,6 +53,7 @@ final class InvoiceController extends AbstractController
     #[Route('/invoices/new', name: 'cabinet_invoice_form', methods: ['GET'])]
     public function form(#[CurrentUser] User $user, Request $request): Response
     {
+        $this->open();
         $amount = Money::parse($request->query->getString('amount'));
 
         return $this->render('@Invoices/_invoice_form.html.twig', [
@@ -71,6 +69,7 @@ final class InvoiceController extends AbstractController
     #[Route('/invoices/new', name: 'cabinet_invoice_new', methods: ['POST'])]
     public function issue(#[CurrentUser] User $user, Request $request, Once $once): Response
     {
+        $this->open();
         $outcome = self::issued($this->invoices, $user, $request, $once);
 
         if ($outcome instanceof Refusal) {
@@ -109,6 +108,13 @@ final class InvoiceController extends AbstractController
             null === $amount || !Money::isPositive($amount) => new Refusal(t('invoices.refusal.amount')),
             default => $once->act('invoice.issue', [$user->getId(), $payer->getId(), $amount], static fn () => $invoices->issue($user, $payer, $seller, $amount)),
         };
+    }
+
+    private function open(): void
+    {
+        if (!$this->invoices->ready()) {
+            throw $this->createNotFoundException();
+        }
     }
 
     /** @param list<Organization> $choices */

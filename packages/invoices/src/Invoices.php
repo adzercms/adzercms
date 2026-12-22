@@ -165,29 +165,28 @@ final class Invoices implements ResetInterface
 
     public function cancel(Invoice $invoice): ?Refusal
     {
-        if (!$invoice->isPending()) {
-            return new Refusal(t('invoices.refusal.settled'));
-        }
+        $cancelled = $this->em->wrapInTransaction(function () use ($invoice): bool {
+            $locked = $this->em->find(Invoice::class, $invoice->getId(), LockMode::PESSIMISTIC_WRITE);
 
-        $invoice->cancel();
-        $this->em->flush();
+            if (true !== $locked?->isPending()) {
+                return false;
+            }
 
-        return null;
+            $locked->cancel();
+
+            return true;
+        });
+
+        return $cancelled ? null : new Refusal(t('invoices.refusal.settled'));
     }
 
     /** @return list<string> */
     public function cancelOverdue(\DateTimeImmutable $day): array
     {
-        $cancelled = [];
-
-        foreach ($this->invoices->overdue($day) as $invoice) {
-            $invoice->cancel();
-            $cancelled[] = $invoice->getNumber();
-        }
-
-        $this->em->flush();
-
-        return $cancelled;
+        return $this->em->wrapInTransaction(fn (): array => array_map(
+            static fn (Invoice $invoice): string => $invoice->cancel()->getNumber(),
+            $this->invoices->lockOverdue($day),
+        ));
     }
 
     public function suggested(User $user): string

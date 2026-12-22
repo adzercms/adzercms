@@ -172,6 +172,11 @@ final class InvoiceTest extends SchemaTestCase
 
         self::assertNull($invoices->cancel($fresh));
         self::assertSame(InvoiceStatus::Cancelled, $fresh->getStatus());
+
+        $raced = $invoices->issue($this->user, $this->payer, $this->seller, '600', new \DateTimeImmutable('2026-03-20'));
+        $this->em->getConnection()->update('invoice', ['status' => InvoiceStatus::Paid->value], ['id' => $raced->getId()]);
+        self::assertNotNull($invoices->cancel($raced), 'the payment that came after the invoice was read stands');
+        self::assertSame(InvoiceStatus::Paid, $raced->getStatus());
     }
 
     #[Group('ACMS-INV-0013')]

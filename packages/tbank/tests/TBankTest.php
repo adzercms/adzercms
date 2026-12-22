@@ -261,6 +261,13 @@ final class TBankTest extends SchemaTestCase
         $payment = $this->reread($payment);
         self::assertSame(PaymentStatus::Pending, $payment->getStatus());
         self::assertSame([], $this->events);
+
+        $this->configure([TBankService::TERMINAL_PASSWORD => '']);
+        $this->notify($payment, 'CONFIRMED', secret: '');
+
+        self::assertResponseStatusCodeSame(400, 'a terminal without a password signs nothing');
+        self::assertSame(PaymentStatus::Pending, $this->reread($payment)->getStatus());
+        self::assertSame([], $this->events);
     }
 
     #[Group('ACMS-PAY-0027')]
@@ -589,7 +596,7 @@ final class TBankTest extends SchemaTestCase
         return $offer instanceof PaymentOffer ? $offer : self::fail(self::phrase($offer->reason));
     }
 
-    private function notify(Payment $payment, string $status, ?string $amount = null, bool $tamper = false, ?string $operation = null, ?string $card = null): void
+    private function notify(Payment $payment, string $status, ?string $amount = null, bool $tamper = false, ?string $operation = null, ?string $card = null, string $secret = self::SECRET): void
     {
         $payload = [
             'TerminalKey' => self::TERMINAL,
@@ -602,15 +609,15 @@ final class TBankTest extends SchemaTestCase
         if (null !== $card) {
             $payload += ['CardId' => $card, 'Pan' => '430000******0777', 'ExpDate' => '1230', 'RebillId' => 'R'.$card];
         }
-        $payload['Token'] = $tamper ? 'forged' : self::sign($payload);
+        $payload['Token'] = $tamper ? 'forged' : self::sign($payload, $secret);
 
         $this->client->request('POST', '/payment/callback', server: ['CONTENT_TYPE' => 'application/json'], content: json_encode($payload, \JSON_THROW_ON_ERROR));
     }
 
     /** @param array<string, mixed> $values */
-    private static function sign(array $values): string
+    private static function sign(array $values, string $secret = self::SECRET): string
     {
-        $values['Password'] = self::SECRET;
+        $values['Password'] = $secret;
         ksort($values);
 
         return hash('sha256', implode('', array_map(static fn (mixed $value): string => \is_bool($value) ? ($value ? 'true' : 'false') : (string) $value, $values)));

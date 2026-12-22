@@ -13,6 +13,8 @@ use AdzerCMS\Invoices\Entity\Invoice;
 use AdzerCMS\Invoices\InvoiceStatus;
 use AdzerCMS\Organizations\Entity\Organization;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\LockMode;
+use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Contracts\Translation\TranslatableInterface;
@@ -137,13 +139,15 @@ class InvoiceRepository extends ServiceEntityRepository
     }
 
     /** @return list<Invoice> */
-    public function overdue(\DateTimeImmutable $day): array
+    public function lockOverdue(\DateTimeImmutable $day): array
     {
         return $this->createQueryBuilder('i')
             ->where('i.status = :status AND i.dueAt < :day')
             ->setParameter('status', InvoiceStatus::Pending)
             ->setParameter('day', $day->setTime(0, 0))
             ->getQuery()
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->setHint(Query::HINT_REFRESH, true)
             ->getResult();
     }
 

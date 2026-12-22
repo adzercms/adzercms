@@ -57,7 +57,7 @@ final class InvoiceWebTest extends SchemaTestCase
         self::assertSame([], $this->values(), 'the section gives no address of a closed page');
 
         self::assertArrayNotHasKey(self::phrase('invoices.menu.business'), $this->menu($this->arrive('/')));
-        foreach (['/invoices', '/organizations'] as $path) {
+        foreach (['/invoices', '/invoices/new', '/organizations'] as $path) {
             $this->client->request('GET', $path);
             self::assertResponseStatusCodeSame(404, $path);
         }

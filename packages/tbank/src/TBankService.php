@@ -197,7 +197,7 @@ final readonly class TBankService implements AcquiringService, Guided
             $payload = $request->request->all();
         }
 
-        if (!$this->verify($payload)) {
+        if (!$this->ready() || !$this->verify($payload)) {
             return null;
         }
 
