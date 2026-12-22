@@ -68,7 +68,18 @@ jobs:
           SITE: ${{ needs.packages.outputs.site }}
           VISIBILITY: ${{ github.event.repository.visibility }}
         run: |
-          if ! state=$(gh api "repos/$REPO" 2>/dev/null); then
+          refusal=$(mktemp)
+          github() {
+            local try answer
+            for try in 1 2 3 4 5; do
+              if answer=$(gh api "$@" 2>"$refusal"); then printf '%s\n' "$answer"; return 0; fi
+              if grep -q 'HTTP 404' "$refusal"; then return 4; fi
+              sleep $((try * 5))
+            done
+            cat "$refusal" >&2
+            return 1
+          }
+          if state=$(github "repos/$REPO"); then :; elif [ $? != 4 ]; then exit 1; else
             state=$(gh api -X POST "orgs/$GITHUB_REPOSITORY_OWNER/repos" -f name="${REPO#*/}" -f visibility="$VISIBILITY")
             gh api -X PUT "repos/$REPO/contents/composer.json" -f branch=main \
               -f message="$(jq -r .description composer.json)" -f content="$(base64 -w0 composer.json)" >/dev/null
@@ -82,7 +93,8 @@ jobs:
           if ! jq -e --argjson want "$topics" '.topics | sort == $want.names' <<<"$state" >/dev/null; then
             gh api -X PUT "repos/$REPO/topics" --input - <<<"$topics" >/dev/null
           fi
-          if [ "$(gh api "repos/$REPO/actions/permissions" -q .enabled)" != false ]; then
+          actions=$(github "repos/$REPO/actions/permissions" -q .enabled)
+          if [ "$actions" != false ]; then
             gh api -X PUT "repos/$REPO/actions/permissions" -F enabled=false >/dev/null
           fi
           [ "$VISIBILITY" = public ] || exit 0
@@ -96,7 +108,8 @@ jobs:
             echo "::error::Packagist package lookup: HTTP $code"
             exit 1
           fi
-          if [ "$(gh api "repos/$REPO/hooks" -q "any(.[]; .config.url | startswith(\"$packagist/api/github\"))")" != true ]; then
+          hooked=$(github "repos/$REPO/hooks" -q "any(.[]; .config.url | startswith(\"$packagist/api/github\"))")
+          if [ "$hooked" != true ]; then
             jq -n --arg url "$packagist/api/github?username=${PACKAGIST_USERNAME:?}" --arg secret "${PACKAGIST_API_TOKEN:?}" \
               '{name: "web", events: ["push"], config: {url: $url, content_type: "json", secret: $secret}}' \
               | gh api -X POST "repos/$REPO/hooks" --input - >/dev/null
