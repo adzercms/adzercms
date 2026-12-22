@@ -8,6 +8,7 @@ enum Type
 {
     case Text;
     case Url;
+    case Email;
     case Lines;
     case Markup;
     case Rows;
@@ -31,7 +32,7 @@ enum Type
     public function cell(): bool
     {
         return match ($this) {
-            self::Text, self::Url, self::Lines, self::Markup, self::Photo, self::Time, self::Date, self::Toggle, self::Choice, self::Decimal, self::Color => true,
+            self::Text, self::Url, self::Email, self::Lines, self::Markup, self::Photo, self::Time, self::Date, self::Toggle, self::Choice, self::Decimal, self::Color => true,
             default => false,
         };
     }

@@ -23,6 +23,7 @@ final class SettingsTest extends SchemaTestCase
     private const PAUSE = 'fixture.pause';
     private const COLOR = 'fixture.color';
     private const DATE = 'fixture.date';
+    private const EMAIL = 'fixture.email';
     private const PALETTE = 'fixture.palette';
     private const LINES = 'fixture.lines';
     private const MARKUP = 'fixture.markup';
@@ -86,6 +87,17 @@ final class SettingsTest extends SchemaTestCase
 
         self::assertNotNull($this->settings()->save($color, 'lime'));
         self::assertSame('#c8f031', $this->settings()->get(self::COLOR));
+    }
+
+    #[Group('ACMS-CORE-1266')]
+    #[Group('ACMS-US-0004')]
+    public function testEmailIsKeptAsContact(): void
+    {
+        $email = new Field(self::EMAIL, t('Email'), Type::Email);
+        $this->save($email, ' Office@Example.org ');
+
+        self::assertNotNull($this->settings()->save($email, 'office@'));
+        self::assertSame('office@example.org', $this->settings()->get(self::EMAIL));
     }
 
     #[Group('ACMS-CORE-1163')]

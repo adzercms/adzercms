@@ -10,6 +10,10 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 - An update, a module operation and a refresh ask the pages of the site before the switch to the new build: a page that starts to answer with a server error returns the site to the previous version
 
+- Setting field `Type::Email`: the core checks the address as the email of a user and keeps it in lower case; the sender address of the Mail page is such a field, a malformed one is refused instead of failing every letter
+
+- `Counters::counted()` of the core tells a module with statistics of its own whether the visit belongs to them: a visit of the administrator or in the name of a user doesn't
+
 - `adzercms/mailing` sends a mailing from a queue by the `adzercms:mailing` job: outside quiet hours, on from where an interrupted run stopped without repeats; the admin panel shows the queue and takes a mailing out of it
 
 - The profile lists the ended logins of the last 180 days next to the active ones, with search and a status filter
@@ -124,6 +128,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Security
 
+- Pages opened by a key in their address, such as the password change, the registration and the account deletion from a letter, have no analytics counters, stay out of search and give the next page no address: the counter took the key to the analytics service
 - The mail server gets the login and the password only over TLS: on a port other than SMTPS a server without STARTTLS refuses the message instead of taking them in the clear. A relay without a login works as before
 - The web process no longer needs write access to anything it executes: the cache builds, their switch and the copy of the hold check live in `var/build` (`kernel.build_dir`, `APP_BUILD_DIR`), written by the console alone; `var/cache` keeps data of the running build without PHP files, the system cache pool goes there serialized, and an edited text is laid over the catalogs of the build at run time instead of rewriting them. A site takes `config/hold.php` of the current project template, its former builds in `var/cache` go by hand after the refresh; the web process writes only to `var/cache`, `var/files`, `var/lock`, `var/log` and `var/share`
 - Sign-in through a login service finds a user, fills empty contacts and creates a user only by a phone or email the service vouches for: `Profile::$phoneVerified` and `Profile::$emailVerified`, set by the login module from the service's verification claim or from the service binding the contact only after confirming it. Before, a profile carrying someone else's unverified phone or email signed in to that person's account. An unvouched contact of another user now turns the sign-in away; the Telegram, Sber ID, VK ID and Yandex ID modules vouch for the phone, the Yandex ID module also for the mailbox of its own login on a Yandex mail domain

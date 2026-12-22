@@ -33,6 +33,8 @@
     {% include '@Theme/_palette.html.twig' with {id: id, name: name, label: field.label, schemes: field.schemes, value: value} only %}
 {% elseif field.type == constant(type ~ 'Url') %}
     <input {{ named }} type="url" value="{{ value }}">
+{% elseif field.type == constant(type ~ 'Email') %}
+    <input {{ named }} type="email" value="{{ value }}">
 {% elseif field.type == constant(type ~ 'Date') %}
     <input {{ named }} type="date" value="{{ value }}">
 {% elseif field.type == constant(type ~ 'Color') %}

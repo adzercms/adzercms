@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Core\Tests\Ui\Fixture;
 
 use AdzerCMS\Core\Account\Role;
+use AdzerCMS\Core\Security\KeyedAddress;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
@@ -26,6 +27,7 @@ final class FrameController
     }
 
     #[Route('/fixture/head', name: 'fixture_head', methods: ['GET'])]
+    #[Route('/fixture/keyed', name: 'fixture_keyed', defaults: [KeyedAddress::ROUTE => true], methods: ['GET'])]
     #[IsGranted(Role::USER)]
     public function head(Environment $twig): Response
     {

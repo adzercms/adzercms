@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Core\Seo;
 
+use AdzerCMS\Core\Security\KeyedAddress;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -18,7 +19,8 @@ final class Unindexed
 
     public function __invoke(ResponseEvent $event): void
     {
-        if ($event->getRequest()->attributes->getBoolean(self::ROUTE)) {
+        $request = $event->getRequest();
+        if ($request->attributes->getBoolean(self::ROUTE) || KeyedAddress::matches($request)) {
             $event->getResponse()->headers->set(self::HEADER, self::CLOSED);
         }
     }

@@ -12,6 +12,7 @@ use AdzerCMS\Core\Confirmation\Purpose;
 use AdzerCMS\Core\Login\Authorizations;
 use AdzerCMS\Core\Notice\Notifier;
 use AdzerCMS\Core\Security\Entry;
+use AdzerCMS\Core\Security\KeyedAddress;
 use AdzerCMS\Core\Ui\PublicForm;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -72,7 +73,7 @@ final class RegistrationController extends AbstractController
         ]);
     }
 
-    #[Route('/register/{token}', name: 'cabinet_register_confirm', requirements: ['token' => '[0-9a-f]{64}'], methods: ['GET', 'POST'])]
+    #[Route('/register/{token}', name: 'cabinet_register_confirm', requirements: ['token' => '[0-9a-f]{64}'], defaults: [KeyedAddress::ROUTE => true], methods: ['GET', 'POST'])]
     public function confirm(Request $request, string $token): Response
     {
         $this->open();

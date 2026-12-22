@@ -1459,6 +1459,12 @@
         <target>{field}: a number is required</target>
       </segment>
     </unit>
+    <unit id="core.setting.email">
+      <segment>
+        <source>core.setting.email</source>
+        <target>{field} takes an email address</target>
+      </segment>
+    </unit>
     <unit id="core.setting.footer">
       <segment>
         <source>core.setting.footer</source>

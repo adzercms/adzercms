@@ -9,6 +9,7 @@ use AdzerCMS\Core\Account\Password;
 use AdzerCMS\Core\Confirmation\ConfirmationService;
 use AdzerCMS\Core\Confirmation\Purpose;
 use AdzerCMS\Core\Notice\Notifier;
+use AdzerCMS\Core\Security\KeyedAddress;
 use AdzerCMS\Core\Ui\PublicForm;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -78,7 +79,7 @@ final class PasswordResetController extends AbstractController
         return $this->render('@Cabinet/cabinet/reset.html.twig', ['login' => $login, 'error' => $error]);
     }
 
-    #[Route('/password/{token}', name: 'cabinet_password_change', requirements: ['token' => '[0-9a-f]{64}'], methods: ['GET', 'POST'])]
+    #[Route('/password/{token}', name: 'cabinet_password_change', requirements: ['token' => '[0-9a-f]{64}'], defaults: [KeyedAddress::ROUTE => true], methods: ['GET', 'POST'])]
     public function change(Request $request, string $token): Response
     {
         $reset = $this->resets->pending(Purpose::Password, $token);

@@ -8,6 +8,7 @@ use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Type;
 use AdzerCMS\Contracts\Ui\Scheme;
+use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Ui\WebLink;
 
 use function Symfony\Component\Translation\t;
@@ -69,6 +70,7 @@ final class Values
                 : \sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60),
             Type::Date => null === self::day($value) ? new Refusal(t('core.setting.date', ['field' => $field->label])) : $value,
             Type::Url => WebLink::valid($value) ? $value : new Refusal(t('core.setting.url', ['field' => $field->label])),
+            Type::Email => ContactKind::Email->normalize($value) ?? new Refusal(t('core.setting.email', ['field' => $field->label])),
             Type::Toggle => null === Toggle::tryFrom($value) ? new Refusal(t('core.setting.toggle', ['field' => $field->label])) : $value,
             Type::Choice => isset($field->choices()[$value]) ? $value : new Refusal(t('core.setting.choice', ['field' => $field->label])),
             Type::Color => self::color($value) ?? new Refusal(t('core.setting.color', ['field' => $field->label])),

@@ -13,6 +13,7 @@ use AdzerCMS\Core\Confirmation\Confirmations;
 use AdzerCMS\Core\Entity\ConnectedService;
 use AdzerCMS\Core\Module\Switches;
 use AdzerCMS\Core\Repository\ConnectedServiceRepository;
+use AdzerCMS\Core\Security\KeyedAddress;
 use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Browser;
 use AdzerCMS\Core\Tests\Configuration;
@@ -31,6 +32,8 @@ use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\Routing\Route;
+use Symfony\Component\Routing\RouterInterface;
 
 use function Symfony\Component\Translation\t;
 
@@ -53,6 +56,19 @@ final class CabinetWebTest extends SchemaTestCase
         $this->client->request('GET', '/');
 
         self::assertResponseRedirects('/cabinet');
+    }
+
+    #[Group('ACMS-CORE-1265')]
+    public function testLinksOfLettersAreAddressesWithKey(): void
+    {
+        $links = array_filter(
+            self::service(RouterInterface::class, 'router')->getRouteCollection()->all(),
+            static fn (Route $route, string $name): bool => str_starts_with($name, 'cabinet_') && $route->hasRequirement('token'),
+            \ARRAY_FILTER_USE_BOTH,
+        );
+
+        self::assertNotSame([], $links);
+        self::assertSame([], array_keys(array_filter($links, static fn (Route $route): bool => true !== $route->getDefault(KeyedAddress::ROUTE))));
     }
 
     #[Group('ACMS-CORE-1082')]

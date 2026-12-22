@@ -1459,6 +1459,12 @@
         <target>{field}: нужно число</target>
       </segment>
     </unit>
+    <unit id="core.setting.email">
+      <segment>
+        <source>core.setting.email</source>
+        <target>{field} — адрес почты</target>
+      </segment>
+    </unit>
     <unit id="core.setting.footer">
       <segment>
         <source>core.setting.footer</source>

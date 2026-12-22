@@ -32,6 +32,7 @@ use AdzerCMS\Core\Notice\Channels;
 use AdzerCMS\Core\Notice\Notifier;
 use AdzerCMS\Core\Repository\ConnectedServiceRepository;
 use AdzerCMS\Core\Security\CsrfGuard;
+use AdzerCMS\Core\Security\KeyedAddress;
 use AdzerCMS\Core\Session\Logins;
 use AdzerCMS\Core\Setting\Language;
 use AdzerCMS\Core\Ui\Back;
@@ -350,7 +351,7 @@ final class AccountController extends AbstractController
         return $this->redirect($this->url(CabinetEntry::Contacts));
     }
 
-    #[Route('/contact/{token}', name: 'cabinet_contact_confirm', requirements: ['token' => '[0-9a-f]{64}'], methods: ['GET'])]
+    #[Route('/contact/{token}', name: 'cabinet_contact_confirm', requirements: ['token' => '[0-9a-f]{64}'], defaults: [KeyedAddress::ROUTE => true], methods: ['GET'])]
     public function contactConfirm(string $token, ConfirmationService $confirmations, Intent $intent): Response
     {
         $pending = $confirmations->contactLink($token);
@@ -368,7 +369,7 @@ final class AccountController extends AbstractController
             : $this->generateUrl('cabinet_login'));
     }
 
-    #[Route('/contact/release/{token}', name: 'cabinet_contact_release', requirements: ['token' => '[0-9a-f]{64}'], methods: ['GET', 'POST'])]
+    #[Route('/contact/release/{token}', name: 'cabinet_contact_release', requirements: ['token' => '[0-9a-f]{64}'], defaults: [KeyedAddress::ROUTE => true], methods: ['GET', 'POST'])]
     public function contactRelease(Request $request, string $token, ConfirmationService $confirmations): Response
     {
         return $this->confirmationPage(
@@ -380,7 +381,7 @@ final class AccountController extends AbstractController
         );
     }
 
-    #[Route('/contact/revert/{token}', name: 'cabinet_contact_revert', requirements: ['token' => '[0-9a-f]{64}'], methods: ['GET', 'POST'])]
+    #[Route('/contact/revert/{token}', name: 'cabinet_contact_revert', requirements: ['token' => '[0-9a-f]{64}'], defaults: [KeyedAddress::ROUTE => true], methods: ['GET', 'POST'])]
     public function contactRevert(Request $request, string $token, ConfirmationService $confirmations): Response
     {
         return $this->confirmationPage(
@@ -392,7 +393,7 @@ final class AccountController extends AbstractController
         );
     }
 
-    #[Route('/contact/verify/{token}', name: 'cabinet_contact_verify', requirements: ['token' => '[0-9a-f]{64}'], methods: ['GET', 'POST'])]
+    #[Route('/contact/verify/{token}', name: 'cabinet_contact_verify', requirements: ['token' => '[0-9a-f]{64}'], defaults: [KeyedAddress::ROUTE => true], methods: ['GET', 'POST'])]
     public function contactVerify(Request $request, string $token, ConfirmationService $confirmations): Response
     {
         return $this->confirmationPage(
@@ -532,7 +533,7 @@ final class AccountController extends AbstractController
         return $this->redirect($back);
     }
 
-    #[Route('/delete/{token}', name: 'cabinet_delete', requirements: ['token' => '[0-9a-f]{64}'], methods: ['GET', 'POST'])]
+    #[Route('/delete/{token}', name: 'cabinet_delete', requirements: ['token' => '[0-9a-f]{64}'], defaults: [KeyedAddress::ROUTE => true], methods: ['GET', 'POST'])]
     public function delete(Request $request, string $token, AccountDeletion $deletion, ConfirmationService $confirmations): Response
     {
         $this->deletable($deletion);

@@ -77,6 +77,26 @@ final class ConsentTest extends SchemaTestCase
         self::assertSame($shown ? ["'self'", TallyCounter::BOARD] : ["'self'"], $policy[ContentSource::FRAME_ANCESTORS]);
     }
 
+    #[Group('ACMS-CORE-1265')]
+    public function testAddressWithKeyStaysAwayFromCountersAndSearch(): void
+    {
+        $this->configure([
+            TallyCounter::SETTINGS.Switches::ENABLED => '1',
+            TallyCounter::SETTINGS.TallyCounter::SITE => self::SITE,
+        ]);
+        $viewer = $this->record('+7 900 000-00-03');
+        $this->em->flush();
+        $this->client->loginUser($viewer);
+
+        $page = $this->arrive('/fixture/keyed');
+
+        self::assertResponseIsSuccessful();
+        self::assertCount(0, $page->filter('script[data-consent]'));
+        self::assertStringNotContainsString(TallyCounter::ORIGIN, (string) $this->client->getResponse()->headers->get('Content-Security-Policy'));
+        self::assertResponseHeaderSame('Referrer-Policy', 'strict-origin', 'the counter of the next page reads the address from the referrer');
+        self::assertResponseHeaderSame('X-Robots-Tag', 'noindex, nofollow');
+    }
+
     /** @return array<string, list<string>> */
     private static function directives(string $policy): array
     {
