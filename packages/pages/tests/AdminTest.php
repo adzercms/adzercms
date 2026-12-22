@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Pages\Tests;
 
+use AdzerCMS\Core\Photo\Photos;
+use AdzerCMS\Core\Seo\Indexing;
 use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Browser;
+use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Core\Text\ValueSections;
 use AdzerCMS\Core\Ui\Order;
@@ -28,6 +31,7 @@ final class AdminTest extends SchemaTestCase
 {
     use Accounts;
     use Browser;
+    use Configuration;
 
     private const LIST = '/admin/pages';
 
@@ -125,7 +129,7 @@ final class AdminTest extends SchemaTestCase
         self::assertNotSame($first, $next);
         self::assertNull(self::service(Pictures::class)->path($first), 'a replaced picture takes its file');
 
-        $this->post($edit, ['value' => ['title' => 'Internet'], 'drop' => ['picture' => '1']]);
+        $this->post($edit, ['value' => ['title' => 'Internet', 'picture' => '']]);
         self::assertSame(['title' => 'Internet'], $this->reread($hero)->getValues());
         self::assertNull(self::service(Pictures::class)->path($next), 'a dropped picture takes its file');
 
@@ -185,7 +189,7 @@ final class AdminTest extends SchemaTestCase
         self::assertNull(self::service(Pictures::class)->path($first), 'a replaced picture takes its file');
         self::assertNotNull(self::service(Pictures::class)->path($other), 'a foreign name keeps its file');
 
-        $this->post($edit, ['value' => ['title' => 'Works', 'cards' => [['picture' => $next, 'title' => 'Board']]], 'drop' => ['cards' => [['picture' => '1']]]]);
+        $this->post($edit, ['value' => ['title' => 'Works', 'cards' => [['picture' => '', 'title' => 'Board']]]]);
         self::assertEquals(['title' => 'Works', 'cards' => '[{"title":"Board"}]'], $this->reread($cards)->getValues());
         self::assertNull(self::service(Pictures::class)->path($next), 'a dropped picture takes its file');
 
@@ -193,6 +197,80 @@ final class AdminTest extends SchemaTestCase
         $last = self::pictures($this->reread($cards))[0] ?? self::fail('the new card picture is not stored');
         $this->post($edit.'/drop');
         self::assertNull(self::service(Pictures::class)->path($last), 'a dropped block takes the files of its cells');
+    }
+
+    #[Group('ACMS-PAGE-0034')]
+    #[Group('ACMS-US-0071')]
+    public function testPageGoesToLinksWithItsPictureAndItsFileLeavesWithIt(): void
+    {
+        $settings = ['title' => 'Plans', 'path' => '/plans', 'published' => '1'];
+        $page = new Page('Plans', '/plans');
+        $this->em->persist($page);
+        $this->em->flush();
+        $record = self::LIST.'/'.$page->getId();
+        $card = fn (): string => (string) $this->reread($page)->getCard();
+        $head = fn (string $name): ?string => $this->client->request('GET', '/plans')->filter($name)->attr('content', '');
+
+        $this->post($record, $settings, ['card' => $this->picture('card.png')]);
+        $first = $card();
+        self::assertSame('summary_large_image', $head('meta[name="twitter:card"]'));
+        $this->client->request('GET', (string) $head('meta[property="og:image"]'));
+        self::assertResponseHeaderSame('Content-Type', 'image/jpeg');
+        self::assertSame([Photos::CARD_WIDTH, Photos::CARD_HEIGHT], \array_slice(getimagesizefromstring((string) $this->client->getResponse()->getContent()) ?: [], 0, 2), 'networks take the picture of their size');
+
+        $refused = $this->post($record, ['card' => $first] + $settings, ['card' => $this->scratchFile('fake.png', 'not a picture')]);
+        self::assertSame(self::phrase(t('core.photo.type', ['name' => 'fake.png'])), trim($refused->filter('.field-refusal')->text()));
+        self::assertSame($first, $refused->filter('input[type="hidden"][name="card"]')->attr('value'), 'a refused file leaves the stored picture');
+        $this->post($record, ['card' => 'gone.webp'] + $settings);
+        self::assertResponseStatusCodeSame(422, 'a name out of the photos is not saved');
+
+        $hero = new PageBlock($this->reread($page), 'hero', ['title' => 'Plans', 'picture' => $first]);
+        $this->em->persist($hero);
+        $this->em->flush();
+        $this->post(self::LIST.'/blocks/'.$hero->getId().'/drop');
+        self::assertNotNull(self::service(Pictures::class)->path($first), 'a dropped block leaves the picture of the page');
+
+        $this->post($record, $settings, ['card' => $this->picture('next.png')]);
+        $next = $card();
+        self::assertNull(self::service(Pictures::class)->path($first), 'a replaced picture takes its file');
+        $this->post($record, ['card' => ''] + $settings);
+        self::assertNull(self::service(Pictures::class)->path($next), 'a dropped picture takes its file');
+        self::assertSame('summary', $head('meta[name="twitter:card"]'));
+
+        $this->post($record, $settings, ['card' => $this->picture('last.png')]);
+        $last = $card();
+        $this->post($record.'/drop');
+        self::assertNull(self::service(Pictures::class)->path($last), 'a dropped page takes its file');
+    }
+
+    #[Group('ACMS-PAGE-0035')]
+    #[Group('ACMS-PAGE-0036')]
+    #[Group('ACMS-US-0071')]
+    public function testOwnerHidesHeaderAndFooterOfPageAndClosesItToSearch(): void
+    {
+        $this->configure([Indexing::NAME => '1']);
+        $settings = ['title' => 'Plans', 'path' => '/plans', 'published' => '1'];
+        $page = new Page('Plans', '/plans');
+        $this->em->persist($page);
+        $this->em->flush();
+        $record = self::LIST.'/'.$page->getId();
+        $frame = function (): array {
+            $visit = $this->client->request('GET', '/plans');
+
+            return [$visit->filter('.site-header')->count(), $visit->filter('.site-footer')->count(), 'noindex, nofollow' === $this->client->getResponse()->headers->get('X-Robots-Tag')];
+        };
+        $listed = fn (): bool => str_contains((string) $this->client->request('GET', '/sitemap.xml')->text(), '/plans');
+
+        $this->post($record, $settings);
+        self::assertSame([1, 1, false], $frame());
+        self::assertTrue($listed());
+
+        $this->post($record, ['header_hidden' => '1'] + $settings);
+        self::assertSame([0, 1, false], $frame());
+        $this->post($record, ['footer_hidden' => '1', 'unindexed' => '1'] + $settings);
+        self::assertSame([1, 0, true], $frame());
+        self::assertFalse($listed(), 'a page closed to search is out of the page list');
+        self::assertSame(['footer_hidden', 'unindexed'], $this->arrive($record)->filter('form[enctype] input[type="checkbox"][checked]:not([name="published"])')->each(static fn (Crawler $box): string => (string) $box->attr('name')));
     }
 
     #[Group('ACMS-CORE-1158')]

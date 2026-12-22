@@ -292,6 +292,12 @@ test.describe('a page of the site', () => {
         const name = await dialog.locator('input[type="hidden"][name="value[picture]"]').inputValue();
         expect(name).toMatch(/^[0-9a-f]{32}\.webp$/);
         await expect(dialog.locator('[data-picture] .picture-preview img')).toBeVisible();
+        await dialog.locator('[data-picture-drop]').click();
+        await expect(dialog.locator('input[type="hidden"][name="value[picture]"]'), 'the field lets the picture go without closing the dialog').toHaveValue('');
+        await expect(dialog.locator('[data-picture] .picture-preview')).toBeHidden();
+        await dialog.locator('[data-picture-pick]').click();
+        await assets.first().click();
+        await expect(panel).toBeHidden();
         await dialog.locator('form > button[type="submit"]').click();
         await expect(dialog).toBeHidden();
         await expect(canvas(page).locator(`#${target.anchor} img`), 'the canvas shows the chosen picture').toHaveAttribute('src', new RegExp(`${name}$`));
@@ -300,6 +306,18 @@ test.describe('a page of the site', () => {
         await page.click('[data-save-document]');
         await expect(page.locator('[data-status]')).toHaveText('saved');
         expect(sent[0].blocks[at].values.picture, 'saving sends the name of the chosen picture').toBe(name);
+
+        const settings = page.locator('[data-settings]');
+        await page.click('[data-settings-open]');
+        await settings.locator('[data-picture-pick]').click();
+        await assets.first().click();
+        await expect(settings.locator('.picture-preview img'), 'the picture of the page comes from the same panel').toBeVisible();
+        await settings.locator('[name="title"]').press('Enter');
+        await page.click('[data-save-document]');
+        await expect.poll(() => sent.length).toBe(2);
+        expect(sent[1].settings.card, 'the settings keep the picture after Enter in a field').toBe(name);
+        await settings.locator('[data-picture-drop]').click();
+        expect((await entered(page)).card).toBe('');
     });
 
     test('[ACMS-BLD-0003][ACMS-FLOW-0022] a block of the panel takes its place by dragging after its dialog, saving numbers it', async ({ page }) => {

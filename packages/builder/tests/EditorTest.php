@@ -24,7 +24,7 @@ final class EditorTest extends SchemaTestCase
     use Accounts;
     use Browser;
 
-    private const SETTINGS = ['title' => 'Tariffs', 'path' => '/tariffs', 'former' => '', 'description' => '', 'published' => '1', 'menu_label' => ''];
+    private const SETTINGS = ['title' => 'Tariffs', 'path' => '/tariffs', 'former' => '', 'description' => '', 'published' => '1', 'menu_label' => '', 'card' => ''];
 
     protected function setUp(): void
     {
@@ -90,10 +90,14 @@ final class EditorTest extends SchemaTestCase
     public function testOwnerChangesSettingsOfPageWithItsDocument(): void
     {
         [$page, [$text]] = $this->page(['text' => ['title' => 'About us', 'text' => 'We build networks']]);
+        $pictures = self::service(Pictures::class);
+        [$first, $next] = array_map(fn (string $name): string => $pictures->store($this->picture($name)), ['card.png', 'next.png']);
+        $page->picture($first);
+        $this->em->flush();
         $editor = '/admin/pages/'.$page->getId().'/builder';
         $opened = $this->client->request('GET', $editor);
         $version = $opened->filter('[data-builder]')->attr('data-version');
-        self::assertEquals(self::SETTINGS, $opened->filter('[data-settings] form')->form()->getValues(), 'the editor shows the settings of the page');
+        self::assertEquals(['card' => $first] + self::SETTINGS, $opened->filter('[data-settings] form')->form()->getValues(), 'the editor shows the settings of the page');
         $save = fn (array $settings, array $blocks): Crawler => $this->post($editor, ['document' => json_encode(['version' => $version, 'settings' => $settings + self::SETTINGS, 'blocks' => $blocks])]);
 
         $save(['title' => 'Plans', 'path' => 'Our plans'], []);
@@ -104,16 +108,20 @@ final class EditorTest extends SchemaTestCase
         self::assertSame([$reason, $reason, 'Plans'], [$refused['message'], $fields->filter('[name="path"] ~ .field-refusal')->text(), $fields->filter('[name="title"]')->attr('value')], 'a refused setting keeps its reason and what the owner entered');
         self::assertSame(['Tariffs', 1], [$this->reread($page)->getTitle(), self::service(PageBlockRepository::class)->count(['page' => $page->getId()])], 'a refused document is saved by no part');
 
-        $save(['title' => 'Plans', 'path' => '/plans', 'description' => 'All plans', 'menu_label' => 'Prices'], [['id' => $text->getId(), 'values' => $text->getValues(), 'style' => []]]);
+        self::assertCount(1, $fields->filter('[data-picture-pick]'), 'the picture of the refused settings comes from the panel');
+        self::assertNotNull($pictures->path($first), 'a refused document keeps the picture');
+
+        $save(['title' => 'Plans', 'path' => '/plans', 'description' => 'All plans', 'menu_label' => 'Prices', 'card' => $next, 'unindexed' => '1'], [['id' => $text->getId(), 'values' => $text->getValues(), 'style' => []]]);
         self::assertResponseIsSuccessful();
         self::assertTrue(json_decode((string) $this->client->getResponse()->getContent(), true)['reopen'], 'the editor opens the saved page anew');
         $reopened = $this->client->request('GET', $editor);
         self::assertSame(self::phrase(t('builder.saved')), self::toast($reopened, 'success'));
         self::assertEquals(
-            ['title' => 'Plans', 'path' => '/plans', 'former' => '/tariffs', 'description' => 'All plans', 'menu_label' => 'Prices', 'published' => '1'],
+            ['title' => 'Plans', 'path' => '/plans', 'former' => '/tariffs', 'description' => 'All plans', 'menu_label' => 'Prices', 'published' => '1', 'card' => $next, 'unindexed' => '1'],
             $reopened->filter('[data-settings] form')->form()->getValues(),
             'the settings are the ones of the page record: the previous path leads to the new one',
         );
+        self::assertSame([$next], array_column($pictures->listed(), 'name'), 'a replaced picture takes its file on saving');
 
         $save([], [['id' => $text->getId(), 'values' => $text->getValues(), 'style' => []]]);
         self::assertResponseStatusCodeSame(422, 'settings changed after the editor opened are not overwritten');

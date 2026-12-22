@@ -8,6 +8,7 @@
 <meta property="og:title" content="{{ title }}">
 <meta property="og:description" content="{{ description }}">
 <meta property="og:url" content="{{ head.canonical }}">
-{% set card = brand.card %}
-{% if card %}<meta property="og:image" content="{{ card }}">{% endif %}
-<meta name="twitter:card" content="summary">
+{% set own = card|default(null) %}
+{% set image = own ?? brand.card %}
+{% if image %}<meta property="og:image" content="{{ image }}">{% endif %}
+<meta name="twitter:card" content="{{ own ? 'summary_large_image' : 'summary' }}">

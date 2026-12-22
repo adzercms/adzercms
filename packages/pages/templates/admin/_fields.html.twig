@@ -22,4 +22,12 @@
         <input type="text" name="menu_label" maxlength="{{ constant('AdzerCMS\\Pages\\Entity\\Page::MENU') }}" value="{{ input.menu_label ?? '' }}" placeholder="{{ input.title ?? '' }}">
         {{ refusal.of(refusals, 'menu_label') }}
     </label>
+    <div>
+        <label for="page-card">{{ 'pages.field.card'|trans }}</label>
+        {% include '@Theme/_picture.html.twig' with {field: {type: constant('AdzerCMS\\Contracts\\Setting\\Type::Photo')}, id: 'page-card', name: 'card', value: input.card ?? '', route: constant('AdzerCMS\\Pages\\Controller\\PageController::PICTURE'), params: {}, pick: pick|default(false)} only %}
+        {{ refusal.of(refusals, 'card') }}
+    </div>
+    {% for name in ['header_hidden', 'footer_hidden', 'unindexed'] %}
+        {% include '@Theme/_check.html.twig' with {name: name, on: input[name] ?? false, label: ('pages.field.' ~ name)|trans} only %}
+    {% endfor %}
 </div>

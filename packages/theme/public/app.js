@@ -829,6 +829,16 @@ document.addEventListener('change', event => {
     pick(input);
 }, true);
 
+document.addEventListener('click', event => {
+    const drop = event.target.closest('[data-picture-drop]');
+    if (drop) {
+        const picture = drop.closest('[data-picture]');
+        picture.querySelector(':scope > input[type="hidden"]').value = '';
+        picture.querySelector('.picture-preview').hidden = true;
+        drop.hidden = true;
+    }
+});
+
 document.addEventListener('submit', event => {
     const form = event.target;
     if (!busy(form) || (question(form, event.submitter) && approved !== form)) {

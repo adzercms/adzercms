@@ -7,6 +7,7 @@ namespace AdzerCMS\Core\Photo;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Ui\DataUri;
 use Intervention\Image\Drivers\Imagick\Driver;
+use Intervention\Image\Encoders\JpegEncoder;
 use Intervention\Image\Encoders\WebpEncoder;
 use Intervention\Image\Exceptions\ImageException;
 use Intervention\Image\ImageManager;
@@ -25,6 +26,9 @@ use function Symfony\Component\Translation\t;
 final readonly class Photos
 {
     public const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+    public const EXTENSION = '.webp';
+    public const CARD_WIDTH = 1200;
+    public const CARD_HEIGHT = 630;
     private const NAME = '/^[0-9a-f]{32}\.webp$/';
     private const FETCH_BYTES = 10485760;
     private const FETCH_TIMEOUT = 10.0;
@@ -53,7 +57,7 @@ final readonly class Photos
 
     public function store(File $photo, string $place, int $side): string
     {
-        $name = bin2hex(random_bytes(16)).'.webp';
+        $name = bin2hex(random_bytes(16)).self::EXTENSION;
         (new Filesystem())->mkdir($this->directory.'/'.$place);
         self::decode($photo)
             ->scaleDown($side, $side)
@@ -100,6 +104,13 @@ final readonly class Photos
         $path = $this->directory.'/'.self::relative($place, $name);
 
         return 1 === preg_match(self::NAME, $name) && is_file($path) ? $path : null;
+    }
+
+    public function card(string $place, string $name): ?string
+    {
+        $path = $this->path($place, $name);
+
+        return null === $path ? null : (string) self::decode(new File($path))->cover(self::CARD_WIDTH, self::CARD_HEIGHT)->encode(new JpegEncoder(strip: true));
     }
 
     public function dataUri(string $place, string $name): ?string

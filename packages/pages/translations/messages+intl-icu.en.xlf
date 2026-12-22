@@ -109,6 +109,12 @@
         <target>Button label</target>
       </segment>
     </unit>
+    <unit id="pages.field.card">
+      <segment>
+        <source>pages.field.card</source>
+        <target>Link picture</target>
+      </segment>
+    </unit>
     <unit id="pages.field.cards">
       <segment>
         <source>pages.field.cards</source>
@@ -121,10 +127,22 @@
         <target>Description for search engines</target>
       </segment>
     </unit>
+    <unit id="pages.field.footer_hidden">
+      <segment>
+        <source>pages.field.footer_hidden</source>
+        <target>Without the site footer</target>
+      </segment>
+    </unit>
     <unit id="pages.field.former">
       <segment>
         <source>pages.field.former</source>
         <target>Former addresses</target>
+      </segment>
+    </unit>
+    <unit id="pages.field.header_hidden">
+      <segment>
+        <source>pages.field.header_hidden</source>
+        <target>Without the site header</target>
       </segment>
     </unit>
     <unit id="pages.field.link">
@@ -185,6 +203,12 @@
       <segment>
         <source>pages.field.title</source>
         <target>Title</target>
+      </segment>
+    </unit>
+    <unit id="pages.field.unindexed">
+      <segment>
+        <source>pages.field.unindexed</source>
+        <target>Hide from search engines</target>
       </segment>
     </unit>
     <unit id="pages.flash.added">

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Core\Controller;
 
+use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Core\Setting\Brand;
 use AdzerCMS\Core\Setting\Images;
 use AdzerCMS\Core\Site\Hosts;
@@ -19,8 +20,6 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final readonly class BrandCardController
 {
-    public const WIDTH = 1200;
-    public const HEIGHT = 630;
     public const LOGO_WIDTH = 960;
     public const LOGO_HEIGHT = 420;
     private const LIGHT = 'ffffff';
@@ -49,7 +48,7 @@ final readonly class BrandCardController
         return $response->setContent((string) ImageManager::usingDriver(Driver::class)->decode($picture)
             ->scaleDown(self::LOGO_WIDTH, self::LOGO_HEIGHT)
             ->fillTransparentAreas($background)
-            ->containDown(self::WIDTH, self::HEIGHT, $background)
+            ->containDown(Photos::CARD_WIDTH, Photos::CARD_HEIGHT, $background)
             ->encode(new PngEncoder()));
     }
 

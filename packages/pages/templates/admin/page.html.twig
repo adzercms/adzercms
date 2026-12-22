@@ -15,7 +15,7 @@
 
 {% block page %}
 <div class="section">
-    <form method="post" action="{{ path('admin_page_save', {id: page.id}) }}">
+    <form method="post" enctype="multipart/form-data" action="{{ path('admin_page_save', {id: page.id}) }}">
         {{ csrf_field() }}
         {% include '@Pages/admin/_fields.html.twig' with {input: input, refusals: refusals} only %}
         <button type="submit">{{ 'core.action.save'|trans }}</button>

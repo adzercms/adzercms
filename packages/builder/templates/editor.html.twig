@@ -51,7 +51,7 @@
     <aside class="builder-style">
         <section data-settings>
             <h2 class="builder-heading">{{ 'builder.settings'|trans }}</h2>
-            <form>{% include fields with {input: settings, refusals: []} only %}</form>
+            <form>{% include fields with {input: settings, refusals: [], pick: true} only %}</form>
         </section>
         <section data-properties hidden>
             <h2 class="builder-heading">{{ 'builder.traits'|trans }}</h2>

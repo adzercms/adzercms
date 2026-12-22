@@ -836,10 +836,11 @@ const fit = id => {
 new ResizeObserver(() => fit(editor.getDevice())).observe(canvas);
 
 const chosen = asset => {
-    picking.querySelector('input[type="hidden"]').value = asset.get('name');
+    picking.querySelector(':scope > input[type="hidden"]').value = asset.get('name');
     const preview = picking.querySelector('.picture-preview');
     preview.querySelector('img').src = asset.getSrc();
     preview.hidden = false;
+    picking.querySelector('[data-picture-drop]').hidden = false;
     editor.AssetManager.close();
 };
 

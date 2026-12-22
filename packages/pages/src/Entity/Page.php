@@ -20,6 +20,7 @@ class Page implements Placed
     public const PATH = 190;
     public const TITLE = 190;
     public const MENU = 64;
+    public const CARD = 64;
     private const FORMER_SEGMENT = '[\p{L}\p{M}\p{N}\-._\~!$&\'()*+,;=:@]+';
 
     #[ORM\Id]
@@ -38,6 +39,18 @@ class Page implements Placed
 
     #[ORM\Column(length: self::MENU, nullable: true)]
     private ?string $menuLabel = null;
+
+    #[ORM\Column(length: self::CARD, nullable: true)]
+    private ?string $card = null;
+
+    #[ORM\Column]
+    private bool $headerHidden = false;
+
+    #[ORM\Column]
+    private bool $footerHidden = false;
+
+    #[ORM\Column]
+    private bool $unindexed = false;
 
     public function __construct(
         #[ORM\Column(length: self::TITLE)]
@@ -88,6 +101,26 @@ class Page implements Placed
         return $this->menuLabel;
     }
 
+    public function getCard(): ?string
+    {
+        return $this->card;
+    }
+
+    public function isHeaderHidden(): bool
+    {
+        return $this->headerHidden;
+    }
+
+    public function isFooterHidden(): bool
+    {
+        return $this->footerHidden;
+    }
+
+    public function isUnindexed(): bool
+    {
+        return $this->unindexed;
+    }
+
     public function getPosition(): int
     {
         return $this->position;
@@ -105,5 +138,17 @@ class Page implements Placed
         $this->description = $description;
         $this->published = $published;
         $this->menuLabel = $menuLabel;
+    }
+
+    public function picture(?string $card): void
+    {
+        $this->card = $card;
+    }
+
+    public function present(bool $headerHidden, bool $footerHidden, bool $unindexed): void
+    {
+        $this->headerHidden = $headerHidden;
+        $this->footerHidden = $footerHidden;
+        $this->unindexed = $unindexed;
     }
 }

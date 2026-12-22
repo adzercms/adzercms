@@ -7,6 +7,7 @@ namespace AdzerCMS\Pages;
 use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Pages\Controller\PageController;
 use AdzerCMS\Pages\Repository\PageBlockRepository;
+use AdzerCMS\Pages\Repository\PageRepository;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
@@ -21,17 +22,23 @@ final readonly class Pictures implements Album
     private PhotoAlbum $album;
 
     public function __construct(
-        Photos $photos,
+        private Photos $photos,
         UrlGeneratorInterface $urls,
         PageBlockRepository $blocks,
+        PageRepository $pages,
     ) {
         $this->album = new PhotoAlbum(
             $photos,
             self::PLACE,
             self::SIDE,
             static fn (string $name): string => $urls->generate(PageController::PICTURE, ['file' => $name]),
-            static fn (): array => PhotoAlbum::blocks($blocks->held()),
+            static fn (): array => [...PhotoAlbum::blocks($blocks->held()), ...$pages->cards()],
         );
+    }
+
+    public function card(string $name): ?string
+    {
+        return $this->photos->card(self::PLACE, $name);
     }
 
     public function store(File $picture): string

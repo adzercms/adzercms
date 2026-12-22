@@ -50,7 +50,13 @@ class PageRepository extends ServiceEntityRepository
     /** @return list<Page> */
     public function site(): array
     {
-        return $this->createQueryBuilder('p')->where('p.published = true')->orderBy('p.position')->addOrderBy('p.id')->getQuery()->getResult();
+        return $this->createQueryBuilder('p')->where('p.published = true')->andWhere('p.unindexed = false')->orderBy('p.position')->addOrderBy('p.id')->getQuery()->getResult();
+    }
+
+    /** @return list<string> */
+    public function cards(): array
+    {
+        return array_values(array_filter($this->createQueryBuilder('p')->select('p.card')->where('p.card IS NOT NULL')->getQuery()->getSingleColumnResult(), is_string(...)));
     }
 
     /** @return list<Page> */

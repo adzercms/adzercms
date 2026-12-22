@@ -109,6 +109,12 @@
         <target>Подпись кнопки</target>
       </segment>
     </unit>
+    <unit id="pages.field.card">
+      <segment>
+        <source>pages.field.card</source>
+        <target>Картинка для ссылок</target>
+      </segment>
+    </unit>
     <unit id="pages.field.cards">
       <segment>
         <source>pages.field.cards</source>
@@ -121,10 +127,22 @@
         <target>Описание для поисковиков</target>
       </segment>
     </unit>
+    <unit id="pages.field.footer_hidden">
+      <segment>
+        <source>pages.field.footer_hidden</source>
+        <target>Без подвала сайта</target>
+      </segment>
+    </unit>
     <unit id="pages.field.former">
       <segment>
         <source>pages.field.former</source>
         <target>Прежние адреса</target>
+      </segment>
+    </unit>
+    <unit id="pages.field.header_hidden">
+      <segment>
+        <source>pages.field.header_hidden</source>
+        <target>Без шапки сайта</target>
       </segment>
     </unit>
     <unit id="pages.field.link">
@@ -185,6 +203,12 @@
       <segment>
         <source>pages.field.title</source>
         <target>Заголовок</target>
+      </segment>
+    </unit>
+    <unit id="pages.field.unindexed">
+      <segment>
+        <source>pages.field.unindexed</source>
+        <target>Скрыть от поисковиков</target>
       </segment>
     </unit>
     <unit id="pages.flash.added">

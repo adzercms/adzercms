@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Pages;
 
 use AdzerCMS\Contracts\Refusal;
+use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Core\Site\Hosts;
 use AdzerCMS\Core\Text\TextValues;
 use AdzerCMS\Core\Ui\Order;
@@ -15,6 +16,7 @@ use AdzerCMS\Pages\Repository\PageBlockRepository;
 use AdzerCMS\Pages\Repository\PagePathRepository;
 use AdzerCMS\Pages\Repository\PageRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Exception\MethodNotAllowedException;
@@ -31,6 +33,13 @@ final readonly class PageForm
     public const DESCRIPTION = 'description';
     public const PUBLISHED = 'published';
     public const MENU_LABEL = 'menu_label';
+    public const CARD = 'card';
+    public const HEADER_HIDDEN = 'header_hidden';
+    public const FOOTER_HIDDEN = 'footer_hidden';
+    public const UNINDEXED = 'unindexed';
+
+    private const SETTINGS = [self::TITLE, self::PATH, self::FORMER, self::DESCRIPTION, self::PUBLISHED, self::MENU_LABEL, self::CARD, self::HEADER_HIDDEN, self::FOOTER_HIDDEN, self::UNINDEXED];
+    private const ON = '1';
 
     public function __construct(
         private PageRepository $pages,
@@ -100,18 +109,29 @@ final readonly class PageForm
      *
      * @return array<string, Refusal>
      */
-    public function save(Page $page, InputBag $input): array
+    public function save(Page $page, InputBag $input, ?UploadedFile $card): array
     {
+        $unfit = null === $card ? null : Photos::refusal([$card]);
+        if (null !== $unfit) {
+            return [self::CARD => $unfit];
+        }
+
+        $before = (string) $page->getCard();
         $entered = [];
-        foreach ([self::TITLE, self::PATH, self::FORMER, self::DESCRIPTION, self::PUBLISHED, self::MENU_LABEL] as $field) {
+        foreach (self::SETTINGS as $field) {
             $entered[$field] = $input->getString($field);
         }
         $refusals = $this->change($page, $entered);
-        if ([] === $refusals) {
-            $this->em->flush();
+        if ([] !== $refusals) {
+            return $refusals;
         }
+        if (null !== $card) {
+            $page->picture($this->pictures->store($card));
+        }
+        $this->em->flush();
+        $this->pictures->drop(array_diff([$before], [(string) $page->getCard()]));
 
-        return $refusals;
+        return [];
     }
 
     /**
@@ -128,8 +148,10 @@ final readonly class PageForm
         $unknown = $this->values->refusal($description, t('pages.field.description'));
         $label = trim($input[self::MENU_LABEL] ?? '');
         $long = mb_strlen($label) > Page::MENU ? new Refusal(t('pages.refusal.menu_label', ['limit' => Page::MENU])) : null;
-        if ($title instanceof Refusal || $path instanceof Refusal || $former instanceof Refusal || null !== $unknown || null !== $long) {
-            return self::refusals([self::TITLE => $title, self::PATH => $path, self::FORMER => $former instanceof Refusal ? $former : null, self::DESCRIPTION => $unknown, self::MENU_LABEL => $long]);
+        $card = $input[self::CARD] ?? '';
+        $lost = '' !== $card && null === $this->pictures->path($card) ? new Refusal(t('pages.refusal.picture', ['field' => t('pages.field.card')])) : null;
+        if ($title instanceof Refusal || $path instanceof Refusal || $former instanceof Refusal || null !== $unknown || null !== $long || null !== $lost) {
+            return self::refusals([self::TITLE => $title, self::PATH => $path, self::FORMER => $former instanceof Refusal ? $former : null, self::DESCRIPTION => $unknown, self::MENU_LABEL => $long, self::CARD => $lost]);
         }
 
         if ($path !== $page->getPath()) {
@@ -141,9 +163,11 @@ final readonly class PageForm
             $title,
             $path,
             '' === $description ? null : $description,
-            '1' === ($input[self::PUBLISHED] ?? ''),
+            self::ON === ($input[self::PUBLISHED] ?? ''),
             '' === $label ? null : $label,
         );
+        $page->picture('' === $card ? null : $card);
+        $page->present(self::ON === ($input[self::HEADER_HIDDEN] ?? ''), self::ON === ($input[self::FOOTER_HIDDEN] ?? ''), self::ON === ($input[self::UNINDEXED] ?? ''));
 
         return [];
     }
@@ -156,8 +180,12 @@ final readonly class PageForm
             self::PATH => $page->getPath(),
             self::FORMER => implode("\n", array_map(static fn (PagePath $former): string => $former->getPath(), $this->paths->of($page))),
             self::DESCRIPTION => $page->getDescription() ?? '',
-            self::PUBLISHED => $page->isPublished() ? '1' : '',
+            self::PUBLISHED => $page->isPublished() ? self::ON : '',
             self::MENU_LABEL => $page->getMenuLabel() ?? '',
+            self::CARD => $page->getCard() ?? '',
+            self::HEADER_HIDDEN => $page->isHeaderHidden() ? self::ON : '',
+            self::FOOTER_HIDDEN => $page->isFooterHidden() ? self::ON : '',
+            self::UNINDEXED => $page->isUnindexed() ? self::ON : '',
         ];
     }
 
@@ -173,7 +201,7 @@ final readonly class PageForm
 
     public function drop(Page $page): void
     {
-        $names = PhotoAlbum::records($this->blocks->of($page));
+        $names = [...PhotoAlbum::records($this->blocks->of($page)), (string) $page->getCard()];
         $this->em->remove($page);
         $this->em->flush();
         $this->pictures->drop($names);

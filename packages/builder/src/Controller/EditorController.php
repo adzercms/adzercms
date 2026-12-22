@@ -129,7 +129,7 @@ final class EditorController extends AbstractController
         if (isset($outcome[PageDocument::REFUSALS])) {
             return $this->json([
                 'message' => array_values($outcome[PageDocument::REFUSALS])[0]->reason->trans($this->translator),
-                PageDocument::SETTINGS => $this->renderView($document->fields(), ['input' => $sent[PageDocument::SETTINGS], 'refusals' => $outcome[PageDocument::REFUSALS]]),
+                PageDocument::SETTINGS => $this->renderView($document->fields(), ['input' => $sent[PageDocument::SETTINGS], 'refusals' => $outcome[PageDocument::REFUSALS], 'pick' => true]),
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
         if ($outcome[PageDocument::REOPEN]) {

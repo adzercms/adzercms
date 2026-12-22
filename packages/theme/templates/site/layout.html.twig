@@ -5,6 +5,7 @@
 {% block bodyclass %}site{% endblock %}
 
 {% block shell %}
+{% block header %}
 {% import '@Theme/_icons.html.twig' as icon %}
 {% set nav = site_menu() %}
 {% if nav %}<input type="checkbox" id="site-menu" class="site-menu-toggle" hidden>{% endif %}
@@ -24,11 +25,14 @@
         {% endif %}
     </div>
 </header><!--/noindex-->
+{% endblock %}
 <main class="site-main">{% block page %}{% endblock %}</main>
+{% block footer %}
 <!--noindex--><footer class="site-footer" data-nosnippet>
     <div class="site-footer-inner">
         {% if brand.footer %}<div class="prose">{{ brand.footer|markup }}</div>{% endif %}
         <p>© {{ brand.years }} {{ brand.title }}</p>
     </div>
 </footer><!--/noindex-->
+{% endblock %}
 {% endblock %}

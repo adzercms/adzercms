@@ -17,6 +17,7 @@ use AdzerCMS\Pages\PageForm;
 use AdzerCMS\Pages\Repository\PageRepository;
 use AdzerCMS\Pages\Site;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -84,7 +85,8 @@ final class SiteController extends AbstractController
     #[Route('/{id}', name: 'admin_page_save', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function save(Page $page, Request $request): Response
     {
-        $refusals = $this->form->save($page, $request->request);
+        $card = $request->files->get(PageForm::CARD);
+        $refusals = $this->form->save($page, $request->request, $card instanceof UploadedFile ? $card : null);
         if ([] !== $refusals) {
             return $this->card($page, $request, $refusals, $request->request->all());
         }

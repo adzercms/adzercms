@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- A page of `adzercms/pages` has its own picture for links in messengers and social networks, hides the header and the footer of the site and closes itself to search engines. The site layout of a design carries the header and the footer in the blocks `header` and `footer`; `packages/theme/templates/_seo.html.twig` of the theme takes the picture of the page as `card`
 - Two more screen widths of block style and of the page builder: a tablet and a phone on their side. The tablet width starts at 959 px instead of 1024, the phone one at 639 px instead of 640; `Screen::width()` replaces the constants `Screen::TABLET` and `Screen::PHONE` of `adzercms/pages`. A page wider than the canvas of the builder is shown whole at a smaller scale, so a laptop edits the computer width
 - The page builder shows the settings of the page beside the canvas while nothing is selected and saves them with the page; the title and the path of a page of a project change there too. `PageForm::settings()` and `PageForm::change()` of `adzercms/pages` give and take the settings of a page
 - An update by the module operation enables the modules that new versions of the enabled ones require
@@ -112,6 +113,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- The button that drops a picture empties the field and leaves the form to its saving: Enter in a text field of the form does not press it any more. `packages/theme/templates/_picture.html.twig` of the theme takes no `drop`, `BlockForm::DROP` of `adzercms/pages` is gone
 - A repeated send of the lead window is accepted without a second lead and notice; a form answered by a redirect of the page takes no press until the new page comes; an action that failed with an error opens its repeat at once
 - A site without a name on Branding goes by its host in page titles, the footer, letters, link previews and search data instead of an empty name
 - A column label of a list wraps between words and syllables on a phone, not between any two letters: a narrow column stood its label up letter by letter

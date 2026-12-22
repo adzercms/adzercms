@@ -6,6 +6,7 @@ namespace AdzerCMS\Pages;
 
 use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Type;
+use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Core\Seo\Breadcrumbs;
 use AdzerCMS\Core\Setting\Brand;
 use AdzerCMS\Core\Setting\Values;
@@ -31,18 +32,25 @@ final readonly class Site
     ) {
     }
 
-    /** @return array{title: string, description: string, heading: ?string, tabs: list<array{label: string, href: string, active: bool}>, blocks: list<array{template: string, key: string, id: string, values: array<string, mixed>, data: array<string, mixed>, level: int}>, style: string, schema: list<array<string, mixed>>} */
+    /** @return array{title: string, description: string, card: ?string, header: bool, footer: bool, heading: ?string, tabs: list<array{label: string, href: string, active: bool}>, blocks: list<array{template: string, key: string, id: string, values: array<string, mixed>, data: array<string, mixed>, level: int}>, style: string, schema: list<array<string, mixed>>} */
     public function view(Page $page): array
     {
         $view = $this->sheet($this->title($page), $this->repository->of($page), $this->pictures);
 
-        return ['description' => $this->values->fill($page->getDescription() ?? ''), 'tabs' => $this->tabs($page), 'schema' => array_values(array_filter([...$this->page($page), ...$view['schema']]))] + $view;
+        return [
+            'description' => $this->values->fill($page->getDescription() ?? ''),
+            'card' => $this->card($page),
+            'header' => !$page->isHeaderHidden(),
+            'footer' => !$page->isFooterHidden(),
+            'tabs' => $this->tabs($page),
+            'schema' => array_values(array_filter([...$this->page($page), ...$view['schema']])),
+        ] + $view;
     }
 
     /**
      * @param iterable<BlockRecord> $records
      *
-     * @return array{title: string, description: string, heading: ?string, tabs: list<array{label: string, href: string, active: bool}>, blocks: list<array{template: string, key: string, id: string, values: array<string, mixed>, data: array<string, mixed>, level: int}>, style: string, schema: list<array<string, mixed>>}
+     * @return array{title: string, description: string, card: ?string, header: bool, footer: bool, heading: ?string, tabs: list<array{label: string, href: string, active: bool}>, blocks: list<array{template: string, key: string, id: string, values: array<string, mixed>, data: array<string, mixed>, level: int}>, style: string, schema: list<array<string, mixed>>}
      */
     public function sheet(string $title, iterable $records, Album $album): array
     {
@@ -59,7 +67,7 @@ final readonly class Site
             $schema[] = $type->schema($record->getValues());
         }
 
-        return ['title' => $title, 'description' => '', 'heading' => 1 === ($blocks[0]['level'] ?? null) ? null : $title, 'tabs' => [], 'blocks' => $blocks, 'style' => BlockStyle::css($shown, $album), 'schema' => array_values(array_filter($schema))];
+        return ['title' => $title, 'description' => '', 'card' => null, 'header' => true, 'footer' => true, 'heading' => 1 === ($blocks[0]['level'] ?? null) ? null : $title, 'tabs' => [], 'blocks' => $blocks, 'style' => BlockStyle::css($shown, $album), 'schema' => array_values(array_filter($schema))];
     }
 
     /**
@@ -100,6 +108,13 @@ final readonly class Site
             'href' => $this->url($one, UrlGeneratorInterface::ABSOLUTE_PATH),
             'active' => $one === $page,
         ], $section);
+    }
+
+    private function card(Page $page): ?string
+    {
+        $card = $page->getCard();
+
+        return null === $card ? null : $this->urls->generate(PageController::CARD, ['name' => basename($card, Photos::EXTENSION)], UrlGeneratorInterface::ABSOLUTE_URL);
     }
 
     /** @return list<array<string, mixed>> */

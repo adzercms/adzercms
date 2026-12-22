@@ -6,5 +6,5 @@
     {% endif %}
     <input type="hidden" name="{{ name }}" value="{{ value }}">
     {% include '@Theme/_preview.html.twig' with {src: value ? path(route, params|merge({file: value})) : ''} only %}
-    {% if value %}<button type="submit" class="secondary small" name="{{ drop }}" value="1" formnovalidate>{{ 'core.action.drop'|trans }}</button>{% endif %}
+    <button type="button" class="secondary small" data-picture-drop{{ value ? '' : ' hidden' }}>{{ 'core.action.drop'|trans }}</button>
 </div>

@@ -39,7 +39,7 @@ interface Document
 
     public function touch(): void;
 
-    /** @return array{title: string, description: string, heading: ?string, tabs: list<array{label: string, href: string, active: bool}>, blocks: list<array<string, mixed>>, style: string, schema: list<array<string, mixed>>} */
+    /** @return array{title: string, description: string, card: ?string, header: bool, footer: bool, heading: ?string, tabs: list<array{label: string, href: string, active: bool}>, blocks: list<array<string, mixed>>, style: string, schema: list<array<string, mixed>>} */
     public function view(): array;
 
     /** @return list<SiteLink>|null */

@@ -7,6 +7,7 @@ namespace AdzerCMS\Pages\Controller;
 use AdzerCMS\Contracts\Ui\CabinetEntry;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Http\ImmutableFileResponse;
+use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Core\Seo\Unindexed;
 use AdzerCMS\Core\Site\Hosts;
 use AdzerCMS\Core\Ui\Entries;
@@ -26,7 +27,9 @@ final class PageController extends AbstractController
     public const PAGE = 'pages_page';
     public const PREVIEW = 'admin_page_preview';
     public const PICTURE = 'pages_picture';
+    public const CARD = 'pages_card';
     public const LAST = \PHP_INT_MIN;
+    private const AGE = 31536000;
 
     public function __construct(
         private readonly PageRepository $pages,
@@ -36,22 +39,22 @@ final class PageController extends AbstractController
     }
 
     #[Route('/', name: self::ROOT, methods: ['GET'], defaults: [Hosts::ROLE => Hosts::SITE], priority: -1)]
-    public function root(Entries $entries): Response
+    public function root(Entries $entries, Request $request): Response
     {
         $page = $this->pages->published(Page::ROOT);
         if (null !== $page) {
-            return $this->show($page);
+            return $this->show($page, $request);
         }
 
         return $this->moved(Page::ROOT) ?? $this->redirect($entries->url(CabinetEntry::Home) ?? throw $this->createNotFoundException());
     }
 
     #[Route('/{path}', name: self::PAGE, requirements: ['path' => Page::FORMER], methods: ['GET'], defaults: [Hosts::ROLE => Hosts::SITE], options: ['utf8' => true, 'fallback' => true], priority: self::LAST)]
-    public function page(string $path): Response
+    public function page(string $path, Request $request): Response
     {
         $page = $this->pages->published('/'.$path);
         if (null !== $page) {
-            return $this->show($page);
+            return $this->show($page, $request);
         }
 
         return $this->moved('/'.mb_strtolower($path)) ?? throw $this->createNotFoundException();
@@ -63,15 +66,27 @@ final class PageController extends AbstractController
         return new ImmutableFileResponse($this->pictures->path($file) ?? throw $this->createNotFoundException(), $request);
     }
 
-    #[Route('/admin/pages/{id}/preview', name: self::PREVIEW, requirements: ['id' => '\d+'], methods: ['GET'], defaults: [Unindexed::ROUTE => true])]
-    #[IsGranted(Role::ADMIN)]
-    public function preview(Page $page): Response
+    #[Route('/pages/cards/{name}.jpg', name: self::CARD, requirements: ['name' => '[0-9a-f]+'], methods: ['GET'], defaults: [Hosts::ROLE => Hosts::SHARED])]
+    public function card(string $name): Response
     {
-        return $this->show($page);
+        $card = $this->pictures->card($name.Photos::EXTENSION) ?? throw $this->createNotFoundException();
+
+        return new Response($card, headers: ['Content-Type' => 'image/jpeg'])->setPublic()->setMaxAge(self::AGE)->setImmutable();
     }
 
-    private function show(Page $page): Response
+    #[Route('/admin/pages/{id}/preview', name: self::PREVIEW, requirements: ['id' => '\d+'], methods: ['GET'], defaults: [Unindexed::ROUTE => true])]
+    #[IsGranted(Role::ADMIN)]
+    public function preview(Page $page, Request $request): Response
     {
+        return $this->show($page, $request);
+    }
+
+    private function show(Page $page, Request $request): Response
+    {
+        if ($page->isUnindexed()) {
+            $request->attributes->set(Unindexed::ROUTE, true);
+        }
+
         return $this->render('@Pages/page.html.twig', ['page' => $page, 'view' => $this->site->view($page)]);
     }
 

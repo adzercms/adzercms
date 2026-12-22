@@ -96,7 +96,7 @@ final readonly class PageDocument
             return [self::REFUSALS => $refusals];
         }
 
-        $before = PhotoAlbum::records($stored);
+        $before = [...PhotoAlbum::records($stored), ...array_values($opened)];
         $placed = [];
         foreach ($kept as [$block, $values, $style]) {
             $placed[] = $block;
@@ -110,9 +110,8 @@ final readonly class PageDocument
         }
         $document->touch();
         $this->em->flush();
-        $document->album()->drop(array_diff($before, PhotoAlbum::blocks(array_map(static fn (array $one): array => ['values' => $one[1], 'style' => $one[2]], $kept))));
-
         $settled = $document->settings();
+        $document->album()->drop(array_diff($before, PhotoAlbum::blocks(array_map(static fn (array $one): array => ['values' => $one[1], 'style' => $one[2]], $kept)), $settled));
 
         return [self::VERSION => self::version($settled, $placed), self::BLOCKS => $placed, self::REOPEN => $settled !== $opened];
     }

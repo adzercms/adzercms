@@ -25,7 +25,6 @@ final readonly class BlockForm
 {
     public const TYPE = 'type';
     public const VALUE = 'value';
-    public const DROP = 'drop';
 
     private const ADD = 'pages.block';
     private const SUMMARY = ' · ';
@@ -171,14 +170,12 @@ final readonly class BlockForm
     {
         $posted = $request->request->all(self::VALUE);
         $files = $request->files->all(self::VALUE);
-        $dropped = $request->request->all(self::DROP);
         $values = [];
         $uploads = [];
         $refusals = [];
         foreach ($type->fields() as $field) {
             if ($field->type->picture()) {
-                $kept = isset($dropped[$field->name]) ? '' : self::kept($posted[$field->name] ?? null, $album);
-                $value = self::picture($files[$field->name] ?? null, $kept, $uploads, $refusals);
+                $value = self::picture($files[$field->name] ?? null, self::kept($posted[$field->name] ?? null, $album), $uploads, $refusals);
                 if ('' !== $value) {
                     $values[$field->name] = $value;
                 }
@@ -188,7 +185,7 @@ final readonly class BlockForm
 
             $input = $posted[$field->name] ?? null;
             if (\is_array($input) && [] !== self::pictures($field)) {
-                $input = self::cells($field, $input, $files[$field->name] ?? [], $dropped[$field->name] ?? [], $uploads, $refusals, $album);
+                $input = self::cells($field, $input, $files[$field->name] ?? [], $uploads, $refusals, $album);
             }
             $value = $this->value($type, $field, Values::posted($field, $input) ?? '');
             if ($value instanceof Refusal) {
@@ -271,21 +268,19 @@ final readonly class BlockForm
     /**
      * @param array<array-key, mixed>     $rows
      * @param array<array-key, mixed>     $files
-     * @param array<array-key, mixed>     $dropped
      * @param array<string, UploadedFile> $uploads
      * @param list<Refusal>               $refusals
      *
      * @return array<array-key, mixed>
      */
-    private static function cells(Field $field, array $rows, array $files, array $dropped, array &$uploads, array &$refusals, Album $album): array
+    private static function cells(Field $field, array $rows, array $files, array &$uploads, array &$refusals, Album $album): array
     {
         foreach ($rows as $at => $row) {
             if (!\is_array($row)) {
                 continue;
             }
             foreach (self::pictures($field) as $cell) {
-                $kept = isset($dropped[$at][$cell]) ? '' : self::kept($row[$cell] ?? null, $album);
-                $rows[$at][$cell] = self::picture(\is_array($files[$at] ?? null) ? $files[$at][$cell] ?? null : null, $kept, $uploads, $refusals);
+                $rows[$at][$cell] = self::picture(\is_array($files[$at] ?? null) ? $files[$at][$cell] ?? null : null, self::kept($row[$cell] ?? null, $album), $uploads, $refusals);
             }
         }
 
