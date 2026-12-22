@@ -8,6 +8,7 @@ use AdzerCMS\Admin\AssembledModules;
 use AdzerCMS\Admin\ModuleScope;
 use AdzerCMS\Admin\ModuleSources;
 use AdzerCMS\Admin\ModuleState;
+use AdzerCMS\Admin\Tests\Fixture\Relayed;
 use AdzerCMS\Admin\Tests\Fixture\Steward;
 use AdzerCMS\Contracts\Module\CoreKind;
 use AdzerCMS\Contracts\Module\ExtensionType;
@@ -17,6 +18,7 @@ use AdzerCMS\Core\Build\Preview;
 use AdzerCMS\Core\Kernel;
 use AdzerCMS\Core\Module\Catalog as ModuleCatalog;
 use AdzerCMS\Core\Module\CatalogRow;
+use AdzerCMS\Core\Module\Handover;
 use AdzerCMS\Core\Module\ModuleAction;
 use AdzerCMS\Core\Module\OperationState;
 use AdzerCMS\Core\Module\Opotopo;
@@ -794,6 +796,7 @@ final class ModuleWebTest extends SchemaTestCase
         $this->tree = sys_get_temp_dir().'/adzercms-tree-'.bin2hex(random_bytes(4));
         null === $site ? (new Filesystem())->mkdir($this->tree) : (new Filesystem())->mirror($site, $this->tree);
         self::getContainer()->set(Tree::class, new Tree($this->tree, __DIR__.'/Fixture/prepare', __DIR__.'/Fixture/selection', __DIR__.'/Fixture/build', __DIR__.'/Fixture/adopt', ['true']));
+        self::getContainer()->set(Handover::class, new Relayed(static fn (array $options): int => self::command('adzercms:modules')->execute($options)));
 
         return $this->tree;
     }

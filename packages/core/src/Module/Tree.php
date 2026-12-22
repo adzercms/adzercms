@@ -32,6 +32,7 @@ final readonly class Tree
     private const LOADED = 'SYMFONY_DOTENV_VARS';
     private const LOCKS = '/var/lock/';
     private const QUEUE = 'queue';
+    private const DESCRIPTORS = '/proc/self/fd/';
     private const HELD = ['refresh', 'entry', 'serve', 'served'];
     public const ENTERED = 'adzercms.entry';
     public const COVERED = 'ADZERCMS_ENTRY';
@@ -84,16 +85,15 @@ final readonly class Tree
      * @param \Closure(): void                           $transfer
      * @param \Closure(): void                           $return
      */
-    public function refresh(string $subject, array $environment, string $copy, \Closure $stage, \Closure $transfer, \Closure $return): Refusal|string|null
+    public function refresh(string $subject, array $environment, string $copy, \Closure $stage, \Closure $transfer, \Closure $return, ?string $committed = null): Refusal|string|null
     {
-        $entered = $GLOBALS[self::ENTERED] ?? null;
-        if (\is_resource($entered)) {
-            flock($entered, \LOCK_UN);
+        $queue = null === $committed ? $this->take() : $this->taken();
+        if (null === $queue) {
+            return new Refusal(t('core.module.refusal.interrupted'));
         }
-        $queue = $this->lock(self::QUEUE);
 
         try {
-            $committed = $this->committed();
+            $committed ??= $this->committed();
             $selection = $stage();
             if (\is_string($selection)) {
                 return $selection;
@@ -115,8 +115,29 @@ final readonly class Tree
 
             return $outcome ?? $this->run($this->prune, $environment);
         } finally {
+            flock($queue, \LOCK_UN);
             fclose($queue);
         }
+    }
+
+    /** @return resource */
+    public function take()
+    {
+        $entered = $GLOBALS[self::ENTERED] ?? null;
+        if (\is_resource($entered)) {
+            flock($entered, \LOCK_UN);
+        }
+
+        return $this->lock(self::QUEUE);
+    }
+
+    /** @return resource|null */
+    private function taken()
+    {
+        $lock = realpath($this->root.self::LOCKS.self::QUEUE);
+        $descriptor = array_find(glob(self::DESCRIPTORS.'*') ?: [], static fn (string $descriptor): bool => false !== $lock && $lock === @readlink($descriptor));
+
+        return null === $descriptor ? null : (fopen('php://fd/'.basename($descriptor), 'c') ?: null);
     }
 
     /** @param array<string, string> $selection */
@@ -279,7 +300,7 @@ final readonly class Tree
         return 0 === $commit->run() ? null : trim($commit->getOutput()."\n".$commit->getErrorOutput());
     }
 
-    private function committed(): string
+    public function committed(): string
     {
         if (null === $this->top()) {
             return '';

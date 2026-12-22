@@ -6,6 +6,7 @@ namespace AdzerCMS\Core\Tests\Schedule;
 
 use AdzerCMS\Core\Command\ScheduleCommand;
 use AdzerCMS\Core\CoreBundle;
+use AdzerCMS\Core\Module\Tree;
 use AdzerCMS\Core\Schedule\Schedule;
 use AdzerCMS\Core\Tests\Container;
 use AdzerCMS\Core\Tests\Schedule\Fixture\Dormant;
@@ -24,7 +25,6 @@ final class ScheduleCommandTest extends KernelTestCase
 
     private const GONE = 'adzercms-test:gone';
     private const RUN = __DIR__.'/Fixture/run.php';
-    private const WITHOUT_BRANCHES = ['-d', 'disable_functions=pcntl_fork'];
     private const TIMEOUT = 60;
 
     private string $log;
@@ -42,23 +42,20 @@ final class ScheduleCommandTest extends KernelTestCase
         parent::tearDown();
     }
 
-    /** @return iterable<string, array{list<string>, bool, list<string>}> */
+    /** @return iterable<string, array{bool, bool, list<string>}> */
     public static function runs(): iterable
     {
-        yield 'due console runs entered by itself in a branch of the run, one not due waits' => [[], false, [Tick::LINE, Tick::ENTERED, Tick::ALONE]];
-        yield 'due console runs entered by itself in a process without pcntl' => [self::WITHOUT_BRANCHES, false, [Tick::LINE, Tick::ENTERED, Tick::ALONE]];
-        yield 'due console still running from an earlier run is skipped' => [[], true, []];
+        yield 'due console runs entered by itself in a branch of the run, one not due waits' => [false, false, [Tick::LINE, Tick::ENTERED, Tick::ALONE]];
+        yield 'due console runs entered by itself in a process of a run without its own entry' => [true, false, [Tick::LINE, Tick::ENTERED, Tick::ALONE]];
+        yield 'due console still running from an earlier run is skipped' => [false, true, []];
     }
 
-    /**
-     * @param list<string> $settings
-     * @param list<string> $lines
-     */
+    /** @param list<string> $lines */
     #[DataProvider('runs')]
     #[Group('ACMS-CORE-1061')]
     #[Group('ACMS-CORE-1233')]
     #[Group('ACMS-CORE-1234')]
-    public function testRunStartsDueConsolesNotRunningYetAndLeavesThem(array $settings, bool $running, array $lines): void
+    public function testRunStartsDueConsolesNotRunningYetAndLeavesThem(bool $covered, bool $running, array $lines): void
     {
         $schedule = self::getContainer()->getParameter(Schedule::PARAMETER);
         self::assertIsArray($schedule);
@@ -66,28 +63,27 @@ final class ScheduleCommandTest extends KernelTestCase
         self::assertSame($fixtures, array_intersect_key($schedule, $fixtures), 'the schedule takes the cron of each scheduled console');
 
         $earlier = $running ? $this->console(Tick::NAME) : null;
-        $this->start($settings, $fixtures);
+        $this->start($covered, $fixtures);
         fclose($earlier ?? $this->console(Tick::NAME));
 
         self::assertSame($lines, file($this->log, \FILE_IGNORE_NEW_LINES | \FILE_SKIP_EMPTY_LINES));
     }
 
-    /** @return iterable<string, array{list<string>}> */
+    /** @return iterable<string, array{bool}> */
     public static function parents(): iterable
     {
-        yield 'branches of the run' => [[]];
-        yield 'processes without pcntl' => [self::WITHOUT_BRANCHES];
+        yield 'branches of the run' => [false];
+        yield 'processes of a run without its own entry' => [true];
     }
 
-    /** @param list<string> $settings */
     #[DataProvider('parents')]
     #[Group('ACMS-CORE-1231')]
-    public function testConsoleRecordsItsExitCodeAndOutcomeOutsideTheScheduleGoes(array $settings): void
+    public function testConsoleRecordsItsExitCodeAndOutcomeOutsideTheScheduleGoes(bool $covered): void
     {
         $files = new Filesystem();
         $files->dumpFile($this->outcomes.'/'.Dormant::NAME, "0\n");
         $files->dumpFile($this->outcomes.'/'.self::GONE, "1\n");
-        $this->start($settings, [Dormant::NAME => Dormant::CRON, Fault::NAME => Fault::CRON, Killed::NAME => Killed::CRON, Tick::NAME => Tick::CRON]);
+        $this->start($covered, [Dormant::NAME => Dormant::CRON, Fault::NAME => Fault::CRON, Killed::NAME => Killed::CRON, Tick::NAME => Tick::CRON]);
         foreach ([Fault::NAME, Killed::NAME, Tick::NAME] as $name) {
             fclose($this->console($name));
         }
@@ -101,14 +97,11 @@ final class ScheduleCommandTest extends KernelTestCase
         self::assertSame([Dormant::NAME => "0\n", Fault::NAME => "1\n", Killed::NAME => Killed::OUTCOME."\n", Tick::NAME => "0\n"], $recorded);
     }
 
-    /**
-     * @param list<string>          $settings
-     * @param array<string, string> $schedule
-     */
-    private function start(array $settings, array $schedule): void
+    /** @param array<string, string> $schedule */
+    private function start(bool $covered, array $schedule): void
     {
         $root = self::parameter('kernel.project_dir');
-        (new Process([\PHP_BINARY, ...$settings, self::RUN, $root, $this->log, $this->outcomes, json_encode($schedule, \JSON_THROW_ON_ERROR)], $root, timeout: self::TIMEOUT))->mustRun();
+        (new Process([\PHP_BINARY, self::RUN, $root, $this->log, $this->outcomes, json_encode($schedule, \JSON_THROW_ON_ERROR)], $root, $covered ? [Tree::COVERED => $root] : null, timeout: self::TIMEOUT))->mustRun();
     }
 
     /** @return resource */

@@ -30,7 +30,6 @@ final class ScheduleCommand
     private const SHELL = '/bin/sh';
     private const OUTCOME = '"$1" "$2" "$3"; printf "%s\n" "$?" > "$4/.$3" && mv -f "$4/.$3" "$4/$3"';
     private const PENDING = '.';
-    private const BRANCHING = ['pcntl_fork', 'pcntl_wait', 'posix_kill'];
     private const SIGNALLED = 128;
 
     /** @param array<string, string> $schedule */
@@ -66,7 +65,7 @@ final class ScheduleCommand
         }
 
         $entry = $GLOBALS[Tree::ENTERED] ?? null;
-        if (\is_resource($entry) && array_all(self::BRANCHING, static fn (string $function): bool => \function_exists($function))) {
+        if (\is_resource($entry)) {
             $this->branch($due, $entry, $output);
         } else {
             $this->start($due, $output);

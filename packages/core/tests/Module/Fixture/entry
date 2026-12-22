@@ -1,0 +1,3 @@
+#!/bin/sh
+flock -n var/lock/queue true && held=free || held=held
+printf '%s\n' "$$" "$held" "$COMPOSER_AUTH" "$@"

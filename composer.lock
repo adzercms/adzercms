@@ -482,7 +482,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/core",
-                "reference": "64d4c604142dc4afd018113d707e7580803e6078"
+                "reference": "960634779f3f9735c8a1544c361136bc83a6ade3"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -505,6 +505,8 @@
                 "ext-intl": "*",
                 "ext-mbstring": "*",
                 "ext-openssl": "*",
+                "ext-pcntl": "*",
+                "ext-posix": "*",
                 "ext-session": "*",
                 "ext-sodium": "*",
                 "ext-xmlwriter": "*",
@@ -557,8 +559,6 @@
             },
             "suggest": {
                 "ext-imagick": "photos of settings and module records",
-                "ext-pcntl": "scheduled jobs branched off the loaded run, together with ext-posix",
-                "ext-posix": "scheduled jobs branched off the loaded run, together with ext-pcntl",
                 "ext-zend-opcache": "bytecode cache reset by the first request after a code swap"
             },
             "bin": [

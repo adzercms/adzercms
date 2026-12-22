@@ -103,7 +103,7 @@ Add one line to the crontab of the user the site runs as; `/path` is the site di
 * * * * * /path/bin/php /path/bin/console adzercms:schedule
 ```
 
-- With the `pcntl` and `posix` extensions of the command-line PHP the jobs branch off the loaded run, and starting a job takes about a third of the CPU time; without them each job starts its own PHP
+- The command-line PHP needs the `pcntl` and `posix` extensions: the jobs branch off the loaded run, and a module operation runs Composer without a loaded site next to it
 - A site without git has no `adzercms.php`: put `PHP_BINARY=/usr/bin/php8.4` at the top of the crontab
 - Module operations need `composer` and `rsync` in the `PATH` of the crontab
 - Job times follow the PHP time zone of the site

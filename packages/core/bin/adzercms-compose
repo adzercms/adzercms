@@ -1,0 +1,8 @@
+#!/bin/sh
+set -u
+
+operation=${1:?operation} committed=${2?tree of HEAD} output=${3:?file of the output}
+shift 3
+code=0
+"$@" > "$output" 2>&1 || code=$?
+exec bin/php bin/console adzercms:modules --resume="$operation" --committed="$committed" --code="$code"
