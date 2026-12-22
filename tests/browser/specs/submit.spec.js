@@ -84,19 +84,17 @@ test('[ACMS-UI-0092] a fragment form answered by a move goes once until the page
     const button = page.locator('#record button[type="submit"]:not([name])');
     await expect(button).toBeVisible();
 
-    const held = await button.elementHandle();
-    const moving = page.waitForRequest((request) => new URL(request.url()).pathname === SENDING);
+    await button.evaluate((pressed) => document.addEventListener('htmx:afterRequest', () => setTimeout(() => {
+        pressed.click();
+        console.info(`progress ${document.querySelector('.running-bar.page') !== null}`);
+    }), { once: true }));
+    const pressed = page.waitForEvent('console', (message) => message.text().startsWith('progress '));
     await button.click();
     release();
-    await moving;
-    const progressing = await held.evaluate((pressed) => {
-        pressed.click();
-
-        return document.querySelector('.running-bar.page') !== null;
-    });
+    const progressing = (await pressed).text();
     arrive();
     await page.waitForURL(`**${SENDING}`);
-    expect(progressing, 'the progress stays until the page comes').toBe(true);
+    expect(progressing, 'the progress stays until the page comes').toBe('progress true');
     expect(sent, 'the press after the answer sends nothing').toHaveLength(1);
 });
 
