@@ -1,8 +1,20 @@
+const dns = require('dns');
+const { isIP } = require('net');
 const { defineConfig, devices } = require('@playwright/test');
 
 const baseURL = process.env.ADZERCMS_URL;
 if (!baseURL) {
     throw new Error('ADZERCMS_URL is not set: the runner gives the instance address');
+}
+
+const { hostname } = new URL(baseURL);
+const address = process.env.ADZERCMS_ADDRESS;
+if (address) {
+    const { lookup } = dns.promises;
+    const family = isIP(address);
+    dns.promises.lookup = (host, options) => (host === hostname
+        ? Promise.resolve(options.family === family ? [{ address, family }] : [])
+        : lookup(host, options));
 }
 
 module.exports = defineConfig({
@@ -12,9 +24,7 @@ module.exports = defineConfig({
     reporter: [['list']],
     use: {
         baseURL,
-        launchOptions: process.env.ADZERCMS_ADDRESS
-            ? { args: [`--host-resolver-rules=MAP ${new URL(baseURL).hostname} ${process.env.ADZERCMS_ADDRESS}`] }
-            : {},
+        launchOptions: address ? { args: [`--host-resolver-rules=MAP ${hostname} ${address}`] } : {},
         trace: 'retain-on-failure',
         actionTimeout: 15000,
         navigationTimeout: 30000,
