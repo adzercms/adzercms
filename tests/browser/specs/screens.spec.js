@@ -1,6 +1,8 @@
 const { test, expect } = require('@playwright/test');
 const { walk } = require('../crawl');
 
+const MIDDLE = 1024;
+
 const measure = () => {
     const width = document.documentElement.clientWidth;
     const scrolled = (el) => {
@@ -92,6 +94,18 @@ const laidOut = (faults) => async (page, path) => {
 
     if (facts.repeated.length > 0) {
         faults.push(`${path}: repeated id — ${facts.repeated.join(', ')}`);
+    }
+
+    const wide = page.viewportSize();
+    if (wide.width > MIDDLE) {
+        await page.setViewportSize({ ...wide, width: MIDDLE });
+        await page.evaluate(() => new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn))));
+        const { lists } = await page.evaluate(measure);
+        await page.setViewportSize(wide);
+
+        if (lists.length > 0) {
+            faults.push(`${path}: list scrolls sideways at ${MIDDLE}px — ${lists.join(', ')}`);
+        }
     }
 
     return false;

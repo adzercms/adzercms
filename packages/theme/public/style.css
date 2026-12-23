@@ -819,6 +819,9 @@ tbody tr:hover { background: var(--row-hover); }
 .clickable-row:hover { background: var(--picked); }
 
 .table-responsive { overflow-x: auto; margin-bottom: 1rem; }
+.is-tight :is(th, td) { white-space: normal; hyphens: auto; }
+.is-tight .badge { white-space: normal; hyphens: manual; }
+.is-narrow .hide-sm { display: none; }
 .clip { overflow-wrap: anywhere; }
 
 .sortable-header { padding: 0; user-select: none; }

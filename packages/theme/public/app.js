@@ -987,7 +987,20 @@ const seen = scope => {
 
 document.addEventListener('visibilitychange', report);
 
+const FITS = ['is-tight', 'is-narrow'];
+
+const lists = new ResizeObserver(entries => entries.forEach(({target}) => {
+    target.classList.remove(...FITS);
+    for (const step of FITS) {
+        if (target.scrollWidth <= target.clientWidth) {
+            break;
+        }
+        target.classList.add(step);
+    }
+}));
+
 const enhance = scope => {
+    scope.querySelectorAll('.table-responsive').forEach(list => lists.observe(list));
     seen(scope);
     editors(scope);
     conditionals(scope);
