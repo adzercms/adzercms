@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Pages\Entity;
 
+use AdzerCMS\Core\Http\RouteKey;
 use AdzerCMS\Pages\Repository\PageHeadRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -13,8 +14,6 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\UniqueConstraint(name: 'uniq_page_heads_page', columns: ['page'])]
 class PageHead
 {
-    public const PAGE = 512;
-
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -27,7 +26,7 @@ class PageHead
     private ?string $description = null;
 
     public function __construct(
-        #[ORM\Column(length: self::PAGE)]
+        #[ORM\Column(length: RouteKey::LENGTH)]
         private string $page,
     ) {
     }

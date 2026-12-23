@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Pages\Entity;
 
+use AdzerCMS\Core\Http\RouteKey;
 use AdzerCMS\Core\Ui\Placed;
 use AdzerCMS\Pages\Repository\MenuEntryRepository;
 use Doctrine\ORM\Mapping as ORM;
@@ -14,7 +15,6 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\UniqueConstraint(name: 'uniq_page_menu_section', columns: ['section'])]
 class MenuEntry implements Placed
 {
-    public const SECTION = 190;
     public const ADDRESS = 2048;
 
     #[ORM\Id]
@@ -29,7 +29,7 @@ class MenuEntry implements Placed
     #[ORM\JoinColumn(onDelete: 'CASCADE')]
     private ?Page $page = null;
 
-    #[ORM\Column(length: self::SECTION, nullable: true)]
+    #[ORM\Column(length: RouteKey::LENGTH, nullable: true)]
     private ?string $section = null;
 
     #[ORM\Column(length: Page::MENU, nullable: true)]

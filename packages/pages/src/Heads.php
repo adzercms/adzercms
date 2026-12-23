@@ -8,6 +8,7 @@ use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Contracts\Seo\Page as SeoPage;
 use AdzerCMS\Contracts\Seo\PageText;
 use AdzerCMS\Contracts\Seo\PageTexts;
+use AdzerCMS\Core\Http\RouteKey;
 use AdzerCMS\Core\Seo\PageMap;
 use AdzerCMS\Core\Text\TextValues;
 use AdzerCMS\Pages\Controller\PageController;
@@ -106,6 +107,6 @@ final readonly class Heads implements PageTexts
 
     private static function key(SeoPage $page): string
     {
-        return $page->route.([] === $page->parameters ? '' : '?'.rawurldecode(http_build_query($page->parameters, encoding_type: \PHP_QUERY_RFC3986)));
+        return RouteKey::of($page->route, $page->parameters);
     }
 }

@@ -8,6 +8,7 @@ use AdzerCMS\Contracts\Ui\MenuItem;
 use AdzerCMS\Contracts\Ui\SiteLink;
 use AdzerCMS\Contracts\Ui\SiteMenu;
 use AdzerCMS\Contracts\Ui\SiteSections;
+use AdzerCMS\Core\Http\RouteKey;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -64,13 +65,22 @@ final readonly class SiteNav
             array_push($items, ...$declared->sections());
         }
         usort($items, static fn (MenuItem $left, MenuItem $right): int => $left->weight <=> $right->weight);
-        $current = Menus::current($items, (string) ($this->requests->getMainRequest()?->attributes->get('_route') ?? ''));
+        $request = $this->requests->getMainRequest();
+        $current = Menus::current($items, (string) $request?->attributes->get('_route'), (array) $request?->attributes->get('_route_params'));
+        $opened = $request?->getBaseUrl().$request?->getPathInfo();
 
         $links = [];
         foreach ($items as $item) {
-            $links[$item->route] = new SiteLink($item->label->trans($this->translator), $this->urls->generate($item->route), $item === $current);
+            $links[RouteKey::of($item->route, $item->parameters, $item->fragment)] = new SiteLink($item->label->trans($this->translator), $this->address($item, $opened), $item === $current);
         }
 
         return $links;
+    }
+
+    private function address(MenuItem $item, string $opened): string
+    {
+        $path = $this->urls->generate($item->route, $item->parameters);
+
+        return null === $item->fragment ? $path : ($path === $opened ? '' : $path).'#'.$item->fragment;
     }
 }

@@ -8,7 +8,10 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 
 final readonly class MenuItem
 {
-    /** @param list<string> $routes */
+    /**
+     * @param list<string>              $routes
+     * @param array<string, string|int> $parameters
+     */
     public function __construct(
         public string $route,
         public TranslatableInterface $label,
@@ -19,6 +22,8 @@ final readonly class MenuItem
         public bool $dialog = false,
         public ?string $icon = null,
         public ?TranslatableInterface $short = null,
+        public array $parameters = [],
+        public ?string $fragment = null,
     ) {
     }
 }

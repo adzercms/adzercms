@@ -86,19 +86,22 @@ final class Menus implements ResetInterface
         return array_map(static fn (?TranslatableInterface $group, array $items): array => ['group' => $group, 'items' => $items], $labels, $entries);
     }
 
-    /** @param list<MenuItem> $items */
-    public static function current(array $items, string $route): ?MenuItem
+    /**
+     * @param list<MenuItem>       $items
+     * @param array<string, mixed> $parameters
+     */
+    public static function current(array $items, string $route, array $parameters = []): ?MenuItem
     {
         $current = null;
-        $longest = 0;
+        $closest = [0, 0];
         foreach ($items as $item) {
-            if ($route === $item->route) {
-                return $item;
+            if (null !== $item->fragment || array_intersect_key($parameters, $item->parameters) != $item->parameters) {
+                continue;
             }
-            foreach ($item->routes as $prefix) {
-                if (\strlen($prefix) > $longest && str_starts_with($route, $prefix)) {
-                    [$current, $longest] = [$item, \strlen($prefix)];
-                }
+            $lengths = array_map(\strlen(...), array_filter($item->routes, static fn (string $prefix): bool => str_starts_with($route, $prefix)));
+            $match = [$route === $item->route ? \PHP_INT_MAX : max([0, ...$lengths]), \count($item->parameters)];
+            if ($match[0] > 0 && $match > $closest) {
+                [$current, $closest] = [$item, $match];
             }
         }
 
