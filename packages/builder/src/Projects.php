@@ -86,6 +86,7 @@ final readonly class Projects
             foreach ($one['blocks'] as $position => $block) {
                 $record = new ProjectBlock($page, $block['type'], $block['values']);
                 $record->restyle($block['style']);
+                $record->mark($block['anchor'] ?? '', $block['window'] ?? false);
                 $record->place($position + 1);
                 $this->em->persist($record);
             }

@@ -1,4 +1,5 @@
-const ANCHOR = '#lead';
+import {anchored} from 'adzercms/anchors';
+
 const PARAMETER = /^lead([A-Z].*)$/;
 const HOLDER = '#lead, [data-lead-form]';
 const GUARD = '[data-lead-guard]';
@@ -58,27 +59,23 @@ const guard = holder => {
     return guarding.get(bare);
 };
 
-const anchored = link => link.hash === ANCHOR && link.origin === location.origin
-    && link.pathname === location.pathname && link.search === location.search;
-
 if (dialog) {
-    document.addEventListener('click', event => {
-        const opener = event.target.closest('[data-lead], a[href]');
-        if (opener && (opener.dataset.lead !== undefined || anchored(opener))) {
-            event.preventDefault();
-            open(opener.dataset.lead === undefined ? null : opener);
+    anchored((name, link) => {
+        if (name !== dialog.id) {
+            return false;
         }
+        open(link);
+
+        return true;
     });
 
-    const arrived = () => {
-        if (location.hash === ANCHOR) {
-            history.replaceState(history.state, '', location.pathname + location.search);
-            open(null);
+    document.addEventListener('click', event => {
+        const opener = event.target.closest('[data-lead]');
+        if (opener && !event.defaultPrevented) {
+            event.preventDefault();
+            open(opener);
         }
-    };
-
-    window.addEventListener('hashchange', arrived);
-    arrived();
+    });
 }
 
 document.addEventListener('focusin', event => {

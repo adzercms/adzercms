@@ -1258,7 +1258,7 @@
     <unit id="builder.refusal.link">
       <segment>
         <source>builder.refusal.link</source>
-        <target>Ссылка {link}: путь сайта от /, адрес http(s)://, mailto:, tel: либо #lead</target>
+        <target>Ссылка {link}: путь сайта от /, адрес http(s)://, mailto:, tel:, #lead либо # с именем блока этой страницы</target>
       </segment>
     </unit>
     <unit id="builder.refusal.name">
@@ -1501,6 +1501,12 @@
         <target>Ссылка</target>
       </segment>
     </unit>
+    <unit id="builder.trait.name">
+      <segment>
+        <source>builder.trait.name</source>
+        <target>Имя для ссылки</target>
+      </segment>
+    </unit>
     <unit id="builder.trait.picture">
       <segment>
         <source>builder.trait.picture</source>
@@ -1535,6 +1541,12 @@
       <segment>
         <source>builder.trait.video</source>
         <target>Ссылка на видео</target>
+      </segment>
+    </unit>
+    <unit id="builder.trait.window">
+      <segment>
+        <source>builder.trait.window</source>
+        <target>Показывать окном</target>
       </segment>
     </unit>
     <unit id="builder.trait.zoom">

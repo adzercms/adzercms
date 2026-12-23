@@ -14,3 +14,4 @@ const watch = () => document.getAnimations()
 document.documentElement.dataset.appears = '';
 watch();
 addEventListener('resize', watch);
+new MutationObserver(watch).observe(document.body, {subtree: true, attributeFilter: ['open']});

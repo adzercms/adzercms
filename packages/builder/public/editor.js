@@ -128,6 +128,10 @@ const LEVEL = /^site-heading-(\d)$/;
 const NAMED = `h1.${HEADING}, h2.${HEADING}, .${HEADING}-1`;
 const TITLE = 'site-title';
 const AWAY = 'data-away';
+const NAME = 'data-name';
+const WINDOW = 'data-framed';
+const FRAMED = 'window';
+const ANCHORS = 'builder-anchors';
 const HOVERED = {[TEXT]: LINK_HOVER, [PICTURE]: HOVER, [ICON]: HOVER, [HINT]: HOVER, [BUTTON]: HOVER, [RECTANGLE]: HOVER, [CIRCLE]: HOVER, [BOX]: HOVER};
 
 const root = document.querySelector('[data-builder]');
@@ -165,6 +169,7 @@ byProperty[VEIL].keywords.forEach(word => Object.assign(word, {css: LOOKS[word.i
 const painters = listed.filter(({kind}) => [PHOTO, GRADIENT].includes(kind)).map(({carrier}) => carrier);
 const gradient = listed.find(({kind}) => kind === GRADIENT).carrier;
 const placement = sectors.find(({id}) => id === PLACE).properties.map(({property}) => property);
+const framing = sectors.find(({id}) => id === FRAMED).properties.map(({carrier}) => carrier);
 const cast = JSON.parse(root.dataset.shadow);
 const faces = JSON.parse(root.dataset.faces);
 const anchors = new Set(blocks.map(block => block.anchor));
@@ -199,11 +204,27 @@ const holder = end.parentElement;
 
 const attributes = element => Object.fromEntries([...element.attributes].map(({name, value}) => [name, value]));
 
+const marked = ({name, window: framed}) => ({...(name ? {[NAME]: name} : {}), ...(framed ? {[WINDOW]: ''} : {})});
+
+const nameOf = component => component.getAttributes()[NAME] ?? '';
+
+const windowed = component => WINDOW in component.getAttributes();
+
+const unnamed = () => {
+    const taken = new Set(placed().map(nameOf));
+    let number = 1;
+    while (taken.has(`${FRAMED}-${number}`)) {
+        number++;
+    }
+
+    return `${FRAMED}-${number}`;
+};
+
 const absent = block => {
     const note = document.createElement('p');
     note.textContent = `${block.label}: ${root.dataset.unavailable}`;
 
-    return {type: BLOCK, tagName: 'section', attributes: {id: block.anchor, class: UNAVAILABLE}, content: note.outerHTML, name: block.label, block};
+    return {type: BLOCK, tagName: 'section', attributes: {id: block.anchor, class: UNAVAILABLE, ...marked(block)}, content: note.outerHTML, name: block.label, block};
 };
 
 const outside = own => (own[LINK] ?? '').startsWith(OUTSIDE);
@@ -265,6 +286,17 @@ const emblem = name => [...emblems.querySelector(`[data-emblem="${name}"]`).chil
 const inert = nodes => nodes.filter(node => !node.matches(SKIPPED)).map(node => Object.assign(node.cloneNode(true), {inert: true}));
 
 const lead = () => inert([...root.querySelector('[data-lead-drawing]').content.children]);
+
+const nominal = {name: NAME, label: traits.name};
+
+const standing = {
+    type: FLAG,
+    name: WINDOW,
+    label: traits.window,
+    fits: () => true,
+    getValue: ({component}) => windowed(component),
+    setValue: ({component, value}) => (value ? component.addAttributes(marked({name: nameOf(component) || unnamed(), window: true})) : component.removeAttributes(WINDOW)),
+};
 
 const picked = {type: 'button', name: EMBLEM, label: false, text: traits.icon, full: true, command: () => emblems.showModal()};
 
@@ -458,7 +490,7 @@ const place = (component, state) => {
     drawn.set(component, stateOf(block));
     editor.UndoManager.skip(() => {
         component.components(components);
-        component.setAttributes({...own, id: component.getId()});
+        component.setAttributes({...own, ...marked({name: nameOf(component), window: windowed(component)}), id: component.getId()});
         component.set({block});
     });
 };
@@ -472,7 +504,7 @@ const redraw = async component => {
     }
     if (!drawings.has(state)) {
         try {
-            const response = await send(kind.draw, {stored: JSON.stringify(values), first: placed()[0] === component ? '1' : ''});
+            const response = await send(kind.draw, {stored: JSON.stringify(values), first: leading() === component ? '1' : ''});
             const answer = await response.text();
             if (!response.ok) {
                 status(reason(answer), true);
@@ -499,7 +531,9 @@ const ready = block => {
     }
     drawings.set(stateOf(block), {values: block.values, node});
 
-    return {type: BLOCK, tagName: node.localName, ...shape(node, block), name: block.label, block};
+    const {attributes: own, components} = shape(node, block);
+
+    return {type: BLOCK, tagName: node.localName, attributes: {...own, ...marked(block)}, components, name: block.label, block};
 };
 
 const part = node => {
@@ -567,6 +601,7 @@ const field = ({carrier, label, kind, keywords, units, signed, still, hovers}) =
     fixedValues: keywords.map(({id}) => id),
     isVisible: ({component, sector}) => (editor.SelectorManager.getState() ? hovers : still && !component.get('unstylable')?.includes(carrier))
         && (![ANGLE, STOPS].includes(kind) || sector.getProperty(gradient).getProperty(SHAPE).getValue().includes(`var(${carrier})`))
+        && (!framing.includes(carrier) || windowed(component))
         && (carrier !== DELAY || !['', 'none'].includes(sector.getProperty(APPEAR).getValue())),
     ...{
         color: {type: 'color', colorPicker: {showAlpha: true}},
@@ -626,7 +661,7 @@ const field = ({carrier, label, kind, keywords, units, signed, still, hovers}) =
 });
 
 const fill = (component, entry = component.get('block'), at = null, carried = null) => {
-    const first = component ? placed()[0] === component : !container().components().some((one, index) => index < at && one.get('type') === BLOCK);
+    const first = component ? leading() === component : !entry.window && !container().components().some((one, index) => index < at && one.get('type') === BLOCK && !windowed(one));
     editing = {component, entry, at, carried};
     htmx.ajax('POST', component ? entry.dialog : entry.place ?? entry.dialog ?? entry.draw, {target: '#record', values: {[TOKEN]: token(), stored: JSON.stringify(component || entry.place ? entry.values : {}), first: first ? '1' : ''}});
 };
@@ -642,7 +677,7 @@ const filled = answer => {
     } else {
         const block = {style: {}, ...entry, values: carried ? {...values, elements: JSON.stringify([carried])} : values, id: null, anchor: `${FRESH}${++fresh}`};
         const {attributes: own, components} = shape(node, block);
-        const [added] = container().append({type: BLOCK, tagName: node.localName, name: block.label, attributes: {...own, id: block.anchor}, components, block}, {at});
+        const [added] = container().append({type: BLOCK, tagName: node.localName, name: block.label, attributes: {...own, ...(entry.window ? marked({name: unnamed(), window: true}) : {}), id: block.anchor}, components, block}, {at});
         dressed(added);
         editor.select(added);
         if (carried) {
@@ -696,9 +731,9 @@ const portray = async () => {
     }
 };
 
-const shelve = ({id, name, type, values, style, question, drop}) => {
+const shelve = ({id, name, type, values, style, window: framed, question, drop}) => {
     const kind = kinds.find(one => one.type === type);
-    const entry = {...kind, values, style, place: kind.draw};
+    const entry = {...kind, values, style, window: framed, place: kind.draw};
     const label = document.createElement('span');
     label.textContent = name;
     shelved.set(String(id), entry);
@@ -1120,7 +1155,7 @@ const setup = editor => {
     types.addType(PART, {model: {defaults: LOCKED}});
     types.addType(BLOCKS, {model: {defaults: {...LOCKED, layerable: true, droppable: source => source.get('type') === BLOCK || (loose && ELEMENTS.has(source.get('type')))}}});
     types.addType(BLOCK, {model: {
-        defaults: {draggable: (source, target) => target.get('type') === BLOCKS, droppable: false, copyable: false, editable: false, unstylable: placement, traits: []},
+        defaults: {draggable: (source, target) => target.get('type') === BLOCKS, droppable: false, copyable: false, editable: false, unstylable: placement, traits: [nominal, standing]},
         init() {
             this.set('toolbar', [
                 ...(this.get('block').dialog ? [item('edit', VALUES)] : []),
@@ -1249,8 +1284,9 @@ const setup = editor => {
             previewed(elInput, trait.getValue());
         },
     });
-    editor.I18n.addMessages({[editor.I18n.getLocale()]: {traitManager: {traits: {attributes: {[LINK]: {placeholder: ADDRESSES}}}}}});
+    editor.I18n.addMessages({[editor.I18n.getLocale()]: {traitManager: {traits: {attributes: {[LINK]: {placeholder: ADDRESSES, list: ANCHORS}}}}}});
     editor.on('component:update:attributes component:update:classes', component => component.getTraits().forEach(trait => trait.view?.postUpdate()));
+    editor.on(`component:update:attributes:${WINDOW}`, () => editor.StyleManager.upAll());
 
     editor.Commands.add('tlb-delete', {run: ed => {
         const component = ed.getSelected();
@@ -1279,6 +1315,10 @@ const setup = editor => {
         const component = ed.getSelected();
         const copy = component.clone();
         copy.set('block', {...component.get('block'), id: null, anchor: copy.getId()});
+        copy.removeAttributes(NAME);
+        if (windowed(copy)) {
+            copy.addAttributes({[NAME]: unnamed()});
+        }
         ed.select(container().append(copy, {at: component.index() + 1})[0]);
     }});
     editor.Commands.add(KEEP, {run: ed => {
@@ -1440,6 +1480,7 @@ const setup = editor => {
         properties.hidden = !selected?.getTraits().length;
         design.hidden = !selected?.get('stylable');
         settings.hidden = Boolean(selected);
+        document.getElementById(ANCHORS).replaceChildren(...places().map(([value, label]) => Object.assign(document.createElement('option'), {value: `#${value}`, label})));
         const own = HOVERED[selected?.get('type')];
         states.hidden = !own;
         for (const button of states.querySelectorAll('[data-state]')) {
@@ -1493,7 +1534,7 @@ const setup = editor => {
         const eyes = () => placed().forEach(component => component.viewLayer?.updateVisibility());
         editor.on(`styleable:change:${VEIL} undo redo device:select`, eyes);
         eyes();
-        editor.on('component:add component:remove component:update:classes undo redo', () => queueMicrotask(entitle));
+        editor.on('component:add component:remove component:update:classes component:update:attributes undo redo', () => queueMicrotask(entitle));
         entitle();
         kinds.forEach(kind => lay({libraryType: kind.type}, kind.category.id, kind));
         JSON.parse(root.dataset.saved).forEach(shelve);
@@ -1521,7 +1562,7 @@ const editor = grapesjs.init({
     panels: {defaults: []},
     protectedCss: '',
     canvas: {styles: [...page.head.querySelectorAll(SHEETS)].map(link => link.href)},
-    canvasCss: `${root.dataset.base}@property ${VEIL}{syntax:"*";inherits:false;initial-value:none}[data-gjs-type="${BLOCK}"],[${KEY}]{mask-image:var(${VEIL})}[${KEY}].${HEADING}>p{margin:0}[${AWAY}] .${HEADING}{display:none}[${AWAY}]:not(.${TITLE}){padding-block:0}.${UNAVAILABLE}{padding:1rem;border:1px dashed;opacity:.6}.${FREE_BODY}:empty,[data-gjs-type="${BOX}"]:empty,[data-gjs-type="${VIDEO}"]:empty,[data-gjs-type="${GALLERY}"]:empty,[data-gjs-type="${LEAD}"]:empty{min-height:3rem;outline:1px dashed}[data-gjs-type="${VIDEO}"]>iframe{pointer-events:none}.${FREE_BODY}:empty{min-height:20rem}[${PATH}]{cursor:text}[${PATH}]:hover{outline:1px dashed;outline-offset:4px}[${PATH}][contenteditable]{outline:1px solid;outline-offset:4px;white-space:pre-wrap}`,
+    canvasCss: `${root.dataset.base}@property ${VEIL}{syntax:"*";inherits:false;initial-value:none}[data-gjs-type="${BLOCK}"],[${KEY}]{mask-image:var(${VEIL})}[${KEY}].${HEADING}>p{margin:0}[${AWAY}] .${HEADING}{display:none}[${AWAY}]:not(.${TITLE}){padding-block:0}.${UNAVAILABLE}{padding:1rem;border:1px dashed;opacity:.6}.${FREE_BODY}:empty,[data-gjs-type="${BOX}"]:empty,[data-gjs-type="${VIDEO}"]:empty,[data-gjs-type="${GALLERY}"]:empty,[data-gjs-type="${LEAD}"]:empty{min-height:3rem;outline:1px dashed}[data-gjs-type="${VIDEO}"]>iframe{pointer-events:none}.${FREE_BODY}:empty{min-height:20rem}[${PATH}]{cursor:text}[${PATH}]:hover{outline:1px dashed;outline-offset:4px}[${PATH}][contenteditable]{outline:1px solid;outline-offset:4px;white-space:pre-wrap}[data-gjs-type="${BLOCK}"][${WINDOW}]{width:calc(100% - 2rem);margin-block:4rem;box-shadow:0 0 0 2rem var(--backdrop)}`,
     deviceManager: {default: screens[0].id, devices: screens.map(({id, media, width}) => ({id, name: id, width: `${width}px`, widthMedia: media ? `${media}px` : ''}))},
     mediaCondition: 'max-width',
     domComponents: {disableTextInnerChilds: child => !child.is(PASSAGE)},
@@ -1542,10 +1583,12 @@ const editor = grapesjs.init({
 
 const container = () => editor.getWrapper().findType(BLOCKS)[0];
 const placed = () => container().components().filter(component => component.get('type') === BLOCK);
+const leading = () => placed().find(component => !windowed(component));
+const places = () => [...elements.filter(({kind, offered}) => kind === 'lead' && offered).map(({kind, label}) => [kind, label]), ...placed().filter(nameOf).map(component => [nameOf(component), component.get('block').label])];
 const entitle = () => {
     const title = container().components().find(one => one.getClasses().includes(TITLE))?.getEl();
     if (title) {
-        const first = placed().find(one => kinds.some(({type}) => type === one.get('block').type))?.getEl();
+        const first = placed().find(one => !windowed(one) && kinds.some(({type}) => type === one.get('block').type))?.getEl();
         const named = Boolean(first?.querySelector(NAMED));
         title.classList.toggle(TITLE, !named || Boolean(title.querySelector('nav')));
         title.toggleAttribute(AWAY, named);
@@ -1587,7 +1630,7 @@ const valuesOf = component => {
 const documentOf = () => ({version, settings: Object.fromEntries(new FormData(fields)), blocks: placed().map(component => {
     const {id, type} = component.get('block');
 
-    return {id, type, values: valuesOf(component), style: styleOf(component)};
+    return {id, type, values: valuesOf(component), style: styleOf(component), name: nameOf(component), window: windowed(component)};
 })});
 const dirty = () => Boolean(editor.getEditing()) || JSON.stringify(documentOf()) !== saved;
 
@@ -1712,7 +1755,7 @@ naming.addEventListener('submit', async event => {
     const button = event.submitter;
     button.disabled = true;
     try {
-        const response = await send(root.dataset.keep, {name: naming.elements.name.value, type: kept.get('block').type, values: JSON.stringify(valuesOf(kept)), style: JSON.stringify(styleOf(kept))});
+        const response = await send(root.dataset.keep, {name: naming.elements.name.value, type: kept.get('block').type, values: JSON.stringify(valuesOf(kept)), style: JSON.stringify(styleOf(kept)), window: windowed(kept) ? '1' : ''});
         const answer = await response.json();
         if (response.ok) {
             shelve(answer);

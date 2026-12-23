@@ -39,6 +39,10 @@ trait Templates
         $picture = self::service(ProjectAlbums::class)->of($home->getProject())->store($this->picture('hero.png'));
         $this->em->persist(new ProjectBlock($home, 'hero', ['title' => 'Fiber', 'picture' => $picture]));
         $this->em->persist(new ProjectBlock($about, 'text', ['title' => 'Our team', 'text' => 'Fiber since 2020']));
+        $promo = new ProjectBlock($about, 'text', ['title' => 'A week free']);
+        $promo->mark('promo', true);
+        $promo->place(1);
+        $this->em->persist($promo);
         $this->em->flush();
 
         return $home;

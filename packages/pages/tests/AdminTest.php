@@ -398,6 +398,8 @@ final class AdminTest extends SchemaTestCase
         self::assertSame(self::phrase(t('pages.refusal.menu_target')), trim($refused->filter('.field-refusal')->text()));
         $refused = $this->post($menu.'/new', [MenuForm::TARGET => MenuForm::LINK, MenuForm::LABEL => '', MenuForm::ADDRESS => 'ftp://plans']);
         self::assertCount(2, $refused->filter('.field-refusal'), 'a link needs a label and an address of a button');
+        $refused = $this->post($menu.'/new', [MenuForm::TARGET => MenuForm::LINK, MenuForm::LABEL => 'Plans', MenuForm::ADDRESS => '#tariffs']);
+        self::assertSame(self::phrase(t('pages.refusal.menu_link')), trim($refused->filter('.field-refusal')->text()), 'an item of every page names the page of its block');
         $this->post($menu.'/new', [MenuForm::TARGET => MenuForm::LINK, MenuForm::LABEL => 'Channel', MenuForm::ADDRESS => 'https://t.me/village']);
 
         self::assertSame(

@@ -19,9 +19,19 @@ enum Group: string implements Titled
     case Size = 'size';
     case Visibility = 'visibility';
     case Appearance = 'appearance';
+    case Window = 'window';
 
     public function label(): TranslatableInterface
     {
         return t('pages.style.group.'.$this->value);
+    }
+
+    public function fits(bool $block): bool
+    {
+        return match ($this) {
+            self::Place => !$block,
+            self::Window => $block,
+            default => true,
+        };
     }
 }

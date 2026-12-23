@@ -236,6 +236,7 @@ final class StyleTest extends SchemaTestCase
         yield 'property outside the list' => [['' => ['desktop' => ['display' => 'none']]]];
         yield 'placement outside its words' => [['title' => ['desktop' => ['position' => 'fixed']]]];
         yield 'place of the block itself' => [['' => ['desktop' => ['left' => '10%']]]];
+        yield 'shade of a window at an element' => [['title' => ['desktop' => ['--backdrop' => '#000000']]]];
         yield 'rotation of the block itself' => [['' => ['desktop' => ['rotate' => '10deg']]]];
         yield 'rotation of the state' => [['title:hover' => ['desktop' => ['rotate' => '10deg']]]];
         yield 'shadow without its color' => [['' => ['desktop' => ['box-shadow' => '0px 4px 20px 0px']]]];

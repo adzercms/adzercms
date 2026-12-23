@@ -6,20 +6,15 @@ namespace AdzerCMS\Builder;
 
 use AdzerCMS\Pages\Entity\BlockRecord;
 
+/** @phpstan-import-type FileBlock from ProjectFile */
 final class VersionBlock extends BlockRecord
 {
-    /**
-     * @param array<string, string>                               $values
-     * @param array<string, array<string, array<string, string>>> $style
-     */
-    public function __construct(
-        private readonly int $number,
-        string $type,
-        array $values,
-        array $style,
-    ) {
-        parent::__construct($type, $values);
-        $this->restyle($style);
+    /** @param FileBlock $block */
+    public function __construct(private readonly int $number, array $block)
+    {
+        parent::__construct($block['type'], $block['values']);
+        $this->restyle($block['style']);
+        $this->mark($block['anchor'] ?? '', $block['window'] ?? false);
     }
 
     public function getId(): int

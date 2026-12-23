@@ -379,6 +379,18 @@
         <target>{title}</target>
       </segment>
     </unit>
+    <unit id="pages.refusal.anchor">
+      <segment>
+        <source>pages.refusal.anchor</source>
+        <target>Имя блока {name}: строчные латинские буквы, цифры и дефис, первая — буква, до {limit} знаков; lead и block- с номером заняты сайтом</target>
+      </segment>
+    </unit>
+    <unit id="pages.refusal.anchor_taken">
+      <segment>
+        <source>pages.refusal.anchor_taken</source>
+        <target>Имя {name} — у двух блоков страницы: оставьте его одному</target>
+      </segment>
+    </unit>
     <unit id="pages.refusal.former">
       <segment>
         <source>pages.refusal.former</source>
@@ -388,13 +400,19 @@
     <unit id="pages.refusal.link">
       <segment>
         <source>pages.refusal.link</source>
-        <target>{field}: путь сайта от /, адрес https:// либо #lead</target>
+        <target>{field}: путь сайта от /, адрес https://, #lead либо # с именем блока этой страницы</target>
       </segment>
     </unit>
     <unit id="pages.refusal.menu_label">
       <segment>
         <source>pages.refusal.menu_label</source>
         <target>Подпись пункта меню: до {limit} знаков</target>
+      </segment>
+    </unit>
+    <unit id="pages.refusal.menu_link">
+      <segment>
+        <source>pages.refusal.menu_link</source>
+        <target>Адрес: путь сайта от /, адрес https:// либо #lead, к блоку страницы — её путь с # и именем блока</target>
       </segment>
     </unit>
     <unit id="pages.refusal.menu_link_label">
@@ -455,6 +473,12 @@
       <segment>
         <source>pages.style.--appear</source>
         <target>Вид</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.--backdrop">
+      <segment>
+        <source>pages.style.--backdrop</source>
+        <target>Затемнение страницы</target>
       </segment>
     </unit>
     <unit id="pages.style.--gradient">
@@ -635,6 +659,12 @@
       <segment>
         <source>pages.style.group.visibility</source>
         <target>Видимость</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.group.window">
+      <segment>
+        <source>pages.style.group.window</source>
+        <target>Окно</target>
       </segment>
     </unit>
     <unit id="pages.style.height">
@@ -1085,6 +1115,12 @@
       <segment>
         <source>pages.tab.pages</source>
         <target>Страницы</target>
+      </segment>
+    </unit>
+    <unit id="pages.window">
+      <segment>
+        <source>pages.window</source>
+        <target>Окно</target>
       </segment>
     </unit>
   </file>

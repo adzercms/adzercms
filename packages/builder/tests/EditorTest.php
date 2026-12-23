@@ -12,6 +12,7 @@ use AdzerCMS\Core\Tests\Browser;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Leads\Intake;
 use AdzerCMS\Leads\Repository\LeadRepository;
+use AdzerCMS\Pages\Entity\BlockRecord;
 use AdzerCMS\Pages\Entity\Page;
 use AdzerCMS\Pages\Entity\PageBlock;
 use AdzerCMS\Pages\Pictures;
@@ -48,8 +49,8 @@ final class EditorTest extends SchemaTestCase
         self::assertResponseIsSuccessful();
         $builder = $editor->filter('[data-builder]');
         self::assertEquals([
-            ['id' => $text->getId(), 'anchor' => 'block-'.$text->getId(), 'type' => 'text', 'label' => self::phrase(t('pages.block.text')), 'available' => true, 'question' => self::phrase(t('pages.block.drop_confirm', ['type' => self::phrase(t('pages.block.text'))])), 'values' => ['title' => 'About us', 'text' => 'We build networks'], 'style' => [], 'dialog' => '/admin/pages/'.$page->getId().'/builder/types/text'],
-            ['id' => $retired->getId(), 'anchor' => 'block-'.$retired->getId(), 'type' => 'retired', 'label' => 'retired', 'available' => false, 'question' => self::phrase(t('pages.block.drop_confirm', ['type' => 'retired'])), 'values' => ['title' => 'Gone'], 'style' => [], 'dialog' => null],
+            ['id' => $text->getId(), 'anchor' => 'block-'.$text->getId(), 'type' => 'text', 'label' => self::phrase(t('pages.block.text')), 'available' => true, 'question' => self::phrase(t('pages.block.drop_confirm', ['type' => self::phrase(t('pages.block.text'))])), 'values' => ['title' => 'About us', 'text' => 'We build networks'], 'style' => [], 'name' => '', 'window' => false, 'dialog' => '/admin/pages/'.$page->getId().'/builder/types/text'],
+            ['id' => $retired->getId(), 'anchor' => 'block-'.$retired->getId(), 'type' => 'retired', 'label' => 'retired', 'available' => false, 'question' => self::phrase(t('pages.block.drop_confirm', ['type' => 'retired'])), 'values' => ['title' => 'Gone'], 'style' => [], 'name' => '', 'window' => false, 'dialog' => null],
         ], json_decode((string) $builder->attr('data-blocks'), true), 'the editor takes the blocks of the page in order with their values, a block of a removed module too');
         $types = array_column(json_decode((string) $builder->attr('data-types'), true), 'dialog', 'type');
         self::assertSame('/admin/pages/'.$page->getId().'/builder/types/hero', $types['hero'] ?? null, 'the panel of blocks carries the types of the enabled modules');
@@ -316,6 +317,51 @@ final class EditorTest extends SchemaTestCase
         self::assertResponseStatusCodeSame(422);
         self::assertSame(['message' => self::phrase(t('pages.refusal.style'))], json_decode((string) $this->client->getResponse()->getContent(), true), 'saving checks the style against its list');
         self::assertEquals($style, $this->reread($text)->getStyle());
+    }
+
+    #[Group('ACMS-BLD-0070')]
+    #[Group('ACMS-PAGE-0049')]
+    #[Group('ACMS-PAGE-0050')]
+    #[Group('ACMS-PAGE-0051')]
+    #[Group('ACMS-FLOW-0022')]
+    #[Group('ACMS-US-0077')]
+    public function testOwnerNamesBlocksAndMakesOneTheWindowALinkOpens(): void
+    {
+        [$page, [$text]] = $this->page(['text' => ['title' => 'About us', 'text' => 'We build networks']]);
+        $editor = '/admin/pages/'.$page->getId().'/builder';
+        $version = $this->client->request('GET', $editor)->filter('[data-builder]')->attr('data-version');
+        $kept = ['id' => $text->getId(), 'values' => $text->getValues(), 'style' => [], 'name' => 'promo', 'window' => true];
+        $call = ['id' => null, 'type' => 'call', 'values' => ['title' => 'Connect', 'button' => 'Promo', 'link' => '#promo'], 'style' => [], 'name' => 'connect-now', 'window' => false];
+        $save = fn (?string $version, array $blocks): Crawler => $this->post($editor, ['document' => json_encode(['version' => $version, 'settings' => self::SETTINGS, 'blocks' => $blocks])]);
+
+        $refusals = [
+            'promo' => t('pages.refusal.anchor_taken', ['name' => 'promo']),
+            'lead' => t('pages.refusal.anchor', ['name' => 'lead', 'limit' => BlockRecord::ANCHOR]),
+            'block-7' => t('pages.refusal.anchor', ['name' => 'block-7', 'limit' => BlockRecord::ANCHOR]),
+            'Our prices' => t('pages.refusal.anchor', ['name' => 'Our prices', 'limit' => BlockRecord::ANCHOR]),
+        ];
+        foreach ($refusals as $name => $reason) {
+            $save($version, [$kept, ['name' => $name] + $call]);
+            self::assertResponseStatusCodeSame(422);
+            self::assertSame(['message' => self::phrase($reason)], json_decode((string) $this->client->getResponse()->getContent(), true));
+        }
+
+        $save($version, [$kept, $call]);
+        self::assertResponseIsSuccessful();
+        $saved = json_decode((string) $this->client->getResponse()->getContent(), true);
+        self::assertSame(['promo', 'connect-now'], array_column($saved['blocks'], 'anchor'));
+        $builder = $this->client->request('GET', $editor)->filter('[data-builder]');
+        self::assertSame($saved['version'], $builder->attr('data-version'));
+        self::assertSame([['promo', true], ['connect-now', false]], array_map(static fn (array $block): array => [$block['name'], $block['window']], json_decode((string) $builder->attr('data-blocks'), true)));
+        $frame = $this->client->request('GET', (string) $builder->attr('data-frame'));
+        self::assertSame(['connect-now', 'promo'], $frame->filter('.site-main > section')->each(static fn (Crawler $block): ?string => $block->attr('id')), 'the canvas takes a window as a block without its dialog');
+
+        $site = $this->client->request('GET', '/tariffs');
+        self::assertSame(['#promo', 'About us'], [$site->filter('#connect-now a.button')->attr('href'), $site->filter('dialog.site-window #promo .site-heading')->text()]);
+
+        $save($saved['version'], [['name' => '', 'window' => false] + $kept]);
+        self::assertResponseIsSuccessful();
+        self::assertSame(['block-'.$text->getId(), 0], [$this->client->request('GET', '/tariffs')->filter('.site-text')->attr('id'), $this->client->getCrawler()->filter('dialog.site-window')->count()], 'a block without a name goes by its number');
     }
 
     #[Group('ACMS-BLD-0004')]

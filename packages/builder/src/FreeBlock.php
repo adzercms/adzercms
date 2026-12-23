@@ -10,11 +10,11 @@ use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Ui\WebLink;
 use AdzerCMS\Leads\LeadForm;
 use AdzerCMS\Pages\Album;
+use AdzerCMS\Pages\Anchor;
 use AdzerCMS\Pages\Block;
 use AdzerCMS\Pages\BlockStyle;
 use AdzerCMS\Pages\Category;
 use AdzerCMS\Pages\Headed;
-use AdzerCMS\Pages\Type\Button;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
 use function Symfony\Component\Translation\t;
@@ -154,7 +154,7 @@ final readonly class FreeBlock implements Block, Headed
     public static function link(string $link): bool
     {
         return 1 !== preg_match(self::SPACE, $link) && (
-            Button::LEAD === $link
+            Anchor::linked($link)
             || WebLink::valid($link)
             || (str_starts_with($link, self::MAIL) && null !== ContactKind::Email->normalize(substr($link, \strlen(self::MAIL))))
             || 1 === preg_match(self::PHONE, $link)

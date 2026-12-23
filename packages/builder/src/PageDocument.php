@@ -6,6 +6,7 @@ namespace AdzerCMS\Builder;
 
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Pages\Album;
+use AdzerCMS\Pages\Anchor;
 use AdzerCMS\Pages\Block;
 use AdzerCMS\Pages\BlockForm;
 use AdzerCMS\Pages\Blocks;
@@ -28,6 +29,8 @@ final readonly class PageDocument
     public const TYPE = 'type';
     public const VALUES = 'values';
     public const STYLE = 'style';
+    public const NAME = 'name';
+    public const WINDOW = 'window';
 
     private const DIGEST = 'xxh128';
 
@@ -39,17 +42,19 @@ final readonly class PageDocument
     ) {
     }
 
-    /** @return array{version: string, blocks: list<array{id: int, anchor: string, type: string, label: string, available: bool, question: string, values: array<string, string>, style: array<string, array<string, array<string, string>>>}>} */
+    /** @return array{version: string, blocks: list<array{id: int, anchor: string, type: string, label: string, available: bool, question: string, values: array<string, string>, style: array<string, array<string, array<string, string>>>, name: string, window: bool}>} */
     public function open(Document $document): array
     {
         $blocks = $document->blocks();
 
         return [self::VERSION => self::version($document->settings(), $blocks), self::BLOCKS => array_map(fn (BlockRecord $block): array => [
             self::ID => (int) $block->getId(),
-            'anchor' => BlockStyle::anchor($block),
+            'anchor' => Anchor::of($block),
             ...$this->entry($block->getType()),
             self::VALUES => $block->getValues(),
             self::STYLE => $block->getStyle(),
+            self::NAME => $block->getAnchor() ?? '',
+            self::WINDOW => $block->isWindowed(),
         ], $blocks)];
     }
 
@@ -90,7 +95,7 @@ final readonly class PageDocument
             $kept[] = $one;
             $seen += null === $one[0]->getId() ? [] : [$one[0]->getId() => true];
         }
-        $refusal = $document->sizeRefusal(array_map(static fn (array $one): array => [$one[1], $one[2]], $kept));
+        $refusal = Anchor::refusal(array_column($kept, 3)) ?? $document->sizeRefusal(array_map(static fn (array $one): array => [$one[1], $one[2]], $kept));
         if (null !== $refusal) {
             return $refusal;
         }
@@ -101,11 +106,12 @@ final readonly class PageDocument
 
         $before = [...PhotoAlbum::records($stored), ...array_values($opened)];
         $placed = [];
-        foreach ($kept as [$block, $values, $style]) {
+        foreach ($kept as [$block, $values, $style, $name, $window]) {
             $placed[] = $block;
             $block->place(\count($placed));
             $block->fill($values);
             $block->restyle($style);
+            $block->mark($name, $window);
             $this->em->persist($block);
         }
         foreach (array_diff_key($stored, $seen) as $block) {
@@ -138,7 +144,7 @@ final readonly class PageDocument
      * @param array<mixed>            $entry
      * @param array<int, BlockRecord> $left
      *
-     * @return array{BlockRecord, array<string, string>, array<string, array<string, array<string, string>>>}|Refusal
+     * @return array{BlockRecord, array<string, string>, array<string, array<string, array<string, string>>>, string, bool}|Refusal
      */
     private function entered(Document $document, array $entry, array $left): array|Refusal
     {
@@ -146,30 +152,21 @@ final readonly class PageDocument
         $style = $entry[self::STYLE] ?? null;
         $id = $entry[self::ID] ?? null;
         $key = $entry[self::TYPE] ?? null;
+        $name = $entry[self::NAME] ?? '';
+        $window = $entry[self::WINDOW] ?? false;
         $block = \is_int($id) ? $left[$id] ?? null : null;
         $type = null === $id && \is_string($key) ? $this->types->find($key) : null;
-        if (null !== $values && \is_array($style) && null !== $block) {
-            return self::kept($block, $this->checked($block, $values, $document->album()), self::sorted($style) === self::sorted($block->getStyle()) ? $block->getStyle() : BlockStyle::rules($style, $document->album()));
+        if (null === $values || !\is_array($style) || !\is_string($name) || !\is_bool($window) || (null === $block && null === $type)) {
+            return new Refusal(t('builder.refusal.document'));
         }
-        if (null !== $values && \is_array($style) && null !== $type) {
-            return self::kept($document->block($type->key()), $this->stored($type, $values, $document->album()), BlockStyle::rules($style, $document->album()));
-        }
+        $same = null !== $block && self::sorted($style) === self::sorted($block->getStyle());
+        $values = null === $block ? $this->stored($type, $values, $document->album()) : $this->checked($block, $values, $document->album());
+        $style = $same ? $block->getStyle() : BlockStyle::rules($style, $document->album());
 
-        return new Refusal(t('builder.refusal.document'));
-    }
-
-    /**
-     * @param array<string, string>|Refusal                               $values
-     * @param array<string, array<string, array<string, string>>>|Refusal $style
-     *
-     * @return array{BlockRecord, array<string, string>, array<string, array<string, array<string, string>>>}|Refusal
-     */
-    private static function kept(BlockRecord $block, array|Refusal $values, array|Refusal $style): array|Refusal
-    {
         return match (true) {
             $values instanceof Refusal => $values,
             $style instanceof Refusal => $style,
-            default => [$block, $values, $style],
+            default => [$block ?? $document->block($type->key()), $values, $style, $name, $window],
         };
     }
 
@@ -212,7 +209,7 @@ final readonly class PageDocument
     {
         $state = [$settings];
         foreach ($blocks as $block) {
-            $state[] = [$block->getId(), $block->getType(), self::sorted($block->getValues()), self::sorted($block->getStyle())];
+            $state[] = [$block->getId(), $block->getType(), self::sorted($block->getValues()), self::sorted($block->getStyle()), $block->marks()];
         }
 
         return hash(self::DIGEST, json_encode($state, \JSON_THROW_ON_ERROR));

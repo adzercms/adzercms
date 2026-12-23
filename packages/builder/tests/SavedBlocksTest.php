@@ -44,10 +44,10 @@ final class SavedBlocksTest extends SchemaTestCase
         $values = ['title' => 'Internet', 'picture' => $picture];
 
         $builder = $this->builder($tariffs);
-        $this->post((string) $builder->attr('data-keep'), ['name' => ' Hero of a tariff ', 'type' => 'hero', 'values' => json_encode($values), 'style' => json_encode(self::STYLE)]);
+        $this->post((string) $builder->attr('data-keep'), ['name' => ' Hero of a tariff ', 'type' => 'hero', 'values' => json_encode($values), 'style' => json_encode(self::STYLE), 'window' => '1']);
         self::assertResponseIsSuccessful();
         $entry = json_decode((string) $this->client->getResponse()->getContent(), true);
-        self::assertSame(['Hero of a tariff', 'hero', $values, self::STYLE], [$entry['name'], $entry['type'], $entry['values'], $entry['style']]);
+        self::assertSame(['Hero of a tariff', 'hero', $values, self::STYLE, true], [$entry['name'], $entry['type'], $entry['values'], $entry['style'], $entry['window']]);
 
         touch((string) $pictures->path($picture), (int) strtotime('-2 days'));
         self::command('adzercms:pages')->execute([]);

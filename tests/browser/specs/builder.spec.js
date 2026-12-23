@@ -173,7 +173,7 @@ test.describe('a page of the site', () => {
         await page.click('[data-save-document]');
         await expect(page.locator('[data-status]')).toHaveText('saved');
         expect(sent).toHaveLength(1);
-        expect(sent[0], 'the whole document goes: the version it opened, the settings of the page and the blocks it keeps in order with their values and style').toEqual({ version, settings, blocks: blocks.slice(1).map((block) => ({ id: block.id, type: block.type, values: block.values, style: block.style })) });
+        expect(sent[0], 'the whole document goes: the version it opened, the settings of the page and the blocks it keeps in order with their values and style').toEqual({ version, settings, blocks: blocks.slice(1).map((block) => ({ id: block.id, type: block.type, values: block.values, style: block.style, name: block.name, window: block.window })) });
 
         await page.click('[data-exit]');
         await expect(page, 'leaving after saving goes without a question').toHaveURL(/\/admin\/pages\/\d+$/);
@@ -226,9 +226,9 @@ test.describe('a page of the site', () => {
         await page.click('[data-save-document]');
         await expect(page.locator('[data-status]')).toHaveText('saved');
         expect(sent[0].blocks.slice(0, 3), 'the copy is a new block with the values and the style of the block').toEqual([
-            { id: blocks[0].id, type: blocks[0].type, values: blocks[0].values, style: blocks[0].style },
-            { id: null, type: blocks[0].type, values: blocks[0].values, style: blocks[0].style },
-            { id: null, type: kind.type, values: { title: 'Fiber to every flat' }, style: {} },
+            { id: blocks[0].id, type: blocks[0].type, values: blocks[0].values, style: blocks[0].style, name: blocks[0].name, window: blocks[0].window },
+            { id: null, type: blocks[0].type, values: blocks[0].values, style: blocks[0].style, name: '', window: blocks[0].window },
+            { id: null, type: kind.type, values: { title: 'Fiber to every flat' }, style: {}, name: '', window: false },
         ]);
     });
 
@@ -280,7 +280,6 @@ test.describe('a page of the site', () => {
         const dialog = page.locator('#record');
 
         await canvas(page).locator(`#${target.anchor}`).click();
-        await expect(page.locator('[data-traits-panel]'), 'a ready block has no properties besides its values').toBeHidden();
         await page.locator('.gjs-toolbar-item[data-action="edit"]').click();
         await expect(dialog).toBeVisible();
         await expect(dialog.locator('input[name="value[title]"]'), 'the dialog shows the values of the block').toHaveValue(target.values.title);
@@ -1089,6 +1088,53 @@ test.describe('a page of the site', () => {
         await page.click('[data-save-document]');
         await expect(page.locator('[data-status]')).toHaveText('saved');
         expect(sent[0].blocks[0].style).toMatchObject({ '': { desktop: { '--appear': 'rise', 'animation-delay': '0.3s' } } });
+    });
+
+    test('[ACMS-BLD-0070][ACMS-PAGE-0049][ACMS-PAGE-0051][ACMS-PAGE-0053][ACMS-FLOW-0022] a block takes a name and becomes a window with its shade, a link offers the names of the page, a copy takes a name of its own', async ({ page }) => {
+        const ready = canvas(page).locator(READY);
+        const block = ready.first();
+        const traits = page.locator('[data-traits-panel]');
+        const name = traits.locator('.gjs-trt-trait__wrp-data-name input');
+        const framed = traits.locator('.gjs-trt-trait__wrp-data-framed input');
+        const sector = page.locator('[data-style-panel] .gjs-sm-sector__window');
+        const shade = sector.locator('.gjs-sm-property__--backdrop input').first();
+        const act = (action) => page.locator(`.gjs-toolbar-item[data-action="${action}"]`).click();
+
+        await block.click();
+        const count = await ready.count();
+        await expect(name).toHaveValue('');
+        await expect(sector, 'a block of the page takes no shade').toBeHidden();
+        await framed.check();
+        await expect(name, 'a window takes a free name at once').toHaveValue('window-1');
+        await expect(block).toHaveCSS('max-width', '640px');
+        await sector.locator('.gjs-sm-sector-title').click();
+        await shade.fill('#11223380');
+        await shade.press('Enter');
+        await expect(block, 'the canvas shows the shade around the window').toHaveCSS('box-shadow', /rgba\(17, 34, 51, 0\.5\d*\)/);
+
+        await page.click('[data-undo]');
+        await page.click('[data-undo]');
+        await expect(framed, 'undo returns the block to the page').not.toBeChecked();
+        await expect(sector).toBeHidden();
+        await page.click('[data-redo]');
+        await page.click('[data-redo]');
+        await expect(framed).toBeChecked();
+
+        await act('copy');
+        await expect(ready).toHaveCount(count + 1);
+        await expect(name, 'a copy takes a free name of its own').toHaveValue('window-2');
+        await framed.uncheck();
+        await name.fill('prices');
+        await name.press('Enter');
+        await block.click();
+        await expect(page.locator('#builder-anchors option[value="#window-1"]')).toHaveCount(1);
+        await expect(page.locator('#builder-anchors option[value="#prices"]')).toHaveCount(1);
+
+        const sent = await saving(page);
+        await page.click('[data-save-document]');
+        await expect(page.locator('[data-status]')).toHaveText('saved');
+        expect(sent[0].blocks.slice(0, 2).map((one) => [one.name, one.window])).toEqual([['window-1', true], ['prices', false]]);
+        expect(sent[0].blocks[0].style).toMatchObject({ '': { desktop: { '--backdrop': 'rgba(17,34,51,0.5)' } } });
     });
 
     test('[ACMS-BLD-0041][ACMS-FLOW-0022] an element dropped on the width of a phone takes a place on the computer width too', async ({ page }) => {

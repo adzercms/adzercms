@@ -30,7 +30,7 @@
 @media screen and (prefers-reduced-motion: no-preference) {
     [data-appears] { overflow-x: clip; }
 
-    :is([data-appears] :is([id^='block-'], [data-element]), [data-appearing]) { animation: var(--appear) 0.8s ease-out backwards; }
+    :is([data-appears] :is(.site-section, [data-element]), [data-appearing]) { animation: var(--appear) 0.8s ease-out backwards; }
 
-    [data-appears] :is([id^='block-'], [data-element]):not([data-appearing]) { animation-play-state: paused; }
+    [data-appears] :is(.site-section, [data-element]):not([data-appearing]) { animation-play-state: paused; }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Builder\Entity;
 
 use AdzerCMS\Builder\BuilderEvent;
+use AdzerCMS\Builder\ProjectFile;
 use AdzerCMS\Builder\Repository\ProjectVersionRepository;
 use AdzerCMS\Core\Moderation\Decision;
 use AdzerCMS\Core\Moderation\DecisionNotice;
@@ -14,6 +15,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 use function Symfony\Component\Clock\now;
 
+/** @phpstan-import-type FilePage from ProjectFile */
 #[ORM\Entity(repositoryClass: ProjectVersionRepository::class)]
 #[ORM\Table(name: 'builder_project_versions')]
 #[ORM\Index(name: 'idx_builder_project_versions_project', columns: ['project_id', 'decision'])]
@@ -32,7 +34,7 @@ class ProjectVersion implements Moderated
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $reason = null;
 
-    /** @var list<array{path: string, title: string, blocks: list<array{type: string, values: array<string, string>, style: array<string, array<string, array<string, string>>>}>}> */
+    /** @var list<FilePage> */
     #[ORM\Column(type: Types::JSON)]
     private array $pages = [];
 
@@ -67,7 +69,7 @@ class ProjectVersion implements Moderated
         return $this->name;
     }
 
-    /** @return list<array{path: string, title: string, blocks: list<array{type: string, values: array<string, string>, style: array<string, array<string, array<string, string>>>}>}> */
+    /** @return list<FilePage> */
     public function getPages(): array
     {
         return $this->pages;
@@ -83,7 +85,7 @@ class ProjectVersion implements Moderated
         return $this->submitted;
     }
 
-    /** @param list<array{path: string, title: string, blocks: list<array{type: string, values: array<string, string>, style: array<string, array<string, array<string, string>>>}>}> $pages */
+    /** @param list<FilePage> $pages */
     public function snapshot(array $pages, string $cover): void
     {
         $this->pages = $pages;

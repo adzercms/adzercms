@@ -19,6 +19,10 @@ use AdzerCMS\Pages\Repository\PageBlockRepository;
 use AdzerCMS\Pages\Repository\PageRepository;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
+/**
+ * @phpstan-type Drawn array{template: string, key: string, id: string, values: array<string, mixed>, data: array<string, mixed>, level: int}
+ * @phpstan-type Sheet array{title: string, description: string, card: ?string, header: bool, footer: bool, heading: ?string, tabs: list<array{label: string, href: string, active: bool}>, blocks: list<Drawn>, windows: list<Drawn>, style: string, fonts: list<string>, appears: bool, schema: list<array<string, mixed>>}
+ */
 final readonly class Site
 {
     public function __construct(
@@ -33,7 +37,7 @@ final readonly class Site
     ) {
     }
 
-    /** @return array{title: string, description: string, card: ?string, header: bool, footer: bool, heading: ?string, tabs: list<array{label: string, href: string, active: bool}>, blocks: list<array{template: string, key: string, id: string, values: array<string, mixed>, data: array<string, mixed>, level: int}>, style: string, fonts: list<string>, appears: bool, schema: list<array<string, mixed>>} */
+    /** @return Sheet */
     public function view(Page $page, bool $marked = false): array
     {
         $view = $this->sheet($this->title($page), $this->repository->of($page), $this->pictures, $marked);
@@ -51,11 +55,12 @@ final readonly class Site
     /**
      * @param iterable<BlockRecord> $records
      *
-     * @return array{title: string, description: string, card: ?string, header: bool, footer: bool, heading: ?string, tabs: list<array{label: string, href: string, active: bool}>, blocks: list<array{template: string, key: string, id: string, values: array<string, mixed>, data: array<string, mixed>, level: int}>, style: string, fonts: list<string>, appears: bool, schema: list<array<string, mixed>>}
+     * @return Sheet
      */
     public function sheet(string $title, iterable $records, Album $album, bool $marked = false): array
     {
         $blocks = [];
+        $windows = [];
         $shown = [];
         $schema = [];
         foreach ($records as $record) {
@@ -64,17 +69,22 @@ final readonly class Site
                 continue;
             }
             $shown[] = $record;
-            $blocks[] = $this->block($type, $record->getValues(), BlockStyle::anchor($record), [] === $blocks, $album, $marked);
+            $drawn = $this->block($type, $record->getValues(), Anchor::of($record), [] === $blocks && !$record->isWindowed(), $album, $marked);
+            if ($record->isWindowed()) {
+                $windows[] = $drawn;
+            } else {
+                $blocks[] = $drawn;
+            }
             $schema[] = $type->schema($record->getValues());
         }
 
-        return ['title' => $title, 'description' => '', 'card' => null, 'header' => true, 'footer' => true, 'heading' => 1 === ($blocks[0]['level'] ?? null) ? null : $title, 'tabs' => [], 'blocks' => $blocks, 'style' => BlockStyle::css($shown, $album), 'fonts' => BlockStyle::fonts($shown), 'appears' => BlockStyle::appears($shown), 'schema' => array_values(array_filter($schema))];
+        return ['title' => $title, 'description' => '', 'card' => null, 'header' => true, 'footer' => true, 'heading' => 1 === ($blocks[0]['level'] ?? null) ? null : $title, 'tabs' => [], 'blocks' => $blocks, 'windows' => $windows, 'style' => BlockStyle::css($shown, $album), 'fonts' => BlockStyle::fonts($shown), 'appears' => BlockStyle::appears($shown), 'schema' => array_values(array_filter($schema))];
     }
 
     /**
      * @param array<string, string> $stored
      *
-     * @return array{template: string, key: string, id: string, values: array<string, mixed>, data: array<string, mixed>, level: int}
+     * @return Drawn
      */
     public function block(Block $type, array $stored, string $id, bool $first, Album $album, bool $marked = false): array
     {

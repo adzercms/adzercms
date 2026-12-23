@@ -11,6 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 abstract class BlockRecord implements Placed
 {
     public const TYPE = 64;
+    public const ANCHOR = 64;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -23,6 +24,12 @@ abstract class BlockRecord implements Placed
     /** @var array<string, array<string, array<string, string>>> */
     #[ORM\Column(type: 'json')]
     private array $style = [];
+
+    #[ORM\Column(length: self::ANCHOR, nullable: true)]
+    private ?string $anchor = null;
+
+    #[ORM\Column]
+    private bool $windowed = false;
 
     /**
      * @param array<string, string> $values
@@ -67,6 +74,28 @@ abstract class BlockRecord implements Placed
     public function restyle(array $style): void
     {
         $this->style = $style;
+    }
+
+    public function getAnchor(): ?string
+    {
+        return $this->anchor;
+    }
+
+    public function isWindowed(): bool
+    {
+        return $this->windowed;
+    }
+
+    /** @return array{anchor?: non-falsy-string, window?: true} */
+    public function marks(): array
+    {
+        return array_filter(['anchor' => $this->anchor, 'window' => $this->windowed]);
+    }
+
+    public function mark(string $anchor, bool $windowed): void
+    {
+        $this->anchor = '' === $anchor ? null : $anchor;
+        $this->windowed = $windowed;
     }
 
     public function getPosition(): int

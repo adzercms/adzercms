@@ -32,7 +32,7 @@ final readonly class SavedBlocks
     ) {
     }
 
-    /** @return list<array{id: int, name: string, type: string, values: object, style: object, question: string, drop: string}> */
+    /** @return list<array{id: int, name: string, type: string, values: object, style: object, window: bool, question: string, drop: string}> */
     public function entries(Document $document): array
     {
         $shown = array_filter($this->blocks->of($document->project()), fn (SavedBlock $block): bool => null !== $this->types->find($block->getType()));
@@ -40,7 +40,7 @@ final readonly class SavedBlocks
         return array_values(array_map(fn (SavedBlock $block): array => $this->entry($document, $block), $shown));
     }
 
-    /** @return array{id: int, name: string, type: string, values: object, style: object, question: string, drop: string} */
+    /** @return array{id: int, name: string, type: string, values: object, style: object, window: bool, question: string, drop: string} */
     public function entry(Document $document, SavedBlock $block): array
     {
         [$route, $parameters] = $document->route();
@@ -52,6 +52,7 @@ final readonly class SavedBlocks
             PageDocument::TYPE => $block->getType(),
             PageDocument::VALUES => (object) $block->getValues(),
             PageDocument::STYLE => (object) $block->getStyle(),
+            PageDocument::WINDOW => $block->isWindowed(),
             'question' => $this->translator->trans('builder.own.drop_confirm', ['name' => $block->getName()]),
             'drop' => $this->urls->generate($route.SavedBlockController::DROP, $parameters + [SavedBlockController::SAVED => $id]),
         ];
@@ -66,7 +67,7 @@ final readonly class SavedBlocks
      * @param array<string, string>|null $values
      * @param array<mixed>|null          $style
      */
-    public function save(Document $document, string $name, string $type, ?array $values, ?array $style): SavedBlock|Refusal
+    public function save(Document $document, string $name, string $type, ?array $values, ?array $style, bool $windowed): SavedBlock|Refusal
     {
         $name = trim($name);
         $kind = $this->types->find($type);
@@ -92,6 +93,7 @@ final readonly class SavedBlocks
 
         $block = new SavedBlock($document->project(), $name, $type, $values);
         $block->restyle($style);
+        $block->mark('', $windowed);
         $block->place(1 + max([0, ...array_map(static fn (SavedBlock $one): int => $one->getPosition(), $held)]));
         $this->em->persist($block);
         $this->em->flush();

@@ -7,7 +7,6 @@ namespace AdzerCMS\Pages;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Pages\Entity\BlockRecord;
 use AdzerCMS\Pages\Style\Font;
-use AdzerCMS\Pages\Style\Group;
 use AdzerCMS\Pages\Style\Kind;
 use AdzerCMS\Pages\Style\Property;
 use AdzerCMS\Pages\Style\Screen;
@@ -27,7 +26,6 @@ final class BlockStyle
         .'@property --appear{syntax:"*";inherits:false;initial-value:none}';
     public const PAINT = 'var(--gradient),linear-gradient(var(--overlay),var(--overlay)),var(--picture)';
     private const IMAGE = 'background-image';
-    private const ANCHOR = 'block-';
     private const POINTED = '(hover:hover)';
 
     /**
@@ -51,7 +49,7 @@ final class BlockStyle
                 }
                 foreach ($properties as $name => $value) {
                     $property = Property::tryFrom((string) $name);
-                    if (null === $property || !\is_string($value) || !$property->accepts($value) || !(null === $state ? $property->still() : $property->hovers()) || (self::BLOCK === $element && Group::Place === $property->group())) {
+                    if (null === $property || !\is_string($value) || !$property->accepts($value) || !(null === $state ? $property->still() : $property->hovers()) || !$property->group()->fits(self::BLOCK === $element)) {
                         return new Refusal(t('pages.refusal.style'));
                     }
                     if (Kind::Picture === $property->kind() && null !== $album && null === $album->path($value)) {
@@ -63,11 +61,6 @@ final class BlockStyle
         }
 
         return $style;
-    }
-
-    public static function anchor(BlockRecord $block): string
-    {
-        return self::ANCHOR.$block->getId();
     }
 
     /**
@@ -131,10 +124,11 @@ final class BlockStyle
         foreach ($blocks as $block) {
             foreach ($block->getStyle() as $target => $screens) {
                 [$element, $state] = self::parted($target);
-                $selector = '#'.self::anchor($block).(self::BLOCK === $element ? '' : ' [data-element='.$element.']').($state instanceof State ? $state->part() : '');
+                $selector = Anchor::MARK.Anchor::of($block).(self::BLOCK === $element ? '' : ' [data-element='.$element.']').($state instanceof State ? $state->part() : '');
                 foreach ($screens as $screen => $properties) {
                     $lasting = $state instanceof State ? array_intersect_key($properties, [Property::Transition->value => true]) : $properties;
-                    $still[$screen] = ($still[$screen] ?? '').self::rule($selector, $lasting, $album);
+                    $around = array_intersect_key($lasting, [Property::Backdrop->value => true]);
+                    $still[$screen] = ($still[$screen] ?? '').self::rule($selector, array_diff_key($lasting, $around), $album).self::rule(':has(>'.$selector.')', $around, $album);
                     $hovered[$screen] = ($hovered[$screen] ?? '').self::rule($selector.':hover', array_diff_key($properties, $lasting), $album);
                 }
                 foreach ($shown && self::BLOCK === $element ? [] : self::absences($screens) as $range) {

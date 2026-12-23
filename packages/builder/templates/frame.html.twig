@@ -1,5 +1,7 @@
 {% extends '@Pages/page.html.twig' %}
 
-{% block meta %}{% include '@Pages/_fonts.html.twig' with {fonts: view.fonts} only %}<link rel="stylesheet" href="{{ asset('bundles/pages/appear.css') }}">{% endblock %}
+{% block meta %}{% include '@Pages/_fonts.html.twig' with {fonts: view.fonts} only %}<link rel="stylesheet" href="{{ asset('bundles/pages/appear.css') }}"><link rel="stylesheet" href="{{ asset('bundles/pages/window.css') }}">{% endblock %}
 
 {% block blocks %}{{ parent() }}<template data-builder-end></template>{% endblock %}
+
+{% block windows %}{% for window in view.windows %}{% include window.template with window only %}{% endfor %}{% endblock %}

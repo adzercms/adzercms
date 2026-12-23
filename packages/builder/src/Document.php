@@ -9,7 +9,9 @@ use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Contracts\Ui\SiteLink;
 use AdzerCMS\Pages\Album;
 use AdzerCMS\Pages\Entity\BlockRecord;
+use AdzerCMS\Pages\Site;
 
+/** @phpstan-import-type Sheet from Site */
 interface Document
 {
     public function title(): string;
@@ -42,7 +44,7 @@ interface Document
 
     public function touch(): void;
 
-    /** @return array{title: string, description: string, card: ?string, header: bool, footer: bool, heading: ?string, tabs: list<array{label: string, href: string, active: bool}>, blocks: list<array<string, mixed>>, style: string, fonts: list<string>, appears: bool, schema: list<array<string, mixed>>} */
+    /** @return Sheet */
     public function view(): array;
 
     /** @return list<SiteLink>|null */

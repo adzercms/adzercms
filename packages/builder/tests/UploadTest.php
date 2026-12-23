@@ -54,7 +54,7 @@ final class UploadTest extends SchemaTestCase
 
         $this->post(self::UPLOAD, [], [UploadController::FILE => $this->archive([
             ['path' => '/tariffs', 'title' => 'Tariffs', 'blocks' => [
-                ['type' => 'hero', 'values' => ['title' => 'Fiber', 'picture' => self::PICTURE], 'style' => ['' => ['desktop' => ['color' => '#112233', 'background-image' => self::PICTURE]]]],
+                ['type' => 'hero', 'values' => ['title' => 'Fiber', 'picture' => self::PICTURE], 'style' => ['' => ['desktop' => ['color' => '#112233', 'background-image' => self::PICTURE]]], 'anchor' => 'promo', 'window' => true],
                 ['type' => 'gone', 'values' => ['title' => 'Kept'], 'style' => []],
             ]],
             ['path' => '/contacts', 'title' => 'Contacts', 'blocks' => []],
@@ -71,6 +71,7 @@ final class UploadTest extends SchemaTestCase
         self::assertNotSame(self::PICTURE, $picture);
         self::assertNotNull(self::service(Pictures::class)->path($picture), 'the picture of a block goes to the photos of the site');
         self::assertSame([['hero', ['color' => '#112233', 'background-image' => $picture]], ['gone', []]], array_map(static fn (PageBlock $block): array => [$block->getType(), $block->getStyle()['']['desktop'] ?? []], $blocks), 'the background picture of the style goes to the photos of the site under the same name');
+        self::assertSame([['promo', true], [null, false]], array_map(static fn (PageBlock $block): array => [$block->getAnchor(), $block->isWindowed()], $blocks), 'a block keeps its name and stays a window');
         self::assertSame(['title' => 'Kept'], $blocks[1]->getValues(), 'a block of a type without its module keeps its values');
     }
 
@@ -96,6 +97,7 @@ final class UploadTest extends SchemaTestCase
         yield 'format the module does not know' => [[$hero], ProjectFile::FORMAT + 1, self::dot(), t('builder.refusal.format', ['format' => ProjectFile::FORMAT + 1])];
         yield 'picture that is not an image' => [[$hero], ProjectFile::FORMAT, 'text', t('builder.refusal.file')];
         yield 'style out of the list' => [[['path' => '/tariffs', 'title' => 'Tariffs', 'blocks' => [['type' => 'hero', 'values' => [], 'style' => ['' => ['desktop' => ['position' => 'fixed']]]]]]], ProjectFile::FORMAT, self::dot(), t('pages.refusal.style')];
+        yield 'one name of two blocks' => [[['path' => '/tariffs', 'title' => 'Tariffs', 'blocks' => array_fill(0, 2, ['type' => 'hero', 'values' => [], 'style' => [], 'anchor' => 'promo'])]], ProjectFile::FORMAT, self::dot(), t('pages.refusal.anchor_taken', ['name' => 'promo'])];
         yield 'values the type refuses' => [[['path' => '/tariffs', 'title' => 'Tariffs', 'blocks' => [['type' => 'hero', 'values' => ['title' => 'Fiber', 'picture' => self::PICTURE, 'link' => 'javascript:alert(1)'], 'style' => []]]]], ProjectFile::FORMAT, self::dot(), t('pages.refusal.link', ['field' => t('pages.field.link')])];
     }
 

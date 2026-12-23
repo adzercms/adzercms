@@ -74,6 +74,32 @@ final class SiteTest extends SchemaTestCase
         self::assertResponseRedirects('/cabinet', null, 'without a published home page the root leads to the cabinet');
     }
 
+    #[Group('ACMS-PAGE-0049')]
+    #[Group('ACMS-PAGE-0051')]
+    #[Group('ACMS-PAGE-0052')]
+    #[Group('ACMS-PAGE-0053')]
+    #[Group('ACMS-US-0070')]
+    public function testNamedBlockCarriesItsNameAndWindowStandsAfterTheBlocksOfThePage(): void
+    {
+        $home = $this->page('Home', Page::ROOT, published: true);
+        $promo = $this->block($home, 'text', ['title' => 'Promo', 'text' => 'A week free']);
+        $about = $this->block($home, 'text', ['title' => 'About us', 'text' => 'We build networks']);
+        $page = $this->client->request('GET', '/');
+        self::assertSame([0, 0], [$page->filter('dialog.site-window')->count(), $page->filter('head [src*="/pages/window"], head [href*="/pages/window"]')->count()], 'a page without a window loads nothing for it');
+
+        $promo->mark('promo', true);
+        $promo->restyle(['' => ['desktop' => ['--backdrop' => '#00000080', 'max-width' => '30rem']]]);
+        $about->mark('about', false);
+        $this->em->flush();
+
+        $page = $this->client->request('GET', '/');
+        self::assertSame(['about'], $page->filter('.site-main > section')->each(static fn (Crawler $block): ?string => $block->attr('id')), 'a window leaves the flow of the page');
+        self::assertSame(['About us', 'Promo'], [$page->filter('h1')->text(), $page->filter('.site-main > section ~ dialog.site-window > section#promo h2')->text()], 'the first block of the flow gives H1, not a window before it');
+        self::assertSame(['Promo', 1], [$page->filter('dialog.site-window')->attr('aria-label'), $page->filter('dialog.site-window form[method="dialog"] button')->count()]);
+        self::assertCount(2, $page->filter('head [src*="/pages/window"], head [href*="/pages/window"]'));
+        self::assertStringEndsWith('#promo{max-width:30rem}:has(>#promo){--backdrop:#00000080}', $page->filter('head style')->last()->text(), 'the shade goes to the dialog around the block');
+    }
+
     #[Group('ACMS-PAGE-0007')]
     #[Group('ACMS-US-0070')]
     #[Group('ACMS-US-0071')]
@@ -261,12 +287,14 @@ final class SiteTest extends SchemaTestCase
     }
 
     /** @param array<string, string> $values */
-    private function block(Page $page, string $type, array $values): void
+    private function block(Page $page, string $type, array $values): PageBlock
     {
         $block = new PageBlock($page, $type, $values);
         $block->place((int) $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM page_blocks'));
         $this->em->persist($block);
         $this->em->flush();
+
+        return $block;
     }
 
     /** @return list<string> */

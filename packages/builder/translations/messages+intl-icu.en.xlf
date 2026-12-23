@@ -1258,7 +1258,7 @@
     <unit id="builder.refusal.link">
       <segment>
         <source>builder.refusal.link</source>
-        <target>Link {link}: a site path from /, an http(s):// address, mailto:, tel: or #lead</target>
+        <target>Link {link}: a site path from /, an http(s):// address, mailto:, tel:, #lead or # with the name of a block of this page</target>
       </segment>
     </unit>
     <unit id="builder.refusal.name">
@@ -1501,6 +1501,12 @@
         <target>Link</target>
       </segment>
     </unit>
+    <unit id="builder.trait.name">
+      <segment>
+        <source>builder.trait.name</source>
+        <target>Name for links</target>
+      </segment>
+    </unit>
     <unit id="builder.trait.picture">
       <segment>
         <source>builder.trait.picture</source>
@@ -1535,6 +1541,12 @@
       <segment>
         <source>builder.trait.video</source>
         <target>Link to the video</target>
+      </segment>
+    </unit>
+    <unit id="builder.trait.window">
+      <segment>
+        <source>builder.trait.window</source>
+        <target>Show as a window</target>
       </segment>
     </unit>
     <unit id="builder.trait.zoom">

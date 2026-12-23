@@ -9,6 +9,7 @@ use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Type;
 use AdzerCMS\Core\Setting\Values;
 use AdzerCMS\Pages\Album;
+use AdzerCMS\Pages\Anchor;
 use AdzerCMS\Pages\Block;
 use AdzerCMS\Pages\Blocks;
 use AdzerCMS\Pages\BlockStyle;
@@ -49,7 +50,7 @@ final readonly class Previews
             $type = $this->types->find($block->getType());
             if (null !== $type) {
                 $saved[(int) $block->getId()] = [
-                    'html' => $this->drawn($type, $block->getValues(), BlockStyle::anchor($block), $document->album()),
+                    'html' => $this->drawn($type, $block->getValues(), Anchor::of($block), $document->album()),
                     'style' => BlockStyle::css([$block], $document->album(), shown: true),
                 ];
             }

@@ -53,7 +53,9 @@ final class ShowTest extends SchemaTestCase
         $this->client->request('GET', (string) $page->filter('.site-main img')->attr('src'));
         self::assertResponseHeaderSame('Content-Type', 'image/webp', 'the pictures of the show go to a visitor');
 
-        self::assertStringContainsString('Fiber since 2020', $this->client->request('GET', $show.'/about')->filter('.site-main')->text());
+        $about = $this->client->request('GET', $show.'/about')->filter('.site-main');
+        self::assertStringContainsString('Fiber since 2020', $about->text());
+        self::assertSame('A week free', $about->filter('dialog.site-window #promo .site-heading')->text(), 'a window of the page stays a window');
         $this->client->request('GET', $show.'/team');
         self::assertResponseStatusCodeSame(404);
 

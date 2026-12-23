@@ -47,6 +47,7 @@ final class SavedBlockController extends AbstractController
             $sent->getString(PageDocument::TYPE),
             PageDocument::values(json_decode($sent->getString(PageDocument::VALUES), true)),
             \is_array($style) ? $style : null,
+            $sent->getBoolean(PageDocument::WINDOW),
         );
 
         return $saved instanceof Refusal

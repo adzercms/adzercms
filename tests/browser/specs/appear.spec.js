@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
-const TARGETS = ':is([id^="block-"], [data-element])';
+const TARGETS = ':is(.site-section, [data-element]):not(dialog *)';
 
 const targets = (page) => page.locator(TARGETS).evaluateAll((nodes) => nodes
     .filter((node) => getComputedStyle(node).getPropertyValue('--appear').trim().startsWith('appear-'))

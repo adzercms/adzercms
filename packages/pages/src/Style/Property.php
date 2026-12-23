@@ -84,6 +84,7 @@ enum Property: string implements Titled
     case Visibility = '--visibility';
     case Appearance = '--appear';
     case AppearanceDelay = 'animation-delay';
+    case Backdrop = '--backdrop';
 
     public function label(): TranslatableInterface
     {
@@ -98,7 +99,7 @@ enum Property: string implements Titled
     public function kind(): Kind
     {
         return match ($this) {
-            self::Color, self::Background, self::Overlay, self::BorderColor => Kind::Color,
+            self::Color, self::Background, self::Overlay, self::BorderColor, self::Backdrop => Kind::Color,
             self::Picture => Kind::Picture,
             self::Position, self::FontWeight, self::FontStyle, self::TextAlign, self::TextTransform, self::TextDecoration, self::BorderStyle,
             self::PictureSize, self::PicturePosition, self::PictureRepeat, self::PictureScroll, self::Visibility, self::Appearance => Kind::Choice,
@@ -126,6 +127,7 @@ enum Property: string implements Titled
             self::Width, self::MaxWidth, self::Height, self::MinHeight => Group::Size,
             self::Visibility => Group::Visibility,
             self::Appearance, self::AppearanceDelay => Group::Appearance,
+            self::Backdrop => Group::Window,
         };
     }
 
@@ -134,7 +136,7 @@ enum Property: string implements Titled
     {
         return match ($this) {
             self::Position => ['static', 'absolute'],
-            self::Color, self::Background, self::Overlay, self::BorderColor => ['transparent'],
+            self::Color, self::Background, self::Overlay, self::BorderColor, self::Backdrop => ['transparent'],
             self::Gradient => array_keys(self::GRADIENTS),
             self::PictureSize => ['cover', 'contain', 'auto'],
             self::PicturePosition => ['center', 'top', 'bottom', 'left', 'right'],

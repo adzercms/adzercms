@@ -16,6 +16,7 @@ use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Core\Ui\SiteNav;
 use AdzerCMS\Leads\LeadForm;
+use AdzerCMS\Pages\Anchor;
 use AdzerCMS\Pages\Block;
 use AdzerCMS\Pages\BlockForm;
 use AdzerCMS\Pages\Blocks;
@@ -163,7 +164,7 @@ final class EditorController extends AbstractController
             'message' => $this->translator->trans('builder.saved'),
             PageDocument::REOPEN => $outcome[PageDocument::REOPEN],
             PageDocument::VERSION => $outcome[PageDocument::VERSION],
-            PageDocument::BLOCKS => array_map(static fn (BlockRecord $block): array => [PageDocument::ID => $block->getId(), 'anchor' => BlockStyle::anchor($block)], $outcome[PageDocument::BLOCKS]),
+            PageDocument::BLOCKS => array_map(static fn (BlockRecord $block): array => [PageDocument::ID => $block->getId(), 'anchor' => Anchor::of($block)], $outcome[PageDocument::BLOCKS]),
         ]);
     }
 

@@ -64,17 +64,18 @@ final readonly class ProjectUpload
 
                     return $values;
                 }
-                $blocks[$at][] = [$block['type'], $values, $block['style']];
+                $blocks[$at][] = [...$block, 'values' => $values];
             }
         }
 
         $added = $this->form->append($titles);
         foreach ($added as $at => $page) {
-            foreach ($blocks[$at] ?? [] as $position => [$type, $values, $style]) {
-                $block = new PageBlock($page, $type, $values);
-                $block->restyle($style);
-                $block->place($position + 1);
-                $this->em->persist($block);
+            foreach ($blocks[$at] ?? [] as $position => $block) {
+                $record = new PageBlock($page, $block['type'], $block['values']);
+                $record->restyle($block['style']);
+                $record->mark($block['anchor'] ?? '', $block['window'] ?? false);
+                $record->place($position + 1);
+                $this->em->persist($record);
             }
         }
         $this->menu->append($added);

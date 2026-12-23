@@ -12,6 +12,7 @@ use AdzerCMS\Builder\Repository\ProjectPageRepository;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Pages\Album;
+use AdzerCMS\Pages\Anchor;
 use AdzerCMS\Pages\BlockStyle;
 use AdzerCMS\Pages\Entity\BlockRecord;
 use AdzerCMS\Pages\Entity\Page;
@@ -21,6 +22,10 @@ use Symfony\Component\HttpFoundation\File\File;
 
 use function Symfony\Component\Translation\t;
 
+/**
+ * @phpstan-type FileBlock array{type: string, values: array<string, string>, style: array<string, array<string, array<string, string>>>, anchor?: string, window?: bool}
+ * @phpstan-type FilePage array{path: string, title: string, blocks: list<FileBlock>}
+ */
 final readonly class ProjectFile
 {
     public const FORMAT = 1;
@@ -38,7 +43,7 @@ final readonly class ProjectFile
     ) {
     }
 
-    /** @return list<array{path: string, title: string, blocks: list<array{type: string, values: array<string, string>, style: array<string, array<string, array<string, string>>>}>}> */
+    /** @return list<FilePage> */
     public function document(Project $project): array
     {
         $held = [];
@@ -49,7 +54,7 @@ final readonly class ProjectFile
         return array_map(static fn (ProjectPage $page): array => [
             'path' => $page->getPath(),
             'title' => $page->getTitle(),
-            'blocks' => array_map(static fn (ProjectBlock $block): array => ['type' => $block->getType(), 'values' => $block->getValues(), 'style' => $block->getStyle()], $held[(int) $page->getId()] ?? []),
+            'blocks' => array_map(static fn (ProjectBlock $block): array => ['type' => $block->getType(), 'values' => $block->getValues(), 'style' => $block->getStyle(), ...$block->marks()], $held[(int) $page->getId()] ?? []),
         ], $this->pages->of($project));
     }
 
@@ -64,17 +69,17 @@ final readonly class ProjectFile
     }
 
     /**
-     * @param list<array{path: string, title: string, blocks: list<array{type: string, values: array<string, string>, style: array<string, array<string, array<string, string>>>}>}> $pages
-     * @param array<string, string>                                                                                                                                                  $names
+     * @param list<FilePage>        $pages
+     * @param array<string, string> $names
      *
-     * @return list<array{path: string, title: string, blocks: list<array{type: string, values: array<string, string>, style: array<string, array<string, array<string, string>>>}>}>
+     * @return list<FilePage>
      */
     public static function renamed(array $pages, array $names): array
     {
         return array_map(static fn (array $page): array => [
             'path' => $page['path'],
             'title' => $page['title'],
-            'blocks' => array_map(static fn (array $block): array => ['type' => $block['type'], 'values' => array_map(static fn (string $value): string => strtr($value, $names), $block['values']), 'style' => BlockStyle::renamed($block['style'], $names)], $page['blocks']),
+            'blocks' => array_map(static fn (array $block): array => [...$block, 'values' => array_map(static fn (string $value): string => strtr($value, $names), $block['values']), 'style' => BlockStyle::renamed($block['style'], $names)], $page['blocks']),
         ], $pages);
     }
 
@@ -87,7 +92,7 @@ final readonly class ProjectFile
         $zip->addFromString(self::DOCUMENT, json_encode(['format' => self::FORMAT, 'pages' => array_map(static fn (array $page): array => [
             'path' => $page['path'],
             'title' => $page['title'],
-            'blocks' => array_map(static fn (array $block): array => ['type' => $block['type'], 'values' => (object) $block['values'], 'style' => (object) $block['style']], $page['blocks']),
+            'blocks' => array_map(static fn (array $block): array => [...$block, 'values' => (object) $block['values'], 'style' => (object) $block['style']], $page['blocks']),
         ], $pages)], \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES));
         $album = $this->albums->of($project);
         foreach (self::names($pages) as $name) {
@@ -101,7 +106,7 @@ final readonly class ProjectFile
         return $path;
     }
 
-    /** @return array{list<array{path: string, title: string, blocks: list<array{type: string, values: array<string, string>, style: array<string, array<string, array<string, string>>>}>}>, list<string>}|Refusal */
+    /** @return array{list<FilePage>, list<string>}|Refusal */
     public function read(File $file): array|Refusal
     {
         $zip = new \ZipArchive();
@@ -181,7 +186,7 @@ final readonly class ProjectFile
         return false === $content ? null : $content;
     }
 
-    /** @return list<array{path: string, title: string, blocks: list<array{type: string, values: array<string, string>, style: array<string, array<string, array<string, string>>>}>}>|Refusal */
+    /** @return list<FilePage>|Refusal */
     private static function pages(mixed $pages): array|Refusal
     {
         if (!\is_array($pages) || [] === $pages || !array_is_list($pages)) {
@@ -208,7 +213,7 @@ final readonly class ProjectFile
         return $size > Projects::SIZE * ProjectDocument::MEGABYTE ? new Refusal(t('builder.refusal.size', ['megabytes' => Projects::SIZE])) : array_values($read);
     }
 
-    /** @return list<array{type: string, values: array<string, string>, style: array<string, array<string, array<string, string>>>}>|Refusal|null */
+    /** @return list<FileBlock>|Refusal|null */
     private static function blocks(mixed $blocks): array|Refusal|null
     {
         if (!\is_array($blocks) || !array_is_list($blocks)) {
@@ -219,15 +224,16 @@ final readonly class ProjectFile
             $type = \is_array($block) ? $block['type'] ?? null : null;
             $values = \is_array($block) ? PageDocument::values($block['values'] ?? null) : null;
             $style = \is_array($block) && \is_array($block['style'] ?? null) ? BlockStyle::rules($block['style'], null) : null;
-            if (!\is_string($type) || '' === $type || mb_strlen($type) > BlockRecord::TYPE || null === $values || null === $style) {
+            [$anchor, $window] = \is_array($block) ? [$block['anchor'] ?? '', $block['window'] ?? false] : [null, null];
+            if (!\is_string($type) || '' === $type || mb_strlen($type) > BlockRecord::TYPE || null === $values || null === $style || !\is_string($anchor) || !\is_bool($window)) {
                 return null;
             }
             if ($style instanceof Refusal) {
                 return $style;
             }
-            $read[] = ['type' => $type, 'values' => $values, 'style' => $style];
+            $read[] = ['type' => $type, 'values' => $values, 'style' => $style, 'anchor' => $anchor, 'window' => $window];
         }
 
-        return $read;
+        return Anchor::refusal(array_column($read, 'anchor')) ?? $read;
     }
 }

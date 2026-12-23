@@ -78,7 +78,7 @@ final readonly class MenuForm
             $address = trim($input->getString(self::ADDRESS));
             $refusals = array_filter([
                 self::LABEL => '' === $label || mb_strlen($label) > Page::MENU ? new Refusal(t('pages.refusal.menu_link_label', ['limit' => Page::MENU])) : null,
-                self::ADDRESS => !Button::valid($address) || mb_strlen($address) > MenuEntry::ADDRESS ? new Refusal(t('pages.refusal.link', ['field' => t('pages.menu.address')])) : null,
+                self::ADDRESS => !Button::valid($address) || (Anchor::linked($address) && Anchor::LEAD !== $address) || mb_strlen($address) > MenuEntry::ADDRESS ? new Refusal(t('pages.refusal.menu_link')) : null,
             ]);
             if ([] !== $refusals) {
                 return $refusals;

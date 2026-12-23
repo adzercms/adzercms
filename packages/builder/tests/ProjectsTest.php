@@ -176,6 +176,7 @@ final class ProjectsTest extends SchemaTestCase
         $tariffs->place(2);
         $hero = new ProjectBlock($home, 'hero', ['title' => 'Fiber', 'picture' => $held]);
         $hero->restyle(['' => ['desktop' => ['color' => '#112233']]]);
+        $hero->mark('promo', true);
         $this->em->persist($tariffs);
         $this->em->persist($hero);
         $this->em->flush();
@@ -188,7 +189,7 @@ final class ProjectsTest extends SchemaTestCase
         $zip = new \ZipArchive();
         self::assertTrue($zip->open($file, \ZipArchive::RDONLY));
         self::assertSame(['format' => ProjectFile::FORMAT, 'pages' => [
-            ['path' => '/', 'title' => 'Fiber', 'blocks' => [['type' => 'hero', 'values' => ['title' => 'Fiber', 'picture' => $held], 'style' => ['' => ['desktop' => ['color' => '#112233']]]]]],
+            ['path' => '/', 'title' => 'Fiber', 'blocks' => [['type' => 'hero', 'values' => ['title' => 'Fiber', 'picture' => $held], 'style' => ['' => ['desktop' => ['color' => '#112233']]], 'anchor' => 'promo', 'window' => true]]],
             ['path' => '/tariffs', 'title' => 'Tariffs', 'blocks' => []],
         ]], json_decode((string) $zip->getFromName(ProjectFile::DOCUMENT), true), 'the file carries the pages of the document in the order of the menu with the version of its format');
         self::assertSame([ProjectFile::DOCUMENT, ProjectFile::PICTURES.$held], array_map(static fn (int $at): string => (string) $zip->getNameIndex($at), range(0, $zip->numFiles - 1)), 'the file carries the pictures the document holds');
