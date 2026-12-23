@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Core\Tests\Build;
 
+use AdzerCMS\Contracts\Seo\Page;
+use AdzerCMS\Contracts\Seo\Pages;
 use AdzerCMS\Core\Build\Builds;
 use AdzerCMS\Core\Kernel;
 use AdzerCMS\Core\Module\Registry;
+use AdzerCMS\Core\Seo\PageMap;
+use AdzerCMS\Core\Site\Hosts;
+use AdzerCMS\Core\Site\PageCheck;
 use AdzerCMS\Core\Tests\ModuleSuite;
 use AdzerCMS\Core\Tests\SchemaTestCase;
+use AdzerCMS\Core\Ui\Entries;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Command\Command;
@@ -18,7 +24,10 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Translation\TranslatableMessage;
 
 final class PageCheckTest extends SchemaTestCase
 {
@@ -57,6 +66,26 @@ final class PageCheckTest extends SchemaTestCase
 
         self::assertSame(['http://localhost/', 'http://localhost/guide', 'http://localhost/shelf/tales'], $asked);
         self::assertSame(self::BROKEN, file_get_contents($this->base.'/failing/1'));
+    }
+
+    #[Group('ACMS-CORE-1274')]
+    public function testPagesAreListedFromContentPreparedByRequestOfHome(): void
+    {
+        $prepared = false;
+        $dispatcher = self::service(EventDispatcherInterface::class, 'event_dispatcher');
+        $dispatcher->addListener(KernelEvents::REQUEST, static function () use (&$prepared): void {
+            $prepared = true;
+        }, 1024);
+        self::break($dispatcher);
+        $pages = self::createStub(Pages::class);
+        $pages->method('pages')->willReturnCallback(static function () use (&$prepared): array {
+            return $prepared ? [new Page(self::BROKEN, new TranslatableMessage('fixture.shelf'), parameters: ['name' => 'tales'])] : [];
+        });
+        $urls = self::service(UrlGeneratorInterface::class);
+
+        $check = new PageCheck(self::service(HttpKernelInterface::class, 'kernel'), new PageMap([$pages], $urls), self::service(Entries::class), self::service(Hosts::class), $urls);
+
+        self::assertSame([self::BROKEN => 'http://localhost/shelf/tales'], $check->failing());
     }
 
     #[Group('ACMS-CORE-1254')]

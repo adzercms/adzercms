@@ -29,7 +29,11 @@ final readonly class PageCheck
     /** @return array<string, string> */
     public function failing(): array
     {
-        return array_filter($this->asked(), $this->fails(...));
+        $context = $this->urls->getContext();
+        $home = [self::HOME => Hosts::url($this->hosts->target(Hosts::SITE, $context) ?? $context, '/')];
+        $failing = array_filter($home, $this->fails(...));
+
+        return $failing + array_filter(array_diff($this->listed(), $home), $this->fails(...));
     }
 
     private function fails(string $url): bool
@@ -42,13 +46,9 @@ final readonly class PageCheck
     }
 
     /** @return array<string, string> */
-    private function asked(): array
+    private function listed(): array
     {
-        $context = $this->urls->getContext();
-        $urls = [
-            self::HOME => Hosts::url($this->hosts->target(Hosts::SITE, $context) ?? $context, '/'),
-            CabinetEntry::Login->route() => $this->entries->url(CabinetEntry::Login, absolute: true),
-        ];
+        $urls = [CabinetEntry::Login->route() => $this->entries->url(CabinetEntry::Login, absolute: true)];
         foreach ($this->pages->all() as $page) {
             $urls[$page->route] ??= $this->pages->url($page);
         }
