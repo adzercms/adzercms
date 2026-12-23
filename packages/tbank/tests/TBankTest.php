@@ -129,6 +129,24 @@ final class TBankTest extends SchemaTestCase
         ], $sent['Receipt']);
     }
 
+    #[Group('ACMS-PAY-0060')]
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function testItemHandedOverByThePaymentIsSettledAndLeavesNoAdvance(bool $mixed): void
+    {
+        $this->respond(['Init' => ['Success' => true, 'PaymentId' => '900001', 'PaymentURL' => 'https://pay.tbank.ru/form']]);
+        $payment = self::service(PaymentService::class)->order([
+            ['name' => 'Drawing', 'quantity' => 1, 'price' => '30.00', 'settled' => true],
+            ['name' => 'Mug', 'quantity' => 1, 'price' => '100.00', 'settled' => !$mixed],
+        ], 'page', 'Order', self::PHONE, null, self::BACK);
+        self::assertInstanceOf(Payment::class, $payment);
+
+        $this->offer($payment);
+
+        self::assertSame(['full_payment', $mixed ? 'full_prepayment' : 'full_payment'], array_column($this->sent('Init')['Receipt']['Items'], 'PaymentMethod'));
+        self::assertSame($mixed, $payment->isAdvance());
+    }
+
     #[Group('ACMS-PAY-0048')]
     public function testLongDescriptionAndItemNameAreCutToTheLimitsOfTheBank(): void
     {
@@ -401,16 +419,17 @@ final class TBankTest extends SchemaTestCase
         $closing = new Closing($payment, 'service', '2026-10', [
             ['name' => 'Hosting of sites', 'quantity' => 1, 'price' => '120.50'],
             ['name' => 'Mug', 'quantity' => 2, 'price' => '100.00', 'subject' => ItemSubject::Goods->value],
-        ], '320.50', self::PHONE, null);
+            ['name' => 'Drawing', 'quantity' => 1, 'price' => '30.00', 'subject' => ItemSubject::IntellectualActivity->value],
+        ], '350.50', self::PHONE, null);
 
         self::assertNull($service->close($closing));
 
         self::assertSame('https://securepay.tinkoff.ru/cashbox/SendClosingReceipt', $this->urls['SendClosingReceipt']);
         $sent = $this->sent('SendClosingReceipt');
         self::assertSame('900001', $sent['PaymentId']);
-        self::assertSame(['Electronic' => 0, 'AdvancePayment' => 32050], $sent['Receipt']['Payments']);
+        self::assertSame(['Electronic' => 0, 'AdvancePayment' => 35050], $sent['Receipt']['Payments']);
         self::assertSame(
-            [['Hosting of sites', 1, 12050, 'full_payment', 'service'], ['Mug', 2, 20000, 'full_payment', 'commodity']],
+            [['Hosting of sites', 1, 12050, 'full_payment', 'service'], ['Mug', 2, 20000, 'full_payment', 'commodity'], ['Drawing', 1, 3000, 'full_payment', 'intellectual_activity']],
             array_map(static fn (array $item): array => [$item['Name'], $item['Quantity'], $item['Amount'], $item['PaymentMethod'], $item['PaymentObject']], $sent['Receipt']['Items']),
             'the item without a subject takes the one of the settings',
         );

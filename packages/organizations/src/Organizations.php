@@ -67,12 +67,12 @@ final readonly class Organizations
     public function save(Organization $organization, array $values, ?Request $input = null): ?Refusal
     {
         $name = $values['name'];
-        $inn = self::digits($values['inn']);
+        $inn = self::inn($values['inn']);
 
         if ('' === $name) {
             return new Refusal(t('organizations.refusal.name'));
         }
-        if (!\in_array(\strlen($inn), [10, 12], true)) {
+        if (null === $inn) {
             return new Refusal(t('organizations.refusal.inn'));
         }
 
@@ -248,6 +248,13 @@ final readonly class Organizations
             'bank_account' => (string) $requisites->getBankAccount(),
             'bank_correspondent' => (string) $requisites->getBankCorrespondent(),
         ];
+    }
+
+    public static function inn(string $typed): ?string
+    {
+        $inn = self::digits($typed);
+
+        return \in_array(\strlen($inn), [10, 12], true) ? $inn : null;
     }
 
     private static function digits(string $value): string

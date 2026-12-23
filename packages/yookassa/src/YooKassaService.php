@@ -332,7 +332,7 @@ final readonly class YooKassaService implements AcquiringService, Guided
         if ($payment->remembers()) {
             $request['save_payment_method'] = true;
         }
-        $payment->markAdvance($receipts && \in_array($mode, self::ADVANCES, true));
+        $payment->markAdvance($receipts && \in_array($mode, self::ADVANCES, true) && !$payment->isSettled());
 
         return $request;
     }
@@ -367,10 +367,11 @@ final readonly class YooKassaService implements AcquiringService, Guided
             'measure' => self::MEASURE,
             'amount' => self::amount($item['price']),
             'vat_code' => (int) $this->settings->get(self::VAT),
-            'payment_mode' => $mode,
+            'payment_mode' => $item['settled'] ?? false ? self::SETTLED : $mode,
             'payment_subject' => match (ItemSubject::tryFrom($item['subject'] ?? '')) {
                 ItemSubject::Goods => 'commodity',
                 ItemSubject::Service => 'service',
+                ItemSubject::IntellectualActivity => 'intellectual_activity',
                 null => $this->settings->get($subject),
             },
         ], $items);

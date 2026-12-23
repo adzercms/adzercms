@@ -1,13 +1,15 @@
 {% import '@Theme/_icons.html.twig' as icon %}
 {% set photos = constant('AdzerCMS\\Core\\Photo\\Photos::TYPES') %}
+{% set returned = direct|default(false) ? {} : returned_uploads(name) %}
 <span class="file-field{{ picture is defined ? ' file-picture' }}"{% if not direct|default(false) %} data-upload="{{ path('upload') }}" data-failed="{{ 'theme.file.failed'|trans }}"{% endif %}{{ accept|split(',')|filter(type => type not in photos) is empty ? ' data-crop' }}>
-    <input{% if id is defined %} id="{{ id }}"{% endif %} type="file" name="{{ name }}" accept="{{ accept }}"{{ multiple|default(false) ? ' multiple' }}{{ required|default(false) ? ' required' }}{% if label is defined %} aria-label="{{ label }}" title="{{ label }}"{% endif %}{{ submit|default(false) ? ' data-submit' }}>
+    <input{% if id is defined %} id="{{ id }}"{% endif %} type="file" name="{{ name }}" accept="{{ accept }}"{{ multiple|default(false) ? ' multiple' }}{{ required|default(false) and returned is empty ? ' required' }}{% if label is defined %} aria-label="{{ label }}" title="{{ label }}"{% endif %}{{ submit|default(false) ? ' data-submit' }}>
     {%- if picture is defined %}
     {{ picture }}
     <span class="file-mark" aria-hidden="true">{{ icon.glyph('camera') }}</span>
     {%- else %}
     <span class="button secondary" aria-hidden="true">{{ (multiple|default(false) ? 'theme.file.choose_many' : 'theme.file.choose')|trans }}</span>
-    <span class="file-names" aria-hidden="true"></span>
+    <span class="file-names" aria-hidden="true">{{ returned|join(', ') }}</span>
     {%- endif %}
+    {%- for key in returned|keys %}<input type="hidden" name="{{ constant('AdzerCMS\\Core\\Upload\\Uploads::FIELD') }}[]" value="{{ key }}">{% endfor %}
     <progress class="file-progress" max="100" value="0" hidden></progress>
 </span>

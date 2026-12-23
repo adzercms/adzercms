@@ -391,6 +391,12 @@
         <target>Payee bank</target>
       </segment>
     </unit>
+    <unit id="invoices.document.payment">
+      <segment>
+        <source>invoices.document.payment</source>
+        <target>Invoice No. {number}. {purpose}</target>
+      </segment>
+    </unit>
     <unit id="invoices.document.piece">
       <segment>
         <source>invoices.document.piece</source>
@@ -869,6 +875,12 @@
       <segment>
         <source>invoices.refusal.settled</source>
         <target>The invoice is already paid or cancelled</target>
+      </segment>
+    </unit>
+    <unit id="invoices.refusal.subject">
+      <segment>
+        <source>invoices.refusal.subject</source>
+        <target>The module that issued the invoice is off: nothing takes the payment</target>
       </segment>
     </unit>
     <unit id="invoices.setting.basis">

@@ -19,7 +19,10 @@
 
     {% block row %}
         <tr>
-            <td><a href="{{ path('invoice_show', {id: row.id}) }}"><strong>{{ row.number }}</strong></a></td>
+            <td>
+                <a href="{{ path('invoice_show', {id: row.id}) }}"><strong>{{ row.number }}</strong></a>
+                {% if links[row.id] is defined %}<br><a class="muted" href="{{ path(links[row.id].route, links[row.id].params) }}">{{ links[row.id].label|trans }}</a>{% endif %}
+            </td>
             {% if withUser %}
                 <td class="{{ table.aside('user') }}">{% include '@Theme/_user.html.twig' with {user: row.user, name: names[row.user.id]} only %}</td>
             {% endif %}

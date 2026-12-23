@@ -1843,5 +1843,11 @@
         <target>Свою запись оператор не удаляет</target>
       </segment>
     </unit>
+    <unit id="core.volume">
+      <segment>
+        <source>core.volume</source>
+        <target>{unit, select, byte {{value, number, ::measure-unit/digital-byte unit-width-short .#}} kilobyte {{value, number, ::measure-unit/digital-kilobyte unit-width-short .#}} megabyte {{value, number, ::measure-unit/digital-megabyte unit-width-short .#}} gigabyte {{value, number, ::measure-unit/digital-gigabyte unit-width-short .#}} other {{value, number, ::measure-unit/digital-terabyte unit-width-short .#}}}</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

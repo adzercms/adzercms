@@ -5,48 +5,56 @@ declare(strict_types=1);
 namespace AdzerCMS\Core\Upload;
 
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
+use Twig\Attribute\AsTwigFunction;
 
-#[AsEventListener(event: KernelEvents::REQUEST, priority: 7)]
 final readonly class FormUploads
 {
-    public function __construct(private Uploads $uploads)
+    public function __construct(private Uploads $uploads, private RequestStack $requests)
     {
     }
 
-    public function __invoke(RequestEvent $event): void
+    #[AsEventListener(event: KernelEvents::REQUEST, priority: 7)]
+    public function place(RequestEvent $event): void
     {
         $request = $event->getRequest();
         if (!$event->isMainRequest() || !$request->isMethod('POST') || !$request->request->has(Uploads::FIELD) || !$request->hasSession()) {
             return;
         }
 
-        $keys = $request->request->all(Uploads::FIELD);
-        $request->request->remove(Uploads::FIELD);
-        $files = [];
-        foreach ($keys as $key) {
-            $taken = \is_string($key) ? $this->uploads->take($key, $request->getSession()->getId()) : null;
-            if (null !== $taken) {
-                parse_str(rawurlencode($taken[0]).'=', $tree);
-                $files = array_merge_recursive($files, self::place($tree, $taken[1]));
+        $taken = [];
+        foreach (array_filter($request->request->all(Uploads::FIELD), is_string(...)) as $key) {
+            $upload = $this->uploads->take($key, $request->getSession()->getId());
+            if (null !== $upload) {
+                $taken[$key] = $upload;
             }
         }
+        $request->request->remove(Uploads::FIELD);
+        $request->attributes->set(Uploads::FIELD, $taken);
 
+        parse_str(implode('&', array_map(static fn (string $key, array $upload): string => rawurlencode($upload[0]).'='.$key, array_keys($taken), $taken)), $files);
+        array_walk_recursive($files, static function (mixed &$leaf) use ($taken): void {
+            $leaf = \is_string($leaf) ? $taken[$leaf][1] : $leaf;
+        });
         foreach ($files as $name => $value) {
             $sent = $request->files->get((string) $name);
             $request->files->set((string) $name, \is_array($sent) && \is_array($value) ? array_replace_recursive($sent, $value) : $value);
         }
     }
 
-    /**
-     * @param array<mixed> $tree
-     *
-     * @return array<mixed>
-     */
-    private static function place(array $tree, UploadedFile $file): array
+    /** @return array<string, string> */
+    #[AsTwigFunction('returned_uploads')]
+    public function returned(string $field): array
     {
-        return array_map(static fn (mixed $leaf): mixed => \is_array($leaf) ? self::place($leaf, $file) : $file, $tree);
+        $names = [];
+        foreach ($this->requests->getMainRequest()?->attributes->all(Uploads::FIELD) ?? [] as $key => [$name, $file]) {
+            if ($name === $field && $this->uploads->restore($file, $field)) {
+                $names[$key] = $file->getClientOriginalName();
+            }
+        }
+
+        return $names;
     }
 }

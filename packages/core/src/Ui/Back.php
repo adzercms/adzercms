@@ -19,13 +19,17 @@ final readonly class Back
     #[AsTwigFunction('back_field', isSafe: ['html'])]
     public function field(): string
     {
+        $page = $this->page();
+
+        return null === $page ? '' : sprintf('<input type="hidden" name="%s" value="%s">', self::FIELD, htmlspecialchars($page, \ENT_QUOTES));
+    }
+
+    #[AsTwigFunction('back_page')]
+    public function page(): ?string
+    {
         $request = $this->requests->getCurrentRequest();
 
-        return null === $request ? '' : sprintf(
-            '<input type="hidden" name="%s" value="%s">',
-            self::FIELD,
-            htmlspecialchars(self::here($request), \ENT_QUOTES),
-        );
+        return null === $request ? null : self::here($request);
     }
 
     public static function of(Request $request, string $fallback): string
@@ -38,7 +42,7 @@ final readonly class Back
     public static function here(Request $request): string
     {
         return self::local((string) $request->headers->get('HX-Current-URL'))
-            ?? $request->getRequestUri();
+            ?? self::of($request, $request->getRequestUri());
     }
 
     public static function local(string $value): ?string

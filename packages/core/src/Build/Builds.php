@@ -50,7 +50,7 @@ final readonly class Builds
 
     public static function fresh(): string
     {
-        return now()->format('YmdHis').'-'.getmypid();
+        return now()->setTimezone(new \DateTimeZone('UTC'))->format('YmdHis').'-'.getmypid();
     }
 
     public static function fixed(): ?string
@@ -122,10 +122,10 @@ final readonly class Builds
     /** @return list<string> */
     public function retire(self ...$current): array
     {
-        $pointed = $this->pointed();
-        $behind = max([0, ...array_map(static fn (self $builds): int => $builds->pointed() ?? 0, $current)]);
+        $pointed = $this->current();
+        $newest = max(['', ...array_map(static fn (self $builds): string => $builds->current() ?? '', $current)]);
 
-        if (null === $pointed || $pointed >= $behind) {
+        if (null === $pointed || $pointed >= $newest) {
             return [];
         }
 
@@ -137,13 +137,6 @@ final readonly class Builds
         }
 
         return $removed;
-    }
-
-    private function pointed(): ?int
-    {
-        $pointer = $this->root.'/'.self::POINTER;
-
-        return is_file($pointer) ? (int) filemtime($pointer) : null;
     }
 
     /** @return list<string> */

@@ -36,7 +36,7 @@ final readonly class Documents
     /** @return array<string, mixed> */
     public function invoice(Invoice $invoice): array
     {
-        return $this->parties($invoice) + ['qr' => $this->qr->dataUri(self::payment($invoice))];
+        return $this->parties($invoice) + ['qr' => $this->qr->dataUri($this->payment($invoice))];
     }
 
     /** @return array<string, mixed> */
@@ -97,7 +97,7 @@ final readonly class Documents
         return sprintf('%s %s.pdf', $this->translator->trans('invoices.file.'.$kind), $number);
     }
 
-    public static function payment(Invoice $invoice): string
+    public function payment(Invoice $invoice): string
     {
         $seller = $invoice->getSellerRequisites();
 
@@ -111,7 +111,7 @@ final readonly class Documents
             'PayeeINN='.$seller->getInn(),
             'KPP='.$seller->getKpp(),
             'Sum='.Money::toMinorUnits($invoice->getAmount()),
-            'Purpose='.$invoice->getPurpose(),
+            'Purpose='.$this->translator->trans('invoices.document.payment', ['number' => $invoice->getNumber(), 'purpose' => $invoice->getPurpose()]),
         ]);
     }
 
@@ -148,6 +148,7 @@ final readonly class Documents
     {
         return $this->issuer($invoice->getSellerRequisites(), $invoice->getSeller()) + [
             'invoice' => $invoice,
+            'items' => array_map(static fn (array $item): array => $item + ['sum' => Money::multiply($item['price'], $item['quantity'])], $invoice->getItems()),
             'payer' => $invoice->getPayerRequisites(),
             'payerSeal' => !$invoice->getPayer()?->isWithoutSeal(),
             'seller' => $invoice->getSellerRequisites(),

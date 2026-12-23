@@ -71,7 +71,7 @@ if [ -n "$revision" ]; then
         | (cd "$(git rev-parse --show-toplevel)" && GIT_INDEX_FILE=$next.index git checkout-index --force --prefix="$next/" -z --stdin)
 fi
 
-APP_BUILD=$(date +%Y%m%d%H%M%S)-$$
+APP_BUILD=$(date -u +%Y%m%d%H%M%S)-$$
 export APP_BUILD
 # shellcheck disable=SC2086
 (IFS=$nl && set -f && exec "$scripts/adzercms-prepare" $unchecked "$next" $sets $aheads)

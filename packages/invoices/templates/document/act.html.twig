@@ -7,28 +7,7 @@
         basis: basis ?: 'invoices.document.basis_invoice'|trans({number: invoice.number, date: invoice.issuedAt}),
     }} %}
 
-    <table class="doc-table">
-        <thead>
-            <tr>
-                <th class="doc-num">№</th>
-                <th>{{ 'invoices.document.service'|trans }}</th>
-                <th class="doc-qty">{{ 'invoices.document.quantity'|trans }}</th>
-                <th class="doc-unit">{{ 'invoices.document.unit'|trans }}</th>
-                <th class="doc-sum">{{ 'invoices.document.price'|trans }}</th>
-                <th class="doc-sum">{{ 'invoices.document.sum'|trans }}</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td class="doc-num">1</td>
-                <td>{{ invoice.purpose }}</td>
-                <td class="doc-qty">1</td>
-                <td class="doc-unit">{{ 'invoices.document.piece'|trans }}</td>
-                <td class="doc-sum">{{ invoice.amount|exact }}</td>
-                <td class="doc-sum">{{ invoice.amount|exact }}</td>
-            </tr>
-        </tbody>
-    </table>
+    {% include '@Invoices/document/_items.html.twig' with {title: 'invoices.document.service'|trans} %}
 
     <table class="doc-totals">
         <tr><td>{{ 'invoices.document.total'|trans({amount: invoice.amount|exact})|raw }}</td></tr>

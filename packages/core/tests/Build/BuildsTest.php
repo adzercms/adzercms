@@ -7,11 +7,14 @@ namespace AdzerCMS\Core\Tests\Build;
 use AdzerCMS\Core\Build\Builds;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 
 final class BuildsTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     private string $root;
 
     protected function setUp(): void
@@ -102,12 +105,14 @@ final class BuildsTest extends TestCase
     #[Group('ACMS-CORE-0939')]
     public function testFormerModuleSetGoesBehindNewestCurrentOneOnceItsBuildsAreFree(): void
     {
-        $live = $this->set('prod_live', 'b2', 0);
-        $former = $this->set('prod_former', 'b1', -60);
-        $later = $this->set('prod_later', 'b3', 60);
-        $preview = $this->set('prod_preview', 'b4', 120);
+        $beside = $this->set('prod_beside', 'b2');
+        $live = $this->set('prod_live', 'b2');
+        $former = $this->set('prod_former', 'b1');
+        $later = $this->set('prod_later', 'b3');
+        $preview = $this->set('prod_preview', 'b4');
 
-        self::assertSame([], $later->retire($live), 'a set switched after the live one stays');
+        self::assertSame([], $beside->retire($live), 'a set of the refresh of the live one stays');
+        self::assertSame([], $later->retire($live), 'a set built after the live one stays');
         self::assertSame(['b3'], $later->retire($live, $preview), 'a set behind the preview pointer goes');
 
         $job = $this->holding('prod_former/b1');
@@ -145,17 +150,24 @@ final class BuildsTest extends TestCase
         $this->builds()->switchTo('../prod');
     }
 
+    #[Group('ACMS-CORE-1284')]
+    public function testBuildNameTakesTimeOfNoZone(): void
+    {
+        self::mockTime(new \DateTimeImmutable('2026-03-01 00:30', new \DateTimeZone('Europe/Moscow')));
+
+        self::assertStringStartsWith('20260228213000-', Builds::fresh());
+    }
+
     private function builds(string $set = ''): Builds
     {
         return new Builds($this->root.$set, $this->root.'-runtime'.$set);
     }
 
-    private function set(string $root, string $build, int $switched): Builds
+    private function set(string $root, string $build): Builds
     {
         $builds = $this->builds('/'.$root);
         $builds->switchTo($build);
         (new Filesystem())->mkdir($this->root.'/'.$root.'/'.$build);
-        touch($this->root.'/'.$root.'/build', time() + $switched);
 
         return $builds;
     }

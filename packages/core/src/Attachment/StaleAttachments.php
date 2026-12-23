@@ -22,10 +22,21 @@ final class StaleAttachments
     public function onFlush(OnFlushEventArgs $args): void
     {
         $this->paths = [];
+        $unit = $args->getObjectManager()->getUnitOfWork();
 
-        foreach ($args->getObjectManager()->getUnitOfWork()->getScheduledEntityDeletions() as $entity) {
+        foreach ($unit->getScheduledEntityDeletions() as $entity) {
             if ($entity instanceof AttachmentRecord) {
                 $this->paths[] = $this->attachments->path($entity);
+            }
+        }
+        foreach ($unit->getScheduledEntityUpdates() as $entity) {
+            if (!$entity instanceof AttachmentRecord) {
+                continue;
+            }
+            foreach ($unit->getEntityChangeSet($entity) as $field => $change) {
+                if (str_ends_with($field, '.storedName') && \is_array($change) && \is_string($change[0])) {
+                    $this->paths[] = $this->attachments->placed($entity::folder(), $change[0]);
+                }
             }
         }
     }

@@ -13,7 +13,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 use function Symfony\Component\Clock\now;
 
-/** @phpstan-type Item array{name: string, quantity: int, price: string, subject?: value-of<ItemSubject>} */
+/** @phpstan-type Item array{name: string, quantity: int, price: string, subject?: value-of<ItemSubject>, settled?: bool} */
 #[ORM\Entity(repositoryClass: PaymentRepository::class)]
 #[ORM\Table(name: 'payment')]
 #[ORM\Index(name: 'idx_payment_status_time', columns: ['status', 'created_at'])]
@@ -173,6 +173,11 @@ class Payment
         $this->remembers = true;
 
         return $this;
+    }
+
+    public function isSettled(): bool
+    {
+        return array_all($this->items, static fn (array $item): bool => $item['settled'] ?? false);
     }
 
     public function isAdvance(): bool

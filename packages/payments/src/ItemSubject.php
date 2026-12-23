@@ -8,4 +8,5 @@ enum ItemSubject: string
 {
     case Goods = 'goods';
     case Service = 'service';
+    case IntellectualActivity = 'intellectual_activity';
 }

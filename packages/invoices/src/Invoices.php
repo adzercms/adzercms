@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Invoices;
 
 use AdzerCMS\Contracts\Refusal;
+use AdzerCMS\Contracts\Ui\Area;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Notice\Notifier;
 use AdzerCMS\Core\Ui\Money;
@@ -16,6 +17,7 @@ use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\Service\ResetInterface;
+use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function Symfony\Component\Clock\now;
@@ -33,7 +35,10 @@ final class Invoices implements ResetInterface
 
     private readonly ?InvoiceKeeper $keeper;
 
-    /** @param iterable<InvoiceKeeper> $keepers */
+    /**
+     * @param iterable<InvoiceKeeper>  $keepers
+     * @param iterable<InvoiceSubject> $subjects
+     */
     public function __construct(
         private readonly InvoiceRepository $invoices,
         private readonly OrganizationRepository $organizations,
@@ -42,8 +47,11 @@ final class Invoices implements ResetInterface
         private readonly Notifier $notifier,
         private readonly TranslatorInterface $translator,
         private readonly EntityManagerInterface $em,
+        private readonly InvoiceSeries $series,
         #[AutowireIterator(InvoiceKeeper::class)]
         iterable $keepers,
+        #[AutowireIterator(InvoiceSubject::class)]
+        private readonly iterable $subjects = [],
     ) {
         $this->keeper = [...$keepers][0] ?? null;
     }
@@ -77,10 +85,20 @@ final class Invoices implements ResetInterface
         string $amount,
         ?\DateTimeImmutable $day = null,
     ): Invoice {
-        $invoice = $this->create($user, $payer, $seller, $amount, $day ?? now());
-        $this->announce($invoice, InvoiceEvent::Issued);
+        $invoice = $this->create($user, $payer, $seller, $amount, $this->purpose($user, $payer), $day ?? now());
+        $this->send($invoice);
 
         return $invoice;
+    }
+
+    public function bill(InvoiceSubject $subject, InvoiceContent $content, User $user, Organization $payer, Organization $seller): Invoice
+    {
+        return $this->create($user, $payer, $seller, $content->amount(), $content->purpose, now(), static fn (Invoice $invoice): Invoice => $invoice->bill($subject->key(), $content));
+    }
+
+    public function send(Invoice $invoice): void
+    {
+        $this->announce($invoice, InvoiceEvent::Issued);
     }
 
     /** @phpstan-impure */
@@ -103,7 +121,7 @@ final class Invoices implements ResetInterface
                 return null;
             }
 
-            $invoice = $this->create($user, $payers[0], $sellers[0], $amount, $day);
+            $invoice = $this->create($user, $payers[0], $sellers[0], $amount, $this->purpose($user, $payers[0]), $day);
         }
 
         $this->announce($invoice, InvoiceEvent::Issued, $until, $day);
@@ -111,11 +129,12 @@ final class Invoices implements ResetInterface
         return $invoice;
     }
 
-    private function create(User $user, Organization $payer, Organization $seller, string $amount, \DateTimeImmutable $day): Invoice
+    /** @param (\Closure(Invoice): Invoice)|null $fill */
+    private function create(User $user, Organization $payer, Organization $seller, string $amount, string $purpose, \DateTimeImmutable $day, ?\Closure $fill = null): Invoice
     {
         $date = $day->setTime(0, 0);
 
-        return $this->em->wrapInTransaction(function () use ($user, $payer, $seller, $amount, $date): Invoice {
+        return $this->em->wrapInTransaction(function () use ($user, $payer, $seller, $amount, $purpose, $date, $fill): Invoice {
             $invoice = new Invoice(
                 $this->nextNumber('number', $date),
                 $user,
@@ -123,10 +142,11 @@ final class Invoices implements ResetInterface
                 $seller,
                 Money::normalize($amount),
                 $this->settings->vatPercent(),
-                $this->purpose($user, $payer),
+                $purpose,
                 $date,
                 $date->modify(sprintf('+%d days', $this->settings->dueDays())),
             );
+            null === $fill || $fill($invoice);
 
             $this->em->persist($invoice);
             $this->em->flush();
@@ -138,16 +158,21 @@ final class Invoices implements ResetInterface
     public function pay(Invoice $invoice, ?\DateTimeImmutable $day = null): ?Refusal
     {
         $date = ($day ?? now())->setTime(0, 0);
+        $subject = $this->subject($invoice);
+        if (null === $subject && null !== $invoice->getSubject()) {
+            return new Refusal(t('invoices.refusal.subject'));
+        }
+        $owner = $subject ?? $this->keeper;
 
-        $paid = $this->em->wrapInTransaction(function () use ($invoice, $date): ?Invoice {
+        $paid = $this->em->wrapInTransaction(function () use ($invoice, $date, $owner): ?Invoice {
             $locked = $this->em->find(Invoice::class, $invoice->getId(), LockMode::PESSIMISTIC_WRITE);
 
             if (null === $locked || $locked->isPaid()) {
                 return null;
             }
 
-            $locked->pay($this->nextNumber('actNumber', $date), $date);
-            $this->keeper?->credit($locked);
+            $locked->pay($locked->isActed() ? $this->nextNumber('actNumber', $date) : null, $date);
+            $owner?->credit($locked);
             $this->em->flush();
 
             return $locked;
@@ -157,7 +182,7 @@ final class Invoices implements ResetInterface
             return new Refusal(t('invoices.refusal.paid'));
         }
 
-        $this->keeper?->credited($paid);
+        $owner?->credited($paid);
         $this->announce($paid, InvoiceEvent::Paid);
 
         return null;
@@ -165,7 +190,27 @@ final class Invoices implements ResetInterface
 
     public function cancel(Invoice $invoice): ?Refusal
     {
-        $cancelled = $this->em->wrapInTransaction(function () use ($invoice): bool {
+        $subject = $this->subject($invoice);
+        $cancelled = $this->em->wrapInTransaction(function () use ($invoice, $subject): bool {
+            if (!$this->withdraw($invoice)) {
+                return false;
+            }
+            $subject?->cancel($invoice);
+
+            return true;
+        });
+
+        if (!$cancelled) {
+            return new Refusal(t('invoices.refusal.settled'));
+        }
+        $subject?->cancelled($invoice);
+
+        return null;
+    }
+
+    public function withdraw(Invoice $invoice): bool
+    {
+        return $this->em->wrapInTransaction(function () use ($invoice): bool {
             $locked = $this->em->find(Invoice::class, $invoice->getId(), LockMode::PESSIMISTIC_WRITE);
 
             if (true !== $locked?->isPending()) {
@@ -176,17 +221,30 @@ final class Invoices implements ResetInterface
 
             return true;
         });
+    }
 
-        return $cancelled ? null : new Refusal(t('invoices.refusal.settled'));
+    /**
+     * @param list<Invoice> $invoices
+     *
+     * @return array<int, array{route: string, params: array<string, mixed>, label: TranslatableInterface}>
+     */
+    public function links(array $invoices, Area $area): array
+    {
+        $links = [];
+        foreach ($this->subjects as $subject) {
+            $billed = array_values(array_filter($invoices, static fn (Invoice $invoice): bool => $subject->key() === $invoice->getSubject()));
+            $links += [] === $billed ? [] : $subject->links($billed, $area);
+        }
+
+        return $links;
     }
 
     /** @return list<string> */
     public function cancelOverdue(\DateTimeImmutable $day): array
     {
-        return $this->em->wrapInTransaction(fn (): array => array_map(
-            static fn (Invoice $invoice): string => $invoice->cancel()->getNumber(),
-            $this->invoices->lockOverdue($day),
-        ));
+        $cancelled = array_filter($this->invoices->overdue($day), fn (Invoice $invoice): bool => null === $this->cancel($invoice));
+
+        return array_values(array_map(static fn (Invoice $invoice): string => $invoice->getNumber(), $cancelled));
     }
 
     public function suggested(User $user): string
@@ -204,7 +262,7 @@ final class Invoices implements ResetInterface
             $invoice->getUser(),
             $event,
             ['invoice' => $invoice, 'until' => $until],
-            [$this->documents->attachment($invoice, InvoiceEvent::Paid === $event)],
+            InvoiceEvent::Paid === $event && null === $invoice->getActNumber() ? [] : [$this->documents->attachment($invoice, InvoiceEvent::Paid === $event)],
             $invoice->getNumber(),
             $day,
         );
@@ -231,7 +289,18 @@ final class Invoices implements ResetInterface
     {
         $prefix = self::prefix('actNumber' === $field, $day);
 
-        return self::numbered($prefix, self::ordinal($prefix, $this->invoices->lastNumber($field, $prefix)) + 1);
+        return self::numbered($prefix, $this->series->next($prefix, self::ordinal($prefix, $this->invoices->lastNumber($field, $prefix))));
+    }
+
+    private function subject(Invoice $invoice): ?InvoiceSubject
+    {
+        foreach (null === $invoice->getSubject() ? [] : $this->subjects as $subject) {
+            if ($subject->key() === $invoice->getSubject()) {
+                return $subject;
+            }
+        }
+
+        return null;
     }
 
     private function purpose(User $user, Organization $payer): string

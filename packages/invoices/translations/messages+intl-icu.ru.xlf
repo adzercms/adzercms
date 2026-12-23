@@ -391,6 +391,12 @@
         <target>Банк получателя</target>
       </segment>
     </unit>
+    <unit id="invoices.document.payment">
+      <segment>
+        <source>invoices.document.payment</source>
+        <target>Счёт № {number}. {purpose}</target>
+      </segment>
+    </unit>
     <unit id="invoices.document.piece">
       <segment>
         <source>invoices.document.piece</source>
@@ -869,6 +875,12 @@
       <segment>
         <source>invoices.refusal.settled</source>
         <target>Счёт уже оплачен либо отменён</target>
+      </segment>
+    </unit>
+    <unit id="invoices.refusal.subject">
+      <segment>
+        <source>invoices.refusal.subject</source>
+        <target>Модуль, выставивший счёт, выключен: оплату засчитать некому</target>
       </segment>
     </unit>
     <unit id="invoices.setting.basis">

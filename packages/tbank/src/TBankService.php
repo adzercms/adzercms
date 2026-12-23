@@ -290,7 +290,7 @@ final readonly class TBankService implements AcquiringService, Guided
             throw new PaymentFailed(self::fault($data, 'the bank did not accept the order'));
         }
 
-        $payment->setOperationId((string) $operation)->markAdvance($receipts && \in_array($method, self::ADVANCES, true));
+        $payment->setOperationId((string) $operation)->markAdvance($receipts && \in_array($method, self::ADVANCES, true) && !$payment->isSettled());
 
         return $data;
     }
@@ -350,10 +350,11 @@ final readonly class TBankService implements AcquiringService, Guided
             'Quantity' => $item['quantity'],
             'Amount' => Money::toMinorUnits($item['price']) * $item['quantity'],
             'Tax' => $this->settings->get(self::VAT),
-            'PaymentMethod' => $method,
+            'PaymentMethod' => $item['settled'] ?? false ? self::SETTLED : $method,
             'PaymentObject' => match (ItemSubject::tryFrom($item['subject'] ?? '')) {
                 ItemSubject::Goods => 'commodity',
                 ItemSubject::Service => 'service',
+                ItemSubject::IntellectualActivity => 'intellectual_activity',
                 null => $this->settings->get($object),
             },
             'MeasurementUnit' => self::MEASURE,

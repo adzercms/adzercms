@@ -6,6 +6,7 @@ namespace AdzerCMS\Invoices\Entity;
 
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Ui\Money;
+use AdzerCMS\Invoices\InvoiceContent;
 use AdzerCMS\Invoices\InvoiceStatus;
 use AdzerCMS\Invoices\Repository\InvoiceRepository;
 use AdzerCMS\Organizations\Entity\Organization;
@@ -15,12 +16,15 @@ use Doctrine\ORM\Mapping as ORM;
 
 use function Symfony\Component\Clock\now;
 
+/** @phpstan-type Item array{name: string, quantity: int, price: string} */
 #[ORM\Entity(repositoryClass: InvoiceRepository::class)]
 #[ORM\Table(name: 'invoice')]
 #[ORM\Index(name: 'idx_invoice_status', columns: ['status', 'issued_at'])]
 #[ORM\Index(name: 'idx_invoice_user', columns: ['user_id', 'issued_at'])]
 class Invoice
 {
+    public const SUBJECT = 32;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -55,6 +59,16 @@ class Invoice
 
     #[ORM\Column(length: 255)]
     private string $purpose;
+
+    #[ORM\Column(length: self::SUBJECT, nullable: true)]
+    private ?string $subject = null;
+
+    /** @var list<Item>|null */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $items = null;
+
+    #[ORM\Column(options: ['default' => true])]
+    private bool $acted = true;
 
     #[ORM\Column(length: 16, enumType: InvoiceStatus::class)]
     private InvoiceStatus $status = InvoiceStatus::Pending;
@@ -161,6 +175,31 @@ class Invoice
         return $this->purpose;
     }
 
+    public function bill(string $subject, InvoiceContent $content): self
+    {
+        $this->subject = $subject;
+        $this->items = $content->items;
+        $this->acted = $content->acted;
+
+        return $this;
+    }
+
+    public function getSubject(): ?string
+    {
+        return $this->subject;
+    }
+
+    /** @return list<Item> */
+    public function getItems(): array
+    {
+        return $this->items ?? [['name' => $this->purpose, 'quantity' => 1, 'price' => $this->amount]];
+    }
+
+    public function isActed(): bool
+    {
+        return $this->acted;
+    }
+
     public function getStatus(): InvoiceStatus
     {
         return $this->status;
@@ -191,7 +230,7 @@ class Invoice
         return $this->createdAt;
     }
 
-    public function pay(string $actNumber, \DateTimeImmutable $paidAt): self
+    public function pay(?string $actNumber, \DateTimeImmutable $paidAt): self
     {
         $this->status = InvoiceStatus::Paid;
         $this->actNumber = $actNumber;

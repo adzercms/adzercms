@@ -181,13 +181,14 @@ final class YooKassaTest extends SchemaTestCase
         $payment = self::service(PaymentService::class)->order([
             ['name' => 'Mug', 'quantity' => 2, 'price' => '100.00', 'subject' => ItemSubject::Goods->value],
             ['name' => 'Delivery', 'quantity' => 1, 'price' => '50.00', 'subject' => ItemSubject::Service->value],
+            ['name' => 'Drawing', 'quantity' => 1, 'price' => '30.00', 'subject' => ItemSubject::IntellectualActivity->value],
             ['name' => 'Top-up', 'quantity' => 1, 'price' => '10.00'],
         ], YooKassaService::METHOD_PAGE, 'Order', null, self::EMAIL, 'https://village.example.org/');
         self::assertInstanceOf(Payment::class, $payment);
 
         self::service(PaymentService::class)->start($payment);
 
-        self::assertSame(['commodity', 'service', 'payment'], array_column($this->sent[0]['body']['receipt']['items'] ?? [], 'payment_subject'));
+        self::assertSame(['commodity', 'service', 'intellectual_activity', 'payment'], array_column($this->sent[0]['body']['receipt']['items'] ?? [], 'payment_subject'));
     }
 
     #[Group('ACMS-PAY-0038')]

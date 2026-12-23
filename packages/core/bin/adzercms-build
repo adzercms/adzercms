@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-APP_BUILD=${APP_BUILD:-$(date +%Y%m%d%H%M%S)-$$}
+APP_BUILD=${APP_BUILD:-$(date -u +%Y%m%d%H%M%S)-$$}
 export APP_BUILD
 
 bin/php bin/console cache:warmup

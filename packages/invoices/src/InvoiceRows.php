@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Invoices;
 
+use AdzerCMS\Contracts\Ui\Area;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Core\Ui\Period;
 use AdzerCMS\Core\Ui\Table;
+use AdzerCMS\Invoices\Entity\Invoice;
 use AdzerCMS\Invoices\Repository\InvoiceRepository;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -19,7 +21,7 @@ final readonly class InvoiceRows
     public const TEMPLATE = '@Invoices/_invoices.html.twig';
     public const STATUS = 'status';
 
-    public function __construct(private InvoiceRepository $invoices)
+    public function __construct(private InvoiceRepository $records, private Invoices $invoices)
     {
     }
 
@@ -44,15 +46,18 @@ final readonly class InvoiceRows
             $dates,
         ), sticky: $sticky);
 
-        $builder = $this->invoices->searchQuery($table->term(), $user, $period);
+        $builder = $this->records->searchQuery($table->term(), $user, $period);
         $table->apply($builder);
+        /** @var list<Invoice> $rows */
+        $rows = $table->paginate($builder->addOrderBy('i.id', \SortDirection::Descending)->getQuery());
 
         return [
             'table' => $table,
             'operator' => $operator,
             'withUser' => null === $user,
-            'rows' => $table->paginate($builder->addOrderBy('i.id', \SortDirection::Descending)->getQuery()),
-            'totals' => $this->invoices->totals($user, $period),
+            'rows' => $rows,
+            'links' => $this->invoices->links($rows, $operator ? Area::Admin : Area::Cabinet),
+            'totals' => $this->records->totals($user, $period),
         ];
     }
 }

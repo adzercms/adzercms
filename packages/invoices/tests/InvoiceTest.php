@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Invoices\Tests;
 
+use AdzerCMS\Contracts\Ui\Area;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Notice\Notifier;
 use AdzerCMS\Core\Tests\Accounts;
@@ -16,8 +17,11 @@ use AdzerCMS\Core\Ui\PeriodScale;
 use AdzerCMS\Invoices\BankInflow;
 use AdzerCMS\Invoices\Documents;
 use AdzerCMS\Invoices\Entity\Inflow;
+use AdzerCMS\Invoices\Entity\Invoice;
 use AdzerCMS\Invoices\InflowDigest;
+use AdzerCMS\Invoices\InvoiceContent;
 use AdzerCMS\Invoices\Invoices;
+use AdzerCMS\Invoices\InvoiceSeries;
 use AdzerCMS\Invoices\InvoiceSettings;
 use AdzerCMS\Invoices\InvoiceStatus;
 use AdzerCMS\Invoices\Repository\InflowRepository;
@@ -26,11 +30,16 @@ use AdzerCMS\Organizations\Entity\Organization;
 use AdzerCMS\Organizations\Organizations;
 use AdzerCMS\Organizations\Repository\OrganizationRepository;
 use AdzerCMS\Support\DigestLine;
+use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Exception\DriverException;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Twig\Environment;
 
 final class InvoiceTest extends SchemaTestCase
 {
@@ -79,6 +88,32 @@ final class InvoiceTest extends SchemaTestCase
 
         self::assertSame('2026-00002', $invoices->issue($this->user, $this->payer, $this->seller, '100', new \DateTimeImmutable('2026-12-31'))->getNumber(), 'the number goes next within the year');
         self::assertSame('2027-00001', $invoices->issue($this->user, $this->payer, $this->seller, '100', new \DateTimeImmutable('2027-01-02'))->getNumber(), 'a new year counts anew');
+    }
+
+    #[Group('ACMS-INV-0058')]
+    public function testSimultaneousIssueWaitsForTheNumberOfTheFirst(): void
+    {
+        $params = $this->em->getConnection()->getParams();
+        [$first, $second] = [DriverManager::getConnection($params), DriverManager::getConnection($params)];
+        $second->executeStatement($second->getDatabasePlatform() instanceof PostgreSQLPlatform ? "SET lock_timeout = '1s'" : 'SET SESSION innodb_lock_wait_timeout = 1');
+        $prefix = Invoices::prefix(false, new \DateTimeImmutable('2026-03-10'));
+
+        $first->beginTransaction();
+        self::assertSame(4, (new InvoiceSeries($first))->next($prefix, 3), 'the series goes on from the issued invoices');
+        self::assertSame(5, (new InvoiceSeries($first))->next($prefix, 3), 'the number of a removed invoice is not given again');
+
+        $second->beginTransaction();
+        try {
+            (new InvoiceSeries($second))->next($prefix, 3);
+            self::fail('the number is given while the transaction of the first one is open');
+        } catch (DriverException) {
+            $second->rollBack();
+        }
+
+        $first->rollBack();
+        $second->beginTransaction();
+        self::assertSame(4, (new InvoiceSeries($second))->next($prefix, 3), 'a rolled back issue leaves no gap');
+        $second->rollBack();
     }
 
     #[Group('ACMS-INV-0007')]
@@ -213,6 +248,66 @@ final class InvoiceTest extends SchemaTestCase
         );
     }
 
+    #[Group('ACMS-INV-0052')]
+    #[Group('ACMS-INV-0053')]
+    #[Group('ACMS-INV-0054')]
+    #[Group('ACMS-INV-0055')]
+    #[Group('ACMS-INV-0056')]
+    #[Group('ACMS-INV-0057')]
+    public function testInvoiceOfASubjectListsItsItemsAndGoesByItsModulePastTheKeeper(): void
+    {
+        $this->configure(self::MAIL + [InvoiceSettings::DUE_DAYS => '5']);
+        self::mockTime('2026-03-02 12:00');
+        $connection = $this->em->getConnection();
+        [$keeper, $subject] = [new KeeperFixture($connection), new SubjectFixture($connection)];
+        $invoices = $this->kept($keeper, $subject);
+        $bill = fn (bool $acted): Invoice => $invoices->bill($subject, new InvoiceContent('Order 7', [
+            ['name' => 'Mug', 'quantity' => 2, 'price' => '450.50'],
+            ['name' => 'Delivery', 'quantity' => 1, 'price' => '300'],
+        ], $acted), $this->user, $this->payer, $this->seller);
+        $outer = $connection->getTransactionNestingLevel();
+
+        $goods = $bill(false);
+        self::assertSame(['1201.00', 'Order 7'], [$goods->getAmount(), $goods->getPurpose()]);
+        self::assertCount(0, self::getMailerMessages(), 'the module sends the letter after its own transaction');
+        $invoices->send($goods);
+        self::assertCount(1, $this->letter()->getAttachments());
+        $rows = new Crawler(self::service(Environment::class)->render(Documents::INVOICE, self::service(Documents::class)->invoice($goods)))
+            ->filter('.doc-table tbody tr')->each(static fn (Crawler $row): array => $row->filter('td')->each(static fn (Crawler $cell): string => str_replace("\u{a0}", ' ', trim($cell->text()))));
+        $piece = self::phrase('invoices.document.piece');
+        self::assertSame([['1', 'Mug', '2', $piece, '450,50', '901,00'], ['2', 'Delivery', '1', $piece, '300,00', '300,00']], $rows);
+
+        self::assertNull($invoices->pay($goods));
+        self::assertSame([['credit', 'paid', $outer + 1], ['credited', 'paid', $outer]], $subject->calls);
+        self::assertNull($goods->getActNumber(), 'the module gives no act');
+        self::assertCount(0, $this->letter()->getAttachments());
+        $service = $bill(true);
+        self::assertNull($invoices->pay($service));
+        self::assertSame(Invoices::ACT_PREFIX.'2026-00001', $service->getActNumber());
+
+        self::assertSame([], $keeper->calls);
+        self::assertSame(Money::normalize('0'), $invoices->suggested($this->user), 'a paid order is no amount of the next invoice');
+
+        $subject->calls = [];
+        [$withdrawn, $overdue] = [$bill(true), $bill(true)];
+        self::assertNull($invoices->remind($this->user, new \DateTimeImmutable('2026-03-03'), new \DateTimeImmutable('2026-03-10')), 'an invoice of an order is not reminded');
+        self::assertNull($invoices->cancel($withdrawn));
+        self::assertSame([$overdue->getNumber()], $invoices->cancelOverdue(new \DateTimeImmutable('2026-03-08')));
+        $cancelled = [['cancel', 'cancelled', $outer + 1], ['cancelled', 'cancelled', $outer]];
+        self::assertSame([...$cancelled, ...$cancelled], $subject->calls);
+
+        $subject->calls = [];
+        $dropped = $bill(true);
+        self::assertSame([true, false, InvoiceStatus::Cancelled, []], [$invoices->withdraw($dropped), $invoices->withdraw($dropped), $dropped->getStatus(), $subject->calls], 'the module that withdraws its invoice is not called back');
+
+        $topUp = $invoices->issue($this->user, $this->payer, $this->seller, '100');
+        self::assertSame([(int) $goods->getId() => 'Order 7'], array_map(static fn (array $link): string => self::phrase($link['label']), $invoices->links([$goods, $topUp], Area::Cabinet)));
+
+        $refusal = $this->kept($keeper)->pay($withdrawn);
+        self::assertSame(self::phrase('invoices.refusal.subject'), self::phrase($refusal->reason ?? self::fail('the module of the invoice is off')));
+        self::assertSame(InvoiceStatus::Cancelled, $withdrawn->getStatus());
+    }
+
     #[Group('ACMS-INV-0038')]
     #[Group('ACMS-US-0006')]
     public function testDefaultAmountIsLastPaidThenSuggestionOfKeeperThenZero(): void
@@ -336,8 +431,8 @@ final class InvoiceTest extends SchemaTestCase
             'PayeeINN=7701234567',
             'KPP=770101001',
             'Sum=123405',
-            'Purpose='.$invoice->getPurpose(),
-        ], explode('|', Documents::payment($invoice)), 'the payment code of the bank standard carries the payee, the amount in kopecks and the purpose');
+            'Purpose='.self::phrase('invoices.document.payment', ['number' => $invoice->getNumber(), 'purpose' => $invoice->getPurpose()], 'ru'),
+        ], explode('|', $documents->payment($invoice)), 'the payment code of the bank standard carries the payee, the amount in kopecks and the invoice the inflow is matched by');
         self::assertSame('Ivanov I. P.', Documents::signer($this->seller->getRequisites()->getDirector()));
         self::assertStringStartsWith('%PDF', $documents->pdf(Documents::INVOICE, $context));
 
@@ -430,7 +525,7 @@ final class InvoiceTest extends SchemaTestCase
         return $inflow;
     }
 
-    private function kept(KeeperFixture $keeper): Invoices
+    private function kept(KeeperFixture $keeper, SubjectFixture ...$subjects): Invoices
     {
         return new Invoices(
             self::service(InvoiceRepository::class),
@@ -440,7 +535,9 @@ final class InvoiceTest extends SchemaTestCase
             self::service(Notifier::class),
             self::service(TranslatorInterface::class),
             $this->em,
+            self::service(InvoiceSeries::class),
             [$keeper],
+            $subjects,
         );
     }
 

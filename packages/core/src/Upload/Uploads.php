@@ -34,13 +34,19 @@ final readonly class Uploads
 
         $key = bin2hex(random_bytes(self::KEY_BYTES));
         $file->move($place, $key);
-        (new Filesystem())->dumpFile($place.'/'.$key.self::META, json_encode([
-            'field' => $field,
-            'name' => $file->getClientOriginalName(),
-            'mime' => $file->getClientMimeType(),
-        ], \JSON_THROW_ON_ERROR));
+        self::describe($place.'/'.$key, $file, $field);
 
         return $key;
+    }
+
+    public function restore(UploadedFile $file, string $field): bool
+    {
+        if (!is_file($file->getPathname())) {
+            return false;
+        }
+        self::describe($file->getPathname(), $file, $field);
+
+        return true;
     }
 
     /** @return array{string, UploadedFile}|null */
@@ -72,6 +78,15 @@ final readonly class Uploads
         }
 
         return \count(array_filter($stale, static fn (string $path): bool => !str_ends_with($path, self::META)));
+    }
+
+    private static function describe(string $path, UploadedFile $file, string $field): void
+    {
+        (new Filesystem())->dumpFile($path.self::META, json_encode([
+            'field' => $field,
+            'name' => $file->getClientOriginalName(),
+            'mime' => $file->getClientMimeType(),
+        ], \JSON_THROW_ON_ERROR));
     }
 
     private function place(string $owner): string

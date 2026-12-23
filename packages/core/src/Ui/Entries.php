@@ -47,9 +47,10 @@ final readonly class Entries
         );
     }
 
-    public function refusal(TranslatableInterface $reason, CabinetEntry $remedy): Refusal
+    /** @param array<string, string|int> $parameters */
+    public function refusal(TranslatableInterface $reason, CabinetEntry $remedy, array $parameters = []): Refusal
     {
-        return \in_array(CoreKind::Cabinet, $this->selected, true) ? new Refusal($reason, $remedy->route(), $remedy->parameters()) : new Refusal($reason);
+        return \in_array(CoreKind::Cabinet, $this->selected, true) ? new Refusal($reason, $remedy->route(), $parameters + $remedy->parameters()) : new Refusal($reason);
     }
 
     #[AsTwigFunction('home')]

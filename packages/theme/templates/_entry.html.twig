@@ -1,8 +1,8 @@
 {% if app.user %}
-{% include '@Theme/_account.html.twig' with {user: app.user, class: class|default('')} only %}
+{% block account %}{% include '@Theme/_account.html.twig' with {user: app.user, class: class|default('')} only %}{% endblock %}
 {% else %}
 {% set login = cabinet('login') %}
 {% set window = login and login starts with '/' %}
-{% set entry = window ? cabinet('login', {back: app.request.requestUri}) : login %}
-{% if entry %}<a class="button{{ class|default('') ? ' ' ~ class }}" href="{{ entry }}"{% if window %} data-record="{{ entry }}"{% endif %}>{{ 'theme.site.login'|trans }}</a>{% endif %}
+{% set entry = window ? cabinet('login', {back: back_page()}) : login %}
+{% if entry %}<a class="{% block login_class %}button{{ class|default('') ? ' ' ~ class }}{% endblock %}" href="{{ entry }}"{% if window %} data-record="{{ entry }}"{% endif %}>{% block login %}{{ 'theme.site.login'|trans }}{% endblock %}</a>{% endif %}
 {% endif %}
