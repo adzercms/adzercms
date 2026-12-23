@@ -574,7 +574,7 @@
     <unit id="pages.style.group.decoration">
       <segment>
         <source>pages.style.group.decoration</source>
-        <target>Border</target>
+        <target>Border and shadow</target>
       </segment>
     </unit>
     <unit id="pages.style.group.place">

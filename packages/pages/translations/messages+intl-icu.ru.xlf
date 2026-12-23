@@ -574,7 +574,7 @@
     <unit id="pages.style.group.decoration">
       <segment>
         <source>pages.style.group.decoration</source>
-        <target>Рамка</target>
+        <target>Рамка и тень</target>
       </segment>
     </unit>
     <unit id="pages.style.group.place">
