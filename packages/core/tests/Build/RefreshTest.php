@@ -44,6 +44,7 @@ final class RefreshTest extends TestCase
         $files->dumpFile($this->root.'/public/assets/app.js', '');
         $files->dumpFile($this->root.'/composer.lock', self::LOCK);
         $files->dumpFile($this->root.'/var/composer.installed', hash('sha256', '{}')."\n");
+        $files->dumpFile($this->root.'/var/build/prod_set/build', 'before');
     }
 
     protected function tearDown(): void
@@ -245,6 +246,16 @@ final class RefreshTest extends TestCase
     {
         yield 'builds load' => ['', ['known build current one', 'known build current two']];
         yield 'build of a set does not load' => ['bin/console adzercms:failing * PROBE=one', ['known ', 'known build current two']];
+    }
+
+    #[Group('ACMS-CORE-1255')]
+    public function testFirstBuildAsksNoPagesOfTheTreeBeforeIt(): void
+    {
+        (new Filesystem())->remove($this->root.'/var/build');
+
+        $calls = $this->refresh(null);
+
+        self::assertSame([[], ['known ']], [preg_grep('/adzercms:failing /', $calls), array_values(preg_grep('/^known /', $calls) ?: [])]);
     }
 
     #[Group('ACMS-CORE-1181')]

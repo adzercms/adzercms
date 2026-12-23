@@ -5,6 +5,7 @@ failing=${1:?directory of the failing routes}
 shift
 unset APP_BUILD
 
+find var/build -mindepth 2 -maxdepth 2 -name build 2>/dev/null | grep -q . || exit 0
 [ $# -gt 0 ] || set -- ''
 set=0
 for assignments; do

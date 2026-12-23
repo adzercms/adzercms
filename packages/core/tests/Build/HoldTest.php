@@ -127,6 +127,7 @@ final class HoldTest extends TestCase
         $files = new Filesystem();
         $files->dumpFile($this->root.'/.env.local', '');
         $files->dumpFile($this->root.'/var/composer.installed', hash('sha256', '{}')."\n");
+        $files->dumpFile($this->root.'/var/build/prod_set/build', 'before');
         $entered = $this->console('leave', $this->serve());
         $entered->start();
         $entered->waitUntil(static fn (string $type, string $output): bool => str_contains($output, 'entered'));
