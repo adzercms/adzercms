@@ -73,6 +73,17 @@ A status label is `Badge::good()`, `warn()`, `bad()` or `idle()`. When an action
 
 A list polled from an outside service sorts and searches a snapshot, `AdzerCMS\Core\Module\Snapshot`. The theme's button `@Theme/_rescan.html.twig` with the arguments `route`, `params` and `target`, the id of the block to refresh with the list by default, polls the service past the snapshot: its request carries the `Snapshot::RESCAN` header.
 
+## Colors of the theme
+
+The styles of a module take colors from the CSS variables every theme declares on `:root`, the cases of `AdzerCMS\Contracts\Ui\ThemeRole`:
+
+- `--bg` — the background of a page and of a field, `--surface` — of a card and of a window
+- `--text` — the text, `--text-muted` — a hint and a label, `--border` — a border
+- `--primary` — an accent fill and border, `--on-primary` — the text on that fill, `--primary-text` — a link and accented text on the background
+- `--error`, `--success`, `--warning` — the colors of a status
+
+A role holds the values of the light and the dark scheme at once, so a module needs no styles of its own for the dark one. Mix any other shade from the roles: `color-mix(in oklab, var(--success) 12%, var(--surface))` is a soft background of a status, `color-mix(in oklab, var(--success) 60%, var(--text))` is the text on it. The other variables of the engine theme may be missing in another theme: give them a fallback, `var(--radius, 10px)`.
+
 ## Bundle
 
 The bundle extends `AdzerCMS\Contracts\Module\Module`: `kind()` names the module's kind, and `kinds()` lists the kinds the module declares itself (none by default). Symfony Flex doesn't add such a bundle to `config/bundles.php`: the instance picks its modules in its environment.
@@ -240,7 +251,7 @@ bin/php vendor/bin/adzercms-module-check acme/pigeon
 - `phpstan` — PHPStan of the module's `src/` at the engine's level
 - `psalm` — Psalm taint analysis of the module's `src/` with the Symfony plugin: request data doesn't reach the sinks Psalm tracks, such as SQL, shell commands and file paths. The Symfony plugin takes the body of any `Response` for HTML, so a plain text response is `AdzerCMS\Core\Http\TextResponse`. The host of a machine an operator enters goes through `AdzerCMS\Core\Account\Hostname::host()`: a fully qualified name or an IP address, otherwise `null`
 - `boundary` — the module doesn't override or decorate services of other packages and keeps their routes, console commands and translations; its migrations create and change only the tables of its own entities. The schema is checked on each database address listed in `TEST_DATABASES` separated by spaces; without the variable on the test database, and an empty variable skips it
-- `theme` — only for a theme: it has every template, Twig function, filter and test of the engine theme `adzercms/theme`, a service of `AdzerCMS\Contracts\Ui\Palette` with the color schemes the admin offers for the brand color, which reaches the page as the `--brand` property of its root, and the style classes that templates of the other installed `adzercms/*` packages use
+- `theme` — only for a theme: it has every template, Twig function, filter and test of the engine theme `adzercms/theme`, a service of `AdzerCMS\Contracts\Ui\Palette` with the color schemes the admin offers for the brand color, which reaches the page as the `--brand` property of its root, the style classes that templates of the other installed `adzercms/*` packages use, and the CSS variables: every [color role](#colors-of-the-theme) and the variables of the engine theme that the `public/` styles of those packages take by `var()` without a fallback
 
 A failed check ends the run with exit code 1 and its name in the last line. Several packages in one call are checked side by side, the way [test suites](installation.md#git-and-updates) run.
 

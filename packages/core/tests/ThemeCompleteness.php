@@ -6,6 +6,7 @@ namespace AdzerCMS\Core\Tests;
 
 use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Ui\Palette;
+use AdzerCMS\Contracts\Ui\ThemeRole;
 use AdzerCMS\Core\Module\Installed;
 use AdzerCMS\Core\Module\Registry;
 use AdzerCMS\Core\Setting\Brand;
@@ -39,6 +40,7 @@ final readonly class ThemeCompleteness
         )));
 
         $used = [];
+        $taken = [];
         $root = InstalledVersions::getRootPackage()['name'];
         foreach (array_unique(InstalledVersions::getInstalledPackages()) as $package) {
             $path = InstalledVersions::getInstallPath($package);
@@ -47,11 +49,17 @@ final readonly class ThemeCompleteness
                 foreach (self::files($templates, '.twig') as $template) {
                     array_push($used, ...self::used((string) file_get_contents($templates.'/'.$template)));
                 }
+                array_push($taken, ...self::variables($path, '~var\(\s*(--[\w-]+)\s*\)~'));
             }
         }
         $required = array_intersect(self::classes($reference), $used);
         foreach (array_values(array_unique(array_diff($required, self::classes($own)))) as $class) {
             $missing[] = 'class '.$class;
+        }
+        $declared = '~(?<![\w-])(--[\w-]+)\s*:~';
+        $variables = [...array_column(ThemeRole::cases(), 'value'), ...array_intersect(self::variables($reference, $declared), $taken)];
+        foreach (array_values(array_unique(array_diff($variables, self::variables($own, $declared)))) as $variable) {
+            $missing[] = 'variable '.$variable;
         }
 
         return $missing;
@@ -104,18 +112,33 @@ final readonly class ThemeCompleteness
     private static function classes(string $package): array
     {
         $classes = [];
-        foreach (self::files($package.'/public', '.css') as $file) {
-            $css = (string) preg_replace(['~/\*.*?\*/~s', '~"[^"]*"|\'[^\']*\'~', '~\[[^\]]*\]~'], ['', '""', '[]'], (string) file_get_contents($package.'/public/'.$file));
-            $parts = preg_split('~([{};])~', $css, flags: \PREG_SPLIT_DELIM_CAPTURE) ?: [];
-            foreach ($parts as $index => $part) {
-                if ('{' === ($parts[$index + 1] ?? null) && !str_starts_with(ltrim($part), '@')) {
-                    preg_match_all('~\.(-?[A-Za-z_][\w-]*)~', $part, $names);
-                    array_push($classes, ...$names[1]);
-                }
+        $parts = preg_split('~([{};])~', self::styles($package), flags: \PREG_SPLIT_DELIM_CAPTURE) ?: [];
+        foreach ($parts as $index => $part) {
+            if ('{' === ($parts[$index + 1] ?? null) && !str_starts_with(ltrim($part), '@')) {
+                preg_match_all('~\.(-?[A-Za-z_][\w-]*)~', $part, $names);
+                array_push($classes, ...$names[1]);
             }
         }
 
         return array_values(array_unique($classes));
+    }
+
+    /** @return list<string> */
+    private static function variables(string $package, string $pattern): array
+    {
+        preg_match_all($pattern, self::styles($package), $names);
+
+        return array_values(array_unique($names[1]));
+    }
+
+    private static function styles(string $package): string
+    {
+        $styles = '';
+        foreach (self::files($package.'/public', '.css') as $file) {
+            $styles .= preg_replace(['~/\*.*?\*/~s', '~"[^"]*"|\'[^\']*\'~', '~\[[^\]]*\]~'], ['', '""', '[]'], (string) file_get_contents($package.'/public/'.$file))."\n";
+        }
+
+        return $styles;
     }
 
     /** @return list<string> */

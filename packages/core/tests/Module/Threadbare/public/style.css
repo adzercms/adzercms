@@ -1,3 +1,7 @@
+:root {
+    --primary: var(--brand);
+}
+
 .modal-body {
     padding: 1rem;
 }
