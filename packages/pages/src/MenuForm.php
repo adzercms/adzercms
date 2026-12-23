@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace AdzerCMS\Pages;
 
 use AdzerCMS\Contracts\Refusal;
+use AdzerCMS\Core\Http\RouteKey;
 use AdzerCMS\Core\Ui\Order;
 use AdzerCMS\Core\Ui\SiteNav;
+use AdzerCMS\Pages\Controller\PageController;
 use AdzerCMS\Pages\Entity\MenuEntry;
 use AdzerCMS\Pages\Entity\Page;
 use AdzerCMS\Pages\Repository\MenuEntryRepository;
@@ -52,13 +54,14 @@ final readonly class MenuForm
     /** @return array{pages: array<string, string>, sections: array<string, string>, groups: array<string, string>} */
     public function choices(?MenuEntry $entry): array
     {
-        $others = array_filter($this->entries->ordered(), static fn (MenuEntry $other): bool => $other !== $entry);
+        $others = array_filter($this->entries->ordered() ?: $this->initial(), static fn (MenuEntry $other): bool => $other !== $entry);
         $taken = array_map(self::target(...), $others);
         $choices = ['pages' => [], 'sections' => [], 'groups' => []];
-        foreach ($this->pages->ordered() as $page) {
+        $pages = $this->routed();
+        foreach ($pages as $page) {
             $choices['pages'][self::PAGE.$page->getId()] = $this->site->title($page);
         }
-        $sections = $this->nav->sections();
+        $sections = array_diff_key($this->nav->sections(), $pages);
         foreach ($sections as $section => $link) {
             $choices['sections'][self::SECTION.$section] = $link->label;
         }
@@ -125,13 +128,48 @@ final readonly class MenuForm
         $this->placed(array_map(MenuEntry::ofPage(...), $pages));
     }
 
+    public function settle(): void
+    {
+        $this->placed([]);
+        $this->em->flush();
+    }
+
     /** @param list<MenuEntry> $entries */
     private function placed(array $entries): void
     {
         $count = $this->entries->count();
-        foreach ($entries as $entry) {
+        foreach (0 === $count ? [...$this->initial(), ...$entries] : $entries as $entry) {
             $entry->place(++$count);
             $this->em->persist($entry);
         }
+    }
+
+    /** @return list<MenuEntry> */
+    private function initial(): array
+    {
+        $sections = $this->nav->sections();
+        $pages = $this->routed();
+        $grouped = [];
+        foreach (PageMenu::groups(array_diff_key($sections, $pages)) as $route => $links) {
+            $grouped += array_fill_keys(array_keys($links), $route);
+        }
+        $entries = [];
+        foreach (array_keys($sections) as $section) {
+            $target = $grouped[$section] ?? $section;
+            $entries[$target] ??= isset($pages[$section]) ? MenuEntry::ofPage($pages[$section]) : MenuEntry::ofSection($target);
+        }
+
+        return array_values($entries);
+    }
+
+    /** @return array<string, Page> */
+    private function routed(): array
+    {
+        $pages = [];
+        foreach ($this->pages->ordered() as $page) {
+            $pages[Page::ROOT === $page->getPath() ? PageController::ROOT : RouteKey::of(PageController::PAGE, ['path' => substr($page->getPath(), 1)])] = $page;
+        }
+
+        return $pages;
     }
 }

@@ -28,6 +28,8 @@ final readonly class MenuRows
     /** @return array<string, mixed> */
     public function listing(Request $request): array
     {
+        $placed = $this->menu->placed($this->nav->sections());
+        $own = null !== ($placed[0]['entry'] ?? null);
         $table = Table::of($request, MenuController::LIST, [
             Column::plain(MenuForm::LABEL, t('pages.menu.label')),
             Column::plain(MenuForm::ADDRESS, t('pages.menu.address')),
@@ -35,18 +37,18 @@ final readonly class MenuRows
             Column::plain('actions'),
         ], MenuForm::LABEL, t('pages.menu.empty'), order: Order::of(MenuController::ORDER, 'm.position', 'm.id'));
 
-        $rows = array_map(function (array $placed): array {
-            ['entry' => $entry, 'links' => $links] = $placed;
-            $page = $entry->getPage();
+        $rows = array_map(function (array $item): array {
+            ['entry' => $entry, 'links' => $links] = $item;
+            $page = $entry?->getPage();
 
             return [
-                'id' => $entry->getId(),
-                'label' => implode(self::SEPARATOR, array_column($links, 'label')) ?: (null === $page ? (string) $entry->getSection() : $this->site->label($page)),
+                'id' => $entry?->getId(),
+                'label' => implode(self::SEPARATOR, array_column($links, 'label')) ?: (null === $page ? (string) $entry?->getSection() : $this->site->label($page)),
                 'address' => implode(self::SEPARATOR, array_column($links, 'url')) ?: $page?->getPath() ?? '',
                 'shown' => [] !== $links,
             ];
-        }, $this->menu->placed($this->nav->sections()));
+        }, $placed);
 
-        return ['table' => $table, 'rows' => $table->rows($rows)];
+        return ['table' => $table, 'rows' => $table->rows($rows), 'own' => $own];
     }
 }

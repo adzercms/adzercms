@@ -343,6 +343,12 @@
         <target>Sections</target>
       </segment>
     </unit>
+    <unit id="pages.menu.settle">
+      <segment>
+        <source>pages.menu.settle</source>
+        <target>Arrange</target>
+      </segment>
+    </unit>
     <unit id="pages.menu.shown">
       <segment>
         <source>pages.menu.shown</source>

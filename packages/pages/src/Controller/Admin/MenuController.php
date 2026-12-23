@@ -46,6 +46,14 @@ final class MenuController extends AbstractController
         return $this->render(MenuRows::TEMPLATE, $this->rows->listing($request));
     }
 
+    #[Route('/settle', name: 'admin_pages_menu_settle', methods: ['POST'])]
+    public function settle(): Response
+    {
+        $this->form->settle();
+
+        return $this->redirectToRoute(self::LIST);
+    }
+
     #[Route('/new', name: 'admin_pages_menu_new', methods: ['GET', 'POST'])]
     public function create(Request $request): Response
     {

@@ -31,11 +31,14 @@ final readonly class PageMenu implements SiteMenu
     /**
      * @param array<string, SiteLink> $sections
      *
-     * @return list<array{entry: MenuEntry, links: list<SiteLink>}>
+     * @return list<array{entry: ?MenuEntry, links: list<SiteLink>}>
      */
     public function placed(array $sections): array
     {
         $entries = $this->entries->ordered();
+        if ([] === $entries) {
+            return array_map(static fn (SiteLink $link): array => ['entry' => null, 'links' => [$link]], array_values($sections));
+        }
         $single = array_flip(array_filter(array_map(static fn (MenuEntry $entry): ?string => $entry->getSection(), $entries)));
 
         return array_map(fn (MenuEntry $entry): array => ['entry' => $entry, 'links' => $this->links($entry, $sections, $single)], $entries);

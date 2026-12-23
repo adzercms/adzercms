@@ -431,16 +431,17 @@ final class AdminTest extends SchemaTestCase
         $options = fn (): array => $this->client->request('GET', $menu.'/new')->filter('select[name="target"] option')->each(
             static fn (Crawler $option): array => [trim($option->text()), (string) $option->attr('value')],
         );
+        $visited = fn (): array => $this->client->request('GET', '/tariffs')->filter('.site-nav a')->each(static fn (Crawler $item): string => trim($item->text()));
         $targets = array_column($options(), 1, 0);
         $shop = [self::phrase(t('shop.storefront.title')), self::phrase(t('shop.cart.link', ['count' => 0]))];
         $halls = implode(', ', Lounge::HALLS);
-        self::assertSame(['Tariffs', 'Draft', Lounge::LABEL, ...Lounge::HALLS, ...$shop, $halls, $link], array_keys($targets), 'the dialog offers every page, every declared section, the sections of one route as a group and a link');
+        self::assertSame(['Tariffs', 'Draft', ...Lounge::HALLS, $link], array_keys($targets), 'the dialog offers every page, a section of the group and a link: the other sections are in the menu until the owner arranges it');
 
-        foreach (['Tariffs', Lounge::LABEL, 'Draft', $halls] as $label) {
+        foreach (['Tariffs', 'Draft'] as $label) {
             $this->post($menu.'/new', [MenuForm::TARGET => $targets[$label]]);
             self::assertResponseHeaderSame('HX-Redirect', $menu);
         }
-        self::assertSame([...Lounge::HALLS, ...$shop, $link], array_column($options(), 0), 'a page, a section or a group in the menu is offered no more');
+        self::assertSame([...Lounge::HALLS, $link], array_column($options(), 0), 'a page in the menu is offered no more');
         $refused = $this->post($menu.'/new', [MenuForm::TARGET => $targets['Tariffs']]);
         self::assertSame(self::phrase(t('pages.refusal.menu_target')), trim($refused->filter('.field-refusal')->text()));
         $refused = $this->post($menu.'/new', [MenuForm::TARGET => MenuForm::LINK, MenuForm::LABEL => '', MenuForm::ADDRESS => 'ftp://plans']);
@@ -450,21 +451,45 @@ final class AdminTest extends SchemaTestCase
         $this->post($menu.'/new', [MenuForm::TARGET => MenuForm::LINK, MenuForm::LABEL => 'Channel', MenuForm::ADDRESS => 'https://t.me/village']);
 
         self::assertSame(
-            [['Plans', '/tariffs', '✓', ''], [Lounge::LABEL, '/admin/pages', '✓', ''], ['Draft', '/draft', '✗', ''], [$halls, '/admin/pages/1, /admin/pages/2', '✓', ''], ['Channel', 'https://t.me/village', '✓', '']],
-            array_map(fn (int $row): array => self::cells($this->fragment($menu), $row), range(0, 4)),
-            'an item shows its label and address, an unpublished page is not shown to the visitor',
+            [[Lounge::LABEL, '/admin/pages', '✓', ''], [$halls, '/admin/pages/1, /admin/pages/2', '✓', ''], [$shop[0], '/shop', '✓', ''], [$shop[1], '/shop/cart', '✓', ''], ['Plans', '/tariffs', '✓', ''], ['Draft', '/draft', '✗', ''], ['Channel', 'https://t.me/village', '✓', '']],
+            array_map(fn (int $row): array => self::cells($this->fragment($menu), $row), range(0, 6)),
+            'the first item stands after the sections of the modules; an item shows its label and address, an unpublished page is not shown to the visitor',
         );
 
         $entries = self::service(MenuEntryRepository::class)->ordered();
-        $ids = array_map(static fn (MenuEntry $entry): string => (string) $entry->getId(), $entries);
-        $this->post($menu.'/order', [Order::FIELD => [$ids[4], $ids[1], $ids[0], $ids[2], $ids[3]]]);
-        $this->post($menu.'/'.$ids[1], [MenuForm::TARGET => MenuForm::LINK, MenuForm::LABEL => 'Plans below', MenuForm::ADDRESS => '/#tariffs']);
-        $this->post($menu.'/'.$ids[4].'/drop');
-        self::assertSame(
-            ['Plans below', 'Plans', ...Lounge::HALLS],
-            $this->client->request('GET', '/tariffs')->filter('.site-nav a')->each(static fn (Crawler $item): string => trim($item->text())),
-            'the visitor sees the menu in the order of the list with the edited and without the removed item',
-        );
+        [$lounge, $group, $store, $cart, $plans, $draft, $channel] = array_map(static fn (MenuEntry $entry): string => (string) $entry->getId(), $entries);
+        $this->post($menu.'/order', [Order::FIELD => [$channel, $lounge, $plans, $draft, $group, $store, $cart]]);
+        $this->post($menu.'/'.$lounge, [MenuForm::TARGET => MenuForm::LINK, MenuForm::LABEL => 'Plans below', MenuForm::ADDRESS => '/#tariffs']);
+        foreach ([$channel, $store, $cart] as $removed) {
+            $this->post($menu.'/'.$removed.'/drop');
+        }
+        self::assertSame(['Plans below', 'Plans', ...Lounge::HALLS], $visited(), 'the visitor sees the menu in the order of the list with the edited and without the removed items');
+        self::assertSame([Lounge::LABEL, ...Lounge::HALLS, ...$shop, $link], array_column($options(), 0), 'a section out of the menu is offered');
+
+        $this->post($menu.'/'.$group.'/drop');
+        self::assertContains($halls, array_column($options(), 0), 'the sections of one route are offered as a group');
+    }
+
+    #[Group('ACMS-PAGE-0022')]
+    #[Group('ACMS-PAGE-0059')]
+    #[Group('ACMS-US-0071')]
+    public function testMenuFollowsSectionsOfModulesUntilOwnerArrangesIt(): void
+    {
+        $page = new Page('Home', Page::ROOT);
+        $page->edit('Home', Page::ROOT, null, true, null);
+        $this->em->persist($page);
+        $this->em->flush();
+        $menu = self::LIST.'/menu';
+        $labels = [Lounge::LABEL, ...Lounge::HALLS, self::phrase(t('shop.storefront.title')), self::phrase(t('shop.cart.link', ['count' => 0]))];
+        $listed = static fn (Crawler $list): array => $list->filter('tbody td strong')->each(static fn (Crawler $label): string => trim($label->text()));
+
+        self::assertSame($labels, $this->client->request('GET', '/')->filter('.site-nav a')->each(static fn (Crawler $item): string => trim($item->text())));
+        $list = $this->arrive($menu);
+        self::assertSame([$labels, 0], [$listed($list), $list->filter('tr[data-record], td.row-handle')->count()], 'the list shows them without actions');
+
+        $this->client->submit($list->filter('form[action="'.$menu.'/settle"]')->form());
+        $list = $this->client->followRedirect();
+        self::assertSame([[$labels[0], $labels[1].', '.$labels[2], $labels[3], $labels[4]], 4, 0], [$listed($list), $list->filter('tr[data-record]')->count(), $list->filter('form[action="'.$menu.'/settle"]')->count()], 'arranged, they are items of the owner');
     }
 
     /** @return iterable<string, array{string, string}> */
