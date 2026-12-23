@@ -1,11 +1,12 @@
 {% if panels ?? [] %}
     {% set action = path(table.route, category ? {id: category.id} : {}) %}
     <form class="table-filters" method="get" action="{{ action }}" hx-get="{{ action }}" hx-select="#{{ table.id }}" hx-swap="outerHTML" hx-push-url="true" hx-trigger="change, submit" hx-sync="this:replace">
+        {% for panel in panels|filter(panel => panel.order) %}{% include panel.order with panel.context only %}{% endfor %}
         {% for panel in panels %}{% include panel.template with panel.context only %}{% endfor %}
         <button class="button" type="submit">{{ 'shop.filter.apply'|trans }}</button>
     </form>
     {% if narrowed %}
         <p>{{ 'shop.filter.found'|trans({count: table.total}) }}</p>
-        {% include '@Theme/_tabs.html.twig' with {tabs: conditions|map(condition => {label: condition.label|trans ~ ' ×', href: condition.url, active: true, select: table.id})|merge([{label: 'shop.filter.reset', href: action, active: false, select: table.id}])} only %}
+        {% include '@Shop/_conditions.html.twig' %}
     {% endif %}
 {% endif %}

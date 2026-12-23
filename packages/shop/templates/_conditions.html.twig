@@ -1,0 +1,1 @@
+{% include '@Theme/_tabs.html.twig' with {tabs: conditions|map(condition => {label: condition.label|trans ~ ' ×', href: condition.url, active: true, select: table.id})|merge([{label: 'shop.filter.reset', href: action, active: false, select: table.id}])} only %}

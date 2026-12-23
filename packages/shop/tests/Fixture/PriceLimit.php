@@ -23,6 +23,7 @@ final class PriceLimit implements CatalogFilter
 
     public bool $ready = false;
     public ?string $title = null;
+    public ?string $order = null;
 
     /** @var list<int> */
     public array $closed = [];
@@ -76,6 +77,7 @@ final class PriceLimit implements CatalogFilter
             ['filter' => Filter::text($this->key.'[upto]', new StaticMessage('Up to')), 'value' => $upto],
             null === $upto ? [] : [new CatalogCondition(new StaticMessage('Up to '.$upto), array_diff_key((array) $value, ['upto' => true]))],
             null === $this->title ? null : new StaticMessage($this->title),
+            $this->order,
         );
     }
 }

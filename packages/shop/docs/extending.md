@@ -12,11 +12,11 @@ A module keeps its data in its own tables that refer to a category, a product, a
 
 - `accept()` brings the value of the parameter to what a page can apply. One call covers the open page and the links to the nested categories, the key `0` of `$pages` is the shop page. A page left out of the answer gets no value
 - `narrow()` adds conditions to the query of active products. `CatalogFilter::PRODUCT` and `CatalogFilter::CATEGORY` are its aliases, aliases and parameters of your own start with the key of the filter. Put conditions on your tables into subqueries: a join would repeat products. A `CatalogOrder` in the answer orders the products; of several filters with an order the one with the lowest service priority wins
-- `panel()` gives the fields for the common filter form, the conditions in force with the value that is left without each of them, and a title for the page
+- `panel()` gives the template of the fields for the common filter form, the conditions in force with the value that is left without each of them, and a title for the page. The field of the order is a template of its own, `order`, with the same context: a site design puts it apart from the fields
 
 ## Sale rules
 
-`AdzerCMS\Shop\Sale\SaleRule` decides on what terms a position is sold: the limit of the quantity, the price, a refusal with a link, the item of the receipt, a position without delivery. `terms()` gets all the positions of a product page or of the cart in one call together with the signed-in user and returns `Terms` by `Offer::key()`. The product page, the cart and the checkout follow the same decision.
+`AdzerCMS\Shop\Sale\SaleRule` decides on what terms a position is sold: the limit of the quantity, the price, a refusal with a link, the item of the receipt, a position without delivery. `terms()` gets all the positions of a product page, of a list of products or of the cart in one call together with the signed-in user and returns `Terms` by `Offer::key()`. The product page, the cart and the checkout follow the same decision.
 
 Decisions of several rules add up: the lowest limit, no delivery if any rule says so, the price, the refusal and the item of the receipt from the rule with the highest service priority.
 
@@ -28,7 +28,7 @@ Decisions of several rules add up: the lowest limit, no delivery if any rule say
 
 - `AdzerCMS\Shop\Place\Places` names the places for the fragments of modules: the product page, the button of the cart in the product form, the cart page, the order page of the buyer and of the admin area, the tabs of the product list
 - `AdzerCMS\Shop\Place\ProductCards` gives parts of the catalog cards, one call for all the products of a page
-- `@Shop/_cards.html.twig` draws the cards of `products` in a block of your own, `level` is the level of their headings. A site design that overrides it changes the cards everywhere
+- `@Shop/_cards.html.twig` draws the cards of `products` in a block of your own, `level` is the level of their headings. A site design that overrides it changes the cards everywhere, `shop_offers(products)` gives it the positions of the products with their prices and refusals by the ID of a product
 - `AdzerCMS\Shop\Place\ProductSchema` adds properties to the JSON-LD of a product and doesn't replace those of the shop
 
 ## Product photos

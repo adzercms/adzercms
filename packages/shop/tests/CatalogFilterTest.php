@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop\Tests;
 
+use AdzerCMS\Core\Ui\Table;
 use AdzerCMS\Shop\Controller\StorefrontController;
 use AdzerCMS\Shop\Entity\Category;
 use AdzerCMS\Shop\Tests\Fixture\PriceLimit;
@@ -58,9 +59,33 @@ final class CatalogFilterTest extends ShopTestCase
 
         $next = (string) $page->filter('.pager a')->last()->attr('href');
         self::assertSame(['Кружка '.(StorefrontController::SIZE + 1)], self::names($this->arrive($next)));
+    }
 
-        $this->client->request('GET', $address.'?limit[upto]=500&limit[sort]=', server: ['HTTP_HX_REQUEST' => 'true']);
-        self::assertResponseHeaderSame('HX-Push-Url', $address.self::LIMIT.'500');
+    #[Group('ACMS-SHOP-0161')]
+    public function testOnlyAnswerForTheListChangesTheAddress(): void
+    {
+        $this->product($this->mugs, 'Кружка', '300');
+        $address = self::SHOP.'?limit[upto]=500&limit[sort]=';
+
+        $this->client->request('GET', $address, server: ['HTTP_HX_REQUEST' => 'true', 'HTTP_HX_TARGET' => Table::ROWS]);
+        self::assertResponseHeaderSame('HX-Push-Url', self::SHOP.self::LIMIT.'500');
+
+        $this->client->request('GET', $address, server: ['HTTP_HX_REQUEST' => 'true', 'HTTP_HX_TARGET' => 'found']);
+        self::assertResponseNotHasHeader('HX-Push-Url');
+    }
+
+    #[Group('ACMS-SHOP-0160')]
+    public function testFieldOfTheOrderComesBeforeTheFieldsOfAllModules(): void
+    {
+        $this->product($this->mugs, 'Кружка', '300');
+        $other = $this->filter(PriceLimit::SECOND);
+        $other->ready = true;
+        $other->order = '@Theme/_filter_field.html.twig';
+
+        self::assertSame(
+            ['other[upto]', 'limit[upto]', 'other[upto]'],
+            $this->arrive(self::SHOP)->filter('form.table-filters input')->each(static fn (Crawler $field): ?string => $field->attr('name')),
+        );
     }
 
     #[Group('ACMS-SHOP-0107')]

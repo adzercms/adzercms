@@ -17,6 +17,7 @@ final readonly class CatalogPanel
         public array $context = [],
         public array $conditions = [],
         public ?TranslatableInterface $title = null,
+        public ?string $order = null,
     ) {
     }
 }

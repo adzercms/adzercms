@@ -23,6 +23,7 @@ use AdzerCMS\Shop\OrderTaken;
 use AdzerCMS\Shop\Payment\OnReceiptWay;
 use AdzerCMS\Shop\PickupPoint;
 use AdzerCMS\Shop\Receipt;
+use AdzerCMS\Shop\Sale\Offer;
 use AdzerCMS\Shop\Sale\Offers;
 use AdzerCMS\Shop\Sale\Terms;
 use AdzerCMS\Shop\ShopEvent;
@@ -147,6 +148,22 @@ final class SaleRuleTest extends ShopTestCase
         $terms = self::service(Offers::class)->of($this->mug)[0]->terms;
 
         self::assertEquals(new Terms(3, '100', self::bought(), false, ItemSubject::Service), $terms);
+    }
+
+    #[Group('ACMS-SHOP-0162')]
+    public function testRulesDecideOnAListOfProductsAtOnce(): void
+    {
+        $rule = self::rule(Ration::SENIOR);
+        $rule->terms = ['Модель, STL' => new Terms(refusal: self::bought())];
+
+        $offers = self::service(Offers::class)->each([$this->model, $this->mug]);
+
+        self::assertSame([[['Модель, STL', 'Модель, STEP', 'Кружка'], null]], $rule->asked);
+        self::assertSame(
+            [$this->model->getId() => [['Модель, STL', self::BOUGHT], ['Модель, STEP', null]], $this->mug->getId() => [['Кружка', null]]],
+            array_map(static fn (array $own): array => array_map(static fn (Offer $offer): array => [$offer->name(), null === $offer->terms->refusal ? null : self::phrase($offer->terms->refusal->reason)], $own), $offers),
+        );
+        self::assertSame([], self::service(Offers::class)->each([]));
     }
 
     #[Group('ACMS-SHOP-0046')]

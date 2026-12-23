@@ -9,6 +9,7 @@ use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Entity\Variant;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Twig\Attribute\AsTwigFunction;
 
 final readonly class Offers
 {
@@ -23,9 +24,23 @@ final readonly class Offers
     /** @return non-empty-list<Offer> */
     public function of(Product $product): array
     {
-        $variants = $product->getVariants();
+        return $this->settle(self::positions($product));
+    }
 
-        return $this->settle([] === $variants ? [new Offer($product, null)] : array_map(static fn (Variant $variant): Offer => new Offer($product, $variant), $variants));
+    /**
+     * @param list<Product> $products
+     *
+     * @return array<int, non-empty-list<Offer>>
+     */
+    #[AsTwigFunction('shop_offers')]
+    public function each(array $products): array
+    {
+        $offers = [];
+        foreach ($this->settle(array_merge(...array_map(self::positions(...), $products))) as $offer) {
+            $offers[(int) $offer->product->getId()][] = $offer;
+        }
+
+        return $offers;
     }
 
     /**
@@ -48,5 +63,13 @@ final readonly class Offers
         }
 
         return array_map(static fn (Offer $offer): Offer => isset($terms[$offer->key()]) ? new Offer($offer->product, $offer->variant, $terms[$offer->key()]) : $offer, $offers);
+    }
+
+    /** @return non-empty-list<Offer> */
+    private static function positions(Product $product): array
+    {
+        $variants = $product->getVariants();
+
+        return [] === $variants ? [new Offer($product, null)] : array_map(static fn (Variant $variant): Offer => new Offer($product, $variant), $variants);
     }
 }

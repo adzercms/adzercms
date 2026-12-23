@@ -132,7 +132,7 @@ final class StorefrontController extends AbstractController
             'table' => $table,
             'trail' => $this->trail($category),
         ]);
-        if ([] !== $panels && $request->headers->has('HX-Request')) {
+        if ([] !== $panels && $table->id === $request->headers->get('HX-Target')) {
             $response->headers->set('HX-Push-Url', $this->generateUrl($route, ($table->page > 1 ? ['page' => $table->page] : []) + $table->params()));
         }
 
