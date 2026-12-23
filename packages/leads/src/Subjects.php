@@ -31,16 +31,15 @@ final readonly class Subjects
         return $fields;
     }
 
-    public function check(ParameterBag $input): ?Refusal
+    /** @return array<string, Refusal> */
+    public function check(ParameterBag $input): array
     {
+        $refusals = [];
         foreach ($this->subjects as $subject) {
-            $refusal = $subject->check($input);
-            if (null !== $refusal) {
-                return $refusal;
-            }
+            $refusals += $subject->check($input);
         }
 
-        return null;
+        return $refusals;
     }
 
     public function attach(Lead $lead, ParameterBag $input): ?string

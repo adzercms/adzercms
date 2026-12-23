@@ -17,7 +17,8 @@ interface LeadSubject
     /** @return array{template: string, context: array<string, mixed>}|null */
     public function fields(ParameterBag $input): ?array;
 
-    public function check(ParameterBag $input): ?Refusal;
+    /** @return array<string, Refusal> */
+    public function check(ParameterBag $input): array;
 
     public function attach(Lead $lead, ParameterBag $input): ?string;
 

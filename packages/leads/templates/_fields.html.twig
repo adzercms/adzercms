@@ -11,7 +11,7 @@
     <input type="email" name="email" maxlength="{{ constant('AdzerCMS\\Leads\\Entity\\Lead::EMAIL') }}" value="{{ input.email ?? '' }}" autocomplete="email">
     {{ refusal.of(refusals, 'email') }}
 </label>
-{% for part in subjects %}{% include part.template with part.context only %}{% endfor %}
+{% for part in subjects %}{% include part.template with part.context|merge({refusals: refusals}) only %}{% endfor %}
 <label class="field-wide">{{ 'leads.field.message'|trans }}
     <textarea name="message" rows="4" maxlength="{{ constant('AdzerCMS\\Leads\\Entity\\Lead::MESSAGE') }}">{{ input.message ?? '' }}</textarea>
     {{ refusal.of(refusals, 'message') }}

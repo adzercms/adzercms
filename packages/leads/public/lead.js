@@ -14,9 +14,28 @@ const query = opener => {
     return params;
 };
 
+const fail = () => {
+    const shown = document.getElementById('lead-failed').content.cloneNode(true);
+    const form = dialog.querySelector('form[hx-post]');
+    if (form) {
+        dialog.querySelector('[data-failed]')?.remove();
+        form.before(shown.querySelector('[data-failed]'));
+    } else {
+        dialog.replaceChildren(shown);
+    }
+    if (!dialog.open) {
+        dialog.showModal();
+    }
+};
+
 const open = async opener => {
-    const {default: htmx} = await import('htmx.org');
-    await htmx.ajax('GET', `${dialog.dataset.window}?${query(opener)}`, {target: dialog, swap: 'innerHTML'});
+    dialog.replaceChildren();
+    try {
+        const {default: htmx} = await import('htmx.org');
+        await htmx.ajax('GET', `${dialog.dataset.window}?${query(opener)}`, {target: dialog, swap: 'innerHTML'});
+    } catch {
+        fail();
+    }
 };
 
 const anchored = link => link.hash === ANCHOR && link.origin === location.origin
@@ -39,6 +58,14 @@ const arrived = () => {
 
 window.addEventListener('hashchange', arrived);
 arrived();
+
+for (const failure of ['htmx:responseError', 'htmx:sendError']) {
+    document.addEventListener(failure, event => {
+        if (event.detail.target === dialog) {
+            fail();
+        }
+    });
+}
 
 document.addEventListener('htmx:afterSwap', event => {
     if (event.target !== dialog) {

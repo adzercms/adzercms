@@ -199,12 +199,6 @@
         <target>Стадия снята</target>
       </segment>
     </unit>
-    <unit id="leads.flash.taken">
-      <segment>
-        <source>leads.flash.taken</source>
-        <target>Заявка отправлена, мы скоро свяжемся с вами</target>
-      </segment>
-    </unit>
     <unit id="leads.group.new">
       <segment>
         <source>leads.group.new</source>
@@ -565,10 +559,28 @@
         <target>Стадии заявок</target>
       </segment>
     </unit>
+    <unit id="leads.window.failed">
+      <segment>
+        <source>leads.window.failed</source>
+        <target>Не получилось связаться с сайтом. Попробуйте ещё раз или обновите страницу</target>
+      </segment>
+    </unit>
     <unit id="leads.window.send">
       <segment>
         <source>leads.window.send</source>
         <target>Отправить</target>
+      </segment>
+    </unit>
+    <unit id="leads.window.taken">
+      <segment>
+        <source>leads.window.taken</source>
+        <target>Заявка отправлена</target>
+      </segment>
+    </unit>
+    <unit id="leads.window.taken_text">
+      <segment>
+        <source>leads.window.taken_text</source>
+        <target>Мы скоро свяжемся с вами</target>
       </segment>
     </unit>
     <unit id="leads.window.title">

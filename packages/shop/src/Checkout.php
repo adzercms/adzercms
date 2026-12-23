@@ -81,7 +81,7 @@ final readonly class Checkout
         $price = Receipt::Delivery === $receipt ? $this->settings->deliveryPrice() : null;
         $total = Money::add(Cart::total($lines), $price ?? '0');
         $name = trim($input->getString(self::NAME));
-        $phone = ContactKind::Phone->normalize(trim($input->getString(self::PHONE)));
+        $phone = ContactKind::Phone->typed($input->getString(self::PHONE));
         $email = trim($input->getString(self::EMAIL));
         $delivery = trim($input->getString(self::ADDRESS));
         $comment = trim($input->getString(self::COMMENT));

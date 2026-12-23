@@ -1,2 +1,6 @@
 <dialog class="modal" id="lead" tabindex="-1" data-window="{{ path('leads_window') }}"></dialog>
+<template id="lead-failed">
+    {% include '@Theme/_modal_header.html.twig' with {title: 'leads.window.title'|trans} only %}
+    <div class="modal-body"><p class="flash flash-error" role="alert" data-failed>{{ 'leads.window.failed'|trans }}</p></div>
+</template>
 <script type="module" src="{{ asset('bundles/leads/lead.js') }}"></script>

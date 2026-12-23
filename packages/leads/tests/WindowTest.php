@@ -71,6 +71,8 @@ final class WindowTest extends SchemaTestCase
     #[Group('ACMS-LEAD-0004')]
     #[Group('ACMS-LEAD-0008')]
     #[Group('ACMS-LEAD-0010')]
+    #[Group('ACMS-LEAD-0022')]
+    #[Group('ACMS-CORE-1275')]
     #[Group('ACMS-US-0040')]
     public function testAcceptedLeadGoesToFirstNewStageWithItsPageContactsAndSubjectAmount(): void
     {
@@ -78,9 +80,8 @@ final class WindowTest extends SchemaTestCase
         $this->client->loginUser($this->record('79990000001'));
         $this->client->request('GET', self::PAGE.'&utm_source=yandex&utm_campaign=708097471&yclid=4504935055255666687');
 
-        $this->take([Intake::TOPIC => self::TOPIC, ItemSubject::FIELD => '1', Intake::NAME => 'Анна', Intake::PHONE => '8 (999) 000-00-02', Intake::EMAIL => 'Anna@Site.Test', Intake::MESSAGE => 'Нужен на неделю']);
+        self::assertTaken($this->take([Intake::TOPIC => self::TOPIC, ItemSubject::FIELD => '1', Intake::NAME => 'Анна', Intake::PHONE => '(999) 000-00-02', Intake::EMAIL => 'Anna@Site.Test', Intake::MESSAGE => 'Нужен на неделю']));
 
-        self::assertResponseHeaderSame('HX-Redirect', self::PAGE);
         $lead = self::service(LeadRepository::class)->findOneBy([]) ?? self::fail('the lead is not filed');
         self::assertSame(
             [$first->getId(), self::TOPIC, 'Анна', '79990000002', 'anna@site.test', 'Нужен на неделю', '/fixture/frame', ItemSubject::PRICE],
@@ -88,7 +89,6 @@ final class WindowTest extends SchemaTestCase
         );
         self::assertSame(['yandex', '708097471', '4504935055255666687'], [$lead->getOrigin()->getSource(), $lead->getOrigin()->getCampaign(), $lead->getOrigin()->getClick()], 'the lead keeps the marks of the visit');
         self::assertSame([$lead->getId()], array_map(static fn (Lead $attached): ?int => $attached->getId(), self::service(ItemSubject::class)->attached));
-        self::assertSame(self::phrase('leads.flash.taken'), self::toast($this->arrive(self::PAGE), 'success'));
     }
 
     #[Group('ACMS-LEAD-0013')]
@@ -153,9 +153,7 @@ final class WindowTest extends SchemaTestCase
     #[Group('ACMS-US-0040')]
     public function testFilledTrapIsAcceptedWithoutLead(): void
     {
-        $this->take([Intake::PHONE => '79990000002', PublicForm::TRAP => 'https://spam.test']);
-
-        self::assertResponseHeaderSame('HX-Redirect', self::PAGE);
+        self::assertTaken($this->take([Intake::PHONE => '79990000002', PublicForm::TRAP => 'https://spam.test']));
         self::assertSame(0, self::service(LeadRepository::class)->count([]));
     }
 
@@ -169,8 +167,7 @@ final class WindowTest extends SchemaTestCase
         $count = fn (): array => [self::service(LeadRepository::class)->count([]), self::service(NoticeRepository::class)->count(['event' => LeadsEvent::NewLead->key()])];
 
         foreach (['brief', 'brief'] as $content) {
-            $this->take([Intake::PHONE => '79990000002'], [$this->scratchFile('brief.pdf', $content)]);
-            self::assertResponseHeaderSame('HX-Redirect', self::PAGE);
+            self::assertTaken($this->take([Intake::PHONE => '79990000002'], [$this->scratchFile('brief.pdf', $content)]));
         }
         self::assertSame([1, 1], $count(), 'the repeat gives neither a lead nor a notice');
 
@@ -184,8 +181,7 @@ final class WindowTest extends SchemaTestCase
     public function testLeadsOfAddressBeyondLimitAreRefused(): void
     {
         for ($lead = 0; $lead < PublicForm::LIMIT; ++$lead) {
-            $this->take([Intake::PHONE => '7999000010'.$lead]);
-            self::assertResponseHeaderSame('HX-Redirect', self::PAGE);
+            self::assertTaken($this->take([Intake::PHONE => '7999000010'.$lead]));
         }
 
         $window = $this->take([Intake::PHONE => '79990000002']);
@@ -211,8 +207,7 @@ final class WindowTest extends SchemaTestCase
         self::assertSame(self::phrase('core.form.captcha'), trim($refused->filter('.flash-error')->text()));
 
         self::service(HttpAnswers::class)->respond(new JsonMockResponse(['success' => true]));
-        $this->take([Intake::PHONE => '79990000002', WardCaptcha::FIELD => 'answer']);
-        self::assertResponseHeaderSame('HX-Redirect', self::PAGE);
+        self::assertTaken($this->take([Intake::PHONE => '79990000002', WardCaptcha::FIELD => 'answer']));
         self::assertSame(1, self::service(LeadRepository::class)->count([]));
     }
 
@@ -253,6 +248,12 @@ final class WindowTest extends SchemaTestCase
             ['files' => $files],
             server: ['HTTP_HX-Request' => 'true'],
         );
+    }
+
+    private static function assertTaken(Crawler $window): void
+    {
+        self::assertSame(self::phrase('leads.window.taken'), trim($window->filter('.modal-header h2')->text()));
+        self::assertCount(0, $window->filter('form[hx-post]'), 'the acceptance takes the place of the form');
     }
 
     private static function refusal(Crawler $window, string $field): string

@@ -26,4 +26,20 @@ final class ContactKindTest extends TestCase
     {
         self::assertSame($shown, $kind->display($contact));
     }
+
+    /** @return iterable<string, array{ContactKind, string, ?string}> */
+    public static function typed(): iterable
+    {
+        yield 'a number without the country code' => [ContactKind::Phone, '(999) 000-00-02', '79990000002'];
+        yield 'a number with the trunk prefix' => [ContactKind::Phone, '8 999 000-00-02', '79990000002'];
+        yield 'too few digits' => [ContactKind::Phone, '999 000-00', null];
+        yield 'a mail of ten digits' => [ContactKind::Email, '9990000002@example.test', '9990000002@example.test'];
+    }
+
+    #[Group('ACMS-CORE-1275')]
+    #[DataProvider('typed')]
+    public function testPublicFormTakesPhoneWithoutCountryCode(ContactKind $kind, string $contact, ?string $kept): void
+    {
+        self::assertSame($kept, $kind->typed($contact));
+    }
 }

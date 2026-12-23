@@ -6,6 +6,8 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- The lead window of `adzercms/leads` shows that the request is sent in place of the form, the page under it stays as it was; without an answer of the site the window names the reason and keeps the input. `LeadSubject::check()` returns refusals by field names, the template of the subject fields gets them as `refusals`
+- `ContactKind::typed()` of the core reads a phone of a public form: ten digits are a number without the country code. The lead window and the checkout of `adzercms/shop` take such a number
 - The text of a ready block changes on the canvas of the page builder by a double click: a heading, a button, the lines of a list, a text with markup under the bar of marks and links. A block template marks the element of a text field with `field_mark()` of the core; a field without the mark changes in the dialog as before
 - The visual editor of the theme keeps the tables, pictures and task lists of the markup it opens; `adzercms/editor` gives it to the pages of other modules by `write()` and `written()`
 - "My blocks" of the page builder: a block of a page is saved under a name with its content and style and goes to other pages of the same site or project from the panel of blocks

@@ -67,7 +67,7 @@ final readonly class Intake
             return [];
         }
 
-        $refusals = self::refusals($input);
+        $refusals = $this->subjects->check($input) + self::refusals($input);
         if ([] !== $refusals) {
             return $refusals;
         }
@@ -106,7 +106,7 @@ final readonly class Intake
     private function accept(Request $request, array $files, string $page): true|Refusal
     {
         $input = $request->request;
-        $refusal = $this->subjects->check($input) ?? $this->form->refusal($request, self::class);
+        $refusal = $this->form->refusal($request, self::class);
         if (null !== $refusal) {
             return $refusal;
         }
@@ -155,7 +155,7 @@ final readonly class Intake
             self::NAME => mb_strlen(trim($input->getString(self::NAME))) > Lead::NAME ? new Refusal(t('leads.refusal.name', ['limit' => Lead::NAME])) : null,
             self::PHONE => '' === $phone && '' === $email
                 ? new Refusal(t('leads.refusal.contact'))
-                : ('' === $phone || null !== ContactKind::Phone->normalize($phone) ? null : new Refusal(t('leads.refusal.phone'))),
+                : ('' === $phone || null !== ContactKind::Phone->typed($phone) ? null : new Refusal(t('leads.refusal.phone'))),
             self::EMAIL => '' === $email || null !== ContactKind::Email->normalize($email) ? null : new Refusal(t('leads.refusal.email')),
             self::MESSAGE => mb_strlen(trim($input->getString(self::MESSAGE))) > Lead::MESSAGE ? new Refusal(t('leads.refusal.message', ['limit' => Lead::MESSAGE])) : null,
         ]);
@@ -169,7 +169,7 @@ final readonly class Intake
             $this->stages->first(StageGroup::Fresh),
             self::topic($input),
             '' === $name ? null : $name,
-            ContactKind::Phone->normalize(trim($input->getString(self::PHONE))),
+            ContactKind::Phone->typed($input->getString(self::PHONE)),
             ContactKind::Email->normalize(trim($input->getString(self::EMAIL))),
             '' === $message ? null : $message,
             $page,

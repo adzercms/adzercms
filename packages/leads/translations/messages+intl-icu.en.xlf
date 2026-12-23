@@ -199,12 +199,6 @@
         <target>Stage removed</target>
       </segment>
     </unit>
-    <unit id="leads.flash.taken">
-      <segment>
-        <source>leads.flash.taken</source>
-        <target>The request is sent, we will contact you soon</target>
-      </segment>
-    </unit>
     <unit id="leads.group.new">
       <segment>
         <source>leads.group.new</source>
@@ -565,10 +559,28 @@
         <target>Lead stages</target>
       </segment>
     </unit>
+    <unit id="leads.window.failed">
+      <segment>
+        <source>leads.window.failed</source>
+        <target>The site did not answer. Try again or refresh the page</target>
+      </segment>
+    </unit>
     <unit id="leads.window.send">
       <segment>
         <source>leads.window.send</source>
         <target>Send</target>
+      </segment>
+    </unit>
+    <unit id="leads.window.taken">
+      <segment>
+        <source>leads.window.taken</source>
+        <target>The request is sent</target>
+      </segment>
+    </unit>
+    <unit id="leads.window.taken_text">
+      <segment>
+        <source>leads.window.taken_text</source>
+        <target>We will contact you soon</target>
       </segment>
     </unit>
     <unit id="leads.window.title">

@@ -15,6 +15,7 @@ enum ContactKind: string implements Titled
     case Email = 'email';
 
     private const TOLL_FREE = '800';
+    private const NATIONAL = 10;
 
     public static function of(string $contact): self
     {
@@ -27,6 +28,13 @@ enum ContactKind: string implements Titled
             self::Phone => self::phone((string) $contact),
             self::Email => self::email((string) $contact),
         };
+    }
+
+    public function typed(string $contact): ?string
+    {
+        $digits = self::Phone === $this ? self::digits($contact) : '';
+
+        return $this->normalize(self::NATIONAL === \strlen($digits) ? '7'.$digits : $contact);
     }
 
     public function label(): TranslatableInterface
@@ -61,12 +69,17 @@ enum ContactKind: string implements Titled
 
     private static function phone(string $contact): ?string
     {
-        $digits = (string) preg_replace('/\D+/', '', $contact);
+        $digits = self::digits($contact);
         if (11 === \strlen($digits) && str_starts_with($digits, '8')) {
             $digits = '7'.substr($digits, 1);
         }
 
         return 1 === preg_match('/^7\d{10}$/', $digits) ? $digits : null;
+    }
+
+    private static function digits(string $contact): string
+    {
+        return (string) preg_replace('/\D+/', '', $contact);
     }
 
     private static function email(string $contact): ?string

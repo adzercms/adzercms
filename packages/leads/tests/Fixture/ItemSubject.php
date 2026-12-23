@@ -10,6 +10,7 @@ use AdzerCMS\Contracts\Ui\Column;
 use AdzerCMS\Contracts\Ui\Columns;
 use AdzerCMS\Leads\Detail;
 use AdzerCMS\Leads\Entity\Lead;
+use AdzerCMS\Leads\Intake;
 use AdzerCMS\Leads\LeadSubject;
 use Symfony\Component\HttpFoundation\ParameterBag;
 use Symfony\Component\Translation\TranslatableMessage;
@@ -33,9 +34,9 @@ final class ItemSubject implements LeadSubject, Columns
             : ['template' => '@Theme/_check.html.twig', 'context' => ['name' => self::FIELD, 'on' => true, 'label' => self::LABEL]];
     }
 
-    public function check(ParameterBag $input): ?Refusal
+    public function check(ParameterBag $input): array
     {
-        return $this->sold && '' !== $input->getString(self::FIELD) ? new Refusal(new TranslatableMessage(self::SOLD)) : null;
+        return $this->sold && '' !== $input->getString(self::FIELD) ? [Intake::FORM => new Refusal(new TranslatableMessage(self::SOLD))] : [];
     }
 
     public function attach(Lead $lead, ParameterBag $input): ?string
