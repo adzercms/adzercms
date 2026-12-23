@@ -1,10 +1,9 @@
 const { test } = require('@playwright/test');
-const { impersonate } = require('../crawl');
+const { impersonate, operated, paths } = require('../crawl');
 
 const shots = process.env.ADZERCMS_SHOTS;
-const paths = (process.env.ADZERCMS_SHOT_PATHS ?? '').split(/\s+/).filter(Boolean);
 const site = (path) => /^https?:\/\//.test(path);
-const operator = (path) => process.env.ADZERCMS_SHOT_AS === 'operator' || path === '/admin' || path.startsWith('/admin/');
+const operator = (path) => process.env.ADZERCMS_SHOT_AS === 'operator' || operated(path);
 
 const shoot = async (page, info, path) => {
     await page.goto(path, { waitUntil: 'networkidle' });
@@ -20,7 +19,7 @@ test.describe('site', () => {
 
     test('[ACMS-TEST-0133] site pages are shot as a guest', async ({ page }, info) => {
         const pages = paths.filter(site);
-        test.skip(!shots || pages.length === 0, 'ADZERCMS_SHOTS and full addresses of ADZERCMS_SHOT_PATHS name the site shots');
+        test.skip(!shots || pages.length === 0, 'ADZERCMS_SHOTS and full addresses of ADZERCMS_PATHS name the site shots');
 
         for (const path of pages) {
             await shoot(page, info, path);
@@ -30,7 +29,7 @@ test.describe('site', () => {
 
 test('[ACMS-TEST-0133] cabinet pages are shot as the operator and under the impersonated record', async ({ page }, info) => {
     const pages = paths.filter((path) => !site(path));
-    test.skip(!shots || pages.length === 0, 'ADZERCMS_SHOTS and paths of ADZERCMS_SHOT_PATHS name the cabinet shots');
+    test.skip(!shots || pages.length === 0, 'ADZERCMS_SHOTS and paths of ADZERCMS_PATHS name the cabinet shots');
 
     for (const path of pages.filter(operator)) {
         await shoot(page, info, path);

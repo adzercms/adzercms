@@ -1,6 +1,7 @@
 const { expect } = require('@playwright/test');
 
 const UNSHAPED = /(^|_)(sort|order|page)$|^(year|month|from|to|path)$/;
+const RECORD = 'key';
 const DOWNLOAD = 'Download is starting';
 
 const links = () => [...document.querySelectorAll('a[href^="/"], [data-href^="/"]')]
@@ -14,7 +15,7 @@ const shape = (href) => {
         .join('/');
     const kept = [...url.searchParams]
         .filter(([key]) => !UNSHAPED.test(key))
-        .map(([key, value]) => `${key}=${value}`)
+        .map(([key, value]) => `${key}=${key === RECORD ? '*' : value}`)
         .sort()
         .join('&');
 
@@ -37,11 +38,11 @@ const WALK = {
     skip: ['/logout', '/login', '_switch_user'],
 };
 
-const crawl = async (page, seed, faults, { limit, skip, visit = async () => false }) => {
+const crawl = async (page, seeds, faults, { limit, skip, follow = true, visit = async () => false }) => {
     const wanted = (href) => !skip.some((mark) => href.includes(mark));
-    const queue = [[seed, null]];
+    const queue = [seeds].flat().map((seed) => [seed, null]);
     const seen = new Map();
-    let path = seed;
+    let path = queue[0]?.[0];
 
     const logged = (message) => message.type() === 'error' && faults.push(`${path}: console — ${message.text()}`);
     const thrown = (error) => faults.push(`${path}: script — ${error.message}`);
@@ -79,7 +80,7 @@ const crawl = async (page, seed, faults, { limit, skip, visit = async () => fals
                 break;
             }
 
-            for (const href of (await page.evaluate(links)).filter(wanted)) {
+            for (const href of follow ? (await page.evaluate(links)).filter(wanted) : []) {
                 if (!seen.has(shape(href))) {
                     queue.push([href, path]);
                 }
@@ -121,20 +122,34 @@ const impersonate = async (page) => {
     throw new Error('no record lets the operator in — the cabinet is not walked');
 };
 
+const paths = (process.env.ADZERCMS_PATHS ?? '').split(/\s+/).filter(Boolean);
+const operated = (path) => path === '/admin' || path.startsWith('/admin/');
+
 const walk = async (page, faults, visit) => {
-    const operator = await crawl(page, '/admin', faults, { ...WALK, visit });
-    expect.soft(operator, 'the admin walk does not reach record cards')
-        .toEqual(expect.arrayContaining(['/admin/users/*']));
+    const named = paths.length > 0;
+    const served = paths.filter((path) => !operated(path));
+    const options = { ...WALK, visit, follow: !named };
+    const operator = await crawl(page, named ? paths.filter(operated) : '/admin', faults, options);
+
+    if (named && served.length === 0) {
+        return;
+    }
 
     const home = await impersonate(page);
-    const cabinet = await crawl(page, home, faults, { ...WALK, visit });
+    const cabinet = await crawl(page, named ? served : home, faults, options);
     await page.goto(home, { waitUntil: 'domcontentloaded' });
     await page.locator('.impersonate-exit').click();
     await expect(page.locator('.impersonate-bar'), 'the impersonation ends').toHaveCount(0);
 
+    if (named) {
+        return;
+    }
+
+    expect.soft(operator, 'the admin walk does not reach record cards')
+        .toEqual(expect.arrayContaining(['/admin/users/*']));
     expect.soft(cabinet.length, 'the cabinet walk does not leave its home').toBeGreaterThan(1);
     expect.soft(Math.max(operator.length, cabinet.length),
         'the walk hits its limit — part of the screens stays unseen').toBeLessThan(WALK.limit);
 };
 
-module.exports = { WALK, crawl, impersonate, walk };
+module.exports = { WALK, crawl, impersonate, operated, paths, walk };
