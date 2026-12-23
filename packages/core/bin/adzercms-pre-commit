@@ -119,18 +119,7 @@ for migration in $migrations; do
         "$migration" || true)"
 done
 
-[ -z "$migrations" ] || {
-    # shellcheck disable=SC2086
-    refuse 'migration holds an application class, values go as literals' "$(grep -lP '^(?!namespace |use Doctrine\\).*(?<![\w\\])\\?(?!Doctrine\\)[A-Z]\w*\\\w' $migrations || true)"
-    # shellcheck disable=SC2086
-    refuse 'schema change is a Table object and platform SQL, not a DDL string' "$(grep -liP "addSql\(\s*['\"]\s*(CREATE|ALTER|DROP|RENAME|TRUNCATE)\b" $migrations || true)"
-}
-
-native=$( {
-    printf '%s\n' "$php" | xargs -r grep -lP 'new \\DateTime(Immutable)?\((\)|\x27(now|today|tomorrow|yesterday|midnight|[+-]))|(?<![\w>:$])(?<!function )\\?date\(' || true
-    printf '%s\n' "$php" | grep -E '(^|/)src/' | xargs -r grep -lP '(?<![\w>:$])time\(\)' || true
-} | sort -u)
-refuse 'current moment is now() of the Symfony clock' "$native"
+printf '%s\n' "$php" | "$(dirname "$(readlink -f "$0")")/adzercms-source"
 
 # shellcheck disable=SC2086
 out=$(bin/php vendor/bin/php-cs-fixer check --show-progress=none --config=.php-cs-fixer.dist.php $php 2>&1) \

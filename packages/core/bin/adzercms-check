@@ -3,6 +3,9 @@ set -eu
 
 bin/php vendor/bin/php-cs-fixer check --show-progress=none
 bin/phpstan analyse --no-progress
+# shellcheck disable=SC2046
+find $(ls -d bin/console config migrations modules packages public/index.php src tests 2>/dev/null || true) -type f \( -name '*.php' -o -path bin/console \) \
+    -not -path '*/vendor/*' -not -path '*/node_modules/*' | "$(dirname "$(readlink -f "$0")")/adzercms-source"
 
 trees=$(ls -d translations packages modules 2>/dev/null || true)
 locales=

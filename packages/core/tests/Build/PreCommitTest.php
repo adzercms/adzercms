@@ -106,6 +106,27 @@ final class PreCommitTest extends TestCase
         yield 'the code of a file the commit names' => ["\$this->addSql('UPDATE banners SET name = title');", 'modules/catalog/migrations/Version20260101000001.php '.self::MIGRATION, true];
     }
 
+    #[Group('ACMS-CORE-0014')]
+    #[Group('ACMS-CORE-0031')]
+    #[Group('ACMS-CORE-0156')]
+    #[DataProvider('statements')]
+    public function testSourceKeepsToItsRules(string $statement, bool $passes): void
+    {
+        $this->migration($statement);
+        $this->git('add', self::MIGRATION);
+
+        $this->assertGate($passes, self::MIGRATION);
+    }
+
+    /** @return iterable<string, array{string, bool}> */
+    public static function statements(): iterable
+    {
+        yield 'a schema change by the platform' => ["\$this->addSql(\$this->platform->getDropTableSQL('banners'));", true];
+        yield 'a schema change by a string' => ["\$this->addSql('drop table banners');", false];
+        yield 'an application class' => ["\$this->addSql('UPDATE banners SET kind = ?', [\\Acme\\Design\\Kind::Wide->value]);", false];
+        yield 'a native moment' => ["\$this->addSql('UPDATE banners SET at = ?', [new \\DateTimeImmutable()]);", false];
+    }
+
     private function migration(string $statement): void
     {
         $files = new Filesystem();
