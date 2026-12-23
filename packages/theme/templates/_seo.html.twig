@@ -1,4 +1,4 @@
-{% set head = page_head() %}
+{% set head = head ?? page_head() %}
 <meta name="description" content="{{ description }}">
 {% if not head.indexed %}<meta name="robots" content="noindex, nofollow">{% endif %}
 <link rel="canonical" href="{{ head.canonical }}">

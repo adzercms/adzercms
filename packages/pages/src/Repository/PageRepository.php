@@ -53,6 +53,11 @@ class PageRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('p')->where('p.published = true')->andWhere('p.unindexed = false')->orderBy('p.position')->addOrderBy('p.id')->getQuery()->getResult();
     }
 
+    public function listed(string $path): ?Page
+    {
+        return $this->findOneBy(['path' => $path, 'published' => true, 'unindexed' => false]);
+    }
+
     /** @return list<string> */
     public function cards(): array
     {

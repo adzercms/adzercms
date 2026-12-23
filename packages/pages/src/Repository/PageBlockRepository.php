@@ -30,10 +30,15 @@ class PageBlockRepository extends ServiceEntityRepository
     }
 
     /** @return array<int, list<string>> */
-    public function types(): array
+    public function types(?Page $page = null): array
     {
+        $query = $this->createQueryBuilder('b')->select('IDENTITY(b.page) AS page', 'b.type')->distinct();
+        if (null !== $page) {
+            $query->where('b.page = :page')->setParameter('page', $page);
+        }
+
         $types = [];
-        foreach ($this->createQueryBuilder('b')->select('IDENTITY(b.page) AS page', 'b.type')->distinct()->getQuery()->getScalarResult() as $row) {
+        foreach ($query->getQuery()->getScalarResult() as $row) {
             $types[(int) $row['page']][] = (string) $row['type'];
         }
 

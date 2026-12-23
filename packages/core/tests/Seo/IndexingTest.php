@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Core\Tests\Seo;
 
+use AdzerCMS\Contracts\Seo\Page;
+use AdzerCMS\Contracts\Seo\Pages;
+use AdzerCMS\Contracts\Seo\PageSet;
 use AdzerCMS\Core\Entity\Text;
 use AdzerCMS\Core\Seo\Indexing;
 use AdzerCMS\Core\Seo\IndexNow;
+use AdzerCMS\Core\Seo\PageMap;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\HttpAnswers;
 use AdzerCMS\Core\Tests\SchemaTestCase;
@@ -14,6 +18,8 @@ use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Translation\TranslatableMessage;
 
 final class IndexingTest extends SchemaTestCase
 {
@@ -68,6 +74,28 @@ final class IndexingTest extends SchemaTestCase
         self::assertSame('http://localhost/shelf/tales index', $this->client->getResponse()->getContent());
         $this->client->request('GET', '/shelf/other.pdf');
         self::assertSame('http://localhost/shelf/other.pdf index', $this->client->getResponse()->getContent());
+    }
+
+    #[Group('ACMS-SEO-0036')]
+    public function testPageOfASetIsFoundWithoutListingTheSet(): void
+    {
+        $tales = new Page('fixture_shelf', new TranslatableMessage('fixture.shelf'), parameters: ['name' => 'tales']);
+        $asked = [];
+        $find = static function (array $parameters) use ($tales, &$asked): ?Page {
+            $asked[] = $parameters;
+
+            return 'tales' === $parameters['name'] ? $tales : null;
+        };
+        $declaration = $this->createStub(Pages::class);
+        $declaration->method('pages')->willReturn([new PageSet('fixture_shelf', static fn (): array => self::fail('the set is listed'), $find, ['fixture_shelf_file'], [Text::class])]);
+        $pages = new PageMap([$declaration], self::service(UrlGeneratorInterface::class));
+
+        self::assertNull($pages->of('fixture_guide'));
+        self::assertNull($pages->of('fixture_shelf', ['name' => 'other']));
+        self::assertSame($tales, $pages->of('fixture_shelf_file', ['name' => 'tales', 'page' => 7]));
+        self::assertSame([['name' => 'other'], ['name' => 'tales', 'page' => '7']], $asked);
+        self::assertSame(['fixture_shelf', 'fixture_shelf_file'], $pages->routes());
+        self::assertSame([$this->em->getClassMetadata(Text::class)->getTableName()], $pages->tracked($this->em));
     }
 
     #[Group('ACMS-SEO-0028')]

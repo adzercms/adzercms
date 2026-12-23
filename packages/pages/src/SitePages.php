@@ -6,6 +6,7 @@ namespace AdzerCMS\Pages;
 
 use AdzerCMS\Contracts\Seo\Page as SeoPage;
 use AdzerCMS\Contracts\Seo\Pages;
+use AdzerCMS\Contracts\Seo\PageSet;
 use AdzerCMS\Pages\Controller\PageController;
 use AdzerCMS\Pages\Entity\Page;
 use AdzerCMS\Pages\Entity\PageBlock;
@@ -25,21 +26,46 @@ final readonly class SitePages implements Pages
 
     public function pages(): array
     {
-        $types = $this->blocks->types();
+        return [new PageSet(
+            PageController::PAGE,
+            fn (): array => $this->listed($this->pages->site(), $this->blocks->types()),
+            function (array $parameters): ?SeoPage {
+                $page = $this->pages->listed('/'.($parameters['path'] ?? ''));
 
+                return null === $page ? null : $this->listed([$page], $this->blocks->types($page))[0];
+            },
+            [PageController::ROOT],
+            $this->sources(array_keys($this->types->all())),
+        )];
+    }
+
+    /**
+     * @param list<Page>               $pages
+     * @param array<int, list<string>> $types
+     *
+     * @return list<SeoPage>
+     */
+    private function listed(array $pages, array $types): array
+    {
         return array_map(function (Page $page) use ($types): SeoPage {
-            $sources = [Page::class, PageBlock::class];
-            foreach ($types[(int) $page->getId()] ?? [] as $key) {
-                $sources = [...$sources, ...($this->types->find($key)?->sources() ?? [])];
-            }
             $root = Page::ROOT === $page->getPath();
 
             return new SeoPage(
                 $root ? PageController::ROOT : PageController::PAGE,
                 t('pages.page.title', ['title' => $page->getTitle()]),
-                sources: array_values(array_unique($sources)),
+                sources: $this->sources($types[(int) $page->getId()] ?? []),
                 parameters: $root ? [] : ['path' => substr($page->getPath(), 1)],
             );
-        }, $this->pages->site());
+        }, $pages);
+    }
+
+    /**
+     * @param list<string> $types
+     *
+     * @return list<class-string>
+     */
+    private function sources(array $types): array
+    {
+        return array_values(array_unique(array_merge([Page::class, PageBlock::class], ...array_map(fn (string $type): array => $this->types->find($type)?->sources() ?? [], $types))));
     }
 }

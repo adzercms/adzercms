@@ -6,6 +6,6 @@ namespace AdzerCMS\Contracts\Seo;
 
 interface Pages
 {
-    /** @return list<Page> */
+    /** @return list<Page|PageSet> */
     public function pages(): array;
 }

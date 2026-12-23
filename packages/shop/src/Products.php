@@ -78,18 +78,24 @@ final readonly class Products
             ->getQuery()->getResult();
     }
 
-    /** @return array<int, string> */
-    public function names(): array
+    /**
+     * @param list<int>|null $ids
+     *
+     * @return array<int, string>
+     */
+    public function names(?array $ids = null): array
     {
-        $rows = $this->em->createQueryBuilder()
+        $builder = $this->em->createQueryBuilder()
             ->select('p.id', 'p.name')
             ->from(Product::class, 'p')
             ->where('p.active = true')
-            ->orderBy('p.id')
-            ->getQuery()->getArrayResult();
+            ->orderBy('p.id');
+        if (null !== $ids) {
+            $builder->andWhere('p.id IN (:ids)')->setParameter('ids', $ids);
+        }
 
         $names = [];
-        foreach ($rows as $row) {
+        foreach ($builder->getQuery()->getArrayResult() as $row) {
             $names[(int) $row['id']] = (string) $row['name'];
         }
 

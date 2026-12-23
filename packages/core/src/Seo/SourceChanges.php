@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Core\Seo;
 
-use AdzerCMS\Contracts\Seo\Page;
 use AdzerCMS\Core\Entity\SourceChange;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\Event\OnFlushEventArgs;
@@ -23,7 +22,7 @@ final readonly class SourceChanges
     {
         $em = $args->getObjectManager();
         $uow = $em->getUnitOfWork();
-        $tracked = array_flip(array_merge(...array_map(static fn (Page $page): array => PageMap::sources($em, $page), $this->pages->all())));
+        $tracked = array_flip($this->pages->tracked($em));
         $changed = [];
         foreach ([...$uow->getScheduledEntityInsertions(), ...$uow->getScheduledEntityUpdates(), ...$uow->getScheduledEntityDeletions()] as $entity) {
             $source = $em->getClassMetadata($entity::class)->getTableName();
