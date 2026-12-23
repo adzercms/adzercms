@@ -539,6 +539,75 @@ test.describe('a page of the site', () => {
         }
     });
 
+    test('[ACMS-PAGE-0045][ACMS-UI-0205][ACMS-BLD-0006][ACMS-FLOW-0022] a block takes a font of the panel with the faces of its design, the canvas shows it at once, saving sends its word, clearing returns the font of the site', async ({ page }) => {
+        const blocks = JSON.parse(await page.locator('[data-builder]').getAttribute('data-blocks'));
+        const block = canvas(page).locator(READY).first();
+        const sector = page.locator('[data-style-panel] .gjs-sm-sector__text');
+        const font = sector.locator('.gjs-sm-property__font-family');
+        const face = () => block.evaluate((node) => {
+            const style = getComputedStyle(node);
+            return ['font-family', '--font', '--font-display'].map((name) => style.getPropertyValue(name).trim().replaceAll(/["']/g, '').split(',')[0]);
+        });
+        const loaded = () => block.evaluate((node) => [...node.ownerDocument.fonts].some(({ family, status }) => family.replaceAll(/["']/g, '') === 'Oswald' && status === 'loaded'));
+
+        await block.click();
+        const before = await face();
+        if (!(await font.isVisible())) {
+            await sector.locator('.gjs-sm-sector-title').click();
+        }
+        expect(await loaded(), 'a font nobody chose stays on the server').toBe(false);
+        await font.locator('select').selectOption({ label: 'Oswald' });
+        await expect.poll(face, 'the font goes to the texts and the headings of the design').toEqual(['Oswald', 'Oswald', 'Oswald']);
+        await expect.poll(loaded, 'the canvas loads the file of the font').toBe(true);
+
+        const sent = await saving(page);
+        await page.click('[data-save-document]');
+        await expect(page.locator('[data-status]')).toHaveText('saved');
+        expect(sent[0].blocks[0].style[''].desktop, 'saving sends the word of the font alone').toEqual({ ...blocks[0].style['']?.desktop, 'font-family': 'oswald' });
+
+        await font.locator('.gjs-sm-clear').first().click();
+        await expect.poll(face, 'clearing returns the faces of the design').toEqual(before);
+    });
+
+    test('[ACMS-PAGE-0045][ACMS-BLD-0043][ACMS-FLOW-0022] a free block grows down to its text when the wide font of the text loads', async ({ page }) => {
+        const root = page.locator('[data-builder]');
+        const blocks = JSON.parse(await root.getAttribute('data-blocks'));
+        const free = await root.getAttribute('data-free');
+        test.skip(!JSON.parse(await root.getAttribute('data-types')).some((one) => one.type === free), 'the instance has no free block');
+        const ready = canvas(page).locator(READY);
+        const body = ready.first().locator('.site-free-body');
+        const text = body.locator('> [data-element]');
+        const sector = page.locator('[data-style-panel] .gjs-sm-sector__text');
+        let release;
+        const held = new Promise((resolve) => { release = resolve; });
+        await page.route(/\/unbounded-[^/]+\.woff2$/, async (route) => {
+            await held;
+            await route.continue();
+        });
+
+        const head = await still(ready.first());
+        await drop(page, `[data-type="${free}"]`, { x: head.x + head.width / 2, y: head.y + head.height / 4 });
+        await expect(ready).toHaveCount(blocks.length + 1);
+        const room = await still(body);
+        await drop(page, '[data-element-kind="text"]', { x: room.x + room.width / 2, y: room.y + room.height / 2 });
+        await text.dblclick();
+        await page.keyboard.press('ControlOrMeta+A');
+        await page.keyboard.type('Fiber to every flat of the house and the village behind the river. '.repeat(12));
+        await ready.last().click();
+        await text.click();
+        if (!(await sector.locator('.gjs-sm-property__font-family').isVisible())) {
+            await sector.locator('.gjs-sm-sector-title').click();
+        }
+        await sector.locator('.gjs-sm-property__font-family select').selectOption({ label: 'Unbounded' });
+        const narrow = await still(text);
+        release();
+        await expect.poll(async () => (await text.boundingBox()).height, 'the wide font takes more lines').toBeGreaterThan(narrow.height);
+        await expect.poll(async () => {
+            const [shown, block] = [await text.boundingBox(), await ready.first().boundingBox()];
+            return shown.y + shown.height - block.y - block.height;
+        }, 'the block ends under the text').toBeLessThanOrEqual(1);
+    });
+
     test('[ACMS-PAGE-0027][ACMS-BLD-0006][ACMS-FLOW-0022] a block takes a background picture of the panel under its shade, saving sends the name of the picture', async ({ page }) => {
         const block = canvas(page).locator(READY).first();
         const sector = page.locator('[data-style-panel] .gjs-sm-sector__background');

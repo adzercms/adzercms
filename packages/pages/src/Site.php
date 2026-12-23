@@ -33,7 +33,7 @@ final readonly class Site
     ) {
     }
 
-    /** @return array{title: string, description: string, card: ?string, header: bool, footer: bool, heading: ?string, tabs: list<array{label: string, href: string, active: bool}>, blocks: list<array{template: string, key: string, id: string, values: array<string, mixed>, data: array<string, mixed>, level: int}>, style: string, schema: list<array<string, mixed>>} */
+    /** @return array{title: string, description: string, card: ?string, header: bool, footer: bool, heading: ?string, tabs: list<array{label: string, href: string, active: bool}>, blocks: list<array{template: string, key: string, id: string, values: array<string, mixed>, data: array<string, mixed>, level: int}>, style: string, fonts: list<string>, schema: list<array<string, mixed>>} */
     public function view(Page $page, bool $marked = false): array
     {
         $view = $this->sheet($this->title($page), $this->repository->of($page), $this->pictures, $marked);
@@ -51,7 +51,7 @@ final readonly class Site
     /**
      * @param iterable<BlockRecord> $records
      *
-     * @return array{title: string, description: string, card: ?string, header: bool, footer: bool, heading: ?string, tabs: list<array{label: string, href: string, active: bool}>, blocks: list<array{template: string, key: string, id: string, values: array<string, mixed>, data: array<string, mixed>, level: int}>, style: string, schema: list<array<string, mixed>>}
+     * @return array{title: string, description: string, card: ?string, header: bool, footer: bool, heading: ?string, tabs: list<array{label: string, href: string, active: bool}>, blocks: list<array{template: string, key: string, id: string, values: array<string, mixed>, data: array<string, mixed>, level: int}>, style: string, fonts: list<string>, schema: list<array<string, mixed>>}
      */
     public function sheet(string $title, iterable $records, Album $album, bool $marked = false): array
     {
@@ -68,7 +68,7 @@ final readonly class Site
             $schema[] = $type->schema($record->getValues());
         }
 
-        return ['title' => $title, 'description' => '', 'card' => null, 'header' => true, 'footer' => true, 'heading' => 1 === ($blocks[0]['level'] ?? null) ? null : $title, 'tabs' => [], 'blocks' => $blocks, 'style' => BlockStyle::css($shown, $album), 'schema' => array_values(array_filter($schema))];
+        return ['title' => $title, 'description' => '', 'card' => null, 'header' => true, 'footer' => true, 'heading' => 1 === ($blocks[0]['level'] ?? null) ? null : $title, 'tabs' => [], 'blocks' => $blocks, 'style' => BlockStyle::css($shown, $album), 'fonts' => BlockStyle::fonts($shown), 'schema' => array_values(array_filter($schema))];
     }
 
     /**

@@ -57,6 +57,8 @@ const GRADIENT = 'gradient';
 const SHAPE = 'shape';
 const ANGLE = 'angle';
 const STOPS = 'stops';
+const FONT = 'font-family';
+const FACE = 'face';
 const SHADING = 'rgba(0,0,0,0), rgba(0,0,0,0.5)';
 const CAST = {x: '0px', y: '4px', blur: '20px', spread: '0px', color: 'rgba(0,0,0,0.2)'};
 const TURN = 'rotate';
@@ -137,6 +139,7 @@ const painters = listed.filter(({kind}) => [PHOTO, GRADIENT].includes(kind)).map
 const gradient = listed.find(({kind}) => kind === GRADIENT).carrier;
 const placement = sectors.find(({id}) => id === PLACE).properties.map(({property}) => property);
 const cast = JSON.parse(root.dataset.shadow);
+const faces = JSON.parse(root.dataset.faces);
 const anchors = new Set(blocks.map(block => block.anchor));
 const record = document.getElementById('record');
 const panel = root.querySelector('[data-pictures-panel]');
@@ -242,7 +245,11 @@ const located = src => `url("${src}")`;
 
 const painted = own => ({...own, [IMAGE]: painters.some(carrier => own[carrier] ?? editor.StyleManager.getSelected()?.getStyle()[carrier]) ? root.dataset.paint : ''});
 
-const cleared = ({property, opts}) => opts.__clear && editor.StyleManager.addStyleTargets(painted({[property.getName()]: ''}), opts);
+const faced = face => Object.fromEntries([FONT, ...faces].map(name => [name, face]));
+
+const cleared = emptied => ({property, opts}) => opts.__clear && editor.StyleManager.addStyleTargets(emptied(property.getName()), opts);
+
+const unpainted = cleared(name => painted({[name]: ''}));
 
 const element = node => {
     const own = {[KEY]: node.key};
@@ -414,7 +421,7 @@ const field = ({carrier, label, kind, keywords, units, signed, still, hovers}) =
             properties: [{type: 'file', id: 'src', property: `${carrier}-src`, full: true}],
             toStyle: ({src}, {name}) => painted(src ? {[name]: located(src), ...COVER} : {[name]: ''}),
             fromStyle: (style, {name}) => ({src: ADDRESS.exec(style[name] ?? '')?.[1] ?? ''}),
-            onChange: cleared,
+            onChange: unpainted,
         },
         gradient: {
             type: 'composite',
@@ -425,7 +432,14 @@ const field = ({carrier, label, kind, keywords, units, signed, still, hovers}) =
                 return painted({[name]: shape, ...(colors && !colors.hasLayers() ? {[colors.getName()]: SHADING} : {})});
             },
             fromStyle: (style, {name}) => ({[SHAPE]: style[name] ?? ''}),
-            onChange: cleared,
+            onChange: unpainted,
+        },
+        font: {
+            type: 'composite',
+            properties: [{type: 'select', id: FACE, property: `${carrier}-${FACE}`, full: true, options: options(keywords)}],
+            toStyle: ({[FACE]: face}) => faced(face),
+            fromStyle: (style, {name}) => ({[FACE]: style[name] ?? ''}),
+            onChange: cleared(() => faced('')),
         },
         angle: {type: 'number', units, min: 0, max: 360},
         stops: {
@@ -700,10 +714,10 @@ const shown = properties => {
             return [carrier, kind === PHOTO ? located(source(value)) : keywords.find(({id}) => id === value)?.css ?? value];
         }));
 
-    return painters.some(carrier => style[carrier]) ? {...style, [IMAGE]: root.dataset.paint} : style;
+    return {...style, ...(painters.some(carrier => style[carrier]) ? {[IMAGE]: root.dataset.paint} : {}), ...(style[FONT] ? faced(style[FONT]) : {})};
 };
 
-const stored = properties => Object.fromEntries(properties.filter(([carrier]) => carrier !== IMAGE).map(([carrier, value]) => {
+const stored = properties => Object.fromEntries(properties.filter(([carrier]) => byCarrier[carrier]).map(([carrier, value]) => {
     const {property, kind, keywords} = byCarrier[carrier];
 
     return [property, kind === PHOTO ? named(ADDRESS.exec(value)?.[1] ?? '') : keywords.find(({css}) => css === value)?.id ?? value];
@@ -1188,7 +1202,11 @@ const setup = editor => {
             grow(body);
         }
     };
-    editor.on(STYLED, ({opts}) => opts.__up || opts.avoidStore || queueMicrotask(() => outgrown(editor.getSelected())));
+    editor.on(STYLED, ({opts}) => opts.__up || opts.avoidStore || queueMicrotask(() => {
+        const component = editor.getSelected();
+        outgrown(component);
+        component?.getEl().ownerDocument.fonts.ready.then(() => outgrown(component));
+    }));
     editor.on('component:resize:end', ({component}) => outgrown(component));
     editor.on('rte:disable', ({model}) => outgrown(model));
     editor.on('component:update:classes', outgrown);

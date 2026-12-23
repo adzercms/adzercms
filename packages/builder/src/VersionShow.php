@@ -27,7 +27,7 @@ final readonly class VersionShow
     /**
      * @param array<string, int|string> $parameters
      *
-     * @return array{title: string, description: string, card: ?string, header: bool, footer: bool, heading: ?string, tabs: list<array{label: string, href: string, active: bool}>, blocks: list<array{template: string, key: string, id: string, values: array<string, mixed>, data: array<string, mixed>, level: int}>, style: string, schema: list<array<string, mixed>>}
+     * @return array{title: string, description: string, card: ?string, header: bool, footer: bool, heading: ?string, tabs: list<array{label: string, href: string, active: bool}>, blocks: list<array{template: string, key: string, id: string, values: array<string, mixed>, data: array<string, mixed>, level: int}>, style: string, fonts: list<string>, schema: list<array<string, mixed>>}
      */
     public function view(Request $request, ProjectVersion $version, string $path, string $route, array $parameters): array
     {

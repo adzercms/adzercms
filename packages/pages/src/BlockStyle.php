@@ -6,6 +6,7 @@ namespace AdzerCMS\Pages;
 
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Pages\Entity\BlockRecord;
+use AdzerCMS\Pages\Style\Font;
 use AdzerCMS\Pages\Style\Group;
 use AdzerCMS\Pages\Style\Kind;
 use AdzerCMS\Pages\Style\Property;
@@ -75,14 +76,32 @@ final class BlockStyle
      */
     public static function pictures(array $style): array
     {
-        $names = [];
-        foreach ($style as $screens) {
-            foreach ($screens as $properties) {
-                $names = [...$names, ...array_values(array_filter($properties, static fn (string $value, string $property): bool => Kind::Picture === Property::tryFrom($property)?->kind(), \ARRAY_FILTER_USE_BOTH))];
-            }
+        return self::values($style, Property::Picture);
+    }
+
+    /**
+     * @param iterable<BlockRecord> $blocks
+     *
+     * @return list<string>
+     */
+    public static function fonts(iterable $blocks): array
+    {
+        $chosen = [];
+        foreach ($blocks as $block) {
+            $chosen = [...$chosen, ...self::values($block->getStyle(), Property::FontFamily)];
         }
 
-        return $names;
+        return array_values(array_intersect(Font::names(), $chosen));
+    }
+
+    /**
+     * @param array<string, array<string, array<string, string>>> $style
+     *
+     * @return list<string>
+     */
+    private static function values(array $style, Property $property): array
+    {
+        return array_merge([], ...array_map(static fn (array $screens): array => array_column($screens, $property->value), array_values($style)));
     }
 
     /**
@@ -191,6 +210,9 @@ final class BlockStyle
     {
         if (Property::Transition === $property) {
             return ['transition' => implode(',', array_map(static fn (Property $faded): string => $faded->value.' '.$value, Property::faded()))];
+        }
+        if (Property::FontFamily === $property) {
+            return array_fill_keys([$property->value, ...Property::FACES], $property->css($value));
         }
         $shown = Kind::Picture === $property->kind() ? $album->shown($value) : null;
         if (Property::Visibility === $property || (Kind::Picture === $property->kind() && null === $shown)) {

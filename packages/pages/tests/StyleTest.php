@@ -11,6 +11,7 @@ use AdzerCMS\Pages\BlockStyle;
 use AdzerCMS\Pages\Entity\Page;
 use AdzerCMS\Pages\Entity\PageBlock;
 use AdzerCMS\Pages\Pictures;
+use AdzerCMS\Pages\Style\Font;
 use AdzerCMS\Pages\Style\Screen;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -154,6 +155,40 @@ final class StyleTest extends SchemaTestCase
             .'@media (max-width:'.Screen::PhoneNarrow->width().'px){#'.$id.' [data-element=e2]{display:none}}', $this->client->request('GET', '/')->filter('head style')->last()->text());
     }
 
+    #[Group('ACMS-PAGE-0045')]
+    #[Group('ACMS-UI-0205')]
+    #[Group('ACMS-US-0070')]
+    public function testPageLoadsOnlyTheFontsOfItsBlocks(): void
+    {
+        $block = $this->block();
+        $style = BlockStyle::rules(['' => ['desktop' => ['font-family' => 'playfair-display']], 'title' => ['phone' => ['font-family' => 'playfair-display']]], null);
+        self::assertIsArray($style);
+        $block->restyle($style);
+        $this->em->flush();
+
+        $page = $this->client->request('GET', '/');
+        $face = "{font-family:'Playfair Display',serif;--font:'Playfair Display',serif;--font-display:'Playfair Display',serif}";
+        $id = 'block-'.$block->getId();
+        self::assertSame(BlockStyle::BASE.'#'.$id.$face.'@media (max-width:'.Screen::Phone->width().'px){#'.$id.' [data-element=title]'.$face.'}', $page->filter('head style')->last()->text(), 'the font of a block takes the place of the faces of the design in it');
+        $files = array_map(static fn (string $address): string => preg_replace('~^.*/pages/fonts/([a-z-]+)-[\w-]{7}\.~', '$1.', $address) ?? '', $page->filter('head link[href*="/pages/fonts/"]')->extract(['href']));
+        self::assertSame(['playfair-display-cyrillic.woff2', 'playfair-display-latin.woff2', 'playfair-display.css'], $files);
+    }
+
+    #[Group('ACMS-PAGE-0046')]
+    public function testEveryFontOfTheListKeepsItsFilesInThePackage(): void
+    {
+        foreach (Font::cases() as $font) {
+            $files = \dirname(__DIR__).'/public/fonts/'.$font->value;
+            $sheet = (string) file_get_contents($files.'.css');
+            preg_match_all("/font-family: '([^']+)'/", $sheet, $families);
+            preg_match_all("/url\('([^']+)'\)/", $sheet, $named);
+
+            self::assertSame([$font->family()], array_values(array_unique($families[1])));
+            self::assertEqualsCanonicalizing(array_map(basename(...), glob($files.'-{cyrillic,latin,latin-ext,italic-cyrillic,italic-latin,italic-latin-ext}.woff2', \GLOB_BRACE) ?: []), $named[1]);
+            self::assertFileExists($files.'.txt');
+        }
+    }
+
     /** @param array<mixed> $rules */
     #[Group('ACMS-PAGE-0024')]
     #[Group('ACMS-PAGE-0037')]
@@ -181,6 +216,8 @@ final class StyleTest extends SchemaTestCase
         yield 'value outside the form of its property' => [['' => ['desktop' => ['color' => '#fff;background:url(//x)']]]];
         yield 'gradient outside its words' => [['' => ['desktop' => ['--gradient' => 'conic']]]];
         yield 'gradient color outside the form' => [['' => ['desktop' => ['--gradient-stops' => '#fff, url(//x)']]]];
+        yield 'font outside the list' => [['' => ['desktop' => ['font-family' => 'arial']]]];
+        yield 'word of the list in capitals' => [['' => ['desktop' => ['font-family' => 'Inter']]]];
         yield 'unknown screen width' => [['' => ['watch' => ['color' => '#fff']]]];
         yield 'element key outside its form' => [['Title}' => ['desktop' => ['color' => '#fff']]]];
         yield 'state outside its list' => [['title:focus' => ['desktop' => ['color' => '#fff']]]];

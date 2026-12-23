@@ -14,6 +14,7 @@ enum Property: string implements Titled
     public const UNITS = ['px', 'rem', 'em', '%', 'vw', 'vh'];
     public const HIDDEN = 'hidden';
     public const SHOWN = 'shown';
+    public const FACES = ['--font', '--font-display'];
 
     private const NUMBER = '\d{1,4}(?:\.\d{1,2})?';
     private const COLOR = '#[0-9a-f]{3,4}|#[0-9a-f]{6}|#[0-9a-f]{8}|rgba?\(\d{1,3}, ?\d{1,3}, ?\d{1,3}(?:, ?(?:0|1|0?\.\d{1,3}))?\)';
@@ -52,6 +53,7 @@ enum Property: string implements Titled
     case PictureRepeat = 'background-repeat';
     case PictureScroll = 'background-attachment';
     case BorderColor = 'border-color';
+    case FontFamily = 'font-family';
     case FontSize = 'font-size';
     case FontWeight = 'font-weight';
     case FontStyle = 'font-style';
@@ -85,9 +87,9 @@ enum Property: string implements Titled
         return t('pages.style.'.$this->value);
     }
 
-    public static function word(string $keyword): TranslatableInterface
+    public function word(string $keyword): TranslatableInterface
     {
-        return t('pages.style.value.'.$keyword);
+        return self::FontFamily === $this ? Font::from($keyword)->label() : t('pages.style.value.'.$keyword);
     }
 
     public function kind(): Kind
@@ -105,6 +107,7 @@ enum Property: string implements Titled
             self::GradientStops => Kind::Stops,
             self::Shadow => Kind::Shadow,
             self::Rotation => Kind::Turn,
+            self::FontFamily => Kind::Font,
             default => Kind::Length,
         };
     }
@@ -113,7 +116,7 @@ enum Property: string implements Titled
     {
         return match ($this) {
             self::Position, self::Left, self::Top, self::Layer, self::Rotation => Group::Place,
-            self::Color, self::FontSize, self::FontWeight, self::FontStyle, self::LineHeight, self::LetterSpacing, self::TextAlign, self::TextTransform, self::TextDecoration => Group::Text,
+            self::Color, self::FontFamily, self::FontSize, self::FontWeight, self::FontStyle, self::LineHeight, self::LetterSpacing, self::TextAlign, self::TextTransform, self::TextDecoration => Group::Text,
             self::Background, self::Gradient, self::GradientAngle, self::GradientStops, self::Picture, self::Overlay, self::PictureSize, self::PicturePosition, self::PictureRepeat, self::PictureScroll => Group::Background,
             self::BorderColor, self::BorderWidth, self::BorderStyle, self::BorderRadius, self::Shadow, self::Opacity, self::Transition => Group::Decoration,
             self::PaddingTop, self::PaddingRight, self::PaddingBottom, self::PaddingLeft, self::MarginTop, self::MarginRight, self::MarginBottom, self::MarginLeft => Group::Spacing,
@@ -133,6 +136,7 @@ enum Property: string implements Titled
             self::PicturePosition => ['center', 'top', 'bottom', 'left', 'right'],
             self::PictureRepeat => ['no-repeat', 'repeat'],
             self::PictureScroll => ['scroll', 'fixed'],
+            self::FontFamily => Font::names(),
             self::FontWeight => ['normal', 'bold', '100', '200', '300', '400', '500', '600', '700', '800', '900'],
             self::FontStyle => ['normal', 'italic'],
             self::TextAlign => ['left', 'center', 'right', 'justify'],
@@ -169,6 +173,7 @@ enum Property: string implements Titled
     {
         return match ($this) {
             self::Gradient => self::GRADIENTS[$value] ?? $value,
+            self::FontFamily => Font::tryFrom($value)?->css() ?? $value,
             self::GradientStops => 1 === preg_match('/^'.self::STOP.'$/i', $value) ? $value.', '.$value : $value,
             self::PictureScroll => 'scroll,scroll,'.$value,
             default => $value,
@@ -203,26 +208,25 @@ enum Property: string implements Titled
 
     public function accepts(string $value): bool
     {
-        return 1 === preg_match('/^(?:'.$this->form().')$/i', $value);
+        $form = $this->form();
+
+        return \in_array($value, $this->keywords(), true) || (null !== $form && 1 === preg_match('/^(?:'.$form.')$/iD', $value));
     }
 
-    private function form(): string
+    private function form(): ?string
     {
-        $quoted = static fn (string $word): string => preg_quote($word, '/');
-        $own = match ($this->kind()) {
-            Kind::Color => [self::COLOR],
-            Kind::Picture => [self::PICTURE],
-            Kind::Choice, Kind::Gradient => [],
-            Kind::Angle => [self::ANGLE],
-            Kind::Stops => [self::STOP.'(?:, '.self::STOP.')*'],
-            Kind::Fraction => [self::FRACTION],
-            Kind::Order => [self::ORDER],
-            Kind::Time => [self::TIME],
-            Kind::Shadow => [self::SHADOW],
-            Kind::Turn => ['-?'.self::ANGLE],
-            Kind::Length => [($this->signed() ? '-?' : '').'(?:0|'.self::NUMBER.'(?:'.implode('|', array_map($quoted, $this->units())).'))'],
+        return match ($this->kind()) {
+            Kind::Choice, Kind::Gradient, Kind::Font => null,
+            Kind::Color => self::COLOR,
+            Kind::Picture => self::PICTURE,
+            Kind::Angle => self::ANGLE,
+            Kind::Stops => self::STOP.'(?:, '.self::STOP.')*',
+            Kind::Fraction => self::FRACTION,
+            Kind::Order => self::ORDER,
+            Kind::Time => self::TIME,
+            Kind::Shadow => self::SHADOW,
+            Kind::Turn => '-?'.self::ANGLE,
+            Kind::Length => ($this->signed() ? '-?' : '').'(?:0|'.self::NUMBER.'(?:'.implode('|', array_map(static fn (string $unit): string => preg_quote($unit, '/'), $this->units())).'))',
         };
-
-        return implode('|', [...$own, ...array_map($quoted, $this->keywords())]);
     }
 }

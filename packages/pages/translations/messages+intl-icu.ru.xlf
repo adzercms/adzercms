@@ -553,6 +553,12 @@
         <target>Цвет текста</target>
       </segment>
     </unit>
+    <unit id="pages.style.font-family">
+      <segment>
+        <source>pages.style.font-family</source>
+        <target>Шрифт</target>
+      </segment>
+    </unit>
     <unit id="pages.style.font-size">
       <segment>
         <source>pages.style.font-size</source>

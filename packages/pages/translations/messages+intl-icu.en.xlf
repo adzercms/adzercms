@@ -553,6 +553,12 @@
         <target>Text color</target>
       </segment>
     </unit>
+    <unit id="pages.style.font-family">
+      <segment>
+        <source>pages.style.font-family</source>
+        <target>Font</target>
+      </segment>
+    </unit>
     <unit id="pages.style.font-size">
       <segment>
         <source>pages.style.font-size</source>

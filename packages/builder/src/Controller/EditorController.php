@@ -21,6 +21,7 @@ use AdzerCMS\Pages\Category;
 use AdzerCMS\Pages\Controller\Admin\BlockController;
 use AdzerCMS\Pages\Entity\BlockRecord;
 use AdzerCMS\Pages\Site;
+use AdzerCMS\Pages\Style\Font;
 use AdzerCMS\Pages\Style\Group;
 use AdzerCMS\Pages\Style\Property;
 use AdzerCMS\Pages\Style\Screen;
@@ -111,6 +112,7 @@ final class EditorController extends AbstractController
             'free' => FreeBlock::KEY,
             'base' => BlockStyle::BASE,
             'paint' => BlockStyle::PAINT,
+            'faces' => Property::FACES,
             'elements' => array_map(fn (string $kind): array => ['kind' => $kind, 'label' => $this->translator->trans('builder.element.'.$kind)], FreeBlock::kinds()),
             'levels' => FreeBlock::LEVELS,
         ]);
@@ -167,7 +169,7 @@ final class EditorController extends AbstractController
 
         $view = $document->view();
 
-        return $this->render('@Builder/frame.html.twig', ['view' => ['heading' => $view['title']] + $view]);
+        return $this->render('@Builder/frame.html.twig', ['view' => ['heading' => $view['title'], 'fonts' => Font::names()] + $view]);
     }
 
     #[Route(self::ON_SITE.'/types/{type}', name: self::EDITOR.self::TYPE, requirements: self::NUMBERS, defaults: self::SITE, methods: ['POST'])]
@@ -225,7 +227,7 @@ final class EditorController extends AbstractController
                 'carrier' => $property->carrier(),
                 'label' => $property->label()->trans($this->translator),
                 'kind' => $property->kind()->value,
-                'keywords' => array_map(fn (string $keyword): array => ['id' => $keyword, 'css' => $property->css($keyword), 'label' => Property::word($keyword)->trans($this->translator)], $property->keywords()),
+                'keywords' => array_map(fn (string $keyword): array => ['id' => $keyword, 'css' => $property->css($keyword), 'label' => $property->word($keyword)->trans($this->translator)], $property->keywords()),
                 'units' => $property->units(),
                 'signed' => $property->signed(),
                 'still' => $property->still(),

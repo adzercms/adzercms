@@ -5,6 +5,8 @@
 {% block meta %}
     {% include '@Theme/_seo.html.twig' with {title: view.title, description: view.description, card: view.card} only %}
     {% include '@Theme/_schema.html.twig' with {schema: view.schema} only %}
+    {% for font in view.fonts %}{% for subset in ['cyrillic', 'latin'] %}<link rel="preload" href="{{ asset('bundles/pages/fonts/' ~ font ~ '-' ~ subset ~ '.woff2') }}" as="font" type="font/woff2" crossorigin>{% endfor %}{% endfor %}
+    {% include '@Pages/_fonts.html.twig' with {fonts: view.fonts} only %}
     {% if view.style %}<style>{{ view.style|raw }}</style>{% endif %}
 {% endblock %}
 

@@ -1,5 +1,5 @@
 {% extends '@Pages/page.html.twig' %}
 
-{% block meta %}{% endblock %}
+{% block meta %}{% include '@Pages/_fonts.html.twig' with {fonts: view.fonts} only %}{% endblock %}
 
 {% block blocks %}{{ parent() }}<template data-builder-end></template>{% endblock %}

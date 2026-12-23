@@ -18,4 +18,5 @@ enum Kind: string
     case Stops = 'stops';
     case Shadow = 'shadow';
     case Turn = 'turn';
+    case Font = 'font';
 }
