@@ -89,5 +89,4 @@ if [ -z "$held" ]; then
     bin/php bin/console adzercms:cache --prune
 fi
 
-bin/php bin/console doctrine:schema:validate || true
 [ "$before" = "$revision" ] || env -u ADZERCMS_ENTRY -u APP_BUILD ADZERCMS_REFRESHED="$root" git hook run --ignore-missing post-merge -- 0 || true

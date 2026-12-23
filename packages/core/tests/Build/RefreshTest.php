@@ -158,7 +158,7 @@ final class RefreshTest extends TestCase
         $build = trim((string) file_get_contents($this->root.'/public/assets/set/manifest.json'));
 
         self::assertSame(
-            ['copy bin/console cache:warmup', 'copy bin/console importmap:install --no-interaction', 'copy bin/console asset-map:compile --no-interaction', 'bin/console adzercms:failing next/var/failing/1', 'bin/console adzercms:cache --migrate --failing=next/var/failing/1', 'bin/console adzercms:cache --prune', 'bin/console doctrine:schema:validate'],
+            ['copy bin/console cache:warmup', 'copy bin/console importmap:install --no-interaction', 'copy bin/console asset-map:compile --no-interaction', 'bin/console adzercms:failing next/var/failing/1', 'bin/console adzercms:cache --migrate --failing=next/var/failing/1', 'bin/console adzercms:cache --prune'],
             array_values(array_filter($calls, static fn (string $call): bool => !str_contains($call, '--env=test') && 1 === preg_match('/^(copy )?bin\/console /', $call))),
             'the copy builds the cache and the static, the live tree migrates and switches on them in one process, then the free builds go',
         );
@@ -265,7 +265,7 @@ final class RefreshTest extends TestCase
 
         $set = static fn (string $probe): array => ['copy bin/console cache:warmup PROBE='.$probe, 'copy bin/console importmap:install --no-interaction PROBE='.$probe, 'copy bin/console asset-map:compile --no-interaction PROBE='.$probe];
         self::assertSame(
-            [...$set('one'), ...$set('two'), 'bin/console adzercms:failing next/var/failing/1 PROBE=one', 'bin/console adzercms:failing next/var/failing/2 PROBE=two', 'bin/console adzercms:cache --migrate --failing=next/var/failing/1 PROBE=one', 'bin/console adzercms:cache --migrate --failing=next/var/failing/2 PROBE=two', 'bin/console slots', 'bin/console adzercms:cache --prune', 'bin/console doctrine:schema:validate'],
+            [...$set('one'), ...$set('two'), 'bin/console adzercms:failing next/var/failing/1 PROBE=one', 'bin/console adzercms:failing next/var/failing/2 PROBE=two', 'bin/console adzercms:cache --migrate --failing=next/var/failing/1 PROBE=one', 'bin/console adzercms:cache --migrate --failing=next/var/failing/2 PROBE=two', 'bin/console slots', 'bin/console adzercms:cache --prune'],
             array_values(array_filter($calls, static fn (string $call): bool => !str_contains($call, '--env=test') && 1 === preg_match('/^(copy )?bin\/console /', $call))),
             'each set builds in the one copy, then migrates and switches, and the command of the caller follows',
         );

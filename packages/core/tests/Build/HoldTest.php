@@ -149,7 +149,7 @@ final class HoldTest extends TestCase
         }
 
         $steps = file($this->root.'/steps', \FILE_IGNORE_NEW_LINES) ?: [];
-        $covered = preg_grep('/^live (?!doctrine:schema:validate |adzercms:cache --prune |adzercms:failing |post-commit )/', $steps) ?: [];
+        $covered = preg_grep('/^live (?!adzercms:cache --prune |adzercms:failing |post-commit )/', $steps) ?: [];
         $state = static fn (string $step, int $fields = 4): string => implode(' ', \array_slice(explode(' ', $step), -$fields));
         self::assertSame($job, [] !== preg_grep('/^live pre-commit /', $covered), 'the commit gate of the site judges the operation under the hold');
         self::assertSame($job ? ['live post-commit  left open open'] : [], array_values(preg_grep('/^live post-commit /', $steps) ?: []), 'the hook of the commit runs once after the hold and enters on its own');
