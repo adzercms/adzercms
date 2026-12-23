@@ -11,6 +11,7 @@ use AdzerCMS\Core\Ui\WebLink;
 use AdzerCMS\Pages\Album;
 use AdzerCMS\Pages\Block;
 use AdzerCMS\Pages\BlockStyle;
+use AdzerCMS\Pages\Type\Button;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
 use function Symfony\Component\Translation\t;
@@ -27,12 +28,12 @@ final readonly class FreeBlock implements Block
 
     private const KINDS = [
         self::TEXT => ['paragraphs' => true],
-        self::PICTURE => ['name' => true, 'alt' => false],
-        self::BUTTON => ['label' => true, 'link' => true],
+        self::PICTURE => ['name' => true, 'alt' => false, 'link' => false, 'tab' => false, 'zoom' => false],
+        self::BUTTON => ['label' => true, 'link' => true, 'tab' => false],
         self::LINE => [],
-        self::BOX => ['items' => true],
+        self::BOX => ['items' => true, 'link' => false, 'tab' => false],
     ];
-    private const RUN = ['text' => true, 'bold' => false, 'italic' => false, 'link' => false];
+    private const RUN = ['text' => true, 'bold' => false, 'italic' => false, 'link' => false, 'tab' => false];
     private const DEPTH = 32;
     private const PHONE = '/^tel:\+?\d{3,15}$/';
     private const MAIL = 'mailto:';
@@ -111,7 +112,8 @@ final readonly class FreeBlock implements Block
     public static function link(string $link): bool
     {
         return 1 !== preg_match(self::SPACE, $link) && (
-            WebLink::valid($link)
+            Button::LEAD === $link
+            || WebLink::valid($link)
             || (str_starts_with($link, self::MAIL) && null !== ContactKind::Email->normalize(substr($link, \strlen(self::MAIL))))
             || 1 === preg_match(self::PHONE, $link)
             || (str_starts_with($link, '/') && !str_starts_with($link, '//'))
@@ -141,7 +143,7 @@ final readonly class FreeBlock implements Block
      * @param list<mixed>         $nodes
      * @param array<string, true> $keys
      */
-    private static function refusal(array $nodes, array &$keys, Album $album): ?Refusal
+    private static function refusal(array $nodes, array &$keys, Album $album, bool $within = false): ?Refusal
     {
         foreach ($nodes as $node) {
             $kind = \is_array($node) ? $node['kind'] ?? null : null;
@@ -151,12 +153,12 @@ final readonly class FreeBlock implements Block
                 return new Refusal(t('builder.refusal.element'));
             }
             $keys[$key] = true;
-            $refusal = match ($kind) {
-                self::TEXT => self::text($node['paragraphs']),
+            $refusal = self::linked($node, $within) ?? match ($kind) {
+                self::TEXT => self::text($node['paragraphs'], $within),
                 self::PICTURE => !\is_string($node['name']) || !\is_string($node['alt'] ?? '') ? new Refusal(t('builder.refusal.element'))
                     : (null === $album->path($node['name']) ? new Refusal(t('builder.refusal.picture')) : null),
-                self::BUTTON => !\is_string($node['label']) || '' === trim($node['label']) || !\is_string($node['link']) ? new Refusal(t('builder.refusal.element')) : self::linked($node['link']),
-                self::BOX => \is_array($node['items']) && array_is_list($node['items']) ? self::refusal($node['items'], $keys, $album) : new Refusal(t('builder.refusal.element')),
+                self::BUTTON => !\is_string($node['label']) || '' === trim($node['label']) || !isset($node['link']) ? new Refusal(t('builder.refusal.element')) : null,
+                self::BOX => \is_array($node['items']) && array_is_list($node['items']) ? self::refusal($node['items'], $keys, $album, $within || isset($node['link'])) : new Refusal(t('builder.refusal.element')),
                 default => null,
             };
             if (null !== $refusal) {
@@ -167,7 +169,7 @@ final readonly class FreeBlock implements Block
         return null;
     }
 
-    private static function text(mixed $paragraphs): ?Refusal
+    private static function text(mixed $paragraphs, bool $within): ?Refusal
     {
         if (!\is_array($paragraphs) || !array_is_list($paragraphs)) {
             return new Refusal(t('builder.refusal.element'));
@@ -175,10 +177,10 @@ final readonly class FreeBlock implements Block
         foreach ($paragraphs as $runs) {
             foreach (\is_array($runs) && array_is_list($runs) ? $runs : [null] as $run) {
                 if (!\is_array($run) || !self::shaped($run, self::RUN) || !\is_string($run['text']) || '' === $run['text']
-                    || !\is_bool($run['bold'] ?? false) || !\is_bool($run['italic'] ?? false) || !\is_string($run['link'] ?? '')) {
+                    || !\is_bool($run['bold'] ?? false) || !\is_bool($run['italic'] ?? false)) {
                     return new Refusal(t('builder.refusal.element'));
                 }
-                if (isset($run['link']) && null !== ($refusal = self::linked($run['link']))) {
+                if (null !== ($refusal = self::linked($run, $within))) {
                     return $refusal;
                 }
             }
@@ -187,9 +189,18 @@ final readonly class FreeBlock implements Block
         return null;
     }
 
-    private static function linked(string $link): ?Refusal
+    /** @param array<array-key, mixed> $node */
+    private static function linked(array $node, bool $within): ?Refusal
     {
-        return self::link($link) ? null : new Refusal(t('builder.refusal.link', ['link' => $link]));
+        [$link, $tab, $zoom] = [$node['link'] ?? null, $node['tab'] ?? null, $node['zoom'] ?? null];
+
+        return match (true) {
+            null === $link && null === $tab && null === $zoom => null,
+            null === $link ? null !== $tab || true !== $zoom : !\is_string($link) || !\is_bool($tab ?? false) || null !== $zoom => new Refusal(t('builder.refusal.element')),
+            $within => new Refusal(t('builder.refusal.nested')),
+            \is_string($link) && !self::link($link) => new Refusal(t('builder.refusal.link', ['link' => $link])),
+            default => null,
+        };
     }
 
     /**

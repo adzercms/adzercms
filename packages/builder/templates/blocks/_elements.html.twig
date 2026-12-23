@@ -4,20 +4,30 @@
         {%- if item.kind == 'text' -%}
             <div class="prose" data-element="{{ item.key }}">{% for paragraph in item.paragraphs %}<p>{% for run in paragraph %}{{ free.run(run) }}{% endfor %}</p>{% endfor %}</div>
         {%- elseif item.kind == 'picture' and item.picture -%}
-            <img class="site-picture" data-element="{{ item.key }}" src="{{ item.picture.src }}" width="{{ item.picture.width }}" height="{{ item.picture.height }}" alt="{{ item.alt }}" loading="lazy">
+            {%- if item.link is defined -%}
+                <a class="site-free-picture" href="{{ item.link }}"{{ free.away(item) }}{% if not item.alt %} aria-label="{{ item.link }}"{% endif %}>{{ free.picture(item) }}</a>
+            {%- elseif item.zoom is defined -%}
+                <a class="site-free-picture" href="{{ item.picture.src }}" data-zoom{% if not item.alt %} aria-label="{{ 'builder.zoom'|trans }}"{% endif %}>{{ free.picture(item) }}</a>
+            {%- else -%}
+                {{ free.picture(item) }}
+            {%- endif -%}
         {%- elseif item.kind == 'button' -%}
-            <a class="button" data-element="{{ item.key }}" href="{{ item.link }}"{{ free.away(item.link) }}>{{ item.label }}</a>
+            <a class="button" data-element="{{ item.key }}" href="{{ item.link }}"{{ free.away(item) }}>{{ item.label }}</a>
         {%- elseif item.kind == 'line' -%}
             <hr data-element="{{ item.key }}">
+        {%- elseif item.kind == 'box' and item.link is defined -%}
+            <a class="site-free-box" data-element="{{ item.key }}" href="{{ item.link }}"{{ free.away(item) }}>{{ free.elements(item.items) }}</a>
         {%- elseif item.kind == 'box' -%}
             <div data-element="{{ item.key }}">{{ free.elements(item.items) }}</div>
         {%- endif -%}
     {%- endfor -%}
 {% endmacro %}
 
+{% macro picture(item) %}<img class="site-picture" data-element="{{ item.key }}" src="{{ item.picture.src }}" width="{{ item.picture.width }}" height="{{ item.picture.height }}" alt="{{ item.alt }}" loading="lazy">{% endmacro %}
+
 {% macro run(run) %}
     {%- import _self as free -%}
-    {%- if run.link is defined -%}<a href="{{ run.link }}"{{ free.away(run.link) }}>{{ free.marked(run) }}</a>{%- else -%}{{ free.marked(run) }}{%- endif -%}
+    {%- if run.link is defined -%}<a href="{{ run.link }}"{{ free.away(run) }}>{{ free.marked(run) }}</a>{%- else -%}{{ free.marked(run) }}{%- endif -%}
 {% endmacro %}
 
 {% macro marked(run) %}
@@ -26,4 +36,4 @@
     {%- if run.italic|default(false) %}</em>{% endif %}{% if run.bold|default(false) %}</strong>{% endif -%}
 {% endmacro %}
 
-{% macro away(link) %}{% if link starts with 'http' %} target="_blank" rel="noopener"{% endif %}{% endmacro %}
+{% macro away(item) %}{% if item.tab ?? (item.link starts with 'http') %} target="_blank" rel="noopener"{% endif %}{% endmacro %}

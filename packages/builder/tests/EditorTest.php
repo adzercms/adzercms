@@ -308,8 +308,44 @@ final class EditorTest extends SchemaTestCase
         self::assertStringContainsString('#block-'.$block->getId().' [data-element=intro]{color:#112233}', $site->filter('head style')->text(), 'an element takes its style by its key');
     }
 
+    #[Group('ACMS-BLD-0046')]
+    #[Group('ACMS-BLD-0047')]
+    #[Group('ACMS-BLD-0048')]
+    #[Group('ACMS-US-0077')]
+    public function testVisitorFollowsLinksOfFreeBlockElementsAndEnlargesItsPicture(): void
+    {
+        $picture = self::service(Pictures::class)->store($this->picture('fiber.png'));
+        [$page] = $this->page([]);
+        $editor = '/admin/pages/'.$page->getId().'/builder';
+        $version = (string) $this->client->request('GET', $editor)->filter('[data-builder]')->attr('data-version');
+        $tree = [
+            ['kind' => 'text', 'key' => 'intro', 'paragraphs' => [[['text' => 'Tariffs', 'link' => '/tariffs', 'tab' => true]]]],
+            ['kind' => 'button', 'key' => 'chat', 'label' => 'Write', 'link' => 'https://t.me/fiber', 'tab' => false],
+            ['kind' => 'picture', 'key' => 'photo', 'name' => $picture, 'link' => 'https://fiber.example.com'],
+            ['kind' => 'picture', 'key' => 'map', 'name' => $picture, 'alt' => 'Map', 'zoom' => true],
+            ['kind' => 'box', 'key' => 'order', 'link' => '#lead', 'items' => [['kind' => 'picture', 'key' => 'sign', 'name' => $picture]]],
+        ];
+        $this->post($editor, ['document' => json_encode(['version' => $version, 'settings' => self::SETTINGS, 'blocks' => [['id' => null, 'type' => FreeBlock::KEY, 'values' => [FreeBlock::ELEMENTS => json_encode($tree)], 'style' => []]]])]);
+        self::assertResponseIsSuccessful();
+
+        $shown = $this->client->request('GET', '/tariffs')->filter('.site-free-body');
+        self::assertSame(
+            [
+                ['/tariffs', '_blank', null, null, 0],
+                ['https://t.me/fiber', null, null, null, 0],
+                ['https://fiber.example.com', '_blank', null, 'https://fiber.example.com', 1],
+                [$shown->filter('[data-element="map"]')->attr('src'), null, '', null, 1],
+                ['#lead', null, null, null, 1],
+            ],
+            $shown->filter('a')->each(static fn (Crawler $link): array => [$link->attr('href'), $link->attr('target'), $link->attr('data-zoom'), $link->attr('aria-label'), $link->filter('img')->count()]),
+        );
+    }
+
     /** @param list<array<string, mixed>> $tree */
     #[Group('ACMS-BLD-0005')]
+    #[Group('ACMS-BLD-0046')]
+    #[Group('ACMS-BLD-0047')]
+    #[Group('ACMS-BLD-0048')]
     #[DataProvider('trees')]
     public function testFreeBlockTakesOnlyElementsAttributesLinksAndPicturesOfItsLists(array $tree, string $reason): void
     {
@@ -331,6 +367,10 @@ final class EditorTest extends SchemaTestCase
         yield 'a key twice' => [[['kind' => 'line', 'key' => 'rule'], ['kind' => 'box', 'key' => 'side', 'items' => [['kind' => 'line', 'key' => 'rule']]]], 'builder.refusal.element'];
         yield 'a key a style rule does not take' => [[['kind' => 'line', 'key' => 'Rule 1']], 'builder.refusal.element'];
         yield 'a link of another scheme' => [[['kind' => 'text', 'key' => 'intro', 'paragraphs' => [[['text' => 'Win', 'link' => 'javascript:alert(1)']]]]], 'builder.refusal.link'];
+        yield 'a tab without a link' => [[['kind' => 'box', 'key' => 'side', 'items' => [], 'tab' => true]], 'builder.refusal.element'];
+        yield 'a picture enlarged and with a link' => [[['kind' => 'picture', 'key' => 'photo', 'name' => 'gone.webp', 'link' => '/', 'zoom' => true]], 'builder.refusal.element'];
+        yield 'a link of text inside a box with a link' => [[['kind' => 'box', 'key' => 'side', 'link' => '/', 'items' => [['kind' => 'box', 'key' => 'note', 'items' => [['kind' => 'text', 'key' => 'intro', 'paragraphs' => [[['text' => 'Win', 'link' => '/']]]]]]]]], 'builder.refusal.nested'];
+        yield 'an enlarged picture inside a box with a link' => [[['kind' => 'box', 'key' => 'side', 'link' => '/', 'items' => [['kind' => 'picture', 'key' => 'photo', 'name' => 'gone.webp', 'zoom' => true]]]], 'builder.refusal.nested'];
         yield 'a picture out of the photos' => [[['kind' => 'picture', 'key' => 'photo', 'name' => 'gone.webp']], 'builder.refusal.picture'];
     }
 

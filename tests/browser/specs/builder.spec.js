@@ -758,6 +758,70 @@ test.describe('a page of the site', () => {
         expect(style.e1.desktop).toMatchObject({ color: '#112233', width: expect.stringMatching(/%$/) });
     });
 
+    test('[ACMS-BLD-0046][ACMS-BLD-0048][ACMS-FLOW-0022] a button, a container, a passage of text and a picture take a link and its tab, a picture without a link is enlarged, saving sends them with the tree', async ({ page }) => {
+        const root = page.locator('[data-builder]');
+        const blocks = JSON.parse(await root.getAttribute('data-blocks'));
+        const free = await root.getAttribute('data-free');
+        test.skip(!JSON.parse(await root.getAttribute('data-types')).some((one) => one.type === free), 'the instance has no free block');
+        const ready = canvas(page).locator(READY);
+        const body = ready.first().locator('.site-free-body');
+        const elements = body.locator('> [data-element]');
+        const trait = (name) => page.locator(`[data-traits-panel] .gjs-trt-trait__wrp-${name} input`);
+        const link = async (address) => {
+            await trait('href').fill(address);
+            await trait('href').press('Tab');
+        };
+
+        const head = await still(ready.first());
+        await drop(page, `[data-type="${free}"]`, { x: head.x + head.width / 2, y: head.y + head.height / 4 });
+        await expect(ready).toHaveCount(blocks.length + 1);
+        const room = await still(body);
+        for (const [at, kind] of ['button', 'box', 'text', 'picture'].entries()) {
+            await drop(page, `[data-element-kind="${kind}"]`, { x: room.x + room.width / 4, y: room.y + 20 + at * 60 });
+            await expect(elements).toHaveCount(at + 1);
+        }
+        await page.keyboard.press('Escape');
+        await expect(page.locator('[data-pictures-panel]')).toBeHidden();
+
+        await elements.first().click();
+        await expect(trait('target'), 'a page of the site opens in the same tab').not.toBeChecked();
+        await link('https://t.me/fiber');
+        await expect(trait('target'), 'another site opens in a new tab').toBeChecked();
+        await trait('target').uncheck();
+
+        await elements.nth(1).click();
+        await expect(trait('target'), 'an element without a link has no tab').toBeHidden();
+        await link('/tariffs');
+        await trait('target').check();
+
+        const passage = elements.nth(2).locator('a');
+        await elements.nth(2).dblclick();
+        await page.keyboard.press('ControlOrMeta+A');
+        await page.locator('.gjs-rte-action').last().click();
+        await link('/tariffs');
+        await elements.first().click();
+        await passage.click();
+        await expect(trait('href'), 'a link of the text opens its address by a click').toHaveValue('/tariffs');
+        await link('mailto:hi@example.com');
+
+        await elements.nth(3).click();
+        await trait('data-zoom').check();
+        await link('tel:+79001112233');
+        await expect(trait('data-zoom'), 'a picture with a link is not enlarged').toBeHidden();
+        await link('');
+        await expect(trait('data-zoom')).toBeChecked();
+
+        const sent = await saving(page);
+        await page.click('[data-save-document]');
+        await expect(page.locator('[data-status]')).toHaveText('saved');
+        expect(JSON.parse(sent[0].blocks[0].values.elements)).toMatchObject([
+            { kind: 'button', link: 'https://t.me/fiber', tab: false },
+            { kind: 'box', link: '/tariffs', tab: true },
+            { kind: 'text', paragraphs: [[{ link: 'mailto:hi@example.com' }]] },
+            { kind: 'picture', zoom: true },
+        ]);
+    });
+
     test('[ACMS-BLD-0041][ACMS-FLOW-0022] the first element taken out of the flow keeps the places of its neighbours, undo returns the flow', async ({ page }) => {
         const root = page.locator('[data-builder]');
         const blocks = JSON.parse(await root.getAttribute('data-blocks'));

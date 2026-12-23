@@ -1207,6 +1207,8 @@ html:has(dialog[open]:modal) { overflow: hidden; }
 .crop-body cropper-canvas { height: 60dvh; overflow: visible; }
 .crop-count { margin-right: auto; align-self: center; color: var(--text-gray); font-variant-numeric: tabular-nums; }
 
+a[data-zoom] { cursor: zoom-in; }
+
 .zoom {
     width: 100vw;
     max-width: 100vw;
@@ -1816,6 +1818,11 @@ h2.site-heading { font-size: clamp(22px, 2.6vw, 28px); }
 .site-free .site-section-inner { display: grid; grid-template-columns: minmax(0, 1fr); }
 .site-free-body { position: relative; isolation: isolate; }
 .site-free .site-picture { max-height: none; }
+.site-free .site-free-box { display: block; color: inherit; text-decoration: none; }
+.site-free-picture { display: block; pointer-events: none; }
+.site-free-picture > img { pointer-events: auto; }
+.site-free-picture:focus-visible { outline: none; }
+.site-free-picture:focus-visible > img { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .site-call .site-section-inner { padding: 3rem 2rem; border-radius: var(--radius-lg); background: linear-gradient(135deg, var(--primary), var(--primary-hover)); color: var(--on-primary); text-align: center; }
 .site-call .site-section-inner > :first-child { margin-top: 0; }
 .site-call :is(.site-heading, .site-lead, .site-lead a) { color: inherit; }

@@ -56,6 +56,16 @@ const STILL = '';
 const HOVER = 'hover';
 const LINK_HOVER = 'link-hover';
 const STATES = {[STILL]: '', [HOVER]: 'hover', [LINK_HOVER]: 'is(*) a:hover'};
+const PASSAGE = 'text-link';
+const MARKS = ['bold', 'italic', 'link'];
+const ADDRESSES = '/, https://, tel:, mailto:, #lead';
+const LINK = 'href';
+const TAB = 'target';
+const NEW = '_blank';
+const SAME = '_self';
+const OUTSIDE = 'http';
+const ZOOM = 'data-zoom';
+const FLAG = 'flag';
 const HOVERED = {[TEXT]: LINK_HOVER, [PICTURE]: HOVER, [BUTTON]: HOVER, [BOX]: HOVER};
 
 const root = document.querySelector('[data-builder]');
@@ -104,6 +114,34 @@ const absent = block => {
     return {type: BLOCK, tagName: 'section', attributes: {id: block.anchor, class: UNAVAILABLE}, content: note.outerHTML, name: block.label, block};
 };
 
+const outside = own => (own[LINK] ?? '').startsWith(OUTSIDE);
+
+const apart = own => (own[TAB] ? own[TAB] === NEW : outside(own));
+
+const linked = own => (own[LINK] ? {link: own[LINK], ...(apart(own) === outside(own) ? {} : {tab: apart(own)})} : {});
+
+const linking = ({link, tab}) => ({...(link ? {[LINK]: link} : {}), ...(tab === undefined ? {} : {[TAB]: tab ? NEW : SAME})});
+
+const address = {name: LINK, label: traits.link};
+
+const tabbed = {
+    type: FLAG,
+    name: TAB,
+    label: traits.tab,
+    fits: own => Boolean(own[LINK]),
+    getValue: ({component}) => apart(component.getAttributes()),
+    setValue: ({component, value}) => component.addAttributes({[TAB]: value ? NEW : SAME}),
+};
+
+const zoomed = {
+    type: FLAG,
+    name: ZOOM,
+    label: traits.zoom,
+    fits: own => !own[LINK],
+    getValue: ({component}) => ZOOM in component.getAttributes(),
+    setValue: ({component, value}) => (value ? component.addAttributes({[ZOOM]: ''}) : component.removeAttributes(ZOOM)),
+};
+
 const markup = paragraphs => paragraphs.map(runs => {
     const line = document.createElement('p');
     for (const run of runs) {
@@ -112,7 +150,7 @@ const markup = paragraphs => paragraphs.map(runs => {
             if (run[mark]) {
                 const wrap = document.createElement(tag);
                 if (mark === 'link') {
-                    wrap.setAttribute('href', run.link);
+                    Object.entries(linking(run)).forEach(([name, value]) => wrap.setAttribute(name, value));
                 }
                 wrap.append(node);
                 node = wrap;
@@ -133,10 +171,10 @@ const element = node => {
 
     return {
         text: () => ({type: TEXT, attributes: {...own, class: 'prose'}, components: markup(node.paragraphs)}),
-        picture: () => ({type: PICTURE, attributes: {...own, class: 'site-picture', alt: node.alt ?? ''}, ...(source(node.name) ? {src: source(node.name)} : {})}),
-        button: () => ({type: BUTTON, attributes: {...own, class: 'button', href: node.link}, components: [{type: 'textnode', content: node.label}]}),
+        picture: () => ({type: PICTURE, attributes: {...own, ...linking(node), ...(node.zoom ? {[ZOOM]: ''} : {}), class: 'site-picture', alt: node.alt ?? ''}, ...(source(node.name) ? {src: source(node.name)} : {})}),
+        button: () => ({type: BUTTON, attributes: {...own, ...linking(node), class: 'button'}, components: [{type: 'textnode', content: node.label}]}),
         line: () => ({type: LINE, attributes: own}),
-        box: () => ({type: BOX, attributes: own, components: node.items.map(element)}),
+        box: () => ({type: BOX, attributes: {...own, ...linking(node)}, components: node.items.map(element)}),
     }[node.kind]();
 };
 
@@ -298,7 +336,7 @@ const runs = node => {
             if (child.textContent === '') {
                 return;
             }
-            if (last && last.bold === marks.bold && last.italic === marks.italic && last.link === marks.link) {
+            if (last && last.bold === marks.bold && last.italic === marks.italic && last.link === marks.link && last.tab === marks.tab) {
                 last.text += child.textContent;
             } else {
                 line.push({text: child.textContent, ...marks});
@@ -318,7 +356,9 @@ const runs = node => {
         const own = {
             bold: marks.bold || name === 'b' || name === 'strong' || undefined,
             italic: marks.italic || name === 'i' || name === 'em' || undefined,
-            link: (name === 'a' && child.getAttribute('href')) || marks.link,
+            link: marks.link,
+            tab: marks.tab,
+            ...(name === 'a' ? linked(attributes(child)) : {}),
         };
         if (PARAGRAPHS.has(name)) {
             close();
@@ -331,7 +371,7 @@ const runs = node => {
     node.childNodes.forEach(child => walk(child, {}));
     close();
 
-    return paragraphs.map(one => one.map(({text, bold, italic, link}) => ({text, ...(bold ? {bold} : {}), ...(italic ? {italic} : {}), ...(link ? {link} : {})})));
+    return paragraphs.map(one => one.map(({text, bold, italic, link, tab}) => ({text, ...(bold ? {bold} : {}), ...(italic ? {italic} : {}), ...(link ? {link} : {}), ...(tab === undefined ? {} : {tab})})));
 };
 
 const named = src => editor.AssetManager.getAll().find(asset => asset.getSrc() === src)?.get('name') ?? '';
@@ -348,10 +388,10 @@ const nodeOf = component => {
 
     return {
         [TEXT]: () => ({kind: 'text', key, paragraphs: runs(component.getEl())}),
-        [PICTURE]: () => ({kind: 'picture', key, name: named(component.get('src')), alt: own.alt ?? ''}),
-        [BUTTON]: () => ({kind: 'button', key, label: component.getEl().textContent.trim(), link: own.href ?? ''}),
+        [PICTURE]: () => ({kind: 'picture', key, name: named(component.get('src')), alt: own.alt ?? '', ...linked(own), ...(!own[LINK] && ZOOM in own ? {zoom: true} : {})}),
+        [BUTTON]: () => ({kind: 'button', key, label: component.getEl().textContent.trim(), link: '', ...linked(own)}),
         [LINE]: () => ({kind: 'line', key}),
-        [BOX]: () => ({kind: 'box', key, items: component.components().map(nodeOf)}),
+        [BOX]: () => ({kind: 'box', key, ...linked(own), items: component.components().map(nodeOf)}),
     }[component.get('type')]();
 };
 
@@ -524,13 +564,34 @@ const setup = editor => {
         },
     }});
     types.addType(BODY, {model: {defaults: {...LOCKED, highlightable: true, droppable: holding}}});
-    types.addType('link', {model: {defaults: {traits: [{name: 'href', label: traits.link}]}}});
+    types.addType(PASSAGE, {extend: 'link', isComponent: el => el.tagName === 'A', model: {defaults: {name: traits.link, locked: false, draggable: false, copyable: false, layerable: false, stylable: false, toolbar: [], traits: [address, tabbed]}}});
     const titled = type => ({name: elements.find(({kind}) => type === `free-${kind}`).label});
     types.addType(TEXT, {extend: 'text', isComponent: never, model: {defaults: {...placing, ...titled(TEXT), tagName: 'div', droppable: false, traits: []}}});
-    types.addType(PICTURE, {extend: 'image', isComponent: never, model: {defaults: {...placing, ...titled(PICTURE), traits: [{name: 'alt', label: traits.alt}]}}});
-    types.addType(BUTTON, {extend: 'link', isComponent: never, model: {defaults: {...placing, ...titled(BUTTON), droppable: false, traits: [{name: 'href', label: traits.link}]}}});
+    types.addType(PICTURE, {extend: 'image', isComponent: never, model: {defaults: {...placing, ...titled(PICTURE), traits: [{name: 'alt', label: traits.alt}, address, tabbed, zoomed]}}});
+    types.addType(BUTTON, {extend: 'link', isComponent: never, model: {defaults: {...placing, ...titled(BUTTON), droppable: false, traits: [address, tabbed]}}});
     types.addType(LINE, {isComponent: never, model: {defaults: {...placing, ...titled(LINE), tagName: 'hr', void: true, droppable: false, traits: []}}});
-    types.addType(BOX, {isComponent: never, model: {defaults: {...placing, ...titled(BOX), tagName: 'div', droppable: holding, traits: []}}});
+    types.addType(BOX, {isComponent: never, model: {defaults: {...placing, ...titled(BOX), tagName: 'div', droppable: holding, traits: [address, tabbed]}}});
+
+    editor.TraitManager.addType(FLAG, {
+        noLabel: true,
+        templateInput: '',
+        createInput({trait}) {
+            const label = document.createElement('label');
+            label.className = 'builder-flag';
+            label.append(Object.assign(document.createElement('input'), {type: 'checkbox'}), trait.getLabel());
+
+            return label;
+        },
+        onChange() {
+            this.model.setValue(this.getInputElem().control.checked);
+        },
+        onUpdate({elInput, trait, component}) {
+            elInput.control.checked = trait.getValue();
+            this.el.hidden = !trait.get('fits')(component.getAttributes());
+        },
+    });
+    editor.I18n.addMessages({[editor.I18n.getLocale()]: {traitManager: {traits: {attributes: {[LINK]: {placeholder: ADDRESSES}}}}}});
+    editor.on('component:update:attributes', component => component.getTraits().forEach(trait => trait.view?.postUpdate()));
 
     editor.Commands.add('tlb-delete', {run: ed => {
         const component = ed.getSelected();
@@ -668,10 +729,11 @@ const setup = editor => {
     const properties = root.querySelector('[data-properties]');
     const design = root.querySelector('[data-design]');
     editor.on('component:toggled', () => {
-        properties.hidden = !editor.getSelected()?.getTraits().length;
-        design.hidden = !editor.getSelected();
-        settings.hidden = !design.hidden;
-        const own = HOVERED[editor.getSelected()?.get('type')];
+        const selected = editor.getSelected();
+        properties.hidden = !selected?.getTraits().length;
+        design.hidden = !selected?.get('stylable');
+        settings.hidden = Boolean(selected);
+        const own = HOVERED[selected?.get('type')];
         states.hidden = !own;
         for (const button of states.querySelectorAll('[data-state]')) {
             button.hidden = ![STILL, own].includes(button.dataset.state);
@@ -740,7 +802,7 @@ const pieces = elements.map(({kind, label}) => ({
     label,
     attributes: {'data-element-kind': kind},
     category: root.dataset.elementsLabel,
-    content: element({kind, key: '', paragraphs: [[{text: label}]], name: '', label, link: '/', items: []}),
+    content: element({kind, key: '', paragraphs: [[{text: label}]], name: '', label, link: kind === 'button' ? '/' : '', items: []}),
 }));
 
 const editor = grapesjs.init({
@@ -757,13 +819,13 @@ const editor = grapesjs.init({
     canvasCss: `${root.dataset.base}.${UNAVAILABLE}{padding:1rem;border:1px dashed;opacity:.6}.${FREE_BODY}:empty,[data-gjs-type="${BOX}"]:empty{min-height:3rem;outline:1px dashed}.${FREE_BODY}:empty{min-height:20rem}`,
     deviceManager: {default: screens[0].id, devices: screens.map(({id, media, width}) => ({id, name: id, width: `${width}px`, widthMedia: media ? `${media}px` : ''}))},
     mediaCondition: 'max-width',
-    domComponents: {disableTextInnerChilds: true},
+    domComponents: {disableTextInnerChilds: child => !child.is(PASSAGE)},
     layerManager: {appendTo: root.querySelector('[data-layers]'), root: `[data-gjs-type="${BLOCKS}"]`},
     styleManager: {appendTo: root.querySelector('[data-style-panel]'), sectors: sectors.map(({id, name, properties}) => ({id, name, open: id === OPEN, properties: properties.map(field)}))},
     traitManager: {appendTo: root.querySelector('[data-traits-panel]')},
     blockManager: {appendTo: root.querySelector('[data-palette]'), blocks: [...kinds.map(kind => ({id: kind.type, label: kind.label, attributes: {'data-type': kind.type}, content: {type: BLOCK, block: kind}})), ...pieces]},
     assetManager: {assets: pictures, upload: root.dataset.upload, uploadName: FILES, params: {[TOKEN]: token()}, showUrlInput: false},
-    richTextEditor: {actions: ['bold', 'italic', 'link']},
+    richTextEditor: {actions: MARKS.map(name => ({name, attributes: {title: actions[name]}}))},
     modal: {custom: true},
     selectorManager: {componentFirst: true, states: [{name: STATES[HOVER]}]},
     i18n: {locale: document.documentElement.lang, detectLocale: false, localeFallback: 'en', messages: {ru}},

@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- A picture and a container of a free block take a link in the page builder; every link of the block opens in a new tab or in the same one by the choice of the owner, takes `#lead` for the lead window; a picture without a link can be enlarged on click
 - A button, a picture, a container and a link in the text of a free block take a look of their own under the pointer in the page builder: colour, background colour, border, opacity and a smooth transition
 - `PageSet` of `adzercms/contracts`: a module declares the pages of a route built from its content by a closure that lists them all and a closure that finds one by the parameters of the request; the head of a page looks up that page alone instead of listing every page of the site. `packages/theme/templates/_seo.html.twig` of the theme takes a ready `head`
 - A page of `adzercms/pages` has its own picture for links in messengers and social networks, hides the header and the footer of the site and closes itself to search engines. The site layout of a design carries the header and the footer in the blocks `header` and `footer`; `packages/theme/templates/_seo.html.twig` of the theme takes the picture of the page as `card`

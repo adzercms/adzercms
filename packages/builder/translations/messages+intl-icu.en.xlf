@@ -61,6 +61,12 @@
         <target>Send to back</target>
       </segment>
     </unit>
+    <unit id="builder.action.bold">
+      <segment>
+        <source>builder.action.bold</source>
+        <target>Bold</target>
+      </segment>
+    </unit>
     <unit id="builder.action.copy">
       <segment>
         <source>builder.action.copy</source>
@@ -77,6 +83,12 @@
       <segment>
         <source>builder.action.front</source>
         <target>Bring to front</target>
+      </segment>
+    </unit>
+    <unit id="builder.action.italic">
+      <segment>
+        <source>builder.action.italic</source>
+        <target>Italic</target>
       </segment>
     </unit>
     <unit id="builder.action.lower">
@@ -400,13 +412,19 @@
     <unit id="builder.refusal.link">
       <segment>
         <source>builder.refusal.link</source>
-        <target>Link {link}: a site path from /, an http(s):// address, mailto: or tel:</target>
+        <target>Link {link}: a site path from /, an http(s):// address, mailto:, tel: or #lead</target>
       </segment>
     </unit>
     <unit id="builder.refusal.name">
       <segment>
         <source>builder.refusal.name</source>
         <target>Name: 1 to {limit} characters</target>
+      </segment>
+    </unit>
+    <unit id="builder.refusal.nested">
+      <segment>
+        <source>builder.refusal.nested</source>
+        <target>A container with a link is clicked as a whole: drop the link or the enlarging of the element inside it, or the link of the container</target>
       </segment>
     </unit>
     <unit id="builder.refusal.pages">
@@ -577,6 +595,18 @@
         <target>Link</target>
       </segment>
     </unit>
+    <unit id="builder.trait.tab">
+      <segment>
+        <source>builder.trait.tab</source>
+        <target>Open in a new tab</target>
+      </segment>
+    </unit>
+    <unit id="builder.trait.zoom">
+      <segment>
+        <source>builder.trait.zoom</source>
+        <target>Enlarge on click</target>
+      </segment>
+    </unit>
     <unit id="builder.traits">
       <segment>
         <source>builder.traits</source>
@@ -713,6 +743,12 @@
       <segment>
         <source>builder.version.submitted</source>
         <target>The version «{name}» waits for approval</target>
+      </segment>
+    </unit>
+    <unit id="builder.zoom">
+      <segment>
+        <source>builder.zoom</source>
+        <target>Enlarge the picture</target>
       </segment>
     </unit>
   </file>

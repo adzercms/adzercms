@@ -9,6 +9,7 @@ html:has(.builder-page) { overflow: hidden; scrollbar-gutter: auto; }
 :is(.builder-screens, .builder-states) [aria-pressed="true"] { border-color: var(--primary); color: var(--primary-text); }
 .builder-side { grid-area: side; overflow: auto; border-right: 1px solid var(--border); background: var(--surface); }
 .builder-style { grid-area: style; overflow: auto; border-left: 1px solid var(--border); background: var(--surface); }
+.builder-flag { display: flex; gap: 0.5rem; align-items: center; font-size: 13px; }
 .builder-heading { margin: 0; padding: 0.75rem 1rem; font-size: 14px; }
 .builder-style .fields { grid-template-columns: minmax(0, 1fr); padding: 0 1rem; }
 .builder-canvas { grid-area: canvas; position: relative; }
@@ -25,6 +26,8 @@ html:has(.builder-page) { overflow: hidden; scrollbar-gutter: auto; }
 .builder .gjs-title, .builder .gjs-sm-sector-title { background-color: var(--bg-light); border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 600; letter-spacing: 0; }
 .builder .gjs-field { background-color: var(--bg); border: 1px solid var(--border); color: var(--text); }
 .builder .gjs-sm-label, .builder .gjs-label { color: var(--text-muted); }
+.builder .gjs-trt-trait { flex-direction: column; align-items: stretch; }
+.builder .gjs-trt-trait .gjs-label-wrp { width: auto; }
 .builder .gjs-layer { background-color: var(--surface); }
 .builder .gjs-layer.gjs-selected .gjs-layer-item { background-color: var(--tint); }
 .builder .gjs-toolbar-item[data-action] svg { fill: none; }

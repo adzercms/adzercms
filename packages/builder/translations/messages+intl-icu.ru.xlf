@@ -61,6 +61,12 @@
         <target>Под всеми</target>
       </segment>
     </unit>
+    <unit id="builder.action.bold">
+      <segment>
+        <source>builder.action.bold</source>
+        <target>Полужирный</target>
+      </segment>
+    </unit>
     <unit id="builder.action.copy">
       <segment>
         <source>builder.action.copy</source>
@@ -77,6 +83,12 @@
       <segment>
         <source>builder.action.front</source>
         <target>Поверх всех</target>
+      </segment>
+    </unit>
+    <unit id="builder.action.italic">
+      <segment>
+        <source>builder.action.italic</source>
+        <target>Курсив</target>
       </segment>
     </unit>
     <unit id="builder.action.lower">
@@ -400,13 +412,19 @@
     <unit id="builder.refusal.link">
       <segment>
         <source>builder.refusal.link</source>
-        <target>Ссылка {link}: путь сайта от /, адрес http(s)://, mailto: либо tel:</target>
+        <target>Ссылка {link}: путь сайта от /, адрес http(s)://, mailto:, tel: либо #lead</target>
       </segment>
     </unit>
     <unit id="builder.refusal.name">
       <segment>
         <source>builder.refusal.name</source>
         <target>Название: от 1 до {limit} знаков</target>
+      </segment>
+    </unit>
+    <unit id="builder.refusal.nested">
+      <segment>
+        <source>builder.refusal.nested</source>
+        <target>Контейнер со ссылкой нажимается целиком: ссылку либо увеличение элемента внутри него уберите, либо снимите ссылку контейнера</target>
       </segment>
     </unit>
     <unit id="builder.refusal.pages">
@@ -577,6 +595,18 @@
         <target>Ссылка</target>
       </segment>
     </unit>
+    <unit id="builder.trait.tab">
+      <segment>
+        <source>builder.trait.tab</source>
+        <target>Открывать в новой вкладке</target>
+      </segment>
+    </unit>
+    <unit id="builder.trait.zoom">
+      <segment>
+        <source>builder.trait.zoom</source>
+        <target>Увеличивать по нажатию</target>
+      </segment>
+    </unit>
     <unit id="builder.traits">
       <segment>
         <source>builder.traits</source>
@@ -713,6 +743,12 @@
       <segment>
         <source>builder.version.submitted</source>
         <target>Версия «{name}» ждёт одобрения</target>
+      </segment>
+    </unit>
+    <unit id="builder.zoom">
+      <segment>
+        <source>builder.zoom</source>
+        <target>Увеличить картинку</target>
       </segment>
     </unit>
   </file>
