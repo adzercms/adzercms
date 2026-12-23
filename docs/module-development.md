@@ -200,7 +200,7 @@ In the application settings on the service side, register the redirect URI `http
 
 The core wires up the entities, migrations and routes of an enabled module by itself.
 
-To let a site owner edit only plain public copy, register a service for `AdzerCMS\Admin\TranslationScope`. For each domain and message key, return a translated location label and optionally a route without required parameters. Return `null` to exclude the key. The admin applies the selection to the list and editor, including direct requests. Messages with ICU arguments are excluded. Without a scope, the editor uses the full catalog and recorded locations.
+To let a site owner edit only plain public copy, register a service for `AdzerCMS\Admin\TranslationScope`. For each domain and message key, return a translated location label and optionally a route with its parameters in `route` and `parameters`. Return `null` to exclude the key. The admin applies the selection to the list and editor, including direct requests. Messages with ICU arguments are excluded. Without a scope, the editor uses the full catalog and recorded locations.
 
 Show dates in the reader's language through the translator, not with Twig's `date` filter. Inside a phrase, a date is an ICU argument with a skeleton, such as `{until, date, ::yMMdd}`. A date on its own takes a core key: `core.moment.day`, `core.moment.time`, `core.moment.day_time` or `core.moment.month` with the `at` argument. An instance changes how dates look by overriding these keys in its own catalog.
 

@@ -12,7 +12,7 @@ final readonly class TranslationEditor
     {
     }
 
-    /** @return array{label: TranslatableInterface, route?: string}|array{}|null */
+    /** @return array{label: TranslatableInterface, route?: string, parameters?: array<string, string|int>}|array{}|null */
     public function select(string $domain, string $message, string $source, ?string $stored): ?array
     {
         if (null === $this->scope) {

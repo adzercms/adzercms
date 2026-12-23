@@ -75,7 +75,7 @@ final class TranslationsWebTest extends SchemaTestCase
             public function place(string $domain, string $message): ?array
             {
                 return \in_array($message, ['admin.menu.users', 'admin.modules.replace', 'admin.modules.update'], true)
-                    ? ['label' => t('admin.menu.dashboard'), 'route' => 'admin_users']
+                    ? ['label' => t('admin.menu.dashboard'), 'route' => 'admin_users', 'parameters' => ['page' => 2]]
                     : null;
             }
         };
@@ -86,7 +86,7 @@ final class TranslationsWebTest extends SchemaTestCase
         $links = $page->filter('tr[data-record] td:nth-child(2) a');
         self::assertCount(1, $links);
         self::assertSame($label, $links->text());
-        self::assertStringStartsWith('/admin/users#:~:text=', (string) $links->attr('href'));
+        self::assertStringStartsWith('/admin/users?page=2#:~:text=', (string) $links->attr('href'));
         foreach (['admin.menu.modules', 'admin.modules.replace', 'admin.modules.update'] as $message) {
             $url = dirname(self::text($locale)).'/'.$message;
             $this->client->request('GET', $url);

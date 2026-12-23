@@ -96,7 +96,7 @@ final readonly class TranslationsTab implements Tabs
                 } else {
                     $places = [[
                         'label' => $place['label']->trans($this->translator),
-                        'href' => isset($place['route']) ? $this->router->generate($place['route']).$fragment : null,
+                        'href' => isset($place['route']) ? $this->router->generate($place['route'], $place['parameters'] ?? []).$fragment : null,
                     ]];
                 }
                 $rows[] = [
