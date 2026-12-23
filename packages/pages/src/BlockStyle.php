@@ -10,6 +10,7 @@ use AdzerCMS\Pages\Style\Group;
 use AdzerCMS\Pages\Style\Kind;
 use AdzerCMS\Pages\Style\Property;
 use AdzerCMS\Pages\Style\Screen;
+use AdzerCMS\Pages\Style\State;
 
 use function Symfony\Component\Translation\t;
 
@@ -20,6 +21,7 @@ final class BlockStyle
     public const BASE = '@property '.self::OVERLAY.'{syntax:"<color>";inherits:false;initial-value:transparent}';
     private const ANCHOR = 'block-';
     private const OVERLAY = '--overlay';
+    private const POINTED = '(hover:hover)';
 
     /**
      * @param array<mixed> $rules
@@ -31,7 +33,8 @@ final class BlockStyle
         $style = [];
         foreach ($rules as $target => $screens) {
             $target = (string) $target;
-            if (!\is_array($screens) || (self::BLOCK !== $target && 1 !== preg_match(self::ELEMENT, $target))) {
+            [$element, $state] = self::parted($target);
+            if (!\is_array($screens) || false === $state || (self::BLOCK === $element ? null !== $state : 1 !== preg_match(self::ELEMENT, $element))) {
                 return new Refusal(t('pages.refusal.style'));
             }
             foreach ($screens as $screen => $properties) {
@@ -41,7 +44,7 @@ final class BlockStyle
                 }
                 foreach ($properties as $name => $value) {
                     $property = Property::tryFrom((string) $name);
-                    if (null === $property || !\is_string($value) || !$property->accepts($value) || (self::BLOCK === $target && Group::Place === $property->group())) {
+                    if (null === $property || !\is_string($value) || !$property->accepts($value) || !(null === $state ? $property->still() : $property->hovers()) || (self::BLOCK === $element && Group::Place === $property->group())) {
                         return new Refusal(t('pages.refusal.style'));
                     }
                     if (Kind::Picture === $property->kind() && null !== $album && null === $album->path($value)) {
@@ -91,30 +94,57 @@ final class BlockStyle
     /** @param iterable<BlockRecord> $blocks */
     public static function css(iterable $blocks, Album $album): string
     {
-        $sheets = [];
+        $still = [];
+        $hovered = [];
         foreach ($blocks as $block) {
             foreach ($block->getStyle() as $target => $screens) {
-                $selector = '#'.self::anchor($block).(self::BLOCK === $target ? '' : ' [data-element='.$target.']');
+                [$element, $state] = self::parted($target);
+                $selector = '#'.self::anchor($block).(self::BLOCK === $element ? '' : ' [data-element='.$element.']').($state instanceof State ? $state->part() : '');
                 foreach ($screens as $screen => $properties) {
-                    $declarations = implode(';', array_filter(array_map(static fn (string $property, string $value): ?string => self::declaration($property, $value, $album), array_keys($properties), $properties)));
-                    $sheets[$screen] = ($sheets[$screen] ?? '').$selector.'{'.$declarations.'}';
+                    $lasting = $state instanceof State ? array_intersect_key($properties, [Property::Transition->value => true]) : $properties;
+                    $still[$screen] = ($still[$screen] ?? '').self::rule($selector, $lasting, $album);
+                    $hovered[$screen] = ($hovered[$screen] ?? '').self::rule($selector.':hover', array_diff_key($properties, $lasting), $album);
                 }
             }
         }
 
         $css = '';
         foreach (Screen::cases() as $screen) {
-            if (isset($sheets[$screen->value])) {
-                $width = $screen->width();
-                $css .= null === $width ? $sheets[$screen->value] : '@media (max-width:'.$width.'px){'.$sheets[$screen->value].'}';
-            }
+            $width = $screen->width();
+            $limit = null === $width ? [] : ['(max-width:'.$width.'px)'];
+            $css .= self::sheet($limit, $still[$screen->value] ?? '').self::sheet([...$limit, self::POINTED], $hovered[$screen->value] ?? '');
         }
 
         return '' === $css ? '' : self::BASE.$css;
     }
 
+    /** @return array{string, State|false|null} */
+    private static function parted(string $target): array
+    {
+        $at = strpos($target, State::MARK);
+
+        return false === $at ? [$target, null] : [substr($target, 0, $at), State::tryFrom(substr($target, $at + 1)) ?? false];
+    }
+
+    /** @param list<string> $conditions */
+    private static function sheet(array $conditions, string $rules): string
+    {
+        return '' === $rules || [] === $conditions ? $rules : '@media '.implode(' and ', $conditions).'{'.$rules.'}';
+    }
+
+    /** @param array<string, string> $properties */
+    private static function rule(string $selector, array $properties, Album $album): string
+    {
+        $declarations = implode(';', array_filter(array_map(static fn (string $property, string $value): ?string => self::declaration($property, $value, $album), array_keys($properties), $properties)));
+
+        return '' === $declarations ? '' : $selector.'{'.$declarations.'}';
+    }
+
     private static function declaration(string $property, string $value, Album $album): ?string
     {
+        if (Property::Transition->value === $property) {
+            return 'transition:'.implode(',', array_map(static fn (Property $faded): string => $faded->value.' '.$value, Property::faded()));
+        }
         if (Kind::Picture !== Property::tryFrom($property)?->kind()) {
             return $property.':'.$value;
         }

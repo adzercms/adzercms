@@ -5,7 +5,8 @@ html:has(.builder-page) { overflow: hidden; scrollbar-gutter: auto; }
 .builder-screens svg { width: 1.25rem; height: 1.25rem; }
 .builder-status:empty { display: none; }
 .builder-status { margin: 0; padding: 0.3rem 0.75rem; font-size: 13px; }
-.builder-screens [aria-pressed="true"] { border-color: var(--primary); color: var(--primary-text); }
+.builder-states { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0 1rem 0.75rem; }
+:is(.builder-screens, .builder-states) [aria-pressed="true"] { border-color: var(--primary); color: var(--primary-text); }
 .builder-side { grid-area: side; overflow: auto; border-right: 1px solid var(--border); background: var(--surface); }
 .builder-style { grid-area: style; overflow: auto; border-left: 1px solid var(--border); background: var(--surface); }
 .builder-heading { margin: 0; padding: 0.75rem 1rem; font-size: 14px; }

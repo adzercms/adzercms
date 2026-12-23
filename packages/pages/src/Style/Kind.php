@@ -12,4 +12,5 @@ enum Kind: string
     case Fraction = 'fraction';
     case Order = 'order';
     case Picture = 'picture';
+    case Time = 'time';
 }

@@ -655,6 +655,18 @@
         <target>Размещение</target>
       </segment>
     </unit>
+    <unit id="pages.style.state.hover">
+      <segment>
+        <source>pages.style.state.hover</source>
+        <target>При наведении</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.state.link-hover">
+      <segment>
+        <source>pages.style.state.link-hover</source>
+        <target>Ссылка при наведении</target>
+      </segment>
+    </unit>
     <unit id="pages.style.text-align">
       <segment>
         <source>pages.style.text-align</source>
@@ -677,6 +689,12 @@
       <segment>
         <source>pages.style.top</source>
         <target>Сверху</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.transition-duration">
+      <segment>
+        <source>pages.style.transition-duration</source>
+        <target>Плавность перехода</target>
       </segment>
     </unit>
     <unit id="pages.style.value.100">

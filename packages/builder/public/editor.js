@@ -52,6 +52,11 @@ const SELECTING = 'command:run:select-comp';
 const LAYER = 'z-index';
 const LAYERS = {raise: at => at + 1, lower: at => at - 1, front: (at, last) => last, back: () => 0};
 const ACTION = 'data-action';
+const STILL = '';
+const HOVER = 'hover';
+const LINK_HOVER = 'link-hover';
+const STATES = {[STILL]: '', [HOVER]: 'hover', [LINK_HOVER]: 'is(*) a:hover'};
+const HOVERED = {[TEXT]: LINK_HOVER, [PICTURE]: HOVER, [BUTTON]: HOVER, [BOX]: HOVER};
 
 const root = document.querySelector('[data-builder]');
 const blocks = JSON.parse(root.dataset.blocks);
@@ -75,6 +80,7 @@ const panel = root.querySelector('[data-pictures-panel]');
 const refusal = panel.querySelector('[data-pictures-refusal]');
 const settings = root.querySelector('[data-settings]');
 const fields = settings.querySelector('form');
+const states = root.querySelector('[data-states]');
 let version = root.dataset.version;
 let saved = '';
 let agreed = null;
@@ -203,10 +209,18 @@ const reason = error => {
     }
 };
 
-const field = ({property, label, kind, keywords, units, signed}) => ({
+const turn = state => {
+    editor.SelectorManager.setState(STATES[state]);
+    for (const button of states.querySelectorAll('[data-state]')) {
+        button.setAttribute('aria-pressed', String(button.dataset.state === state));
+    }
+};
+
+const field = ({property, label, kind, keywords, units, signed, still, hovers}) => ({
     property,
     label,
     full: true,
+    isVisible: ({component}) => (editor.SelectorManager.getState() ? hovers : still && !component.get('unstylable')?.includes(property)),
     ...{
         color: {type: 'color', colorPicker: {showAlpha: true}},
         choice: {type: 'select', options: keywords},
@@ -218,6 +232,7 @@ const field = ({property, label, kind, keywords, units, signed}) => ({
         },
         fraction: {type: 'slider', min: 0, max: 1, step: 0.01},
         order: {type: 'number', min: 0, max: 999},
+        time: {type: 'number', units, min: 0, max: 9, step: 0.1},
         length: {type: 'number', units, fixedValues: keywords.map(({id}) => id), ...(signed ? {} : {min: 0})},
     }[kind],
 });
@@ -352,10 +367,10 @@ const share = (value, whole) => `${Number((value / whole * 100).toFixed(2))}%`;
 
 const pixels = value => `${Math.round(value)}px`;
 
-const rule = (component, screen) => editor.Css.getIdRule(component.getId(), {mediaText: media(screen)})?.getStyle() ?? {};
+const rule = (component, screen, state = STILL) => editor.Css.getIdRule(component.getId(), {mediaText: media(screen), state: STATES[state]})?.getStyle() ?? {};
 
 const dress = (component, style, {screen = screens.find(({id}) => id === editor.getDevice()), partial = false} = {}) =>
-    component.setStyle({...rule(component, screen), ...style}, {mediaText: media(screen), avoidStore: partial});
+    component.setStyle({...rule(component, screen), ...style}, {mediaText: media(screen), state: STATES[STILL], avoidStore: partial});
 
 const topmost = component => component.parent()?.get('type') === BODY;
 
@@ -482,7 +497,10 @@ const edges = component => {
     }
     const fixed = lifted(component) ? '' : 'tl';
 
-    return Object.fromEntries(EDGES.map(edge => [edge, ![...fixed].some(side => edge.includes(side)) && (CROPPED.has(type) || edge === 'cl' || edge === 'cr')]));
+    return {
+        onStart: () => turn(STILL),
+        ...Object.fromEntries(EDGES.map(edge => [edge, ![...fixed].some(side => edge.includes(side)) && (CROPPED.has(type) || edge === 'cl' || edge === 'cr')])),
+    };
 };
 
 const setup = editor => {
@@ -653,6 +671,12 @@ const setup = editor => {
         properties.hidden = !editor.getSelected()?.getTraits().length;
         design.hidden = !editor.getSelected();
         settings.hidden = !design.hidden;
+        const own = HOVERED[editor.getSelected()?.get('type')];
+        states.hidden = !own;
+        for (const button of states.querySelectorAll('[data-state]')) {
+            button.hidden = ![STILL, own].includes(button.dataset.state);
+        }
+        turn(STILL);
     });
 
     editor.on('block:drag:start', () => editor.UndoManager.stop());
@@ -699,9 +723,10 @@ const setup = editor => {
         editor.UndoManager.skip(() => {
             for (const component of placed()) {
                 const {style} = component.get('block');
-                for (const [target, own] of [[component, style[''] ?? {}], ...within(component).map(one => [one, style[keyOf(one)] ?? {}])]) {
+                for (const [target, state, key] of [[component, STILL, ''], ...targets(component)]) {
+                    const own = style[key] ?? {};
                     for (const screen of screens.filter(one => own[one.id])) {
-                        editor.Css.setIdRule(target.getId(), shown(own[screen.id]), {mediaText: media(screen)});
+                        editor.Css.setIdRule(target.getId(), shown(own[screen.id]), {mediaText: media(screen), state: STATES[state]});
                     }
                 }
             }
@@ -740,7 +765,7 @@ const editor = grapesjs.init({
     assetManager: {assets: pictures, upload: root.dataset.upload, uploadName: FILES, params: {[TOKEN]: token()}, showUrlInput: false},
     richTextEditor: {actions: ['bold', 'italic', 'link']},
     modal: {custom: true},
-    selectorManager: {componentFirst: true},
+    selectorManager: {componentFirst: true, states: [{name: STATES[HOVER]}]},
     i18n: {locale: document.documentElement.lang, detectLocale: false, localeFallback: 'en', messages: {ru}},
     plugins: [setup],
     components: [...page.body.childNodes].map(part).filter(Boolean),
@@ -748,15 +773,16 @@ const editor = grapesjs.init({
 
 const container = () => editor.getWrapper().findType(BLOCKS)[0];
 const placed = () => container().components().filter(component => component.get('type') === BLOCK);
-const rulesOf = component => Object.fromEntries(screens
-    .map(screen => [screen.id, Object.entries(editor.Css.getIdRule(component.getId(), {mediaText: media(screen)})?.getStyle() ?? {}).filter(([, value]) => value !== '')])
+const targets = component => within(component).flatMap(one => [STILL, HOVERED[one.get('type')] ?? []].flat().map(state => [one, state, state ? `${keyOf(one)}:${state}` : keyOf(one)]));
+const rulesOf = (component, state = STILL) => Object.fromEntries(screens
+    .map(screen => [screen.id, Object.entries(rule(component, screen, state)).filter(([, value]) => value !== '')])
     .filter(([, properties]) => properties.length > 0)
     .map(([screen, properties]) => [screen, sorted(stored(properties))]));
 const styleOf = component => {
     const own = rulesOf(component);
     const {type, style} = component.get('block');
     const rest = type === free
-        ? within(component).map(one => [keyOf(one), sorted(rulesOf(one))]).filter(([, rules]) => Object.keys(rules).length > 0)
+        ? targets(component).map(([one, state, key]) => [key, sorted(rulesOf(one, state))]).filter(([, rules]) => Object.keys(rules).length > 0)
         : Object.entries(style).filter(([target]) => target !== '');
 
     return sorted(Object.fromEntries(Object.keys(own).length > 0 ? [...rest, ['', sorted(own)]] : rest));
@@ -902,6 +928,10 @@ root.addEventListener('click', event => {
         for (const button of root.querySelectorAll('[data-screen]')) {
             button.setAttribute('aria-pressed', String(button === screen));
         }
+    }
+    const state = event.target.closest('[data-state]');
+    if (state) {
+        turn(state.dataset.state);
     }
     if (event.target.closest('[data-settings-open]')) {
         editor.select();

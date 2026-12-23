@@ -655,6 +655,18 @@
         <target>Placement</target>
       </segment>
     </unit>
+    <unit id="pages.style.state.hover">
+      <segment>
+        <source>pages.style.state.hover</source>
+        <target>On hover</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.state.link-hover">
+      <segment>
+        <source>pages.style.state.link-hover</source>
+        <target>Link on hover</target>
+      </segment>
+    </unit>
     <unit id="pages.style.text-align">
       <segment>
         <source>pages.style.text-align</source>
@@ -677,6 +689,12 @@
       <segment>
         <source>pages.style.top</source>
         <target>From the top</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.transition-duration">
+      <segment>
+        <source>pages.style.transition-duration</source>
+        <target>Transition</target>
       </segment>
     </unit>
     <unit id="pages.style.value.100">

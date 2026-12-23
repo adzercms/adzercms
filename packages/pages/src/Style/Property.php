@@ -18,6 +18,8 @@ enum Property: string implements Titled
     private const FRACTION = '0|1|0?\.\d{1,2}';
     private const ORDER = '\d{1,3}';
     private const PICTURE = '[0-9a-f]{32}\.webp';
+    private const TIME = '\d(?:\.\d{1,2})?s';
+    private const SECONDS = 's';
 
     case Position = 'position';
     case Left = 'left';
@@ -56,6 +58,7 @@ enum Property: string implements Titled
     case Height = 'height';
     case MinHeight = 'min-height';
     case Opacity = 'opacity';
+    case Transition = 'transition-duration';
 
     public function label(): TranslatableInterface
     {
@@ -76,6 +79,7 @@ enum Property: string implements Titled
             self::PictureSize, self::PicturePosition, self::PictureRepeat, self::PictureScroll => Kind::Choice,
             self::Opacity => Kind::Fraction,
             self::Layer => Kind::Order,
+            self::Transition => Kind::Time,
             default => Kind::Length,
         };
     }
@@ -86,7 +90,7 @@ enum Property: string implements Titled
             self::Position, self::Left, self::Top, self::Layer => Group::Place,
             self::Color, self::FontSize, self::FontWeight, self::FontStyle, self::LineHeight, self::LetterSpacing, self::TextAlign, self::TextTransform, self::TextDecoration => Group::Text,
             self::Background, self::Picture, self::Overlay, self::PictureSize, self::PicturePosition, self::PictureRepeat, self::PictureScroll => Group::Background,
-            self::BorderColor, self::BorderWidth, self::BorderStyle, self::BorderRadius, self::Opacity => Group::Decoration,
+            self::BorderColor, self::BorderWidth, self::BorderStyle, self::BorderRadius, self::Opacity, self::Transition => Group::Decoration,
             self::PaddingTop, self::PaddingRight, self::PaddingBottom, self::PaddingLeft, self::MarginTop, self::MarginRight, self::MarginBottom, self::MarginLeft => Group::Spacing,
             self::Width, self::MaxWidth, self::Height, self::MinHeight => Group::Size,
         };
@@ -120,8 +124,25 @@ enum Property: string implements Titled
         return match (true) {
             self::LineHeight === $this => ['', ...self::UNITS],
             Kind::Length === $this->kind() => self::UNITS,
+            self::Transition === $this => [self::SECONDS],
             default => [],
         };
+    }
+
+    public function still(): bool
+    {
+        return self::Transition !== $this;
+    }
+
+    public function hovers(): bool
+    {
+        return \in_array($this, [...self::faded(), self::BorderStyle, self::Transition], true);
+    }
+
+    /** @return list<self> */
+    public static function faded(): array
+    {
+        return [self::Color, self::Background, self::BorderColor, self::BorderWidth, self::Opacity];
     }
 
     public function signed(): bool
@@ -143,6 +164,7 @@ enum Property: string implements Titled
             Kind::Choice => [],
             Kind::Fraction => [self::FRACTION],
             Kind::Order => [self::ORDER],
+            Kind::Time => [self::TIME],
             Kind::Length => [($this->signed() ? '-?' : '').'(?:0|'.self::NUMBER.'(?:'.implode('|', array_map($quoted, $this->units())).'))'],
         };
 

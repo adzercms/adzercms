@@ -64,8 +64,31 @@ final class StyleTest extends SchemaTestCase
         self::assertInstanceOf(Refusal::class, $refusal, 'a name outside the album is refused');
     }
 
+    #[Group('ACMS-PAGE-0037')]
+    #[Group('ACMS-PAGE-0038')]
+    public function testHoverOfAnElementGoesToThePointedScreensAndFadesBothWays(): void
+    {
+        $block = $this->block();
+
+        $style = BlockStyle::rules([
+            'e1' => ['desktop' => ['color' => '#112233']],
+            'e1:hover' => ['desktop' => ['color' => '#445566', 'transition-duration' => '0.3s'], 'phone' => ['opacity' => '0.5']],
+            'e2:link-hover' => ['desktop' => ['border-style' => 'solid', 'transition-duration' => '1s']],
+        ], null);
+        self::assertIsArray($style);
+        $block->restyle($style);
+        $this->em->flush();
+
+        $id = 'block-'.$block->getId();
+        $fade = static fn (string $time): string => '{transition:color '.$time.',background-color '.$time.',border-color '.$time.',border-width '.$time.',opacity '.$time.'}';
+        self::assertSame(BlockStyle::BASE.'#'.$id.' [data-element=e1]{color:#112233}#'.$id.' [data-element=e1]'.$fade('0.3s').'#'.$id.' [data-element=e2] a'.$fade('1s')
+            .'@media (hover:hover){#'.$id.' [data-element=e1]:hover{color:#445566}#'.$id.' [data-element=e2] a:hover{border-style:solid}}'
+            .'@media (max-width:'.Screen::Phone->width().'px) and (hover:hover){#'.$id.' [data-element=e1]:hover{opacity:0.5}}', $this->client->request('GET', '/')->filter('head style')->last()->text());
+    }
+
     /** @param array<mixed> $rules */
     #[Group('ACMS-PAGE-0024')]
+    #[Group('ACMS-PAGE-0037')]
     #[Group('ACMS-PAGE-0033')]
     #[DataProvider('refused')]
     public function testStyleOutsideItsListIsRefused(array $rules): void
@@ -86,6 +109,11 @@ final class StyleTest extends SchemaTestCase
         yield 'value outside the form of its property' => [['' => ['desktop' => ['color' => '#fff;background:url(//x)']]]];
         yield 'unknown screen width' => [['' => ['watch' => ['color' => '#fff']]]];
         yield 'element key outside its form' => [['Title}' => ['desktop' => ['color' => '#fff']]]];
+        yield 'state outside its list' => [['title:focus' => ['desktop' => ['color' => '#fff']]]];
+        yield 'state of the block itself' => [[':hover' => ['desktop' => ['color' => '#fff']]]];
+        yield 'property outside the state' => [['title:hover' => ['desktop' => ['font-size' => '24px']]]];
+        yield 'transition out of the state' => [['title' => ['desktop' => ['transition-duration' => '0.3s']]]];
+        yield 'transition outside the form of its value' => [['title:hover' => ['desktop' => ['transition-duration' => '300']]]];
     }
 
     private function block(): PageBlock

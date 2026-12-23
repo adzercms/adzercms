@@ -517,6 +517,12 @@
         <target>Открыть по ссылке</target>
       </segment>
     </unit>
+    <unit id="builder.state.still">
+      <segment>
+        <source>builder.state.still</source>
+        <target>Обычное</target>
+      </segment>
+    </unit>
     <unit id="builder.style">
       <segment>
         <source>builder.style</source>

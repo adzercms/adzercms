@@ -693,6 +693,71 @@ test.describe('a page of the site', () => {
         expect(sent[0].blocks[0].style, 'saving sends the layers').toMatchObject({ e3: { desktop: { 'z-index': '1' } }, e1: { desktop: { 'z-index': '2' } }, e4: { desktop: { 'z-index': '2' } } });
     });
 
+    test('[ACMS-BLD-0045][ACMS-PAGE-0037][ACMS-FLOW-0022] an element takes a look of its own under the pointer, the canvas shows it on the selected one, the look without the pointer stays', async ({ page }) => {
+        const root = page.locator('[data-builder]');
+        const blocks = JSON.parse(await root.getAttribute('data-blocks'));
+        const free = await root.getAttribute('data-free');
+        test.skip(!JSON.parse(await root.getAttribute('data-types')).some((one) => one.type === free), 'the instance has no free block');
+        const ready = canvas(page).locator(READY);
+        const body = ready.first().locator('.site-free-body');
+        const elements = body.locator('> [data-element]');
+        const states = page.locator('[data-states] button:visible');
+        const property = (name) => page.locator(`[data-style-panel] .gjs-sm-property__${name} input`).first();
+        const set = async (sector, name, value) => {
+            if (!(await property(name).isVisible())) {
+                await page.locator(`[data-style-panel] .gjs-sm-sector__${sector} .gjs-sm-sector-title`).click();
+            }
+            await property(name).fill(value);
+            await property(name).press('Enter');
+        };
+
+        const head = await still(ready.first());
+        await drop(page, `[data-type="${free}"]`, { x: head.x + head.width / 2, y: head.y + head.height / 4 });
+        await expect(ready).toHaveCount(blocks.length + 1);
+        const room = await still(body);
+        for (const [at, kind] of ['button', 'text', 'line'].entries()) {
+            await drop(page, `[data-element-kind="${kind}"]`, { x: room.x + room.width / 4, y: room.y + 20 + at * 90 });
+            await expect(elements).toHaveCount(at + 1);
+        }
+
+        const button = elements.first();
+        await button.click();
+        await expect(states).toHaveCount(2);
+        await set('text', 'color', '#112233');
+        await expect(property('transition-duration'), 'the look without the pointer has no transition').toBeHidden();
+        await page.click('[data-state="hover"]');
+        await expect(property('font-size'), 'the look under the pointer has its own list').toBeHidden();
+        await set('text', 'color', '#445566');
+        await set('decoration', 'transition-duration', '0.3');
+        await expect(button, 'the canvas shows the look under the pointer').toHaveCSS('color', 'rgb(68, 85, 102)');
+        await page.click('[data-state=""]');
+        await page.mouse.move(0, 0);
+        await expect(button, 'the look without the pointer stays').toHaveCSS('color', 'rgb(17, 34, 51)');
+
+        await page.click('[data-state="hover"]');
+        await button.click();
+        await expect(page.locator('[data-state="hover"]'), 'the selected element keeps its look').toHaveAttribute('aria-pressed', 'true');
+        await expect(page.locator('.gjs-resizer-h-cr')).toBeVisible();
+        const edge = await page.locator('.gjs-resizer-h-cr').boundingBox();
+        await pull(page, { x: edge.x + edge.width / 2, y: edge.y + edge.height / 2 }, { x: 40, y: 0 });
+        await expect(page.locator('[data-state=""]'), 'a new size goes to the look without the pointer').toHaveAttribute('aria-pressed', 'true');
+
+        await elements.nth(1).click();
+        await expect(page.locator('[data-state="hover"]')).toBeHidden();
+        await page.click('[data-state="link-hover"]');
+        await set('text', 'color', '#778899');
+        await elements.nth(2).click({ force: true });
+        await expect(states, 'a line has no look under the pointer').toHaveCount(0);
+
+        const sent = await saving(page);
+        await page.click('[data-save-document]');
+        await expect(page.locator('[data-status]')).toHaveText('saved');
+        const { style } = sent[0].blocks[0];
+        expect(style['e1:hover'], 'saving sends the look under the pointer').toEqual({ desktop: { color: '#445566', 'transition-duration': '0.3s' } });
+        expect(style['e2:link-hover']).toEqual({ desktop: { color: '#778899' } });
+        expect(style.e1.desktop).toMatchObject({ color: '#112233', width: expect.stringMatching(/%$/) });
+    });
+
     test('[ACMS-BLD-0041][ACMS-FLOW-0022] the first element taken out of the flow keeps the places of its neighbours, undo returns the flow', async ({ page }) => {
         const root = page.locator('[data-builder]');
         const blocks = JSON.parse(await root.getAttribute('data-blocks'));

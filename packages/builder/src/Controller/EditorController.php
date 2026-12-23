@@ -22,6 +22,7 @@ use AdzerCMS\Pages\Site;
 use AdzerCMS\Pages\Style\Group;
 use AdzerCMS\Pages\Style\Property;
 use AdzerCMS\Pages\Style\Screen;
+use AdzerCMS\Pages\Style\State;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -95,6 +96,7 @@ final class EditorController extends AbstractController
                 'label' => t('builder.screen.'.$screen->value, ['from' => (string) $screen->start(), 'to' => (string) $screen->width()]),
             ] + self::DEVICES[$screen->value] + ['width' => $screen->start()], Screen::cases()),
             'sectors' => $this->sectors(),
+            'states' => State::cases(),
             'pictures' => $document->album()->listed(),
             'upload' => $this->url($document, self::PICTURES),
             'accept' => implode(',', Photos::TYPES),
@@ -182,7 +184,7 @@ final class EditorController extends AbstractController
         return $response;
     }
 
-    /** @return list<array{id: string, name: string, properties: list<array{property: string, label: string, kind: string, keywords: list<array{id: string, label: string}>, units: list<string>, signed: bool}>}> */
+    /** @return list<array{id: string, name: string, properties: list<array{property: string, label: string, kind: string, keywords: list<array{id: string, label: string}>, units: list<string>, signed: bool, still: bool, hovers: bool}>}> */
     private function sectors(): array
     {
         $properties = [];
@@ -194,6 +196,8 @@ final class EditorController extends AbstractController
                 'keywords' => array_map(fn (string $keyword): array => ['id' => $keyword, 'label' => Property::word($keyword)->trans($this->translator)], $property->keywords()),
                 'units' => $property->units(),
                 'signed' => $property->signed(),
+                'still' => $property->still(),
+                'hovers' => $property->hovers(),
             ];
         }
 

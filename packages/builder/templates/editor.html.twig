@@ -59,6 +59,12 @@
         </section>
         <section data-design hidden>
             <h2 class="builder-heading">{{ 'builder.style'|trans }}</h2>
+            <div class="builder-states" data-states hidden>
+                <button type="button" class="secondary small" data-state="" aria-pressed="true">{{ 'builder.state.still'|trans }}</button>
+                {% for state in states %}
+                    <button type="button" class="secondary small" data-state="{{ state.value }}" aria-pressed="false">{{ state.label|trans }}</button>
+                {% endfor %}
+            </div>
             <div data-style-panel></div>
         </section>
     </aside>

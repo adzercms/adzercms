@@ -517,6 +517,12 @@
         <target>Open by link</target>
       </segment>
     </unit>
+    <unit id="builder.state.still">
+      <segment>
+        <source>builder.state.still</source>
+        <target>Normal</target>
+      </segment>
+    </unit>
     <unit id="builder.style">
       <segment>
         <source>builder.style</source>
