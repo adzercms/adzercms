@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+
+vendor=
+[ "${1:-}" != --vendor ] || { vendor=1; shift; }
+from=${1:?tree to copy} to=${2:?copy of the tree}
+shift 2
+scripts=$(dirname "$(readlink -f "$0")")
+
+mkdir -p "$to"
+{ sed 's#^#/#' "$scripts/../config/stage.exclude"; printf '/%s\n' vendor "$@"; } \
+    | rsync -a --checksum --delete-after --exclude-from=- "$from/" "$to/"
+
+[ -n "$vendor" ] && [ -d "$from/vendor" ] || exit 0
+rewritten() {
+    cd "$from/vendor"
+    find . -maxdepth 1 \( -type f -o -name composer -o -name bin \)
+    grep -lsE '"type": *"composer-plugin"' ./*/*/composer.json | sed 's#/composer\.json$##'
+}
+if cp -al "$from/vendor" "$to/" 2>/dev/null; then
+    rewritten | while read -r path; do
+        rm -rf "$to/vendor/$path"
+        cp -a "$from/vendor/$path" "$to/vendor/$path"
+    done
+else
+    rm -rf "$to/vendor"
+    cp -a "$from/vendor" "$to/"
+fi

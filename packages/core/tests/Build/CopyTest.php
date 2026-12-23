@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AdzerCMS\Core\Tests\Build;
+
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Process\Process;
+
+final class CopyTest extends TestCase
+{
+    private const SCRIPT = __DIR__.'/../../bin/adzercms-copy';
+    private const LINKED = ['vendor/acme/widget/src/Widget.php', 'vendor/acme/widget/composer.json'];
+    private const REWRITTEN = ['vendor/autoload.php', 'vendor/bin/widget', 'vendor/composer/installed.json', 'vendor/acme/plugin/composer.json', 'vendor/acme/plugin/src/Generated.php'];
+    private const EXCLUDED = ['.env.local', 'var/log/prod.log', 'public/assets/app.js', 'files/photo.webp'];
+
+    private string $root;
+
+    protected function setUp(): void
+    {
+        $this->root = sys_get_temp_dir().'/adzercms-copy-'.bin2hex(random_bytes(4));
+        $files = new Filesystem();
+        foreach (['src/Kernel.php', ...self::LINKED, ...self::REWRITTEN, ...self::EXCLUDED] as $file) {
+            $files->dumpFile($this->root.'/'.$file, $file);
+        }
+        $files->dumpFile($this->root.'/vendor/acme/plugin/composer.json', '{"type": "composer-plugin"}');
+    }
+
+    protected function tearDown(): void
+    {
+        (new Filesystem())->remove($this->root);
+    }
+
+    #[Group('ACMS-CORE-0941')]
+    #[Group('ACMS-CORE-1272')]
+    public function testDependenciesOfCopyAreLinksExceptFilesRewrittenInPlace(): void
+    {
+        $copy = $this->root.'/var/stage';
+
+        $this->copy('--vendor', $this->root, $copy, 'files');
+
+        $shared = array_values(array_filter([...self::LINKED, ...self::REWRITTEN], fn (string $file): bool => fileinode($this->root.'/'.$file) === fileinode($copy.'/'.$file)));
+        self::assertSame(self::LINKED, $shared);
+        self::assertSame([], array_filter(self::REWRITTEN, fn (string $file): bool => file_get_contents($this->root.'/'.$file) !== file_get_contents($copy.'/'.$file)));
+        self::assertSame([], array_filter(self::EXCLUDED, static fn (string $file): bool => file_exists($copy.'/'.$file)));
+        self::assertFileExists($copy.'/src/Kernel.php');
+    }
+
+    #[Group('ACMS-CORE-0941')]
+    public function testTreeTakesFilesOfCopyWithoutItsDependenciesAndExcludedPaths(): void
+    {
+        $files = new Filesystem();
+        $copy = $this->root.'/var/stage';
+        $files->dumpFile($copy.'/src/Added.php', '');
+        $files->dumpFile($copy.'/vendor/acme/added/Added.php', '');
+
+        $this->copy($copy, $this->root, 'files');
+
+        self::assertSame(
+            [true, false, false],
+            array_map(fn (string $file): bool => file_exists($this->root.'/'.$file), ['src/Added.php', 'src/Kernel.php', 'vendor/acme/added/Added.php']),
+        );
+        self::assertSame([], array_filter([...self::LINKED, ...self::EXCLUDED], fn (string $file): bool => !file_exists($this->root.'/'.$file)));
+    }
+
+    private function copy(string ...$arguments): void
+    {
+        (new Process([self::SCRIPT, ...array_values($arguments)], $this->root))->mustRun();
+    }
+}

@@ -20,6 +20,7 @@ final readonly class Tree
     public const TIMEOUT = 1800;
 
     private const PREPARE = __DIR__.'/../../bin/adzercms-prepare';
+    private const INSTALLED = '--installed';
     private const FAILING = __DIR__.'/../../bin/adzercms-failing';
     private const SELECTOR = __DIR__.'/../../bin/adzercms-selection';
     private const BUILD = __DIR__.'/../../bin/adzercms-build';
@@ -90,7 +91,8 @@ final readonly class Tree
      */
     public function refresh(string $subject, array $environment, string $copy, \Closure $stage, \Closure $transfer, \Closure $return, ?string $committed = null): Refusal|string|null
     {
-        $queue = null === $committed ? $this->take() : $this->taken();
+        $composed = null !== $committed;
+        $queue = $composed ? $this->taken() : $this->take();
         if (null === $queue) {
             return new Refusal(t('core.module.refusal.interrupted'));
         }
@@ -103,7 +105,7 @@ final readonly class Tree
             }
             $environment = [...$environment, Builds::ENV => now()->format('YmdHis').'-'.getmypid()];
             $sets = [] === $selection ? [] : [implode(' ', array_map(static fn (string $name, string $value): string => $name.'='.$value, array_keys($selection), $selection))];
-            $failure = $this->run([$this->prepare, $copy, ...$sets], $environment) ?? $this->run([self::FAILING, $copy], $environment);
+            $failure = $this->run([$this->prepare, ...($composed ? [self::INSTALLED] : []), $copy, ...$sets], $environment) ?? $this->run([self::FAILING, $copy], $environment);
             if (null !== $failure) {
                 return $failure;
             }

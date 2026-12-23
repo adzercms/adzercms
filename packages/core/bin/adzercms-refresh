@@ -51,8 +51,7 @@ finish() {
 rm -rf "$next" "$next.index"
 trap finish EXIT
 trap 'exit 1' HUP INT TERM
-mkdir -p "$next"
-sed 's#^#/#' "$scripts/../config/stage.exclude" | rsync -a --exclude-from=- ./ "$next/"
+"$scripts/adzercms-copy" --vendor . "$next"
 if [ -n "$revision" ]; then
     git diff --name-only --no-renames --diff-filter=D --relative -z HEAD "$revision" -- . | (cd "$next" && xargs -0 -r rm -f --)
     GIT_INDEX_FILE=$next.index git read-tree "$revision:$(git rev-parse --show-prefix)"

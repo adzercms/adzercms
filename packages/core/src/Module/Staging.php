@@ -5,43 +5,32 @@ declare(strict_types=1);
 namespace AdzerCMS\Core\Module;
 
 use AdzerCMS\Contracts\Refusal;
-use PhpTuf\ComposerStager\API\Core\BeginnerInterface;
-use PhpTuf\ComposerStager\API\Core\CleanerInterface;
-use PhpTuf\ComposerStager\API\Core\CommitterInterface;
-use PhpTuf\ComposerStager\API\Exception\ExceptionInterface;
-use PhpTuf\ComposerStager\API\Finder\Service\ExecutableFinderInterface;
-use PhpTuf\ComposerStager\API\Path\Factory\PathFactoryInterface;
-use PhpTuf\ComposerStager\API\Path\Factory\PathListFactoryInterface;
-use PhpTuf\ComposerStager\API\Path\Value\PathInterface;
-use PhpTuf\ComposerStager\API\Process\Service\ComposerProcessRunnerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Filesystem\Path;
+use Symfony\Component\Process\Exception\ExceptionInterface;
+use Symfony\Component\Process\ExecutableFinder;
+use Symfony\Component\Process\Process;
 
 final readonly class Staging
 {
-    private const STAGE = 'var/stage';
-    private const PREVIOUS = 'var/previous';
-    private const OUTPUT = 'var/stage.log';
-    private const EXCLUDED = __DIR__.'/../../config/stage.exclude';
-    private const ADOPTED = 'vendor';
+    private const STAGE = '/var/stage';
+    private const PREVIOUS = '/var/previous';
+    private const OUTPUT = '/var/stage.log';
+    private const COPY = __DIR__.'/../../bin/adzercms-copy';
+    private const VENDOR = '--vendor';
+    private const COMPOSER = 'composer';
     private const LIMIT = 'timeout';
     private const OPTIONS = ['--no-scripts', '--no-interaction', '--no-progress'];
     private const ENTRY_OPTIONS = ['--no-plugins', '--no-interaction'];
-    private const MANIFEST = 'composer.json';
+    private const MANIFEST = '/composer.json';
 
     public function __construct(
         private Tree $tree,
-        private BeginnerInterface $beginner,
-        private CommitterInterface $committer,
-        private CleanerInterface $cleaner,
-        private ComposerProcessRunnerInterface $composer,
-        private ExecutableFinderInterface $executables,
         private Sources $sources,
-        private PathFactoryInterface $paths,
-        private PathListFactoryInterface $lists,
         #[Autowire('%adzercms.files_dir%')]
         private string $files,
+        private ?string $composer = null,
     ) {
     }
 
@@ -64,19 +53,24 @@ final readonly class Staging
      */
     public function compose(array $command, array $environment): Composition|string
     {
+        $composer = $this->composer ?? (new ExecutableFinder())->find(self::COMPOSER);
+        if (null === $composer) {
+            return \sprintf('%s is not in PATH', self::COMPOSER);
+        }
+
         $queue = $this->tree->take();
         $committed = $this->tree->committed();
-        $stage = $this->path(self::STAGE);
+        $stage = $this->tree->root.self::STAGE;
         try {
             $this->copy();
-            $this->enter($stage);
+            $this->enter($composer, $stage);
 
             return new Composition(
                 $queue,
                 $this->tree->root,
                 $committed,
-                $this->path(self::OUTPUT)->absolute(),
-                [self::LIMIT, (string) Tree::TIMEOUT, \PHP_BINARY, $this->executables->find('composer'), '--working-dir='.$stage->absolute(), ...$command, ...self::OPTIONS],
+                $this->tree->root.self::OUTPUT,
+                [self::LIMIT, (string) Tree::TIMEOUT, \PHP_BINARY, $composer, '--working-dir='.$stage, ...$command, ...self::OPTIONS],
                 $environment,
             );
         } catch (ExceptionInterface $failure) {
@@ -92,7 +86,7 @@ final readonly class Staging
      */
     public function resume(string $subject, string $committed, int $code, array $environment, \Closure $selection): Refusal|string|null
     {
-        $file = $this->path(self::OUTPUT)->absolute();
+        $file = $this->tree->root.self::OUTPUT;
         $output = is_file($file) ? trim((string) file_get_contents($file)) : '';
         (new Filesystem())->remove($file);
 
@@ -105,16 +99,18 @@ final readonly class Staging
      */
     private function refresh(string $subject, array $environment, \Closure $selection, ?string $committed = null): Refusal|string|null
     {
-        $active = $this->path();
-        $stage = $this->path(self::STAGE);
-        $unmoved = $this->lists->create(...$this->excluded(), ...[self::ADOPTED]);
+        $stage = $this->tree->root.self::STAGE;
 
         try {
-            $outcome = $this->tree->refresh($subject, $environment, $stage->absolute(), static fn (): array|string => $selection($stage->absolute()), function () use ($active, $stage, $unmoved): void {
-                $this->committer->commit($stage, $active, $unmoved, timeout: Tree::TIMEOUT);
-            }, function () use ($active, $unmoved): void {
-                $this->committer->commit($this->path(self::PREVIOUS), $active, $unmoved, timeout: Tree::TIMEOUT);
-            }, $committed);
+            $outcome = $this->tree->refresh(
+                $subject,
+                $environment,
+                $stage,
+                static fn (): array|string => $selection($stage),
+                fn () => $this->move($stage, $this->tree->root),
+                fn () => $this->move($this->tree->root.self::PREVIOUS, $this->tree->root),
+                $committed,
+            );
         } catch (ExceptionInterface $failure) {
             $outcome = $failure->getMessage();
         }
@@ -123,51 +119,48 @@ final readonly class Staging
         return $outcome;
     }
 
-    private function path(string $path = ''): PathInterface
-    {
-        $active = $this->paths->create($this->tree->root);
-
-        return '' === $path ? $active : $this->paths->create($path, $active);
-    }
-
-    /** @return list<string> */
-    private function excluded(): array
-    {
-        return [...file(self::EXCLUDED, \FILE_IGNORE_NEW_LINES | \FILE_SKIP_EMPTY_LINES) ?: [], ...Path::isBasePath($this->tree->root, $this->files) ? [Path::makeRelative($this->files, $this->tree->root)] : []];
-    }
-
     private function copy(): void
     {
         $this->clean();
-        $active = $this->path();
-        $excluded = $this->excluded();
-        $this->beginner->begin($active, $this->path(self::STAGE), $this->lists->create(...$excluded), timeout: Tree::TIMEOUT);
-        $this->beginner->begin($active, $this->path(self::PREVIOUS), $this->lists->create(...$excluded, ...[self::ADOPTED]), timeout: Tree::TIMEOUT);
+        $this->move($this->tree->root, $this->tree->root.self::STAGE, self::VENDOR);
+        $this->move($this->tree->root, $this->tree->root.self::PREVIOUS);
     }
 
-    private function enter(PathInterface $stage): void
+    private function move(string $from, string $to, string ...$options): void
     {
-        $manifest = json_decode((string) file_get_contents($stage->absolute().'/'.self::MANIFEST), true);
-        $repositories = \is_array($manifest) && \is_array($manifest['repositories'] ?? null) ? $manifest['repositories'] : [];
-        foreach ($repositories as $key => $repository) {
-            $name = \is_string($key) ? $key : (\is_array($repository) ? $repository['name'] ?? null : null);
-            if (\is_string($name) && Sources::entry($name)) {
-                $this->composer->run(['repo', 'remove', $name, ...self::ENTRY_OPTIONS], $stage, timeout: Tree::TIMEOUT);
-            }
+        $excluded = Path::isBasePath($this->tree->root, $this->files) ? [Path::makeRelative($this->files, $this->tree->root)] : [];
+        $this->execute([self::COPY, ...array_values($options), $from, $to, ...$excluded]);
+    }
+
+    private function enter(string $composer, string $stage): void
+    {
+        $manifest = json_decode((string) file_get_contents($stage.self::MANIFEST), true);
+        $repositories = [];
+        foreach (\is_array($manifest) && \is_array($manifest['repositories'] ?? null) ? $manifest['repositories'] : [] as $key => $repository) {
+            $repositories[\is_array($repository) && \is_string($repository['name'] ?? null) ? $repository['name'] : $key] = \is_array($repository) ? array_diff_key($repository, ['name' => true]) : $repository;
         }
-        foreach ($this->sources->entries() as $name => $entry) {
-            $this->composer->run(['repo', 'add', $name, json_encode($entry, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES), '--append', ...self::ENTRY_OPTIONS], $stage, timeout: Tree::TIMEOUT);
+        $entered = array_filter(array_keys($repositories), static fn (int|string $name): bool => Sources::entry((string) $name));
+        $entries = $this->sources->entries();
+        if (\count($entered) === \count($entries) && \array_slice($repositories, -\count($entries)) === $entries) {
+            return;
+        }
+
+        foreach ($entered as $name) {
+            $this->execute([\PHP_BINARY, $composer, 'repo', 'remove', (string) $name, ...self::ENTRY_OPTIONS], $stage);
+        }
+        foreach ($entries as $name => $entry) {
+            $this->execute([\PHP_BINARY, $composer, 'repo', 'add', $name, json_encode($entry, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES), '--append', ...self::ENTRY_OPTIONS], $stage);
         }
     }
 
     private function clean(): void
     {
-        $active = $this->path();
-        foreach ([self::STAGE, self::PREVIOUS] as $copy) {
-            $copy = $this->path($copy);
-            if (is_dir($copy->absolute())) {
-                $this->cleaner->clean($active, $copy, timeout: Tree::TIMEOUT);
-            }
-        }
+        $this->execute(['rm', '-rf', $this->tree->root.self::STAGE, $this->tree->root.self::PREVIOUS]);
+    }
+
+    /** @param list<string> $command */
+    private function execute(array $command, ?string $directory = null): void
+    {
+        (new Process($command, $directory ?? $this->tree->root, null, null, Tree::TIMEOUT))->mustRun();
     }
 }

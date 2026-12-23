@@ -9,7 +9,6 @@ use AdzerCMS\Core\Composer\Repositories;
 use AdzerCMS\Core\Login\Authorizations;
 use AdzerCMS\Core\Module\Bundles;
 use AdzerCMS\Core\Module\Catalog;
-use AdzerCMS\Core\Module\ComposerRunner;
 use AdzerCMS\Core\Module\Execution;
 use AdzerCMS\Core\Module\Handover;
 use AdzerCMS\Core\Module\Marks;
@@ -28,14 +27,11 @@ use AdzerCMS\Core\Notice\Bounces;
 use AdzerCMS\Core\Schema\MigrationOrder;
 use AdzerCMS\Core\Schema\SqlMode;
 use DirectoryTree\ImapEngine\MailboxInterface;
-use PhpTuf\ComposerStager\API\Core\BeginnerInterface;
-use PhpTuf\ComposerStager\API\Process\Service\ComposerProcessRunnerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpClient\Retry\GenericRetryStrategy;
 use Symfony\Component\HttpClient\RetryableHttpClient;
-use Symfony\Component\Process\ExecutableFinder;
 use Twig\Extra\CssInliner\CssInlinerExtension;
 
 return static function (ContainerConfigurator $container): void {
@@ -87,11 +83,4 @@ return static function (ContainerConfigurator $container): void {
     $services->set(MigrationOrder::class);
     $services->set(CssInlinerExtension::class);
     $services->set(SqlMode::class)->tag('doctrine.middleware');
-
-    $stager = \dirname((string) (new ReflectionClass(BeginnerInterface::class))->getFileName(), 3);
-    $services->load('PhpTuf\\ComposerStager\\', $stager.'/*')
-        ->exclude([$stager.'/*/*/Value', $stager.'/API/Exception', $stager.'/Internal/Process/Service/ComposerProcessRunner.php']);
-    $services->set(ComposerRunner::class);
-    $services->alias(ComposerProcessRunnerInterface::class, ComposerRunner::class);
-    $services->set(ExecutableFinder::class);
 };

@@ -2,7 +2,15 @@
 set -eu
 
 checked=1
-[ "${1:-}" != --unchecked ] || { checked=; shift; }
+installed=
+while :; do
+    case ${1:-} in
+        --unchecked) checked= ;;
+        --installed) installed=1 ;;
+        *) break ;;
+    esac
+    shift
+done
 copy=$(cd "${1:?copy of the instance}" && pwd -P)
 shift
 : "${APP_BUILD:?build of the copy}"
@@ -11,7 +19,7 @@ scripts=$(dirname "$(readlink -f "$0")")
 [ ! -f .env.local ] || cp -p .env.local "$copy/"
 if "$scripts/adzercms-stale" "$copy"; then
     changed=$("$scripts/adzercms-patched" "$copy")
-    bin/php "$(command -v composer)" install --working-dir="$copy" --no-interaction --no-progress --no-scripts
+    [ -n "$installed" ] || bin/php "$(command -v composer)" install --working-dir="$copy" --no-interaction --no-progress --no-scripts
     # shellcheck disable=SC2086
     [ -z "$changed" ] || bin/php "$(command -v composer)" reinstall --working-dir="$copy" --no-interaction --no-progress $changed
     [ -z "$checked" ] || "$copy/vendor/bin/adzercms-verify" "$copy"

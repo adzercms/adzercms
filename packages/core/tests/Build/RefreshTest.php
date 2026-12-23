@@ -292,6 +292,25 @@ final class RefreshTest extends TestCase
         self::assertContains('PROBE=one', file($this->root.'/.env.local', \FILE_IGNORE_NEW_LINES) ?: []);
     }
 
+    #[Group('ACMS-CORE-1273')]
+    public function testCopyComposedByOperationIsNotInstalledAgain(): void
+    {
+        $copy = $this->root.'/var/stage';
+        $stage = function () use ($copy): array {
+            (new Process(['rsync', '-a', '--exclude=/var', $this->root.'/', $copy.'/']))->mustRun();
+
+            return [];
+        };
+        $tree = new Tree($this->root);
+        $queue = $tree->take();
+
+        self::assertNull($tree->refresh('Update module acme/widget', [], $copy, $stage, static fn () => null, static fn () => self::fail('a done operation returns nothing'), ''));
+
+        fclose($queue);
+        self::assertSame([], preg_grep('/ install --working-dir=/', $this->calls()));
+        self::assertSame(hash('sha256', self::LOCK)."\n", file_get_contents($this->root.'/var/composer.installed'), 'the live tree takes the dependencies of the copy');
+    }
+
     #[Group('ACMS-CORE-1257')]
     public function testCommitGateOfSiteRefusesOperation(): void
     {

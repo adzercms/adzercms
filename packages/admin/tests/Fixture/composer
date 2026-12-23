@@ -1,0 +1,12 @@
+<?php
+
+declare(strict_types=1);
+
+use AdzerCMS\Core\Module\Sources;
+use Symfony\Component\Process\ExecutableFinder;
+
+require dirname(__DIR__, 4).'/vendor/autoload.php';
+
+$arguments = array_map(static fn (string $argument): string => str_replace(Sources::BASE, 'file://'.__DIR__.'/base', $argument), array_slice($argv ?? [], 1));
+
+pcntl_exec(\PHP_BINARY, [(new ExecutableFinder())->find('composer') ?? throw new RuntimeException('composer is not in PATH'), ...$arguments]);
