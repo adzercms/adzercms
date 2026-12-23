@@ -6,9 +6,11 @@ namespace AdzerCMS\Core\Attachment;
 
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Entity\StoredFile;
+use AdzerCMS\Core\Http\ImmutableFileResponse;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -50,13 +52,23 @@ final readonly class Attachments
 
     public function response(AttachmentRecord $attachment): BinaryFileResponse
     {
-        $path = $this->path($attachment);
-        if (!is_file($path)) {
-            throw new NotFoundHttpException();
-        }
+        return self::described(new BinaryFileResponse($this->stored($attachment)), $attachment->getFile());
+    }
 
-        $file = $attachment->getFile();
-        $response = new BinaryFileResponse($path);
+    public function immutable(AttachmentRecord $attachment, Request $request): BinaryFileResponse
+    {
+        return self::described(new ImmutableFileResponse($this->stored($attachment), $request), $attachment->getFile());
+    }
+
+    private function stored(AttachmentRecord $attachment): string
+    {
+        $path = $this->path($attachment);
+
+        return is_file($path) ? $path : throw new NotFoundHttpException();
+    }
+
+    private static function described(BinaryFileResponse $response, StoredFile $file): BinaryFileResponse
+    {
         $response->headers->set('Content-Type', $file->getMime());
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->setContentDisposition(
