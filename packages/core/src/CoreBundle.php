@@ -48,6 +48,7 @@ use AdzerCMS\Core\Session\Logins;
 use AdzerCMS\Core\Setting\Brand;
 use AdzerCMS\Core\Site\Hosts;
 use AdzerCMS\Core\Site\HostUrls;
+use AdzerCMS\Core\Site\TrustedHosts;
 use AdzerCMS\Core\Text\Texts;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\PublicForm;
@@ -165,6 +166,7 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
         $builder->setParameter('adzercms.files_dir', '%env(default:adzercms.files_default:FILES_DIR)%');
         $builder->setParameter('adzercms.session_files', 'file://%adzercms.files_dir%/sessions');
         $builder->prependExtensionConfig('framework', [
+            'trusted_hosts' => TrustedHosts::PATTERN,
             'session' => [
                 'handler_id' => '%env(default:adzercms.session_files:SESSION_DSN)%',
                 'cookie_lifetime' => Logins::LIFETIME,

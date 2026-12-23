@@ -2,6 +2,8 @@
 set -eu
 
 address=${1:?usage: adzercms-serve HOST:PORT}
+host=$(printf %s "${address%:*}" | sed 's/[^[:alnum:]-]/\\&/g')
+export SYMFONY_TRUSTED_HOSTS="${SYMFONY_TRUSTED_HOSTS-^$host\$}"
 router=$(pwd -P)/var/build/serve.php
 mkdir -p var/build
 cp "$(dirname "$(readlink -f "$0")")/adzercms-serve.php" "$router"

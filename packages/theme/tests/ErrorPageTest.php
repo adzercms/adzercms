@@ -29,7 +29,9 @@ final class ErrorPageTest extends SchemaTestCase
         $edits->reset();
         $stack = self::service(RequestStack::class);
         $holder = self::service(DebugDataHolder::class, 'doctrine.debug_data_holder');
-        $stack->push(new Request(attributes: ['showException' => false]));
+        $request = Request::create('/');
+        $request->attributes->set('showException', false);
+        $stack->push($request);
         $holder->reset();
         try {
             $page = new Crawler(self::service(ErrorRendererInterface::class, 'error_renderer.html')->render(new HttpException($status))->getAsString());

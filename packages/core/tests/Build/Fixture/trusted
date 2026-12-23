@@ -1,0 +1,2 @@
+#!/bin/sh
+printf %s "$SYMFONY_TRUSTED_HOSTS"

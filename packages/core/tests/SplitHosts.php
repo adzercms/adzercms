@@ -6,19 +6,27 @@ namespace AdzerCMS\Core\Tests;
 
 trait SplitHosts
 {
-    private const SITE_URI = 'SITE_URI';
     private const SITE = 'http://site.localhost';
     private const CABINET = 'http://localhost';
+    protected const ALIAS = 'http://alias.localhost';
+    private const HOSTS = [
+        'SITE_URI' => self::SITE,
+        'SYMFONY_TRUSTED_HOSTS' => '^former\.localhost$, ^alias\.localhost$',
+    ];
 
     protected function setUp(): void
     {
-        $_SERVER[self::SITE_URI] = $_ENV[self::SITE_URI] = self::SITE;
+        foreach (self::HOSTS as $name => $value) {
+            $_SERVER[$name] = $_ENV[$name] = $value;
+        }
         parent::setUp();
     }
 
     protected function tearDown(): void
     {
         parent::tearDown();
-        unset($_SERVER[self::SITE_URI], $_ENV[self::SITE_URI]);
+        foreach (array_keys(self::HOSTS) as $name) {
+            unset($_SERVER[$name], $_ENV[$name]);
+        }
     }
 }

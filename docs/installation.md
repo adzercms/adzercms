@@ -56,11 +56,13 @@ Optional ones:
 
 ```dotenv
 SITE_URI=https://example.com
+SYMFONY_TRUSTED_HOSTS='^old\.example\.com$'
 SESSION_DSN=redis://127.0.0.1:6379
 GEOIP_CITY_DB=/usr/share/GeoIP/GeoLite2-City.mmdb
 ```
 
 - `SITE_URI` — the address of the public site when it lives on its own domain, for example `https://example.com` with the cabinet at `DEFAULT_URI=https://my.example.com`. Public pages then open only on the site domain and the cabinet only on its own one, a link to the other domain leads there. Without it both live on one domain
+- `SYMFONY_TRUSTED_HOSTS` — the other names the site answers by, regular expressions separated by commas. The hosts of `DEFAULT_URI` and `SITE_URI` need no entry; a request to any other name gets 400. A name the web server redirects needs none either
 - `SESSION_DSN` — a Valkey or Redis server for sessions; without it they are stored in files
 - `GEOIP_CITY_DB` — the GeoLite2-City database; without it the sign-in city isn't shown
 - `FILES_DIR` — where the site keeps the files it creates, `var/files/<environment>` by default

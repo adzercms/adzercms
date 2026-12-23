@@ -38,6 +38,24 @@ final class HostsTest extends SchemaTestCase
         self::assertSame('/robots.txt', $urls->generate(Indexing::ROBOTS));
     }
 
+    /** @return iterable<string, array{string, int}> */
+    public static function names(): iterable
+    {
+        yield 'host of the default address' => [self::CABINET, 200];
+        yield 'host of the site address' => [self::SITE, 200];
+        yield 'other name of the instance' => [self::ALIAS, 200];
+        yield 'host of another site' => [self::SITE.'.stranger.test', 400];
+    }
+
+    #[Group('ACMS-CORE-1285')]
+    #[DataProvider('names')]
+    public function testRequestIsTakenOnlyByANameOfTheInstance(string $address, int $status): void
+    {
+        $this->client->request('GET', $address.'/robots.txt');
+
+        self::assertResponseStatusCodeSame($status);
+    }
+
     /** @return iterable<string, array{string, string, ?string}> */
     public static function strays(): iterable
     {
