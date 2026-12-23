@@ -1,5 +1,8 @@
-{% include '@Theme/_modal_header.html.twig' with {title: 'leads.window.taken'|trans} only %}
+{% include '@Theme/_modal_header.html.twig' with {title: topic ?? 'leads.window.title'|trans} only %}
 
-<div class="modal-body" data-taken>
-    <p>{{ 'leads.window.taken_text'|trans }}</p>
+<div class="modal-body">
+    <div data-lead-body data-taken>
+        <p><strong>{{ 'leads.window.taken'|trans }}</strong></p>
+        <p>{{ 'leads.window.taken_text'|trans }}</p>
+    </div>
 </div>

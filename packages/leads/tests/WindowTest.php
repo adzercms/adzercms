@@ -252,7 +252,7 @@ final class WindowTest extends SchemaTestCase
 
     private static function assertTaken(Crawler $window): void
     {
-        self::assertSame(self::phrase('leads.window.taken'), trim($window->filter('.modal-header h2')->text()));
+        self::assertStringContainsString(self::phrase('leads.window.taken'), $window->filter('[data-taken]')->text());
         self::assertCount(0, $window->filter('form[hx-post]'), 'the acceptance takes the place of the form');
     }
 

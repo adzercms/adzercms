@@ -6,9 +6,12 @@ namespace AdzerCMS\Builder\Tests;
 
 use AdzerCMS\Builder\FreeBlock;
 use AdzerCMS\Builder\Icons;
+use AdzerCMS\Core\Security\CsrfGuard;
 use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Browser;
 use AdzerCMS\Core\Tests\SchemaTestCase;
+use AdzerCMS\Leads\Intake;
+use AdzerCMS\Leads\Repository\LeadRepository;
 use AdzerCMS\Pages\Entity\Page;
 use AdzerCMS\Pages\Entity\PageBlock;
 use AdzerCMS\Pages\Pictures;
@@ -466,6 +469,39 @@ final class EditorTest extends SchemaTestCase
         );
     }
 
+    #[Group('ACMS-BLD-0064')]
+    #[Group('ACMS-LEAD-0023')]
+    #[Group('ACMS-CORE-1092')]
+    #[Group('ACMS-US-0040')]
+    #[Group('ACMS-US-0077')]
+    public function testVisitorSendsRequestByFormOfFreeBlock(): void
+    {
+        [$page] = $this->page([]);
+        $editor = '/admin/pages/'.$page->getId().'/builder';
+        $builder = $this->client->request('GET', $editor)->filter('[data-builder]');
+        self::assertContains(['kind' => 'lead', 'label' => self::phrase(t('builder.element.lead')), 'offered' => true], json_decode((string) $builder->attr('data-elements'), true), 'the module of requests offers its form');
+        $tree = [['kind' => 'lead', 'key' => 'order', 'topic' => 'Fiber'], ['kind' => 'lead', 'key' => 'any']];
+        $this->post($editor, ['document' => json_encode(['version' => $builder->attr('data-version'), 'settings' => self::SETTINGS, 'blocks' => [['id' => null, 'type' => FreeBlock::KEY, 'values' => [FreeBlock::ELEMENTS => json_encode($tree)], 'style' => []]]])]);
+        self::assertResponseIsSuccessful();
+
+        $this->client->getCookieJar()->clear();
+        $shown = $this->client->request('GET', '/tariffs')->filter('[data-element] [data-lead-form]');
+        self::assertSame([], $this->client->getResponse()->headers->getCookies(), 'a page with a form opens no session');
+        self::assertTrue($this->client->getResponse()->headers->hasCacheControlDirective('public'), 'shared caches keep a page with a form');
+        self::assertSame(['Fiber', null], $shown->each(static fn (Crawler $form): ?string => $form->filter('input[name="'.Intake::TOPIC.'"]')->extract(['value'])[0] ?? null));
+        $form = $shown->first();
+        self::assertSame(['', 0], [$form->filter('[data-lead-guard]')->html(), $form->filter('[name="'.CsrfGuard::FIELD.'"]')->count()], 'the session part of the form waits for the visitor');
+
+        $guard = $this->fragment((string) $form->attr('data-window'), '/tariffs')->filter('[data-lead-guard] input')->each(static fn (Crawler $field): array => [$field->attr('name'), (string) $field->attr('value')]);
+        $fields = [Intake::PHONE => '79990000002', Intake::TOPIC => 'Fiber'] + array_column($guard, 1, 0);
+        $refused = $this->client->request('POST', (string) $form->filter('form')->attr('hx-post'), [Intake::PHONE => '12'] + $fields, server: ['HTTP_HX-Request' => 'true'])->filter((string) $form->attr('hx-select'));
+        self::assertSame(['Fiber', 1], [$refused->filter('input[name="'.Intake::TOPIC.'"]')->attr('value'), $refused->filter('.field-refusal')->count()], 'a refusal comes with the form at its place');
+        $taken = $this->client->request('POST', (string) $form->filter('form')->attr('hx-post'), $fields, server: ['HTTP_HX-Request' => 'true'])->filter((string) $form->attr('hx-select'));
+        self::assertStringContainsString(self::phrase(t('leads.window.taken')), $taken->text(), 'the acceptance takes the place of the form');
+        $lead = self::service(LeadRepository::class)->findOneBy([]) ?? self::fail('the request is not filed');
+        self::assertSame(['Fiber', '79990000002', '/tariffs'], [$lead->getTopic(), $lead->getPhone(), $lead->getPage()]);
+    }
+
     #[Group('ACMS-BLD-0059')]
     #[Group('ACMS-PAGE-0006')]
     #[Group('ACMS-US-0077')]
@@ -524,6 +560,7 @@ final class EditorTest extends SchemaTestCase
         yield 'an enlarged picture inside a box with a link' => [[['kind' => 'box', 'key' => 'side', 'link' => '/', 'items' => [['kind' => 'picture', 'key' => 'photo', 'name' => 'gone.webp', 'zoom' => true]]]], 'builder.refusal.nested'];
         yield 'a video of another site' => [[['kind' => 'video', 'key' => 'clip', 'address' => 'https://vkvideo.ru.example.com/video-1_2']], 'builder.refusal.video'];
         yield 'a video inside a box with a link' => [[['kind' => 'box', 'key' => 'side', 'link' => '/', 'items' => [['kind' => 'video', 'key' => 'clip', 'address' => 'https://vkvideo.ru/video-1_2']]]], 'builder.refusal.nested'];
+        yield 'a request form inside a box with a link' => [[['kind' => 'box', 'key' => 'side', 'link' => '/', 'items' => [['kind' => 'lead', 'key' => 'order']]]], 'builder.refusal.nested'];
         yield 'an icon out of the list' => [[['kind' => 'icon', 'key' => 'mark', 'icon' => '../blocks/free.html.twig']], 'builder.refusal.element'];
         yield 'a picture out of the photos' => [[['kind' => 'picture', 'key' => 'photo', 'name' => 'gone.webp']], 'builder.refusal.picture'];
     }

@@ -240,7 +240,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/builder",
-                "reference": "e1fe0d9b60ea242b5d2aa6f02fa2379ecc7bdf65"
+                "reference": "05d23d65f0db56d73df718b73ee294a20d49c2cc"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -272,7 +272,11 @@
             },
             "require-dev": {
                 "adzercms/admin": "^1.0",
-                "adzercms/cabinet": "^1.0"
+                "adzercms/cabinet": "^1.0",
+                "adzercms/leads": "^1.0"
+            },
+            "suggest": {
+                "adzercms/leads": "request form as an element of a free block"
             },
             "type": "adzercms-module",
             "extra": {

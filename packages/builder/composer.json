@@ -40,7 +40,11 @@
     },
     "require-dev": {
         "adzercms/admin": "^1.0",
-        "adzercms/cabinet": "^1.0"
+        "adzercms/cabinet": "^1.0",
+        "adzercms/leads": "^1.0"
+    },
+    "suggest": {
+        "adzercms/leads": "request form as an element of a free block"
     },
     "autoload": {
         "psr-4": {

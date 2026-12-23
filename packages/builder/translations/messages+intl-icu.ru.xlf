@@ -193,6 +193,12 @@
         <target>Иконка</target>
       </segment>
     </unit>
+    <unit id="builder.element.lead">
+      <segment>
+        <source>builder.element.lead</source>
+        <target>Форма заявки</target>
+      </segment>
+    </unit>
     <unit id="builder.element.line">
       <segment>
         <source>builder.element.line</source>
@@ -1198,7 +1204,7 @@
     <unit id="builder.refusal.nested">
       <segment>
         <source>builder.refusal.nested</source>
-        <target>Контейнер со ссылкой нажимается целиком: ссылку либо увеличение элемента внутри него уберите, либо снимите ссылку контейнера</target>
+        <target>Контейнер со ссылкой нажимается целиком: уберите из него видео, форму заявки, ссылку либо увеличение элемента, либо снимите ссылку контейнера</target>
       </segment>
     </unit>
     <unit id="builder.refusal.pages">
@@ -1427,6 +1433,12 @@
       <segment>
         <source>builder.trait.tab</source>
         <target>Открывать в новой вкладке</target>
+      </segment>
+    </unit>
+    <unit id="builder.trait.topic">
+      <segment>
+        <source>builder.trait.topic</source>
+        <target>Тема заявки</target>
       </segment>
     </unit>
     <unit id="builder.trait.video">

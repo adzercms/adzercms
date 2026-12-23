@@ -15,6 +15,7 @@ use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Core\Ui\SiteNav;
+use AdzerCMS\Leads\LeadForm;
 use AdzerCMS\Pages\Block;
 use AdzerCMS\Pages\BlockForm;
 use AdzerCMS\Pages\Blocks;
@@ -77,6 +78,7 @@ final class EditorController extends AbstractController
         private readonly BlockForm $form,
         private readonly SavedBlocks $saved,
         private readonly TranslatorInterface $translator,
+        private readonly ?LeadForm $leads = null,
     ) {
     }
 
@@ -86,6 +88,7 @@ final class EditorController extends AbstractController
     {
         $opened = $this->document->open($document);
         [$exit, $parameters] = $document->exit();
+        $lead = $this->leads?->inline(null);
 
         return $this->render('@Builder/editor.html.twig', [
             'title' => $document->title(),
@@ -115,7 +118,8 @@ final class EditorController extends AbstractController
             'base' => BlockStyle::BASE,
             'paint' => BlockStyle::PAINT,
             'faces' => Property::FACES,
-            'elements' => array_map(fn (string $kind): array => ['kind' => $kind, 'label' => $this->translator->trans('builder.element.'.$kind)], FreeBlock::kinds()),
+            'elements' => array_map(fn (string $kind): array => ['kind' => $kind, 'label' => $this->translator->trans('builder.element.'.$kind), 'offered' => FreeBlock::LEAD !== $kind || null !== $lead], FreeBlock::kinds()),
+            'lead' => $lead,
             'levels' => FreeBlock::LEVELS,
             'players' => Video::PLAYERS,
             'icons' => Icons::NAMES,

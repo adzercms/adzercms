@@ -1417,6 +1417,42 @@ test.describe('a page of the site', () => {
         expect(JSON.parse(sent[0].blocks[0].values.elements)).toEqual([{ kind: 'icon', key: 'e1', icon: 'mail', link: 'mailto:hi@example.com' }]);
     });
 
+    test('[ACMS-BLD-0064][ACMS-FLOW-0022] a form of a request stands on the canvas as the visitor sees it, takes the width by its edge, saving sends its topic', async ({ page }) => {
+        const root = page.locator('[data-builder]');
+        const blocks = JSON.parse(await root.getAttribute('data-blocks'));
+        const free = await root.getAttribute('data-free');
+        test.skip(!JSON.parse(await root.getAttribute('data-types')).some((one) => one.type === free), 'the instance has no free block');
+        test.skip(!JSON.parse(await root.getAttribute('data-elements')).some((one) => one.kind === 'lead' && one.offered), 'the instance takes no requests');
+        const ready = canvas(page).locator(READY);
+        const body = ready.first().locator('.site-free-body');
+        const form = body.locator('> [data-element]');
+
+        const head = await still(ready.first());
+        await drop(page, `[data-type="${free}"]`, { x: head.x + head.width / 2, y: head.y + head.height / 4 });
+        await expect(ready).toHaveCount(blocks.length + 1);
+        const room = await still(body);
+        await drop(page, '[data-element-kind="lead"]', { x: room.x + 20, y: room.y + 20 });
+        await expect(form).toHaveCount(1);
+        await expect(form.locator('input[name="phone"]')).toBeVisible();
+        const [placed, block] = [await still(form), await still(ready.first())];
+        expect(block.y + block.height, 'the block grows down to the form').toBeGreaterThanOrEqual(placed.y + placed.height);
+
+        await form.locator('input[name="phone"]').click({ force: true });
+        await expect(form, 'a click on a field selects the form').toHaveClass(/gjs-selected/);
+        await expect(form.locator('input[name="phone"]')).not.toBeFocused();
+        const edge = await page.locator('.gjs-resizer-h-cr').boundingBox();
+        await pull(page, { x: edge.x + edge.width / 2, y: edge.y + edge.height / 2 }, { x: -200, y: 0 });
+        await expect.poll(async () => placed.width - (await form.boundingBox()).width, 'the edge takes the width').toBeGreaterThan(150);
+        expect(await form.evaluate((node) => node.scrollWidth - node.clientWidth), 'a narrow form keeps its fields inside').toBeLessThan(1);
+
+        await page.locator('[data-traits-panel] .gjs-trt-trait__wrp-topic input').fill('Fiber');
+        await page.locator('[data-traits-panel] .gjs-trt-trait__wrp-topic input').press('Tab');
+        const sent = await saving(page);
+        await page.click('[data-save-document]');
+        await expect(page.locator('[data-status]')).toHaveText('saved');
+        expect(JSON.parse(sent[0].blocks[0].values.elements)).toEqual([{ kind: 'lead', key: 'e1', topic: 'Fiber' }]);
+    });
+
     test('[ACMS-BLD-0041][ACMS-FLOW-0022] the first element taken out of the flow keeps the places of its neighbours, undo returns the flow', async ({ page }) => {
         const root = page.locator('[data-builder]');
         const blocks = JSON.parse(await root.getAttribute('data-blocks'));

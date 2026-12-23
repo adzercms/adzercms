@@ -28,6 +28,8 @@
             <a class="site-free-figure site-free-{{ item.kind }}" data-element="{{ item.key }}" href="{{ item.link }}"{{ free.away(item) }} aria-label="{{ item.link }}"></a>
         {%- elseif item.kind in ['rectangle', 'circle'] -%}
             <div class="site-free-figure site-free-{{ item.kind }}" data-element="{{ item.key }}"></div>
+        {%- elseif item.kind == 'lead' and item.form -%}
+            <div data-element="{{ item.key }}">{% include item.form.template with item.form.context only %}</div>
         {%- elseif item.kind == 'box' and item.link is defined -%}
             <a class="site-free-box" data-element="{{ item.key }}" href="{{ item.link }}"{{ free.away(item) }}>{{ free.elements(item.items, main) }}</a>
         {%- elseif item.kind == 'box' -%}

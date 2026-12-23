@@ -1,0 +1,14 @@
+{% if refusals.form is defined %}<p class="flash flash-error">{{ refusals.form.reason|trans }}</p>{% endif %}
+<p class="flash flash-error" role="alert" data-failed hidden>{{ 'leads.window.failed'|trans }}</p>
+<form hx-post="{{ path('leads_take') }}"{% if allowance %} hx-encoding="multipart/form-data"{% endif %}>
+    {% if topic %}<input type="hidden" name="topic" value="{{ topic }}">{% endif %}
+    <div class="fields">
+        {% include '@Leads/_fields.html.twig' with {input: input, refusals: refusals, subjects: subjects} only %}
+        {% if allowance %}
+            {% include '@Theme/_attachments.html.twig' with {label: 'leads.field.files'|trans, allowance: allowance, class: 'field-wide', direct: true} only %}
+        {% endif %}
+    </div>
+    <div data-lead-guard>{% if guarded %}{{ csrf_field() }}{{ back_field() }}{{ form_guard() }}{% endif %}</div>
+    <button type="submit">{{ 'leads.window.send'|trans }}</button>
+    {{ privacy_note() }}
+</form>

@@ -1,0 +1,4 @@
+<div data-lead-form data-window="{{ path('leads_window') }}" hx-target="this" hx-select="[data-lead-body]" tabindex="-1">
+    <div data-lead-body>{% include '@Leads/_form.html.twig' with {guarded: false} %}</div>
+</div>
+<script type="module" src="{{ asset('bundles/leads/lead.js') }}"></script>

@@ -19,10 +19,11 @@ const BUTTON = 'free-button';
 const LINE = 'free-line';
 const RECTANGLE = 'free-rectangle';
 const CIRCLE = 'free-circle';
+const LEAD = 'free-lead';
 const BOX = 'free-box';
 const FIGURES = new Set([RECTANGLE, CIRCLE]);
 const COMPACT = new Set([BUTTON, ICON, ...FIGURES]);
-const ELEMENTS = new Set([TEXT, PICTURE, VIDEO, LINE, ...COMPACT, BOX]);
+const ELEMENTS = new Set([TEXT, PICTURE, VIDEO, LINE, ...COMPACT, LEAD, BOX]);
 const HOLDERS = new Set([BODY, BOX]);
 const SKIPPED = 'script, template, noscript';
 const SHEETS = 'link[rel="stylesheet"]';
@@ -106,6 +107,7 @@ const OUTSIDE = 'http';
 const ZOOM = 'data-zoom';
 const CLIP = 'address';
 const EMBLEM = 'icon';
+const TOPIC = 'topic';
 const FLAG = 'flag';
 const PROSE = 'prose';
 const HEADING = 'site-heading';
@@ -242,6 +244,10 @@ const player = given => {
 
 const emblem = name => [...emblems.querySelector(`[data-emblem="${name}"]`).children].map(node => node.cloneNode(true));
 
+const lead = () => [...root.querySelector('[data-lead-drawing]').content.children]
+    .filter(node => !node.matches(SKIPPED))
+    .map(node => Object.assign(node.cloneNode(true), {inert: true}));
+
 const picked = {type: 'button', name: EMBLEM, label: false, text: traits.icon, full: true, command: () => emblems.showModal()};
 
 const drawing = (property, draw) => ({
@@ -298,6 +304,7 @@ const element = node => {
         line: () => ({type: LINE, attributes: own}),
         rectangle: () => figure(RECTANGLE),
         circle: () => figure(CIRCLE),
+        lead: () => ({type: LEAD, attributes: own, [TOPIC]: node.topic ?? ''}),
         box: () => ({type: BOX, attributes: {...own, ...linking(node)}, components: node.items.map(element)}),
     }[node.kind]();
 };
@@ -778,6 +785,7 @@ const nodeOf = component => {
         [LINE]: () => ({kind: 'line', key}),
         [RECTANGLE]: () => ({kind: 'rectangle', key, ...linked(own)}),
         [CIRCLE]: () => ({kind: 'circle', key, ...linked(own)}),
+        [LEAD]: () => ({kind: 'lead', key, ...(component.get(TOPIC) ? {topic: component.get(TOPIC)} : {})}),
         [BOX]: () => ({kind: 'box', key, ...linked(own), items: component.components().map(nodeOf)}),
     }[component.get('type')]();
 };
@@ -1069,6 +1077,7 @@ const setup = editor => {
     for (const type of FIGURES) {
         types.addType(type, {isComponent: never, model: {defaults: {...placing, ...titled(type), tagName: 'div', droppable: false, traits: [address, tabbed]}}});
     }
+    types.addType(LEAD, {isComponent: never, model: {defaults: {...placing, ...titled(LEAD), tagName: 'div', droppable: false, [TOPIC]: '', traits: [{name: TOPIC, label: traits.topic, changeProp: true}]}}, view: drawing(TOPIC, lead)});
     types.addType(BOX, {isComponent: never, model: {defaults: {...placing, ...titled(BOX), tagName: 'div', droppable: holding, traits: [address, tabbed]}}});
 
     Object.assign(editor.LayerManager, {
@@ -1337,7 +1346,7 @@ const setup = editor => {
     });
 };
 
-const pieces = elements.map(({kind, label}) => ({
+const pieces = elements.filter(({offered}) => offered).map(({kind, label}) => ({
     id: `free-${kind}`,
     label,
     media: glyphs[kind],
@@ -1357,7 +1366,7 @@ const editor = grapesjs.init({
     panels: {defaults: []},
     protectedCss: '',
     canvas: {styles: [...page.head.querySelectorAll(SHEETS)].map(link => link.href)},
-    canvasCss: `${root.dataset.base}@property ${VEIL}{syntax:"*";inherits:false;initial-value:none}[data-gjs-type="${BLOCK}"],[${KEY}]{mask-image:var(${VEIL})}[${KEY}].${HEADING}>p{margin:0}[${AWAY}] .${HEADING}{display:none}[${AWAY}]:not(.${TITLE}){padding-block:0}.${UNAVAILABLE}{padding:1rem;border:1px dashed;opacity:.6}.${FREE_BODY}:empty,[data-gjs-type="${BOX}"]:empty,[data-gjs-type="${VIDEO}"]:empty{min-height:3rem;outline:1px dashed}[data-gjs-type="${VIDEO}"]>iframe{pointer-events:none}.${FREE_BODY}:empty{min-height:20rem}[${PATH}]{cursor:text}[${PATH}]:hover{outline:1px dashed;outline-offset:4px}[${PATH}][contenteditable]{outline:1px solid;outline-offset:4px;white-space:pre-wrap}`,
+    canvasCss: `${root.dataset.base}@property ${VEIL}{syntax:"*";inherits:false;initial-value:none}[data-gjs-type="${BLOCK}"],[${KEY}]{mask-image:var(${VEIL})}[${KEY}].${HEADING}>p{margin:0}[${AWAY}] .${HEADING}{display:none}[${AWAY}]:not(.${TITLE}){padding-block:0}.${UNAVAILABLE}{padding:1rem;border:1px dashed;opacity:.6}.${FREE_BODY}:empty,[data-gjs-type="${BOX}"]:empty,[data-gjs-type="${VIDEO}"]:empty,[data-gjs-type="${LEAD}"]:empty{min-height:3rem;outline:1px dashed}[data-gjs-type="${VIDEO}"]>iframe{pointer-events:none}.${FREE_BODY}:empty{min-height:20rem}[${PATH}]{cursor:text}[${PATH}]:hover{outline:1px dashed;outline-offset:4px}[${PATH}][contenteditable]{outline:1px solid;outline-offset:4px;white-space:pre-wrap}`,
     deviceManager: {default: screens[0].id, devices: screens.map(({id, media, width}) => ({id, name: id, width: `${width}px`, widthMedia: media ? `${media}px` : ''}))},
     mediaCondition: 'max-width',
     domComponents: {disableTextInnerChilds: child => !child.is(PASSAGE)},

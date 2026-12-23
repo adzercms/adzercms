@@ -193,6 +193,12 @@
         <target>Icon</target>
       </segment>
     </unit>
+    <unit id="builder.element.lead">
+      <segment>
+        <source>builder.element.lead</source>
+        <target>Request form</target>
+      </segment>
+    </unit>
     <unit id="builder.element.line">
       <segment>
         <source>builder.element.line</source>
@@ -1198,7 +1204,7 @@
     <unit id="builder.refusal.nested">
       <segment>
         <source>builder.refusal.nested</source>
-        <target>A container with a link is clicked as a whole: drop the link or the enlarging of the element inside it, or the link of the container</target>
+        <target>A container with a link is clicked as a whole: drop the video, the request form, the link or the enlarging of the element inside it, or the link of the container</target>
       </segment>
     </unit>
     <unit id="builder.refusal.pages">
@@ -1427,6 +1433,12 @@
       <segment>
         <source>builder.trait.tab</source>
         <target>Open in a new tab</target>
+      </segment>
+    </unit>
+    <unit id="builder.trait.topic">
+      <segment>
+        <source>builder.trait.topic</source>
+        <target>Topic of the request</target>
       </segment>
     </unit>
     <unit id="builder.trait.video">

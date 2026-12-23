@@ -8,6 +8,7 @@ use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Ui\WebLink;
+use AdzerCMS\Leads\LeadForm;
 use AdzerCMS\Pages\Album;
 use AdzerCMS\Pages\Block;
 use AdzerCMS\Pages\BlockStyle;
@@ -32,6 +33,7 @@ final readonly class FreeBlock implements Block, Headed
     public const LINE = 'line';
     public const RECTANGLE = 'rectangle';
     public const CIRCLE = 'circle';
+    public const LEAD = 'lead';
     public const BOX = 'box';
 
     private const KINDS = [
@@ -43,6 +45,7 @@ final readonly class FreeBlock implements Block, Headed
         self::LINE => [],
         self::RECTANGLE => ['link' => false, 'tab' => false],
         self::CIRCLE => ['link' => false, 'tab' => false],
+        self::LEAD => ['topic' => false],
         self::BOX => ['items' => true, 'link' => false, 'tab' => false],
     ];
     private const RUN = ['text' => true, 'bold' => false, 'italic' => false, 'link' => false, 'tab' => false];
@@ -51,6 +54,10 @@ final readonly class FreeBlock implements Block, Headed
     private const MAIL = 'mailto:';
     private const SPACE = '/\s/';
     private const JSON = \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR;
+
+    public function __construct(private ?LeadForm $leads = null)
+    {
+    }
 
     public function key(): string
     {
@@ -86,7 +93,7 @@ final readonly class FreeBlock implements Block, Headed
     {
         $tree = self::tree($values);
 
-        return \is_array($tree) ? [self::ELEMENTS => self::shown($tree, $album), self::MAIN => self::main($tree)] : [self::ELEMENTS => [], self::MAIN => null];
+        return \is_array($tree) ? [self::ELEMENTS => $this->shown($tree, $album), self::MAIN => self::main($tree)] : [self::ELEMENTS => [], self::MAIN => null];
     }
 
     public function headed(array $values): bool
@@ -193,6 +200,11 @@ final readonly class FreeBlock implements Block, Headed
                     default => null,
                 },
                 self::ICON => \in_array($node['icon'], Icons::NAMES, true) ? null : new Refusal(t('builder.refusal.element')),
+                self::LEAD => match (true) {
+                    !\is_string($node['topic'] ?? '') => new Refusal(t('builder.refusal.element')),
+                    $within => new Refusal(t('builder.refusal.nested')),
+                    default => null,
+                },
                 self::BUTTON => !\is_string($node['label']) || '' === trim($node['label']) || !isset($node['link']) ? new Refusal(t('builder.refusal.element')) : null,
                 self::BOX => \is_array($node['items']) && array_is_list($node['items']) ? self::refusal($node['items'], $keys, $album, $within || isset($node['link'])) : new Refusal(t('builder.refusal.element')),
                 default => null,
@@ -271,7 +283,7 @@ final readonly class FreeBlock implements Block, Headed
      *
      * @return list<array<string, mixed>>
      */
-    private static function shown(array $nodes, Album $album): array
+    private function shown(array $nodes, Album $album): array
     {
         $shown = [];
         foreach ($nodes as $node) {
@@ -281,7 +293,8 @@ final readonly class FreeBlock implements Block, Headed
             $shown[] = match ($node['kind'] ?? null) {
                 self::PICTURE => $node + ['picture' => \is_string($node['name'] ?? null) ? $album->shown($node['name']) : null, 'alt' => ''],
                 self::VIDEO => $node + ['player' => \is_string($node['address'] ?? null) ? Video::player($node['address']) : null],
-                self::BOX => ['items' => self::shown(\is_array($node['items'] ?? null) ? array_values($node['items']) : [], $album)] + $node,
+                self::LEAD => $node + ['form' => $this->leads?->inline(\is_string($node['topic'] ?? null) ? $node['topic'] : null)],
+                self::BOX => ['items' => $this->shown(\is_array($node['items'] ?? null) ? array_values($node['items']) : [], $album)] + $node,
                 default => $node,
             };
         }
