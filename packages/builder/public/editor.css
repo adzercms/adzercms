@@ -15,6 +15,11 @@ html:has(.builder-page) { overflow: hidden; scrollbar-gutter: auto; }
 .builder-canvas { grid-area: canvas; position: relative; }
 .builder-canvas .gjs-cv-canvas { top: 0; width: 100%; height: 100%; }
 .builder-library { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.5rem; }
+.builder .gjs-block-category:not(:has(.gjs-block)), .builder-own:not(:has(button)) { display: none; }
+.builder .gjs-block[data-saved-block] { position: relative; padding-right: 1.75rem; overflow-wrap: anywhere; }
+.builder-unkeep { position: absolute; top: 0.25rem; right: 0.25rem; min-height: 0; padding: 0.15rem; border: 0; background: none; color: var(--text-muted); }
+.builder-unkeep:hover { background: none; color: var(--error-strong); }
+.builder-unkeep svg { display: block; width: 1rem; height: 1rem; fill: none; }
 .builder .gjs-one-bg { background-color: var(--surface); }
 .builder .gjs-two-color { color: var(--text); }
 .builder .gjs-three-bg { background-color: var(--primary); color: var(--on-primary); }

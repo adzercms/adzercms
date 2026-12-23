@@ -29,8 +29,10 @@ const VALUES = 'builder-values';
 const UP = 'builder-up';
 const DOWN = 'builder-down';
 const COPY = 'builder-copy';
+const KEEP = 'builder-keep';
 const ADD = 'builder-add';
-const OWN = new Set([VALUES, UP, DOWN, COPY, ADD]);
+const OWN = new Set([VALUES, UP, DOWN, COPY, KEEP, ADD]);
+const SAVED = 'saved';
 const KEPT = new Set(['tlb-move', 'tlb-delete']);
 const OPEN = 'background';
 const JSON_TYPE = 'application/json';
@@ -93,6 +95,11 @@ const actions = JSON.parse(root.dataset.actions);
 const icons = Object.fromEntries([...root.querySelectorAll('template[data-icon]')].map(one => [one.dataset.icon, one.innerHTML]));
 const canvas = root.querySelector('[data-canvas]');
 const library = root.querySelector('[data-library]');
+const shelf = library.querySelector('[data-library-saved]');
+const shelved = new Map();
+const keeping = root.querySelector('[data-keeping]');
+const naming = keeping.querySelector('[data-keep-form]');
+const unkept = keeping.querySelector('[data-keep-refusal]');
 const listed = sectors.flatMap(({properties}) => properties);
 const byProperty = Object.fromEntries(listed.map(one => [one.property, one]));
 const byCarrier = Object.fromEntries(listed.map(one => [one.carrier, one]));
@@ -114,6 +121,7 @@ let editing = null;
 let picking = null;
 let fresh = 0;
 let adding = null;
+let kept = null;
 let pointer = null;
 
 const page = new DOMParser().parseFromString(await (await fetch(root.dataset.frame, {headers: {'X-Requested-With': 'XMLHttpRequest'}})).text(), 'text/html');
@@ -257,6 +265,13 @@ const ask = (question, action) => {
 
 const token = () => root.querySelector(`[name="${TOKEN}"]`).value;
 
+const send = (address, fields = {}) => {
+    const body = new FormData();
+    Object.entries({[TOKEN]: token(), ...fields}).forEach(([name, value]) => body.set(name, value));
+
+    return fetch(address, {method: 'POST', body});
+};
+
 const sorted = values => Object.fromEntries(Object.entries(values).sort(([one], [other]) => (one < other ? -1 : 1)));
 
 const media = screen => (screen.media ? `(max-width: ${screen.media}px)` : '');
@@ -327,13 +342,13 @@ const field = ({carrier, label, kind, keywords, units, signed, still, hovers}) =
 const fill = (component, entry = component.get('block'), at = null, carried = null) => {
     const first = component ? placed()[0] === component : !container().components().some((one, index) => index < at && one.get('type') === BLOCK);
     editing = {component, entry, at, carried};
-    htmx.ajax('POST', entry.dialog ?? entry.draw, {target: '#record', values: {[TOKEN]: token(), stored: JSON.stringify(component ? entry.values : {}), first: first ? '1' : ''}});
+    htmx.ajax('POST', component ? entry.dialog : entry.place ?? entry.dialog ?? entry.draw, {target: '#record', values: {[TOKEN]: token(), stored: JSON.stringify(component || entry.place ? entry.values : {}), first: first ? '1' : ''}});
 };
 
 const filled = ({values, anchor, html}) => {
     const {component, entry, at, carried} = editing;
     const drawn = new DOMParser().parseFromString(html, 'text/html').getElementById(anchor);
-    const block = component ? {...entry, values} : {...entry, values: carried ? {...values, elements: JSON.stringify([carried])} : values, style: {}, id: null, anchor: `${FRESH}${++fresh}`};
+    const block = component ? {...entry, values} : {style: {}, ...entry, values: carried ? {...values, elements: JSON.stringify([carried])} : values, id: null, anchor: `${FRESH}${++fresh}`};
     const shown = {...shape(drawn, block), block};
     shown.attributes.id = block.anchor;
     editing = null;
@@ -342,9 +357,50 @@ const filled = ({values, anchor, html}) => {
         component.set(shown);
     } else {
         const [added] = container().append({type: BLOCK, tagName: drawn.localName, name: block.label, ...shown}, {at});
+        dressed(added);
         editor.select(added);
-        within(added).forEach(settle);
+        if (carried) {
+            within(added).forEach(settle);
+        }
     }
+};
+
+const shelve = ({id, name, type, values, style, question, drop}) => {
+    const kind = kinds.find(one => one.type === type);
+    const entry = {...kind, values, style, place: kind.draw};
+    const label = document.createElement('span');
+    label.textContent = name;
+    shelved.set(String(id), entry);
+    editor.Blocks.add(`${SAVED}-${id}`, {
+        label: label.outerHTML,
+        category: {id: SAVED, label: root.dataset.savedLabel},
+        attributes: {'data-saved-block': id},
+        content: {type: BLOCK, block: entry},
+        render: ({el}) => {
+            const button = Object.assign(document.createElement('button'), {type: 'button', className: 'builder-unkeep', title: actions.unkeep, innerHTML: icons.unkeep});
+            button.addEventListener('mousedown', event => event.stopPropagation());
+            button.addEventListener('click', () => ask(question, () => unshelve(id, drop)));
+            el.append(button);
+        },
+    });
+    const pick = Object.assign(document.createElement('button'), {type: 'button', className: 'secondary', textContent: name});
+    pick.dataset.libraryOwn = id;
+    shelf.append(pick);
+};
+
+const unshelve = async (id, drop) => {
+    if (await send(drop).then(({ok}) => ok, () => false)) {
+        editor.Blocks.remove(`${SAVED}-${id}`);
+        shelf.querySelector(`[data-library-own="${id}"]`).remove();
+        shelved.delete(String(id));
+    } else {
+        status(root.dataset.unkept, true);
+    }
+};
+
+const refuse = message => {
+    unkept.textContent = message;
+    unkept.hidden = !message;
 };
 
 const settle = component => {
@@ -621,6 +677,7 @@ const setup = editor => {
                 item('up', UP),
                 item('down', DOWN),
                 item('copy', COPY),
+                ...(kinds.some(({type}) => type === this.get('block').type) ? [item('keep', KEEP)] : []),
                 item('add', ADD),
                 ...this.get('toolbar').filter(one => KEPT.has(one.command) && !OWN.has(one.command)),
             ]);
@@ -688,6 +745,13 @@ const setup = editor => {
         copy.set('block', {...component.get('block'), id: null, anchor: copy.getId()});
         ed.select(container().append(copy, {at: component.index() + 1})[0]);
     }});
+    editor.Commands.add(KEEP, {run: ed => {
+        kept = ed.getSelected();
+        refuse('');
+        naming.elements.name.value = kept.get('block').label;
+        keeping.showModal();
+        naming.elements.name.select();
+    }});
     editor.Commands.add(ADD, {run: ed => {
         adding = ed.getSelected().index() + 1;
         library.showModal();
@@ -721,6 +785,7 @@ const setup = editor => {
     editor.on('asset:upload:start', () => {
         refusal.hidden = true;
     });
+    editor.on('asset:upload:response', ({data}) => pictures.push(...data));
     editor.on('asset:upload:error', error => {
         refusal.textContent = reason(error);
         refusal.hidden = false;
@@ -849,17 +914,8 @@ const setup = editor => {
         wrapper.set({selectable: false, hoverable: false, droppable: false});
         wrapper.addClass([...page.body.classList]);
         editor.Keymaps.remove(DELETE);
-        editor.UndoManager.skip(() => {
-            for (const component of placed()) {
-                const {style} = component.get('block');
-                for (const [target, state, key] of [[component, STILL, ''], ...targets(component)]) {
-                    const own = style[key] ?? {};
-                    for (const screen of screens.filter(one => own[one.id])) {
-                        editor.Css.setIdRule(target.getId(), shown(own[screen.id]), {mediaText: media(screen), state: STATES[state]});
-                    }
-                }
-            }
-        });
+        editor.UndoManager.skip(() => placed().forEach(dressed));
+        JSON.parse(root.dataset.saved).forEach(shelve);
         saved = JSON.stringify(documentOf());
     });
 };
@@ -903,6 +959,15 @@ const editor = grapesjs.init({
 const container = () => editor.getWrapper().findType(BLOCKS)[0];
 const placed = () => container().components().filter(component => component.get('type') === BLOCK);
 const targets = component => within(component).flatMap(one => [STILL, HOVERED[one.get('type')] ?? []].flat().map(state => [one, state, state ? `${keyOf(one)}:${state}` : keyOf(one)]));
+const dressed = component => {
+    const {style} = component.get('block');
+    for (const [target, state, key] of [[component, STILL, ''], ...targets(component)]) {
+        const own = style[key] ?? {};
+        for (const screen of screens.filter(one => own[one.id])) {
+            editor.Css.setIdRule(target.getId(), shown(own[screen.id]), {mediaText: media(screen), state: STATES[state]});
+        }
+    }
+};
 const rulesOf = (component, state = STILL) => Object.fromEntries(screens
     .map(screen => [screen.id, Object.entries(rule(component, screen, state)).filter(([, value]) => value !== '')])
     .filter(([, properties]) => properties.length > 0)
@@ -941,12 +1006,9 @@ const status = (message, failed) => {
 
 const save = async button => {
     const sent = placed();
-    const body = new FormData();
-    body.set(TOKEN, token());
-    body.set('document', JSON.stringify(documentOf()));
     button.disabled = true;
     try {
-        const response = await fetch(root.dataset.save, {method: 'POST', body});
+        const response = await send(root.dataset.save, {document: JSON.stringify(documentOf())});
         const answer = await response.json();
         if (answer.reopen) {
             leaving = true;
@@ -1010,10 +1072,30 @@ document.addEventListener('click', event => {
 panel.addEventListener('close', () => editor.Modal.isOpen() && editor.Modal.close());
 
 library.addEventListener('click', event => {
-    const picked = event.target.closest('[data-library-type]');
+    const picked = event.target.closest('[data-library-type], [data-library-own]');
     if (picked) {
         library.close();
-        fill(null, kinds.find(kind => kind.type === picked.dataset.libraryType), adding);
+        fill(null, shelved.get(picked.dataset.libraryOwn) ?? kinds.find(kind => kind.type === picked.dataset.libraryType), adding);
+    }
+});
+
+naming.addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = event.submitter;
+    button.disabled = true;
+    try {
+        const response = await send(root.dataset.keep, {name: naming.elements.name.value, type: kept.get('block').type, values: JSON.stringify(valuesOf(kept)), style: JSON.stringify(styleOf(kept))});
+        const answer = await response.json();
+        if (response.ok) {
+            shelve(answer);
+            keeping.close();
+        } else {
+            refuse(answer.message);
+        }
+    } catch {
+        refuse(root.dataset.unkept);
+    } finally {
+        button.disabled = false;
     }
 });
 

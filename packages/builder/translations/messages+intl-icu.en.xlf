@@ -319,6 +319,42 @@
         <target>Color position</target>
       </segment>
     </unit>
+    <unit id="builder.own.drop">
+      <segment>
+        <source>builder.own.drop</source>
+        <target>Delete from my blocks</target>
+      </segment>
+    </unit>
+    <unit id="builder.own.drop_confirm">
+      <segment>
+        <source>builder.own.drop_confirm</source>
+        <target>Delete «{name}» from my blocks? The block stays on the pages</target>
+      </segment>
+    </unit>
+    <unit id="builder.own.failed">
+      <segment>
+        <source>builder.own.failed</source>
+        <target>My blocks did not change: check the connection and try again</target>
+      </segment>
+    </unit>
+    <unit id="builder.own.name">
+      <segment>
+        <source>builder.own.name</source>
+        <target>Name of the block</target>
+      </segment>
+    </unit>
+    <unit id="builder.own.save">
+      <segment>
+        <source>builder.own.save</source>
+        <target>Save to my blocks</target>
+      </segment>
+    </unit>
+    <unit id="builder.own.title">
+      <segment>
+        <source>builder.own.title</source>
+        <target>My blocks</target>
+      </segment>
+    </unit>
     <unit id="builder.pictures">
       <segment>
         <source>builder.pictures</source>

@@ -13,15 +13,17 @@
 {% block bodyclass %}builder-page{% endblock %}
 
 {% block shell %}
-<div class="builder" data-builder data-title="{{ title }}" data-frame="{{ frame }}" data-save="{{ save }}" data-version="{{ version }}" data-blocks="{{ blocks|json_encode }}" data-types="{{ types|json_encode }}" data-saved="{{ saved|json_encode }}" data-keep="{{ keep }}" data-style="{{ sectors|json_encode }}"
+<div class="builder" data-builder data-title="{{ title }}" data-frame="{{ frame }}" data-save="{{ save }}" data-version="{{ version }}" data-blocks="{{ blocks|json_encode }}" data-types="{{ types|json_encode }}" data-saved="{{ saved|json_encode }}" data-saved-label="{{ 'builder.own.title'|trans }}" data-keep="{{ keep }}" data-unkept="{{ 'builder.own.failed'|trans }}" data-style="{{ sectors|json_encode }}"
      data-pictures="{{ pictures|json_encode }}" data-upload="{{ upload }}" data-accept="{{ accept }}"
      data-free="{{ free }}" data-base="{{ base }}" data-paint="{{ paint }}" data-place="{{ 'builder.gradient.place'|trans }}" data-elements="{{ elements|json_encode }}" data-elements-label="{{ 'builder.elements'|trans }}" data-traits="{{ {link: 'builder.trait.link'|trans, alt: 'builder.trait.alt'|trans, tab: 'builder.trait.tab'|trans, zoom: 'builder.trait.zoom'|trans}|json_encode }}"
      data-screens="{{ screens|map(screen => {id: screen.id, media: screen.media, width: screen.width})|json_encode }}"
-     data-unavailable="{{ 'pages.block.unavailable'|trans }}" data-failed="{{ 'builder.failed'|trans }}" data-leave="{{ 'builder.leave'|trans }}" data-actions="{{ {edit: 'core.action.edit'|trans, up: 'builder.action.up'|trans, down: 'builder.action.down'|trans, copy: 'builder.action.copy'|trans, add: 'builder.action.add'|trans, raise: 'builder.action.raise'|trans, lower: 'builder.action.lower'|trans, front: 'builder.action.front'|trans, back: 'builder.action.back'|trans, bold: 'builder.action.bold'|trans, italic: 'builder.action.italic'|trans, link: 'builder.trait.link'|trans}|json_encode }}">
+     data-unavailable="{{ 'pages.block.unavailable'|trans }}" data-failed="{{ 'builder.failed'|trans }}" data-leave="{{ 'builder.leave'|trans }}" data-actions="{{ {edit: 'core.action.edit'|trans, up: 'builder.action.up'|trans, down: 'builder.action.down'|trans, copy: 'builder.action.copy'|trans, keep: 'builder.own.save'|trans, unkeep: 'builder.own.drop'|trans, add: 'builder.action.add'|trans, raise: 'builder.action.raise'|trans, lower: 'builder.action.lower'|trans, front: 'builder.action.front'|trans, back: 'builder.action.back'|trans, bold: 'builder.action.bold'|trans, italic: 'builder.action.italic'|trans, link: 'builder.trait.link'|trans}|json_encode }}">
     <template data-icon="edit">{{ icon.edit() }}</template>
     <template data-icon="up">{{ icon.glyph('sorted-asc') }}</template>
     <template data-icon="down">{{ icon.glyph('sorted-desc') }}</template>
     <template data-icon="copy">{{ icon.glyph('copy') }}</template>
+    <template data-icon="keep">{{ icon.glyph('bookmark') }}</template>
+    <template data-icon="unkeep">{{ icon.drop() }}</template>
     <template data-icon="add">{{ icon.glyph('plus') }}</template>
     {% for layer in ['raise', 'lower', 'front', 'back'] %}
         <template data-icon="{{ layer }}">{{ icon.glyph(layer) }}</template>
@@ -70,10 +72,30 @@
     </aside>
     <dialog class="modal" data-library>
         {% include '@Theme/_modal_header.html.twig' with {title: 'builder.library'|trans} only %}
-        <div class="modal-body builder-library">
-            {% for type in types %}
-                <button type="button" class="secondary" data-library-type="{{ type.type }}">{{ type.label }}</button>
-            {% endfor %}
+        <div class="modal-body">
+            <div class="builder-library">
+                {% for type in types %}
+                    <button type="button" class="secondary" data-library-type="{{ type.type }}">{{ type.label }}</button>
+                {% endfor %}
+            </div>
+            <section class="builder-own">
+                <h3>{{ 'builder.own.title'|trans }}</h3>
+                <div class="builder-library" data-library-saved></div>
+            </section>
+        </div>
+    </dialog>
+    <dialog class="modal" data-keeping>
+        {% include '@Theme/_modal_header.html.twig' with {title: 'builder.own.save'|trans} only %}
+        <div class="modal-body">
+            <form method="dialog" data-keep-form>
+                <div class="fields">
+                    <label>{{ 'builder.own.name'|trans }}
+                        <input type="text" name="name" maxlength="{{ constant('AdzerCMS\\Builder\\Entity\\SavedBlock::NAME') }}" required>
+                        <span class="field-refusal" data-keep-refusal hidden></span>
+                    </label>
+                </div>
+                <button type="submit">{{ 'core.action.save'|trans }}</button>
+            </form>
         </div>
     </dialog>
     <dialog class="modal" data-pictures-panel>

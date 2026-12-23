@@ -1046,6 +1046,60 @@ test.describe('a page of a project', () => {
         await expect(page.locator('tr[data-href]'), 'a page of the project opens in the editor').toHaveAttribute('data-href', editor);
     });
 
+    test('[ACMS-BLD-0051][ACMS-FLOW-0022] a block saved under a name goes to the page from the panel and the library with its content and style, leaves my blocks after a question', async ({ page }) => {
+        const ready = canvas(page).locator(READY);
+        const keeping = page.locator('[data-keeping]');
+        const name = keeping.locator('[name="name"]');
+        const refusal = keeping.locator('[data-keep-refusal]');
+        const tile = page.locator('[data-palette] [data-saved-block]');
+        const question = page.locator('#confirm');
+        const labels = Object.fromEntries(JSON.parse(await page.locator('[data-builder]').getAttribute('data-elements')).map(({ kind, label }) => [kind, label]));
+        const act = (action) => page.locator(`.gjs-toolbar-item[data-action="${action}"]`).click();
+        const colour = page.locator('[data-style-panel] .gjs-sm-property__background-color input').first();
+
+        const heading = await canvas(page).locator('.site-title').boundingBox();
+        await carry(page, page.locator('[data-palette] [data-element-kind="text"]'), canvas(page).locator('.site-main'));
+        await hold(page, heading.y + heading.height);
+        await page.mouse.up();
+        await expect(ready).toHaveCount(1);
+        await ready.first().click({ position: { x: 5, y: 5 } });
+        await colour.fill('#112233');
+        await colour.press('Enter');
+        await expect(ready.first()).toHaveCSS('background-color', 'rgb(17, 34, 51)');
+
+        await act('keep');
+        await name.fill(' ');
+        await keeping.locator('[data-keep-form] button').click();
+        await expect(refusal, 'a refused name keeps the window with its reason').toBeVisible();
+        caught = caught.filter((fault) => !/status of 422|^\{"message":/.test(fault));
+        await name.fill('Offer <b>');
+        await keeping.locator('[data-keep-form] button').click();
+        await expect(keeping).toBeHidden();
+        await expect(tile, 'the saved block stands in the panel under its name').toHaveText('Offer <b>');
+
+        const place = await carry(page, tile, ready.first());
+        await hold(page, place.y);
+        await page.mouse.up();
+        await expect(ready, 'the saved block goes to the page without a dialog').toHaveCount(2);
+        await act('add');
+        await page.locator('[data-library-own]').click();
+        await expect(ready, 'the library carries the saved block').toHaveCount(3);
+        for (const at of [0, 1, 2]) {
+            await expect(ready.nth(at).locator('[data-element]')).toHaveText(labels.text);
+            await expect(ready.nth(at), 'the block comes with its style').toHaveCSS('background-color', 'rgb(17, 34, 51)');
+        }
+
+        await page.click('[data-save-document]');
+        await expect(page.locator('[data-status]')).toHaveClass(/flash-success/);
+        await page.reload();
+        await expect(ready).toHaveCount(3);
+        await expect(ready.last()).toHaveCSS('background-color', 'rgb(17, 34, 51)');
+        await tile.locator('button').click();
+        await question.locator('button.danger').click();
+        await expect(tile, 'a deleted block leaves the panel').toHaveCount(0);
+        await expect(ready, 'the blocks of the page stay').toHaveCount(3);
+    });
+
     test('[ACMS-BLD-0038][ACMS-FLOW-0022] the settings of the page show without a selection and go with the page, a refused one names its reason at the field, the saved ones open the page anew', async ({ page }) => {
         const settings = page.locator('[data-settings]');
         const design = page.locator('[data-design]');

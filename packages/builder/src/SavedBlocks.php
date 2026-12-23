@@ -14,6 +14,7 @@ use AdzerCMS\Pages\Entity\BlockRecord;
 use AdzerCMS\Pages\PhotoAlbum;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function Symfony\Component\Translation\t;
 
@@ -27,10 +28,11 @@ final readonly class SavedBlocks
         private PageDocument $documents,
         private EntityManagerInterface $em,
         private UrlGeneratorInterface $urls,
+        private TranslatorInterface $translator,
     ) {
     }
 
-    /** @return list<array{id: int, name: string, type: string, values: object, style: object, drop: string}> */
+    /** @return list<array{id: int, name: string, type: string, values: object, style: object, question: string, drop: string}> */
     public function entries(Document $document): array
     {
         $shown = array_filter($this->blocks->of($document->project()), fn (SavedBlock $block): bool => null !== $this->types->find($block->getType()));
@@ -38,7 +40,7 @@ final readonly class SavedBlocks
         return array_values(array_map(fn (SavedBlock $block): array => $this->entry($document, $block), $shown));
     }
 
-    /** @return array{id: int, name: string, type: string, values: object, style: object, drop: string} */
+    /** @return array{id: int, name: string, type: string, values: object, style: object, question: string, drop: string} */
     public function entry(Document $document, SavedBlock $block): array
     {
         [$route, $parameters] = $document->route();
@@ -50,6 +52,7 @@ final readonly class SavedBlocks
             PageDocument::TYPE => $block->getType(),
             PageDocument::VALUES => (object) $block->getValues(),
             PageDocument::STYLE => (object) $block->getStyle(),
+            'question' => $this->translator->trans('builder.own.drop_confirm', ['name' => $block->getName()]),
             'drop' => $this->urls->generate($route.SavedBlockController::DROP, $parameters + [SavedBlockController::SAVED => $id]),
         ];
     }

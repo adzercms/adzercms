@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- "My blocks" of the page builder: a block of a page is saved under a name with its content and style and goes to other pages of the same site or project from the panel of blocks
 - `PictureHolder` of `adzercms/pages`: a module that keeps names of the pictures of the site pages in records of its own lists them, and their files stay
 - A rectangle and a circle among the elements of a free block in the page builder: a fill, a border, a look under the pointer and a link of their own; a circle stays round on every screen width
 - A gradient in the background of a block and of an element of a free block in the page builder: linear with an angle or radial, colors with transparency and a place of their own; over a background picture it is the shade of the picture. A fixed background fixes the picture alone

@@ -319,6 +319,42 @@
         <target>Место цвета</target>
       </segment>
     </unit>
+    <unit id="builder.own.drop">
+      <segment>
+        <source>builder.own.drop</source>
+        <target>Удалить из моих блоков</target>
+      </segment>
+    </unit>
+    <unit id="builder.own.drop_confirm">
+      <segment>
+        <source>builder.own.drop_confirm</source>
+        <target>Удалить «{name}» из моих блоков? На страницах блок останется</target>
+      </segment>
+    </unit>
+    <unit id="builder.own.failed">
+      <segment>
+        <source>builder.own.failed</source>
+        <target>Мои блоки не изменены: проверьте связь и повторите</target>
+      </segment>
+    </unit>
+    <unit id="builder.own.name">
+      <segment>
+        <source>builder.own.name</source>
+        <target>Название блока</target>
+      </segment>
+    </unit>
+    <unit id="builder.own.save">
+      <segment>
+        <source>builder.own.save</source>
+        <target>Сохранить в мои блоки</target>
+      </segment>
+    </unit>
+    <unit id="builder.own.title">
+      <segment>
+        <source>builder.own.title</source>
+        <target>Мои блоки</target>
+      </segment>
+    </unit>
     <unit id="builder.pictures">
       <segment>
         <source>builder.pictures</source>
