@@ -24,6 +24,8 @@ final readonly class FreeBlock implements Block
     public const PICTURE = 'picture';
     public const BUTTON = 'button';
     public const LINE = 'line';
+    public const RECTANGLE = 'rectangle';
+    public const CIRCLE = 'circle';
     public const BOX = 'box';
 
     private const KINDS = [
@@ -31,6 +33,8 @@ final readonly class FreeBlock implements Block
         self::PICTURE => ['name' => true, 'alt' => false, 'link' => false, 'tab' => false, 'zoom' => false],
         self::BUTTON => ['label' => true, 'link' => true, 'tab' => false],
         self::LINE => [],
+        self::RECTANGLE => ['link' => false, 'tab' => false],
+        self::CIRCLE => ['link' => false, 'tab' => false],
         self::BOX => ['items' => true, 'link' => false, 'tab' => false],
     ];
     private const RUN = ['text' => true, 'bold' => false, 'italic' => false, 'link' => false, 'tab' => false];

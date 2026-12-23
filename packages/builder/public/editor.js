@@ -10,8 +10,11 @@ const TEXT = 'free-text';
 const PICTURE = 'free-picture';
 const BUTTON = 'free-button';
 const LINE = 'free-line';
+const RECTANGLE = 'free-rectangle';
+const CIRCLE = 'free-circle';
 const BOX = 'free-box';
-const ELEMENTS = new Set([TEXT, PICTURE, BUTTON, LINE, BOX]);
+const FIGURES = new Set([RECTANGLE, CIRCLE]);
+const ELEMENTS = new Set([TEXT, PICTURE, BUTTON, LINE, ...FIGURES, BOX]);
 const HOLDERS = new Set([BODY, BOX]);
 const SKIPPED = 'script, template, noscript';
 const SHEETS = 'link[rel="stylesheet"]';
@@ -50,7 +53,8 @@ const FREE = 'absolute';
 const DRAG = 'core:component-drag';
 const HEIGHT = 'min-height';
 const EDGES = ['tl', 'tc', 'tr', 'cl', 'cr', 'bl', 'bc', 'br'];
-const CROPPED = new Set([PICTURE, BOX]);
+const CROPPED = new Set([PICTURE, RECTANGLE, BOX]);
+const ROUND = ['height', HEIGHT, 'border-radius'];
 const SPAN = 480;
 const ARROWS = {left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1]};
 const LEAP = 10;
@@ -73,7 +77,7 @@ const SAME = '_self';
 const OUTSIDE = 'http';
 const ZOOM = 'data-zoom';
 const FLAG = 'flag';
-const HOVERED = {[TEXT]: LINK_HOVER, [PICTURE]: HOVER, [BUTTON]: HOVER, [BOX]: HOVER};
+const HOVERED = {[TEXT]: LINK_HOVER, [PICTURE]: HOVER, [BUTTON]: HOVER, [RECTANGLE]: HOVER, [CIRCLE]: HOVER, [BOX]: HOVER};
 
 const root = document.querySelector('[data-builder]');
 const blocks = JSON.parse(root.dataset.blocks);
@@ -183,12 +187,15 @@ const cleared = ({property, opts}) => opts.__clear && editor.StyleManager.addSty
 
 const element = node => {
     const own = {[KEY]: node.key};
+    const figure = type => ({type, attributes: {...own, ...linking(node), class: `site-free-figure site-${type}`}});
 
     return {
         text: () => ({type: TEXT, attributes: {...own, class: 'prose'}, components: markup(node.paragraphs)}),
         picture: () => ({type: PICTURE, attributes: {...own, ...linking(node), ...(node.zoom ? {[ZOOM]: ''} : {}), class: 'site-picture', alt: node.alt ?? ''}, ...(source(node.name) ? {src: source(node.name)} : {})}),
         button: () => ({type: BUTTON, attributes: {...own, ...linking(node), class: 'button'}, components: [{type: 'textnode', content: node.label}]}),
         line: () => ({type: LINE, attributes: own}),
+        rectangle: () => figure(RECTANGLE),
+        circle: () => figure(CIRCLE),
         box: () => ({type: BOX, attributes: {...own, ...linking(node)}, components: node.items.map(element)}),
     }[node.kind]();
 };
@@ -445,6 +452,8 @@ const nodeOf = component => {
         [PICTURE]: () => ({kind: 'picture', key, name: named(component.get('src')), alt: own.alt ?? '', ...linked(own), ...(!own[LINK] && ZOOM in own ? {zoom: true} : {})}),
         [BUTTON]: () => ({kind: 'button', key, label: component.getEl().textContent.trim(), link: '', ...linked(own)}),
         [LINE]: () => ({kind: 'line', key}),
+        [RECTANGLE]: () => ({kind: 'rectangle', key, ...linked(own)}),
+        [CIRCLE]: () => ({kind: 'circle', key, ...linked(own)}),
         [BOX]: () => ({kind: 'box', key, ...linked(own), items: component.components().map(nodeOf)}),
     }[component.get('type')]();
 };
@@ -563,7 +572,7 @@ const land = component => {
     const body = component.parent();
     const {left, top, width: room} = box(body);
     const natural = component.get('type') === BUTTON;
-    const width = natural ? box(component).width : Math.min(room, SPAN);
+    const width = natural || FIGURES.has(component.get('type')) ? box(component).width : Math.min(room, SPAN);
     const place = {left: Math.max(0, Math.min(pointer.left - left, room - width)), top: Math.max(0, pointer.top - top), ...(natural ? {} : {width})};
     const others = body.components().filter(one => one !== component);
     const widest = screens.find(screen => others.every(other => freed(other, screen)));
@@ -624,6 +633,9 @@ const setup = editor => {
     types.addType(PICTURE, {extend: 'image', isComponent: never, model: {defaults: {...placing, ...titled(PICTURE), traits: [{name: 'alt', label: traits.alt}, address, tabbed, zoomed]}}});
     types.addType(BUTTON, {extend: 'link', isComponent: never, model: {defaults: {...placing, ...titled(BUTTON), droppable: false, traits: [address, tabbed]}}});
     types.addType(LINE, {isComponent: never, model: {defaults: {...placing, ...titled(LINE), tagName: 'hr', void: true, droppable: false, traits: []}}});
+    for (const type of FIGURES) {
+        types.addType(type, {isComponent: never, model: {defaults: {...placing, ...titled(type), tagName: 'div', droppable: false, traits: [address, tabbed]}}});
+    }
     types.addType(BOX, {isComponent: never, model: {defaults: {...placing, ...titled(BOX), tagName: 'div', droppable: holding, traits: [address, tabbed]}}});
 
     editor.TraitManager.addType(FLAG, {
@@ -773,7 +785,8 @@ const setup = editor => {
     editor.on('component:add', component => {
         if (ELEMENTS.has(component.get('type'))) {
             keyed(component);
-            component.set(topmost(component) ? {dmode: FREE, unstylable: []} : {dmode: '', unstylable: placement}, {noUndo: true});
+            const own = component.get('type') === CIRCLE ? ROUND : [];
+            component.set(topmost(component) ? {dmode: FREE, unstylable: own} : {dmode: '', unstylable: [...placement, ...own]}, {noUndo: true});
         }
     });
     editor.on('canvas:dragover', ({clientX, clientY}) => {

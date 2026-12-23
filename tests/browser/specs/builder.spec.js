@@ -875,6 +875,70 @@ test.describe('a page of the site', () => {
         ]);
     });
 
+    test('[ACMS-BLD-0050][ACMS-BLD-0046][ACMS-FLOW-0022] a rectangle and a circle stand filled where they are dropped, the edges size them, a circle stays round on every width, saving sends them with a link', async ({ page }) => {
+        const root = page.locator('[data-builder]');
+        const blocks = JSON.parse(await root.getAttribute('data-blocks'));
+        const free = await root.getAttribute('data-free');
+        test.skip(!JSON.parse(await root.getAttribute('data-types')).some((one) => one.type === free), 'the instance has no free block');
+        const ready = canvas(page).locator(READY);
+        const body = ready.first().locator('.site-free-body');
+        const elements = body.locator('> [data-element]');
+        const [rectangle, circle] = [elements.first(), elements.nth(1)];
+        const size = page.locator('[data-style-panel] .gjs-sm-sector__size');
+        const edge = async (side, by) => {
+            const place = await page.locator(`.gjs-resizer-h-${side}`).boundingBox();
+            await pull(page, { x: place.x + place.width / 2, y: place.y + place.height / 2 }, by);
+        };
+        const round = async (message) => {
+            const { width, height } = await still(circle);
+            expect(Math.abs(width - height), message).toBeLessThan(1);
+            return width;
+        };
+
+        const head = await still(ready.first());
+        await drop(page, `[data-type="${free}"]`, { x: head.x + head.width / 2, y: head.y + head.height / 4 });
+        await expect(ready).toHaveCount(blocks.length + 1);
+        const room = await still(body);
+        await drop(page, '[data-element-kind="rectangle"]', { x: room.x + 20, y: room.y + 20 });
+        await expect(elements).toHaveCount(1);
+        await drop(page, '[data-element-kind="circle"]', { x: room.x + room.width / 2, y: room.y + 20 });
+        await expect(elements).toHaveCount(2);
+        await stands(circle, { x: room.x + room.width / 2, y: room.y + 20 }, 'the figure stands at the pointer of the drop');
+        for (const figure of [rectangle, circle]) {
+            await expect(figure, 'a new figure is filled').not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+        }
+
+        await rectangle.click();
+        const before = await still(rectangle);
+        await edge('bc', { x: 0, y: 40 });
+        await expect.poll(async () => (await rectangle.boundingBox()).height - before.height, 'the lower edge takes the height of a rectangle').toBeGreaterThan(30);
+
+        await circle.click();
+        const taken = await round('a new circle is round');
+        await expect(page.locator('.gjs-resizer-h-cr')).toBeVisible();
+        await expect(page.locator('.gjs-resizer-h-bc'), 'a circle has no height of its own').toBeHidden();
+        await edge('cr', { x: 60, y: 0 });
+        expect(await round('a new width keeps the circle round')).toBeGreaterThan(taken + 50);
+        if (!(await size.locator('.gjs-sm-property__width').isVisible())) {
+            await size.locator('.gjs-sm-sector-title').click();
+        }
+        await expect(size.locator('.gjs-sm-property__width')).toBeVisible();
+        await expect(size.locator('.gjs-sm-property__height')).toBeHidden();
+        await page.locator('[data-traits-panel] .gjs-trt-trait__wrp-href input').fill('/tariffs');
+        await page.locator('[data-traits-panel] .gjs-trt-trait__wrp-href input').press('Tab');
+        await page.click('[data-screen="phone"]');
+        await round('a phone keeps the circle round');
+
+        const sent = await saving(page);
+        await page.click('[data-save-document]');
+        await expect(page.locator('[data-status]')).toHaveText('saved');
+        expect(JSON.parse(sent[0].blocks[0].values.elements)).toEqual([{ kind: 'rectangle', key: 'e1' }, { kind: 'circle', key: 'e2', link: '/tariffs' }]);
+        const [share, pixels] = [expect.stringMatching(/%$/), expect.stringMatching(/^\d+px$/)];
+        const place = { position: 'absolute', left: share, top: pixels, width: share };
+        expect(sent[0].blocks[0].style, 'saving sends the size of the figures').toMatchObject({ e1: { desktop: { ...place, height: pixels } }, e2: { desktop: place } });
+        expect(sent[0].blocks[0].style.e2.desktop).not.toHaveProperty('height');
+    });
+
     test('[ACMS-BLD-0041][ACMS-FLOW-0022] the first element taken out of the flow keeps the places of its neighbours, undo returns the flow', async ({ page }) => {
         const root = page.locator('[data-builder]');
         const blocks = JSON.parse(await root.getAttribute('data-blocks'));

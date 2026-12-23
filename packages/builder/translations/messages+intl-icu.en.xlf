@@ -181,6 +181,12 @@
         <target>Button</target>
       </segment>
     </unit>
+    <unit id="builder.element.circle">
+      <segment>
+        <source>builder.element.circle</source>
+        <target>Circle</target>
+      </segment>
+    </unit>
     <unit id="builder.element.line">
       <segment>
         <source>builder.element.line</source>
@@ -191,6 +197,12 @@
       <segment>
         <source>builder.element.picture</source>
         <target>Picture</target>
+      </segment>
+    </unit>
+    <unit id="builder.element.rectangle">
+      <segment>
+        <source>builder.element.rectangle</source>
+        <target>Rectangle</target>
       </segment>
     </unit>
     <unit id="builder.element.text">

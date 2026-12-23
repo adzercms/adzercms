@@ -181,6 +181,12 @@
         <target>Кнопка</target>
       </segment>
     </unit>
+    <unit id="builder.element.circle">
+      <segment>
+        <source>builder.element.circle</source>
+        <target>Круг</target>
+      </segment>
+    </unit>
     <unit id="builder.element.line">
       <segment>
         <source>builder.element.line</source>
@@ -191,6 +197,12 @@
       <segment>
         <source>builder.element.picture</source>
         <target>Картинка</target>
+      </segment>
+    </unit>
+    <unit id="builder.element.rectangle">
+      <segment>
+        <source>builder.element.rectangle</source>
+        <target>Прямоугольник</target>
       </segment>
     </unit>
     <unit id="builder.element.text">

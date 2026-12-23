@@ -255,6 +255,7 @@ final class EditorTest extends SchemaTestCase
 
     #[Group('ACMS-BLD-0004')]
     #[Group('ACMS-BLD-0005')]
+    #[Group('ACMS-BLD-0050')]
     #[Group('ACMS-PAGE-0018')]
     #[Group('ACMS-US-0077')]
     public function testOwnerBuildsFreeBlockOfElementsTheSiteShowsAsMarkupOfTheServer(): void
@@ -280,6 +281,7 @@ final class EditorTest extends SchemaTestCase
             ['kind' => 'box', 'key' => 'side', 'items' => [
                 ['kind' => 'picture', 'key' => 'photo', 'name' => $picture, 'alt' => 'Fiber'],
                 ['kind' => 'line', 'key' => 'rule'],
+                ['kind' => 'circle', 'key' => 'mark'],
                 ['kind' => 'button', 'key' => 'call', 'label' => 'Write', 'link' => 'https://t.me/fiber'],
             ]],
         ];
@@ -299,10 +301,11 @@ final class EditorTest extends SchemaTestCase
         $shown = $site->filter('#block-'.$block->getId());
         self::assertSame('<p>Fiber <strong><em>to every flat</em></strong></p><p><a href="/tariffs">Tariffs</a>, <a href="mailto:hi@example.com">mail</a>, <a href="tel:+79001112233">call</a></p>', $shown->filter('.prose[data-element="intro"]')->html());
         self::assertSame(
-            [['img', 'photo', 'Fiber', 'lazy'], ['hr', 'rule', null, null], ['a', 'call', null, null]],
+            [['img', 'photo', 'Fiber', 'lazy'], ['hr', 'rule', null, null], ['div', 'mark', null, null], ['a', 'call', null, null]],
             $shown->filter('[data-element="side"] > *')->each(static fn (Crawler $element): array => [$element->nodeName(), $element->attr('data-element'), $element->attr('alt'), $element->attr('loading')]),
             'a box holds its elements in order',
         );
+        self::assertCount(1, $shown->filter('.site-free-circle[data-element="mark"]'), 'a figure takes its look of the theme');
         self::assertSame($picture, basename((string) $shown->filter('img')->attr('src')));
         self::assertSame(['https://t.me/fiber', '_blank', 'Write'], [$shown->filter('a.button')->attr('href'), $shown->filter('a.button')->attr('target'), $shown->filter('a.button')->text()]);
         self::assertStringContainsString('#block-'.$block->getId().' [data-element=intro]{color:#112233}', $site->filter('head style')->text(), 'an element takes its style by its key');
@@ -323,6 +326,7 @@ final class EditorTest extends SchemaTestCase
             ['kind' => 'button', 'key' => 'chat', 'label' => 'Write', 'link' => 'https://t.me/fiber', 'tab' => false],
             ['kind' => 'picture', 'key' => 'photo', 'name' => $picture, 'link' => 'https://fiber.example.com'],
             ['kind' => 'picture', 'key' => 'map', 'name' => $picture, 'alt' => 'Map', 'zoom' => true],
+            ['kind' => 'rectangle', 'key' => 'banner', 'link' => 'https://fiber.example.com/plans'],
             ['kind' => 'box', 'key' => 'order', 'link' => '#lead', 'items' => [['kind' => 'picture', 'key' => 'sign', 'name' => $picture]]],
         ];
         $this->post($editor, ['document' => json_encode(['version' => $version, 'settings' => self::SETTINGS, 'blocks' => [['id' => null, 'type' => FreeBlock::KEY, 'values' => [FreeBlock::ELEMENTS => json_encode($tree)], 'style' => []]]])]);
@@ -335,6 +339,7 @@ final class EditorTest extends SchemaTestCase
                 ['https://t.me/fiber', null, null, null, 0],
                 ['https://fiber.example.com', '_blank', null, 'https://fiber.example.com', 1],
                 [$shown->filter('[data-element="map"]')->attr('src'), null, '', null, 1],
+                ['https://fiber.example.com/plans', '_blank', null, 'https://fiber.example.com/plans', 0],
                 ['#lead', null, null, null, 1],
             ],
             $shown->filter('a')->each(static fn (Crawler $link): array => [$link->attr('href'), $link->attr('target'), $link->attr('data-zoom'), $link->attr('aria-label'), $link->filter('img')->count()]),

@@ -15,6 +15,10 @@
             <a class="button" data-element="{{ item.key }}" href="{{ item.link }}"{{ free.away(item) }}>{{ item.label }}</a>
         {%- elseif item.kind == 'line' -%}
             <hr data-element="{{ item.key }}">
+        {%- elseif item.kind in ['rectangle', 'circle'] and item.link is defined -%}
+            <a class="site-free-figure site-free-{{ item.kind }}" data-element="{{ item.key }}" href="{{ item.link }}"{{ free.away(item) }} aria-label="{{ item.link }}"></a>
+        {%- elseif item.kind in ['rectangle', 'circle'] -%}
+            <div class="site-free-figure site-free-{{ item.kind }}" data-element="{{ item.key }}"></div>
         {%- elseif item.kind == 'box' and item.link is defined -%}
             <a class="site-free-box" data-element="{{ item.key }}" href="{{ item.link }}"{{ free.away(item) }}>{{ free.elements(item.items) }}</a>
         {%- elseif item.kind == 'box' -%}
