@@ -16,4 +16,6 @@ enum Kind: string
     case Gradient = 'gradient';
     case Angle = 'angle';
     case Stops = 'stops';
+    case Shadow = 'shadow';
+    case Turn = 'turn';
 }

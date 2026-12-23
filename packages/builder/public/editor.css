@@ -16,6 +16,7 @@ html:has(.builder-page) { overflow: hidden; scrollbar-gutter: auto; }
 .builder-style .fields { grid-template-columns: minmax(0, 1fr); padding: 0 1rem; }
 .builder-canvas { grid-area: canvas; position: relative; }
 .builder-canvas .gjs-cv-canvas { top: 0; width: 100%; height: 100%; }
+.builder-canvas .gjs-resizer { position: absolute; top: 50%; left: 50%; width: 100%; height: 100%; translate: -50% -50%; }
 .builder-library { max-width: 78rem; }
 .builder-library[open] { height: 88vh; }
 .builder-library .modal-body { scrollbar-gutter: stable; }
@@ -53,7 +54,9 @@ html:has(.builder-page) { overflow: hidden; scrollbar-gutter: auto; }
 .builder .gjs-toolbar-item[data-action] svg { fill: none; }
 .builder .gjs-sm-field.gjs-sm-composite { padding: 0; border: 0; background: none; }
 .builder .gjs-sm-composite :is(.gjs-sm-properties, .gjs-sm-property) { margin: 0; padding: 0; }
-.builder :is(.gjs-sm-composite .gjs-sm-property, .gjs-sm-layer .gjs-sm-color) .gjs-sm-label { display: none; }
+.builder :is(.gjs-sm-composite :is(.gjs-sm-file, .gjs-sm-select), .gjs-sm-layer .gjs-sm-color) .gjs-sm-label { display: none; }
+.builder .gjs-sm-composite .gjs-sm-properties { gap: 0.5rem 0; }
+.builder .gjs-sm-composite .gjs-sm-number:nth-child(odd) { padding-right: 0.5rem; }
 .builder .gjs-sm-field :is(input, select) { color: inherit; }
 .builder .gjs-field-color-picker { background-color: transparent; }
 .builder .gjs-sm-layer-preview-cnt { background-image: linear-gradient(var(--gradient-stops)); }

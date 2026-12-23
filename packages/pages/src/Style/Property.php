@@ -23,6 +23,9 @@ enum Property: string implements Titled
     private const ANGLE = '\d{1,3}deg';
     private const DEGREES = 'deg';
     private const SHARE = '%';
+    private const PIXELS = 'px';
+    private const SPAN = '(?:0|'.self::NUMBER.self::PIXELS.')';
+    private const SHADOW = '-?'.self::SPAN.' -?'.self::SPAN.' '.self::SPAN.' -?'.self::SPAN.' (?:'.self::COLOR.'|transparent)';
     private const STOP = '(?:'.self::COLOR.'|transparent)(?: '.self::NUMBER.self::SHARE.')?';
     private const GRADIENTS = [
         'none' => 'none',
@@ -34,6 +37,7 @@ enum Property: string implements Titled
     case Left = 'left';
     case Top = 'top';
     case Layer = 'z-index';
+    case Rotation = 'rotate';
     case Color = 'color';
     case Background = 'background-color';
     case Gradient = '--gradient';
@@ -65,6 +69,7 @@ enum Property: string implements Titled
     case BorderWidth = 'border-width';
     case BorderStyle = 'border-style';
     case BorderRadius = 'border-radius';
+    case Shadow = 'box-shadow';
     case Width = 'width';
     case MaxWidth = 'max-width';
     case Height = 'height';
@@ -95,6 +100,8 @@ enum Property: string implements Titled
             self::Gradient => Kind::Gradient,
             self::GradientAngle => Kind::Angle,
             self::GradientStops => Kind::Stops,
+            self::Shadow => Kind::Shadow,
+            self::Rotation => Kind::Turn,
             default => Kind::Length,
         };
     }
@@ -102,10 +109,10 @@ enum Property: string implements Titled
     public function group(): Group
     {
         return match ($this) {
-            self::Position, self::Left, self::Top, self::Layer => Group::Place,
+            self::Position, self::Left, self::Top, self::Layer, self::Rotation => Group::Place,
             self::Color, self::FontSize, self::FontWeight, self::FontStyle, self::LineHeight, self::LetterSpacing, self::TextAlign, self::TextTransform, self::TextDecoration => Group::Text,
             self::Background, self::Gradient, self::GradientAngle, self::GradientStops, self::Picture, self::Overlay, self::PictureSize, self::PicturePosition, self::PictureRepeat, self::PictureScroll => Group::Background,
-            self::BorderColor, self::BorderWidth, self::BorderStyle, self::BorderRadius, self::Opacity, self::Transition => Group::Decoration,
+            self::BorderColor, self::BorderWidth, self::BorderStyle, self::BorderRadius, self::Shadow, self::Opacity, self::Transition => Group::Decoration,
             self::PaddingTop, self::PaddingRight, self::PaddingBottom, self::PaddingLeft, self::MarginTop, self::MarginRight, self::MarginBottom, self::MarginLeft => Group::Spacing,
             self::Width, self::MaxWidth, self::Height, self::MinHeight => Group::Size,
         };
@@ -141,7 +148,8 @@ enum Property: string implements Titled
             self::LineHeight === $this => ['', ...self::UNITS],
             Kind::Length === $this->kind() => self::UNITS,
             self::Transition === $this => [self::SECONDS],
-            self::GradientAngle === $this => [self::DEGREES],
+            self::GradientAngle === $this, self::Rotation === $this => [self::DEGREES],
+            self::Shadow === $this => [self::PIXELS],
             self::GradientStops === $this => [self::SHARE],
             default => [],
         };
@@ -180,7 +188,7 @@ enum Property: string implements Titled
     /** @return list<self> */
     public static function faded(): array
     {
-        return [self::Color, self::Background, self::BorderColor, self::BorderWidth, self::Opacity];
+        return [self::Color, self::Background, self::BorderColor, self::BorderWidth, self::Shadow, self::Opacity];
     }
 
     public function signed(): bool
@@ -205,6 +213,8 @@ enum Property: string implements Titled
             Kind::Fraction => [self::FRACTION],
             Kind::Order => [self::ORDER],
             Kind::Time => [self::TIME],
+            Kind::Shadow => [self::SHADOW],
+            Kind::Turn => ['-?'.self::ANGLE],
             Kind::Length => [($this->signed() ? '-?' : '').'(?:0|'.self::NUMBER.'(?:'.implode('|', array_map($quoted, $this->units())).'))'],
         };
 

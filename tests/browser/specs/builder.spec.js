@@ -811,6 +811,65 @@ test.describe('a page of the site', () => {
         }
     });
 
+    test('[ACMS-PAGE-0030][ACMS-PAGE-0033][ACMS-BLD-0043][ACMS-BLD-0057][ACMS-FLOW-0022] an element turned by the panel takes its size along its own sides, the block grows down to it, a shadow fills in what the owner left out', async ({ page }) => {
+        const root = page.locator('[data-builder]');
+        const blocks = JSON.parse(await root.getAttribute('data-blocks'));
+        const free = await root.getAttribute('data-free');
+        test.skip(!JSON.parse(await root.getAttribute('data-types')).some((one) => one.type === free), 'the instance has no free block');
+        const ready = canvas(page).locator(READY);
+        const body = ready.first().locator('.site-free-body');
+        const figure = body.locator('> [data-element]');
+        const property = (name) => page.locator(`[data-style-panel] .gjs-sm-property__${name}`).first();
+        const set = async (sector, name, value) => {
+            const input = property(name).locator('input').first();
+            if (!(await input.isVisible())) {
+                await page.locator(`[data-style-panel] .gjs-sm-sector__${sector} .gjs-sm-sector-title`).click();
+            }
+            await input.fill(value);
+            await input.press('Enter');
+        };
+
+        const head = await still(ready.first());
+        await drop(page, `[data-type="${free}"]`, { x: head.x + head.width / 2, y: head.y + head.height / 4 });
+        await expect(ready).toHaveCount(blocks.length + 1);
+        const room = await still(body);
+        await drop(page, '[data-element-kind="rectangle"]', { x: room.x + room.width / 2, y: room.y + room.height / 2 });
+        const flat = await still(figure);
+        const middle = { x: flat.x + flat.width / 2, y: flat.y + flat.height / 2 };
+        await figure.click();
+
+        await set('place', 'rotate', '90');
+        await expect(figure).toHaveCSS('rotate', '90deg');
+        const upended = await still(figure);
+        expect([upended.width, upended.height].map(Math.round), 'the element turns around its middle').toEqual([flat.height, flat.width].map(Math.round));
+        expect(Math.abs(upended.y + upended.height / 2 - middle.y)).toBeLessThan(2);
+
+        await figure.click();
+        await expect(page.locator('.gjs-resizer-h-cr')).toBeVisible();
+        const edge = await page.locator('.gjs-resizer-h-cr').boundingBox();
+        expect(Math.abs(edge.y + edge.height / 2 - upended.y - upended.height), 'the edges of the size turn with the element').toBeLessThan(8);
+        await pull(page, { x: edge.x + edge.width / 2, y: edge.y + edge.height / 2 }, { x: 0, y: 60 });
+        await expect.poll(async () => Math.round((await figure.boundingBox()).height - upended.height), 'the edge takes the size along the side of the element').toBeGreaterThan(50);
+        const long = await still(figure);
+        expect(Math.abs(long.y - upended.y), 'the opposite side stays').toBeLessThan(3);
+        expect(Math.abs(long.x - upended.x)).toBeLessThan(3);
+
+        await set('place', 'top', String(Math.round((await still(body)).height - 40)));
+        await expect.poll(async () => {
+            const [shown, block] = [await figure.boundingBox(), await ready.first().boundingBox()];
+            return shown.y + shown.height - block.y - block.height;
+        }, 'the block ends under the turned element').toBeLessThanOrEqual(1);
+
+        await set('decoration', 'box-shadow-blur', '30');
+        await expect(figure).toHaveCSS('box-shadow', 'rgba(0, 0, 0, 0.2) 0px 4px 30px 0px');
+        const sent = await saving(page);
+        await page.click('[data-save-document]');
+        await expect(page.locator('[data-status]')).toHaveText('saved');
+        expect(sent[0].blocks[0].style.e1.desktop).toMatchObject({ rotate: '90deg', 'box-shadow': '0px 4px 30px 0px rgba(0,0,0,0.2)' });
+        await property('box-shadow').locator('> .gjs-sm-label [data-clear-style]').click();
+        await expect(figure).toHaveCSS('box-shadow', 'none');
+    });
+
     test('[ACMS-BLD-0041][ACMS-FLOW-0022] an element dropped on the width of a phone takes a place on the computer width too', async ({ page }) => {
         const root = page.locator('[data-builder]');
         const blocks = JSON.parse(await root.getAttribute('data-blocks'));

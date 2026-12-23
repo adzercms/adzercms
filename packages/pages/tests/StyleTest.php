@@ -104,10 +104,32 @@ final class StyleTest extends SchemaTestCase
         $this->em->flush();
 
         $id = 'block-'.$block->getId();
-        $fade = static fn (string $time): string => '{transition:color '.$time.',background-color '.$time.',border-color '.$time.',border-width '.$time.',opacity '.$time.'}';
+        $fade = static fn (string $time): string => '{transition:color '.$time.',background-color '.$time.',border-color '.$time.',border-width '.$time.',box-shadow '.$time.',opacity '.$time.'}';
         self::assertSame(BlockStyle::BASE.'#'.$id.' [data-element=e1]{color:#112233}#'.$id.' [data-element=e1]'.$fade('0.3s').'#'.$id.' [data-element=e2] a'.$fade('1s')
             .'@media (hover:hover){#'.$id.' [data-element=e1]:hover{color:#445566}#'.$id.' [data-element=e2] a:hover{border-style:solid}}'
             .'@media (max-width:'.Screen::Phone->width().'px) and (hover:hover){#'.$id.' [data-element=e1]:hover{opacity:0.5}}', $this->client->request('GET', '/')->filter('head style')->last()->text());
+    }
+
+    #[Group('ACMS-PAGE-0030')]
+    #[Group('ACMS-PAGE-0033')]
+    #[Group('ACMS-PAGE-0037')]
+    public function testShadowAndRotationGoToThePageAsTheyStand(): void
+    {
+        $block = $this->block();
+
+        $style = BlockStyle::rules([
+            '' => ['desktop' => ['box-shadow' => '0 -4px 24px 2px rgba(0, 0, 0, 0.2)']],
+            'e1' => ['desktop' => ['rotate' => '-15deg'], 'phone' => ['rotate' => '0deg']],
+            'e1:hover' => ['desktop' => ['box-shadow' => '0px 0px 0px 0px transparent']],
+        ], null);
+        self::assertIsArray($style);
+        $block->restyle($style);
+        $this->em->flush();
+
+        $id = 'block-'.$block->getId();
+        self::assertSame(BlockStyle::BASE.'#'.$id.'{box-shadow:0 -4px 24px 2px rgba(0, 0, 0, 0.2)}#'.$id.' [data-element=e1]{rotate:-15deg}'
+            .'@media (hover:hover){#'.$id.' [data-element=e1]:hover{box-shadow:0px 0px 0px 0px transparent}}'
+            .'@media (max-width:'.Screen::Phone->width().'px){#'.$id.' [data-element=e1]{rotate:0deg}}', $this->client->request('GET', '/')->filter('head style')->last()->text());
     }
 
     /** @param array<mixed> $rules */
@@ -129,6 +151,10 @@ final class StyleTest extends SchemaTestCase
         yield 'property outside the list' => [['' => ['desktop' => ['display' => 'none']]]];
         yield 'placement outside its words' => [['title' => ['desktop' => ['position' => 'fixed']]]];
         yield 'place of the block itself' => [['' => ['desktop' => ['left' => '10%']]]];
+        yield 'rotation of the block itself' => [['' => ['desktop' => ['rotate' => '10deg']]]];
+        yield 'rotation of the state' => [['title:hover' => ['desktop' => ['rotate' => '10deg']]]];
+        yield 'shadow without its color' => [['' => ['desktop' => ['box-shadow' => '0px 4px 20px 0px']]]];
+        yield 'shadow with a blur below zero' => [['' => ['desktop' => ['box-shadow' => '0px 4px -20px 0px #000']]]];
         yield 'layer outside the whole numbers' => [['title' => ['desktop' => ['z-index' => '1.5']]]];
         yield 'value outside the form of its property' => [['' => ['desktop' => ['color' => '#fff;background:url(//x)']]]];
         yield 'gradient outside its words' => [['' => ['desktop' => ['--gradient' => 'conic']]]];

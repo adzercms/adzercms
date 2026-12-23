@@ -535,6 +535,12 @@
         <target>Толщина рамки</target>
       </segment>
     </unit>
+    <unit id="pages.style.box-shadow">
+      <segment>
+        <source>pages.style.box-shadow</source>
+        <target>Тень</target>
+      </segment>
+    </unit>
     <unit id="pages.style.color">
       <segment>
         <source>pages.style.color</source>
@@ -689,6 +695,12 @@
       <segment>
         <source>pages.style.position</source>
         <target>Размещение</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.rotate">
+      <segment>
+        <source>pages.style.rotate</source>
+        <target>Поворот</target>
       </segment>
     </unit>
     <unit id="pages.style.state.hover">

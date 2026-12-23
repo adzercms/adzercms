@@ -58,13 +58,18 @@ const SHAPE = 'shape';
 const ANGLE = 'angle';
 const STOPS = 'stops';
 const SHADING = 'rgba(0,0,0,0), rgba(0,0,0,0.5)';
+const CAST = {x: '0px', y: '4px', blur: '20px', spread: '0px', color: 'rgba(0,0,0,0.2)'};
+const TURN = 'rotate';
 const UNSET = {id: '', label: '—'};
 const COVER = {'background-size': 'cover', 'background-position': 'center', 'background-repeat': 'no-repeat'};
 const PLACE = 'place';
 const FREE = 'absolute';
 const DRAG = 'core:component-drag';
 const HEIGHT = 'min-height';
-const EDGES = ['tl', 'tc', 'tr', 'cl', 'cr', 'bl', 'bc', 'br'];
+const EDGES = {tc: 0, tr: 45, cr: 90, br: 135, bc: 180, bl: 225, cl: 270, tl: 315};
+const CURSORS = ['ns-resize', 'nesw-resize', 'ew-resize', 'nwse-resize'];
+const TOOLS = 'canvas:tools:update';
+const STYLED = 'style:property:update';
 const CROPPED = new Set([PICTURE, RECTANGLE, BOX]);
 const ROUND = ['height', HEIGHT, 'border-radius'];
 const SPAN = 480;
@@ -118,6 +123,7 @@ const byCarrier = Object.fromEntries(listed.map(one => [one.carrier, one]));
 const painters = listed.filter(({kind}) => [PHOTO, GRADIENT].includes(kind)).map(({carrier}) => carrier);
 const gradient = listed.find(({kind}) => kind === GRADIENT).carrier;
 const placement = sectors.find(({id}) => id === PLACE).properties.map(({property}) => property);
+const cast = JSON.parse(root.dataset.shadow);
 const anchors = new Set(blocks.map(block => block.anchor));
 const record = document.getElementById('record');
 const panel = root.querySelector('[data-pictures-panel]');
@@ -140,6 +146,7 @@ let fresh = 0;
 let adding = null;
 let kept = null;
 let pointer = null;
+let held = null;
 let portrayed = false;
 
 const page = new DOMParser().parseFromString(await (await fetch(root.dataset.frame, ASKED)).text(), 'text/html');
@@ -405,6 +412,17 @@ const field = ({carrier, label, kind, keywords, units, signed, still, hovers}) =
             ],
             toStyle: ({color, at}, {name}) => ({[name]: [color, at].filter(Boolean).join(' ')}),
         },
+        shadow: {
+            type: 'composite',
+            properties: Object.keys(CAST).map(id => ({
+                id,
+                property: `${carrier}-${id}`,
+                label: cast[id],
+                ...(id === 'color' ? {type: 'color', full: true, colorPicker: {showAlpha: true}} : {type: 'number', units, fixedValues: [], ...(id === 'blur' ? {min: 0} : {})}),
+            })),
+            toStyle: (own, {name}) => ({[name]: Object.values(own).some(Boolean) ? Object.entries(CAST).map(([id, usual]) => own[id] || usual).join(' ') : ''}),
+        },
+        turn: {type: 'number', units, min: -360, max: 360},
         fraction: {type: 'slider', min: 0, max: 1, step: 0.01},
         order: {type: 'number', min: 0, max: 999},
         time: {type: 'number', units, min: 0, max: 9, step: 0.1},
@@ -688,6 +706,31 @@ const computed = component => {
     return el.ownerDocument.defaultView.getComputedStyle(el);
 };
 
+const turning = component => (component && ELEMENTS.has(component.get('type')) ? [component, ...turning(component.parent())] : []);
+
+const tilt = component => turning(component).reduce((angle, one) => angle + (parseFloat(computed(one)[TURN]) || 0), 0);
+
+const turned = ({x, y}, angle) => {
+    const [cos, sin] = [Math.cos(angle * Math.PI / 180), Math.sin(angle * Math.PI / 180)];
+
+    return {x: x * cos - y * sin, y: x * sin + y * cos};
+};
+
+const upright = (component, measure) => {
+    const styles = turning(component).map(one => one.getEl().style);
+    styles.forEach(style => style.setProperty(TURN, 'none'));
+    const measured = measure();
+    styles.forEach(style => style.removeProperty(TURN));
+
+    return measured;
+};
+
+const sized = component => upright(component, () => {
+    const {width, height} = box(component);
+
+    return {width, height};
+});
+
 const share = (value, whole) => `${Number((value / whole * 100).toFixed(2))}%`;
 
 const pixels = value => `${Math.round(value)}px`;
@@ -724,6 +767,17 @@ const spot = component => {
     return {left: parseFloat(left), top: parseFloat(top)};
 };
 
+const pulled = (component, size) => {
+    const {style} = component.getEl();
+    Object.assign(style, size);
+    const {width, height} = sized(component);
+    Object.keys(size).forEach(name => style.removeProperty(name));
+    const [x, y] = [width - held.width, height - held.height];
+    const moved = turned({x: held.edge.includes('l') ? -x : x, y: held.edge.includes('t') ? -y : y}, tilt(component));
+
+    return {left: held.left + (moved.x - x) / 2, top: held.top + (moved.y - y) / 2};
+};
+
 const put = (component, {left, top, width}, options) => {
     const room = box(component.parent()).width;
     dress(component, {position: FREE, left: share(left, room), top: pixels(top), ...(width === undefined ? {} : {width: share(width, room)})}, options);
@@ -736,11 +790,11 @@ const loosen = (body, partial = false) => {
     }
     const block = body.closestType(BLOCK);
     const height = block.getEl().offsetHeight;
-    const inside = one => {
+    const inside = one => upright(one, () => {
         const [own, whole] = [box(one), box(body)];
 
         return {left: own.left - whole.left, top: own.top - whole.top, width: own.width};
-    };
+    });
     const places = flowing.map(inside);
     flowing.forEach((one, at) => {
         const {left, top, width} = places[at];
@@ -815,7 +869,7 @@ const land = component => {
 const edges = component => {
     const type = component.get('type');
     if (type === BLOCK && component.get('block').type === free) {
-        return {keyHeight: HEIGHT, ...Object.fromEntries(EDGES.map(edge => [edge, edge === 'bc']))};
+        return {keyHeight: HEIGHT, ...Object.fromEntries(Object.keys(EDGES).map(edge => [edge, edge === 'bc']))};
     }
     if (!ELEMENTS.has(type)) {
         return false;
@@ -823,8 +877,13 @@ const edges = component => {
     const fixed = lifted(component) ? '' : 'tl';
 
     return {
-        onStart: () => turn(STILL),
-        ...Object.fromEntries(EDGES.map(edge => [edge, ![...fixed].some(side => edge.includes(side)) && (CROPPED.has(type) || edge === 'cl' || edge === 'cr')])),
+        onStart: (event, {resizer}) => {
+            turn(STILL);
+            held = {edge: resizer.getSelectedHandler(), ...spot(component), ...sized(component)};
+        },
+        mousePosFetcher: event => turned(editor.Canvas.getMouseRelativePos(event), -tilt(component)),
+        posFetcher: (el, options) => ({...editor.Canvas.getElementPos(el, options), ...(el === component.getEl() ? sized(component) : {})}),
+        ...Object.fromEntries(Object.keys(EDGES).map(edge => [edge, ![...fixed].some(side => edge.includes(side)) && (CROPPED.has(type) || edge === 'cl' || edge === 'cr')])),
     };
 };
 
@@ -1055,17 +1114,35 @@ const setup = editor => {
 
             return;
         }
-        const room = box(component.parent()).width;
+        const room = sized(component.parent()).width;
         const size = {...('width' in style ? {width: share(rect.w, room)} : {}), ...('height' in style ? {height: pixels(rect.h)} : {})};
         if (lifted(component)) {
-            const {marginLeft, marginTop} = computed(component);
             const {left, top} = spot(component);
-            const [x, y] = [rect.l - parseFloat(marginLeft), rect.t - parseFloat(marginTop)];
-            Object.assign(size, Math.abs(x - left) < 1 ? {} : {left: share(x, room)}, Math.abs(y - top) < 1 ? {} : {top: pixels(y)});
+            const place = pulled(component, size);
+            Object.assign(size, Math.abs(place.left - left) < 1 ? {} : {left: share(place.left, room)}, Math.abs(place.top - top) < 1 ? {} : {top: pixels(place.top)});
         }
         updateStyle(size);
     });
-    const outgrown = component => lifted(component) && grow(component.parent());
+    editor.on(TOOLS, ({type, component}) => {
+        if (type !== 'global') {
+            return;
+        }
+        const frame = editor.Canvas.getResizerEl();
+        const angle = tilt(component);
+        const zoom = editor.Canvas.getZoomDecimal();
+        const {width, height} = angle === 0 ? {} : sized(component);
+        Object.assign(frame.style, angle === 0 ? {width: '', height: '', [TURN]: ''} : {width: `${width * zoom}px`, height: `${height * zoom}px`, [TURN]: `${angle}deg`});
+        for (const [edge, bearing] of Object.entries(EDGES)) {
+            frame.querySelector(`.gjs-resizer-h-${edge}`)?.style.setProperty('cursor', CURSORS[(Math.round((bearing + angle) / 45) % 4 + 4) % 4]);
+        }
+    });
+    const outgrown = component => {
+        const body = component?.closestType(BODY);
+        if (body) {
+            grow(body);
+        }
+    };
+    editor.on(STYLED, ({opts}) => opts.__up || opts.avoidStore || queueMicrotask(() => outgrown(editor.getSelected())));
     editor.on('component:resize:end', ({component}) => outgrown(component));
     editor.on('rte:disable', ({model}) => outgrown(model));
     editor.on('component:update:src', component => component.getEl()?.addEventListener('load', () => outgrown(component), {once: true}));
@@ -1074,7 +1151,7 @@ const setup = editor => {
         if (ELEMENTS.has(component.get('type'))) {
             keyed(component);
             const own = component.get('type') === CIRCLE ? ROUND : [];
-            component.set(topmost(component) ? {dmode: FREE, unstylable: own} : {dmode: '', unstylable: [...placement, ...own]}, {noUndo: true});
+            component.set(topmost(component) ? {dmode: FREE, unstylable: own} : {dmode: '', unstylable: [...placement.filter(one => one !== TURN), ...own]}, {noUndo: true});
         }
     });
     editor.on('canvas:dragover', ({clientX, clientY}) => {

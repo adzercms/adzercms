@@ -601,6 +601,36 @@
         <target>Page settings</target>
       </segment>
     </unit>
+    <unit id="builder.shadow.blur">
+      <segment>
+        <source>builder.shadow.blur</source>
+        <target>Blur</target>
+      </segment>
+    </unit>
+    <unit id="builder.shadow.color">
+      <segment>
+        <source>builder.shadow.color</source>
+        <target>Color</target>
+      </segment>
+    </unit>
+    <unit id="builder.shadow.spread">
+      <segment>
+        <source>builder.shadow.spread</source>
+        <target>Size</target>
+      </segment>
+    </unit>
+    <unit id="builder.shadow.x">
+      <segment>
+        <source>builder.shadow.x</source>
+        <target>To the right</target>
+      </segment>
+    </unit>
+    <unit id="builder.shadow.y">
+      <segment>
+        <source>builder.shadow.y</source>
+        <target>Down</target>
+      </segment>
+    </unit>
     <unit id="builder.show.copy">
       <segment>
         <source>builder.show.copy</source>
