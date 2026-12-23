@@ -1,0 +1,18 @@
+{% import '@Theme/_icons.html.twig' as icon %}
+<ul class="site-free-strip" data-strip>
+    {% for slide in slides %}
+        <li>
+            {% set picture %}<img src="{{ slide.picture.src }}" width="{{ slide.picture.width }}" height="{{ slide.picture.height }}" alt="{{ slide.caption }}" loading="lazy">{% endset %}
+            {% if zoom %}<a href="{{ slide.picture.src }}" data-zoom{% if not slide.caption %} aria-label="{{ 'builder.zoom'|trans }}"{% endif %}>{{ picture }}</a>{% else %}{{ picture }}{% endif %}
+            {% if slide.caption %}<p aria-hidden="true">{{ slide.caption }}</p>{% endif %}
+        </li>
+    {% endfor %}
+</ul>
+{% if slides|length > 1 %}
+    <button type="button" class="site-free-arrow" data-step="-1" aria-label="{{ 'builder.gallery.previous'|trans }}">{{ icon.glyph('previous') }}</button>
+    <button type="button" class="site-free-arrow" data-step="1" aria-label="{{ 'builder.gallery.next'|trans }}">{{ icon.glyph('next') }}</button>
+    <div class="site-free-dots">
+        {% for slide in slides %}<button type="button" data-dot aria-label="{{ 'builder.gallery.slide'|trans({number: loop.index}) }}" aria-current="{{ loop.first ? 'true' : 'false' }}"></button>{% endfor %}
+    </div>
+    <script type="module" src="{{ asset('bundles/builder/gallery.js') }}"></script>
+{% endif %}

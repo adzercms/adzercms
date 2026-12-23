@@ -187,6 +187,18 @@
         <target>Circle</target>
       </segment>
     </unit>
+    <unit id="builder.element.gallery">
+      <segment>
+        <source>builder.element.gallery</source>
+        <target>Gallery</target>
+      </segment>
+    </unit>
+    <unit id="builder.element.hint">
+      <segment>
+        <source>builder.element.hint</source>
+        <target>Hint</target>
+      </segment>
+    </unit>
     <unit id="builder.element.icon">
       <segment>
         <source>builder.element.icon</source>
@@ -263,6 +275,36 @@
       <segment>
         <source>builder.failed</source>
         <target>The page is not saved: check the connection and save again</target>
+      </segment>
+    </unit>
+    <unit id="builder.gallery.add">
+      <segment>
+        <source>builder.gallery.add</source>
+        <target>Add pictures</target>
+      </segment>
+    </unit>
+    <unit id="builder.gallery.caption">
+      <segment>
+        <source>builder.gallery.caption</source>
+        <target>Caption</target>
+      </segment>
+    </unit>
+    <unit id="builder.gallery.next">
+      <segment>
+        <source>builder.gallery.next</source>
+        <target>Next picture</target>
+      </segment>
+    </unit>
+    <unit id="builder.gallery.previous">
+      <segment>
+        <source>builder.gallery.previous</source>
+        <target>Previous picture</target>
+      </segment>
+    </unit>
+    <unit id="builder.gallery.slide">
+      <segment>
+        <source>builder.gallery.slide</source>
+        <target>Picture {number}</target>
       </segment>
     </unit>
     <unit id="builder.gradient.place">
@@ -949,6 +991,18 @@
         <target>Lightning</target>
       </segment>
     </unit>
+    <unit id="builder.interval.none">
+      <segment>
+        <source>builder.interval.none</source>
+        <target>None</target>
+      </segment>
+    </unit>
+    <unit id="builder.interval.seconds">
+      <segment>
+        <source>builder.interval.seconds</source>
+        <target>{seconds, plural, one {# second} other {# seconds}}</target>
+      </segment>
+    </unit>
     <unit id="builder.layers">
       <segment>
         <source>builder.layers</source>
@@ -1189,6 +1243,18 @@
         <target>The builder of this site does not know the format {format} of the project file</target>
       </segment>
     </unit>
+    <unit id="builder.refusal.gallery">
+      <segment>
+        <source>builder.refusal.gallery</source>
+        <target>The gallery has no pictures: add them or delete the gallery</target>
+      </segment>
+    </unit>
+    <unit id="builder.refusal.hint">
+      <segment>
+        <source>builder.refusal.hint</source>
+        <target>The hint is empty: add a text or a picture</target>
+      </segment>
+    </unit>
     <unit id="builder.refusal.link">
       <segment>
         <source>builder.refusal.link</source>
@@ -1204,7 +1270,7 @@
     <unit id="builder.refusal.nested">
       <segment>
         <source>builder.refusal.nested</source>
-        <target>A container with a link is clicked as a whole: drop the video, the request form, the link or the enlarging of the element inside it, or the link of the container</target>
+        <target>A container with a link is clicked as a whole: drop the video, the gallery, the hint, the request form, the link or the enlarging of the element inside it, or the link of the container</target>
       </segment>
     </unit>
     <unit id="builder.refusal.pages">
@@ -1417,6 +1483,12 @@
         <target>Choose an icon</target>
       </segment>
     </unit>
+    <unit id="builder.trait.interval">
+      <segment>
+        <source>builder.trait.interval</source>
+        <target>Autoplay</target>
+      </segment>
+    </unit>
     <unit id="builder.trait.level">
       <segment>
         <source>builder.trait.level</source>
@@ -1429,10 +1501,28 @@
         <target>Link</target>
       </segment>
     </unit>
+    <unit id="builder.trait.picture">
+      <segment>
+        <source>builder.trait.picture</source>
+        <target>Picture of the hint</target>
+      </segment>
+    </unit>
+    <unit id="builder.trait.pictures">
+      <segment>
+        <source>builder.trait.pictures</source>
+        <target>Pictures of the gallery</target>
+      </segment>
+    </unit>
     <unit id="builder.trait.tab">
       <segment>
         <source>builder.trait.tab</source>
         <target>Open in a new tab</target>
+      </segment>
+    </unit>
+    <unit id="builder.trait.text">
+      <segment>
+        <source>builder.trait.text</source>
+        <target>Text of the hint</target>
       </segment>
     </unit>
     <unit id="builder.trait.topic">

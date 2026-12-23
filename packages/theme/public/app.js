@@ -105,14 +105,14 @@ document.addEventListener('click', event => {
 
 const TIP_GAP = 6;
 
-const placeTip = event => {
-    const tip = event.target.closest?.('.tip');
-    if (!tip) {
-        return;
-    }
+const TIP = '.tip-text';
 
-    const text = tip.querySelector('.tip-text');
-    const spot = tip.getBoundingClientRect();
+let tipped = null;
+let pointed = null;
+
+const placeTip = () => {
+    const text = tipped.querySelector(TIP);
+    const spot = tipped.getBoundingClientRect();
     const box = text.getBoundingClientRect();
     const above = spot.top - box.height - TIP_GAP;
 
@@ -120,8 +120,30 @@ const placeTip = event => {
     text.style.top = `${above < TIP_GAP ? spot.bottom + TIP_GAP : above}px`;
 };
 
-document.addEventListener('mouseover', placeTip);
-document.addEventListener('focusin', placeTip);
+const tip = owner => {
+    if (owner === tipped) {
+        return;
+    }
+    tipped?.querySelector(TIP)?.hidePopover();
+    tipped = owner;
+    if (tipped) {
+        tipped.querySelector(TIP).showPopover();
+        placeTip();
+    }
+};
+
+const tipOf = target => target.closest?.(`:has(> ${TIP})`) ?? null;
+
+document.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'touch' && event.target !== pointed) {
+        pointed = event.target;
+        tip(tipOf(pointed));
+    }
+});
+document.addEventListener('pointerdown', event => tip(tipOf(event.target)));
+document.addEventListener('focusin', event => event.target.matches(':focus-visible') && tip(tipOf(event.target)));
+document.addEventListener('keydown', event => event.key === 'Escape' && tip(null));
+document.addEventListener('scroll', event => tipped && event.target.contains(tipped) && placeTip(), {capture: true, passive: true});
 
 const follows = (follower, source) => (follower.dataset.own === undefined
     ? follower.defaultValue === source.defaultValue
@@ -571,7 +593,7 @@ const arrange = scope => scope.querySelectorAll('tbody[data-order]').forEach(bod
 
 const photos = scope => scope.querySelectorAll('[data-photos]').forEach(list => {
     if (!Sortable.get(list)) {
-        Sortable.create(list, {animation: ORDER_ANIMATION, filter: '[data-photo-drop]', preventOnFilter: false});
+        Sortable.create(list, {animation: ORDER_ANIMATION, filter: '[data-photo-drop], input', preventOnFilter: false});
     }
 });
 
@@ -833,9 +855,11 @@ document.addEventListener('click', event => {
     const drop = event.target.closest('[data-picture-drop]');
     if (drop) {
         const picture = drop.closest('[data-picture]');
-        picture.querySelector(':scope > input[type="hidden"]').value = '';
+        const name = picture.querySelector(':scope > input[type="hidden"]');
+        name.value = '';
         picture.querySelector('.picture-preview').hidden = true;
         drop.hidden = true;
+        name.dispatchEvent(new Event('change', {bubbles: true}));
     }
 });
 

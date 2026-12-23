@@ -32,6 +32,12 @@ html:has(.builder-page) { overflow: hidden; scrollbar-gutter: auto; }
 .builder-emblems { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr)); gap: 0.25rem; }
 .builder-emblems button { height: 3.5rem; }
 .builder-emblems svg { width: 2rem; height: 2rem; }
+.builder-hanging { max-width: 60rem; }
+.builder-slides { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.75rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.builder-slides:empty { display: none; }
+.builder-slide { display: grid; gap: 0.4rem; justify-items: start; cursor: grab; }
+.builder-slide img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border: 1px solid var(--border); border-radius: var(--radius); }
+.builder .gjs-trt-trait textarea { width: 100%; font-size: 13px; }
 .builder .gjs-block-category:not(:has(.gjs-block)), .builder-library:not(:has([data-library-own])) [data-pane="saved"] { display: none; }
 .builder .gjs-block[data-saved-block] { position: relative; padding-right: 1.75rem; overflow-wrap: anywhere; }
 .builder-unkeep { position: absolute; top: 0.25rem; right: 0.25rem; min-height: 0; padding: 0.15rem; border: 0; background: none; color: var(--text-muted); }

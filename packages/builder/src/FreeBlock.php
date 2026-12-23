@@ -35,12 +35,17 @@ final readonly class FreeBlock implements Block, Headed
     public const CIRCLE = 'circle';
     public const LEAD = 'lead';
     public const BOX = 'box';
+    public const GALLERY = 'gallery';
+    public const HINT = 'hint';
+    public const INTERVALS = [3, 5, 7, 10];
 
     private const KINDS = [
         self::TEXT => ['paragraphs' => true, 'level' => false],
         self::PICTURE => ['name' => true, 'alt' => false, 'link' => false, 'tab' => false, 'zoom' => false],
+        self::GALLERY => ['pictures' => true, 'interval' => false, 'zoom' => false],
         self::VIDEO => ['address' => true],
         self::ICON => ['icon' => true, 'link' => false, 'tab' => false],
+        self::HINT => ['icon' => true, 'text' => false, 'picture' => false],
         self::BUTTON => ['label' => true, 'link' => true, 'tab' => false],
         self::LINE => [],
         self::RECTANGLE => ['link' => false, 'tab' => false],
@@ -49,6 +54,7 @@ final readonly class FreeBlock implements Block, Headed
         self::BOX => ['items' => true, 'link' => false, 'tab' => false],
     ];
     private const RUN = ['text' => true, 'bold' => false, 'italic' => false, 'link' => false, 'tab' => false];
+    private const SLIDE = ['name' => true, 'caption' => false];
     private const DEPTH = 32;
     private const PHONE = '/^tel:\+?\d{3,15}$/';
     private const MAIL = 'mailto:';
@@ -192,7 +198,12 @@ final readonly class FreeBlock implements Block, Headed
             $refusal = self::linked($node, $within) ?? match ($kind) {
                 self::TEXT => \in_array($node['level'] ?? self::LEVELS[0], self::LEVELS, true) ? self::text($node['paragraphs'], $within) : new Refusal(t('builder.refusal.element')),
                 self::PICTURE => !\is_string($node['name']) || !\is_string($node['alt'] ?? '') ? new Refusal(t('builder.refusal.element'))
-                    : (null === $album->path($node['name']) ? new Refusal(t('builder.refusal.picture')) : null),
+                    : self::pictured($node['name'], $album),
+                self::GALLERY => match (true) {
+                    $within => new Refusal(t('builder.refusal.nested')),
+                    isset($node['interval']) && !\in_array($node['interval'], self::INTERVALS, true) => new Refusal(t('builder.refusal.element')),
+                    default => self::slides($node['pictures'], $album),
+                },
                 self::VIDEO => match (true) {
                     !\is_string($node['address']) => new Refusal(t('builder.refusal.element')),
                     $within => new Refusal(t('builder.refusal.nested')),
@@ -200,6 +211,13 @@ final readonly class FreeBlock implements Block, Headed
                     default => null,
                 },
                 self::ICON => \in_array($node['icon'], Icons::NAMES, true) ? null : new Refusal(t('builder.refusal.element')),
+                self::HINT => match (true) {
+                    !\in_array($node['icon'], Icons::NAMES, true) || !\is_string($node['text'] ?? '') || !\is_string($node['picture'] ?? '') => new Refusal(t('builder.refusal.element')),
+                    $within => new Refusal(t('builder.refusal.nested')),
+                    isset($node['picture']) => self::pictured($node['picture'], $album),
+                    '' === trim($node['text'] ?? '') => new Refusal(t('builder.refusal.hint')),
+                    default => null,
+                },
                 self::LEAD => match (true) {
                     !\is_string($node['topic'] ?? '') => new Refusal(t('builder.refusal.element')),
                     $within => new Refusal(t('builder.refusal.nested')),
@@ -215,6 +233,28 @@ final readonly class FreeBlock implements Block, Headed
         }
 
         return null;
+    }
+
+    private static function pictured(string $name, Album $album): ?Refusal
+    {
+        return null === $album->path($name) ? new Refusal(t('builder.refusal.picture')) : null;
+    }
+
+    private static function slides(mixed $slides, Album $album): ?Refusal
+    {
+        if (!\is_array($slides) || !array_is_list($slides)) {
+            return new Refusal(t('builder.refusal.element'));
+        }
+        foreach ($slides as $slide) {
+            if (!\is_array($slide) || !self::shaped($slide, self::SLIDE) || !\is_string($slide['name']) || !\is_string($slide['caption'] ?? '')) {
+                return new Refusal(t('builder.refusal.element'));
+            }
+            if (null !== ($refusal = self::pictured($slide['name'], $album))) {
+                return $refusal;
+            }
+        }
+
+        return [] === $slides ? new Refusal(t('builder.refusal.gallery')) : null;
     }
 
     private static function text(mixed $paragraphs, bool $within): ?Refusal
@@ -278,6 +318,21 @@ final readonly class FreeBlock implements Block, Headed
         return null;
     }
 
+    /** @return list<array{picture: array{src: string, width: int, height: int}, caption: string}> */
+    private static function hung(mixed $slides, Album $album): array
+    {
+        $hung = [];
+        foreach (\is_array($slides) ? $slides : [] as $slide) {
+            [$name, $caption] = \is_array($slide) ? [$slide['name'] ?? null, $slide['caption'] ?? ''] : [null, ''];
+            $picture = \is_string($name) ? $album->shown($name) : null;
+            if (null !== $picture && \is_string($caption)) {
+                $hung[] = ['picture' => $picture, 'caption' => $caption];
+            }
+        }
+
+        return $hung;
+    }
+
     /**
      * @param list<mixed> $nodes
      *
@@ -292,6 +347,8 @@ final readonly class FreeBlock implements Block, Headed
             }
             $shown[] = match ($node['kind'] ?? null) {
                 self::PICTURE => $node + ['picture' => \is_string($node['name'] ?? null) ? $album->shown($node['name']) : null, 'alt' => ''],
+                self::GALLERY => $node + ['slides' => self::hung($node['pictures'] ?? null, $album)],
+                self::HINT => ['picture' => \is_string($node['picture'] ?? null) ? $album->shown($node['picture']) : null] + $node + ['text' => ''],
                 self::VIDEO => $node + ['player' => \is_string($node['address'] ?? null) ? Video::player($node['address']) : null],
                 self::LEAD => $node + ['form' => $this->leads?->inline(\is_string($node['topic'] ?? null) ? $node['topic'] : null)],
                 self::BOX => ['items' => $this->shown(\is_array($node['items'] ?? null) ? array_values($node['items']) : [], $album)] + $node,

@@ -21,9 +21,11 @@ const RECTANGLE = 'free-rectangle';
 const CIRCLE = 'free-circle';
 const LEAD = 'free-lead';
 const BOX = 'free-box';
+const GALLERY = 'free-gallery';
+const HINT = 'free-hint';
 const FIGURES = new Set([RECTANGLE, CIRCLE]);
-const COMPACT = new Set([BUTTON, ICON, ...FIGURES]);
-const ELEMENTS = new Set([TEXT, PICTURE, VIDEO, LINE, ...COMPACT, LEAD, BOX]);
+const COMPACT = new Set([BUTTON, ICON, HINT, ...FIGURES]);
+const ELEMENTS = new Set([TEXT, PICTURE, GALLERY, VIDEO, LINE, ...COMPACT, LEAD, BOX]);
 const HOLDERS = new Set([BODY, BOX]);
 const SKIPPED = 'script, template, noscript';
 const SHEETS = 'link[rel="stylesheet"]';
@@ -76,9 +78,9 @@ const EDGES = {tc: 0, tr: 45, cr: 90, br: 135, bc: 180, bl: 225, cl: 270, tl: 31
 const CURSORS = ['ns-resize', 'nesw-resize', 'ew-resize', 'nwse-resize'];
 const TOOLS = 'canvas:tools:update';
 const STYLED = 'style:property:update';
-const CROPPED = new Set([PICTURE, VIDEO, RECTANGLE, BOX]);
+const CROPPED = new Set([PICTURE, GALLERY, VIDEO, RECTANGLE, BOX]);
 const EVEN = ['height', HEIGHT];
-const SHAPED = {[CIRCLE]: [...EVEN, 'border-radius'], [ICON]: EVEN};
+const SHAPED = {[CIRCLE]: [...EVEN, 'border-radius'], [ICON]: EVEN, [HINT]: EVEN};
 const SPAN = 480;
 const ARROWS = {left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1]};
 const LEAP = 10;
@@ -111,14 +113,22 @@ const ZOOM = 'data-zoom';
 const CLIP = 'address';
 const EMBLEM = 'icon';
 const TOPIC = 'topic';
+const SLIDES = 'pictures';
+const INTERVAL = 'interval';
+const ENLARGED = 'zoom';
+const WORDS = 'words';
+const SAMPLE = 'e1';
+const MARKED = 'circle-question-mark';
 const FLAG = 'flag';
+const LINES = 'lines';
+const PICKED = 'picked';
 const PROSE = 'prose';
 const HEADING = 'site-heading';
 const LEVEL = /^site-heading-(\d)$/;
 const NAMED = `h1.${HEADING}, h2.${HEADING}, .${HEADING}-1`;
 const TITLE = 'site-title';
 const AWAY = 'data-away';
-const HOVERED = {[TEXT]: LINK_HOVER, [PICTURE]: HOVER, [ICON]: HOVER, [BUTTON]: HOVER, [RECTANGLE]: HOVER, [CIRCLE]: HOVER, [BOX]: HOVER};
+const HOVERED = {[TEXT]: LINK_HOVER, [PICTURE]: HOVER, [ICON]: HOVER, [HINT]: HOVER, [BUTTON]: HOVER, [RECTANGLE]: HOVER, [CIRCLE]: HOVER, [BOX]: HOVER};
 
 const root = document.querySelector('[data-builder]');
 const blocks = JSON.parse(root.dataset.blocks);
@@ -128,6 +138,7 @@ const sectors = JSON.parse(root.dataset.style);
 const elements = JSON.parse(root.dataset.elements);
 const traits = JSON.parse(root.dataset.traits);
 const levels = JSON.parse(root.dataset.levels);
+const intervals = JSON.parse(root.dataset.intervals);
 const players = Object.entries(JSON.parse(root.dataset.players)).map(([pattern, player]) => [new RegExp(pattern), player]);
 const pictures = JSON.parse(root.dataset.pictures);
 const free = root.dataset.free;
@@ -141,6 +152,9 @@ const library = root.querySelector('[data-library]');
 const tiles = library.querySelector('[data-tiles]');
 const shelved = new Map();
 const emblems = root.querySelector('[data-emblems]');
+const hanging = root.querySelector('[data-hanging]');
+const hung = hanging.querySelector('[data-photos]');
+const galleries = new Map();
 const keeping = root.querySelector('[data-keeping]');
 const naming = keeping.querySelector('[data-keep-form]');
 const unkept = keeping.querySelector('[data-keep-refusal]');
@@ -171,6 +185,7 @@ let agreed = null;
 let leaving = false;
 let editing = null;
 let picking = null;
+let gathering = false;
 let fresh = 0;
 let adding = null;
 let kept = null;
@@ -247,11 +262,100 @@ const player = given => {
 
 const emblem = name => [...emblems.querySelector(`[data-emblem="${name}"]`).children].map(node => node.cloneNode(true));
 
-const lead = () => [...root.querySelector('[data-lead-drawing]').content.children]
-    .filter(node => !node.matches(SKIPPED))
-    .map(node => Object.assign(node.cloneNode(true), {inert: true}));
+const inert = nodes => nodes.filter(node => !node.matches(SKIPPED)).map(node => Object.assign(node.cloneNode(true), {inert: true}));
+
+const lead = () => inert([...root.querySelector('[data-lead-drawing]').content.children]);
 
 const picked = {type: 'button', name: EMBLEM, label: false, text: traits.icon, full: true, command: () => emblems.showModal()};
+
+const exhibited = (nodes, holder) => nodes.forEach(node => {
+    const own = node.kind === 'gallery' && holder.querySelector(`[${KEY}="${node.key}"]`);
+    if (own) {
+        galleries.set(JSON.stringify(node.pictures), [...own.children]);
+    }
+    exhibited(node.items ?? [], holder);
+});
+
+const exhibit = slides => inert(galleries.get(JSON.stringify(slides)) ?? []);
+
+const unexhibited = async slides => {
+    if (galleries.has(JSON.stringify(slides))) {
+        return '';
+    }
+    const nodes = [{kind: 'gallery', key: SAMPLE, pictures: slides}];
+    try {
+        const response = await send(loose.draw, {stored: JSON.stringify({elements: JSON.stringify(nodes)})});
+        const answer = await response.text();
+        if (!response.ok) {
+            return reason(answer);
+        }
+        exhibited(nodes, new DOMParser().parseFromString(JSON.parse(answer).html, 'text/html'));
+
+        return '';
+    } catch {
+        return root.dataset.failed;
+    }
+};
+
+const slide = ({name, caption = ''}) => {
+    const row = root.querySelector('[data-slide]').content.firstElementChild.cloneNode(true);
+    row.dataset.name = name;
+    row.querySelector('img').src = source(name) ?? '';
+    row.querySelector('input').value = caption;
+    hung.append(row);
+};
+
+const gather = () => {
+    gathering = true;
+    editor.AssetManager.open({accept: root.dataset.accept, select: asset => {
+        slide({name: asset.get('name')});
+        editor.AssetManager.close();
+    }});
+};
+
+const unhung = message => {
+    const line = hanging.querySelector('[data-hang-refusal]');
+    line.textContent = message;
+    line.hidden = !message;
+};
+
+const hang = () => {
+    unhung('');
+    hung.replaceChildren();
+    editor.getSelected().get(SLIDES).forEach(slide);
+    hanging.showModal();
+};
+
+const arranged = {type: 'button', name: SLIDES, label: false, text: traits.pictures, full: true, command: hang};
+
+const paced = {type: 'select', name: INTERVAL, label: traits.interval, options: intervals, changeProp: true};
+
+const enlarged = {
+    type: FLAG,
+    name: ENLARGED,
+    label: traits.zoom,
+    changeProp: true,
+    fits: () => true,
+    setValue: ({component, value}) => component.set({[ENLARGED]: value}),
+};
+
+const worded = {type: LINES, name: WORDS, label: traits.text, changeProp: true};
+
+const pictured = {type: PICKED, name: PHOTO, label: traits.picture, changeProp: true};
+
+const previewed = (holder, name) => {
+    const src = source(name);
+    const preview = holder.querySelector('.picture-preview');
+    const input = holder.querySelector(':scope > input[type="hidden"]');
+    input.value = name;
+    if (src) {
+        preview.querySelector('img').src = src;
+    }
+    preview.hidden = !src;
+    holder.querySelector('[data-picture-drop]').hidden = !src;
+
+    return input;
+};
 
 const drawing = (property, draw) => ({
     init() {
@@ -302,7 +406,9 @@ const element = node => {
         text: () => ({type: TEXT, attributes: {...own, class: role(node.level)}, components: markup(node.paragraphs)}),
         picture: () => ({type: PICTURE, attributes: {...own, ...linking(node), ...(node.zoom ? {[ZOOM]: ''} : {}), class: 'site-picture', alt: node.alt ?? ''}, ...(source(node.name) ? {src: source(node.name)} : {})}),
         video: () => ({type: VIDEO, attributes: {...own, class: 'site-free-video'}, [CLIP]: node.address}),
+        gallery: () => ({type: GALLERY, attributes: {...own, class: 'site-free-gallery'}, [SLIDES]: node.pictures, [INTERVAL]: String(node.interval ?? ''), [ENLARGED]: Boolean(node.zoom)}),
         icon: () => ({type: ICON, attributes: {...own, ...linking(node), class: 'site-free-icon'}, [EMBLEM]: node.icon}),
+        hint: () => ({type: HINT, attributes: {...own, class: 'site-free-icon site-free-hint'}, [EMBLEM]: node.icon, [WORDS]: node.text ?? '', [PHOTO]: node.picture ?? ''}),
         button: () => ({type: BUTTON, attributes: {...own, ...linking(node), class: 'button'}, components: [{type: 'textnode', content: node.label}]}),
         line: () => ({type: LINE, attributes: own}),
         rectangle: () => figure(RECTANGLE),
@@ -321,6 +427,8 @@ const framed = (node, items) => {
     }
     const own = {tagName: node.localName, attributes: {...attributes(node), ...(node.localName === 'details' ? {open: 'open'} : {})}};
     if (node.classList.contains(FREE_BODY)) {
+        exhibited(items, node);
+
         return {...own, type: BODY, components: items.map(element)};
     }
     if (node.hasAttribute(PATH)) {
@@ -632,9 +740,18 @@ const settle = component => ({
         editor.select(component);
         component.getTrait(CLIP).view.getInputElem().focus();
     },
+    [GALLERY]: () => {
+        editor.select(component);
+        hang();
+        gather();
+    },
     [ICON]: () => {
         editor.select(component);
         emblems.showModal();
+    },
+    [HINT]: () => {
+        editor.select(component);
+        component.getTrait(WORDS).view.getInputElem().focus();
     },
 })[component.get('type')]?.();
 
@@ -784,7 +901,9 @@ const nodeOf = component => {
         [TEXT]: () => ({kind: 'text', key, paragraphs: runs(component.getEl()), ...(levelOf(component) ? {level: Number(levelOf(component))} : {})}),
         [PICTURE]: () => ({kind: 'picture', key, name: named(component.get('src')), alt: own.alt ?? '', ...linked(own), ...(!own[LINK] && ZOOM in own ? {zoom: true} : {})}),
         [VIDEO]: () => ({kind: 'video', key, address: component.get(CLIP)}),
+        [GALLERY]: () => ({kind: 'gallery', key, pictures: component.get(SLIDES), ...(component.get(INTERVAL) ? {interval: Number(component.get(INTERVAL))} : {}), ...(component.get(ENLARGED) ? {zoom: true} : {})}),
         [ICON]: () => ({kind: 'icon', key, icon: component.get(EMBLEM), ...linked(own)}),
+        [HINT]: () => ({kind: 'hint', key, icon: component.get(EMBLEM), ...(component.get(WORDS) ? {text: component.get(WORDS)} : {}), ...(component.get(PHOTO) ? {picture: component.get(PHOTO)} : {})}),
         [BUTTON]: () => ({kind: 'button', key, label: component.getEl().textContent.trim(), link: '', ...linked(own)}),
         [LINE]: () => ({kind: 'line', key}),
         [RECTANGLE]: () => ({kind: 'rectangle', key, ...linked(own)}),
@@ -1076,6 +1195,8 @@ const setup = editor => {
     types.addType(PICTURE, {extend: 'image', isComponent: never, model: {defaults: {...placing, ...titled(PICTURE), traits: [{name: 'alt', label: traits.alt}, address, tabbed, zoomed]}}});
     types.addType(VIDEO, {isComponent: never, model: {defaults: {...placing, ...titled(VIDEO), tagName: 'div', droppable: false, [CLIP]: '', traits: [played]}}, view: drawing(CLIP, player)});
     types.addType(ICON, {isComponent: never, model: {defaults: {...placing, ...titled(ICON), tagName: 'div', droppable: false, traits: [picked, address, tabbed]}}, view: drawing(EMBLEM, emblem)});
+    types.addType(HINT, {isComponent: never, model: {defaults: {...placing, ...titled(HINT), tagName: 'div', droppable: false, [WORDS]: '', [PHOTO]: '', traits: [picked, worded, pictured]}}, view: drawing(EMBLEM, emblem)});
+    types.addType(GALLERY, {isComponent: never, model: {defaults: {...placing, ...titled(GALLERY), tagName: 'div', droppable: false, [SLIDES]: [], [INTERVAL]: '', [ENLARGED]: false, traits: [arranged, paced, enlarged]}}, view: drawing(SLIDES, exhibit)});
     types.addType(BUTTON, {extend: 'link', isComponent: never, model: {defaults: {...placing, ...titled(BUTTON), droppable: false, traits: [address, tabbed]}}});
     types.addType(LINE, {isComponent: never, model: {defaults: {...placing, ...titled(LINE), tagName: 'hr', void: true, droppable: false, traits: []}}});
     for (const type of FIGURES) {
@@ -1110,6 +1231,22 @@ const setup = editor => {
         onUpdate({elInput, trait, component}) {
             elInput.control.checked = trait.getValue();
             this.el.hidden = !trait.get('fits')(component.getAttributes());
+        },
+    });
+    editor.TraitManager.addType(LINES, {
+        createInput: () => Object.assign(document.createElement('textarea'), {rows: 4}),
+        onUpdate({elInput, trait}) {
+            elInput.value = trait.getValue();
+        },
+    });
+    editor.TraitManager.addType(PICKED, {
+        templateInput: '',
+        createInput: () => root.querySelector('[data-picture-field]').content.firstElementChild.cloneNode(true),
+        onChange() {
+            this.model.setValue(this.getInputElem().querySelector(':scope > input[type="hidden"]').value);
+        },
+        onUpdate({elInput, trait}) {
+            previewed(elInput, trait.getValue());
         },
     });
     editor.I18n.addMessages({[editor.I18n.getLocale()]: {traitManager: {traits: {attributes: {[LINK]: {placeholder: ADDRESSES}}}}}});
@@ -1176,6 +1313,7 @@ const setup = editor => {
     }});
     editor.on('modal', ({open, content}) => {
         if (!open) {
+            gathering = false;
             panel.close();
         } else if (!panel.open) {
             panel.querySelector('[data-pictures-body]').replaceChildren(content);
@@ -1186,7 +1324,13 @@ const setup = editor => {
     editor.on('asset:upload:start', () => {
         refusal.hidden = true;
     });
-    editor.on('asset:upload:response', ({data}) => pictures.push(...data));
+    editor.on('asset:upload:response', ({data}) => {
+        pictures.push(...data);
+        if (gathering) {
+            data.forEach(slide);
+            editor.AssetManager.close();
+        }
+    });
     editor.on('asset:upload:error', error => {
         refusal.textContent = reason(error);
         refusal.hidden = false;
@@ -1363,7 +1507,7 @@ const pieces = elements.filter(({offered}) => offered).map(({kind, label}) => ({
     media: glyphs[kind],
     attributes: {'data-element-kind': kind},
     category: root.dataset.elementsLabel,
-    content: element({kind, key: '', paragraphs: [[{text: label}]], name: '', address: '', icon: emblems.querySelector('[data-emblem]').dataset.emblem, label, link: kind === 'button' ? '/' : '', items: []}),
+    content: element({kind, key: '', paragraphs: [[{text: label}]], name: '', pictures: [], address: '', icon: kind === 'hint' ? MARKED : emblems.querySelector('[data-emblem]').dataset.emblem, label, link: kind === 'button' ? '/' : '', items: []}),
 }));
 
 const editor = grapesjs.init({
@@ -1377,7 +1521,7 @@ const editor = grapesjs.init({
     panels: {defaults: []},
     protectedCss: '',
     canvas: {styles: [...page.head.querySelectorAll(SHEETS)].map(link => link.href)},
-    canvasCss: `${root.dataset.base}@property ${VEIL}{syntax:"*";inherits:false;initial-value:none}[data-gjs-type="${BLOCK}"],[${KEY}]{mask-image:var(${VEIL})}[${KEY}].${HEADING}>p{margin:0}[${AWAY}] .${HEADING}{display:none}[${AWAY}]:not(.${TITLE}){padding-block:0}.${UNAVAILABLE}{padding:1rem;border:1px dashed;opacity:.6}.${FREE_BODY}:empty,[data-gjs-type="${BOX}"]:empty,[data-gjs-type="${VIDEO}"]:empty,[data-gjs-type="${LEAD}"]:empty{min-height:3rem;outline:1px dashed}[data-gjs-type="${VIDEO}"]>iframe{pointer-events:none}.${FREE_BODY}:empty{min-height:20rem}[${PATH}]{cursor:text}[${PATH}]:hover{outline:1px dashed;outline-offset:4px}[${PATH}][contenteditable]{outline:1px solid;outline-offset:4px;white-space:pre-wrap}`,
+    canvasCss: `${root.dataset.base}@property ${VEIL}{syntax:"*";inherits:false;initial-value:none}[data-gjs-type="${BLOCK}"],[${KEY}]{mask-image:var(${VEIL})}[${KEY}].${HEADING}>p{margin:0}[${AWAY}] .${HEADING}{display:none}[${AWAY}]:not(.${TITLE}){padding-block:0}.${UNAVAILABLE}{padding:1rem;border:1px dashed;opacity:.6}.${FREE_BODY}:empty,[data-gjs-type="${BOX}"]:empty,[data-gjs-type="${VIDEO}"]:empty,[data-gjs-type="${GALLERY}"]:empty,[data-gjs-type="${LEAD}"]:empty{min-height:3rem;outline:1px dashed}[data-gjs-type="${VIDEO}"]>iframe{pointer-events:none}.${FREE_BODY}:empty{min-height:20rem}[${PATH}]{cursor:text}[${PATH}]:hover{outline:1px dashed;outline-offset:4px}[${PATH}][contenteditable]{outline:1px solid;outline-offset:4px;white-space:pre-wrap}`,
     deviceManager: {default: screens[0].id, devices: screens.map(({id, media, width}) => ({id, name: id, width: `${width}px`, widthMedia: media ? `${media}px` : ''}))},
     mediaCondition: 'max-width',
     domComponents: {disableTextInnerChilds: child => !child.is(PASSAGE)},
@@ -1502,11 +1646,7 @@ const fit = id => {
 new ResizeObserver(() => fit(editor.getDevice())).observe(canvas);
 
 const chosen = asset => {
-    picking.querySelector(':scope > input[type="hidden"]').value = asset.get('name');
-    const preview = picking.querySelector('.picture-preview');
-    preview.querySelector('img').src = asset.getSrc();
-    preview.hidden = false;
-    picking.querySelector('[data-picture-drop]').hidden = false;
+    previewed(picking, asset.get('name')).dispatchEvent(new Event('change', {bubbles: true}));
     editor.AssetManager.close();
 };
 
@@ -1544,6 +1684,26 @@ emblems.addEventListener('click', event => {
     if (own) {
         editor.getSelected().set({[EMBLEM]: own.dataset.emblem});
         emblems.close();
+    }
+});
+
+hanging.querySelector('[data-gather]').addEventListener('click', gather);
+hanging.querySelector('[data-hang]').addEventListener('submit', async event => {
+    event.preventDefault();
+    const component = editor.getSelected();
+    const slides = [...hung.children].map(row => {
+        const caption = row.querySelector('input').value.trim();
+
+        return {name: row.dataset.name, ...(caption ? {caption} : {})};
+    });
+    const button = event.submitter;
+    button.disabled = true;
+    unhung(await unexhibited(slides));
+    button.disabled = false;
+    if (galleries.has(JSON.stringify(slides))) {
+        component.set({[SLIDES]: slides});
+        grow(component.closestType(BODY));
+        hanging.close();
     }
 });
 

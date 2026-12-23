@@ -187,6 +187,18 @@
         <target>Круг</target>
       </segment>
     </unit>
+    <unit id="builder.element.gallery">
+      <segment>
+        <source>builder.element.gallery</source>
+        <target>Галерея</target>
+      </segment>
+    </unit>
+    <unit id="builder.element.hint">
+      <segment>
+        <source>builder.element.hint</source>
+        <target>Подсказка</target>
+      </segment>
+    </unit>
     <unit id="builder.element.icon">
       <segment>
         <source>builder.element.icon</source>
@@ -263,6 +275,36 @@
       <segment>
         <source>builder.failed</source>
         <target>Страница не сохранена: проверьте связь и сохраните снова</target>
+      </segment>
+    </unit>
+    <unit id="builder.gallery.add">
+      <segment>
+        <source>builder.gallery.add</source>
+        <target>Добавить картинки</target>
+      </segment>
+    </unit>
+    <unit id="builder.gallery.caption">
+      <segment>
+        <source>builder.gallery.caption</source>
+        <target>Подпись</target>
+      </segment>
+    </unit>
+    <unit id="builder.gallery.next">
+      <segment>
+        <source>builder.gallery.next</source>
+        <target>Следующая картинка</target>
+      </segment>
+    </unit>
+    <unit id="builder.gallery.previous">
+      <segment>
+        <source>builder.gallery.previous</source>
+        <target>Предыдущая картинка</target>
+      </segment>
+    </unit>
+    <unit id="builder.gallery.slide">
+      <segment>
+        <source>builder.gallery.slide</source>
+        <target>Картинка {number}</target>
       </segment>
     </unit>
     <unit id="builder.gradient.place">
@@ -949,6 +991,18 @@
         <target>Молния</target>
       </segment>
     </unit>
+    <unit id="builder.interval.none">
+      <segment>
+        <source>builder.interval.none</source>
+        <target>Нет</target>
+      </segment>
+    </unit>
+    <unit id="builder.interval.seconds">
+      <segment>
+        <source>builder.interval.seconds</source>
+        <target>{seconds, plural, one {# секунда} few {# секунды} many {# секунд} other {# секунды}}</target>
+      </segment>
+    </unit>
     <unit id="builder.layers">
       <segment>
         <source>builder.layers</source>
@@ -1189,6 +1243,18 @@
         <target>Конструктор этого сайта не знает формат {format} файла проекта</target>
       </segment>
     </unit>
+    <unit id="builder.refusal.gallery">
+      <segment>
+        <source>builder.refusal.gallery</source>
+        <target>В галерее нет картинок: добавьте их либо удалите галерею</target>
+      </segment>
+    </unit>
+    <unit id="builder.refusal.hint">
+      <segment>
+        <source>builder.refusal.hint</source>
+        <target>Подсказка пустая: добавьте текст либо картинку</target>
+      </segment>
+    </unit>
     <unit id="builder.refusal.link">
       <segment>
         <source>builder.refusal.link</source>
@@ -1204,7 +1270,7 @@
     <unit id="builder.refusal.nested">
       <segment>
         <source>builder.refusal.nested</source>
-        <target>Контейнер со ссылкой нажимается целиком: уберите из него видео, форму заявки, ссылку либо увеличение элемента, либо снимите ссылку контейнера</target>
+        <target>Контейнер со ссылкой нажимается целиком: уберите из него видео, галерею, подсказку, форму заявки, ссылку либо увеличение элемента, либо снимите ссылку контейнера</target>
       </segment>
     </unit>
     <unit id="builder.refusal.pages">
@@ -1417,6 +1483,12 @@
         <target>Выбрать иконку</target>
       </segment>
     </unit>
+    <unit id="builder.trait.interval">
+      <segment>
+        <source>builder.trait.interval</source>
+        <target>Автопрокрутка</target>
+      </segment>
+    </unit>
     <unit id="builder.trait.level">
       <segment>
         <source>builder.trait.level</source>
@@ -1429,10 +1501,28 @@
         <target>Ссылка</target>
       </segment>
     </unit>
+    <unit id="builder.trait.picture">
+      <segment>
+        <source>builder.trait.picture</source>
+        <target>Картинка подсказки</target>
+      </segment>
+    </unit>
+    <unit id="builder.trait.pictures">
+      <segment>
+        <source>builder.trait.pictures</source>
+        <target>Картинки галереи</target>
+      </segment>
+    </unit>
     <unit id="builder.trait.tab">
       <segment>
         <source>builder.trait.tab</source>
         <target>Открывать в новой вкладке</target>
+      </segment>
+    </unit>
+    <unit id="builder.trait.text">
+      <segment>
+        <source>builder.trait.text</source>
+        <target>Текст подсказки</target>
       </segment>
     </unit>
     <unit id="builder.trait.topic">

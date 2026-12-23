@@ -35,7 +35,7 @@
     --tint-faint: light-dark(rgba(0, 0, 0, 0.02), rgba(255, 255, 255, 0.03));
     --row-hover: light-dark(#fafafa, rgba(255, 255, 255, 0.03));
     --backdrop: light-dark(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.65));
-    --tooltip-bg: light-dark(rgba(0, 0, 0, 0.85), #323a47);
+    --tooltip-bg: light-dark(#262626, #323a47);
     --toast-bg: light-dark(#222, #2a3140);
     --wash: linear-gradient(135deg, var(--info-soft) 0%, var(--bg) 100%);
     --glow: light-dark(oklch(from var(--brand) l c h / 0.14), oklch(from var(--brand) max(l, 0.72) c h / 0.18));
@@ -1446,14 +1446,12 @@ a[data-zoom] { cursor: zoom-in; }
 .tip.mark::before { content: "★"; }
 
 .tip-text {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 60;
-    display: none;
+    inset: 0 auto auto 0;
     width: max-content;
     max-width: 18rem;
+    margin: 0;
     padding: 0.5rem 0.7rem;
+    border: 0;
     font-size: 12px;
     font-weight: 400;
     line-height: 1.4;
@@ -1462,8 +1460,6 @@ a[data-zoom] { cursor: zoom-in; }
     background: var(--tooltip-bg);
     border-radius: var(--radius);
 }
-
-.tip:hover .tip-text, .tip:focus-visible .tip-text { display: block; }
 
 .secret { -webkit-text-security: disc; }
 .reveal-field { display: flex; align-items: center; gap: 0.4rem; }
@@ -1832,6 +1828,27 @@ h2.site-heading, .site-free .site-heading-2 { font-size: clamp(22px, 2.6vw, 28px
 .site-free-video > iframe { display: block; width: 100%; height: 100%; border: 0; }
 .site-free-icon { display: block; width: 4rem; aspect-ratio: 1; color: var(--primary-text); }
 .site-free-icon > svg { display: block; width: 100%; height: 100%; }
+button.site-free-hint, button.site-free-hint:hover { min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; cursor: help; }
+.site-free-hint > .tip-text { font-size: 14px; }
+.site-free-hint > .tip-text > * { display: block; max-width: 100%; height: auto; white-space: pre-line; }
+.site-free-hint > .tip-text > * + * { margin-top: 0.4rem; }
+.site-free-gallery { display: grid; grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); border-radius: var(--radius-lg); }
+.site-free-gallery:empty { aspect-ratio: 3 / 2; }
+.site-free-strip { grid-area: 1 / 1 / span 2; display: grid; grid-template-rows: subgrid; grid-auto-flow: column; grid-auto-columns: 100%; margin: 0; padding: 0; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; border-radius: inherit; list-style: none; }
+.site-free-strip > li { display: grid; grid-row: span 2; grid-template-rows: subgrid; margin: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.site-free-strip a { display: block; min-height: 0; }
+.site-free-strip img { display: block; width: 100%; height: 100%; min-height: 0; aspect-ratio: 3 / 2; object-fit: cover; }
+.site-free-strip p { margin: 0; padding-top: 0.5rem; text-align: center; overflow-wrap: anywhere; }
+button.site-free-arrow { grid-area: 1 / 1; place-self: center start; z-index: 1; width: 2.75rem; height: 2.75rem; margin: 0 0.75rem; padding: 0; border-radius: 50%; background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--text); }
+button.site-free-arrow:hover { background: var(--surface); }
+.site-free-arrow[data-step="1"] { justify-self: end; }
+.site-free-arrow > svg { width: 1.5rem; height: 1.5rem; }
+.site-free-dots { grid-area: 3 / 1; display: flex; flex-wrap: wrap; justify-content: center; margin-top: 0.5rem; }
+.site-free-dots > button { width: 1.5rem; height: 1.5rem; min-height: 0; padding: 0.45rem; border: 0; border-radius: 50%; background: currentColor content-box; color: inherit; opacity: 0.3; }
+.site-free-dots > button:hover { background: currentColor content-box; opacity: 0.6; }
+.site-free-dots > button[aria-current="true"] { opacity: 1; }
+@media (scripting: enabled) { .site-free-strip { scrollbar-width: none; } }
+@media (scripting: none) { .site-free-arrow, .site-free-dots { display: none; } }
 .site-free-picture { display: block; pointer-events: none; }
 .site-free-picture > img { pointer-events: auto; }
 .site-free-picture:focus-visible { outline: none; }

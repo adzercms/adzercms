@@ -121,6 +121,7 @@ final class EditorController extends AbstractController
             'elements' => array_map(fn (string $kind): array => ['kind' => $kind, 'label' => $this->translator->trans('builder.element.'.$kind), 'offered' => FreeBlock::LEAD !== $kind || null !== $lead], FreeBlock::kinds()),
             'lead' => $lead,
             'levels' => FreeBlock::LEVELS,
+            'intervals' => FreeBlock::INTERVALS,
             'players' => Video::PLAYERS,
             'icons' => Icons::NAMES,
         ]);

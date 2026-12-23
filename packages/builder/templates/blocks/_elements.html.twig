@@ -14,12 +14,16 @@
             {%- else -%}
                 {{ free.picture(item) }}
             {%- endif -%}
+        {%- elseif item.kind == 'gallery' and item.slides -%}
+            <div class="site-free-gallery" data-element="{{ item.key }}" role="group" aria-label="{{ 'builder.element.gallery'|trans }}" data-gallery{% if item.interval is defined %} data-interval="{{ item.interval }}"{% endif %}>{% include '@Builder/blocks/_gallery.html.twig' with {slides: item.slides, zoom: item.zoom is defined} only %}</div>
         {%- elseif item.kind == 'video' and item.player -%}
             <div class="site-free-video" data-element="{{ item.key }}"><iframe src="{{ item.player }}" title="{{ 'builder.element.video'|trans }}" loading="lazy" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe></div>
         {%- elseif item.kind == 'icon' and item.link is defined -%}
             <a class="site-free-icon" data-element="{{ item.key }}" href="{{ item.link }}"{{ free.away(item) }} aria-label="{{ item.link }}">{{ free.icon(item.icon) }}</a>
         {%- elseif item.kind == 'icon' -%}
             <div class="site-free-icon" data-element="{{ item.key }}">{{ free.icon(item.icon) }}</div>
+        {%- elseif item.kind == 'hint' -%}
+            <button type="button" class="site-free-icon site-free-hint" data-element="{{ item.key }}" aria-label="{{ item.text ?: 'builder.element.hint'|trans }}">{{ free.icon(item.icon) }}<span class="tip-text" popover="manual">{% if item.picture %}<img src="{{ item.picture.src }}" width="{{ item.picture.width }}" height="{{ item.picture.height }}" alt="" loading="lazy">{% endif %}{% if item.text %}<span>{{ item.text }}</span>{% endif %}</span></button>
         {%- elseif item.kind == 'button' -%}
             <a class="button" data-element="{{ item.key }}" href="{{ item.link }}"{{ free.away(item) }}>{{ item.label }}</a>
         {%- elseif item.kind == 'line' -%}

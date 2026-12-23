@@ -1448,6 +1448,125 @@ test.describe('a page of the site', () => {
         expect(JSON.parse(sent[0].blocks[0].values.elements)).toEqual([{ kind: 'icon', key: 'e1', icon: 'mail', link: 'mailto:hi@example.com' }]);
     });
 
+    test('[ACMS-BLD-0066][ACMS-BLD-0069][ACMS-FLOW-0022] a new gallery takes uploaded pictures at once and a chosen one, their order and captions go in its window, the canvas shows the server drawing, saving sends them with the autoplay and the enlarging', async ({ page }) => {
+        const root = page.locator('[data-builder]');
+        const blocks = JSON.parse(await root.getAttribute('data-blocks'));
+        const free = await root.getAttribute('data-free');
+        const types = JSON.parse(await root.getAttribute('data-types'));
+        test.skip(!types.some((one) => one.type === free), 'the instance has no free block');
+        const ready = canvas(page).locator(READY);
+        const body = ready.first().locator('.site-free-body');
+        const gallery = body.locator('> [data-element]');
+        const hanging = page.locator('[data-hanging]');
+        const slides = hanging.locator('[data-photos] > li');
+        const upload = await root.getAttribute('data-upload');
+        const dot = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+        await page.route((url) => url.pathname === upload, (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: ['one.webp', 'two.webp'].map((name) => ({ src: `${dot}#${name}`, name })) }) }));
+        const drawings = [];
+        await page.route((url) => url.pathname === types.find((one) => one.type === free).draw, (route) => {
+            const stored = JSON.parse(/name="stored"\r\n\r\n(.*)\r\n/.exec(route.request().postData())?.[1] ?? '{}');
+            if (!stored.elements) {
+                return route.continue();
+            }
+            const [{ key, pictures }] = JSON.parse(stored.elements);
+            drawings.push(pictures);
+            return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ html: `<section><div data-element="${key}"><ul class="site-free-strip" data-strip>${pictures.map(({ name }) => `<li><img src="${dot}" alt=""><p>${name}</p></li>`).join('')}</ul></div></section>` }) });
+        });
+
+        const head = await still(ready.first());
+        await drop(page, `[data-type="${free}"]`, { x: head.x + head.width / 2, y: head.y + head.height / 4 });
+        await expect(ready).toHaveCount(blocks.length + 1);
+        const room = await still(body);
+        await drop(page, '[data-element-kind="gallery"]', { x: room.x + 20, y: room.y + 20 });
+        const panel = page.locator('[data-pictures-panel]');
+        await expect(panel, 'a new gallery opens the pictures').toBeVisible();
+        await panel.locator('input[type="file"]').setInputFiles(['one.png', 'two.png'].map((name) => ({ name, mimeType: 'image/png', buffer: Buffer.from('picture') })));
+        await expect(panel).toBeHidden();
+        await expect(slides, 'every uploaded picture goes to the gallery').toHaveCount(2);
+        await hanging.locator('[data-gather]').click();
+        await panel.locator('.gjs-am-asset').filter({ has: page.locator('[style*="one.webp"]') }).first().click();
+        await expect(slides).toHaveCount(3);
+        await slides.nth(2).locator('[data-photo-drop]').click();
+        await expect(slides).toHaveCount(2);
+        await slides.nth(1).locator('input').fill('The yard');
+        const [from, to] = [await slides.nth(1).locator('img').boundingBox(), await slides.nth(0).locator('img').boundingBox()];
+        await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 10 });
+        await page.mouse.move(to.x + 4, to.y + to.height / 2, { steps: 5 });
+        await page.mouse.up();
+        await expect(slides.first(), 'dragging changes the order').toHaveAttribute('data-name', 'two.webp');
+        await hanging.locator('[data-hang] button[type="submit"]').click();
+        await expect(hanging).toBeHidden();
+        await expect(gallery.locator('[data-strip] > li')).toHaveText(['two.webp', 'one.webp']);
+        await expect.poll(() => gallery.locator('[data-strip] img').first().evaluate(({ clientWidth, clientHeight }) => Math.abs(clientWidth / clientHeight - 1.5)), 'a picture of a gallery keeps its shape').toBeLessThan(0.02);
+        await expect.poll(async () => {
+            const [placed, block] = [await gallery.boundingBox(), await ready.first().boundingBox()];
+            return block.y + block.height - placed.y - placed.height;
+        }, 'the block grows down to the captions').toBeGreaterThanOrEqual(-1);
+
+        await page.click('[data-undo]');
+        await expect(gallery.locator('[data-strip]'), 'undo returns the gallery before its window').toHaveCount(0);
+        await page.click('[data-redo]');
+        await expect(gallery.locator('[data-strip] > li')).toHaveCount(2);
+        expect(drawings, 'one state is drawn once').toHaveLength(1);
+
+        await gallery.click({ position: { x: 5, y: 5 } });
+        const { height } = await still(gallery);
+        const edge = await page.locator('.gjs-resizer-h-bc').boundingBox();
+        await pull(page, { x: edge.x + edge.width / 2, y: edge.y + edge.height / 2 }, { x: 0, y: -60 });
+        await expect.poll(async () => height - (await gallery.boundingBox()).height, 'the edge takes the height').toBeGreaterThan(50);
+        expect(await gallery.evaluate((node) => node.scrollHeight - node.clientHeight), 'a lower gallery keeps its captions inside').toBeLessThan(2);
+        await page.locator('[data-traits-panel] .gjs-trt-trait__wrp-interval select').selectOption('5');
+        await page.locator('[data-traits-panel] .gjs-trt-trait__wrp-zoom input').check();
+        const sent = await saving(page);
+        await page.click('[data-save-document]');
+        await expect(page.locator('[data-status]')).toHaveText('saved');
+        expect(JSON.parse(sent[0].blocks[0].values.elements)).toEqual([{ kind: 'gallery', key: 'e1', pictures: [{ name: 'two.webp', caption: 'The yard' }, { name: 'one.webp' }], interval: 5, zoom: true }]);
+    });
+
+    test('[ACMS-BLD-0068][ACMS-FLOW-0022] a new hint waits for its text, takes an icon and a picture of the panel, saving sends them', async ({ page }) => {
+        const root = page.locator('[data-builder]');
+        const blocks = JSON.parse(await root.getAttribute('data-blocks'));
+        const free = await root.getAttribute('data-free');
+        test.skip(!JSON.parse(await root.getAttribute('data-types')).some((one) => one.type === free), 'the instance has no free block');
+        const ready = canvas(page).locator(READY);
+        const body = ready.first().locator('.site-free-body');
+        const hint = body.locator('> [data-element]');
+        const upload = await root.getAttribute('data-upload');
+        await page.route((url) => url.pathname === upload, (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: [{ src: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7#plan', name: 'plan.webp' }] }) }));
+
+        const head = await still(ready.first());
+        await drop(page, `[data-type="${free}"]`, { x: head.x + head.width / 2, y: head.y + head.height / 4 });
+        await expect(ready).toHaveCount(blocks.length + 1);
+        const room = await still(body);
+        await drop(page, '[data-element-kind="hint"]', { x: room.x + 20, y: room.y + 20 });
+        await expect(hint.locator('svg')).toHaveCount(1);
+        const words = page.locator('[data-traits-panel] .gjs-trt-trait__wrp-words textarea');
+        await expect(words, 'a new hint waits for its text').toBeFocused();
+        await words.fill('Within a day\nby courier');
+        await words.press('Tab');
+        await page.locator('[data-traits-panel] .gjs-trt-trait__wrp-icon button').click();
+        await page.locator('[data-emblems] [data-emblem="truck"]').click();
+
+        const picture = page.locator('[data-traits-panel] [data-picture]');
+        const panel = page.locator('[data-pictures-panel]');
+        await picture.locator('[data-picture-pick]').click();
+        await panel.locator('input[type="file"]').setInputFiles({ name: 'plan.png', mimeType: 'image/png', buffer: Buffer.from('picture') });
+        await panel.locator('.gjs-am-asset').first().click();
+        await expect(panel).toBeHidden();
+        await expect(picture.locator('.picture-preview')).toBeVisible();
+        await picture.locator('[data-picture-drop]').click();
+        await expect(picture.locator('.picture-preview')).toBeHidden();
+        await page.click('[data-undo]');
+        await expect(picture.locator('.picture-preview'), 'undo returns the picture of the hint').toBeVisible();
+
+        const sent = await saving(page);
+        await page.click('[data-save-document]');
+        await expect(page.locator('[data-status]')).toHaveText('saved');
+        expect(JSON.parse(sent[0].blocks[0].values.elements)).toEqual([{ kind: 'hint', key: 'e1', icon: 'truck', text: 'Within a day\nby courier', picture: 'plan.webp' }]);
+    });
+
     test('[ACMS-BLD-0064][ACMS-FLOW-0022] a form of a request stands on the canvas as the visitor sees it, takes the width by its edge, saving sends its topic', async ({ page }) => {
         const root = page.locator('[data-builder]');
         const blocks = JSON.parse(await root.getAttribute('data-blocks'));

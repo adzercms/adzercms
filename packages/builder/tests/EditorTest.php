@@ -469,6 +469,51 @@ final class EditorTest extends SchemaTestCase
         );
     }
 
+    #[Group('ACMS-BLD-0066')]
+    #[Group('ACMS-BLD-0067')]
+    #[Group('ACMS-BLD-0068')]
+    #[Group('ACMS-BLD-0069')]
+    #[Group('ACMS-UI-0049')]
+    #[Group('ACMS-US-0077')]
+    public function testVisitorLeafsGalleryAndReadsHintOfFreeBlock(): void
+    {
+        [$page] = $this->page([]);
+        [$front, $yard, $plan] = array_map(fn (string $name): string => self::service(Pictures::class)->store($this->picture($name)), ['front.png', 'yard.png', 'plan.png']);
+        $editor = '/admin/pages/'.$page->getId().'/builder';
+        $builder = $this->client->request('GET', $editor)->filter('[data-builder]');
+        $sources = array_column(json_decode((string) $builder->attr('data-pictures'), true), 'src', 'name');
+        $gallery = ['kind' => 'gallery', 'key' => 'photos', 'pictures' => [['name' => $front, 'caption' => 'The "Front"'], ['name' => $yard]], 'interval' => FreeBlock::INTERVALS[0], 'zoom' => true];
+        $draw = array_column(json_decode((string) $builder->attr('data-types'), true), 'draw', 'type')[FreeBlock::KEY];
+        $this->post($draw, ['stored' => json_encode([FreeBlock::ELEMENTS => json_encode([$gallery])])]);
+        self::assertResponseIsSuccessful();
+        $drawn = new Crawler(json_decode((string) $this->client->getResponse()->getContent(), true)['html']);
+        self::assertCount(2, $drawn->filter('[data-element="photos"] [data-strip] > li'), 'the canvas takes the gallery the server draws');
+
+        $tree = [
+            $gallery,
+            ['kind' => 'gallery', 'key' => 'single', 'pictures' => [['name' => $plan]]],
+            ['kind' => 'hint', 'key' => 'terms', 'icon' => 'info', 'text' => 'Within a day', 'picture' => $plan],
+            ['kind' => 'hint', 'key' => 'map', 'icon' => 'map-pin', 'picture' => $plan],
+        ];
+        $this->post($editor, ['document' => json_encode(['version' => $builder->attr('data-version'), 'settings' => self::SETTINGS, 'blocks' => [['id' => null, 'type' => FreeBlock::KEY, 'values' => [FreeBlock::ELEMENTS => json_encode($tree)], 'style' => []]]])]);
+        self::assertResponseIsSuccessful();
+        self::assertNotNull(self::service(Pictures::class)->path($yard), 'a picture of a gallery stays with the page');
+
+        $shown = $this->client->request('GET', '/tariffs');
+        $photos = $shown->filter('[data-element="photos"]');
+        self::assertSame((string) FreeBlock::INTERVALS[0], $photos->attr('data-interval'));
+        self::assertSame(
+            [[$sources[$front], $sources[$front], 'The "Front"', null, 'The "Front"'], [$sources[$yard], $sources[$yard], '', self::phrase(t('builder.zoom')), '']],
+            $photos->filter('[data-strip] > li')->each(static fn (Crawler $slide): array => [$slide->filter('a[data-zoom]')->attr('href'), $slide->filter('img')->attr('src'), $slide->filter('img')->attr('alt'), $slide->filter('a')->attr('aria-label'), implode('', $slide->filter('p')->each(static fn (Crawler $caption): string => $caption->text()))]),
+        );
+        self::assertSame([['-1', '1'], ['true', 'false'], 1], [$photos->filter('[data-step]')->extract(['data-step']), $photos->filter('[data-dot]')->extract(['aria-current']), $photos->filter('script[type="module"][src*="gallery"]')->count()]);
+        self::assertSame([1, 0, 0, null], [$shown->filter('[data-element="single"] img')->count(), $shown->filter('[data-element="single"] :is(a, button)')->count(), $shown->filter('[data-element="single"] script')->count(), $shown->filter('[data-element="single"]')->attr('data-interval')], 'one picture needs no leafing');
+        self::assertSame(
+            [['Within a day', 'Within a day', [$sources[$plan]]], [self::phrase(t('builder.element.hint')), '', [$sources[$plan]]]],
+            $shown->filter('.site-free-hint')->each(static fn (Crawler $hint): array => [$hint->attr('aria-label'), trim($hint->filter('[popover]')->text()), $hint->filter('[popover] img')->extract(['src'])]),
+        );
+    }
+
     #[Group('ACMS-BLD-0064')]
     #[Group('ACMS-LEAD-0023')]
     #[Group('ACMS-CORE-1092')]
@@ -532,6 +577,8 @@ final class EditorTest extends SchemaTestCase
     #[Group('ACMS-BLD-0046')]
     #[Group('ACMS-BLD-0047')]
     #[Group('ACMS-BLD-0048')]
+    #[Group('ACMS-BLD-0066')]
+    #[Group('ACMS-BLD-0068')]
     #[DataProvider('trees')]
     public function testFreeBlockTakesOnlyElementsAttributesLinksAndPicturesOfItsLists(array $tree, string $reason): void
     {
@@ -562,6 +609,15 @@ final class EditorTest extends SchemaTestCase
         yield 'a video inside a box with a link' => [[['kind' => 'box', 'key' => 'side', 'link' => '/', 'items' => [['kind' => 'video', 'key' => 'clip', 'address' => 'https://vkvideo.ru/video-1_2']]]], 'builder.refusal.nested'];
         yield 'a request form inside a box with a link' => [[['kind' => 'box', 'key' => 'side', 'link' => '/', 'items' => [['kind' => 'lead', 'key' => 'order']]]], 'builder.refusal.nested'];
         yield 'an icon out of the list' => [[['kind' => 'icon', 'key' => 'mark', 'icon' => '../blocks/free.html.twig']], 'builder.refusal.element'];
+        yield 'a gallery without pictures' => [[['kind' => 'gallery', 'key' => 'photos', 'pictures' => []]], 'builder.refusal.gallery'];
+        yield 'a gallery picture out of the photos' => [[['kind' => 'gallery', 'key' => 'photos', 'pictures' => [['name' => 'gone.webp']]]], 'builder.refusal.picture'];
+        yield 'an attribute of a gallery picture out of the list' => [[['kind' => 'gallery', 'key' => 'photos', 'pictures' => [['name' => 'gone.webp', 'link' => '/']]]], 'builder.refusal.element'];
+        yield 'an autoplay out of the list' => [[['kind' => 'gallery', 'key' => 'photos', 'pictures' => [], 'interval' => 1]], 'builder.refusal.element'];
+        yield 'a gallery inside a box with a link' => [[['kind' => 'box', 'key' => 'side', 'link' => '/', 'items' => [['kind' => 'gallery', 'key' => 'photos', 'pictures' => []]]]], 'builder.refusal.nested'];
+        yield 'an empty hint' => [[['kind' => 'hint', 'key' => 'terms', 'icon' => 'info', 'text' => ' ']], 'builder.refusal.hint'];
+        yield 'a hint icon out of the list' => [[['kind' => 'hint', 'key' => 'terms', 'icon' => 'gone', 'text' => 'Terms']], 'builder.refusal.element'];
+        yield 'a hint picture out of the photos' => [[['kind' => 'hint', 'key' => 'terms', 'icon' => 'info', 'picture' => 'gone.webp']], 'builder.refusal.picture'];
+        yield 'a hint inside a box with a link' => [[['kind' => 'box', 'key' => 'side', 'link' => '/', 'items' => [['kind' => 'hint', 'key' => 'terms', 'icon' => 'info', 'text' => 'Terms']]]], 'builder.refusal.nested'];
         yield 'a picture out of the photos' => [[['kind' => 'picture', 'key' => 'photo', 'name' => 'gone.webp']], 'builder.refusal.picture'];
     }
 
