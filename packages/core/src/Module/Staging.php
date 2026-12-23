@@ -27,7 +27,7 @@ final readonly class Staging
 
     public function __construct(
         private Tree $tree,
-        private Sources $sources,
+        private Catalog $catalog,
         #[Autowire('%adzercms.files_dir%')]
         private string $files,
         private ?string $composer = null,
@@ -140,7 +140,7 @@ final readonly class Staging
             $repositories[\is_array($repository) && \is_string($repository['name'] ?? null) ? $repository['name'] : $key] = \is_array($repository) ? array_diff_key($repository, ['name' => true]) : $repository;
         }
         $entered = array_filter(array_keys($repositories), static fn (int|string $name): bool => Sources::entry((string) $name));
-        $entries = $this->sources->entries();
+        $entries = $this->catalog->entries();
         if (\count($entered) === \count($entries) && \array_slice($repositories, -\count($entries)) === $entries) {
             return;
         }

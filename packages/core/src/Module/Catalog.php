@@ -10,6 +10,7 @@ use AdzerCMS\Contracts\Module\Kind;
 use AdzerCMS\Core\Composer\Artifacts;
 use AdzerCMS\Core\Composer\Package;
 use AdzerCMS\Core\Composer\Repositories;
+use AdzerCMS\Core\Composer\Scope;
 use Composer\InstalledVersions;
 use Composer\Semver\Comparator;
 use Composer\Semver\VersionParser;
@@ -51,6 +52,12 @@ final readonly class Catalog
     public function row(string $name): ?CatalogRow
     {
         return array_values(array_filter($this->rows()['rows'], static fn (CatalogRow $row): bool => $name === $row->name))[0] ?? null;
+    }
+
+    /** @return array<string, array{type: string, url: string, only?: non-empty-list<string>}> */
+    public function entries(): array
+    {
+        return $this->sources->entries($this->scopes());
     }
 
     /** @return list<string> */
@@ -101,7 +108,7 @@ final readonly class Catalog
         }
         $store = $this->images->copied($store, $kept['extensions']);
         $marked = null === $marks ? $kept['marks'] : array_intersect_key($marks, $rows + array_flip(InstalledVersions::getInstalledPackagesByType(Registry::TYPE)));
-        $this->snapshot->write(self::SNAPSHOT, ['packages' => $rows, 'down' => $down, 'fingerprint' => $fingerprint, 'marks' => $marked, 'extensions' => $store], self::LIFETIME);
+        $this->snapshot->write(self::SNAPSHOT, ['packages' => $rows, 'down' => $down, 'fingerprint' => $fingerprint, 'marks' => $marked, 'extensions' => $store, 'scopes' => $this->scopes()], self::LIFETIME);
 
         return null === $marks ? [...$down, Marks::REGISTRY] : $down;
     }
@@ -228,7 +235,19 @@ final readonly class Catalog
         return hash('xxh128', serialize([$this->sources->fingerprint(), $installed, $this->store->url()]));
     }
 
-    /** @return array{at: ?\DateTimeImmutable, packages: array<string, array{package: Package, repository: string}>, down: list<string>, fingerprint: ?string, marks: array<string, list<string>>, extensions: ?StoreDocument} */
+    /** @return array<string, Scope> */
+    private function scopes(): array
+    {
+        $held = $this->held()['scopes'];
+        $scopes = [];
+        foreach ($this->sources->repositories() as $source) {
+            $scopes[$source->url] = $this->repositories->scope($source) ?? $held[$source->url] ?? new Scope();
+        }
+
+        return $scopes;
+    }
+
+    /** @return array{at: ?\DateTimeImmutable, packages: array<string, array{package: Package, repository: string}>, down: list<string>, fingerprint: ?string, marks: array<string, list<string>>, extensions: ?StoreDocument, scopes: array<string, Scope>} */
     private function held(): array
     {
         $held = $this->snapshot->read(self::SNAPSHOT);
@@ -254,6 +273,7 @@ final readonly class Catalog
             'fingerprint' => \is_string($taken['fingerprint'] ?? null) ? $taken['fingerprint'] : null,
             'marks' => $marks,
             'extensions' => ($taken['extensions'] ?? null) instanceof StoreDocument ? $taken['extensions'] : null,
+            'scopes' => \is_array($taken['scopes'] ?? null) ? array_filter($taken['scopes'], static fn (mixed $scope): bool => $scope instanceof Scope) : [],
         ];
     }
 

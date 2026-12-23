@@ -114,6 +114,26 @@ final class CatalogTest extends SchemaTestCase
         self::assertSame(['acme/shop', 'acme/till'], array_keys(self::offered()), 'the snapshot with an unavailable repository is taken again before a day');
     }
 
+    #[Group('ACMS-CORE-1282')]
+    public function testComposerAsksSourceOnlyForPackagesOfItsList(): void
+    {
+        $this->root = ['metadata-url' => '/p2/%package%.json'];
+        $catalog = self::service(Catalog::class);
+        $entries = ['empty list' => array_values($catalog->entries())];
+
+        $this->collection['available-packages'] = ['acme/paid'];
+        $this->collection['available-package-patterns'] = ['acme/kit-*'];
+        $entries['list'] = array_values($catalog->entries());
+
+        self::command('adzercms:modules')->execute([]);
+        $this->unavailable = [Opotopo::COLLECTION];
+        $entries['list of the snapshot'] = array_values($catalog->entries());
+
+        $packagist = ['type' => 'composer', 'url' => Repositories::PACKAGIST];
+        $listed = [['type' => 'composer', 'url' => Opotopo::COLLECTION, 'only' => ['acme/paid', 'acme/kit-*']], $packagist];
+        self::assertSame(['empty list' => [$packagist], 'list' => $listed, 'list of the snapshot' => $listed], $entries);
+    }
+
     #[Group('ACMS-CORE-0934')]
     public function testSnapshotIsTakenAgainOnceInstalledModulesChange(): void
     {

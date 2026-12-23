@@ -7,6 +7,7 @@ namespace AdzerCMS\Core\Module;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Composer\Artifacts;
 use AdzerCMS\Core\Composer\Repositories;
+use AdzerCMS\Core\Composer\Scope;
 use AdzerCMS\Core\Composer\Source;
 use AdzerCMS\Core\Entity\ModuleSource;
 use AdzerCMS\Core\Repository\ModuleSourceRepository;
@@ -113,15 +114,26 @@ final readonly class Sources
         return [] === $auth ? [] : [self::AUTH => json_encode($auth, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES)];
     }
 
-    /** @return array<string, array{type: string, url: string}> */
-    public function entries(): array
+    /**
+     * @param array<string, Scope> $scopes
+     *
+     * @return array<string, array{type: string, url: string, only?: non-empty-list<string>}>
+     */
+    public function entries(array $scopes): array
     {
         $entries = [] === $this->artifacts->archives() ? [] : [self::ZIP => ['type' => Artifacts::REPOSITORY, 'url' => $this->artifacts->directory]];
+        $urls = [];
         foreach ($this->own() as $source) {
-            $entries[self::OWN.$source->getId()] = ['type' => 'composer', 'url' => $source->getUrl()];
+            $urls[self::OWN.$source->getId()] = $source->getUrl();
         }
         foreach (self::BASE as $index => $url) {
-            $entries[self::BASE_ENTRY.$index] = ['type' => 'composer', 'url' => $url];
+            $urls[self::BASE_ENTRY.$index] = $url;
+        }
+        foreach ($urls as $name => $url) {
+            $only = ($scopes[$url] ?? null)?->only;
+            if ([] !== $only) {
+                $entries[$name] = ['type' => 'composer', 'url' => $url] + (null === $only ? [] : ['only' => $only]);
+            }
         }
 
         return $entries;

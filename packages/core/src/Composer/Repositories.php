@@ -25,6 +25,13 @@ final readonly class Repositories
     {
     }
 
+    public function scope(Source $source): ?Scope
+    {
+        $root = $this->root($source);
+
+        return null === $root ? null : Scope::of($root);
+    }
+
     /** @return list<string>|null */
     public function names(Source $source, string $type): ?array
     {
@@ -86,9 +93,10 @@ final readonly class Repositories
                 break;
             }
 
+            $scope = Scope::of($root);
             $responses = [];
             foreach (array_keys($pending) as $name) {
-                if (!self::holds($root, (string) $name)) {
+                if (!$scope->holds((string) $name)) {
                     continue;
                 }
                 try {
@@ -188,19 +196,6 @@ final readonly class Repositories
         $template = $root['metadata-url'] ?? null;
 
         return \is_string($template) && str_contains($template, self::NAME) ? self::absolute($repository, $template) : null;
-    }
-
-    /** @param array<mixed> $root */
-    private static function holds(array $root, string $name): bool
-    {
-        $listed = $root['available-packages'] ?? null;
-        $patterns = $root['available-package-patterns'] ?? null;
-        if (!\is_array($listed) && !\is_array($patterns)) {
-            return true;
-        }
-
-        return array_any(\is_array($listed) ? $listed : [], static fn (mixed $held): bool => \is_string($held) && 0 === strcasecmp($held, $name))
-            || array_any(\is_array($patterns) ? $patterns : [], static fn (mixed $pattern): bool => \is_string($pattern) && 1 === preg_match('{^'.str_replace('\*', '.*', preg_quote($pattern)).'$}i', $name));
     }
 
     /** @return array<mixed>|null */

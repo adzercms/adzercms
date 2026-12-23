@@ -143,6 +143,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- A module source without the packages of the site no longer stops an update when it is silent: Composer asks a source with a package list only for the packages of that list, a source with an empty list is left out. Before, Composer took an empty list for no list and asked the source for every package of the site
 - The output of a module operation wraps in the admin panel: before, a long line of it made the page wider than the screen of a phone
 - A module operation whose process is gone after the transfer ends as done: the operation keeps the build it switches the site to, and a site on that build is updated. Before, such an operation always ended as interrupted, although the site already ran the new version
 - Removal of a module with pages of its own ends as done: before, the process that had taken its package away recorded the outcome itself, failed on a class of the module, and the operation stood running and then failed. The outcome of an operation with Composer is recorded by a console started after the transfer. `Handover` of the core gets `report()`
