@@ -71,3 +71,8 @@ html:has(.builder-page) { overflow: hidden; scrollbar-gutter: auto; }
 .builder .gjs-sm-layer-preview-cnt { background-image: linear-gradient(var(--gradient-stops)); }
 .builder .gjs-sm-btn { padding: 0.4rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius); background-color: var(--surface); color: var(--text); text-shadow: none; box-shadow: none; font-size: 13px; }
 .builder .gjs-sm-btn:hover { border-color: var(--primary); color: var(--primary-text); }
+
+@media (max-width: 900px) {
+    .builder { grid-template-areas: "bar bar" "canvas canvas" "side style"; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 3fr) minmax(0, 2fr); }
+    .builder-side, .builder-style { border-top: 1px solid var(--border); }
+}

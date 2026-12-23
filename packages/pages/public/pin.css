@@ -1,0 +1,14 @@
+@media screen {
+    :root {
+        padding-bottom: var(--pinned-bottom, 0px);
+        scroll-padding-block: calc(var(--pinned, 0px) + var(--pinned-top, 0px)) var(--pinned-bottom, 0px);
+    }
+
+    [data-pin]:not([data-pinned='true']) { visibility: hidden; }
+    [data-pin='top']:not([data-pinned='true']) { translate: 0 -100%; }
+    [data-pin='bottom']:not([data-pinned='true']) { translate: 0 100%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-pinned] { transition: translate 0.3s ease-out, visibility 0.3s; }
+}

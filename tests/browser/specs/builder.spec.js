@@ -117,6 +117,18 @@ test.describe('a page of the site', () => {
         await expect(page.locator('[data-layers] .gjs-layer-name:visible'), 'the layers are the page and its blocks').toHaveText([/./, ...blocks.map((block) => block.label)]);
     });
 
+    test('[ACMS-BLD-0001][ACMS-UI-0045][ACMS-FLOW-0022] the editor fits the screen of a phone: the canvas over the panels', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await canvas(page).locator(READY).first().click();
+        const [shown, blocks, design] = await Promise.all(['[data-canvas]', '.builder-side', '.builder-style'].map((part) => page.locator(part).boundingBox()));
+
+        expect([shown.x, shown.width], 'the canvas takes the width of the screen').toEqual([0, 390]);
+        expect([blocks.y, design.y], 'the panels stand side by side under the canvas').toEqual([shown.y + shown.height, shown.y + shown.height]);
+        expect(design.x + design.width).toBeLessThanOrEqual(390);
+        expect(design.y + design.height).toBeLessThanOrEqual(844);
+        await expect(page.locator('[data-style-panel]')).toBeVisible();
+    });
+
     test('[ACMS-BLD-0039][ACMS-PAGE-0032][ACMS-FLOW-0022] a screen width of the bar gives the canvas a page of that width, one wider than the canvas is shown whole', async ({ page }) => {
         const frame = page.locator('iframe.gjs-frame');
         const screens = JSON.parse(await page.locator('[data-builder]').getAttribute('data-screens'));
@@ -1094,6 +1106,36 @@ test.describe('a page of the site', () => {
         await expect(page.locator('[data-status]')).toHaveText('saved');
         expect(await plays(), 'selecting the block plays nothing').toHaveLength(2);
         expect(sent[0].blocks[0].style).toMatchObject({ '': { desktop: { '--appear': 'rise', 'animation-delay': '0.3s' } } });
+    });
+
+    test('[ACMS-PAGE-0054][ACMS-BLD-0071][ACMS-FLOW-0022] a block takes its edge and the scroll before its show from the panel, the canvas keeps it at its place, a window and an element take none', async ({ page }) => {
+        const block = canvas(page).locator(READY).first();
+        const sector = page.locator('[data-style-panel] .gjs-sm-sector__pin');
+        const edge = sector.locator('.gjs-sm-property__--pin select');
+        const after = sector.locator('.gjs-sm-property__--pin-after input');
+        const framed = page.locator('[data-traits-panel] .gjs-trt-trait__wrp-data-framed input');
+
+        await block.click();
+        const place = await still(block);
+        await sector.locator('.gjs-sm-sector-title').click();
+        await expect(after, 'the scroll goes with a chosen edge only').toBeHidden();
+        await edge.selectOption('bottom');
+        await after.fill('400');
+        await after.press('Enter');
+        await expect(block, 'the canvas keeps the block at its place').not.toHaveCSS('position', 'fixed');
+        await stands(block, place, 'the block stands where it stood');
+
+        await framed.check();
+        await expect(sector, 'a window is not pinned').toBeHidden();
+        await framed.uncheck();
+        await expect(edge).toHaveValue('bottom');
+        await canvas(page).locator('[data-element]').first().click();
+        await expect(sector, 'an element is not pinned').toBeHidden();
+
+        const sent = await saving(page);
+        await page.click('[data-save-document]');
+        await expect(page.locator('[data-status]')).toHaveText('saved');
+        expect(sent[0].blocks[0].style).toMatchObject({ '': { desktop: { '--pin': 'bottom', '--pin-after': '400px' } } });
     });
 
     test('[ACMS-BLD-0070][ACMS-PAGE-0049][ACMS-PAGE-0051][ACMS-PAGE-0053][ACMS-FLOW-0022] a block takes a name and becomes a window with its shade, a link offers the names of the page, a copy takes a name of its own', async ({ page }) => {

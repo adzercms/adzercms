@@ -505,6 +505,18 @@
         <target>Затемнение картинки</target>
       </segment>
     </unit>
+    <unit id="pages.style.--pin">
+      <segment>
+        <source>pages.style.--pin</source>
+        <target>Край окна</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.--pin-after">
+      <segment>
+        <source>pages.style.--pin-after</source>
+        <target>Показать после прокрутки</target>
+      </segment>
+    </unit>
     <unit id="pages.style.--visibility">
       <segment>
         <source>pages.style.--visibility</source>
@@ -629,6 +641,12 @@
       <segment>
         <source>pages.style.group.decoration</source>
         <target>Рамка и тень</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.group.pin">
+      <segment>
+        <source>pages.style.group.pin</source>
+        <target>Закрепление при прокрутке</target>
       </segment>
     </unit>
     <unit id="pages.style.group.place">

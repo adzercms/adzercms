@@ -83,6 +83,6 @@ test('[ACMS-PAGE-0050][ACMS-UI-0206][ACMS-US-0070] a link to a block of the page
     await link.click();
     await inner.click();
     await expect(window).toBeHidden();
-    const header = await page.locator('.site-header').boundingBox();
-    await expect.poll(async () => Math.abs((await target.boundingBox()).y - header.height), 'the block stands under the header').toBeLessThan(2);
+    const above = await page.locator('.site-header').evaluate((header) => header.offsetHeight + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pinned-top')) || 0));
+    await expect.poll(async () => Math.abs((await target.boundingBox()).y - above), 'the block stands under the header and the pinned block').toBeLessThan(2);
 });

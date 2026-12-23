@@ -15,6 +15,8 @@ enum Property: string implements Titled
     public const HIDDEN = 'hidden';
     public const SHOWN = 'shown';
     public const STATIC = 'none';
+    public const TOP = 'top';
+    public const BOTTOM = 'bottom';
     public const FACES = ['--font', '--font-display'];
 
     private const NUMBER = '\d{1,4}(?:\.\d{1,2})?';
@@ -84,6 +86,8 @@ enum Property: string implements Titled
     case Visibility = '--visibility';
     case Appearance = '--appear';
     case AppearanceDelay = 'animation-delay';
+    case Pin = '--pin';
+    case PinAfter = '--pin-after';
     case Backdrop = '--backdrop';
 
     public function label(): TranslatableInterface
@@ -102,7 +106,7 @@ enum Property: string implements Titled
             self::Color, self::Background, self::Overlay, self::BorderColor, self::Backdrop => Kind::Color,
             self::Picture => Kind::Picture,
             self::Position, self::FontWeight, self::FontStyle, self::TextAlign, self::TextTransform, self::TextDecoration, self::BorderStyle,
-            self::PictureSize, self::PicturePosition, self::PictureRepeat, self::PictureScroll, self::Visibility, self::Appearance => Kind::Choice,
+            self::PictureSize, self::PicturePosition, self::PictureRepeat, self::PictureScroll, self::Visibility, self::Appearance, self::Pin => Kind::Choice,
             self::Opacity => Kind::Fraction,
             self::Layer => Kind::Order,
             self::Transition, self::AppearanceDelay => Kind::Time,
@@ -127,6 +131,7 @@ enum Property: string implements Titled
             self::Width, self::MaxWidth, self::Height, self::MinHeight => Group::Size,
             self::Visibility => Group::Visibility,
             self::Appearance, self::AppearanceDelay => Group::Appearance,
+            self::Pin, self::PinAfter => Group::Pin,
             self::Backdrop => Group::Window,
         };
     }
@@ -153,6 +158,7 @@ enum Property: string implements Titled
             self::MaxWidth => ['none'],
             self::Visibility => [self::HIDDEN, self::SHOWN],
             self::Appearance => [self::STATIC, 'fade', 'rise', 'fall', 'from-left', 'from-right', 'zoom'],
+            self::Pin => [self::STATIC, self::TOP, self::BOTTOM],
             default => [],
         };
     }
@@ -162,6 +168,7 @@ enum Property: string implements Titled
     {
         return match (true) {
             self::LineHeight === $this => ['', ...self::UNITS],
+            self::PinAfter === $this => [self::PIXELS, 'vh'],
             Kind::Length === $this->kind() => self::UNITS,
             Kind::Time === $this->kind() => [self::SECONDS],
             self::GradientAngle === $this, self::Rotation === $this => [self::DEGREES],

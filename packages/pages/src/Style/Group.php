@@ -19,6 +19,7 @@ enum Group: string implements Titled
     case Size = 'size';
     case Visibility = 'visibility';
     case Appearance = 'appearance';
+    case Pin = 'pin';
     case Window = 'window';
 
     public function label(): TranslatableInterface
@@ -30,7 +31,7 @@ enum Group: string implements Titled
     {
         return match ($this) {
             self::Place => !$block,
-            self::Window => $block,
+            self::Pin, self::Window => $block,
             default => true,
         };
     }

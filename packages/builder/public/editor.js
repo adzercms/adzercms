@@ -93,6 +93,7 @@ const SHOWN = 'shown';
 const LOOKS = {[HIDDEN]: 'linear-gradient(#0006,#0006)', [SHOWN]: 'none'};
 const APPEAR = '--appear';
 const DELAY = 'animation-delay';
+const NEEDS = {[DELAY]: APPEAR, '--pin-after': '--pin'};
 const APPEARING = 'data-appearing';
 const DISPLAY = 'display';
 const LAYERS = {raise: at => at + 1, lower: at => at - 1, front: (at, last) => last, back: () => 0};
@@ -131,6 +132,7 @@ const AWAY = 'data-away';
 const NAME = 'data-name';
 const WINDOW = 'data-framed';
 const FRAMED = 'window';
+const PINNED = 'pin';
 const ANCHORS = 'builder-anchors';
 const HOVERED = {[TEXT]: LINK_HOVER, [PICTURE]: HOVER, [ICON]: HOVER, [HINT]: HOVER, [BUTTON]: HOVER, [RECTANGLE]: HOVER, [CIRCLE]: HOVER, [BOX]: HOVER};
 
@@ -168,8 +170,10 @@ const byCarrier = Object.fromEntries(listed.map(one => [one.carrier, one]));
 byProperty[VEIL].keywords.forEach(word => Object.assign(word, {css: LOOKS[word.id]}));
 const painters = listed.filter(({kind}) => [PHOTO, GRADIENT].includes(kind)).map(({carrier}) => carrier);
 const gradient = listed.find(({kind}) => kind === GRADIENT).carrier;
-const placement = sectors.find(({id}) => id === PLACE).properties.map(({property}) => property);
-const framing = sectors.find(({id}) => id === FRAMED).properties.map(({carrier}) => carrier);
+const grouped = group => sectors.find(({id}) => id === group).properties.map(({carrier}) => carrier);
+const placement = grouped(PLACE);
+const framing = grouped(FRAMED);
+const pinning = grouped(PINNED);
 const cast = JSON.parse(root.dataset.shadow);
 const faces = JSON.parse(root.dataset.faces);
 const anchors = new Set(blocks.map(block => block.anchor));
@@ -602,7 +606,8 @@ const field = ({carrier, label, kind, keywords, units, signed, still, hovers}) =
     isVisible: ({component, sector}) => (editor.SelectorManager.getState() ? hovers : still && !component.get('unstylable')?.includes(carrier))
         && (![ANGLE, STOPS].includes(kind) || sector.getProperty(gradient).getProperty(SHAPE).getValue().includes(`var(${carrier})`))
         && (!framing.includes(carrier) || windowed(component))
-        && (carrier !== DELAY || !['', 'none'].includes(sector.getProperty(APPEAR).getValue())),
+        && (!pinning.includes(carrier) || (component.get('type') === BLOCK && !windowed(component)))
+        && (!NEEDS[carrier] || !['', 'none'].includes(sector.getProperty(NEEDS[carrier]).getValue())),
     ...{
         color: {type: 'color', colorPicker: {showAlpha: true}},
         choice: {type: 'select', options: options(keywords)},

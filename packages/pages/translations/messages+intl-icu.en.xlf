@@ -505,6 +505,18 @@
         <target>Picture shade</target>
       </segment>
     </unit>
+    <unit id="pages.style.--pin">
+      <segment>
+        <source>pages.style.--pin</source>
+        <target>Edge</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.--pin-after">
+      <segment>
+        <source>pages.style.--pin-after</source>
+        <target>Show after scrolling</target>
+      </segment>
+    </unit>
     <unit id="pages.style.--visibility">
       <segment>
         <source>pages.style.--visibility</source>
@@ -629,6 +641,12 @@
       <segment>
         <source>pages.style.group.decoration</source>
         <target>Border and shadow</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.group.pin">
+      <segment>
+        <source>pages.style.group.pin</source>
+        <target>Pinning on scroll</target>
       </segment>
     </unit>
     <unit id="pages.style.group.place">

@@ -183,6 +183,47 @@ final class StyleTest extends SchemaTestCase
         self::assertEqualsCanonicalizing(array_map(Property::Appearance->css(...), Property::Appearance->keywords()), [Property::STATIC, ...$drawn[1]]);
     }
 
+    #[Group('ACMS-PAGE-0054')]
+    #[Group('ACMS-PAGE-0055')]
+    #[Group('ACMS-US-0070')]
+    public function testPinnedBlockKeepsToItsEdgeByScreensAndBringsItsScriptOnlyToThePageThatHasIt(): void
+    {
+        $block = $this->block();
+        $restyle = function (array $rules) use ($block): void {
+            $style = BlockStyle::rules($rules, null);
+            self::assertIsArray($style);
+            $block->restyle($style);
+            $this->em->flush();
+        };
+        $brought = fn (): int => $this->client->request('GET', '/')->filter('head link[href*="/pages/pin"], head script[src*="/pages/pin"][blocking="render"]')->count();
+
+        $block->mark('bar', true);
+        $restyle(['' => ['desktop' => ['--pin' => 'top']]]);
+        self::assertSame(0, $brought(), 'a window of the page is not pinned');
+        self::assertStringNotContainsString('position:', $this->client->getCrawler()->filter('head style')->last()->text());
+
+        $block->mark('', false);
+        $restyle(['' => [
+            'desktop' => ['--pin' => 'top', 'background-color' => '#112233'],
+            'tablet' => ['--pin-after' => '50vh'],
+            'phone' => ['--pin' => 'bottom'],
+            'phone-narrow' => ['--pin' => 'none'],
+        ]]);
+        self::assertSame(2, $brought());
+
+        $selector = '#block-'.$block->getId();
+        $ground = ';z-index:20;background-color:var(--surface)}}';
+        [$tablet, $phone, $narrow] = array_map(static fn (Screen $screen): int => (int) $screen->width(), [Screen::Tablet, Screen::Phone, Screen::PhoneNarrow]);
+        self::assertSame(BlockStyle::BASE
+            .'@media screen and (width>'.$tablet.'px){'.$selector.'{position:sticky;top:var(--pinned,0px)'.$ground
+            .'@media screen and (max-width:'.$tablet.'px) and (width>'.$phone.'px){'.$selector.'{position:fixed;inset:var(--pinned,0px) 0 auto'.$ground
+            .'@media screen and (max-width:'.$phone.'px) and (width>'.$narrow.'px){'.$selector.'{position:fixed;inset:auto 0 0'.$ground
+            .$selector.'{--pin:top;background-color:#112233}'
+            .'@media (max-width:'.$tablet.'px){'.$selector.'{--pin-after:50vh}}'
+            .'@media (max-width:'.$phone.'px){'.$selector.'{--pin:bottom}}'
+            .'@media (max-width:'.$narrow.'px){'.$selector.'{--pin:none}}', $this->client->getCrawler()->filter('head style')->last()->text(), 'the background of the owner goes over the ground of a pinned block');
+    }
+
     #[Group('ACMS-PAGE-0045')]
     #[Group('ACMS-UI-0205')]
     #[Group('ACMS-US-0070')]
@@ -237,6 +278,8 @@ final class StyleTest extends SchemaTestCase
         yield 'placement outside its words' => [['title' => ['desktop' => ['position' => 'fixed']]]];
         yield 'place of the block itself' => [['' => ['desktop' => ['left' => '10%']]]];
         yield 'shade of a window at an element' => [['title' => ['desktop' => ['--backdrop' => '#000000']]]];
+        yield 'pinning of an element' => [['title' => ['desktop' => ['--pin' => 'top']]]];
+        yield 'scroll before the show outside its units' => [['' => ['desktop' => ['--pin-after' => '10%']]]];
         yield 'rotation of the block itself' => [['' => ['desktop' => ['rotate' => '10deg']]]];
         yield 'rotation of the state' => [['title:hover' => ['desktop' => ['rotate' => '10deg']]]];
         yield 'shadow without its color' => [['' => ['desktop' => ['box-shadow' => '0px 4px 20px 0px']]]];

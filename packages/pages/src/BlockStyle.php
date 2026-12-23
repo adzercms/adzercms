@@ -23,10 +23,13 @@ final class BlockStyle
         .'@property --gradient-stops{syntax:"*";inherits:false;initial-value:transparent,transparent}'
         .'@property --gradient{syntax:"*";inherits:false;initial-value:none}'
         .'@property --picture{syntax:"*";inherits:false;initial-value:none}'
-        .'@property --appear{syntax:"*";inherits:false;initial-value:none}';
+        .'@property --appear{syntax:"*";inherits:false;initial-value:none}'
+        .'@property --pin{syntax:"*";inherits:false;initial-value:none}'
+        .'@property --pin-after{syntax:"<length>";inherits:false;initial-value:0px}';
     public const PAINT = 'var(--gradient),linear-gradient(var(--overlay),var(--overlay)),var(--picture)';
     private const IMAGE = 'background-image';
     private const POINTED = '(hover:hover)';
+    private const PINNED = 20;
 
     /**
      * @param array<mixed> $rules
@@ -94,6 +97,12 @@ final class BlockStyle
         return array_any($blocks, static fn (BlockRecord $block): bool => [] !== array_diff(self::values($block->getStyle(), Property::Appearance), [Property::STATIC]));
     }
 
+    /** @param list<BlockRecord> $blocks */
+    public static function pins(array $blocks): bool
+    {
+        return array_any($blocks, static fn (BlockRecord $block): bool => !$block->isWindowed() && [] !== array_diff(self::values($block->getStyle(), Property::Pin), [Property::STATIC]));
+    }
+
     /**
      * @param array<string, array<string, array<string, string>>> $style
      *
@@ -121,6 +130,7 @@ final class BlockStyle
         $still = [];
         $hovered = [];
         $hidden = [];
+        $pinned = [];
         foreach ($blocks as $block) {
             foreach ($block->getStyle() as $target => $screens) {
                 [$element, $state] = self::parted($target);
@@ -131,13 +141,22 @@ final class BlockStyle
                     $still[$screen] = ($still[$screen] ?? '').self::rule($selector, array_diff_key($lasting, $around), $album).self::rule(':has(>'.$selector.')', $around, $album);
                     $hovered[$screen] = ($hovered[$screen] ?? '').self::rule($selector.':hover', array_diff_key($properties, $lasting), $album);
                 }
-                foreach ($shown && self::BLOCK === $element ? [] : self::absences($screens) as $range) {
-                    $hidden[$range] = ($hidden[$range] ?? '').$selector.'{display:none}';
+                if ($shown && self::BLOCK === $element) {
+                    continue;
+                }
+                foreach (self::spans($screens, self::absence(...)) as [$range, $rules]) {
+                    $hidden[$range] = ($hidden[$range] ?? '').$selector.$rules;
+                }
+                foreach ($block->isWindowed() ? [] : self::spans($screens, self::pin(...), ['screen']) as [$range, $rules]) {
+                    $pinned[$range] = ($pinned[$range] ?? '').$selector.$rules;
                 }
             }
         }
 
         $css = '';
+        foreach ($pinned as $range => $rules) {
+            $css .= self::sheet($range, $rules);
+        }
         foreach (Screen::cases() as $screen) {
             $limit = self::limit($screen);
             $css .= self::sheet(self::all($limit), $still[$screen->value] ?? '').self::sheet(self::all([...$limit, self::POINTED]), $hovered[$screen->value] ?? '');
@@ -150,25 +169,49 @@ final class BlockStyle
     }
 
     /**
-     * @param array<string, array<string, string>> $screens
+     * @param array<string, array<string, string>>    $screens
+     * @param \Closure(array<string, string>): string $ruled
+     * @param list<string>                            $conditions
      *
-     * @return list<string>
+     * @return list<array{string, string}>
      */
-    private static function absences(array $screens): array
+    private static function spans(array $screens, \Closure $ruled, array $conditions = []): array
     {
-        $ranges = [];
-        $from = null;
+        $spans = [];
+        $known = [];
+        $from = Screen::Desktop;
+        $rules = '';
         foreach (Screen::cases() as $screen) {
-            $word = $screens[$screen->value][Property::Visibility->value] ?? null;
-            if (Property::HIDDEN === $word) {
-                $from ??= $screen;
-            } elseif (Property::SHOWN === $word && null !== $from) {
-                $ranges[] = self::all([...self::limit($from), '(width>'.$screen->width().'px)']);
-                $from = null;
+            $known = array_merge($known, $screens[$screen->value] ?? []);
+            $next = $ruled($known);
+            if ($next === $rules) {
+                continue;
             }
+            if ('' !== $rules) {
+                $spans[] = [self::all([...$conditions, ...self::limit($from), '(width>'.$screen->width().'px)']), $rules];
+            }
+            [$from, $rules] = [$screen, $next];
         }
 
-        return null === $from ? $ranges : [...$ranges, self::all(self::limit($from))];
+        return '' === $rules ? $spans : [...$spans, [self::all([...$conditions, ...self::limit($from)]), $rules]];
+    }
+
+    /** @param array<string, string> $properties */
+    private static function absence(array $properties): string
+    {
+        return Property::HIDDEN === ($properties[Property::Visibility->value] ?? null) ? '{display:none}' : '';
+    }
+
+    /** @param array<string, string> $properties */
+    private static function pin(array $properties): string
+    {
+        $place = match ($properties[Property::Pin->value] ?? Property::STATIC) {
+            Property::TOP => 0.0 === (float) ($properties[Property::PinAfter->value] ?? '') ? 'position:sticky;top:var(--pinned,0px)' : 'position:fixed;inset:var(--pinned,0px) 0 auto',
+            Property::BOTTOM => 'position:fixed;inset:auto 0 0',
+            default => null,
+        };
+
+        return null === $place ? '' : '{'.$place.';z-index:'.self::PINNED.';background-color:var(--surface)}';
     }
 
     /** @return list<string> */

@@ -21,7 +21,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * @phpstan-type Drawn array{template: string, key: string, id: string, values: array<string, mixed>, data: array<string, mixed>, level: int}
- * @phpstan-type Sheet array{title: string, description: string, card: ?string, header: bool, footer: bool, heading: ?string, tabs: list<array{label: string, href: string, active: bool}>, blocks: list<Drawn>, windows: list<Drawn>, style: string, fonts: list<string>, appears: bool, schema: list<array<string, mixed>>}
+ * @phpstan-type Sheet array{title: string, description: string, card: ?string, header: bool, footer: bool, heading: ?string, tabs: list<array{label: string, href: string, active: bool}>, blocks: list<Drawn>, windows: list<Drawn>, style: string, fonts: list<string>, appears: bool, pins: bool, schema: list<array<string, mixed>>}
  */
 final readonly class Site
 {
@@ -78,7 +78,7 @@ final readonly class Site
             $schema[] = $type->schema($record->getValues());
         }
 
-        return ['title' => $title, 'description' => '', 'card' => null, 'header' => true, 'footer' => true, 'heading' => 1 === ($blocks[0]['level'] ?? null) ? null : $title, 'tabs' => [], 'blocks' => $blocks, 'windows' => $windows, 'style' => BlockStyle::css($shown, $album), 'fonts' => BlockStyle::fonts($shown), 'appears' => BlockStyle::appears($shown), 'schema' => array_values(array_filter($schema))];
+        return ['title' => $title, 'description' => '', 'card' => null, 'header' => true, 'footer' => true, 'heading' => 1 === ($blocks[0]['level'] ?? null) ? null : $title, 'tabs' => [], 'blocks' => $blocks, 'windows' => $windows, 'style' => BlockStyle::css($shown, $album), 'fonts' => BlockStyle::fonts($shown), 'appears' => BlockStyle::appears($shown), 'pins' => BlockStyle::pins($shown), 'schema' => array_values(array_filter($schema))];
     }
 
     /**
