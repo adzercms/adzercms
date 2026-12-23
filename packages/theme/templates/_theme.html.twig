@@ -1,4 +1,4 @@
-{% set switch = cabinet('theme') %}
+{% set switch = embedded() ? null : cabinet('theme') %}
 {% if switch %}
 {% set other = brand.theme.other %}
 <form class="theme-switch" method="post" action="{{ switch }}">

@@ -5,9 +5,11 @@
     {% include '@Theme/_picker.html.twig' with {action: path('cabinet_profile_language'), name: 'language', choices: languages, current: app.request.locale} %}
 </div>
 
+{% if not embedded() %}
 <div class="section">
     <div class="section-head">
         <h3>{{ 'cabinet.theme.title'|trans }}</h3>
     </div>
     {% include '@Theme/_picker.html.twig' with {action: path('cabinet_profile_theme'), name: 'theme', choices: brand.themes, current: brand.theme.value} %}
 </div>
+{% endif %}

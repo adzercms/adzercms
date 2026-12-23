@@ -1,5 +1,20 @@
 const WEB = 'https://web.telegram.org';
+const THEME_PARAMS = 'tgWebAppThemeParams';
+const COLOR = /^#[0-9a-f]{6}$/i;
+const LUMA = [0.299, 0.587, 0.114];
+const ROLES = {
+    bg_color: '--bg',
+    section_bg_color: '--surface',
+    text_color: '--text',
+    hint_color: '--text-muted',
+    button_color: '--primary',
+    button_text_color: '--on-primary',
+    link_color: '--primary-text',
+    destructive_text_color: '--error',
+};
+const BORDER = 'color-mix(in oklab, var(--text-muted) 25%, var(--surface))';
 
+const launched = new URLSearchParams(location.hash.slice(1));
 const heard = new Map();
 
 const post = (type, data = {}) => {
@@ -10,22 +25,59 @@ const post = (type, data = {}) => {
     }
 };
 
-const receive = type => heard.get(type)?.();
+const receive = (type, data) => heard.get(type)?.(data);
 
 window.Telegram = {WebView: {receiveEvent: receive}};
 window.TelegramGameProxy = {receiveEvent: receive};
 window.addEventListener('message', event => {
     if (event.source === window.parent && event.origin === WEB && typeof event.data === 'string') {
-        receive(JSON.parse(event.data).eventType);
+        const {eventType, eventData} = JSON.parse(event.data);
+        receive(eventType, eventData);
     }
 });
+
+const scheme = background => {
+    const brightness = LUMA.reduce((sum, weight, at) => sum + weight * parseInt(background.slice(1 + 2 * at, 3 + 2 * at), 16), 0);
+
+    return brightness < 128 ? 'dark' : 'light';
+};
+
+const paint = params => {
+    const {style} = document.documentElement;
+    style.colorScheme = scheme(params.bg_color);
+    style.setProperty('--border', BORDER);
+    for (const [param, role] of Object.entries(ROLES)) {
+        style.setProperty(role, COLOR.test(params[param]) ? params[param] : '');
+    }
+};
+
+const adopt = params => {
+    if (!COLOR.test(params.bg_color)) {
+        return;
+    }
+    const scope = window.parent === window ? 'SameSite=Lax' : 'SameSite=None; Secure; Partitioned';
+    document.cookie = `theme=${scheme(params.bg_color)}; Path=/; ${scope}`;
+    sessionStorage.setItem(THEME_PARAMS, JSON.stringify(params));
+    paint(params);
+};
+
+const theme = () => {
+    const given = launched.get(THEME_PARAMS);
+    const kept = sessionStorage.getItem(THEME_PARAMS);
+    if (given) {
+        adopt(JSON.parse(given));
+    } else if (kept) {
+        paint(JSON.parse(kept));
+    }
+    heard.set('theme_changed', ({theme_params: params}) => adopt(params));
+};
 
 const launch = () => {
     const form = document.querySelector('form[data-telegram-launch]');
     if (!form) {
         return;
     }
-    const data = new URLSearchParams(location.hash.slice(1)).get('tgWebAppData');
+    const data = launched.get('tgWebAppData');
     if (data) {
         form.querySelector('input').value = data;
         form.submit();
@@ -66,6 +118,7 @@ document.querySelector('[data-telegram-leave]')?.addEventListener('click', event
     post('web_app_open_link', {url: event.currentTarget.href});
 });
 
+theme();
 launch();
 back();
 askToWrite();

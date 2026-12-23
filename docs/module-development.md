@@ -193,7 +193,7 @@ In the application settings on the service side, register the redirect URI `http
 
 A feature module that opens the account inside a messenger implements `AdzerCMS\Contracts\Login\MiniApp`: `service()` returns the key of the messenger's service, the same one its login service and bot use, and `name()` its label. The connected profile counts as a way to sign in, and the profile page lists it. The module checks the launch data itself, marks the session with `AdzerCMS\Core\Session\Embedded::open()` and passes the `Profile` to `AdzerCMS\Core\Login\ConnectedServices`: `enter()` signs in or creates a record, `link()` connects the profile to a record.
 
-In a marked session the Twig function `embedded()` returns `true`, and the record menu has no sign-out. If the messenger opened the site in a frame, the session cookie goes out with `SameSite=None` and `Partitioned`; the module allows the frame through `frame-ancestors` of its `ContentSource`.
+In a marked session the Twig function `embedded()` returns `true`, the record menu has no sign-out, and the header and the profile offer no choice of the theme. The scheme of the pages comes from the `theme` cookie, `light` or `dark`, past the choice of the record: the client of the module writes it and sets the colors of the messenger as the variables of `AdzerCMS\Contracts\Ui\ThemeRole` in the style of the root element. If the messenger opened the site in a frame, the session cookie goes out with `SameSite=None` and `Partitioned`; the module allows the frame through `frame-ancestors` of its `ContentSource`.
 
 ## Package layout
 

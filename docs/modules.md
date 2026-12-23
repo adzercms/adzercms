@@ -101,7 +101,7 @@ bin/console adzercms:setting telegramapp.enabled 1
 
 Give the bot the address `https://<host>/telegram-app` in @BotFather: `/mybots`, the bot, Bot Settings, Configure Mini App. The settings page of the module shows the address in full.
 
-A person whose Telegram is connected gets into the account at once. Another one creates an account, if the site offers registration, or signs in to an own account, and Telegram gets connected to it.
+A person whose Telegram is connected gets into the account at once. Another one creates an account, if the site offers registration, or signs in to an own account, and Telegram gets connected to it. The account takes the colors of the person's Telegram theme.
 
 Use a bot of this site alone. Telegram signs the launch data for the bot, not for the address, so two sites with one bot accept the launch data of each other.
 

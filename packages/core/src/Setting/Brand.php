@@ -12,6 +12,7 @@ use AdzerCMS\Contracts\Ui\Palette;
 use AdzerCMS\Contracts\Ui\Scheme;
 use AdzerCMS\Core\Account\Theme;
 use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Session\Embedded;
 use AdzerCMS\Core\Site\Hosts;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
@@ -164,10 +165,11 @@ final class Brand implements Owner
 
     public function theme(): Theme
     {
-        $user = $this->security->getUser();
+        $request = $this->requests->getMainRequest();
+        $user = null !== $request && null !== Embedded::app($request) ? null : $this->security->getUser();
 
         return ($user instanceof User ? $user->getTheme() : null)
-            ?? Theme::tryFrom($this->requests->getMainRequest()?->cookies->getString(Theme::COOKIE) ?? '')
+            ?? Theme::tryFrom($request?->cookies->getString(Theme::COOKIE) ?? '')
             ?? Theme::tryFrom($this->settings->get(self::THEME))
             ?? Theme::Light;
     }

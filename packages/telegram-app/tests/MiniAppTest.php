@@ -6,6 +6,7 @@ namespace AdzerCMS\TelegramApp\Tests;
 
 use AdzerCMS\Contracts\Notice\BotGateway;
 use AdzerCMS\Core\Account\Status;
+use AdzerCMS\Core\Account\Theme;
 use AdzerCMS\Core\Entity\ConnectedService;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Module\Switches;
@@ -22,6 +23,7 @@ use AdzerCMS\TelegramApp\Controller\EntryController;
 use AdzerCMS\TelegramApp\InitData;
 use AdzerCMS\TelegramApp\TelegramApp;
 use PHPUnit\Framework\Attributes\Group;
+use Symfony\Component\BrowserKit\Cookie as BrowserCookie;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\HttpFoundation\Cookie;
@@ -123,6 +125,22 @@ final class MiniAppTest extends SchemaTestCase
         $page = $this->arrive(self::CABINET);
         self::assertSame(self::CABINET, $page->filter('script[data-telegram-home]')->attr('data-telegram-home'));
         self::assertCount(0, $page->filter('.account a[href*="logout"]'));
+    }
+
+    #[Group('ACMS-UI-0038')]
+    #[Group('ACMS-CORE-1281')]
+    public function testThemeOfTelegramOutweighsChoiceOfRecordAndLeavesNoSwitch(): void
+    {
+        $this->sign();
+        $this->connected($this->record(self::PHONE)->setTheme(Theme::Light));
+        $this->client->getCookieJar()->set(new BrowserCookie(Theme::COOKIE, Theme::Dark->value));
+
+        $this->launch($this->data());
+        $page = $this->arrive('/profile?tab=general');
+
+        self::assertSame(Theme::Dark->value, $page->filter('html')->attr('data-theme'));
+        self::assertCount(1, $page->filter('form[action="/profile/language"]'));
+        self::assertCount(0, $page->filter('form[action="/profile/theme"]'));
     }
 
     #[Group('ACMS-TGA-0005')]

@@ -6,6 +6,27 @@ const LAUNCH = 'user=%7B%22id%22%3A1%7D&auth_date=1';
 const SITE = 'https://site.example';
 const WEB = 'https://web.telegram.org/';
 const AWAY = 'https://bank.example/pay';
+const NIGHT = {
+    bg_color: '#17212b',
+    section_bg_color: '#1c2836',
+    text_color: '#f5f5f5',
+    hint_color: '#708499',
+    button_color: '#5288c1',
+    button_text_color: '#ffffff',
+    link_color: '#6ab3f3',
+    destructive_text_color: '#ec3942',
+};
+const DAY = { bg_color: '#ffffff', section_bg_color: '#fefefe', hint_color: '#8e8e93', link_color: 'url(https://intruder.example)' };
+const ROLES = {
+    '--bg': 'bg_color',
+    '--surface': 'section_bg_color',
+    '--text': 'text_color',
+    '--text-muted': 'hint_color',
+    '--primary': 'button_color',
+    '--on-primary': 'button_text_color',
+    '--primary-text': 'link_color',
+    '--error': 'destructive_text_color',
+};
 
 const page = (body) => `<!doctype html><title>site</title><script type="module" src="/app.js" data-telegram-home="/cabinet"></script>${body}`;
 const PAGES = {
@@ -73,6 +94,42 @@ test('[ACMS-US-0083] [ACMS-TGA-0008] an app of Telegram launches the account, it
     expect(await visible()).toBe(true);
     await browser.evaluate(() => window.Telegram.WebView.receiveEvent('back_button_pressed'));
     await browser.waitForURL('**/cabinet');
+});
+
+const looks = (scheme, palette) => ({ scheme, '--border': `color-mix(in oklab, ${palette.hint_color} 25%, ${palette.section_bg_color})`, ...Object.fromEntries(Object.entries(ROLES).map(([role, param]) => [role, palette[param] ?? ''])) });
+const look = (place) => place.evaluate((roles) => {
+    const style = getComputedStyle(document.documentElement);
+
+    return { scheme: style.colorScheme, ...Object.fromEntries(roles.map((role) => [role, style.getPropertyValue(role)])) };
+}, ['--border', ...Object.keys(ROLES)]);
+const themes = async (browser) => (await browser.context().cookies(SITE)).filter(({ name }) => name === 'theme').map(({ value }) => value);
+
+test('[ACMS-US-0083] [ACMS-TGA-0010] the account takes the colors of Telegram on every page and follows their change', async ({ page: browser }) => {
+    await serve(browser);
+    await browser.goto(`${SITE}/telegram-app#tgWebAppData=${encodeURIComponent(LAUNCH)}&tgWebAppThemeParams=${encodeURIComponent(JSON.stringify(NIGHT))}`);
+    await browser.waitForURL('**/cabinet');
+    expect(await look(browser)).toEqual(looks('dark', NIGHT));
+    expect(await themes(browser)).toEqual(['dark']);
+
+    await browser.evaluate((params) => window.Telegram.WebView.receiveEvent('theme_changed', { theme_params: params }), DAY);
+    const day = looks('light', { ...DAY, link_color: '' });
+    expect(await look(browser), 'a color Telegram does not name is of the theme').toEqual(day);
+    expect(await themes(browser)).toEqual(['light']);
+
+    await browser.click('#profile');
+    await browser.waitForURL('**/profile');
+    expect(await look(browser)).toEqual(day);
+});
+
+test('[ACMS-US-0083] [ACMS-TGA-0010] the frame of Telegram Web takes the colors and keeps the theme for the site', async ({ page: browser }) => {
+    await serve(browser);
+    const telegram = await frame(browser, '/cabinet');
+    await telegram.inside.locator('#profile').waitFor();
+    await telegram.tell('theme_changed', { theme_params: NIGHT });
+
+    const inner = browser.frames().find((place) => place.url().startsWith(SITE));
+    await expect.poll(() => look(inner)).toEqual(looks('dark', NIGHT));
+    expect(await inner.evaluate(() => document.cookie)).toBe('theme=dark');
 });
 
 test('[ACMS-US-0083] outside Telegram the address sends nothing and names the way in', async ({ page: browser }) => {

@@ -20,7 +20,7 @@ enum Theme: string implements Titled
 
     public function cookie(): Cookie
     {
-        return Cookie::create(self::COOKIE, $this->value, self::KEPT);
+        return Cookie::create(self::COOKIE, $this->value, self::KEPT, httpOnly: false);
     }
 
     public function label(): TranslatableInterface

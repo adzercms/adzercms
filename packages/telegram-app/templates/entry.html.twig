@@ -2,7 +2,7 @@
 
 {% block title %}{{ 'telegramapp.entry.title'|trans }}{% endblock %}
 
-{% block meta %}<script type="module" src="{{ asset('bundles/telegramapp/app.js') }}"></script>{% endblock %}
+{% block meta %}<script type="module" src="{{ asset('bundles/telegramapp/app.js') }}" blocking="render"></script>{% endblock %}
 
 {% block content %}
 {% if refused %}
