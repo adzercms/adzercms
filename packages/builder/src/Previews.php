@@ -50,7 +50,7 @@ final readonly class Previews
             if (null !== $type) {
                 $saved[(int) $block->getId()] = [
                     'html' => $this->drawn($type, $block->getValues(), BlockStyle::anchor($block), $document->album()),
-                    'style' => BlockStyle::css([$block], $document->album()),
+                    'style' => BlockStyle::css([$block], $document->album(), shown: true),
                 ];
             }
         }

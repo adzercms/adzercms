@@ -28,10 +28,11 @@ final class SavedBlocksTest extends SchemaTestCase
     use Accounts;
     use Browser;
 
-    private const STYLE = ['' => ['desktop' => ['color' => '#112233']]];
+    private const STYLE = ['' => ['desktop' => ['color' => '#112233', '--visibility' => 'hidden']]];
 
     #[Group('ACMS-BLD-0051')]
     #[Group('ACMS-BLD-0055')]
+    #[Group('ACMS-BLD-0058')]
     #[Group('ACMS-PAGE-0041')]
     #[Group('ACMS-US-0077')]
     public function testOwnerSavesBlockOfPageAndTakesItToAnotherPageOfTheSite(): void
@@ -59,7 +60,7 @@ final class SavedBlocksTest extends SchemaTestCase
         $preview = json_decode((string) $this->client->getResponse()->getContent(), true)['saved'][$entry['id']];
         $shown = (new Crawler($preview['html']))->filter('section');
         self::assertSame('Internet', $shown->filter('.site-heading')->text(), 'the library shows the saved block with its content');
-        self::assertStringEndsWith('#'.$shown->attr('id').'{color:#112233}', $preview['style'], 'and with its style');
+        self::assertStringEndsWith('#'.$shown->attr('id').'{color:#112233}', $preview['style'], 'and with its style, a block hidden on the computer is seen there');
         $hero = array_column(json_decode((string) $builder->attr('data-types'), true), null, 'type')['hero'];
         $this->post($hero['draw'], ['stored' => json_encode($saved[0]['values']), 'first' => '1']);
         $drawn = json_decode((string) $this->client->getResponse()->getContent(), true);

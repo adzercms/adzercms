@@ -475,6 +475,12 @@
         <target>Picture shade</target>
       </segment>
     </unit>
+    <unit id="pages.style.--visibility">
+      <segment>
+        <source>pages.style.--visibility</source>
+        <target>On this screen</target>
+      </segment>
+    </unit>
     <unit id="pages.style.background-attachment">
       <segment>
         <source>pages.style.background-attachment</source>
@@ -599,6 +605,12 @@
       <segment>
         <source>pages.style.group.text</source>
         <target>Text</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.group.visibility">
+      <segment>
+        <source>pages.style.group.visibility</source>
+        <target>Visibility</target>
       </segment>
     </unit>
     <unit id="pages.style.height">
@@ -865,6 +877,12 @@
         <target>Stays in place</target>
       </segment>
     </unit>
+    <unit id="pages.style.value.hidden">
+      <segment>
+        <source>pages.style.value.hidden</source>
+        <target>Hide</target>
+      </segment>
+    </unit>
     <unit id="pages.style.value.italic">
       <segment>
         <source>pages.style.value.italic</source>
@@ -941,6 +959,12 @@
       <segment>
         <source>pages.style.value.scroll</source>
         <target>Scrolls with the page</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.value.shown">
+      <segment>
+        <source>pages.style.value.shown</source>
+        <target>Show</target>
       </segment>
     </unit>
     <unit id="pages.style.value.solid">

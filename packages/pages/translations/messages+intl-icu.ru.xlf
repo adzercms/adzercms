@@ -475,6 +475,12 @@
         <target>Затемнение картинки</target>
       </segment>
     </unit>
+    <unit id="pages.style.--visibility">
+      <segment>
+        <source>pages.style.--visibility</source>
+        <target>На этом экране</target>
+      </segment>
+    </unit>
     <unit id="pages.style.background-attachment">
       <segment>
         <source>pages.style.background-attachment</source>
@@ -599,6 +605,12 @@
       <segment>
         <source>pages.style.group.text</source>
         <target>Текст</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.group.visibility">
+      <segment>
+        <source>pages.style.group.visibility</source>
+        <target>Видимость</target>
       </segment>
     </unit>
     <unit id="pages.style.height">
@@ -865,6 +877,12 @@
         <target>Неподвижный</target>
       </segment>
     </unit>
+    <unit id="pages.style.value.hidden">
+      <segment>
+        <source>pages.style.value.hidden</source>
+        <target>Скрыть</target>
+      </segment>
+    </unit>
     <unit id="pages.style.value.italic">
       <segment>
         <source>pages.style.value.italic</source>
@@ -941,6 +959,12 @@
       <segment>
         <source>pages.style.value.scroll</source>
         <target>Прокручивается со страницей</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.value.shown">
+      <segment>
+        <source>pages.style.value.shown</source>
+        <target>Показать</target>
       </segment>
     </unit>
     <unit id="pages.style.value.solid">

@@ -78,6 +78,11 @@ const LEAP = 10;
 const FRAME = '.gjs-frame-wrapper';
 const SELECTING = 'command:run:select-comp';
 const LAYER = 'z-index';
+const VEIL = '--visibility';
+const HIDDEN = 'hidden';
+const SHOWN = 'shown';
+const LOOKS = {[HIDDEN]: 'linear-gradient(#0006,#0006)', [SHOWN]: 'none'};
+const DISPLAY = 'display';
 const LAYERS = {raise: at => at + 1, lower: at => at - 1, front: (at, last) => last, back: () => 0};
 const ACTION = 'data-action';
 const STILL = '';
@@ -120,6 +125,7 @@ const unkept = keeping.querySelector('[data-keep-refusal]');
 const listed = sectors.flatMap(({properties}) => properties);
 const byProperty = Object.fromEntries(listed.map(one => [one.property, one]));
 const byCarrier = Object.fromEntries(listed.map(one => [one.carrier, one]));
+byProperty[VEIL].keywords.forEach(word => Object.assign(word, {css: LOOKS[word.id]}));
 const painters = listed.filter(({kind}) => [PHOTO, GRADIENT].includes(kind)).map(({carrier}) => carrier);
 const gradient = listed.find(({kind}) => kind === GRADIENT).carrier;
 const placement = sectors.find(({id}) => id === PLACE).properties.map(({property}) => property);
@@ -716,14 +722,16 @@ const turned = ({x, y}, angle) => {
     return {x: x * cos - y * sin, y: x * sin + y * cos};
 };
 
-const upright = (component, measure) => {
-    const styles = turning(component).map(one => one.getEl().style);
-    styles.forEach(style => style.setProperty(TURN, 'none'));
+const without = (components, property, measure) => {
+    const styles = components.map(one => one.getEl().style);
+    styles.forEach(style => style.setProperty(property, 'none'));
     const measured = measure();
-    styles.forEach(style => style.removeProperty(TURN));
+    styles.forEach(style => style.removeProperty(property));
 
     return measured;
 };
+
+const upright = (component, measure) => without(turning(component), TURN, measure);
 
 const sized = component => upright(component, () => {
     const {width, height} = box(component);
@@ -737,14 +745,20 @@ const pixels = value => `${Math.round(value)}px`;
 
 const rule = (component, screen, state = STILL) => editor.Css.getIdRule(component.getId(), {mediaText: media(screen), state: STATES[state]})?.getStyle() ?? {};
 
-const dress = (component, style, {screen = screens.find(({id}) => id === editor.getDevice()), partial = false} = {}) =>
+const current = () => screens.find(({id}) => id === editor.getDevice());
+
+const cascaded = (component, name, last) => screens.slice(0, screens.indexOf(last) + 1).reduce((value, screen) => rule(component, screen)[name] || value, '');
+
+const veiled = (component, screen = current()) => cascaded(component, VEIL, screen) === LOOKS[HIDDEN];
+
+const dress = (component, style, {screen = current(), partial = false} = {}) =>
     component.setStyle({...rule(component, screen), ...style}, {mediaText: media(screen), state: STATES[STILL], avoidStore: partial});
 
 const topmost = component => component.parent()?.get('type') === BODY;
 
 const lifted = component => topmost(component) && computed(component).position === FREE;
 
-const freed = (component, last) => screens.slice(0, screens.indexOf(last) + 1).reduce((position, screen) => rule(component, screen).position || position, '') === FREE;
+const freed = (component, last) => cascaded(component, 'position', last) === FREE;
 
 const spread = ({media: limit, width}) => (limit ? width : Math.max(width, canvas.clientWidth));
 
@@ -810,7 +824,8 @@ const loosen = (body, partial = false) => {
 const grow = body => {
     const block = body.closestType(BLOCK);
     for (const screen of screens) {
-        const [height, lacking] = on(screen, () => [block.getEl().offsetHeight, Math.max(...body.components().filter(lifted).map(one => box(one).bottom)) - box(body).bottom]);
+        const absent = within(body).filter(one => veiled(one, screen));
+        const [height, lacking] = on(screen, () => without(absent, DISPLAY, () => [block.getEl().offsetHeight, Math.max(...body.components().filter(one => lifted(one) && !absent.includes(one)).map(one => box(one).bottom)) - box(body).bottom]));
         if (lacking >= 1) {
             dress(block, {[HEIGHT]: pixels(height + Math.ceil(lacking))}, {screen});
         }
@@ -854,7 +869,8 @@ const land = component => {
     const widest = screens.find(screen => others.every(other => freed(other, screen)));
     put(component, place);
     if (widest.id !== editor.getDevice()) {
-        const under = others.length > 0 ? on(widest, () => Math.max(...others.map(one => box(one).bottom)) - box(body).top) : place.top;
+        const seen = others.filter(one => !veiled(one, widest));
+        const under = seen.length > 0 ? on(widest, () => Math.max(...seen.map(one => box(one).bottom)) - box(body).top) : place.top;
         put(component, {...place, top: under}, {screen: widest});
     }
     for (const screen of screens) {
@@ -974,6 +990,16 @@ const setup = editor => {
         types.addType(type, {isComponent: never, model: {defaults: {...placing, ...titled(type), tagName: 'div', droppable: false, traits: [address, tabbed]}}});
     }
     types.addType(BOX, {isComponent: never, model: {defaults: {...placing, ...titled(BOX), tagName: 'div', droppable: holding, traits: [address, tabbed]}}});
+
+    Object.assign(editor.LayerManager, {
+        isVisible: component => !veiled(component),
+        setVisible(component, visible) {
+            dress(component, {[VEIL]: ''});
+            if (veiled(component) === visible) {
+                dress(component, {[VEIL]: LOOKS[visible ? SHOWN : HIDDEN]});
+            }
+        },
+    });
 
     editor.TraitManager.addType(FLAG, {
         noLabel: true,
@@ -1215,6 +1241,9 @@ const setup = editor => {
         wrapper.addClass([...page.body.classList]);
         editor.Keymaps.remove(DELETE);
         editor.UndoManager.skip(() => placed().forEach(dressed));
+        const eyes = () => placed().forEach(component => component.viewLayer?.updateVisibility());
+        editor.on(`styleable:change:${VEIL} undo redo device:select`, eyes);
+        eyes();
         kinds.forEach(kind => lay({libraryType: kind.type}, kind.category.id, kind));
         JSON.parse(root.dataset.saved).forEach(shelve);
         saved = JSON.stringify(documentOf());
@@ -1241,11 +1270,13 @@ const editor = grapesjs.init({
     panels: {defaults: []},
     protectedCss: '',
     canvas: {styles: [...page.head.querySelectorAll(SHEETS)].map(link => link.href)},
-    canvasCss: `${root.dataset.base}.${UNAVAILABLE}{padding:1rem;border:1px dashed;opacity:.6}.${FREE_BODY}:empty,[data-gjs-type="${BOX}"]:empty{min-height:3rem;outline:1px dashed}.${FREE_BODY}:empty{min-height:20rem}[${PATH}]{cursor:text}[${PATH}]:hover{outline:1px dashed;outline-offset:4px}[${PATH}][contenteditable]{outline:1px solid;outline-offset:4px;white-space:pre-wrap}`,
+    canvasCss: `${root.dataset.base}@property ${VEIL}{syntax:"*";inherits:false;initial-value:none}[data-gjs-type="${BLOCK}"],[${KEY}]{mask-image:var(${VEIL})}.${UNAVAILABLE}{padding:1rem;border:1px dashed;opacity:.6}.${FREE_BODY}:empty,[data-gjs-type="${BOX}"]:empty{min-height:3rem;outline:1px dashed}.${FREE_BODY}:empty{min-height:20rem}[${PATH}]{cursor:text}[${PATH}]:hover{outline:1px dashed;outline-offset:4px}[${PATH}][contenteditable]{outline:1px solid;outline-offset:4px;white-space:pre-wrap}`,
     deviceManager: {default: screens[0].id, devices: screens.map(({id, media, width}) => ({id, name: id, width: `${width}px`, widthMedia: media ? `${media}px` : ''}))},
     mediaCondition: 'max-width',
     domComponents: {disableTextInnerChilds: child => !child.is(PASSAGE)},
-    layerManager: {appendTo: root.querySelector('[data-layers]'), root: `[data-gjs-type="${BLOCKS}"]`},
+    layerManager: {appendTo: root.querySelector('[data-layers]'), root: `[data-gjs-type="${BLOCKS}"]`, onRender: ({component, el}) => {
+        el.querySelector('[data-toggle-visible]').hidden = component.get('type') !== BLOCK;
+    }},
     styleManager: {appendTo: root.querySelector('[data-style-panel]'), sectors: sectors.map(({id, name, properties}) => ({id, name, open: id === OPEN, properties: properties.map(field)}))},
     traitManager: {appendTo: root.querySelector('[data-traits-panel]')},
     blockManager: {appendTo: root.querySelector('[data-palette]'), blocks: [...kinds.map(kind => ({id: kind.type, label: kind.label, media: glyphs[kind.icon], category: kind.category, attributes: {'data-type': kind.type}, content: {type: BLOCK, block: kind}})), ...pieces]},

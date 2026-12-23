@@ -870,6 +870,74 @@ test.describe('a page of the site', () => {
         await expect(figure).toHaveCSS('box-shadow', 'none');
     });
 
+    test('[ACMS-PAGE-0044][ACMS-BLD-0058][ACMS-BLD-0043][ACMS-FLOW-0022] an element hidden by the panel and a block hidden by the eye of its layer stay on the canvas see-through, a narrower width shows the block again', async ({ page }) => {
+        const root = page.locator('[data-builder]');
+        const blocks = JSON.parse(await root.getAttribute('data-blocks'));
+        const free = await root.getAttribute('data-free');
+        test.skip(!JSON.parse(await root.getAttribute('data-types')).some((one) => one.type === free), 'the instance has no free block');
+        const ready = canvas(page).locator(READY);
+        const body = ready.first().locator('.site-free-body');
+        const figure = body.locator('> [data-element]');
+        const sector = (name) => page.locator(`[data-style-panel] .gjs-sm-sector__${name}`);
+        const visibility = sector('visibility').locator('select');
+        const top = sector('place').locator('.gjs-sm-property__top input').first();
+        const eye = page.locator('[data-layers] [data-toggle-visible]:visible');
+        const hidden = (element, message) => expect(element, message).not.toHaveCSS('mask-image', 'none');
+        const shown = (element, message) => expect(element, message).toHaveCSS('mask-image', 'none');
+        const height = async (element) => (await still(element)).height;
+
+        const head = await still(ready.first());
+        await drop(page, `[data-type="${free}"]`, { x: head.x + head.width / 2, y: head.y + head.height / 4 });
+        await expect(ready).toHaveCount(blocks.length + 1);
+        const room = await still(body);
+        await drop(page, '[data-element-kind="rectangle"]', { x: room.x + room.width / 2, y: room.y + room.height / 2 });
+        await still(figure);
+
+        await page.click('[data-screen="phone"]');
+        await figure.click();
+        await sector('visibility').locator('.gjs-sm-sector-title').click();
+        await visibility.selectOption({ index: 1 });
+        await hidden(figure, 'a hidden element stays on the canvas see-through');
+        const low = await height(ready.first());
+        await sector('place').locator('.gjs-sm-sector-title').click();
+        await top.fill('900');
+        await top.press('Enter');
+        await expect(figure).toHaveCSS('top', '900px');
+        expect(Math.abs(await height(ready.first()) - low), 'the block does not grow down to a hidden element').toBeLessThan(2);
+        await visibility.selectOption({ index: 2 });
+        await shown(figure, 'the element is back');
+        await expect.poll(() => height(ready.first()), 'the block grows down to the element it shows').toBeGreaterThan(900);
+        await visibility.selectOption({ index: 1 });
+        await hidden(figure);
+        await page.click('[data-screen="desktop"]');
+        await shown(figure, 'the element stays seen on the wider width');
+
+        await expect(eye, 'the eye stands at the blocks only').toHaveCount(blocks.length + 1);
+        await ready.first().click({ position: { x: 5, y: 5 } });
+        await eye.first().click();
+        await hidden(ready.first(), 'the eye hides the block');
+        await expect(eye.first()).toHaveClass(/gjs-layer-off/);
+        await expect(visibility.locator('option:checked'), 'the panel shows what the eye sets').toHaveText(await visibility.locator('option').nth(1).textContent());
+        await page.click('[data-screen="phone"]');
+        await hidden(ready.first(), 'the block is hidden on the narrower widths too');
+        await eye.first().click();
+        await shown(ready.first(), 'the narrower width shows the block again');
+        await expect(eye.first()).not.toHaveClass(/gjs-layer-off/);
+        await page.click('[data-undo]');
+        await hidden(ready.first(), 'undo takes the eye back');
+        await expect(eye.first()).toHaveClass(/gjs-layer-off/);
+        await page.click('[data-redo]');
+        await shown(ready.first());
+        await page.click('[data-screen="desktop"]');
+        await hidden(ready.first());
+        await expect(eye.first(), 'the eye follows the width').toHaveClass(/gjs-layer-off/);
+
+        const sent = await saving(page);
+        await page.click('[data-save-document]');
+        await expect(page.locator('[data-status]')).toHaveText('saved');
+        expect(sent[0].blocks[0].style).toMatchObject({ '': { desktop: { '--visibility': 'hidden' }, phone: { '--visibility': 'shown' } }, e1: { phone: { '--visibility': 'hidden', top: '900px' } } });
+    });
+
     test('[ACMS-BLD-0041][ACMS-FLOW-0022] an element dropped on the width of a phone takes a place on the computer width too', async ({ page }) => {
         const root = page.locator('[data-builder]');
         const blocks = JSON.parse(await root.getAttribute('data-blocks'));

@@ -12,6 +12,8 @@ use function Symfony\Component\Translation\t;
 enum Property: string implements Titled
 {
     public const UNITS = ['px', 'rem', 'em', '%', 'vw', 'vh'];
+    public const HIDDEN = 'hidden';
+    public const SHOWN = 'shown';
 
     private const NUMBER = '\d{1,4}(?:\.\d{1,2})?';
     private const COLOR = '#[0-9a-f]{3,4}|#[0-9a-f]{6}|#[0-9a-f]{8}|rgba?\(\d{1,3}, ?\d{1,3}, ?\d{1,3}(?:, ?(?:0|1|0?\.\d{1,3}))?\)';
@@ -76,6 +78,7 @@ enum Property: string implements Titled
     case MinHeight = 'min-height';
     case Opacity = 'opacity';
     case Transition = 'transition-duration';
+    case Visibility = '--visibility';
 
     public function label(): TranslatableInterface
     {
@@ -93,7 +96,7 @@ enum Property: string implements Titled
             self::Color, self::Background, self::Overlay, self::BorderColor => Kind::Color,
             self::Picture => Kind::Picture,
             self::Position, self::FontWeight, self::FontStyle, self::TextAlign, self::TextTransform, self::TextDecoration, self::BorderStyle,
-            self::PictureSize, self::PicturePosition, self::PictureRepeat, self::PictureScroll => Kind::Choice,
+            self::PictureSize, self::PicturePosition, self::PictureRepeat, self::PictureScroll, self::Visibility => Kind::Choice,
             self::Opacity => Kind::Fraction,
             self::Layer => Kind::Order,
             self::Transition => Kind::Time,
@@ -115,6 +118,7 @@ enum Property: string implements Titled
             self::BorderColor, self::BorderWidth, self::BorderStyle, self::BorderRadius, self::Shadow, self::Opacity, self::Transition => Group::Decoration,
             self::PaddingTop, self::PaddingRight, self::PaddingBottom, self::PaddingLeft, self::MarginTop, self::MarginRight, self::MarginBottom, self::MarginLeft => Group::Spacing,
             self::Width, self::MaxWidth, self::Height, self::MinHeight => Group::Size,
+            self::Visibility => Group::Visibility,
         };
     }
 
@@ -137,6 +141,7 @@ enum Property: string implements Titled
             self::BorderStyle => ['none', 'solid', 'dashed', 'dotted'],
             self::MarginTop, self::MarginRight, self::MarginBottom, self::MarginLeft, self::Width, self::Height => ['auto'],
             self::MaxWidth => ['none'],
+            self::Visibility => [self::HIDDEN, self::SHOWN],
             default => [],
         };
     }

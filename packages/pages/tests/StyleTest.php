@@ -132,6 +132,28 @@ final class StyleTest extends SchemaTestCase
             .'@media (max-width:'.Screen::Phone->width().'px){#'.$id.' [data-element=e1]{rotate:0deg}}', $this->client->request('GET', '/')->filter('head style')->last()->text());
     }
 
+    #[Group('ACMS-PAGE-0044')]
+    public function testHiddenTargetIsAbsentFromTheWidthOfItsWordDownToTheOneThatShowsIt(): void
+    {
+        $block = $this->block();
+
+        $style = BlockStyle::rules([
+            '' => ['desktop' => ['--visibility' => 'hidden', 'color' => '#112233'], 'phone' => ['--visibility' => 'shown']],
+            'e1' => ['desktop' => ['--visibility' => 'shown'], 'tablet' => ['--visibility' => 'hidden'], 'phone' => ['--visibility' => 'hidden']],
+            'e2' => ['tablet-wide' => ['--visibility' => 'hidden'], 'tablet' => ['--visibility' => 'shown'], 'phone-narrow' => ['--visibility' => 'hidden']],
+        ], null);
+        self::assertIsArray($style);
+        $block->restyle($style);
+        $this->em->flush();
+
+        $id = 'block-'.$block->getId();
+        self::assertSame(BlockStyle::BASE.'#'.$id.'{color:#112233}'
+            .'@media (width>'.Screen::Phone->width().'px){#'.$id.'{display:none}}'
+            .'@media (max-width:'.Screen::Tablet->width().'px){#'.$id.' [data-element=e1]{display:none}}'
+            .'@media (max-width:'.Screen::TabletWide->width().'px) and (width>'.Screen::Tablet->width().'px){#'.$id.' [data-element=e2]{display:none}}'
+            .'@media (max-width:'.Screen::PhoneNarrow->width().'px){#'.$id.' [data-element=e2]{display:none}}', $this->client->request('GET', '/')->filter('head style')->last()->text());
+    }
+
     /** @param array<mixed> $rules */
     #[Group('ACMS-PAGE-0024')]
     #[Group('ACMS-PAGE-0037')]

@@ -97,10 +97,11 @@ final class BlockStyle
     }
 
     /** @param iterable<BlockRecord> $blocks */
-    public static function css(iterable $blocks, Album $album): string
+    public static function css(iterable $blocks, Album $album, bool $shown = false): string
     {
         $still = [];
         $hovered = [];
+        $hidden = [];
         foreach ($blocks as $block) {
             foreach ($block->getStyle() as $target => $screens) {
                 [$element, $state] = self::parted($target);
@@ -110,17 +111,58 @@ final class BlockStyle
                     $still[$screen] = ($still[$screen] ?? '').self::rule($selector, $lasting, $album);
                     $hovered[$screen] = ($hovered[$screen] ?? '').self::rule($selector.':hover', array_diff_key($properties, $lasting), $album);
                 }
+                foreach ($shown && self::BLOCK === $element ? [] : self::absences($screens) as $range) {
+                    $hidden[$range] = ($hidden[$range] ?? '').$selector.'{display:none}';
+                }
             }
         }
 
         $css = '';
         foreach (Screen::cases() as $screen) {
-            $width = $screen->width();
-            $limit = null === $width ? [] : ['(max-width:'.$width.'px)'];
-            $css .= self::sheet($limit, $still[$screen->value] ?? '').self::sheet([...$limit, self::POINTED], $hovered[$screen->value] ?? '');
+            $limit = self::limit($screen);
+            $css .= self::sheet(self::all($limit), $still[$screen->value] ?? '').self::sheet(self::all([...$limit, self::POINTED]), $hovered[$screen->value] ?? '');
+        }
+        foreach ($hidden as $range => $rules) {
+            $css .= self::sheet($range, $rules);
         }
 
         return '' === $css ? '' : self::BASE.$css;
+    }
+
+    /**
+     * @param array<string, array<string, string>> $screens
+     *
+     * @return list<string>
+     */
+    private static function absences(array $screens): array
+    {
+        $ranges = [];
+        $from = null;
+        foreach (Screen::cases() as $screen) {
+            $word = $screens[$screen->value][Property::Visibility->value] ?? null;
+            if (Property::HIDDEN === $word) {
+                $from ??= $screen;
+            } elseif (Property::SHOWN === $word && null !== $from) {
+                $ranges[] = self::all([...self::limit($from), '(width>'.$screen->width().'px)']);
+                $from = null;
+            }
+        }
+
+        return null === $from ? $ranges : [...$ranges, self::all(self::limit($from))];
+    }
+
+    /** @return list<string> */
+    private static function limit(Screen $screen): array
+    {
+        $width = $screen->width();
+
+        return null === $width ? [] : ['(max-width:'.$width.'px)'];
+    }
+
+    /** @param list<string> $conditions */
+    private static function all(array $conditions): string
+    {
+        return implode(' and ', $conditions);
     }
 
     /** @return array{string, State|false|null} */
@@ -131,10 +173,9 @@ final class BlockStyle
         return false === $at ? [$target, null] : [substr($target, 0, $at), State::tryFrom(substr($target, $at + 1)) ?? false];
     }
 
-    /** @param list<string> $conditions */
-    private static function sheet(array $conditions, string $rules): string
+    private static function sheet(string $condition, string $rules): string
     {
-        return '' === $rules || [] === $conditions ? $rules : '@media '.implode(' and ', $conditions).'{'.$rules.'}';
+        return '' === $rules || '' === $condition ? $rules : '@media '.$condition.'{'.$rules.'}';
     }
 
     /** @param array<string, string> $properties */
@@ -152,7 +193,7 @@ final class BlockStyle
             return ['transition' => implode(',', array_map(static fn (Property $faded): string => $faded->value.' '.$value, Property::faded()))];
         }
         $shown = Kind::Picture === $property->kind() ? $album->shown($value) : null;
-        if (Kind::Picture === $property->kind() && null === $shown) {
+        if (Property::Visibility === $property || (Kind::Picture === $property->kind() && null === $shown)) {
             return [];
         }
 
