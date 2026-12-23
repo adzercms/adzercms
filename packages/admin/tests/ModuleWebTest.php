@@ -15,6 +15,7 @@ use AdzerCMS\Contracts\Module\ExtensionType;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Contracts\Setting\Page;
 use AdzerCMS\Core\Build\Preview;
+use AdzerCMS\Core\Composer\Repositories;
 use AdzerCMS\Core\Entity\ModuleOperation;
 use AdzerCMS\Core\Kernel;
 use AdzerCMS\Core\Module\Catalog as ModuleCatalog;
@@ -663,6 +664,7 @@ final class ModuleWebTest extends SchemaTestCase
     #[Group('ACMS-CORE-0946')]
     #[Group('ACMS-CORE-1178')]
     #[Group('ACMS-CORE-1237')]
+    #[Group('ACMS-CORE-1282')]
     #[Group('ACMS-US-0004')]
     #[DataProvider('compositions')]
     public function testComposerOperationRunsInStagedCopyCommittedOnlyOnSuccess(ModuleAction $action, string $package, OperationState $state, array $locked, bool $zipped = false, ?string $check = null, ?string $failure = null): void
@@ -690,9 +692,9 @@ final class ModuleWebTest extends SchemaTestCase
         self::assertEqualsCanonicalizing($locked, array_column($lock['packages'], 'name'));
         self::assertEqualsCanonicalizing($locked, array_keys($manifest['require']));
         self::assertSame(
-            OperationState::Done === $state ? [...$zipped ? ['adzercms-zip'] : [], ...array_map(static fn (int $index): string => 'adzercms-base-'.$index, array_keys(Sources::BASE))] : [],
+            OperationState::Done === $state ? [...$zipped ? ['adzercms-zip'] : [], 'adzercms-base-'.array_search(Repositories::PACKAGIST, Sources::BASE, true)] : [],
             array_values(array_filter(array_column($manifest['repositories'], 'name'), Sources::entry(...))),
-            'the repositories carry the ZIP directory while it holds archives, then the base repositories',
+            'the repositories carry the ZIP directory while it holds archives, then the base repositories with packages',
         );
         self::assertSame([], array_filter([$tree.'/var/stage', $tree.'/var/previous'], is_dir(...)));
         self::assertSame(OperationState::Done === $state || null !== $failure, is_file($tree.'/var/refreshed.env'), 'the refresh follows a committed change only');
