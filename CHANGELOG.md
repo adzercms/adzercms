@@ -125,6 +125,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- A broadcast of `adzercms/mailing` whose scope is gone by the sending — a tariff deleted after the form was opened — is refused instead of going to the first value of the selection; a form without a scope no longer means everyone
 - The heading of a page keeps its gap when the first block of the page has a background of its own: half of the gap belongs to the heading
 - A module operation and a refresh take less than half of the processor time they took before, so a site on a small hosting plan keeps answering through an update: the copy of the site takes `vendor` as hard links, Composer enters the module sources into `composer.json` only when they changed and installs the copy once. `php-tuf/composer-stager` is no longer required
 - The button that drops a picture empties the field and leaves the form to its saving: Enter in a text field of the form does not press it any more. `packages/theme/templates/_picture.html.twig` of the theme takes no `drop`, `BlockForm::DROP` of `adzercms/pages` is gone

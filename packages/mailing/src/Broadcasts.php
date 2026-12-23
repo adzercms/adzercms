@@ -12,6 +12,7 @@ use AdzerCMS\Core\Notice\Notifier;
 use AdzerCMS\Core\Notice\QuietHours;
 use AdzerCMS\Core\Notice\Status;
 use AdzerCMS\Core\Repository\UserRepository;
+use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Mailing\Entity\Broadcast;
 use AdzerCMS\Mailing\Repository\BroadcastRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -50,6 +51,16 @@ final readonly class Broadcasts
         return $audiences;
     }
 
+    public function filter(string $scope): ?Filter
+    {
+        return ($this->audiences()[$scope] ?? null)?->filter();
+    }
+
+    private function offers(string $scope, string $value): bool
+    {
+        return self::EVERYONE === $scope || (isset($this->audiences()[$scope]) && ($this->filter($scope)?->accepts($value) ?? true));
+    }
+
     /** @return list<User> */
     public function reachable(string $scope, string $value, ?Channel $channel): array
     {
@@ -68,6 +79,10 @@ final readonly class Broadcasts
         }
         if (mb_strlen($body) > self::LIMIT) {
             return new Refusal(t('mailing.refusal.long', ['limit' => self::LIMIT]));
+        }
+
+        if (!$this->offers($scope, $value)) {
+            return new Refusal(t('mailing.refusal.scope'));
         }
 
         $only = $this->channels->ready($channel);

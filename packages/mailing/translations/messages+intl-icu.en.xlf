@@ -205,6 +205,12 @@
         <target>The scope has no recipients</target>
       </segment>
     </unit>
+    <unit id="mailing.refusal.scope">
+      <segment>
+        <source>mailing.refusal.scope</source>
+        <target>The chosen scope is gone, choose it again</target>
+      </segment>
+    </unit>
     <unit id="mailing.scope">
       <segment>
         <source>mailing.scope</source>

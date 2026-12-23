@@ -19,7 +19,6 @@ use AdzerCMS\Mailing\Broadcasts;
 use AdzerCMS\Mailing\Repository\BroadcastRepository;
 use AdzerCMS\Mailing\SmsAccount;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -111,8 +110,10 @@ final class NoticeController extends AbstractController
     #[Route('/broadcast', name: 'admin_broadcast', methods: ['POST'])]
     public function send(Request $request): Response
     {
-        [$scope, , $value] = $this->audience($request->request);
-        $outcome = $this->broadcasts->queue($request->request->getString('body'), $scope, $value, $request->request->getString('channel'));
+        $form = $request->request;
+        $scope = $form->getString('scope');
+        $filter = $this->broadcasts->filter($scope);
+        $outcome = $this->broadcasts->queue($form->getString('body'), $scope, null === $filter ? '' : $form->getString($filter->name), $form->getString('channel'));
         $this->addFlash(...$outcome instanceof Refusal ? ['error', $outcome->reason] : ['success', t('mailing.flash.queued', ['recipients' => $outcome])]);
 
         return $this->redirectToRoute('admin_notices');
@@ -142,7 +143,9 @@ final class NoticeController extends AbstractController
     /** @return array<string, mixed> */
     private function scope(Request $request): array
     {
-        [$scope, $filter, $value] = $this->audience($request->query);
+        $scope = $request->query->getString('scope', Broadcasts::EVERYONE);
+        $filter = $this->broadcasts->filter($scope);
+        $value = null === $filter ? '' : $filter->pick($request->query->getString($filter->name));
         $channel = $this->channels->ready($request->query->getString('channel'));
 
         return [
@@ -155,18 +158,5 @@ final class NoticeController extends AbstractController
             'sendable' => $this->channels->offered(),
             'recipients' => \count($this->broadcasts->reachable($scope, $value, $channel)),
         ];
-    }
-
-    /**
-     * @param InputBag<string> $input
-     *
-     * @return array{string, ?Filter, string}
-     */
-    private function audience(InputBag $input): array
-    {
-        $scope = $input->getString('scope', Broadcasts::EVERYONE);
-        $filter = ($this->broadcasts->audiences()[$scope] ?? null)?->filter();
-
-        return [$scope, $filter, null === $filter ? '' : $filter->pick($input->getString($filter->name))];
     }
 }

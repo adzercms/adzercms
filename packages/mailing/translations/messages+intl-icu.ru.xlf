@@ -205,6 +205,12 @@
         <target>В охвате нет адресатов</target>
       </segment>
     </unit>
+    <unit id="mailing.refusal.scope">
+      <segment>
+        <source>mailing.refusal.scope</source>
+        <target>Выбранного охвата больше нет, выберите его снова</target>
+      </segment>
+    </unit>
     <unit id="mailing.scope">
       <segment>
         <source>mailing.scope</source>

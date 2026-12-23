@@ -219,12 +219,15 @@ final class BroadcastTest extends SchemaTestCase
         yield 'past the limit' => [['body' => str_repeat('a', Broadcasts::LIMIT + 1)], 'mailing.refusal.long'];
         yield 'channel not set up' => [['channel' => 'chime'], 'mailing.refusal.channel'];
         yield 'nobody in the scope' => [['scope' => CommentAudience::KEY, CommentAudience::KEY => 'South'], 'mailing.refusal.nobody'];
-        yield 'scope of no module' => [['scope' => 'gone'], 'mailing.refusal.nobody'];
+        yield 'no scope' => [['scope' => ''], 'mailing.refusal.scope'];
+        yield 'scope of no module' => [['scope' => 'gone'], 'mailing.refusal.scope'];
+        yield 'value gone from the selection' => [['scope' => CommentAudience::KEY, CommentAudience::KEY => 'East'], 'mailing.refusal.scope'];
     }
 
     /** @param array<string, string> $fields */
     #[DataProvider('refusals')]
     #[Group('ACMS-CORE-0146')]
+    #[Group('ACMS-CORE-1078')]
     #[Group('ACMS-US-0005')]
     public function testBroadcastOutOfItsBoundsIsRefused(array $fields, string $reason): void
     {
