@@ -7,7 +7,7 @@
         <div class="fields">
             <label class="field-wide">{{ 'pages.menu.target'|trans }}
                 <select name="target" required>
-                    {% for group, options in {'pages.tab.pages': choices.pages, 'pages.menu.sections': choices.sections} %}
+                    {% for group, options in {'pages.tab.pages': choices.pages, 'pages.menu.sections': choices.sections, 'pages.menu.groups': choices.groups} %}
                         {% if options %}
                             <optgroup label="{{ group|trans }}">
                                 {% for value, label in options %}<option value="{{ value }}" {{ value == target ? 'selected' }}>{{ label }}</option>{% endfor %}

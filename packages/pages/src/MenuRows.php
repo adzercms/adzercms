@@ -9,8 +9,6 @@ use AdzerCMS\Core\Ui\Order;
 use AdzerCMS\Core\Ui\SiteNav;
 use AdzerCMS\Core\Ui\Table;
 use AdzerCMS\Pages\Controller\Admin\MenuController;
-use AdzerCMS\Pages\Entity\MenuEntry;
-use AdzerCMS\Pages\Repository\MenuEntryRepository;
 use Symfony\Component\HttpFoundation\Request;
 
 use function Symfony\Component\Translation\t;
@@ -18,9 +16,9 @@ use function Symfony\Component\Translation\t;
 final readonly class MenuRows
 {
     public const TEMPLATE = '@Pages/admin/_menu.html.twig';
+    public const SEPARATOR = ', ';
 
     public function __construct(
-        private MenuEntryRepository $entries,
         private PageMenu $menu,
         private SiteNav $nav,
         private Site $site,
@@ -37,18 +35,17 @@ final readonly class MenuRows
             Column::plain('actions'),
         ], MenuForm::LABEL, t('pages.menu.empty'), order: Order::of(MenuController::ORDER, 'm.position', 'm.id'));
 
-        $sections = $this->nav->sections();
-        $rows = array_map(function (MenuEntry $entry) use ($sections): array {
-            $link = $this->menu->link($entry, $sections);
+        $rows = array_map(function (array $placed): array {
+            ['entry' => $entry, 'links' => $links] = $placed;
             $page = $entry->getPage();
 
             return [
                 'id' => $entry->getId(),
-                'label' => $link->label ?? (null === $page ? (string) $entry->getSection() : $this->site->label($page)),
-                'address' => $link->url ?? $page?->getPath() ?? '',
-                'shown' => null !== $link,
+                'label' => implode(self::SEPARATOR, array_column($links, 'label')) ?: (null === $page ? (string) $entry->getSection() : $this->site->label($page)),
+                'address' => implode(self::SEPARATOR, array_column($links, 'url')) ?: $page?->getPath() ?? '',
+                'shown' => [] !== $links,
             ];
-        }, $this->entries->ordered());
+        }, $this->menu->placed($this->nav->sections()));
 
         return ['table' => $table, 'rows' => $table->rows($rows)];
     }

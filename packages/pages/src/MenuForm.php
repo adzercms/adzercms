@@ -31,6 +31,7 @@ final readonly class MenuForm
         private MenuEntryRepository $entries,
         private PageRepository $pages,
         private SiteNav $nav,
+        private Site $site,
         private EntityManagerInterface $em,
     ) {
     }
@@ -48,17 +49,21 @@ final readonly class MenuForm
         };
     }
 
-    /** @return array{pages: array<string, string>, sections: array<string, string>} */
+    /** @return array{pages: array<string, string>, sections: array<string, string>, groups: array<string, string>} */
     public function choices(?MenuEntry $entry): array
     {
         $others = array_filter($this->entries->ordered(), static fn (MenuEntry $other): bool => $other !== $entry);
         $taken = array_map(self::target(...), $others);
-        $choices = ['pages' => [], 'sections' => []];
+        $choices = ['pages' => [], 'sections' => [], 'groups' => []];
         foreach ($this->pages->ordered() as $page) {
-            $choices['pages'][self::PAGE.$page->getId()] = $page->getTitle();
+            $choices['pages'][self::PAGE.$page->getId()] = $this->site->title($page);
         }
-        foreach ($this->nav->sections() as $route => $link) {
-            $choices['sections'][self::SECTION.$route] = $link->label;
+        $sections = $this->nav->sections();
+        foreach ($sections as $section => $link) {
+            $choices['sections'][self::SECTION.$section] = $link->label;
+        }
+        foreach (PageMenu::groups($sections) as $route => $links) {
+            $choices['groups'][self::SECTION.$route] = implode(MenuRows::SEPARATOR, array_column($links, 'label'));
         }
 
         return array_map(static fn (array $group): array => array_diff_key($group, array_flip($taken)), $choices);
@@ -86,9 +91,9 @@ final readonly class MenuForm
             $kept = $entry?->toLink($label, $address) ?? MenuEntry::ofLink($label, $address);
         } elseif (isset($choices['pages'][$target]) && ($page = $this->pages->find((int) substr($target, \strlen(self::PAGE)))) instanceof Page) {
             $kept = $entry?->toPage($page) ?? MenuEntry::ofPage($page);
-        } elseif (isset($choices['sections'][$target])) {
-            $route = substr($target, \strlen(self::SECTION));
-            $kept = $entry?->toSection($route) ?? MenuEntry::ofSection($route);
+        } elseif (isset($choices['sections'][$target]) || isset($choices['groups'][$target])) {
+            $section = substr($target, \strlen(self::SECTION));
+            $kept = $entry?->toSection($section) ?? MenuEntry::ofSection($section);
         } else {
             return [self::TARGET => new Refusal(t('pages.refusal.menu_target'))];
         }

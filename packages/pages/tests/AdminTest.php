@@ -325,6 +325,11 @@ final class AdminTest extends SchemaTestCase
             [$visit->filter('title')->text(), $visit->filter('meta[property="og:title"]')->attr('content'), $visit->filter('meta[name="description"]')->attr('content'), $visit->filter('.site-main h1')->text()],
             'the visitor sees the current values in the title, the link card, the description and the heading',
         );
+        self::assertSame(
+            ['Cabinet '.$home, 'Cabinet '.$home],
+            [trim($this->arrive($record)->filter('.record-title')->text()), trim($this->client->request('GET', self::LIST.'/menu/new')->filter('option[value="page:'.$page->getId().'"]')->text())],
+            'the owner sees them in the page record and among the menu targets',
+        );
     }
 
     #[Group('ACMS-PAGE-0056')]
@@ -428,13 +433,14 @@ final class AdminTest extends SchemaTestCase
         );
         $targets = array_column($options(), 1, 0);
         $shop = [self::phrase(t('shop.storefront.title')), self::phrase(t('shop.cart.link', ['count' => 0]))];
-        self::assertSame(['Tariffs', 'Draft', Lounge::LABEL, ...$shop, $link], array_keys($targets), 'the dialog offers every page, every declared section and a link');
+        $halls = implode(', ', Lounge::HALLS);
+        self::assertSame(['Tariffs', 'Draft', Lounge::LABEL, ...Lounge::HALLS, ...$shop, $halls, $link], array_keys($targets), 'the dialog offers every page, every declared section, the sections of one route as a group and a link');
 
-        foreach (['Tariffs', Lounge::LABEL, 'Draft'] as $label) {
+        foreach (['Tariffs', Lounge::LABEL, 'Draft', $halls] as $label) {
             $this->post($menu.'/new', [MenuForm::TARGET => $targets[$label]]);
             self::assertResponseHeaderSame('HX-Redirect', $menu);
         }
-        self::assertSame([...$shop, $link], array_column($options(), 0), 'a page or a section in the menu is offered no more');
+        self::assertSame([...Lounge::HALLS, ...$shop, $link], array_column($options(), 0), 'a page, a section or a group in the menu is offered no more');
         $refused = $this->post($menu.'/new', [MenuForm::TARGET => $targets['Tariffs']]);
         self::assertSame(self::phrase(t('pages.refusal.menu_target')), trim($refused->filter('.field-refusal')->text()));
         $refused = $this->post($menu.'/new', [MenuForm::TARGET => MenuForm::LINK, MenuForm::LABEL => '', MenuForm::ADDRESS => 'ftp://plans']);
@@ -444,18 +450,18 @@ final class AdminTest extends SchemaTestCase
         $this->post($menu.'/new', [MenuForm::TARGET => MenuForm::LINK, MenuForm::LABEL => 'Channel', MenuForm::ADDRESS => 'https://t.me/village']);
 
         self::assertSame(
-            [['Plans', '/tariffs', '✓', ''], [Lounge::LABEL, '/admin/pages', '✓', ''], ['Draft', '/draft', '✗', ''], ['Channel', 'https://t.me/village', '✓', '']],
-            array_map(fn (int $row): array => self::cells($this->fragment($menu), $row), range(0, 3)),
+            [['Plans', '/tariffs', '✓', ''], [Lounge::LABEL, '/admin/pages', '✓', ''], ['Draft', '/draft', '✗', ''], [$halls, '/admin/pages/1, /admin/pages/2', '✓', ''], ['Channel', 'https://t.me/village', '✓', '']],
+            array_map(fn (int $row): array => self::cells($this->fragment($menu), $row), range(0, 4)),
             'an item shows its label and address, an unpublished page is not shown to the visitor',
         );
 
         $entries = self::service(MenuEntryRepository::class)->ordered();
         $ids = array_map(static fn (MenuEntry $entry): string => (string) $entry->getId(), $entries);
-        $this->post($menu.'/order', [Order::FIELD => [$ids[3], $ids[1], $ids[0], $ids[2]]]);
+        $this->post($menu.'/order', [Order::FIELD => [$ids[4], $ids[1], $ids[0], $ids[2], $ids[3]]]);
         $this->post($menu.'/'.$ids[1], [MenuForm::TARGET => MenuForm::LINK, MenuForm::LABEL => 'Plans below', MenuForm::ADDRESS => '/#tariffs']);
-        $this->post($menu.'/'.$ids[3].'/drop');
+        $this->post($menu.'/'.$ids[4].'/drop');
         self::assertSame(
-            ['Plans below', 'Plans'],
+            ['Plans below', 'Plans', ...Lounge::HALLS],
             $this->client->request('GET', '/tariffs')->filter('.site-nav a')->each(static fn (Crawler $item): string => trim($item->text())),
             'the visitor sees the menu in the order of the list with the edited and without the removed item',
         );

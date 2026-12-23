@@ -133,7 +133,7 @@ final readonly class Site
     private function page(Page $page): array
     {
         if (Page::ROOT !== $page->getPath()) {
-            return [Breadcrumbs::schema($this->breadcrumbs->trail([['name' => $this->title($page), 'url' => $this->url($page)]]))];
+            return [Breadcrumbs::schema($this->breadcrumbs->trail([['name' => $this->label($page), 'url' => $this->url($page)]]))];
         }
         $root = $this->urls->generate(PageController::ROOT, [], UrlGeneratorInterface::ABSOLUTE_URL);
 

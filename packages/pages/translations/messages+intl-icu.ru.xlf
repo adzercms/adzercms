@@ -313,6 +313,12 @@
         <target>Пункт меню</target>
       </segment>
     </unit>
+    <unit id="pages.menu.groups">
+      <segment>
+        <source>pages.menu.groups</source>
+        <target>Группы разделов</target>
+      </segment>
+    </unit>
     <unit id="pages.menu.label">
       <segment>
         <source>pages.menu.label</source>

@@ -66,7 +66,7 @@ final class SiteController extends AbstractController
         if ($request->isMethod('POST')) {
             $outcome = $this->form->add($request->request);
             if ($outcome instanceof Page) {
-                $this->addFlash('success', t('pages.flash.added', ['title' => $outcome->getTitle()]));
+                $this->addFlash('success', t('pages.flash.added', ['title' => $this->site->title($outcome)]));
 
                 return Fragment::go($this->generateUrl(self::PAGE, ['id' => $outcome->getId()]));
             }
@@ -90,7 +90,7 @@ final class SiteController extends AbstractController
         if ([] !== $refusals) {
             return $this->card($page, $request, $refusals, $request->request->all());
         }
-        $this->addFlash('success', t('pages.flash.saved', ['title' => $page->getTitle()]));
+        $this->addFlash('success', t('pages.flash.saved', ['title' => $this->site->title($page)]));
 
         return $this->redirectToRoute(self::PAGE, ['id' => $page->getId()]);
     }
@@ -98,7 +98,7 @@ final class SiteController extends AbstractController
     #[Route('/{id}/drop', name: 'admin_page_drop', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function drop(Page $page): Response
     {
-        $title = $page->getTitle();
+        $title = $this->site->title($page);
         $this->form->drop($page);
         $this->addFlash('success', t('pages.flash.dropped', ['title' => $title]));
 
@@ -114,7 +114,9 @@ final class SiteController extends AbstractController
             Column::plain(PageForm::PUBLISHED, t('pages.field.published')),
         ], PageForm::TITLE, t('pages.empty'), order: Order::of(self::ORDER, 'p.position', 'p.id'));
 
-        return ['table' => $table, 'rows' => $table->rows($this->pages->ordered())];
+        $rows = array_map(fn (Page $page): array => ['id' => $page->getId(), 'title' => $this->site->title($page), 'path' => $page->getPath(), 'published' => $page->isPublished()], $this->pages->ordered());
+
+        return ['table' => $table, 'rows' => $table->rows($rows)];
     }
 
     /**
@@ -125,6 +127,7 @@ final class SiteController extends AbstractController
     {
         return $this->render('@Pages/admin/page.html.twig', [
             'page' => $page,
+            'title' => $this->site->title($page),
             'open' => $page->isPublished() ? $this->site->url($page) : $this->generateUrl(PageController::PREVIEW, ['id' => $page->getId()]),
             'refusals' => $refusals,
             'input' => $input ?? $this->form->settings($page),

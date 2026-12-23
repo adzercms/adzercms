@@ -41,7 +41,7 @@ final class SiteTest extends SchemaTestCase
         $this->block($home, 'retired', ['title' => 'Gone module']);
         $this->block($home, 'advantages', ['title' => 'Why us', 'points' => json_encode([['title' => 'Fiber', 'text' => 'To the house']], \JSON_THROW_ON_ERROR)]);
         $this->block($home, 'questions', ['title' => 'Questions', 'pairs' => json_encode([['question' => 'Is there a trial?', 'answer' => 'A **week** free']], \JSON_THROW_ON_ERROR)]);
-        $tariffs = $this->page('Tariffs', '/tariffs', published: true);
+        $tariffs = $this->page('Tariffs', '/tariffs', published: true, label: 'Plans');
         $this->block($tariffs, 'text', ['text' => 'All plans are *monthly*']);
         $this->page('Draft', '/draft', published: false);
 
@@ -58,6 +58,7 @@ final class SiteTest extends SchemaTestCase
         $page = $this->client->request('GET', '/tariffs');
         self::assertSame(['Tariffs'], $page->filter('h1')->each(static fn (Crawler $node): string => trim($node->text())), 'a first block without a title gives H1 to the page title');
         self::assertSame(['BreadcrumbList'], self::schema($page));
+        self::assertStringContainsString('"name":"Plans"', $page->filter('script[type="application/ld+json"]')->text(), 'the crumb is the menu label of the page');
 
         foreach (['/draft', '/missing'] as $path) {
             $this->client->request('GET', $path);
@@ -115,8 +116,13 @@ final class SiteTest extends SchemaTestCase
             MenuEntry::ofPage($draft),
             MenuEntry::ofSection(Lounge::ROUTE),
             MenuEntry::ofSection('retired_section'),
+            MenuEntry::ofSection(Lounge::HALL),
             MenuEntry::ofPage($contacts),
             MenuEntry::ofLink('Channel', 'https://t.me/village'),
+            MenuEntry::ofSection(Lounge::HALL.'?id=1'),
+        );
+        $items = static fn (Crawler $page): array => $page->filter('.site-nav a')->each(
+            static fn (Crawler $link): array => [trim($link->text()), $link->attr('href'), $link->attr('target'), $link->attr('aria-current')],
         );
 
         self::assertSame(
@@ -124,13 +130,18 @@ final class SiteTest extends SchemaTestCase
                 ['Plans below', '/#tariffs', null, null],
                 ['Plans', '/tariffs', null, 'page'],
                 [Lounge::LABEL, '/admin/pages', null, null],
+                [Lounge::HALLS[1], '/admin/pages/2', null, null],
                 ['Contacts', '/contacts', null, null],
                 ['Channel', 'https://t.me/village', '_blank', null],
+                [Lounge::HALLS[0], '/admin/pages/1', null, null],
             ],
-            $this->client->request('GET', '/tariffs')->filter('.site-nav a')->each(
-                static fn (Crawler $link): array => [trim($link->text()), $link->attr('href'), $link->attr('target'), $link->attr('aria-current')],
-            ),
-            'items go in the menu order: a page by its menu label or title, a declared section, a link, an https link in a new tab; an unpublished page and an undeclared section stay hidden',
+            $items($this->client->request('GET', '/tariffs')),
+            'items go in the menu order: a page by its menu label or title, a declared section, the sections of one route without those with an item of their own, a link, an https link in a new tab; an unpublished page and an undeclared section stay hidden',
+        );
+        self::assertSame(
+            ['Plans', '/village/tariffs', null, 'page'],
+            $items($this->client->request('GET', '/village/tariffs', server: ['SCRIPT_FILENAME' => '/srv/village/index.php', 'SCRIPT_NAME' => '/village/index.php']))[1],
+            'the open page is current on a site under a path too',
         );
     }
 
