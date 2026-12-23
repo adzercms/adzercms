@@ -19,7 +19,7 @@ if (address) {
 }
 
 module.exports = defineConfig({
-    testDir: './specs',
+    testDir: process.env.ADZERCMS_SPECS || './specs',
     outputDir: results,
     workers: 1,
     retries: 0,
@@ -32,8 +32,8 @@ module.exports = defineConfig({
         navigationTimeout: 30000,
     },
     projects: [
-        { name: 'login', testMatch: /login\.setup\.js/, teardown: 'logout' },
-        { name: 'logout', testMatch: /logout\.teardown\.js/, use: { storageState } },
+        { name: 'login', testDir: './specs', testMatch: /login\.setup\.js/, teardown: 'logout' },
+        { name: 'logout', testDir: './specs', testMatch: /logout\.teardown\.js/, use: { storageState } },
         {
             name: 'phone',
             dependencies: ['login'],

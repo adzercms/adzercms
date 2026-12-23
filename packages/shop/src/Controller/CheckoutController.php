@@ -21,6 +21,7 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 final class CheckoutController extends AbstractController
 {
     public const CART = 'shop_cart';
+    public const TAKE = 'shop_order_take';
     public const ORDER = 'shop_order';
 
     public function __construct(
@@ -37,7 +38,7 @@ final class CheckoutController extends AbstractController
         return $this->render('@Shop/cart.html.twig', $this->checkout->form($this->cart->lines(), $user));
     }
 
-    #[Route('/order', name: 'shop_order_take', methods: ['POST'])]
+    #[Route('/order', name: self::TAKE, methods: ['POST'])]
     public function take(Request $request, #[CurrentUser] ?User $user): Response
     {
         $placed = $this->checkout->placed($request);

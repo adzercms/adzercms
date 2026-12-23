@@ -3,6 +3,7 @@ import 'adzercms/dialogs';
 import {conditions} from 'adzercms/conditions';
 import htmx from 'htmx.org';
 import Sortable from 'sortablejs';
+import {finished, isSending, running, started} from 'adzercms/sending';
 import {showToasts} from 'adzercms/toasts';
 
 const revealTab = tab => {
@@ -424,21 +425,10 @@ document.addEventListener('change', event => {
     }
 });
 
-const running = show => {
-    const present = document.querySelector('.running-bar.page');
-    if (show && !present) {
-        document.body.prepend(Object.assign(document.createElement('div'), {className: 'running-bar page'}));
-    }
-    if (!show) {
-        present?.remove();
-    }
-};
-
 const polling = element => (element?.getAttribute('hx-trigger') ?? '').includes('every');
 
 const LEAVING = ['HX-Redirect', 'HX-Refresh'];
 let approved = null;
-let sending = new WeakSet();
 
 const question = (form, submitter) => submitter?.dataset.confirm
     ?? form.querySelector('option:checked[data-confirm]')?.dataset.confirm
@@ -460,7 +450,7 @@ const ask = (text, agreed, declined = () => {}) => {
 };
 
 document.addEventListener('submit', event => {
-    if (event.submitter && sending.has(event.target)) {
+    if (event.submitter && isSending(event.target)) {
         event.preventDefault();
         event.stopImmediatePropagation();
     }
@@ -491,8 +481,7 @@ document.addEventListener('submit', event => {
 
     approved = null;
     if ((submitter?.formMethod || form.method) !== 'dialog') {
-        sending.add(form);
-        running(true);
+        started(form);
     }
 });
 document.addEventListener('htmx:confirm', event => {
@@ -508,12 +497,7 @@ document.addEventListener('htmx:afterRequest', event => {
     if (LEAVING.some(header => event.detail.xhr?.getResponseHeader(header))) {
         return;
     }
-    sending.delete(event.detail.elt);
-    running(false);
-});
-window.addEventListener('pageshow', () => {
-    sending = new WeakSet();
-    running(false);
+    finished(event.detail.elt);
 });
 
 document.addEventListener('htmx:beforeSwap', event => {

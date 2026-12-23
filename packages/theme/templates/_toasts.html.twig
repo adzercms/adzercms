@@ -1,4 +1,4 @@
-<div class="toasts" popover="manual">
+<div class="toasts" popover="manual" role="status">
     {%- if app.request.hasPreviousSession or (app.session and app.session.started) -%}
     {%- for label, messages in app.flashes -%}
         {%- for message in messages -%}

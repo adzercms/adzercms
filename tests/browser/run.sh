@@ -12,7 +12,7 @@ npx playwright install chromium-headless-shell >/dev/null 2>&1
 mkdir -p test-results
 find test-results -mindepth 1 -maxdepth 1 -mtime +7 -exec rm -r {} +
 ADZERCMS_RUN=$(mktemp -d "$PWD/test-results/run.XXXXXX") || exit 1
-export ADZERCMS_RUN
+export ADZERCMS_RUN NODE_PATH="$PWD/node_modules"
 npx playwright test "$@"
 outcome=$?
 [ "$outcome" -ne 0 ] || rm -r "$ADZERCMS_RUN"
