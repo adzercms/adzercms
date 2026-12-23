@@ -6,6 +6,7 @@ namespace AdzerCMS\Core\Command;
 
 use AdzerCMS\Contracts\Schedule\Scheduled;
 use AdzerCMS\Core\Entity\ModuleOperation;
+use AdzerCMS\Core\Kernel;
 use AdzerCMS\Core\Module\Catalog;
 use AdzerCMS\Core\Module\Composition;
 use AdzerCMS\Core\Module\Execution;
@@ -17,6 +18,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -34,6 +36,8 @@ final class ModulesCommand
         private readonly EntityManagerInterface $em,
         private readonly LockFactory $locks,
         private readonly TranslatorInterface $translator,
+        #[Autowire(service: 'kernel')]
+        private readonly Kernel $kernel,
     ) {
     }
 
@@ -70,8 +74,9 @@ final class ModulesCommand
             return Command::SUCCESS;
         }
 
+        $current = $this->kernel->builds()->current();
         foreach ($this->queue->inState(OperationState::Running) as $interrupted) {
-            $interrupted->finish($this->translator->trans('core.module.refusal.interrupted'));
+            $interrupted->finish($interrupted->transferred($current) ? null : $this->translator->trans('core.module.refusal.interrupted'));
         }
         $this->em->flush();
 

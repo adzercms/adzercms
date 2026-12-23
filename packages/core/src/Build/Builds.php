@@ -6,6 +6,8 @@ namespace AdzerCMS\Core\Build;
 
 use Symfony\Component\Filesystem\Filesystem;
 
+use function Symfony\Component\Clock\now;
+
 final readonly class Builds
 {
     public const ENV = 'APP_BUILD';
@@ -44,6 +46,11 @@ final readonly class Builds
         }
 
         return $strays;
+    }
+
+    public static function fresh(): string
+    {
+        return now()->format('YmdHis').'-'.getmypid();
     }
 
     public static function fixed(): ?string

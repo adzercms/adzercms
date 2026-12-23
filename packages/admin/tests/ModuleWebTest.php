@@ -15,6 +15,7 @@ use AdzerCMS\Contracts\Module\ExtensionType;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Contracts\Setting\Page;
 use AdzerCMS\Core\Build\Preview;
+use AdzerCMS\Core\Entity\ModuleOperation;
 use AdzerCMS\Core\Kernel;
 use AdzerCMS\Core\Module\Catalog as ModuleCatalog;
 use AdzerCMS\Core\Module\CatalogRow;
@@ -530,6 +531,37 @@ final class ModuleWebTest extends SchemaTestCase
         $this->em->clear();
         $interrupted = self::service(ModuleOperationRepository::class)->find($running->getId()) ?? self::fail('the operation is gone');
         self::assertSame([OperationState::Failed, self::phrase('core.module.refusal.interrupted')], [$interrupted->getState(), $interrupted->getOutput()]);
+    }
+
+    #[Group('ACMS-CORE-1279')]
+    #[DataProvider('transfers')]
+    public function testOperationWithoutProcessIsDoneOnceItsBuildIsLive(string $live, OperationState $state, ?string $refusal): void
+    {
+        $this->tree();
+        $this->answerCatalog();
+        $this->listed([]);
+        $operation = new ModuleOperation('adzercms/admin', ModuleAction::Update);
+        $operation->start();
+        $operation->build('b2');
+        $this->em->persist($operation);
+        $this->em->flush();
+        $_SERVER['APP_BUILD_DIR'] = $this->tree.'/var/build';
+        try {
+            self::service(Kernel::class, 'kernel')->builds()->switchTo($live);
+            self::command('adzercms:modules')->execute([]);
+        } finally {
+            unset($_SERVER['APP_BUILD_DIR']);
+        }
+
+        $this->em->refresh($operation);
+        self::assertSame([$state, null === $refusal ? null : self::phrase($refusal)], [$operation->getState(), $operation->getOutput()]);
+    }
+
+    /** @return iterable<string, array{string, OperationState, ?string}> */
+    public static function transfers(): iterable
+    {
+        yield 'transferred' => ['b2', OperationState::Done, null];
+        yield 'returned' => ['b1', OperationState::Failed, 'core.module.refusal.interrupted'];
     }
 
     #[Group('ACMS-CORE-0936')]

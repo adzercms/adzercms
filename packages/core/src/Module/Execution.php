@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace AdzerCMS\Core\Module;
 
 use AdzerCMS\Contracts\Refusal;
+use AdzerCMS\Core\Build\Builds;
 use AdzerCMS\Core\Entity\ModuleOperation;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 final readonly class Execution
@@ -16,6 +18,7 @@ final readonly class Execution
         private Staging $staging,
         private Sources $sources,
         private TranslatorInterface $translator,
+        private EntityManagerInterface $em,
     ) {
     }
 
@@ -43,7 +46,17 @@ final readonly class Execution
             default => static fn (): array => [],
         };
 
-        return $this->outcome($this->staging->resume(self::subject($operation), $committed, $code, $this->sources->environment(), $selection));
+        return $this->outcome($this->staging->resume(self::subject($operation), $committed, $code, $this->environment($operation), $selection));
+    }
+
+    /** @return array<string, string> */
+    private function environment(ModuleOperation $operation): array
+    {
+        $build = Builds::fresh();
+        $operation->build($build);
+        $this->em->flush();
+
+        return [...$this->sources->environment(), Builds::ENV => $build];
     }
 
     /**
@@ -67,7 +80,7 @@ final readonly class Execution
     {
         $selection = Selection::switched($operation->getPackage(), ModuleAction::Enable === $operation->getAction());
 
-        return \is_string($selection) ? $selection : $this->staging->run(self::subject($operation), $this->sources->environment(), static fn (): array => $selection);
+        return \is_string($selection) ? $selection : $this->staging->run(self::subject($operation), $this->environment($operation), static fn (): array => $selection);
     }
 
     private function preview(string $package): ?string

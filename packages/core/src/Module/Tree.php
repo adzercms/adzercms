@@ -12,7 +12,6 @@ use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Symfony\Component\Process\Process;
 
-use function Symfony\Component\Clock\now;
 use function Symfony\Component\Translation\t;
 
 final readonly class Tree
@@ -104,7 +103,7 @@ final readonly class Tree
             if (\is_string($selection)) {
                 return $selection;
             }
-            $environment = [...$environment, Builds::ENV => now()->format('YmdHis').'-'.getmypid()];
+            $environment += [Builds::ENV => Builds::fresh()];
             $sets = [] === $selection ? [] : [implode(' ', array_map(static fn (string $name, string $value): string => $name.'='.$value, array_keys($selection), $selection))];
             $failure = $this->run([$this->prepare, ...($composed ? [self::INSTALLED] : []), $copy, ...$sets], $environment) ?? $this->run([self::FAILING, $copy], $environment);
             if (null !== $failure) {

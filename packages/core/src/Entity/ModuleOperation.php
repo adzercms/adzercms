@@ -19,6 +19,7 @@ use function Symfony\Component\Clock\now;
 class ModuleOperation
 {
     public const PACKAGE = 190;
+    public const BUILD = 64;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -36,6 +37,9 @@ class ModuleOperation
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $output = null;
+
+    #[ORM\Column(length: self::BUILD, nullable: true)]
+    private ?string $build = null;
 
     public function __construct(
         #[ORM\Column(length: self::PACKAGE)]
@@ -84,6 +88,16 @@ class ModuleOperation
     public function start(): void
     {
         $this->state = OperationState::Running;
+    }
+
+    public function build(string $build): void
+    {
+        $this->build = $build;
+    }
+
+    public function transferred(?string $current): bool
+    {
+        return null !== $current && $current === $this->build;
     }
 
     public function finish(?string $refusal): void
