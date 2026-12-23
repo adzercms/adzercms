@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-copy=${1:?copy of the instance}
+failing=${1:?directory of the failing routes}
 shift
 unset APP_BUILD
 
@@ -10,5 +10,5 @@ set=0
 for assignments; do
     set=$((set + 1))
     # shellcheck disable=SC2086
-    env $assignments bin/php bin/console adzercms:failing "$copy/var/failing/$set" || printf 'the current build does not load, its pages are not checked\n'
+    env $assignments bin/php bin/console adzercms:failing "$failing/$set" || printf 'the current build does not load, its pages are not checked\n'
 done

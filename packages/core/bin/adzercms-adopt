@@ -2,7 +2,11 @@
 set -eu
 
 returned=
-[ "${1:-}" != --return ] || { returned=1; shift; }
+switched=
+case ${1:-} in
+    --return) returned=1; shift ;;
+    --switched) switched=1; shift ;;
+esac
 copy=$(cd "${1:?copy of the instance}" && pwd -P)
 shift
 : "${APP_BUILD:?build of the copy}"
@@ -35,6 +39,7 @@ scripts=$(dirname "$(readlink -f "$0")")
 mkdir -p var/build var/cache var/files var/lock var/log var/share "$live/build"
 pointers var/build "$live/build"
 cp "$scripts/adzercms-adopt" "$live/adopt"
+cp "$scripts/adzercms-switch" "$live/switch"
 if "$scripts/adzercms-stale" "$copy"; then
     cp "$scripts/../config/hold.php" var/build/hold.php
     mkdir -p "$live/var" "$copy/var"
@@ -50,6 +55,10 @@ for build in "$copy"/var/build/*/"$APP_BUILD"; do
     builds=var/build/$(basename "$(dirname "$build")")
     mkdir -p "$builds"
     mv "$build" "$builds/"
+    if [ -f "${build%/*}/build" ]; then
+        touch "$builds/$APP_BUILD.lock"
+        mv "${build%/*}/build" "$builds/build"
+    fi
 done
 if [ -d "$copy/public/assets" ]; then
     mkdir -p public/assets "$live/public/assets"
@@ -60,10 +69,4 @@ if [ -d "$copy/assets/vendor" ]; then
     swap assets/vendor "$copy" "$live"
 fi
 
-[ $# -gt 0 ] || set -- ''
-set=0
-for assignments; do
-    set=$((set + 1))
-    # shellcheck disable=SC2086
-    env $assignments bin/php bin/console adzercms:cache --migrate --failing="$copy/var/failing/$set"
-done
+[ -n "$switched" ] || sh "$live/switch" "$copy/var/failing" "$@"

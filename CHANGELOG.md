@@ -76,6 +76,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 - The staff digest of `adzercms/support` gives the address of each deed that has a page: `DigestSection` of a module returns `DigestLine` — a text and an address
 - The address of a list with the `record` parameter opens the dialog of the record over the list
 - `adzercms-refresh` reinstalls the installed packages whose patches changed in `patches.lock.json` of cweagans/composer-patches
+- `adzercms-refresh --ahead` builds a module set whose database no request of the site reads, such as a demo stand: its migrations and the check of its pages go before the hold
 - The theme file field sends the picked file to the server at once with progress in the field; the form takes it under the field name as before, a dialog form sent before the upload ends closes at once and goes when the upload ends, its row in the list shows the progress; leaving the page earlier asks first
 - A theme file field that takes only photos opens a crop window for each picked photo (Cropper.js): a frame smaller than the photo replaces the file with the crop before the upload
 - The admin section "Translations": the admin changes any text of the enabled packages in each language of the catalogs without code, the language of the instance first, clearing it brings back the catalog text

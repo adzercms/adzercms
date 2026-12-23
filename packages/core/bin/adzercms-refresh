@@ -12,6 +12,7 @@ nl='
 revision=
 unchecked=
 sets=
+aheads=
 while [ $# -gt 0 ]; do
     case $1 in
         --revision)
@@ -20,11 +21,14 @@ while [ $# -gt 0 ]; do
             shift 2
             ;;
         --set) sets=$sets${2:?environment of the set}$nl; shift 2 ;;
+        --ahead) aheads=$aheads${2:?environment of the set}$nl; shift 2 ;;
         --unchecked) unchecked=--unchecked; shift ;;
         --) shift; break ;;
-        *) printf 'usage: %s [--revision REVISION] [--set "NAME=VALUE ..."]... [--unchecked] [-- COMMAND...]\n' "$0" >&2; exit 2 ;;
+        *) printf 'usage: %s [--revision REVISION] [--set "NAME=VALUE ..."]... [--ahead "NAME=VALUE ..."]... [--unchecked] [-- COMMAND...]\n' "$0" >&2; exit 2 ;;
     esac
 done
+switched=
+[ -z "$aheads" ] || [ -n "$sets" ] || switched=--switched
 
 held=
 if [ "${ADZERCMS_ENTRY:-}" = "$root" ]; then
@@ -70,9 +74,11 @@ fi
 APP_BUILD=$(date +%Y%m%d%H%M%S)-$$
 export APP_BUILD
 # shellcheck disable=SC2086
-(IFS=$nl && set -f && exec "$scripts/adzercms-prepare" $unchecked "$next" $sets)
+(IFS=$nl && set -f && exec "$scripts/adzercms-prepare" $unchecked "$next" $sets $aheads)
 # shellcheck disable=SC2086
-(IFS=$nl && set -f && exec "$scripts/adzercms-failing" "$next" $sets)
+[ -n "$switched" ] || (IFS=$nl && set -f && exec "$scripts/adzercms-failing" "$next/var/failing" $sets)
+# shellcheck disable=SC2086
+[ -z "$aheads" ] || (IFS=$nl && set -f && exec "$scripts/adzercms-ahead" "$next" $aheads)
 
 if [ -z "$held" ]; then
     flock 9
@@ -88,7 +94,7 @@ if [ -n "$revision" ]; then
     git -c core.hooksPath=/dev/null -c hook.post-merge.enabled=false merge --ff-only --quiet "$revision"
 fi
 # shellcheck disable=SC2086
-(IFS=$nl && set -f && exec "$next/vendor/bin/adzercms-adopt" "$next" $sets)
+(IFS=$nl && set -f && exec "$next/vendor/bin/adzercms-adopt" $switched "$next" $sets)
 [ $# -eq 0 ] || "$@"
 exchanging=
 if [ -z "$held" ]; then

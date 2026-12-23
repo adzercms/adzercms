@@ -114,6 +114,7 @@ How a change reaches the site:
 A deployment script brings the site to a fetched commit with `vendor/bin/adzercms-refresh --revision <commit>`: the copy takes the files the commit changes over the uncommitted edits of the tree, and the tree fast-forwards to it under the same hold; the `post-merge` hook of the repository runs once the site is open. A failure returns the previous commit too.
 
 - `--set 'NAME=VALUE ...'` builds one module set per option in the same copy, then migrates and switches each
+- `--ahead 'NAME=VALUE ...'` does the same for a set whose database no request of the site reads, such as a demo stand: its migrations and the check of its pages go before the hold, the hold only takes its build
 - `--unchecked` skips the check of the copy for a commit already checked where it was made
 - Arguments after `--` run as a command under the hold after the switch; its failure returns the site as well
 

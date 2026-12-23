@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+
+copy=$(cd "${1:?copy of the instance}" && pwd -P)
+shift
+: "${APP_BUILD:?build of the copy}"
+root=$(pwd -P)
+scripts=$(dirname "$(readlink -f "$0")")
+
+mkdir -p "$copy/var"
+for state in var/*; do
+    case ${state#var/} in
+        build | cache | next | next.index | *.installed) ;;
+        *)
+            rm -rf "${copy:?}/$state"
+            ln -s "$root/$state" "$copy/$state"
+            ;;
+    esac
+done
+
+set=0
+for assignments; do
+    set=$((set + 1))
+    "$scripts/adzercms-failing" "$copy/var/ahead/$set" "$assignments"
+    (cd "$copy" && ADZERCMS_ENTRY=$copy "$scripts/adzercms-switch" "$copy/var/ahead/$set" "$assignments")
+done

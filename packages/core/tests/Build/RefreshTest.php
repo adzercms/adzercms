@@ -257,6 +257,59 @@ final class RefreshTest extends TestCase
         );
     }
 
+    /**
+     * @param list<string> $arguments
+     * @param list<string> $built
+     * @param list<string> $asked
+     * @param list<string> $switched
+     */
+    #[Group('ACMS-CORE-1283')]
+    #[DataProvider('aheads')]
+    public function testSetUnreadByRequestsIsAskedAndSwitchedInCopyOverLiveState(array $arguments, array $built, array $asked, array $switched): void
+    {
+        $files = new Filesystem();
+        $files->dumpFile($this->root.'/var/files/state', 'live');
+        $files->dumpFile($this->root.'/var/build/prod.selection', 'before');
+
+        $calls = $this->refresh(null, ...$arguments, ...['--ahead', 'PROBE=two', '--', 'bin/php', 'bin/console', 'slots']);
+
+        self::assertSame(
+            [...$built, 'copy bin/console cache:warmup PROBE=two', ...$asked, 'bin/console adzercms:failing next/var/ahead/1/1 PROBE=two', 'copy bin/console adzercms:cache --migrate --failing=next/var/ahead/1/1 PROBE=two', 'known build current two', 'state live', ...$switched, 'bin/console slots', 'bin/console adzercms:cache --prune'],
+            array_values(preg_grep('/ --env=test|^copy verify | importmap:| asset-map:| install /', preg_grep('/^(copy )?bin\/console |^known |^state /', $calls) ?: [], \PREG_GREP_INVERT) ?: []),
+            'the copy migrates, asks and switches the set over the live state before the live tree takes it',
+        );
+        $build = trim((string) file_get_contents($this->root.'/public/assets/set/manifest.json'));
+        self::assertSame([$build."\n", true, true], [file_get_contents($this->root.'/var/build/prod_set/build'), is_file($this->root.'/var/build/prod_set/'.$build.'.lock'), is_dir($this->root.'/var/build/prod_set/'.$build)], 'the live tree takes the switched build');
+        self::assertSame([] === $switched ? 'before' : $build."\n", file_get_contents($this->root.'/var/build/prod.selection'), 'the selection of the instance is of the set its requests read');
+        self::assertSame('live', file_get_contents($this->root.'/var/files/state'), 'the state outlives the copy');
+    }
+
+    /** @return iterable<string, array{list<string>, list<string>, list<string>, list<string>}> */
+    public static function aheads(): iterable
+    {
+        yield 'beside the set of the instance' => [
+            ['--set', 'PROBE=one'],
+            ['copy bin/console cache:warmup PROBE=one'],
+            ['bin/console adzercms:failing next/var/failing/1 PROBE=one'],
+            ['bin/console adzercms:cache --migrate --failing=next/var/failing/1 PROBE=one', 'known build current one', 'state live'],
+        ];
+        yield 'alone' => [[], [], [], []];
+    }
+
+    #[Group('ACMS-CORE-1283')]
+    public function testRefusedSetUnreadByRequestsLeavesLiveTreeUntouched(): void
+    {
+        $files = new Filesystem();
+        $files->dumpFile($this->root.'/var/refused', 'copy bin/console adzercms:cache --migrate *');
+        $files->dumpFile($this->root.'/var/files/state', 'live');
+
+        $refresh = new Process([self::SCRIPTS.'adzercms-refresh', '--ahead', 'PROBE=two'], $this->root, ['PHP_BINARY' => \PHP_BINARY]);
+
+        self::assertSame(1, $refresh->run());
+        self::assertSame([false, false], [is_file($this->root.self::INSTALLED), is_file($this->root.'/var/build/swapped')], 'the instance is not held');
+        self::assertSame(['live', []], [file_get_contents($this->root.'/var/files/state'), glob($this->root.'/var/next*')]);
+    }
+
     #[Group('ACMS-CORE-1181')]
     #[Group('ACMS-CORE-1255')]
     public function testOperationBuildsAndSwitchesItsSelectionAsSetPastCheckOfCopy(): void

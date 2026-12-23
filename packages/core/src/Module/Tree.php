@@ -21,6 +21,7 @@ final readonly class Tree
     private const PREPARE = __DIR__.'/../../bin/adzercms-prepare';
     private const INSTALLED = '--installed';
     private const FAILING = __DIR__.'/../../bin/adzercms-failing';
+    private const ROUTES = '/var/failing';
     private const SELECTOR = __DIR__.'/../../bin/adzercms-selection';
     private const BUILD = __DIR__.'/../../bin/adzercms-build';
     private const ADOPT = 'vendor/bin/adzercms-adopt';
@@ -105,7 +106,7 @@ final readonly class Tree
             }
             $environment += [Builds::ENV => Builds::fresh()];
             $sets = [] === $selection ? [] : [implode(' ', array_map(static fn (string $name, string $value): string => $name.'='.$value, array_keys($selection), $selection))];
-            $failure = $this->run([$this->prepare, ...($composed ? [self::INSTALLED] : []), $copy, ...$sets], $environment) ?? $this->run([self::FAILING, $copy], $environment);
+            $failure = $this->run([$this->prepare, ...($composed ? [self::INSTALLED] : []), $copy, ...$sets], $environment) ?? $this->run([self::FAILING, $copy.self::ROUTES], $environment);
             if (null !== $failure) {
                 return $failure;
             }

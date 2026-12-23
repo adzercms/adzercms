@@ -119,6 +119,7 @@ final class HoldTest extends TestCase
     #[Group('ACMS-CORE-1184')]
     #[Group('ACMS-CORE-1221')]
     #[Group('ACMS-CORE-1257')]
+    #[Group('ACMS-CORE-1283')]
     #[DataProvider('holders')]
     public function testHolderServesRequestsUntilEnteredJobsLeaveThenCoversItsStepsClosed(bool $job): void
     {
@@ -145,7 +146,7 @@ final class HoldTest extends TestCase
                 return [];
             }, fn () => $files->dumpFile($this->root.'/notes.txt', 'noted'), static fn () => self::fail('a done operation returns nothing')));
         } else {
-            (new Process([\dirname(__DIR__, 2).'/bin/adzercms-refresh', '--', 'bin/php', 'bin/console', 'slots'], $this->root))->mustRun();
+            (new Process([\dirname(__DIR__, 2).'/bin/adzercms-refresh', '--set', 'PROBE=one', '--ahead', 'PROBE=two', '--', 'bin/php', 'bin/console', 'slots'], $this->root))->mustRun();
         }
 
         $steps = file($this->root.'/steps', \FILE_IGNORE_NEW_LINES) ?: [];
@@ -158,7 +159,8 @@ final class HoldTest extends TestCase
         self::assertSame(!$job, [] !== preg_grep('/^live slots /', $covered), 'the command of the caller runs under the hold');
         self::assertSame([$this->root.' left closed closed'], array_values(array_unique(array_map($state, $covered))), 'steps of the live tree go after the entered process left, covered by the hold, requests and jobs closed');
         self::assertSame([$this->root.' left open open'], array_values(array_map($state, preg_grep('/^live adzercms:cache --prune /', $steps) ?: [])), 'builds without processes go once after the hold');
-        self::assertSame(['running open open'], array_values(array_map(static fn (string $step): string => $state($step, 3), preg_grep('/^live adzercms:failing /', $steps) ?: [])), 'the current build answers for its pages before the hold');
+        self::assertSame(array_fill(0, $job ? 1 : 2, 'running open open'), array_values(array_map(static fn (string $step): string => $state($step, 3), preg_grep('/^live adzercms:failing /', $steps) ?: [])), 'the current build of each set answers for its pages before the hold');
+        self::assertCount($job ? 0 : 1, preg_grep('/^copy adzercms:cache --migrate /', $steps) ?: [], 'the set unread by requests switches in the copy');
         self::assertSame(
             ['open open'],
             array_values(array_unique(array_map(static fn (string $step): string => $state($step, 2), preg_grep('/^copy /', $steps) ?: []))),

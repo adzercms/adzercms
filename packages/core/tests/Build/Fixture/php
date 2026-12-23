@@ -11,6 +11,7 @@ case $* in
     'bin/console asset-map:compile --no-interaction') mkdir -p public/assets/set && printf '%s\n' "$APP_BUILD" > public/assets/set/manifest.json ;;
     'bin/console adzercms:cache --migrate --failing='*)
         printf 'known %s\n' "$(cat "${4#--failing=}" 2>/dev/null)" >> "$root/calls"
+        [ ! -f var/files/state ] || printf 'state %s\n' "$(cat var/files/state)" >> "$root/calls"
         printf '%s\n' "$APP_BUILD" > var/build/prod_set/build
         printf '%s\n' "$APP_BUILD" > var/build/prod.selection
         rm -f var/build/prod.preview
