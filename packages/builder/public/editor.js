@@ -35,8 +35,15 @@ const FRESH = 'block-new-';
 const PICTURE_ASSET = 'image';
 const FILES = 'files';
 const PARAGRAPHS = new Set(['p', 'div', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote']);
-const SHADE = 'var(--overlay)';
-const LAYERED = /url\("([^"]*)"\)$/;
+const ADDRESS = /^url\("([^"]*)"\)$/;
+const IMAGE = 'background-image';
+const PHOTO = 'picture';
+const GRADIENT = 'gradient';
+const SHAPE = 'shape';
+const ANGLE = 'angle';
+const STOPS = 'stops';
+const SHADING = 'rgba(0,0,0,0), rgba(0,0,0,0.5)';
+const UNSET = {id: '', label: '—'};
 const COVER = {'background-size': 'cover', 'background-position': 'center', 'background-repeat': 'no-repeat'};
 const PLACE = 'place';
 const FREE = 'absolute';
@@ -82,7 +89,11 @@ const actions = JSON.parse(root.dataset.actions);
 const icons = Object.fromEntries([...root.querySelectorAll('template[data-icon]')].map(one => [one.dataset.icon, one.innerHTML]));
 const canvas = root.querySelector('[data-canvas]');
 const library = root.querySelector('[data-library]');
-const pictured = new Set(sectors.flatMap(({properties}) => properties.filter(({kind}) => kind === 'picture').map(({property}) => property)));
+const listed = sectors.flatMap(({properties}) => properties);
+const byProperty = Object.fromEntries(listed.map(one => [one.property, one]));
+const byCarrier = Object.fromEntries(listed.map(one => [one.carrier, one]));
+const painters = listed.filter(({kind}) => [PHOTO, GRADIENT].includes(kind)).map(({carrier}) => carrier);
+const gradient = listed.find(({kind}) => kind === GRADIENT).carrier;
 const placement = sectors.find(({id}) => id === PLACE).properties.map(({property}) => property);
 const anchors = new Set(blocks.map(block => block.anchor));
 const record = document.getElementById('record');
@@ -164,7 +175,11 @@ const markup = paragraphs => paragraphs.map(runs => {
 
 const source = name => pictures.find(one => one.name === name)?.src;
 
-const layered = src => `linear-gradient(${SHADE},${SHADE}),url("${src}")`;
+const located = src => `url("${src}")`;
+
+const painted = own => ({...own, [IMAGE]: painters.some(carrier => own[carrier] ?? editor.StyleManager.getSelected()?.getStyle()[carrier]) ? root.dataset.paint : ''});
+
+const cleared = ({property, opts}) => opts.__clear && editor.StyleManager.addStyleTargets(painted({[property.getName()]: ''}), opts);
 
 const element = node => {
     const own = {[KEY]: node.key};
@@ -254,24 +269,51 @@ const turn = state => {
     }
 };
 
-const field = ({property, label, kind, keywords, units, signed, still, hovers}) => ({
-    property,
+const options = keywords => [UNSET, ...keywords.map(({css, label}) => ({id: css, label}))];
+
+const field = ({carrier, label, kind, keywords, units, signed, still, hovers}) => ({
+    property: carrier,
     label,
     full: true,
-    isVisible: ({component}) => (editor.SelectorManager.getState() ? hovers : still && !component.get('unstylable')?.includes(property)),
+    fixedValues: keywords.map(({id}) => id),
+    isVisible: ({component, sector}) => (editor.SelectorManager.getState() ? hovers : still && !component.get('unstylable')?.includes(carrier))
+        && (![ANGLE, STOPS].includes(kind) || sector.getProperty(gradient).getProperty(SHAPE).getValue().includes(`var(${carrier})`)),
     ...{
         color: {type: 'color', colorPicker: {showAlpha: true}},
-        choice: {type: 'select', options: keywords},
+        choice: {type: 'select', options: options(keywords)},
         picture: {
             type: 'composite',
-            properties: [{type: 'file', id: 'src', property: `${property}-src`, label: '', full: true}],
-            toStyle: ({src}, {name}) => (src ? {[name]: layered(src), ...COVER} : {[name]: ''}),
-            fromStyle: (style, {name}) => ({src: LAYERED.exec(style[name] ?? '')?.[1] ?? ''}),
+            properties: [{type: 'file', id: 'src', property: `${carrier}-src`, full: true}],
+            toStyle: ({src}, {name}) => painted(src ? {[name]: located(src), ...COVER} : {[name]: ''}),
+            fromStyle: (style, {name}) => ({src: ADDRESS.exec(style[name] ?? '')?.[1] ?? ''}),
+            onChange: cleared,
+        },
+        gradient: {
+            type: 'composite',
+            properties: [{type: 'select', id: SHAPE, property: `${carrier}-${SHAPE}`, full: true, options: options(keywords)}],
+            toStyle: ({[SHAPE]: shape}, {name, property}) => {
+                const colors = property.collection.find(one => shape.includes(`var(${one.getName()})`) && one.getType() === 'stack');
+
+                return painted({[name]: shape, ...(colors && !colors.hasLayers() ? {[colors.getName()]: SHADING} : {})});
+            },
+            fromStyle: (style, {name}) => ({[SHAPE]: style[name] ?? ''}),
+            onChange: cleared,
+        },
+        angle: {type: 'number', units, min: 0, max: 360},
+        stops: {
+            type: 'stack',
+            emptyValue: '',
+            preview: true,
+            properties: [
+                {type: 'color', id: 'color', property: `${carrier}-color`, full: true, default: '#000000', colorPicker: {showAlpha: true}},
+                {type: 'number', id: 'at', property: `${carrier}-at`, label: root.dataset.place, full: true, units, fixedValues: [], min: 0, max: 100},
+            ],
+            toStyle: ({color, at}, {name}) => ({[name]: [color, at].filter(Boolean).join(' ')}),
         },
         fraction: {type: 'slider', min: 0, max: 1, step: 0.01},
         order: {type: 'number', min: 0, max: 999},
         time: {type: 'number', units, min: 0, max: 9, step: 0.1},
-        length: {type: 'number', units, fixedValues: keywords.map(({id}) => id), ...(signed ? {} : {min: 0})},
+        length: {type: 'number', units, ...(signed ? {} : {min: 0})},
     }[kind],
 });
 
@@ -376,11 +418,23 @@ const runs = node => {
 
 const named = src => editor.AssetManager.getAll().find(asset => asset.getSrc() === src)?.get('name') ?? '';
 
-const shown = properties => Object.fromEntries(Object.entries(properties)
-    .filter(([property, value]) => !pictured.has(property) || source(value))
-    .map(([property, value]) => [property, pictured.has(property) ? layered(source(value)) : value]));
+const shown = properties => {
+    const style = Object.fromEntries(Object.entries(properties)
+        .filter(([property, value]) => byProperty[property].kind !== PHOTO || source(value))
+        .map(([property, value]) => {
+            const {carrier, kind, keywords} = byProperty[property];
 
-const stored = properties => Object.fromEntries(properties.map(([property, value]) => [property, pictured.has(property) ? named(LAYERED.exec(value)?.[1] ?? '') : value]));
+            return [carrier, kind === PHOTO ? located(source(value)) : keywords.find(({id}) => id === value)?.css ?? value];
+        }));
+
+    return painters.some(carrier => style[carrier]) ? {...style, [IMAGE]: root.dataset.paint} : style;
+};
+
+const stored = properties => Object.fromEntries(properties.filter(([carrier]) => carrier !== IMAGE).map(([carrier, value]) => {
+    const {property, kind, keywords} = byCarrier[carrier];
+
+    return [property, kind === PHOTO ? named(ADDRESS.exec(value)?.[1] ?? '') : keywords.find(({css}) => css === value)?.id ?? value];
+}));
 
 const nodeOf = component => {
     const key = keyOf(component);

@@ -433,6 +433,24 @@
         <target>Title: 1 to {limit} characters</target>
       </segment>
     </unit>
+    <unit id="pages.style.--gradient">
+      <segment>
+        <source>pages.style.--gradient</source>
+        <target>Gradient</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.--gradient-angle">
+      <segment>
+        <source>pages.style.--gradient-angle</source>
+        <target>Gradient angle</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.--gradient-stops">
+      <segment>
+        <source>pages.style.--gradient-stops</source>
+        <target>Gradient colors</target>
+      </segment>
+    </unit>
     <unit id="pages.style.--overlay">
       <segment>
         <source>pages.style.--overlay</source>
@@ -841,6 +859,12 @@
         <target>Strikethrough</target>
       </segment>
     </unit>
+    <unit id="pages.style.value.linear">
+      <segment>
+        <source>pages.style.value.linear</source>
+        <target>Linear</target>
+      </segment>
+    </unit>
     <unit id="pages.style.value.lowercase">
       <segment>
         <source>pages.style.value.lowercase</source>
@@ -863,6 +887,12 @@
       <segment>
         <source>pages.style.value.normal</source>
         <target>Normal</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.value.radial">
+      <segment>
+        <source>pages.style.value.radial</source>
+        <target>Radial</target>
       </segment>
     </unit>
     <unit id="pages.style.value.repeat">

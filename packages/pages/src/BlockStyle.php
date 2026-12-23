@@ -18,9 +18,14 @@ final class BlockStyle
 {
     public const BLOCK = '';
     public const ELEMENT = '/^[a-z][a-z0-9-]{0,31}$/';
-    public const BASE = '@property '.self::OVERLAY.'{syntax:"<color>";inherits:false;initial-value:transparent}';
+    public const BASE = '@property --overlay{syntax:"<color>";inherits:false;initial-value:transparent}'
+        .'@property --gradient-angle{syntax:"<angle>";inherits:false;initial-value:180deg}'
+        .'@property --gradient-stops{syntax:"*";inherits:false;initial-value:transparent,transparent}'
+        .'@property --gradient{syntax:"*";inherits:false;initial-value:none}'
+        .'@property --picture{syntax:"*";inherits:false;initial-value:none}';
+    public const PAINT = 'var(--gradient),linear-gradient(var(--overlay),var(--overlay)),var(--picture)';
+    private const IMAGE = 'background-image';
     private const ANCHOR = 'block-';
-    private const OVERLAY = '--overlay';
     private const POINTED = '(hover:hover)';
 
     /**
@@ -135,21 +140,22 @@ final class BlockStyle
     /** @param array<string, string> $properties */
     private static function rule(string $selector, array $properties, Album $album): string
     {
-        $declarations = implode(';', array_filter(array_map(static fn (string $property, string $value): ?string => self::declaration($property, $value, $album), array_keys($properties), $properties)));
+        $declared = array_merge([], ...array_map(static fn (string $property, string $value): array => self::declared(Property::from($property), $value, $album), array_keys($properties), array_values($properties)));
 
-        return '' === $declarations ? '' : $selector.'{'.$declarations.'}';
+        return [] === $declared ? '' : $selector.'{'.implode(';', array_map(static fn (string $name, string $value): string => $name.':'.$value, array_keys($declared), $declared)).'}';
     }
 
-    private static function declaration(string $property, string $value, Album $album): ?string
+    /** @return array<string, string> */
+    private static function declared(Property $property, string $value, Album $album): array
     {
-        if (Property::Transition->value === $property) {
-            return 'transition:'.implode(',', array_map(static fn (Property $faded): string => $faded->value.' '.$value, Property::faded()));
+        if (Property::Transition === $property) {
+            return ['transition' => implode(',', array_map(static fn (Property $faded): string => $faded->value.' '.$value, Property::faded()))];
         }
-        if (Kind::Picture !== Property::tryFrom($property)?->kind()) {
-            return $property.':'.$value;
+        $shown = Kind::Picture === $property->kind() ? $album->shown($value) : null;
+        if (Kind::Picture === $property->kind() && null === $shown) {
+            return [];
         }
-        $shown = $album->shown($value);
 
-        return null === $shown ? null : $property.':linear-gradient(var('.self::OVERLAY.'),var('.self::OVERLAY.')),url("'.$shown['src'].'")';
+        return [$property->carrier() => null === $shown ? $property->css($value) : 'url("'.$shown['src'].'")', ...($property->paints() ? [self::IMAGE => self::PAINT] : [])];
     }
 }

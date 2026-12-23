@@ -433,6 +433,24 @@
         <target>Заголовок: от 1 до {limit} знаков</target>
       </segment>
     </unit>
+    <unit id="pages.style.--gradient">
+      <segment>
+        <source>pages.style.--gradient</source>
+        <target>Градиент</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.--gradient-angle">
+      <segment>
+        <source>pages.style.--gradient-angle</source>
+        <target>Угол градиента</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.--gradient-stops">
+      <segment>
+        <source>pages.style.--gradient-stops</source>
+        <target>Цвета градиента</target>
+      </segment>
+    </unit>
     <unit id="pages.style.--overlay">
       <segment>
         <source>pages.style.--overlay</source>
@@ -841,6 +859,12 @@
         <target>Зачёркнутый</target>
       </segment>
     </unit>
+    <unit id="pages.style.value.linear">
+      <segment>
+        <source>pages.style.value.linear</source>
+        <target>Линейный</target>
+      </segment>
+    </unit>
     <unit id="pages.style.value.lowercase">
       <segment>
         <source>pages.style.value.lowercase</source>
@@ -863,6 +887,12 @@
       <segment>
         <source>pages.style.value.normal</source>
         <target>Обычный</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.value.radial">
+      <segment>
+        <source>pages.style.value.radial</source>
+        <target>Радиальный</target>
       </segment>
     </unit>
     <unit id="pages.style.value.repeat">

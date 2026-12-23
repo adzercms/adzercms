@@ -414,17 +414,17 @@ test.describe('a page of the site', () => {
         if (!(await shade.isVisible())) {
             await sector.locator('.gjs-sm-sector-title').click();
         }
-        await sector.locator('.gjs-sm-property__background-image-src button').click();
+        await sector.locator('.gjs-sm-property__--picture-src button').click();
         await expect(panel, 'the picture field opens the panel of pictures').toBeVisible();
         await panel.locator('input[type="file"]').setInputFiles({ name: 'fiber.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64') });
         await panel.locator('.gjs-am-asset').first().click();
         await expect(panel, 'a click on a picture takes it').toBeHidden();
         await expect.poll(() => block.evaluate((node) => getComputedStyle(node).backgroundImage), 'the canvas shows the picture').toMatch(/url\(".+\.webp"\)/);
-        await expect(block, 'the picture and its shade fill the block').toHaveCSS('background-size', 'cover, cover');
+        await expect(block, 'the picture fills the block').toHaveCSS('background-size', /^cover\b/);
 
         await shade.fill('rgba(0, 0, 0, 0.5)');
         await shade.press('Enter');
-        await expect.poll(() => block.evaluate((node) => getComputedStyle(node).backgroundImage), 'the shade goes over the picture').toMatch(/^linear-gradient\(rgba\(0, 0, 0, 0\.5\), rgba\(0, 0, 0, 0\.5\)\), url\(/);
+        await expect.poll(() => block.evaluate((node) => getComputedStyle(node).backgroundImage), 'the shade goes over the picture').toMatch(/^none, linear-gradient\(rgba\(0, 0, 0, 0\.5\), rgba\(0, 0, 0, 0\.5\)\), url\(/);
 
         const sent = await saving(page);
         await page.click('[data-save-document]');
@@ -436,6 +436,59 @@ test.describe('a page of the site', () => {
             'background-position': 'center',
             'background-repeat': 'no-repeat',
         });
+    });
+
+    test('[ACMS-PAGE-0039][ACMS-BLD-0049][ACMS-FLOW-0022] a block takes a gradient of the panel with its colors, a phone turns it, clearing returns the background of the block', async ({ page }) => {
+        const blocks = JSON.parse(await page.locator('[data-builder]').getAttribute('data-blocks'));
+        const block = canvas(page).locator(READY).first();
+        const sector = page.locator('[data-style-panel] .gjs-sm-sector__background');
+        const shape = sector.locator('.gjs-sm-property__--gradient select');
+        const angle = sector.locator('.gjs-sm-property__--gradient-angle input');
+        const stops = sector.locator('.gjs-sm-property__--gradient-stops');
+        const layer = stops.locator('.gjs-sm-layer');
+        const image = () => block.evaluate((node) => getComputedStyle(node).backgroundImage);
+        const set = async (input, value) => {
+            await input.fill(value);
+            await input.press('Enter');
+        };
+
+        await block.click();
+        if (!(await shape.isVisible())) {
+            await sector.locator('.gjs-sm-sector-title').click();
+        }
+        const before = await image();
+        await expect(stops, 'the colors wait for a gradient').toBeHidden();
+        await expect(angle).toBeHidden();
+
+        await shape.selectOption({ index: 2 });
+        await expect.poll(image, 'a gradient shows at once').toMatch(/^linear-gradient\((180deg, )?rgba\(0, 0, 0, 0\), rgba\(0, 0, 0, 0\.5\)\)/);
+        await expect(layer, 'the colors of the gradient stand in the panel').toHaveCount(2);
+        await set(angle, '45');
+        await layer.nth(1).locator('[data-label]').click();
+        await set(layer.nth(1).locator('.gjs-sm-property__--gradient-stops-color input').first(), '#112233');
+        await set(layer.nth(1).locator('.gjs-sm-property__--gradient-stops-at input').first(), '80');
+        await expect.poll(image).toMatch(/^linear-gradient\(45deg, rgba\(0, 0, 0, 0\), rgb\(17, 34, 51\) 80%\)/);
+
+        await page.click('[data-screen="phone"]');
+        await set(angle, '90');
+        await expect.poll(image, 'a phone turns the gradient and keeps its colors').toMatch(/^linear-gradient\(90deg, rgba\(0, 0, 0, 0\), rgb\(17, 34, 51\) 80%\)/);
+        await page.click('[data-screen="desktop"]');
+        await expect.poll(image).toMatch(/^linear-gradient\(45deg/);
+
+        const sent = await saving(page);
+        await page.click('[data-save-document]');
+        await expect(page.locator('[data-status]')).toHaveText('saved');
+        expect(sent[0].blocks[0].style[''], 'saving sends the kind of the gradient by its word').toEqual({
+            ...blocks[0].style[''],
+            desktop: { ...blocks[0].style['']?.desktop, '--gradient': 'linear', '--gradient-angle': '45deg', '--gradient-stops': 'rgba(0,0,0,0), #112233 80%' },
+            phone: { ...blocks[0].style['']?.phone, '--gradient-angle': '90deg' },
+        });
+
+        await shape.selectOption({ index: 3 });
+        await expect.poll(image).toMatch(/^radial-gradient\(rgba\(0, 0, 0, 0\), rgb\(17, 34, 51\) 80%\)/);
+        await expect(angle, 'a radial gradient has no angle').toBeHidden();
+        await sector.locator('.gjs-sm-property__--gradient > .gjs-sm-label [data-clear-style]').click();
+        await expect.poll(image, 'clearing returns the background of the block').toBe(before);
     });
 
     test('[ACMS-BLD-0004][ACMS-FLOW-0022] a free block takes its elements by dragging, its text changes in place, an element takes its link and style, saving sends the tree', async ({ page }) => {

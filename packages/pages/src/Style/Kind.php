@@ -13,4 +13,7 @@ enum Kind: string
     case Order = 'order';
     case Picture = 'picture';
     case Time = 'time';
+    case Gradient = 'gradient';
+    case Angle = 'angle';
+    case Stops = 'stops';
 }

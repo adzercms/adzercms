@@ -301,6 +301,12 @@
         <target>{brand}: передача проекта «{name}»</target>
       </segment>
     </unit>
+    <unit id="builder.gradient.place">
+      <segment>
+        <source>builder.gradient.place</source>
+        <target>Место цвета</target>
+      </segment>
+    </unit>
     <unit id="builder.pictures">
       <segment>
         <source>builder.pictures</source>

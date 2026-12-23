@@ -20,6 +20,15 @@ enum Property: string implements Titled
     private const PICTURE = '[0-9a-f]{32}\.webp';
     private const TIME = '\d(?:\.\d{1,2})?s';
     private const SECONDS = 's';
+    private const ANGLE = '\d{1,3}deg';
+    private const DEGREES = 'deg';
+    private const SHARE = '%';
+    private const STOP = '(?:'.self::COLOR.'|transparent)(?: '.self::NUMBER.self::SHARE.')?';
+    private const GRADIENTS = [
+        'none' => 'none',
+        'linear' => 'linear-gradient(var(--gradient-angle),var(--gradient-stops))',
+        'radial' => 'radial-gradient(var(--gradient-stops))',
+    ];
 
     case Position = 'position';
     case Left = 'left';
@@ -27,6 +36,9 @@ enum Property: string implements Titled
     case Layer = 'z-index';
     case Color = 'color';
     case Background = 'background-color';
+    case Gradient = '--gradient';
+    case GradientAngle = '--gradient-angle';
+    case GradientStops = '--gradient-stops';
     case Picture = 'background-image';
     case Overlay = '--overlay';
     case PictureSize = 'background-size';
@@ -80,6 +92,9 @@ enum Property: string implements Titled
             self::Opacity => Kind::Fraction,
             self::Layer => Kind::Order,
             self::Transition => Kind::Time,
+            self::Gradient => Kind::Gradient,
+            self::GradientAngle => Kind::Angle,
+            self::GradientStops => Kind::Stops,
             default => Kind::Length,
         };
     }
@@ -89,7 +104,7 @@ enum Property: string implements Titled
         return match ($this) {
             self::Position, self::Left, self::Top, self::Layer => Group::Place,
             self::Color, self::FontSize, self::FontWeight, self::FontStyle, self::LineHeight, self::LetterSpacing, self::TextAlign, self::TextTransform, self::TextDecoration => Group::Text,
-            self::Background, self::Picture, self::Overlay, self::PictureSize, self::PicturePosition, self::PictureRepeat, self::PictureScroll => Group::Background,
+            self::Background, self::Gradient, self::GradientAngle, self::GradientStops, self::Picture, self::Overlay, self::PictureSize, self::PicturePosition, self::PictureRepeat, self::PictureScroll => Group::Background,
             self::BorderColor, self::BorderWidth, self::BorderStyle, self::BorderRadius, self::Opacity, self::Transition => Group::Decoration,
             self::PaddingTop, self::PaddingRight, self::PaddingBottom, self::PaddingLeft, self::MarginTop, self::MarginRight, self::MarginBottom, self::MarginLeft => Group::Spacing,
             self::Width, self::MaxWidth, self::Height, self::MinHeight => Group::Size,
@@ -102,6 +117,7 @@ enum Property: string implements Titled
         return match ($this) {
             self::Position => ['static', 'absolute'],
             self::Color, self::Background, self::Overlay, self::BorderColor => ['transparent'],
+            self::Gradient => array_keys(self::GRADIENTS),
             self::PictureSize => ['cover', 'contain', 'auto'],
             self::PicturePosition => ['center', 'top', 'bottom', 'left', 'right'],
             self::PictureRepeat => ['no-repeat', 'repeat'],
@@ -125,8 +141,30 @@ enum Property: string implements Titled
             self::LineHeight === $this => ['', ...self::UNITS],
             Kind::Length === $this->kind() => self::UNITS,
             self::Transition === $this => [self::SECONDS],
+            self::GradientAngle === $this => [self::DEGREES],
+            self::GradientStops === $this => [self::SHARE],
             default => [],
         };
+    }
+
+    public function carrier(): string
+    {
+        return self::Picture === $this ? '--picture' : $this->value;
+    }
+
+    public function css(string $value): string
+    {
+        return match ($this) {
+            self::Gradient => self::GRADIENTS[$value] ?? $value,
+            self::GradientStops => 1 === preg_match('/^'.self::STOP.'$/i', $value) ? $value.', '.$value : $value,
+            self::PictureScroll => 'scroll,scroll,'.$value,
+            default => $value,
+        };
+    }
+
+    public function paints(): bool
+    {
+        return \in_array($this, [self::Gradient, self::Picture], true);
     }
 
     public function still(): bool
@@ -136,7 +174,7 @@ enum Property: string implements Titled
 
     public function hovers(): bool
     {
-        return \in_array($this, [...self::faded(), self::BorderStyle, self::Transition], true);
+        return \in_array($this, [...self::faded(), self::Gradient, self::GradientAngle, self::GradientStops, self::BorderStyle, self::Transition], true);
     }
 
     /** @return list<self> */
@@ -161,7 +199,9 @@ enum Property: string implements Titled
         $own = match ($this->kind()) {
             Kind::Color => [self::COLOR],
             Kind::Picture => [self::PICTURE],
-            Kind::Choice => [],
+            Kind::Choice, Kind::Gradient => [],
+            Kind::Angle => [self::ANGLE],
+            Kind::Stops => [self::STOP.'(?:, '.self::STOP.')*'],
             Kind::Fraction => [self::FRACTION],
             Kind::Order => [self::ORDER],
             Kind::Time => [self::TIME],

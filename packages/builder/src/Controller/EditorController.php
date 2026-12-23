@@ -102,6 +102,7 @@ final class EditorController extends AbstractController
             'accept' => implode(',', Photos::TYPES),
             'free' => FreeBlock::KEY,
             'base' => BlockStyle::BASE,
+            'paint' => BlockStyle::PAINT,
             'elements' => array_map(fn (string $kind): array => ['kind' => $kind, 'label' => $this->translator->trans('builder.element.'.$kind)], FreeBlock::kinds()),
         ]);
     }
@@ -184,16 +185,17 @@ final class EditorController extends AbstractController
         return $response;
     }
 
-    /** @return list<array{id: string, name: string, properties: list<array{property: string, label: string, kind: string, keywords: list<array{id: string, label: string}>, units: list<string>, signed: bool, still: bool, hovers: bool}>}> */
+    /** @return list<array{id: string, name: string, properties: list<array{property: string, carrier: string, label: string, kind: string, keywords: list<array{id: string, css: string, label: string}>, units: list<string>, signed: bool, still: bool, hovers: bool}>}> */
     private function sectors(): array
     {
         $properties = [];
         foreach (Property::cases() as $property) {
             $properties[$property->group()->value][] = [
                 'property' => $property->value,
+                'carrier' => $property->carrier(),
                 'label' => $property->label()->trans($this->translator),
                 'kind' => $property->kind()->value,
-                'keywords' => array_map(fn (string $keyword): array => ['id' => $keyword, 'label' => Property::word($keyword)->trans($this->translator)], $property->keywords()),
+                'keywords' => array_map(fn (string $keyword): array => ['id' => $keyword, 'css' => $property->css($keyword), 'label' => Property::word($keyword)->trans($this->translator)], $property->keywords()),
                 'units' => $property->units(),
                 'signed' => $property->signed(),
                 'still' => $property->still(),

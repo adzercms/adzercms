@@ -1,5 +1,5 @@
 html:has(.builder-page) { overflow: hidden; scrollbar-gutter: auto; }
-.builder { position: fixed; inset: 0; display: grid; grid-template-areas: "bar bar bar" "side canvas style"; grid-template-columns: 16rem minmax(0, 1fr) 16rem; grid-template-rows: auto minmax(0, 1fr); overflow: clip; }
+.builder { --gjs-main-color: var(--surface); --gjs-font-color: var(--text); --gjs-secondary-light-color: var(--text-muted); --gjs-arrow-color: var(--text-muted); position: fixed; inset: 0; display: grid; grid-template-areas: "bar bar bar" "side canvas style"; grid-template-columns: 16rem minmax(0, 1fr) 16rem; grid-template-rows: auto minmax(0, 1fr); overflow: clip; }
 .builder-bar { grid-area: bar; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; padding: 0.5rem 1rem; border-bottom: 1px solid var(--border); background: var(--surface); }
 .builder-screens { display: flex; gap: 0.25rem; margin-right: auto; }
 .builder-screens svg { width: 1.25rem; height: 1.25rem; }
@@ -31,7 +31,11 @@ html:has(.builder-page) { overflow: hidden; scrollbar-gutter: auto; }
 .builder .gjs-layer { background-color: var(--surface); }
 .builder .gjs-layer.gjs-selected .gjs-layer-item { background-color: var(--tint); }
 .builder .gjs-toolbar-item[data-action] svg { fill: none; }
-.builder .gjs-sm-composite { padding: 0; border: 0; background: none; }
-.builder .gjs-sm-property__background-image-src .gjs-sm-label { display: none; }
+.builder .gjs-sm-field.gjs-sm-composite { padding: 0; border: 0; background: none; }
+.builder .gjs-sm-composite :is(.gjs-sm-properties, .gjs-sm-property) { margin: 0; padding: 0; }
+.builder :is(.gjs-sm-composite .gjs-sm-property, .gjs-sm-layer .gjs-sm-color) .gjs-sm-label { display: none; }
+.builder .gjs-sm-field :is(input, select) { color: inherit; }
+.builder .gjs-field-color-picker { background-color: transparent; }
+.builder .gjs-sm-layer-preview-cnt { background-image: linear-gradient(var(--gradient-stops)); }
 .builder .gjs-sm-btn { padding: 0.4rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius); background-color: var(--surface); color: var(--text); text-shadow: none; box-shadow: none; font-size: 13px; }
 .builder .gjs-sm-btn:hover { border-color: var(--primary); color: var(--primary-text); }

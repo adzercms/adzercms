@@ -45,23 +45,47 @@ final class StyleTest extends SchemaTestCase
     }
 
     #[Group('ACMS-PAGE-0027')]
+    #[Group('ACMS-PAGE-0040')]
     public function testBackgroundPictureGoesUnderItsShade(): void
     {
         $pictures = self::service(Pictures::class);
         $name = $pictures->store($this->picture('cover.png'));
         $block = $this->block();
 
-        $style = BlockStyle::rules(['' => ['desktop' => ['background-image' => $name, '--overlay' => '#00000080'], 'phone' => ['--overlay' => '#0000']]], $pictures);
+        $style = BlockStyle::rules(['' => ['desktop' => ['background-image' => $name, '--overlay' => '#00000080', 'background-attachment' => 'fixed'], 'phone' => ['--overlay' => '#0000']]], $pictures);
         self::assertIsArray($style);
         $block->restyle($style);
         $this->em->flush();
 
         $id = 'block-'.$block->getId();
-        self::assertSame(BlockStyle::BASE.'#'.$id.'{background-image:linear-gradient(var(--overlay),var(--overlay)),url("'.$pictures->entry($name)['src'].'");--overlay:#00000080}'
+        self::assertSame(BlockStyle::BASE.'#'.$id.'{--picture:url("'.$pictures->entry($name)['src'].'");background-image:'.BlockStyle::PAINT.';--overlay:#00000080;background-attachment:scroll,scroll,fixed}'
             .'@media (max-width:'.Screen::Phone->width().'px){#'.$id.'{--overlay:#0000}}', $this->client->request('GET', '/')->filter('head style')->last()->text(), 'the picture goes under the shade of its width at the address of the album');
 
         $refusal = BlockStyle::rules(['' => ['desktop' => ['background-image' => str_repeat('a', 32).'.webp']]], $pictures);
         self::assertInstanceOf(Refusal::class, $refusal, 'a name outside the album is refused');
+    }
+
+    #[Group('ACMS-PAGE-0039')]
+    #[Group('ACMS-PAGE-0040')]
+    public function testGradientGoesAsALayerThatEveryScreenAndStateChangesApart(): void
+    {
+        $block = $this->block();
+
+        $style = BlockStyle::rules([
+            '' => ['desktop' => ['--gradient' => 'linear', '--gradient-angle' => '45deg', '--gradient-stops' => 'rgba(0, 0, 0, 0) 20%, #112233'], 'phone' => ['--gradient-angle' => '90deg']],
+            'e1' => ['tablet' => ['--gradient' => 'radial', '--gradient-stops' => '#fff']],
+            'e1:hover' => ['desktop' => ['--gradient' => 'none']],
+        ], null);
+        self::assertIsArray($style);
+        $block->restyle($style);
+        $this->em->flush();
+
+        $id = 'block-'.$block->getId();
+        $image = ';background-image:'.BlockStyle::PAINT;
+        self::assertSame(BlockStyle::BASE.'#'.$id.'{--gradient:linear-gradient(var(--gradient-angle),var(--gradient-stops))'.$image.';--gradient-angle:45deg;--gradient-stops:rgba(0, 0, 0, 0) 20%, #112233}'
+            .'@media (hover:hover){#'.$id.' [data-element=e1]:hover{--gradient:none'.$image.'}}'
+            .'@media (max-width:'.Screen::Tablet->width().'px){#'.$id.' [data-element=e1]{--gradient:radial-gradient(var(--gradient-stops))'.$image.';--gradient-stops:#fff, #fff}}'
+            .'@media (max-width:'.Screen::Phone->width().'px){#'.$id.'{--gradient-angle:90deg}}', $this->client->request('GET', '/')->filter('head style')->last()->text(), 'a rule of the angle keeps the layers, one color fills the target in the browsers that take two stops at least');
     }
 
     #[Group('ACMS-PAGE-0037')]
@@ -107,6 +131,8 @@ final class StyleTest extends SchemaTestCase
         yield 'place of the block itself' => [['' => ['desktop' => ['left' => '10%']]]];
         yield 'layer outside the whole numbers' => [['title' => ['desktop' => ['z-index' => '1.5']]]];
         yield 'value outside the form of its property' => [['' => ['desktop' => ['color' => '#fff;background:url(//x)']]]];
+        yield 'gradient outside its words' => [['' => ['desktop' => ['--gradient' => 'conic']]]];
+        yield 'gradient color outside the form' => [['' => ['desktop' => ['--gradient-stops' => '#fff, url(//x)']]]];
         yield 'unknown screen width' => [['' => ['watch' => ['color' => '#fff']]]];
         yield 'element key outside its form' => [['Title}' => ['desktop' => ['color' => '#fff']]]];
         yield 'state outside its list' => [['title:focus' => ['desktop' => ['color' => '#fff']]]];
