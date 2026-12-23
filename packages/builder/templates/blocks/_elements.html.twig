@@ -1,7 +1,10 @@
-{% macro elements(items) %}
+{% macro elements(items, main) %}
     {%- import _self as free -%}
     {%- for item in items -%}
-        {%- if item.kind == 'text' -%}
+        {%- if item.kind == 'text' and item.level is defined and item.paragraphs -%}
+            {%- set tag = 'h' ~ (item.level == 1 and item.key != main ? 2 : item.level) -%}
+            <{{ tag }} class="site-heading site-heading-{{ item.level }}" data-element="{{ item.key }}">{% for paragraph in item.paragraphs %}{% if not loop.first %}<br>{% endif %}{% for run in paragraph %}{{ free.run(run) }}{% endfor %}{% endfor %}</{{ tag }}>
+        {%- elseif item.kind == 'text' -%}
             <div class="prose" data-element="{{ item.key }}">{% for paragraph in item.paragraphs %}<p>{% for run in paragraph %}{{ free.run(run) }}{% endfor %}</p>{% endfor %}</div>
         {%- elseif item.kind == 'picture' and item.picture -%}
             {%- if item.link is defined -%}
@@ -20,9 +23,9 @@
         {%- elseif item.kind in ['rectangle', 'circle'] -%}
             <div class="site-free-figure site-free-{{ item.kind }}" data-element="{{ item.key }}"></div>
         {%- elseif item.kind == 'box' and item.link is defined -%}
-            <a class="site-free-box" data-element="{{ item.key }}" href="{{ item.link }}"{{ free.away(item) }}>{{ free.elements(item.items) }}</a>
+            <a class="site-free-box" data-element="{{ item.key }}" href="{{ item.link }}"{{ free.away(item) }}>{{ free.elements(item.items, main) }}</a>
         {%- elseif item.kind == 'box' -%}
-            <div data-element="{{ item.key }}">{{ free.elements(item.items) }}</div>
+            <div data-element="{{ item.key }}">{{ free.elements(item.items, main) }}</div>
         {%- endif -%}
     {%- endfor -%}
 {% endmacro %}

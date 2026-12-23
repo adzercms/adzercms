@@ -407,6 +407,31 @@ final class EditorTest extends SchemaTestCase
         );
     }
 
+    #[Group('ACMS-BLD-0059')]
+    #[Group('ACMS-PAGE-0006')]
+    #[Group('ACMS-US-0077')]
+    public function testFirstHeadingOfFreeBlockIsTheHeadingOfThePage(): void
+    {
+        [$page] = $this->page([]);
+        $editor = '/admin/pages/'.$page->getId().'/builder';
+        $version = (string) $this->client->request('GET', $editor)->filter('[data-builder]')->attr('data-version');
+        $line = static fn (string $key, ?int $level, string ...$lines): array => ['kind' => 'text', 'key' => $key, 'paragraphs' => array_map(static fn (string $text): array => [['text' => $text]], $lines)] + (null === $level ? [] : ['level' => $level]);
+        $free = static fn (array $tree): array => ['id' => null, 'type' => FreeBlock::KEY, 'values' => [FreeBlock::ELEMENTS => json_encode($tree)], 'style' => []];
+        $this->post($editor, ['document' => json_encode(['version' => $version, 'settings' => self::SETTINGS, 'blocks' => [
+            $free([$line('lead', 2, 'Internet'), $line('empty', 1), ['kind' => 'box', 'key' => 'side', 'items' => [$line('name', 1, 'Fiber', 'to every flat')]], $line('phone', 1, 'Fiber'), $line('note', 3, 'Terms'), $line('text', null, 'We build networks')]),
+            $free([$line('next', 1, 'Tariffs')]),
+        ]])]);
+        self::assertResponseIsSuccessful();
+
+        $shown = $this->client->request('GET', '/tariffs');
+        self::assertSame(
+            [['h2', 'site-heading site-heading-2', 'Internet'], ['h1', 'site-heading site-heading-1', 'Fiber<br>to every flat'], ['h2', 'site-heading site-heading-1', 'Fiber'], ['h3', 'site-heading site-heading-3', 'Terms'], ['h2', 'site-heading site-heading-1', 'Tariffs']],
+            $shown->filter('.site-main :is(h1, h2, h3)')->each(static fn (Crawler $heading): array => [$heading->nodeName(), $heading->attr('class'), $heading->html()]),
+            'one heading of the first level names the page in place of its title, the others keep its look',
+        );
+        self::assertSame(['empty', 'text'], $shown->filter('.prose')->each(static fn (Crawler $text): ?string => $text->attr('data-element')), 'an empty heading leaves the outline');
+    }
+
     /** @param list<array<string, mixed>> $tree */
     #[Group('ACMS-BLD-0005')]
     #[Group('ACMS-BLD-0046')]
@@ -430,6 +455,7 @@ final class EditorTest extends SchemaTestCase
     {
         yield 'an element out of the list' => [[['kind' => 'video', 'key' => 'clip']], 'builder.refusal.element'];
         yield 'an attribute out of the list' => [[['kind' => 'button', 'key' => 'call', 'label' => 'Write', 'link' => '/', 'onclick' => 'steal()']], 'builder.refusal.element'];
+        yield 'a level out of the list' => [[['kind' => 'text', 'key' => 'intro', 'paragraphs' => [], 'level' => 4]], 'builder.refusal.element'];
         yield 'a key twice' => [[['kind' => 'line', 'key' => 'rule'], ['kind' => 'box', 'key' => 'side', 'items' => [['kind' => 'line', 'key' => 'rule']]]], 'builder.refusal.element'];
         yield 'a key a style rule does not take' => [[['kind' => 'line', 'key' => 'Rule 1']], 'builder.refusal.element'];
         yield 'a link of another scheme' => [[['kind' => 'text', 'key' => 'intro', 'paragraphs' => [[['text' => 'Win', 'link' => 'javascript:alert(1)']]]]], 'builder.refusal.link'];

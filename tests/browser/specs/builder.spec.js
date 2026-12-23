@@ -183,7 +183,7 @@ test.describe('a page of the site', () => {
         await page.locator('[data-layers] .gjs-layer-caret').first().click();
         await expect(layers).toHaveCount(blocks.length + 1);
 
-        const to = await carry(page, page.locator('[data-layers] [data-toggle-move]:visible').last(), page.locator('[data-layers] .gjs-layer').nth(1));
+        const to = await carry(page, page.locator('[data-layers] [data-toggle-move]:visible').last(), page.locator('[data-layers] .gjs-layer:visible').nth(1));
         await hold(page, to.y);
         await page.mouse.up();
 
@@ -717,11 +717,11 @@ test.describe('a page of the site', () => {
         expect(sent[0].blocks[0], 'saving sends the free block in the place of the drop').toMatchObject({ id: null, type: free });
         expect(JSON.parse(sent[0].blocks[0].values.elements)).toEqual([{ kind: 'text', key: 'e1', paragraphs: [[{ text: labels.text }]] }]);
 
-        const below = await carry(page, page.locator('[data-palette] [data-element-kind="picture"]'), ready.first());
+        const below = await carry(page, page.locator('[data-palette] [data-element-kind="picture"]'), ready.nth(1));
         await hold(page, below.y);
         await page.mouse.up();
         await expect(page.locator('[data-pictures-panel]'), 'a dropped picture opens the panel of pictures').toBeVisible();
-        await expect(ready.first().locator('.site-free-body > img[data-element]')).toHaveCount(1);
+        await expect(ready.nth(1).locator('.site-free-body > img[data-element]')).toHaveCount(1);
     });
 
     test('[ACMS-BLD-0040][ACMS-BLD-0042][ACMS-BLD-0043][ACMS-PAGE-0033][ACMS-FLOW-0022] an element of a free block stands where it is dropped, goes by the mouse and the arrows, takes its size by the edges, a phone keeps a place of its own', async ({ page }) => {
@@ -868,6 +868,57 @@ test.describe('a page of the site', () => {
         expect(sent[0].blocks[0].style.e1.desktop).toMatchObject({ rotate: '90deg', 'box-shadow': '0px 4px 30px 0px rgba(0,0,0,0.2)' });
         await property('box-shadow').locator('> .gjs-sm-label [data-clear-style]').click();
         await expect(figure).toHaveCSS('box-shadow', 'none');
+    });
+
+    test('[ACMS-BLD-0059][ACMS-PAGE-0006][ACMS-FLOW-0022] a text of a free block becomes a heading that takes its style, one of the first level stands in place of the page title, undo returns the text', async ({ page }) => {
+        const root = page.locator('[data-builder]');
+        const blocks = JSON.parse(await root.getAttribute('data-blocks'));
+        const free = await root.getAttribute('data-free');
+        test.skip(!JSON.parse(await root.getAttribute('data-types')).some((one) => one.type === free), 'the instance has no free block');
+        const ready = canvas(page).locator(READY);
+        const body = ready.first().locator('.site-free-body');
+        const text = body.locator('> [data-element]');
+        const title = canvas(page).locator('.site-title .site-heading');
+        const role = page.locator('[data-traits-panel] select');
+        const size = page.locator('[data-style-panel] .gjs-sm-property__font-size input').first();
+        const look = (element) => element.evaluate((node) => {
+            const { fontSize, fontWeight } = getComputedStyle(node);
+            return { fontSize, fontWeight };
+        });
+
+        const head = await still(ready.first());
+        await drop(page, `[data-type="${free}"]`, { x: head.x + head.width / 2, y: head.y + head.height / 4 });
+        await expect(ready).toHaveCount(blocks.length + 1);
+        await expect(title, 'the page title stands over a block without a heading').toBeVisible();
+        const main = await look(title);
+        const room = await still(body);
+        await drop(page, '[data-element-kind="text"]', { x: room.x + room.width / 2, y: room.y + room.height / 2 });
+        await still(text);
+        await text.click();
+        const plain = await look(text);
+
+        await role.selectOption('1');
+        expect(await look(text), 'the heading takes the look of the site').toEqual(main);
+        await expect(title, 'the heading stands in place of the page title').toBeHidden();
+        await page.click('[data-undo]');
+        await expect.poll(() => look(text), 'undo returns the text').toEqual(plain);
+        await expect(title).toBeVisible();
+        await page.click('[data-redo]');
+        await expect(title).toBeHidden();
+        await text.click();
+        await expect(role).toHaveValue('1');
+
+        await page.locator('[data-style-panel] .gjs-sm-sector__text .gjs-sm-sector-title').click();
+        await size.fill('48');
+        await size.press('Enter');
+        await expect(text, 'the style of the element goes over the look of the heading').toHaveCSS('font-size', '48px');
+
+        const sent = await saving(page);
+        await page.click('[data-save-document]');
+        await expect(page.locator('[data-status]')).toHaveText('saved');
+        expect(JSON.parse(sent[0].blocks[0].values.elements)[0]).toMatchObject({ kind: 'text', level: 1 });
+        await role.selectOption('');
+        await expect(title, 'a plain text gives the title back').toBeVisible();
     });
 
     test('[ACMS-PAGE-0044][ACMS-BLD-0058][ACMS-BLD-0043][ACMS-FLOW-0022] an element hidden by the panel and a block hidden by the eye of its layer stay on the canvas see-through, a narrower width shows the block again', async ({ page }) => {
@@ -1394,8 +1445,9 @@ test.describe('a page of a project', () => {
         caught = caught.filter((fault) => !/status of 422|^\{"message":/.test(fault));
 
         await settings.locator('[name="path"]').fill('/plans');
+        const opened = page.waitForEvent('load');
         await save.click();
-        await expect(page.locator('.toast-success'), 'the page opens anew').toBeVisible();
+        await opened;
         await expect(title).toHaveValue('Fiber to every flat');
         await expect(canvas(page).locator('.site-title'), 'the canvas takes the saved title').toContainText('Fiber to every flat');
         await expect(canvas(page).locator(READY), 'the blocks go with the settings').toHaveCount(1);

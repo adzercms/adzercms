@@ -12,15 +12,18 @@ use AdzerCMS\Pages\Album;
 use AdzerCMS\Pages\Block;
 use AdzerCMS\Pages\BlockStyle;
 use AdzerCMS\Pages\Category;
+use AdzerCMS\Pages\Headed;
 use AdzerCMS\Pages\Type\Button;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
 use function Symfony\Component\Translation\t;
 
-final readonly class FreeBlock implements Block
+final readonly class FreeBlock implements Block, Headed
 {
     public const KEY = 'free';
     public const ELEMENTS = 'elements';
+    public const MAIN = 'main';
+    public const LEVELS = [1, 2, 3];
     public const TEXT = 'text';
     public const PICTURE = 'picture';
     public const BUTTON = 'button';
@@ -30,7 +33,7 @@ final readonly class FreeBlock implements Block
     public const BOX = 'box';
 
     private const KINDS = [
-        self::TEXT => ['paragraphs' => true],
+        self::TEXT => ['paragraphs' => true, 'level' => false],
         self::PICTURE => ['name' => true, 'alt' => false, 'link' => false, 'tab' => false, 'zoom' => false],
         self::BUTTON => ['label' => true, 'link' => true, 'tab' => false],
         self::LINE => [],
@@ -79,7 +82,14 @@ final readonly class FreeBlock implements Block
     {
         $tree = self::tree($values);
 
-        return [self::ELEMENTS => \is_array($tree) ? self::shown($tree, $album) : []];
+        return \is_array($tree) ? [self::ELEMENTS => self::shown($tree, $album), self::MAIN => self::main($tree)] : [self::ELEMENTS => [], self::MAIN => null];
+    }
+
+    public function headed(array $values): bool
+    {
+        $tree = self::tree($values);
+
+        return \is_array($tree) && null !== self::main($tree);
     }
 
     public function schema(array $values): ?array
@@ -169,7 +179,7 @@ final readonly class FreeBlock implements Block
             }
             $keys[$key] = true;
             $refusal = self::linked($node, $within) ?? match ($kind) {
-                self::TEXT => self::text($node['paragraphs'], $within),
+                self::TEXT => \in_array($node['level'] ?? self::LEVELS[0], self::LEVELS, true) ? self::text($node['paragraphs'], $within) : new Refusal(t('builder.refusal.element')),
                 self::PICTURE => !\is_string($node['name']) || !\is_string($node['alt'] ?? '') ? new Refusal(t('builder.refusal.element'))
                     : (null === $album->path($node['name']) ? new Refusal(t('builder.refusal.picture')) : null),
                 self::BUTTON => !\is_string($node['label']) || '' === trim($node['label']) || !isset($node['link']) ? new Refusal(t('builder.refusal.element')) : null,
@@ -225,6 +235,24 @@ final readonly class FreeBlock implements Block
     private static function shaped(array $node, array $own): bool
     {
         return [] === array_diff_key($node, $own) && [] === array_diff_key(array_filter($own), $node);
+    }
+
+    /** @param array<array-key, mixed> $nodes */
+    private static function main(array $nodes): ?string
+    {
+        foreach ($nodes as $node) {
+            $found = match (true) {
+                !\is_array($node) => null,
+                \is_array($node['items'] ?? null) => self::main($node['items']),
+                self::LEVELS[0] === ($node['level'] ?? null) && [] !== ($node['paragraphs'] ?? []) && \is_string($node['key'] ?? null) => $node['key'],
+                default => null,
+            };
+            if (null !== $found) {
+                return $found;
+            }
+        }
+
+        return null;
     }
 
     /**

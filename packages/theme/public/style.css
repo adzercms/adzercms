@@ -1800,8 +1800,8 @@ form[data-steps] [data-step]:not(.current) { display: none; }
 .site-section-inner { width: 100%; max-width: var(--page-width); }
 .site-column .site-section-inner { max-width: 52rem; }
 .site-heading { margin: 0 0 2rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; text-align: center; }
-h1.site-heading { font-size: clamp(24px, 3vw, 32px); }
-h2.site-heading { font-size: clamp(22px, 2.6vw, 28px); }
+h1.site-heading, .site-free .site-heading-1 { font-size: clamp(24px, 3vw, 32px); }
+h2.site-heading, .site-free .site-heading-2 { font-size: clamp(22px, 2.6vw, 28px); }
 .site-title { padding: 2.5rem 20px 1rem; }
 .site-title .site-section-inner > :last-child { margin-bottom: 0; }
 .site-title + .site-section { padding-top: 1rem; }
@@ -1821,6 +1821,9 @@ h2.site-heading { font-size: clamp(22px, 2.6vw, 28px); }
 .site-free .site-section-inner { display: grid; grid-template-columns: minmax(0, 1fr); }
 .site-free-body { position: relative; isolation: isolate; }
 .site-free .site-picture { max-height: none; }
+.site-free .prose { max-width: none; }
+.site-free .site-heading { margin: 0; text-align: inherit; }
+.site-free .site-heading-3 { font-size: 20px; }
 .site-free .site-free-box { display: block; color: inherit; text-decoration: none; }
 .site-free-figure { display: block; width: 12rem; background-color: var(--primary); }
 .site-free-rectangle { height: 8rem; }

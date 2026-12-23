@@ -112,6 +112,7 @@ final class EditorController extends AbstractController
             'base' => BlockStyle::BASE,
             'paint' => BlockStyle::PAINT,
             'elements' => array_map(fn (string $kind): array => ['kind' => $kind, 'label' => $this->translator->trans('builder.element.'.$kind)], FreeBlock::kinds()),
+            'levels' => FreeBlock::LEVELS,
         ]);
     }
 
@@ -164,7 +165,9 @@ final class EditorController extends AbstractController
             SiteNav::replace($request, $menu);
         }
 
-        return $this->render('@Builder/frame.html.twig', ['view' => $document->view()]);
+        $view = $document->view();
+
+        return $this->render('@Builder/frame.html.twig', ['view' => ['heading' => $view['title']] + $view]);
     }
 
     #[Route(self::ON_SITE.'/types/{type}', name: self::EDITOR.self::TYPE, requirements: self::NUMBERS, defaults: self::SITE, methods: ['POST'])]

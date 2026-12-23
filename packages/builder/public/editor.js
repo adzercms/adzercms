@@ -99,6 +99,12 @@ const SAME = '_self';
 const OUTSIDE = 'http';
 const ZOOM = 'data-zoom';
 const FLAG = 'flag';
+const PROSE = 'prose';
+const HEADING = 'site-heading';
+const LEVEL = /^site-heading-(\d)$/;
+const NAMED = `h1.${HEADING}, h2.${HEADING}, .${HEADING}-1`;
+const TITLE = 'site-title';
+const AWAY = 'data-away';
 const HOVERED = {[TEXT]: LINK_HOVER, [PICTURE]: HOVER, [BUTTON]: HOVER, [RECTANGLE]: HOVER, [CIRCLE]: HOVER, [BOX]: HOVER};
 
 const root = document.querySelector('[data-builder]');
@@ -108,6 +114,7 @@ const kinds = JSON.parse(root.dataset.types);
 const sectors = JSON.parse(root.dataset.style);
 const elements = JSON.parse(root.dataset.elements);
 const traits = JSON.parse(root.dataset.traits);
+const levels = JSON.parse(root.dataset.levels);
 const pictures = JSON.parse(root.dataset.pictures);
 const free = root.dataset.free;
 const loose = kinds.find(kind => kind.type === free);
@@ -196,6 +203,19 @@ const zoomed = {
     setValue: ({component, value}) => (value ? component.addAttributes({[ZOOM]: ''}) : component.removeAttributes(ZOOM)),
 };
 
+const role = level => (level ? `${HEADING} ${HEADING}-${level}` : PROSE);
+
+const levelOf = component => component.getClasses().map(name => LEVEL.exec(name)?.[1]).find(Boolean) ?? '';
+
+const levelled = {
+    type: 'select',
+    name: 'level',
+    label: traits.level,
+    options: levels,
+    getValue: ({component}) => levelOf(component),
+    setValue: ({component, value}) => component.setClass(role(value)),
+};
+
 const markup = paragraphs => paragraphs.map(runs => {
     const line = document.createElement('p');
     for (const run of runs) {
@@ -229,7 +249,7 @@ const element = node => {
     const figure = type => ({type, attributes: {...own, ...linking(node), class: `site-free-figure site-${type}`}});
 
     return {
-        text: () => ({type: TEXT, attributes: {...own, class: 'prose'}, components: markup(node.paragraphs)}),
+        text: () => ({type: TEXT, attributes: {...own, class: role(node.level)}, components: markup(node.paragraphs)}),
         picture: () => ({type: PICTURE, attributes: {...own, ...linking(node), ...(node.zoom ? {[ZOOM]: ''} : {}), class: 'site-picture', alt: node.alt ?? ''}, ...(source(node.name) ? {src: source(node.name)} : {})}),
         button: () => ({type: BUTTON, attributes: {...own, ...linking(node), class: 'button'}, components: [{type: 'textnode', content: node.label}]}),
         line: () => ({type: LINE, attributes: own}),
@@ -694,7 +714,7 @@ const nodeOf = component => {
     const own = component.getAttributes();
 
     return {
-        [TEXT]: () => ({kind: 'text', key, paragraphs: runs(component.getEl())}),
+        [TEXT]: () => ({kind: 'text', key, paragraphs: runs(component.getEl()), ...(levelOf(component) ? {level: Number(levelOf(component))} : {})}),
         [PICTURE]: () => ({kind: 'picture', key, name: named(component.get('src')), alt: own.alt ?? '', ...linked(own), ...(!own[LINK] && ZOOM in own ? {zoom: true} : {})}),
         [BUTTON]: () => ({kind: 'button', key, label: component.getEl().textContent.trim(), link: '', ...linked(own)}),
         [LINE]: () => ({kind: 'line', key}),
@@ -982,7 +1002,7 @@ const setup = editor => {
     types.addType(BODY, {model: {defaults: {...LOCKED, highlightable: true, droppable: holding}}});
     types.addType(PASSAGE, {extend: 'link', isComponent: el => el.tagName === 'A', model: {defaults: {name: traits.link, locked: false, draggable: false, copyable: false, layerable: false, stylable: false, toolbar: [], traits: [address, tabbed]}}});
     const titled = type => ({name: elements.find(({kind}) => type === `free-${kind}`).label});
-    types.addType(TEXT, {extend: 'text', isComponent: never, model: {defaults: {...placing, ...titled(TEXT), tagName: 'div', droppable: false, traits: []}}});
+    types.addType(TEXT, {extend: 'text', isComponent: never, model: {defaults: {...placing, ...titled(TEXT), tagName: 'div', droppable: false, traits: [levelled]}}});
     types.addType(PICTURE, {extend: 'image', isComponent: never, model: {defaults: {...placing, ...titled(PICTURE), traits: [{name: 'alt', label: traits.alt}, address, tabbed, zoomed]}}});
     types.addType(BUTTON, {extend: 'link', isComponent: never, model: {defaults: {...placing, ...titled(BUTTON), droppable: false, traits: [address, tabbed]}}});
     types.addType(LINE, {isComponent: never, model: {defaults: {...placing, ...titled(LINE), tagName: 'hr', void: true, droppable: false, traits: []}}});
@@ -1020,7 +1040,7 @@ const setup = editor => {
         },
     });
     editor.I18n.addMessages({[editor.I18n.getLocale()]: {traitManager: {traits: {attributes: {[LINK]: {placeholder: ADDRESSES}}}}}});
-    editor.on('component:update:attributes', component => component.getTraits().forEach(trait => trait.view?.postUpdate()));
+    editor.on('component:update:attributes component:update:classes', component => component.getTraits().forEach(trait => trait.view?.postUpdate()));
 
     editor.Commands.add('tlb-delete', {run: ed => {
         const component = ed.getSelected();
@@ -1171,6 +1191,7 @@ const setup = editor => {
     editor.on(STYLED, ({opts}) => opts.__up || opts.avoidStore || queueMicrotask(() => outgrown(editor.getSelected())));
     editor.on('component:resize:end', ({component}) => outgrown(component));
     editor.on('rte:disable', ({model}) => outgrown(model));
+    editor.on('component:update:classes', outgrown);
     editor.on('component:update:src', component => component.getEl()?.addEventListener('load', () => outgrown(component), {once: true}));
 
     editor.on('component:add', component => {
@@ -1244,6 +1265,8 @@ const setup = editor => {
         const eyes = () => placed().forEach(component => component.viewLayer?.updateVisibility());
         editor.on(`styleable:change:${VEIL} undo redo device:select`, eyes);
         eyes();
+        editor.on('component:add component:remove component:update:classes undo redo', () => queueMicrotask(entitle));
+        entitle();
         kinds.forEach(kind => lay({libraryType: kind.type}, kind.category.id, kind));
         JSON.parse(root.dataset.saved).forEach(shelve);
         saved = JSON.stringify(documentOf());
@@ -1270,7 +1293,7 @@ const editor = grapesjs.init({
     panels: {defaults: []},
     protectedCss: '',
     canvas: {styles: [...page.head.querySelectorAll(SHEETS)].map(link => link.href)},
-    canvasCss: `${root.dataset.base}@property ${VEIL}{syntax:"*";inherits:false;initial-value:none}[data-gjs-type="${BLOCK}"],[${KEY}]{mask-image:var(${VEIL})}.${UNAVAILABLE}{padding:1rem;border:1px dashed;opacity:.6}.${FREE_BODY}:empty,[data-gjs-type="${BOX}"]:empty{min-height:3rem;outline:1px dashed}.${FREE_BODY}:empty{min-height:20rem}[${PATH}]{cursor:text}[${PATH}]:hover{outline:1px dashed;outline-offset:4px}[${PATH}][contenteditable]{outline:1px solid;outline-offset:4px;white-space:pre-wrap}`,
+    canvasCss: `${root.dataset.base}@property ${VEIL}{syntax:"*";inherits:false;initial-value:none}[data-gjs-type="${BLOCK}"],[${KEY}]{mask-image:var(${VEIL})}[${KEY}].${HEADING}>p{margin:0}[${AWAY}] .${HEADING}{display:none}[${AWAY}]:not(.${TITLE}){padding-block:0}.${UNAVAILABLE}{padding:1rem;border:1px dashed;opacity:.6}.${FREE_BODY}:empty,[data-gjs-type="${BOX}"]:empty{min-height:3rem;outline:1px dashed}.${FREE_BODY}:empty{min-height:20rem}[${PATH}]{cursor:text}[${PATH}]:hover{outline:1px dashed;outline-offset:4px}[${PATH}][contenteditable]{outline:1px solid;outline-offset:4px;white-space:pre-wrap}`,
     deviceManager: {default: screens[0].id, devices: screens.map(({id, media, width}) => ({id, name: id, width: `${width}px`, widthMedia: media ? `${media}px` : ''}))},
     mediaCondition: 'max-width',
     domComponents: {disableTextInnerChilds: child => !child.is(PASSAGE)},
@@ -1291,6 +1314,15 @@ const editor = grapesjs.init({
 
 const container = () => editor.getWrapper().findType(BLOCKS)[0];
 const placed = () => container().components().filter(component => component.get('type') === BLOCK);
+const entitle = () => {
+    const title = container().components().find(one => one.getClasses().includes(TITLE))?.getEl();
+    if (title) {
+        const first = placed().find(one => kinds.some(({type}) => type === one.get('block').type))?.getEl();
+        const named = Boolean(first?.querySelector(NAMED));
+        title.classList.toggle(TITLE, !named || Boolean(title.querySelector('nav')));
+        title.toggleAttribute(AWAY, named);
+    }
+};
 const targets = component => within(component).flatMap(one => [STILL, HOVERED[one.get('type')] ?? []].flat().map(state => [one, state, state ? `${keyOf(one)}:${state}` : keyOf(one)]));
 const dressed = component => {
     const {style} = component.get('block');

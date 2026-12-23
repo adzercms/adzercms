@@ -265,6 +265,18 @@
         <target>Выйти из редактора? Несохранённые правки пропадут</target>
       </segment>
     </unit>
+    <unit id="builder.level.heading">
+      <segment>
+        <source>builder.level.heading</source>
+        <target>Заголовок {level}</target>
+      </segment>
+    </unit>
+    <unit id="builder.level.text">
+      <segment>
+        <source>builder.level.text</source>
+        <target>Обычный текст</target>
+      </segment>
+    </unit>
     <unit id="builder.library">
       <segment>
         <source>builder.library</source>
@@ -695,6 +707,12 @@
       <segment>
         <source>builder.trait.alt</source>
         <target>Описание картинки</target>
+      </segment>
+    </unit>
+    <unit id="builder.trait.level">
+      <segment>
+        <source>builder.trait.level</source>
+        <target>Вид текста</target>
       </segment>
     </unit>
     <unit id="builder.trait.link">

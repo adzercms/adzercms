@@ -87,7 +87,9 @@ final readonly class Site
                 : self::shown($field, $value, $path, $album);
         }
 
-        return ['template' => $type->template(), 'key' => $type->key(), 'id' => $id, 'values' => $values, 'data' => $type->data($stored, $album), 'level' => $first && '' !== ($values[Block::TITLE] ?? '') ? 1 : 2];
+        $headed = $type instanceof Headed ? $type->headed($stored) : '' !== ($values[Block::TITLE] ?? '');
+
+        return ['template' => $type->template(), 'key' => $type->key(), 'id' => $id, 'values' => $values, 'data' => $type->data($stored, $album), 'level' => $first && $headed ? 1 : 2];
     }
 
     /** @return list<array{label: string, href: string, active: bool}> */
