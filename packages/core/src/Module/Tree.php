@@ -32,6 +32,7 @@ final readonly class Tree
     private const SHARED = '.env';
     private const LOCAL = '.env.local';
     private const LOADED = 'SYMFONY_DOTENV_VARS';
+    private const DEBUG = 'APP_DEBUG';
     private const LOCKS = '/var/lock/';
     private const QUEUE = 'queue';
     private const DESCRIPTORS = '/proc/self/fd/';
@@ -331,7 +332,7 @@ final readonly class Tree
     {
         $loaded = array_filter(explode(',', Selection::environment(self::LOADED)));
 
-        return new Process($command, $this->root, [...array_fill_keys([...$loaded, self::LOADED], false), ...$environment], null, self::TIMEOUT);
+        return new Process($command, $this->root, [...array_fill_keys([...$loaded, self::LOADED, self::DEBUG], false), ...$environment], null, self::TIMEOUT);
     }
 
     private function top(): ?string

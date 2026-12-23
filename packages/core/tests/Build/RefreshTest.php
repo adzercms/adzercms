@@ -311,6 +311,22 @@ final class RefreshTest extends TestCase
         self::assertSame(hash('sha256', self::LOCK)."\n", file_get_contents($this->root.'/var/composer.installed'), 'the live tree takes the dependencies of the copy');
     }
 
+    #[Group('ACMS-CORE-1258')]
+    public function testProcessesOfOperationTakeNoEnvironmentOfItsJob(): void
+    {
+        [$server, $env] = [$_SERVER, $_ENV];
+        try {
+            foreach (['APP_DEBUG' => '0', 'PROBE' => 'job', 'SYMFONY_DOTENV_VARS' => 'PROBE'] as $name => $value) {
+                $_SERVER[$name] = $_ENV[$name] = $value;
+            }
+            $outcome = (new Tree($this->root, prepare: self::FIXTURE.'environment'))->refresh('Update module acme/widget', [], $this->root.'/var/stage', static fn (): array => [], static fn () => null, static fn () => null);
+        } finally {
+            [$_SERVER, $_ENV] = [$server, $env];
+        }
+
+        self::assertSame('none none', $outcome);
+    }
+
     #[Group('ACMS-CORE-1257')]
     public function testCommitGateOfSiteRefusesOperation(): void
     {
