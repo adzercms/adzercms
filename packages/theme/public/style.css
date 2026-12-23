@@ -1797,9 +1797,9 @@ form[data-steps] [data-step]:not(.current) { display: none; }
 .site-heading { margin: 0 0 2rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; text-align: center; }
 h1.site-heading { font-size: clamp(24px, 3vw, 32px); }
 h2.site-heading { font-size: clamp(22px, 2.6vw, 28px); }
-.site-title { padding: 2.5rem 20px 0; }
+.site-title { padding: 2.5rem 20px 1rem; }
 .site-title .site-section-inner > :last-child { margin-bottom: 0; }
-.site-title + .site-section { padding-top: 2rem; }
+.site-title + .site-section { padding-top: 1rem; }
 .site-hero { padding: 3.5rem 20px 3rem; text-align: center; }
 .site-hero .site-heading { max-width: 24ch; margin: 0 auto 1rem; font-size: clamp(30px, 4.4vw, 46px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
 .site-lead { max-width: 48rem; margin: 0 0 1rem; font-size: 18px; color: var(--text-gray); }
@@ -1871,8 +1871,8 @@ h2.site-heading { font-size: clamp(22px, 2.6vw, 28px); }
     .site-menu-toggle:checked ~ .site-header .site-nav { display: flex; }
     .site-section { padding: 2.25rem 16px; }
     .site-hero { padding: 2.5rem 16px 2.25rem; }
-    .site-title { padding: 1.75rem 16px 0; }
-    .site-title + .site-section { padding-top: 1.5rem; }
+    .site-title { padding: 1.75rem 16px 0.75rem; }
+    .site-title + .site-section { padding-top: 0.75rem; }
     .site-call .site-section-inner { padding: 2.25rem 1.25rem; }
     .site-text .prose { padding: 1.5rem 1.25rem; }
     .site .tabs { gap: 1rem; }

@@ -114,6 +114,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- The heading of a page keeps its gap when the first block of the page has a background of its own: half of the gap belongs to the heading
 - A module operation and a refresh take less than half of the processor time they took before, so a site on a small hosting plan keeps answering through an update: the copy of the site takes `vendor` as hard links, Composer enters the module sources into `composer.json` only when they changed and installs the copy once. `php-tuf/composer-stager` is no longer required
 - The button that drops a picture empties the field and leaves the form to its saving: Enter in a text field of the form does not press it any more. `packages/theme/templates/_picture.html.twig` of the theme takes no `drop`, `BlockForm::DROP` of `adzercms/pages` is gone
 - A repeated send of the lead window is accepted without a second lead and notice; a form answered by a redirect of the page takes no press until the new page comes; an action that failed with an error opens its repeat at once
