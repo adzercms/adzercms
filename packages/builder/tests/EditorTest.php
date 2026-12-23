@@ -407,6 +407,38 @@ final class EditorTest extends SchemaTestCase
         );
     }
 
+    #[Group('ACMS-BLD-0060')]
+    #[Group('ACMS-BLD-0061')]
+    #[Group('ACMS-CORE-0028')]
+    #[Group('ACMS-US-0077')]
+    public function testVisitorWatchesVideosOfFreeBlockInPlayersOfTheirSites(): void
+    {
+        [$page] = $this->page([]);
+        $editor = '/admin/pages/'.$page->getId().'/builder';
+        $version = (string) $this->client->request('GET', $editor)->filter('[data-builder]')->attr('data-version');
+        $clip = str_repeat('9b7eeb01', 4);
+        $players = [
+            'https://vkvideo.ru/video-22822305_456241864' => 'https://vkvideo.ru/video_ext.php?oid=-22822305&id=456241864',
+            'https://vk.com/clip12_34?list=ln-ab' => 'https://vkvideo.ru/video_ext.php?oid=12&id=34',
+            'https://vkvideo.ru/playlist/-1_4/video-1_5' => 'https://vkvideo.ru/video_ext.php?oid=-1&id=5',
+            'https://vk.ru/video_ext.php?oid=-1&id=2&hd=2&hash=ab12' => 'https://vkvideo.ru/video_ext.php?oid=-1&id=2&hash=ab12',
+            "https://rutube.ru/video/$clip/" => "https://rutube.ru/play/embed/$clip/?p=",
+            "https://rutube.ru/shorts/$clip/?r=wd" => "https://rutube.ru/play/embed/$clip/?p=",
+            "https://rutube.ru/video/private/$clip/?p=IB-_7Q" => "https://rutube.ru/play/embed/$clip/?p=IB-_7Q",
+            "https://rutube.ru/play/embed/$clip?t=6&p=Kq" => "https://rutube.ru/play/embed/$clip/?p=Kq",
+        ];
+        $tree = array_map(static fn (string $address, int $at): array => ['kind' => 'video', 'key' => 'v'.$at, 'address' => $address], array_keys($players), array_keys(array_values($players)));
+        $this->post($editor, ['document' => json_encode(['version' => $version, 'settings' => self::SETTINGS, 'blocks' => [['id' => null, 'type' => FreeBlock::KEY, 'values' => [FreeBlock::ELEMENTS => json_encode($tree)], 'style' => []]]])]);
+        self::assertResponseIsSuccessful();
+
+        $shown = $this->client->request('GET', '/tariffs');
+        self::assertSame(
+            array_map(static fn (string $player): array => [$player, 'lazy'], array_values($players)),
+            $shown->filter('.site-free-video[data-element] > iframe')->each(static fn (Crawler $player): array => [$player->attr('src'), $player->attr('loading')]),
+        );
+        self::assertMatchesRegularExpression('~frame-src [^;]*https://vkvideo\.ru https://rutube\.ru~', (string) $this->client->getResponse()->headers->get('Content-Security-Policy'), 'the browser opens the players');
+    }
+
     #[Group('ACMS-BLD-0059')]
     #[Group('ACMS-PAGE-0006')]
     #[Group('ACMS-US-0077')]
@@ -453,7 +485,7 @@ final class EditorTest extends SchemaTestCase
     /** @return iterable<string, array{list<array<string, mixed>>, string}> */
     public static function trees(): iterable
     {
-        yield 'an element out of the list' => [[['kind' => 'video', 'key' => 'clip']], 'builder.refusal.element'];
+        yield 'an element out of the list' => [[['kind' => 'map', 'key' => 'office']], 'builder.refusal.element'];
         yield 'an attribute out of the list' => [[['kind' => 'button', 'key' => 'call', 'label' => 'Write', 'link' => '/', 'onclick' => 'steal()']], 'builder.refusal.element'];
         yield 'a level out of the list' => [[['kind' => 'text', 'key' => 'intro', 'paragraphs' => [], 'level' => 4]], 'builder.refusal.element'];
         yield 'a key twice' => [[['kind' => 'line', 'key' => 'rule'], ['kind' => 'box', 'key' => 'side', 'items' => [['kind' => 'line', 'key' => 'rule']]]], 'builder.refusal.element'];
@@ -463,6 +495,8 @@ final class EditorTest extends SchemaTestCase
         yield 'a picture enlarged and with a link' => [[['kind' => 'picture', 'key' => 'photo', 'name' => 'gone.webp', 'link' => '/', 'zoom' => true]], 'builder.refusal.element'];
         yield 'a link of text inside a box with a link' => [[['kind' => 'box', 'key' => 'side', 'link' => '/', 'items' => [['kind' => 'box', 'key' => 'note', 'items' => [['kind' => 'text', 'key' => 'intro', 'paragraphs' => [[['text' => 'Win', 'link' => '/']]]]]]]]], 'builder.refusal.nested'];
         yield 'an enlarged picture inside a box with a link' => [[['kind' => 'box', 'key' => 'side', 'link' => '/', 'items' => [['kind' => 'picture', 'key' => 'photo', 'name' => 'gone.webp', 'zoom' => true]]]], 'builder.refusal.nested'];
+        yield 'a video of another site' => [[['kind' => 'video', 'key' => 'clip', 'address' => 'https://vkvideo.ru.example.com/video-1_2']], 'builder.refusal.video'];
+        yield 'a video inside a box with a link' => [[['kind' => 'box', 'key' => 'side', 'link' => '/', 'items' => [['kind' => 'video', 'key' => 'clip', 'address' => 'https://vkvideo.ru/video-1_2']]]], 'builder.refusal.nested'];
         yield 'a picture out of the photos' => [[['kind' => 'picture', 'key' => 'photo', 'name' => 'gone.webp']], 'builder.refusal.picture'];
     }
 

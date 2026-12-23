@@ -13,13 +13,14 @@ const PLAIN = 'plaintext-only';
 const BODY = 'free-body';
 const TEXT = 'free-text';
 const PICTURE = 'free-picture';
+const VIDEO = 'free-video';
 const BUTTON = 'free-button';
 const LINE = 'free-line';
 const RECTANGLE = 'free-rectangle';
 const CIRCLE = 'free-circle';
 const BOX = 'free-box';
 const FIGURES = new Set([RECTANGLE, CIRCLE]);
-const ELEMENTS = new Set([TEXT, PICTURE, BUTTON, LINE, ...FIGURES, BOX]);
+const ELEMENTS = new Set([TEXT, PICTURE, VIDEO, BUTTON, LINE, ...FIGURES, BOX]);
 const HOLDERS = new Set([BODY, BOX]);
 const SKIPPED = 'script, template, noscript';
 const SHEETS = 'link[rel="stylesheet"]';
@@ -72,7 +73,7 @@ const EDGES = {tc: 0, tr: 45, cr: 90, br: 135, bc: 180, bl: 225, cl: 270, tl: 31
 const CURSORS = ['ns-resize', 'nesw-resize', 'ew-resize', 'nwse-resize'];
 const TOOLS = 'canvas:tools:update';
 const STYLED = 'style:property:update';
-const CROPPED = new Set([PICTURE, RECTANGLE, BOX]);
+const CROPPED = new Set([PICTURE, VIDEO, RECTANGLE, BOX]);
 const ROUND = ['height', HEIGHT, 'border-radius'];
 const SPAN = 480;
 const ARROWS = {left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1]};
@@ -100,6 +101,7 @@ const NEW = '_blank';
 const SAME = '_self';
 const OUTSIDE = 'http';
 const ZOOM = 'data-zoom';
+const CLIP = 'address';
 const FLAG = 'flag';
 const PROSE = 'prose';
 const HEADING = 'site-heading';
@@ -117,6 +119,7 @@ const sectors = JSON.parse(root.dataset.style);
 const elements = JSON.parse(root.dataset.elements);
 const traits = JSON.parse(root.dataset.traits);
 const levels = JSON.parse(root.dataset.levels);
+const players = Object.entries(JSON.parse(root.dataset.players)).map(([pattern, player]) => [new RegExp(pattern), player]);
 const pictures = JSON.parse(root.dataset.pictures);
 const free = root.dataset.free;
 const loose = kinds.find(kind => kind.type === free);
@@ -219,6 +222,19 @@ const levelled = {
     setValue: ({component, value}) => component.setClass(role(value)),
 };
 
+const played = {
+    name: CLIP,
+    label: traits.video,
+    changeProp: true,
+    setValue: ({component, value}) => component.set({[CLIP]: new DOMParser().parseFromString(value, 'text/html').querySelector('iframe')?.src ?? value.trim()}),
+};
+
+const player = given => {
+    const own = players.find(([pattern]) => pattern.test(given));
+
+    return own ? [Object.assign(document.createElement('iframe'), {src: given.replace(...own), loading: 'lazy'})] : [];
+};
+
 const markup = paragraphs => paragraphs.map(runs => {
     const line = document.createElement('p');
     for (const run of runs) {
@@ -258,6 +274,7 @@ const element = node => {
     return {
         text: () => ({type: TEXT, attributes: {...own, class: role(node.level)}, components: markup(node.paragraphs)}),
         picture: () => ({type: PICTURE, attributes: {...own, ...linking(node), ...(node.zoom ? {[ZOOM]: ''} : {}), class: 'site-picture', alt: node.alt ?? ''}, ...(source(node.name) ? {src: source(node.name)} : {})}),
+        video: () => ({type: VIDEO, attributes: {...own, class: 'site-free-video'}, [CLIP]: node.address}),
         button: () => ({type: BUTTON, attributes: {...own, ...linking(node), class: 'button'}, components: [{type: 'textnode', content: node.label}]}),
         line: () => ({type: LINE, attributes: own}),
         rectangle: () => figure(RECTANGLE),
@@ -583,6 +600,10 @@ const settle = component => {
     if (component.get('type') === PICTURE) {
         component.trigger('active');
     }
+    if (component.get('type') === VIDEO) {
+        editor.select(component);
+        component.getTrait(CLIP).view.getInputElem().focus();
+    }
 };
 
 const keyOf = component => component.getAttributes()[KEY];
@@ -730,6 +751,7 @@ const nodeOf = component => {
     return {
         [TEXT]: () => ({kind: 'text', key, paragraphs: runs(component.getEl()), ...(levelOf(component) ? {level: Number(levelOf(component))} : {})}),
         [PICTURE]: () => ({kind: 'picture', key, name: named(component.get('src')), alt: own.alt ?? '', ...linked(own), ...(!own[LINK] && ZOOM in own ? {zoom: true} : {})}),
+        [VIDEO]: () => ({kind: 'video', key, address: component.get(CLIP)}),
         [BUTTON]: () => ({kind: 'button', key, label: component.getEl().textContent.trim(), link: '', ...linked(own)}),
         [LINE]: () => ({kind: 'line', key}),
         [RECTANGLE]: () => ({kind: 'rectangle', key, ...linked(own)}),
@@ -1018,6 +1040,14 @@ const setup = editor => {
     const titled = type => ({name: elements.find(({kind}) => type === `free-${kind}`).label});
     types.addType(TEXT, {extend: 'text', isComponent: never, model: {defaults: {...placing, ...titled(TEXT), tagName: 'div', droppable: false, traits: [levelled]}}});
     types.addType(PICTURE, {extend: 'image', isComponent: never, model: {defaults: {...placing, ...titled(PICTURE), traits: [{name: 'alt', label: traits.alt}, address, tabbed, zoomed]}}});
+    types.addType(VIDEO, {isComponent: never, model: {defaults: {...placing, ...titled(VIDEO), tagName: 'div', droppable: false, [CLIP]: '', traits: [played]}}, view: {
+        init() {
+            this.listenTo(this.model, `change:${CLIP}`, this.onRender);
+        },
+        onRender() {
+            this.el.replaceChildren(...player(this.model.get(CLIP)));
+        },
+    }});
     types.addType(BUTTON, {extend: 'link', isComponent: never, model: {defaults: {...placing, ...titled(BUTTON), droppable: false, traits: [address, tabbed]}}});
     types.addType(LINE, {isComponent: never, model: {defaults: {...placing, ...titled(LINE), tagName: 'hr', void: true, droppable: false, traits: []}}});
     for (const type of FIGURES) {
@@ -1297,7 +1327,7 @@ const pieces = elements.map(({kind, label}) => ({
     media: glyphs[kind],
     attributes: {'data-element-kind': kind},
     category: root.dataset.elementsLabel,
-    content: element({kind, key: '', paragraphs: [[{text: label}]], name: '', label, link: kind === 'button' ? '/' : '', items: []}),
+    content: element({kind, key: '', paragraphs: [[{text: label}]], name: '', address: '', label, link: kind === 'button' ? '/' : '', items: []}),
 }));
 
 const editor = grapesjs.init({
@@ -1311,7 +1341,7 @@ const editor = grapesjs.init({
     panels: {defaults: []},
     protectedCss: '',
     canvas: {styles: [...page.head.querySelectorAll(SHEETS)].map(link => link.href)},
-    canvasCss: `${root.dataset.base}@property ${VEIL}{syntax:"*";inherits:false;initial-value:none}[data-gjs-type="${BLOCK}"],[${KEY}]{mask-image:var(${VEIL})}[${KEY}].${HEADING}>p{margin:0}[${AWAY}] .${HEADING}{display:none}[${AWAY}]:not(.${TITLE}){padding-block:0}.${UNAVAILABLE}{padding:1rem;border:1px dashed;opacity:.6}.${FREE_BODY}:empty,[data-gjs-type="${BOX}"]:empty{min-height:3rem;outline:1px dashed}.${FREE_BODY}:empty{min-height:20rem}[${PATH}]{cursor:text}[${PATH}]:hover{outline:1px dashed;outline-offset:4px}[${PATH}][contenteditable]{outline:1px solid;outline-offset:4px;white-space:pre-wrap}`,
+    canvasCss: `${root.dataset.base}@property ${VEIL}{syntax:"*";inherits:false;initial-value:none}[data-gjs-type="${BLOCK}"],[${KEY}]{mask-image:var(${VEIL})}[${KEY}].${HEADING}>p{margin:0}[${AWAY}] .${HEADING}{display:none}[${AWAY}]:not(.${TITLE}){padding-block:0}.${UNAVAILABLE}{padding:1rem;border:1px dashed;opacity:.6}.${FREE_BODY}:empty,[data-gjs-type="${BOX}"]:empty,[data-gjs-type="${VIDEO}"]:empty{min-height:3rem;outline:1px dashed}[data-gjs-type="${VIDEO}"]>iframe{pointer-events:none}.${FREE_BODY}:empty{min-height:20rem}[${PATH}]{cursor:text}[${PATH}]:hover{outline:1px dashed;outline-offset:4px}[${PATH}][contenteditable]{outline:1px solid;outline-offset:4px;white-space:pre-wrap}`,
     deviceManager: {default: screens[0].id, devices: screens.map(({id, media, width}) => ({id, name: id, width: `${width}px`, widthMedia: media ? `${media}px` : ''}))},
     mediaCondition: 'max-width',
     domComponents: {disableTextInnerChilds: child => !child.is(PASSAGE)},

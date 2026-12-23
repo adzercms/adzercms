@@ -26,6 +26,7 @@ final readonly class FreeBlock implements Block, Headed
     public const LEVELS = [1, 2, 3];
     public const TEXT = 'text';
     public const PICTURE = 'picture';
+    public const VIDEO = 'video';
     public const BUTTON = 'button';
     public const LINE = 'line';
     public const RECTANGLE = 'rectangle';
@@ -35,6 +36,7 @@ final readonly class FreeBlock implements Block, Headed
     private const KINDS = [
         self::TEXT => ['paragraphs' => true, 'level' => false],
         self::PICTURE => ['name' => true, 'alt' => false, 'link' => false, 'tab' => false, 'zoom' => false],
+        self::VIDEO => ['address' => true],
         self::BUTTON => ['label' => true, 'link' => true, 'tab' => false],
         self::LINE => [],
         self::RECTANGLE => ['link' => false, 'tab' => false],
@@ -182,6 +184,12 @@ final readonly class FreeBlock implements Block, Headed
                 self::TEXT => \in_array($node['level'] ?? self::LEVELS[0], self::LEVELS, true) ? self::text($node['paragraphs'], $within) : new Refusal(t('builder.refusal.element')),
                 self::PICTURE => !\is_string($node['name']) || !\is_string($node['alt'] ?? '') ? new Refusal(t('builder.refusal.element'))
                     : (null === $album->path($node['name']) ? new Refusal(t('builder.refusal.picture')) : null),
+                self::VIDEO => match (true) {
+                    !\is_string($node['address']) => new Refusal(t('builder.refusal.element')),
+                    $within => new Refusal(t('builder.refusal.nested')),
+                    null === Video::player($node['address']) => new Refusal(t('builder.refusal.video')),
+                    default => null,
+                },
                 self::BUTTON => !\is_string($node['label']) || '' === trim($node['label']) || !isset($node['link']) ? new Refusal(t('builder.refusal.element')) : null,
                 self::BOX => \is_array($node['items']) && array_is_list($node['items']) ? self::refusal($node['items'], $keys, $album, $within || isset($node['link'])) : new Refusal(t('builder.refusal.element')),
                 default => null,
@@ -269,6 +277,7 @@ final readonly class FreeBlock implements Block, Headed
             }
             $shown[] = match ($node['kind'] ?? null) {
                 self::PICTURE => $node + ['picture' => \is_string($node['name'] ?? null) ? $album->shown($node['name']) : null, 'alt' => ''],
+                self::VIDEO => $node + ['player' => \is_string($node['address'] ?? null) ? Video::player($node['address']) : null],
                 self::BOX => ['items' => self::shown(\is_array($node['items'] ?? null) ? array_values($node['items']) : [], $album)] + $node,
                 default => $node,
             };

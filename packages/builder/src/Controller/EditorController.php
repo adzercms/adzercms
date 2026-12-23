@@ -9,6 +9,7 @@ use AdzerCMS\Builder\Documents;
 use AdzerCMS\Builder\FreeBlock;
 use AdzerCMS\Builder\PageDocument;
 use AdzerCMS\Builder\SavedBlocks;
+use AdzerCMS\Builder\Video;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Photo\Photos;
@@ -115,6 +116,7 @@ final class EditorController extends AbstractController
             'faces' => Property::FACES,
             'elements' => array_map(fn (string $kind): array => ['kind' => $kind, 'label' => $this->translator->trans('builder.element.'.$kind)], FreeBlock::kinds()),
             'levels' => FreeBlock::LEVELS,
+            'players' => Video::PLAYERS,
         ]);
     }
 

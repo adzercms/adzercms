@@ -1321,6 +1321,55 @@ test.describe('a page of the site', () => {
         expect(sent[0].blocks[0].style.e2.desktop).not.toHaveProperty('height');
     });
 
+    test('[ACMS-BLD-0060][ACMS-BLD-0061][ACMS-BLD-0043][ACMS-FLOW-0022] a video waits for its link, the canvas shows the player of a link and of an embed code, the edges size it, undo returns the link before, saving sends the address', async ({ page }) => {
+        const root = page.locator('[data-builder]');
+        const blocks = JSON.parse(await root.getAttribute('data-blocks'));
+        const free = await root.getAttribute('data-free');
+        test.skip(!JSON.parse(await root.getAttribute('data-types')).some((one) => one.type === free), 'the instance has no free block');
+        await page.route(/^https:\/\/(vkvideo|rutube)\.ru\//, (route) => route.fulfill({ contentType: 'text/html', body: '<p>player</p>' }));
+        const ready = canvas(page).locator(READY);
+        const body = ready.first().locator('.site-free-body');
+        const video = body.locator('> [data-element]');
+        const player = video.locator('iframe');
+        const address = page.locator('[data-traits-panel] .gjs-trt-trait__wrp-address input');
+        const clip = '9b7eeb01'.repeat(4);
+
+        const head = await still(ready.first());
+        await drop(page, `[data-type="${free}"]`, { x: head.x + head.width / 2, y: head.y + head.height / 4 });
+        await expect(ready).toHaveCount(blocks.length + 1);
+        const room = await still(body);
+        await drop(page, '[data-element-kind="video"]', { x: room.x + 20, y: room.y + 20 });
+        await expect(video).toHaveCount(1);
+        await expect(address, 'a new video waits for its link').toBeFocused();
+        await expect(player, 'a video without a link has no player').toHaveCount(0);
+
+        await page.keyboard.type('https://vk.com/video-22822305_456241864?list=ln-ab');
+        await page.keyboard.press('Enter');
+        await expect(player).toHaveAttribute('src', 'https://vkvideo.ru/video_ext.php?oid=-22822305&id=456241864');
+        const { width, height } = await still(video);
+        expect(Math.abs(width / height - 16 / 9), 'a new video keeps the frame of a clip').toBeLessThan(0.02);
+
+        await address.fill(`<iframe width="720" height="405" src="https://rutube.ru/play/embed/${clip}/?t=5&amp;p=Kq" allowFullScreen></iframe>`);
+        await address.press('Tab');
+        await expect(address, 'an embed code leaves the address of its player').toHaveValue(`https://rutube.ru/play/embed/${clip}/?t=5&p=Kq`);
+        await expect(player).toHaveAttribute('src', `https://rutube.ru/play/embed/${clip}/?p=Kq`);
+        await page.click('[data-undo]');
+        await expect(player, 'undo returns the video before').toHaveAttribute('src', /^https:\/\/vkvideo\.ru\//);
+        await page.click('[data-redo]');
+
+        await video.click();
+        const edge = await page.locator('.gjs-resizer-h-bc').boundingBox();
+        await pull(page, { x: edge.x + edge.width / 2, y: edge.y + edge.height / 2 }, { x: 0, y: 40 });
+        await expect.poll(async () => (await video.boundingBox()).height - height, 'the lower edge takes the height of a video').toBeGreaterThan(30);
+        const [frame, inside] = [await still(video), await player.boundingBox()];
+        expect(Math.max(Math.abs(frame.width - inside.width), Math.abs(frame.height - inside.height)), 'the player fills the video').toBeLessThan(1);
+
+        const sent = await saving(page);
+        await page.click('[data-save-document]');
+        await expect(page.locator('[data-status]')).toHaveText('saved');
+        expect(JSON.parse(sent[0].blocks[0].values.elements)).toEqual([{ kind: 'video', key: 'e1', address: `https://rutube.ru/play/embed/${clip}/?t=5&p=Kq` }]);
+    });
+
     test('[ACMS-BLD-0041][ACMS-FLOW-0022] the first element taken out of the flow keeps the places of its neighbours, undo returns the flow', async ({ page }) => {
         const root = page.locator('[data-builder]');
         const blocks = JSON.parse(await root.getAttribute('data-blocks'));

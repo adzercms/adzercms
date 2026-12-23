@@ -211,6 +211,12 @@
         <target>Text</target>
       </segment>
     </unit>
+    <unit id="builder.element.video">
+      <segment>
+        <source>builder.element.video</source>
+        <target>Video</target>
+      </segment>
+    </unit>
     <unit id="builder.elements">
       <segment>
         <source>builder.elements</source>
@@ -571,6 +577,12 @@
         <target>Pages or sections of the site take the paths {paths}</target>
       </segment>
     </unit>
+    <unit id="builder.refusal.video">
+      <segment>
+        <source>builder.refusal.video</source>
+        <target>A video of the free block needs a link to a clip of VK Video or Rutube</target>
+      </segment>
+    </unit>
     <unit id="builder.saved">
       <segment>
         <source>builder.saved</source>
@@ -725,6 +737,12 @@
       <segment>
         <source>builder.trait.tab</source>
         <target>Open in a new tab</target>
+      </segment>
+    </unit>
+    <unit id="builder.trait.video">
+      <segment>
+        <source>builder.trait.video</source>
+        <target>Link to the video</target>
       </segment>
     </unit>
     <unit id="builder.trait.zoom">

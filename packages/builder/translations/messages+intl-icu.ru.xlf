@@ -211,6 +211,12 @@
         <target>Текст</target>
       </segment>
     </unit>
+    <unit id="builder.element.video">
+      <segment>
+        <source>builder.element.video</source>
+        <target>Видео</target>
+      </segment>
+    </unit>
     <unit id="builder.elements">
       <segment>
         <source>builder.elements</source>
@@ -571,6 +577,12 @@
         <target>Адреса {paths} заняты страницами либо разделами сайта</target>
       </segment>
     </unit>
+    <unit id="builder.refusal.video">
+      <segment>
+        <source>builder.refusal.video</source>
+        <target>Видео свободного блока: укажите ссылку на ролик VK Видео либо Rutube</target>
+      </segment>
+    </unit>
     <unit id="builder.saved">
       <segment>
         <source>builder.saved</source>
@@ -725,6 +737,12 @@
       <segment>
         <source>builder.trait.tab</source>
         <target>Открывать в новой вкладке</target>
+      </segment>
+    </unit>
+    <unit id="builder.trait.video">
+      <segment>
+        <source>builder.trait.video</source>
+        <target>Ссылка на видео</target>
       </segment>
     </unit>
     <unit id="builder.trait.zoom">

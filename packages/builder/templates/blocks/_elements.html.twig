@@ -14,6 +14,8 @@
             {%- else -%}
                 {{ free.picture(item) }}
             {%- endif -%}
+        {%- elseif item.kind == 'video' and item.player -%}
+            <div class="site-free-video" data-element="{{ item.key }}"><iframe src="{{ item.player }}" title="{{ 'builder.element.video'|trans }}" loading="lazy" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe></div>
         {%- elseif item.kind == 'button' -%}
             <a class="button" data-element="{{ item.key }}" href="{{ item.link }}"{{ free.away(item) }}>{{ item.label }}</a>
         {%- elseif item.kind == 'line' -%}
