@@ -1182,6 +1182,8 @@ td.row-handle:hover { color: var(--text); }
     --cc-separator-border-color: var(--border-light);
 }
 
+#cc-main :is(button, .pm__badge) { color-scheme: inherit; }
+
 .modal {
     display: none;
     width: 100%;
