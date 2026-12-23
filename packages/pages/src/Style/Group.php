@@ -18,6 +18,7 @@ enum Group: string implements Titled
     case Spacing = 'spacing';
     case Size = 'size';
     case Visibility = 'visibility';
+    case Appearance = 'appearance';
 
     public function label(): TranslatableInterface
     {

@@ -7,6 +7,7 @@
     {% include '@Theme/_schema.html.twig' with {schema: view.schema} only %}
     {% for font in view.fonts %}{% for subset in ['cyrillic', 'latin'] %}<link rel="preload" href="{{ asset('bundles/pages/fonts/' ~ font ~ '-' ~ subset ~ '.woff2') }}" as="font" type="font/woff2" crossorigin>{% endfor %}{% endfor %}
     {% include '@Pages/_fonts.html.twig' with {fonts: view.fonts} only %}
+    {% if view.appears %}<link rel="stylesheet" href="{{ asset('bundles/pages/appear.css') }}"><script type="module" src="{{ asset('bundles/pages/appear.js') }}" blocking="render"></script>{% endif %}
     {% if view.style %}<style>{{ view.style|raw }}</style>{% endif %}
 {% endblock %}
 

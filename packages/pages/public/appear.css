@@ -1,0 +1,36 @@
+@keyframes appear-fade {
+    0% { opacity: 0; }
+}
+
+@keyframes appear-rise {
+    0% { opacity: 0; }
+    0.01% { opacity: 0; translate: 0 40px; }
+}
+
+@keyframes appear-fall {
+    0% { opacity: 0; }
+    0.01% { opacity: 0; translate: 0 -40px; }
+}
+
+@keyframes appear-from-left {
+    0% { opacity: 0; }
+    0.01% { opacity: 0; translate: -40px; }
+}
+
+@keyframes appear-from-right {
+    0% { opacity: 0; }
+    0.01% { opacity: 0; translate: 40px; }
+}
+
+@keyframes appear-zoom {
+    0% { opacity: 0; }
+    0.01% { opacity: 0; scale: 0.9; }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    [data-appears] { overflow-x: clip; }
+
+    :is([data-appears] :is([id^='block-'], [data-element]), [data-appearing]) { animation: var(--appear) 0.8s ease-out backwards; }
+
+    [data-appears] :is([id^='block-'], [data-element]):not([data-appearing]) { animation-play-state: paused; }
+}

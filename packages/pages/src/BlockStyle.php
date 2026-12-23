@@ -23,7 +23,8 @@ final class BlockStyle
         .'@property --gradient-angle{syntax:"<angle>";inherits:false;initial-value:180deg}'
         .'@property --gradient-stops{syntax:"*";inherits:false;initial-value:transparent,transparent}'
         .'@property --gradient{syntax:"*";inherits:false;initial-value:none}'
-        .'@property --picture{syntax:"*";inherits:false;initial-value:none}';
+        .'@property --picture{syntax:"*";inherits:false;initial-value:none}'
+        .'@property --appear{syntax:"*";inherits:false;initial-value:none}';
     public const PAINT = 'var(--gradient),linear-gradient(var(--overlay),var(--overlay)),var(--picture)';
     private const IMAGE = 'background-image';
     private const ANCHOR = 'block-';
@@ -92,6 +93,12 @@ final class BlockStyle
         }
 
         return array_values(array_intersect(Font::names(), $chosen));
+    }
+
+    /** @param list<BlockRecord> $blocks */
+    public static function appears(array $blocks): bool
+    {
+        return array_any($blocks, static fn (BlockRecord $block): bool => [] !== array_diff(self::values($block->getStyle(), Property::Appearance), [Property::STATIC]));
     }
 
     /**

@@ -89,6 +89,9 @@ const VEIL = '--visibility';
 const HIDDEN = 'hidden';
 const SHOWN = 'shown';
 const LOOKS = {[HIDDEN]: 'linear-gradient(#0006,#0006)', [SHOWN]: 'none'};
+const APPEAR = '--appear';
+const DELAY = 'animation-delay';
+const APPEARING = 'data-appearing';
 const DISPLAY = 'display';
 const LAYERS = {raise: at => at + 1, lower: at => at - 1, front: (at, last) => last, back: () => 0};
 const ACTION = 'data-action';
@@ -455,7 +458,8 @@ const field = ({carrier, label, kind, keywords, units, signed, still, hovers}) =
     full: true,
     fixedValues: keywords.map(({id}) => id),
     isVisible: ({component, sector}) => (editor.SelectorManager.getState() ? hovers : still && !component.get('unstylable')?.includes(carrier))
-        && (![ANGLE, STOPS].includes(kind) || sector.getProperty(gradient).getProperty(SHAPE).getValue().includes(`var(${carrier})`)),
+        && (![ANGLE, STOPS].includes(kind) || sector.getProperty(gradient).getProperty(SHAPE).getValue().includes(`var(${carrier})`))
+        && (carrier !== DELAY || !['', 'none'].includes(sector.getProperty(APPEAR).getValue())),
     ...{
         color: {type: 'color', colorPicker: {showAlpha: true}},
         choice: {type: 'select', options: options(keywords)},
@@ -1261,6 +1265,13 @@ const setup = editor => {
         const component = editor.getSelected();
         outgrown(component);
         component?.getEl().ownerDocument.fonts.ready.then(() => outgrown(component));
+    }));
+    editor.on(STYLED, ({property, opts}) => opts.__up || opts.avoidStore || ![APPEAR, DELAY].includes(property.getName()) || requestAnimationFrame(() => {
+        const el = editor.getSelected()?.getEl();
+        el?.removeAttribute(APPEARING);
+        el?.getBoundingClientRect();
+        el?.setAttribute(APPEARING, '');
+        el?.addEventListener('animationend', () => el.removeAttribute(APPEARING), {once: true});
     }));
     editor.on('component:resize:end', ({component}) => outgrown(component));
     editor.on('rte:disable', ({model}) => outgrown(model));

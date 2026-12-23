@@ -451,6 +451,12 @@
         <target>Title: 1 to {limit} characters</target>
       </segment>
     </unit>
+    <unit id="pages.style.--appear">
+      <segment>
+        <source>pages.style.--appear</source>
+        <target>Look</target>
+      </segment>
+    </unit>
     <unit id="pages.style.--gradient">
       <segment>
         <source>pages.style.--gradient</source>
@@ -479,6 +485,12 @@
       <segment>
         <source>pages.style.--visibility</source>
         <target>On this screen</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.animation-delay">
+      <segment>
+        <source>pages.style.animation-delay</source>
+        <target>Delay</target>
       </segment>
     </unit>
     <unit id="pages.style.background-attachment">
@@ -575,6 +587,12 @@
       <segment>
         <source>pages.style.font-weight</source>
         <target>Font weight</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.group.appearance">
+      <segment>
+        <source>pages.style.group.appearance</source>
+        <target>Appearance on scroll</target>
       </segment>
     </unit>
     <unit id="pages.style.group.background">
@@ -877,10 +895,34 @@
         <target>Dotted</target>
       </segment>
     </unit>
+    <unit id="pages.style.value.fade">
+      <segment>
+        <source>pages.style.value.fade</source>
+        <target>Fade in</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.value.fall">
+      <segment>
+        <source>pages.style.value.fall</source>
+        <target>From above</target>
+      </segment>
+    </unit>
     <unit id="pages.style.value.fixed">
       <segment>
         <source>pages.style.value.fixed</source>
         <target>Stays in place</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.value.from-left">
+      <segment>
+        <source>pages.style.value.from-left</source>
+        <target>From the left</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.value.from-right">
+      <segment>
+        <source>pages.style.value.from-right</source>
+        <target>From the right</target>
       </segment>
     </unit>
     <unit id="pages.style.value.hidden">
@@ -961,6 +1003,12 @@
         <target>Right</target>
       </segment>
     </unit>
+    <unit id="pages.style.value.rise">
+      <segment>
+        <source>pages.style.value.rise</source>
+        <target>From below</target>
+      </segment>
+    </unit>
     <unit id="pages.style.value.scroll">
       <segment>
         <source>pages.style.value.scroll</source>
@@ -1007,6 +1055,12 @@
       <segment>
         <source>pages.style.value.uppercase</source>
         <target>UPPERCASE</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.value.zoom">
+      <segment>
+        <source>pages.style.value.zoom</source>
+        <target>Zoom in</target>
       </segment>
     </unit>
     <unit id="pages.style.width">

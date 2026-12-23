@@ -451,6 +451,12 @@
         <target>Заголовок: от 1 до {limit} знаков</target>
       </segment>
     </unit>
+    <unit id="pages.style.--appear">
+      <segment>
+        <source>pages.style.--appear</source>
+        <target>Вид</target>
+      </segment>
+    </unit>
     <unit id="pages.style.--gradient">
       <segment>
         <source>pages.style.--gradient</source>
@@ -479,6 +485,12 @@
       <segment>
         <source>pages.style.--visibility</source>
         <target>На этом экране</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.animation-delay">
+      <segment>
+        <source>pages.style.animation-delay</source>
+        <target>Задержка</target>
       </segment>
     </unit>
     <unit id="pages.style.background-attachment">
@@ -575,6 +587,12 @@
       <segment>
         <source>pages.style.font-weight</source>
         <target>Насыщенность шрифта</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.group.appearance">
+      <segment>
+        <source>pages.style.group.appearance</source>
+        <target>Появление при прокрутке</target>
       </segment>
     </unit>
     <unit id="pages.style.group.background">
@@ -877,10 +895,34 @@
         <target>Точечная</target>
       </segment>
     </unit>
+    <unit id="pages.style.value.fade">
+      <segment>
+        <source>pages.style.value.fade</source>
+        <target>Проявление</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.value.fall">
+      <segment>
+        <source>pages.style.value.fall</source>
+        <target>Сверху</target>
+      </segment>
+    </unit>
     <unit id="pages.style.value.fixed">
       <segment>
         <source>pages.style.value.fixed</source>
         <target>Неподвижный</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.value.from-left">
+      <segment>
+        <source>pages.style.value.from-left</source>
+        <target>Слева</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.value.from-right">
+      <segment>
+        <source>pages.style.value.from-right</source>
+        <target>Справа</target>
       </segment>
     </unit>
     <unit id="pages.style.value.hidden">
@@ -961,6 +1003,12 @@
         <target>По правому краю</target>
       </segment>
     </unit>
+    <unit id="pages.style.value.rise">
+      <segment>
+        <source>pages.style.value.rise</source>
+        <target>Снизу</target>
+      </segment>
+    </unit>
     <unit id="pages.style.value.scroll">
       <segment>
         <source>pages.style.value.scroll</source>
@@ -1007,6 +1055,12 @@
       <segment>
         <source>pages.style.value.uppercase</source>
         <target>ПРОПИСНЫЕ</target>
+      </segment>
+    </unit>
+    <unit id="pages.style.value.zoom">
+      <segment>
+        <source>pages.style.value.zoom</source>
+        <target>Увеличение</target>
       </segment>
     </unit>
     <unit id="pages.style.width">

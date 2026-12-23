@@ -14,6 +14,7 @@ enum Property: string implements Titled
     public const UNITS = ['px', 'rem', 'em', '%', 'vw', 'vh'];
     public const HIDDEN = 'hidden';
     public const SHOWN = 'shown';
+    public const STATIC = 'none';
     public const FACES = ['--font', '--font-display'];
 
     private const NUMBER = '\d{1,4}(?:\.\d{1,2})?';
@@ -81,6 +82,8 @@ enum Property: string implements Titled
     case Opacity = 'opacity';
     case Transition = 'transition-duration';
     case Visibility = '--visibility';
+    case Appearance = '--appear';
+    case AppearanceDelay = 'animation-delay';
 
     public function label(): TranslatableInterface
     {
@@ -98,10 +101,10 @@ enum Property: string implements Titled
             self::Color, self::Background, self::Overlay, self::BorderColor => Kind::Color,
             self::Picture => Kind::Picture,
             self::Position, self::FontWeight, self::FontStyle, self::TextAlign, self::TextTransform, self::TextDecoration, self::BorderStyle,
-            self::PictureSize, self::PicturePosition, self::PictureRepeat, self::PictureScroll, self::Visibility => Kind::Choice,
+            self::PictureSize, self::PicturePosition, self::PictureRepeat, self::PictureScroll, self::Visibility, self::Appearance => Kind::Choice,
             self::Opacity => Kind::Fraction,
             self::Layer => Kind::Order,
-            self::Transition => Kind::Time,
+            self::Transition, self::AppearanceDelay => Kind::Time,
             self::Gradient => Kind::Gradient,
             self::GradientAngle => Kind::Angle,
             self::GradientStops => Kind::Stops,
@@ -122,6 +125,7 @@ enum Property: string implements Titled
             self::PaddingTop, self::PaddingRight, self::PaddingBottom, self::PaddingLeft, self::MarginTop, self::MarginRight, self::MarginBottom, self::MarginLeft => Group::Spacing,
             self::Width, self::MaxWidth, self::Height, self::MinHeight => Group::Size,
             self::Visibility => Group::Visibility,
+            self::Appearance, self::AppearanceDelay => Group::Appearance,
         };
     }
 
@@ -146,6 +150,7 @@ enum Property: string implements Titled
             self::MarginTop, self::MarginRight, self::MarginBottom, self::MarginLeft, self::Width, self::Height => ['auto'],
             self::MaxWidth => ['none'],
             self::Visibility => [self::HIDDEN, self::SHOWN],
+            self::Appearance => [self::STATIC, 'fade', 'rise', 'fall', 'from-left', 'from-right', 'zoom'],
             default => [],
         };
     }
@@ -156,7 +161,7 @@ enum Property: string implements Titled
         return match (true) {
             self::LineHeight === $this => ['', ...self::UNITS],
             Kind::Length === $this->kind() => self::UNITS,
-            self::Transition === $this => [self::SECONDS],
+            Kind::Time === $this->kind() => [self::SECONDS],
             self::GradientAngle === $this, self::Rotation === $this => [self::DEGREES],
             self::Shadow === $this => [self::PIXELS],
             self::GradientStops === $this => [self::SHARE],
@@ -176,6 +181,7 @@ enum Property: string implements Titled
             self::FontFamily => Font::tryFrom($value)?->css() ?? $value,
             self::GradientStops => 1 === preg_match('/^'.self::STOP.'$/i', $value) ? $value.', '.$value : $value,
             self::PictureScroll => 'scroll,scroll,'.$value,
+            self::Appearance => self::STATIC === $value ? $value : 'appear-'.$value,
             default => $value,
         };
     }

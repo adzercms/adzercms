@@ -495,7 +495,8 @@ test.describe('a page of the site', () => {
     test('[ACMS-BLD-0006][ACMS-FLOW-0022] a block takes its style from the panel, the computer rules go for every width, a phone rule goes over them', async ({ page }) => {
         const root = page.locator('[data-builder]');
         const blocks = JSON.parse(await root.getAttribute('data-blocks'));
-        const styled = blocks.findIndex((block) => block.style['']?.desktop);
+        const plain = (block) => Object.entries(block.style['']?.desktop ?? {}).find(([name]) => !name.startsWith('--'));
+        const styled = blocks.findIndex(plain);
         const block = canvas(page).locator(READY).first();
         const property = (name) => page.locator(`[data-style-panel] .gjs-sm-property__${name} input`);
         const set = async (sector, name, value) => {
@@ -508,7 +509,7 @@ test.describe('a page of the site', () => {
 
         if (styled >= 0) {
             const stored = canvas(page).locator(`#${blocks[styled].anchor}`);
-            const [[name, value]] = Object.entries(blocks[styled].style[''].desktop);
+            const [name, value] = plain(blocks[styled]);
             const declared = await stored.evaluate((node, [one, given]) => {
                 const probe = node.ownerDocument.createElement(node.localName);
                 probe.style.setProperty(one, given);
@@ -1058,6 +1059,36 @@ test.describe('a page of the site', () => {
         await page.click('[data-save-document]');
         await expect(page.locator('[data-status]')).toHaveText('saved');
         expect(sent[0].blocks[0].style).toMatchObject({ '': { desktop: { '--visibility': 'hidden' }, phone: { '--visibility': 'shown' } }, e1: { phone: { '--visibility': 'hidden', top: '900px' } } });
+    });
+
+    test('[ACMS-PAGE-0047][ACMS-BLD-0065][ACMS-FLOW-0022] a block takes its appearance from the panel, the canvas plays it once, the delay goes with a chosen one only', async ({ page }) => {
+        const block = canvas(page).locator(READY).first();
+        const sector = page.locator('[data-style-panel] .gjs-sm-sector__appearance');
+        const look = sector.locator('.gjs-sm-property__--appear select');
+        const delay = sector.locator('.gjs-sm-property__animation-delay input');
+        const played = () => block.evaluate((node) => {
+            node.ownerDocument.plays = [];
+            node.addEventListener('animationstart', ({ animationName }) => node.ownerDocument.plays.push(animationName));
+        });
+        const plays = () => block.evaluate((node) => node.ownerDocument.plays);
+
+        await block.click();
+        await sector.locator('.gjs-sm-sector-title').click();
+        await look.selectOption('none');
+        await expect(delay).toBeHidden();
+        await played();
+        await look.selectOption('appear-rise');
+        await expect.poll(plays, 'the canvas plays the chosen appearance').toEqual(['appear-rise']);
+        await expect(block, 'the block stands as before after it').not.toHaveAttribute('data-appearing');
+        await expect(block).toHaveCSS('animation-name', 'none');
+        await delay.fill('0.3');
+        await delay.press('Enter');
+        await expect.poll(plays).toEqual(['appear-rise', 'appear-rise']);
+
+        const sent = await saving(page);
+        await page.click('[data-save-document]');
+        await expect(page.locator('[data-status]')).toHaveText('saved');
+        expect(sent[0].blocks[0].style).toMatchObject({ '': { desktop: { '--appear': 'rise', 'animation-delay': '0.3s' } } });
     });
 
     test('[ACMS-BLD-0041][ACMS-FLOW-0022] an element dropped on the width of a phone takes a place on the computer width too', async ({ page }) => {

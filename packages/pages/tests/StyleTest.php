@@ -12,6 +12,7 @@ use AdzerCMS\Pages\Entity\Page;
 use AdzerCMS\Pages\Entity\PageBlock;
 use AdzerCMS\Pages\Pictures;
 use AdzerCMS\Pages\Style\Font;
+use AdzerCMS\Pages\Style\Property;
 use AdzerCMS\Pages\Style\Screen;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -155,6 +156,33 @@ final class StyleTest extends SchemaTestCase
             .'@media (max-width:'.Screen::PhoneNarrow->width().'px){#'.$id.' [data-element=e2]{display:none}}', $this->client->request('GET', '/')->filter('head style')->last()->text());
     }
 
+    #[Group('ACMS-PAGE-0047')]
+    #[Group('ACMS-PAGE-0048')]
+    public function testAppearanceGoesByScreensAndBringsItsScriptOnlyToThePageThatHasIt(): void
+    {
+        $block = $this->block();
+        $brought = fn (): int => $this->client->request('GET', '/')->filter('head link[href*="/pages/appear"], head script[src*="/pages/appear"][blocking="render"]')->count();
+
+        $style = BlockStyle::rules(['' => ['phone' => ['--appear' => 'none']]], null);
+        self::assertIsArray($style);
+        $block->restyle($style);
+        $this->em->flush();
+        self::assertSame(0, $brought());
+
+        $style = BlockStyle::rules(['e1' => ['desktop' => ['--appear' => 'from-left', 'animation-delay' => '0.3s'], 'phone' => ['--appear' => 'none']]], null);
+        self::assertIsArray($style);
+        $block->restyle($style);
+        $this->em->flush();
+        self::assertSame(2, $brought());
+
+        $id = 'block-'.$block->getId();
+        self::assertSame(BlockStyle::BASE.'#'.$id.' [data-element=e1]{--appear:appear-from-left;animation-delay:0.3s}'
+            .'@media (max-width:'.Screen::Phone->width().'px){#'.$id.' [data-element=e1]{--appear:none}}', $this->client->getCrawler()->filter('head style')->last()->text());
+
+        preg_match_all('/@keyframes ([\w-]+)/', (string) file_get_contents(\dirname(__DIR__).'/public/appear.css'), $drawn);
+        self::assertEqualsCanonicalizing(array_map(Property::Appearance->css(...), Property::Appearance->keywords()), [Property::STATIC, ...$drawn[1]]);
+    }
+
     #[Group('ACMS-PAGE-0045')]
     #[Group('ACMS-UI-0205')]
     #[Group('ACMS-US-0070')]
@@ -224,6 +252,7 @@ final class StyleTest extends SchemaTestCase
         yield 'state of the block itself' => [[':hover' => ['desktop' => ['color' => '#fff']]]];
         yield 'property outside the state' => [['title:hover' => ['desktop' => ['font-size' => '24px']]]];
         yield 'transition out of the state' => [['title' => ['desktop' => ['transition-duration' => '0.3s']]]];
+        yield 'appearance of the state' => [['title:hover' => ['desktop' => ['--appear' => 'fade']]]];
         yield 'transition outside the form of its value' => [['title:hover' => ['desktop' => ['transition-duration' => '300']]]];
     }
 
