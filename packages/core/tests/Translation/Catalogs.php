@@ -66,6 +66,9 @@ final readonly class Catalogs
             $words = self::vocabulary(Texts::load($locale, [...$files[$locale] ?? [], ...$owned]));
             foreach ($catalogue->all() as $messages) {
                 foreach ($messages as $key => $text) {
+                    if (\is_string($text) && 1 === preg_match('/::(?=[^{}]*\bpercent\b)(?![^{}]*\bscale\/100\b)/', $text)) {
+                        $refusals[] = \sprintf('%s %s shows a share as whole percents: ::percent scale/100', $locale, $key);
+                    }
                     $word = $words[self::word($text)] ?? (string) $key;
                     if ($word !== (string) $key) {
                         $refusals[] = \sprintf('%s %s repeats %s of the core vocabulary: the label goes by its key', $locale, $key, $word);
