@@ -19,9 +19,4 @@ final class Seen
 
         return true;
     }
-
-    public function empty(): bool
-    {
-        return [] === $this->keys;
-    }
 }

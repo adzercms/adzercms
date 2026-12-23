@@ -15,9 +15,9 @@ final readonly class ProbabilityEstimator
     }
 
     /**
-     * @param list<Analysis> $analyses
+     * @param non-empty-list<Analysis> $analyses
      *
-     * @return list<Analysis>
+     * @return non-empty-list<Analysis>
      */
     public function apply(string $lower, array $analyses): array
     {
@@ -26,9 +26,6 @@ final readonly class ProbabilityEstimator
             $analyses,
         );
         if ([] === array_filter($probabilities)) {
-            if ([] === $analyses) {
-                return [];
-            }
             $factor = 1.0 / self::sum(array_map(static fn (Analysis $analysis): float => $analysis->score, $analyses));
 
             return array_map(static fn (Analysis $analysis): Analysis => $analysis->scored($analysis->score * $factor), $analyses);

@@ -13,19 +13,19 @@ use AdzerCMS\Morphology\Unit\NumberUnit;
 use AdzerCMS\Morphology\Unit\RomanNumberUnit;
 use AdzerCMS\Morphology\Unit\Unit;
 use AdzerCMS\Morphology\Unit\UnknownPrefixUnit;
-use AdzerCMS\Morphology\Unit\UnknownUnit;
 use Composer\InstalledVersions;
 
 final class Analyzer
 {
     private const string DICTIONARY = 'adzercms/morphology-ru';
+    private const string UNKNOWN = 'UNKN';
 
     /** @var list<list<Unit>> */
     private array $groups = [];
     private ProbabilityEstimator $estimator;
 
     /**
-     * @return list<Parse>
+     * @return non-empty-list<Parse>
      */
     public function parse(string $word): array
     {
@@ -40,7 +40,7 @@ final class Analyzer
     }
 
     /**
-     * @return list<Analysis>
+     * @return non-empty-list<Analysis>
      */
     private function analyze(string $word): array
     {
@@ -55,11 +55,11 @@ final class Analyzer
                 array_push($analyses, ...$unit->parse($word, $lower, $seen));
             }
             if ([] !== $analyses) {
-                break;
+                return $this->estimator->apply($lower, $analyses);
             }
         }
 
-        return $this->estimator->apply($lower, $analyses);
+        return [new Analysis($lower, new Tag(self::UNKNOWN), $lower, 1.0, null)];
     }
 
     private function load(): void
@@ -73,7 +73,6 @@ final class Analyzer
             [new RomanNumberUnit(), new LatinUnit()],
             [new KnownPrefixUnit($this->analyze(...), Russian::KNOWN_PREFIXES)],
             [new UnknownPrefixUnit($words), new KnownSuffixUnit($dictionary)],
-            [new UnknownUnit()],
         ];
     }
 }
