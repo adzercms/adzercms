@@ -141,6 +141,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- The output of a module operation wraps in the admin panel: before, a long line of it made the page wider than the screen of a phone
 - Removal of a module with pages of its own ends as done: before, the process that had taken its package away recorded the outcome itself, failed on a class of the module, and the operation stood running and then failed. The outcome of an operation with Composer is recorded by a console started after the transfer. `Handover` of the core gets `report()`
 - `Operations::order()` of the core names the module source that does not answer when it is asked for a package out of the catalog: before, the refusal said that the action is not available for the package
 - The link card and the description of the shop, the extension catalog, the knowledge base and the template catalog show quotes and `&` as they are typed: before, a product name with them went to messengers with `&quot;`

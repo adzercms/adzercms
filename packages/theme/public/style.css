@@ -453,6 +453,7 @@ button.nav-item {
 .inline-action input, .inline-action select { width: auto; min-width: 14rem; margin: 0; }
 
 h1, h2, h3 { font-weight: 500; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 h1 { font-size: 22px; margin: 0 0 1rem; }
 h2 { font-size: 19px; margin: 1.5rem 0 0.8rem; }
 h2:first-child { margin-top: 0; }
@@ -1418,7 +1419,7 @@ a[data-zoom] { cursor: zoom-in; }
 .prose li + li { margin-top: 0.25rem; }
 .prose li > :is(p, pre) { margin: 0.5rem 0; }
 .prose code { padding: 0.1rem 0.35rem; border-radius: 6px; background: var(--bg-light); font-family: ui-monospace, monospace; font-size: 0.9em; }
-.prose pre { padding: 0.75rem 1rem; border-radius: var(--radius); background: var(--bg-light); overflow-x: auto; }
+.prose pre { padding: 0.75rem 1rem; border-radius: var(--radius); background: var(--bg-light); white-space: pre; overflow-x: auto; }
 .prose pre code { padding: 0; background: none; font-size: 13px; }
 
 .field-name { display: inline-flex; align-items: center; gap: 0.3rem; }
