@@ -1,0 +1,17 @@
+{% extends '@TelegramApp/_page.html.twig' %}
+
+{% block title %}{{ 'telegramapp.start.title'|trans }}{% endblock %}
+
+{% block content %}
+<p class="auth-links">{{ account }}</p>
+<div{% if not writable %} data-telegram-write{% endif %}>
+    {% if register %}
+        <form method="post" action="{{ path('telegram_app_register') }}">
+            {{ csrf_field() }}
+            <button class="wide" type="submit">{{ 'telegramapp.start.create'|trans }}</button>
+        </form>
+        {% include '@Theme/_terms.html.twig' %}
+    {% endif %}
+    <a class="button secondary wide" href="{{ path('telegram_app_link') }}" data-telegram-link>{{ 'telegramapp.start.own'|trans }}</a>
+</div>
+{% endblock %}

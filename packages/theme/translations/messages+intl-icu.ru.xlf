@@ -289,6 +289,24 @@
         <target>Далее</target>
       </segment>
     </unit>
+    <unit id="theme.terms">
+      <segment>
+        <source>theme.terms</source>
+        <target>Продолжая, вы принимаете {offer}. {privacy}.</target>
+      </segment>
+    </unit>
+    <unit id="theme.terms.offer">
+      <segment>
+        <source>theme.terms.offer</source>
+        <target>оферту</target>
+      </segment>
+    </unit>
+    <unit id="theme.terms.privacy">
+      <segment>
+        <source>theme.terms.privacy</source>
+        <target>Политика обработки персональных данных</target>
+      </segment>
+    </unit>
     <unit id="theme.text_values">
       <segment>
         <source>theme.text_values</source>

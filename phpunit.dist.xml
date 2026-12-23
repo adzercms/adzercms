@@ -144,6 +144,9 @@
         <testsuite name="Theme">
             <directory>packages/theme/tests</directory>
         </testsuite>
+        <testsuite name="TelegramApp">
+            <directory>packages/telegram-app/tests</directory>
+        </testsuite>
         <testsuite name="TelegramBot">
             <directory>packages/telegram-bot/tests</directory>
         </testsuite>

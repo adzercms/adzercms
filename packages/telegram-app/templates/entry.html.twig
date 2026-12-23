@@ -1,0 +1,19 @@
+{% extends '@TelegramApp/_page.html.twig' %}
+
+{% block title %}{{ 'telegramapp.entry.title'|trans }}{% endblock %}
+
+{% block meta %}<script type="module" src="{{ asset('bundles/telegramapp/app.js') }}"></script>{% endblock %}
+
+{% block content %}
+{% if refused %}
+<p class="flash flash-error">{{ 'telegramapp.entry.refused'|trans }}</p>
+{% else %}
+<form method="post" action="{{ path('telegram_app_open') }}" data-telegram-launch>
+    <input type="hidden" name="{{ constant('AdzerCMS\\TelegramApp\\Controller\\EntryController::DATA') }}">
+</form>
+<div data-telegram-outside hidden>
+    <p class="flash">{{ 'telegramapp.entry.outside'|trans }}</p>
+    <a class="button wide" href="{{ cabinet('login') }}">{{ 'telegramapp.entry.login'|trans }}</a>
+</div>
+{% endif %}
+{% endblock %}

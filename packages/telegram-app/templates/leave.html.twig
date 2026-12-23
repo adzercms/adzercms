@@ -1,0 +1,8 @@
+{% extends '@TelegramApp/_page.html.twig' %}
+
+{% block title %}{{ 'telegramapp.leave.title'|trans({host: host}) }}{% endblock %}
+
+{% block content %}
+<a class="button wide" href="{{ url }}" target="_blank" rel="noopener" data-telegram-leave>{{ 'telegramapp.leave.open'|trans }}</a>
+<p class="auth-links"><a href="{{ home() }}">{{ 'telegramapp.leave.back'|trans }}</a></p>
+{% endblock %}

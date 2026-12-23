@@ -289,6 +289,24 @@
         <target>Next</target>
       </segment>
     </unit>
+    <unit id="theme.terms">
+      <segment>
+        <source>theme.terms</source>
+        <target>By continuing, you accept the {offer}. {privacy}.</target>
+      </segment>
+    </unit>
+    <unit id="theme.terms.offer">
+      <segment>
+        <source>theme.terms.offer</source>
+        <target>offer</target>
+      </segment>
+    </unit>
+    <unit id="theme.terms.privacy">
+      <segment>
+        <source>theme.terms.privacy</source>
+        <target>Personal data policy</target>
+      </segment>
+    </unit>
     <unit id="theme.text_values">
       <segment>
         <source>theme.text_values</source>

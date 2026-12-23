@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Core\Login;
 
 use AdzerCMS\Contracts\Login\LoginService;
+use AdzerCMS\Contracts\Login\MiniApp;
 use AdzerCMS\Contracts\Login\Profile;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Contracts\Ui\CabinetEntry;
@@ -89,7 +90,7 @@ final class ConnectedServices
             return new Refusal(t('core.login.absent'));
         }
 
-        $ways = array_intersect_key($this->switches->enabled(LoginService::class), $connected);
+        $ways = array_intersect_key($this->ways(), $connected);
         if (null === $user->getPassword() && isset($ways[$service]) && 1 === \count($ways)) {
             return $this->entries->refusal(t('core.login.last_way'), CabinetEntry::Security);
         }
@@ -102,10 +103,24 @@ final class ConnectedServices
 
     public function name(string $service): TranslatableInterface
     {
-        [$module] = $this->switches->enabled(LoginService::class)[$service]
-            ?? throw new \LogicException(\sprintf('login service %s is not enabled', $service));
+        return $this->ways()[$service] ?? throw new \LogicException(\sprintf('neither a login service nor a mini app of %s is enabled', $service));
+    }
 
-        return $module->name();
+    /** @return array<string, TranslatableInterface> */
+    public function apps(): array
+    {
+        $apps = [];
+        foreach ($this->switches->enabled(MiniApp::class) as [$app]) {
+            $apps[$app->service()] = $app->name();
+        }
+
+        return $apps;
+    }
+
+    /** @return array<string, TranslatableInterface> */
+    private function ways(): array
+    {
+        return array_map(static fn (array $module): TranslatableInterface => $module[0]->name(), $this->switches->enabled(LoginService::class)) + $this->apps();
     }
 
     private function connect(?ConnectedService $known, User $user, string $service, Profile $profile): ?Refusal

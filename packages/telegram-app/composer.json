@@ -1,0 +1,58 @@
+{
+    "name": "adzercms/telegram-app",
+    "type": "adzercms-module",
+    "description": "Opens the customer account inside Telegram as a mini app of the site bot and signs in with the Telegram profile",
+    "keywords": [
+        "adzercms",
+        "symfony",
+        "telegram",
+        "telegram-mini-app",
+        "customer-account"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4",
+        "ext-sodium": "*",
+        "adzercms/cabinet-implementation": "^1.0",
+        "adzercms/contracts": "^1.0",
+        "adzercms/core": "^1.0",
+        "adzercms/theme-implementation": "^1.0",
+        "symfony/clock": "7.4.*",
+        "symfony/dependency-injection": "7.4.*",
+        "symfony/event-dispatcher": "7.4.*",
+        "symfony/framework-bundle": "7.4.*",
+        "symfony/http-foundation": "7.4.*",
+        "symfony/http-kernel": "7.4.*",
+        "symfony/routing": "7.4.*",
+        "symfony/security-bundle": "7.4.*",
+        "symfony/security-http": "7.4.*",
+        "symfony/translation": "7.4.*",
+        "symfony/translation-contracts": "^3.7",
+        "twig/twig": "^3.30"
+    },
+    "require-dev": {
+        "adzercms/cabinet": "^1.0",
+        "adzercms/telegram-bot": "^1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "AdzerCMS\\TelegramApp\\": "src/"
+        }
+    },
+    "extra": {
+        "adzercms": {
+            "bundle": "AdzerCMS\\TelegramApp\\TelegramAppBundle",
+            "description": {
+                "ru": "Открывает кабинет клиента внутри Telegram мини-приложением бота сайта и входит профилем Telegram"
+            },
+            "categories": ["messaging"],
+            "title": {
+                "en": "Account in Telegram",
+                "ru": "Кабинет в Telegram"
+            }
+        },
+        "branch-alias": {
+            "dev-main": "1.0.x-dev"
+        }
+    }
+}

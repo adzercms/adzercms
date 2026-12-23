@@ -829,24 +829,6 @@
         <target>Logins</target>
       </segment>
     </unit>
-    <unit id="cabinet.terms">
-      <segment>
-        <source>cabinet.terms</source>
-        <target>By continuing, you accept the {offer}. {privacy}.</target>
-      </segment>
-    </unit>
-    <unit id="cabinet.terms.offer">
-      <segment>
-        <source>cabinet.terms.offer</source>
-        <target>offer</target>
-      </segment>
-    </unit>
-    <unit id="cabinet.terms.privacy">
-      <segment>
-        <source>cabinet.terms.privacy</source>
-        <target>Personal data policy</target>
-      </segment>
-    </unit>
     <unit id="cabinet.theme.title">
       <segment>
         <source>cabinet.theme.title</source>

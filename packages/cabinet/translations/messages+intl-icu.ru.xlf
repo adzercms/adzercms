@@ -829,24 +829,6 @@
         <target>Входы</target>
       </segment>
     </unit>
-    <unit id="cabinet.terms">
-      <segment>
-        <source>cabinet.terms</source>
-        <target>Продолжая, вы принимаете {offer}. {privacy}.</target>
-      </segment>
-    </unit>
-    <unit id="cabinet.terms.offer">
-      <segment>
-        <source>cabinet.terms.offer</source>
-        <target>оферту</target>
-      </segment>
-    </unit>
-    <unit id="cabinet.terms.privacy">
-      <segment>
-        <source>cabinet.terms.privacy</source>
-        <target>Политика обработки персональных данных</target>
-      </segment>
-    </unit>
     <unit id="cabinet.theme.title">
       <segment>
         <source>cabinet.theme.title</source>

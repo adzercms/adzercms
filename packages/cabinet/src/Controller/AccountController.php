@@ -98,6 +98,7 @@ final class AccountController extends AbstractController
         Channels $channels,
         ConfirmationService $confirmations,
         ConnectedServiceRepository $linked,
+        ConnectedServices $services,
         AccountDeletion $deletion,
         LoginRows $sessions,
         Language $language,
@@ -106,7 +107,7 @@ final class AccountController extends AbstractController
         $tab = \in_array($asked, self::PROFILE_TABS, true) ? $asked : self::PROFILE_TABS[0];
 
         return $this->render('@Cabinet/cabinet/profile.html.twig', ['user' => $user, 'tabs' => self::PROFILE_TABS, 'tab' => $tab] + match ($tab) {
-            CabinetEntry::Contacts->value => $this->contacts($user, $request, $notifier, $logins, $channels, $confirmations, $linked),
+            CabinetEntry::Contacts->value => $this->contacts($user, $request, $notifier, $logins, $channels, $confirmations, $linked, $services),
             CabinetEntry::Security->value => [
                 'mailReady' => null !== $user->getEmail() && $notifier->reachable(ContactKind::Email),
                 'thisLogin' => Badge::good(t('cabinet.sessions.this')),
@@ -133,9 +134,14 @@ final class AccountController extends AbstractController
         Channels $channels,
         ConfirmationService $confirmations,
         ConnectedServiceRepository $linked,
+        ConnectedServices $services,
     ): array {
         $kinds = $notifier->reachableContacts();
         $delayed = $confirmations->delayed($user);
+        $enabled = $logins->enabled();
+        $connected = $linked->of($user);
+        $bots = array_values(array_filter($channels->offered(), static fn (Channel $channel): bool => $channel instanceof BotChannel));
+        $messengers = array_map(static fn (BotChannel $bot): string => $bot->gateway->service(), $bots);
 
         return [
             'contacts' => array_map(static fn (ContactKind $kind): array => [
@@ -151,10 +157,11 @@ final class AccountController extends AbstractController
                 'open' => \in_array($kind, $kinds, true),
             ], ContactKind::cases()),
             'awaited' => $confirmations->awaited($user, Purpose::Contact),
-            'logins' => $logins->enabled(),
-            'bots' => array_values(array_filter($channels->offered(), static fn (Channel $channel): bool => $channel instanceof BotChannel)),
+            'logins' => $enabled,
+            'apps' => array_diff_key(array_intersect_key($services->apps(), $connected), $enabled, array_flip($messengers)),
+            'bots' => $bots,
             'botCode' => $request->getSession()->remove('bot_code'),
-            'linked' => $linked->of($user),
+            'linked' => $connected,
         ];
     }
 

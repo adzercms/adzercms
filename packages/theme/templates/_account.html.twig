@@ -6,6 +6,6 @@
         <div class="account-head">{% if name %}<strong>{{ name }}</strong>{% endif %}<span>{{ login }}</span></div>
         {% if cabinet('home') %}<a href="{{ cabinet('home') }}">{{ 'theme.site.cabinet'|trans }}</a>{% endif %}
         {% if cabinet('profile') %}<a href="{{ cabinet('profile') }}">{{ 'theme.profile'|trans }}</a>{% endif %}
-        <a href="{{ logout_path() }}">{{ 'theme.logout'|trans }}</a>
+        {% if not embedded() %}<a href="{{ logout_path() }}">{{ 'theme.logout'|trans }}</a>{% endif %}
     </nav>
 </details>

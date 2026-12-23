@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="en">
+  <file id="messages.en">
+    <unit id="telegramapp.bot">
+      <segment>
+        <source>telegramapp.bot</source>
+        <target>Bot ID</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.entry.login">
+      <segment>
+        <source>telegramapp.entry.login</source>
+        <target>Sign in on the site</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.entry.outside">
+      <segment>
+        <source>telegramapp.entry.outside</source>
+        <target>This address opens the account inside Telegram: press the button of the site bot</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.entry.refused">
+      <segment>
+        <source>telegramapp.entry.refused</source>
+        <target>Telegram has not confirmed the sign-in: close the account and open it again</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.entry.title">
+      <segment>
+        <source>telegramapp.entry.title</source>
+        <target>Account in Telegram</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.guide.app">
+      <segment>
+        <source>telegramapp.guide.app</source>
+        <target>In "Bot Settings" → "Configure Mini App" press "Enable Mini App" and send the address {url}</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.guide.bot">
+      <segment>
+        <source>telegramapp.guide.bot</source>
+        <target>Open https://t.me/BotFather, send /mybots and pick the bot of the site; without a bot create one with /newbot. The bot serves this site alone: sites with a shared bot accept the sign-ins of each other</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.guide.id">
+      <segment>
+        <source>telegramapp.guide.id</source>
+        <target>In "API Token" copy the digits of the token before the colon into "Bot ID"</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.leave.back">
+      <segment>
+        <source>telegramapp.leave.back</source>
+        <target>Back to the account</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.leave.open">
+      <segment>
+        <source>telegramapp.leave.open</source>
+        <target>Open in a new tab</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.leave.title">
+      <segment>
+        <source>telegramapp.leave.title</source>
+        <target>Next: {host}</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.name">
+      <segment>
+        <source>telegramapp.name</source>
+        <target>Telegram</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.start.create">
+      <segment>
+        <source>telegramapp.start.create</source>
+        <target>Create an account</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.start.own">
+      <segment>
+        <source>telegramapp.start.own</source>
+        <target>I have an account</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.start.title">
+      <segment>
+        <source>telegramapp.start.title</source>
+        <target>Telegram is not connected to an account</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

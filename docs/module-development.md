@@ -189,6 +189,12 @@ A login service implements `AdzerCMS\Contracts\Login\LoginService`. `authorizati
 
 In the application settings on the service side, register the redirect URI `https://<host>/login/<module key in lower case>/callback`. Sign-in starts at `/login/<module key in lower case>`. A step of the guide gives this address in full: the service takes `AdzerCMS\Contracts\Login\Redirects` in its constructor, and `uri($this)` returns the redirect URI of the site.
 
+## Messenger mini app
+
+A feature module that opens the account inside a messenger implements `AdzerCMS\Contracts\Login\MiniApp`: `service()` returns the key of the messenger's service, the same one its login service and bot use, and `name()` its label. The connected profile counts as a way to sign in, and the profile page lists it. The module checks the launch data itself, marks the session with `AdzerCMS\Core\Session\Embedded::open()` and passes the `Profile` to `AdzerCMS\Core\Login\ConnectedServices`: `enter()` signs in or creates a record, `link()` connects the profile to a record.
+
+In a marked session the Twig function `embedded()` returns `true`, and the record menu has no sign-out. If the messenger opened the site in a frame, the session cookie goes out with `SameSite=None` and `Partitioned`; the module allows the frame through `frame-ancestors` of its `ContentSource`.
+
 ## Package layout
 
 - `src/Entity/` — Doctrine entities with attributes; table names start with the module name

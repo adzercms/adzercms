@@ -33,6 +33,7 @@ AdzerCMS — бесплатный открытый движок на Symfony д�
 | Баланс клиента с пополнением и историей операций | `balance` |
 | Счета и акты для организаций, реквизиты по ИНН, оплата по выписке банка | `organizations`, `invoices`, `dadata`, `sber`, `tbank-business` |
 | Вход через VK ID, Яндекс ID, Сбер ID и Telegram | `vk-id`, `yandex-id`, `sber-id`, `telegram` |
+| Кабинет клиента внутри Telegram мини-приложением | `telegram-app` |
 | SMS через SMSPilot и МТС Маркетолог | `sms-pilot`, `mts-marketolog` |
 | Уведомления через ботов Telegram и MAX | `telegram-bot`, `max-bot` |
 | Рассылки выбранным пользователям | `mailing` |

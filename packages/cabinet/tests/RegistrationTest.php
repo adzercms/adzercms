@@ -66,7 +66,7 @@ final class RegistrationTest extends SchemaTestCase
         $documents = ['https://operator.example/offer', 'https://operator.example/privacy'];
         $this->configure([Consents::OFFER_URL => $documents[0], Consents::PRIVACY_URL => $documents[1]]);
 
-        $terms = new Crawler(self::service(Environment::class)->render('@Cabinet/cabinet/_terms.html.twig'));
+        $terms = new Crawler(self::service(Environment::class)->render('@Theme/_terms.html.twig'));
 
         self::assertSame($documents, $terms->filter('a')->extract(['href']));
     }

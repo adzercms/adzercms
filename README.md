@@ -33,6 +33,7 @@ Demos of ready-made sites and the extension catalog are on [adzercms.com](https:
 | Customer balance with top-ups and operation history | `balance` |
 | Invoices and acts for companies, company details by INN, payments confirmed by the bank statement | `organizations`, `invoices`, `dadata`, `sber`, `tbank-business` |
 | Sign-in with VK ID, Yandex ID, Sber ID and Telegram | `vk-id`, `yandex-id`, `sber-id`, `telegram` |
+| Customer account inside Telegram as a mini app | `telegram-app` |
 | SMS through SMSPilot and MTS Marketolog | `sms-pilot`, `mts-marketolog` |
 | Notifications through Telegram and MAX bots | `telegram-bot`, `max-bot` |
 | Mailings to chosen users | `mailing` |

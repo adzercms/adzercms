@@ -90,6 +90,21 @@ Users can disconnect a notification bot without setting a password. If the same 
 
 An enabled counter brings a cookie notice bar to the bottom of the pages: the counter runs from the first page, the bar names the counter services, links the privacy policy from the `legal.privacy_url` setting and has a single accept button. A visitor opts out of cookies in the browser settings. Administrators and impersonated records get neither the bar nor the counters.
 
+## Open the account in Telegram
+
+The `telegram-app` module opens the customer account inside Telegram as a mini app of the site bot. Its settings are the bot ID, the digits of the bot token before the colon, and the switch:
+
+```sh
+bin/console adzercms:setting telegramapp.bot 1234567890
+bin/console adzercms:setting telegramapp.enabled 1
+```
+
+Give the bot the address `https://<host>/telegram-app` in @BotFather: `/mybots`, the bot, Bot Settings, Configure Mini App. The settings page of the module shows the address in full.
+
+A person whose Telegram is connected gets into the account at once. Another one creates an account, if the site offers registration, or signs in to an own account, and Telegram gets connected to it.
+
+Use a bot of this site alone. Telegram signs the launch data for the bot, not for the address, so two sites with one bot accept the launch data of each other.
+
 ## Keep user balances
 
 The `balance` module gives each user a balance: users top it up online and see the history of operations, an administrator credits, charges and corrects it. Online top-ups need the `payments` module and a payment provider: `tbank`, `yookassa` or `bank-transfer`, where an administrator confirms each transfer.

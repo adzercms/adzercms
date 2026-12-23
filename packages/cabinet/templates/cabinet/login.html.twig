@@ -22,7 +22,7 @@
 </form>
 
 {% include '@Cabinet/cabinet/_logins.html.twig' %}
-{% if register and logins %}{% include '@Cabinet/cabinet/_terms.html.twig' %}{% endif %}
+{% if register and logins %}{% include '@Theme/_terms.html.twig' %}{% endif %}
 
 {% if register %}
     <p class="auth-links">{{ 'cabinet.login.no_account'|trans }} <a href="{{ path('cabinet_register') }}">{{ 'cabinet.login.register'|trans }}</a></p>

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="ru">
+  <file id="messages.ru">
+    <unit id="telegramapp.bot">
+      <segment>
+        <source>telegramapp.bot</source>
+        <target>Id бота</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.entry.login">
+      <segment>
+        <source>telegramapp.entry.login</source>
+        <target>Войти на сайте</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.entry.outside">
+      <segment>
+        <source>telegramapp.entry.outside</source>
+        <target>Этот адрес открывает кабинет внутри Telegram: нажмите кнопку бота сайта</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.entry.refused">
+      <segment>
+        <source>telegramapp.entry.refused</source>
+        <target>Telegram не подтвердил вход: закройте кабинет и откройте его заново</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.entry.title">
+      <segment>
+        <source>telegramapp.entry.title</source>
+        <target>Кабинет в Telegram</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.guide.app">
+      <segment>
+        <source>telegramapp.guide.app</source>
+        <target>В «Bot Settings» → «Configure Mini App» нажмите «Enable Mini App» и отправьте адрес {url}</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.guide.bot">
+      <segment>
+        <source>telegramapp.guide.bot</source>
+        <target>Откройте https://t.me/BotFather, отправьте /mybots и выберите бота сайта; бота нет — создайте его командой /newbot. Бот — только этого сайта: сайты с общим ботом принимают вход друг друга</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.guide.id">
+      <segment>
+        <source>telegramapp.guide.id</source>
+        <target>В «API Token» скопируйте цифры токена до двоеточия в поле «Id бота»</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.leave.back">
+      <segment>
+        <source>telegramapp.leave.back</source>
+        <target>Вернуться в кабинет</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.leave.open">
+      <segment>
+        <source>telegramapp.leave.open</source>
+        <target>Открыть новой вкладкой</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.leave.title">
+      <segment>
+        <source>telegramapp.leave.title</source>
+        <target>Дальше — {host}</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.name">
+      <segment>
+        <source>telegramapp.name</source>
+        <target>Telegram</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.start.create">
+      <segment>
+        <source>telegramapp.start.create</source>
+        <target>Создать кабинет</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.start.own">
+      <segment>
+        <source>telegramapp.start.own</source>
+        <target>У меня есть кабинет</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.start.title">
+      <segment>
+        <source>telegramapp.start.title</source>
+        <target>Telegram не подключён к кабинету</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

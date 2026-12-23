@@ -79,22 +79,22 @@
 
 {% for part in fragments('cabinet.profile', user.id) %}{% include part.template with part.context only %}{% endfor %}
 
-{% if logins %}
+{% if logins or apps %}
     <div class="section">
         <div class="section-head">
             <h3>{{ 'cabinet.services.title'|trans }}</h3>
         </div>
 
         <ul class="value-rows">
-            {% for service, module in logins %}
+            {% for service, name in logins|map(module => module.name)|merge(apps) %}
                 <li class="value-row">
                     <div class="value-row-text">
-                        <span class="value-row-label">{{ module.name|trans }}</span>
+                        <span class="value-row-label">{{ name|trans }}</span>
                         <span class="value-row-value">{{ linked[service].account ?? blank() }}</span>
                     </div>
                     {% if linked[service] is defined %}
                         <form method="post" action="{{ path('cabinet_service_unlink', {service: service}) }}" class="value-row-actions"
-                              data-confirm="{{ 'cabinet.services.unlink_confirm'|trans({service: module.name|trans}) }}">
+                              data-confirm="{{ 'cabinet.services.unlink_confirm'|trans({service: name|trans}) }}">
                             {{ csrf_field() }}
                             <button class="secondary small" type="submit">{{ 'core.action.disconnect'|trans }}</button>
                         </form>

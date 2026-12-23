@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6fd10dfdcf9780d5afff9575aa39533d",
+    "content-hash": "6ff10f590b8ab9e8d2cf3befb1a69241",
     "packages": [
         {
             "name": "adzercms/admin",
@@ -2422,6 +2422,78 @@
                 "social-login",
                 "symfony",
                 "telegram"
+            ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "adzercms/telegram-app",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/telegram-app",
+                "reference": "961bcae39bb29fc55754f48faa86c5e5c93cea76"
+            },
+            "require": {
+                "adzercms/cabinet-implementation": "^1.0",
+                "adzercms/contracts": "^1.0",
+                "adzercms/core": "^1.0",
+                "adzercms/theme-implementation": "^1.0",
+                "ext-sodium": "*",
+                "php": ">=8.4",
+                "symfony/clock": "7.4.*",
+                "symfony/dependency-injection": "7.4.*",
+                "symfony/event-dispatcher": "7.4.*",
+                "symfony/framework-bundle": "7.4.*",
+                "symfony/http-foundation": "7.4.*",
+                "symfony/http-kernel": "7.4.*",
+                "symfony/routing": "7.4.*",
+                "symfony/security-bundle": "7.4.*",
+                "symfony/security-http": "7.4.*",
+                "symfony/translation": "7.4.*",
+                "symfony/translation-contracts": "^3.7",
+                "twig/twig": "^3.30"
+            },
+            "require-dev": {
+                "adzercms/cabinet": "^1.0",
+                "adzercms/telegram-bot": "^1.0"
+            },
+            "type": "adzercms-module",
+            "extra": {
+                "adzercms": {
+                    "bundle": "AdzerCMS\\TelegramApp\\TelegramAppBundle",
+                    "description": {
+                        "ru": "Открывает кабинет клиента внутри Telegram мини-приложением бота сайта и входит профилем Telegram"
+                    },
+                    "categories": [
+                        "messaging"
+                    ],
+                    "title": {
+                        "en": "Account in Telegram",
+                        "ru": "Кабинет в Telegram"
+                    }
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "AdzerCMS\\TelegramApp\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Opens the customer account inside Telegram as a mini app of the site bot and signs in with the Telegram profile",
+            "keywords": [
+                "adzercms",
+                "customer-account",
+                "symfony",
+                "telegram",
+                "telegram-mini-app"
             ],
             "transport-options": {
                 "symlink": true,
@@ -18809,6 +18881,7 @@
         "adzercms/tbank": 20,
         "adzercms/tbank-business": 20,
         "adzercms/telegram": 20,
+        "adzercms/telegram-app": 20,
         "adzercms/telegram-bot": 20,
         "adzercms/theme": 20,
         "adzercms/threadbare": 20,
