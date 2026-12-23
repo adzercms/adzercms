@@ -178,8 +178,8 @@ final class RefreshTest extends TestCase
         $steps = ['copy bin/console asset-map:compile --no-interaction', 'bin/console adzercms:failing next/var/failing/1', 'bin/console adzercms:cache --migrate --failing=next/var/failing/1', 'bin/console adzercms:cache --prune', 'merged '.$this->root];
 
         self::assertSame(
-            [true, false, false, 'revised', 'edited'],
-            [\in_array('./src/Added.php', $copied, true), \in_array('./src/Removed.php', $copied, true), \in_array('./src/Dropped.php', $copied, true), file_get_contents($this->root.'/var/checked/Kernel.php'), file_get_contents($this->root.'/var/checked/Edited.php')],
+            [['./src/Added.php'], 'revised', 'edited'],
+            [array_values(array_intersect(['./src/Added.php', './src/Removed.php', './src/Dropped.php', './src/Retired'], $copied)), file_get_contents($this->root.'/var/checked/Kernel.php'), file_get_contents($this->root.'/var/checked/Edited.php')],
             'the copy is the live tree after the fast-forward: the revision over the uncommitted edits of the tree',
         );
         self::assertSame($steps, array_values(array_intersect($calls, $steps)), 'the live tree switches after the copy builds and its own build answers for its pages, its merge hook runs once the site is open and sees the refresh done');
@@ -357,7 +357,7 @@ final class RefreshTest extends TestCase
     {
         $files = new Filesystem();
         $files->dumpFile($top.'/.gitignore', "var/\nvendor/\npublic/assets/\ncalls\ncopied\n");
-        foreach (['Removed', 'Edited', 'Dropped'] as $class) {
+        foreach (['Removed', 'Edited', 'Dropped', 'Retired/Module'] as $class) {
             $files->dumpFile($this->root.'/src/'.$class.'.php', '');
         }
         $files->symlink(self::FIXTURE.'post-merge', $this->root.'/var/hooks/post-merge');
@@ -371,7 +371,7 @@ final class RefreshTest extends TestCase
         $git('checkout', '--quiet', '-b', 'revision');
         $files->dumpFile($this->root.'/src/Kernel.php', 'revised');
         $files->dumpFile($this->root.'/src/Added.php', '');
-        $files->remove($this->root.'/src/Removed.php');
+        $files->remove([$this->root.'/src/Removed.php', $this->root.'/src/Retired']);
         $git('add', '--all');
         $git('commit', '--quiet', '--message', 'Revision');
         $git('checkout', '--quiet', '-');
