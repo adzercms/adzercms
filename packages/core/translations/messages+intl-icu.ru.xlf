@@ -904,7 +904,7 @@
     <unit id="core.module.refusal.sources">
       <segment>
         <source>core.module.refusal.sources</source>
-        <target>Проверить обновления нельзя: не отвечает {sources}</target>
+        <target>Источник модулей не отвечает: {sources}</target>
       </segment>
     </unit>
     <unit id="core.module.refusal.uncommitted">

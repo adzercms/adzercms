@@ -87,11 +87,12 @@ final readonly class Operations
     {
         $down = array_intersect($this->catalog->refresh(), array_map(static fn (Source $source): string => $source->url, $this->sources->repositories()));
         $row = $this->catalog->row($package);
-        if (ModuleAction::Update !== $action || null === $row?->installed || $row->updatable) {
-            return $this->filed($package, $action);
+        $current = ModuleAction::Update === $action && null !== $row?->installed && !$row->updatable;
+        if ([] !== $down && ($current || null === $row)) {
+            return new Refusal(t('core.module.refusal.sources', ['sources' => implode(', ', $down)]));
         }
 
-        return [] === $down ? null : new Refusal(t('core.module.refusal.sources', ['sources' => implode(', ', $down)]));
+        return $current ? null : $this->filed($package, $action);
     }
 
     private function filed(string $package, ModuleAction $action): ModuleOperation|Refusal

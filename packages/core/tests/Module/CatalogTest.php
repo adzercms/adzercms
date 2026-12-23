@@ -322,7 +322,7 @@ final class CatalogTest extends SchemaTestCase
     /** @param list<string> $unavailable */
     #[Group('ACMS-CORE-1256')]
     #[DataProvider('orders')]
-    public function testJobOrdersUpdateByCatalogTakenAnew(bool $newer, array $unavailable, bool $filed, ?string $refusal): void
+    public function testJobOrdersOperationByCatalogTakenAnew(ModuleAction $action, string $package, bool $newer, array $unavailable, bool $filed, ?string $refusal): void
     {
         self::getContainer()->set(Tree::class, new Tree('/'));
         $this->host(self::OWN, 'acme/own', '1.0.0');
@@ -332,18 +332,20 @@ final class CatalogTest extends SchemaTestCase
         $this->registry = null;
         $this->unavailable = $unavailable;
 
-        $outcome = self::service(Operations::class)->order('adzercms/admin', ModuleAction::Update);
+        $outcome = self::service(Operations::class)->order($package, $action);
 
-        self::assertSame($filed ? $outcome : null, self::service(ModuleOperationRepository::class)->open('adzercms/admin'));
+        self::assertSame($filed ? $outcome : null, self::service(ModuleOperationRepository::class)->open($package));
         self::assertSame($refusal, $outcome instanceof Refusal ? self::phrase($outcome->reason) : null);
     }
 
-    /** @return iterable<string, array{bool, list<string>, bool, ?string}> */
+    /** @return iterable<string, array{ModuleAction, string, bool, list<string>, bool, ?string}> */
     public static function orders(): iterable
     {
-        yield 'version is newer' => [true, [], true, null];
-        yield 'nothing is newer' => [false, [], false, null];
-        yield 'source of modules is unavailable' => [false, [self::OWN], false, 'Updates cannot be checked: '.self::OWN.' does not answer'];
+        yield 'version is newer' => [ModuleAction::Update, 'adzercms/admin', true, [], true, null];
+        yield 'nothing is newer' => [ModuleAction::Update, 'adzercms/admin', false, [], false, null];
+        yield 'nothing is newer, a source is unavailable' => [ModuleAction::Update, 'adzercms/admin', false, [self::OWN], false, 'The module source does not answer: '.self::OWN];
+        yield 'package is offered' => [ModuleAction::Install, 'acme/own', false, [], true, null];
+        yield 'source of the package is unavailable' => [ModuleAction::Install, 'acme/own', false, [self::OWN], false, 'The module source does not answer: '.self::OWN];
     }
 
     #[Group('ACMS-CORE-0960')]

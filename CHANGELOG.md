@@ -141,6 +141,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- `Operations::order()` of the core names the module source that does not answer when it is asked for a package out of the catalog: before, the refusal said that the action is not available for the package
 - The link card and the description of the shop, the extension catalog, the knowledge base and the template catalog show quotes and `&` as they are typed: before, a product name with them went to messengers with `&quot;`
 - Receipts of `adzercms/tbank` go in the format 1.2 with its version and the measure of each item; the composite payment object is gone from the settings, the format has none. The cash register of the terminal has to be on 1.2 too: the bank does not compare the versions when it takes a payment
 - `adzercms-refresh --revision` passes a revision that removes a module of the site: before, its empty directory stayed in the copy and the check refused it
