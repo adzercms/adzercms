@@ -55,6 +55,8 @@ final class RefreshTest extends TestCase
     #[DataProvider('checks')]
     public function testChangedLockReachesLiveTreeOnlyAfterCheckOfCopy(?string $refusal): void
     {
+        (new Filesystem())->symlink('../../modules/retired', $this->root.'/vendor/acme/retired');
+
         $calls = $this->refresh($refusal);
 
         self::assertStringContainsString('install --working-dir='.$this->root.'/var/next --no-interaction --no-progress --no-scripts', $calls[0]);
@@ -65,9 +67,9 @@ final class RefreshTest extends TestCase
             'the copy warms its cache and takes the importmap packages of the test environment',
         );
         self::assertSame(
-            ['./.env.local', './.env.test.local', './bin', './bin/php', './composer.lock', './phpunit.dist.xml', './public', './src', './src/Kernel.php', './vendor', './vendor/bin', './vendor/bin/adzercms-adopt', './vendor/bin/adzercms-build', './vendor/bin/adzercms-check', './vendor/bin/adzercms-suites', './vendor/bin/adzercms-verify', './vendor/installed'],
+            ['./.env.local', './.env.test.local', './bin', './bin/php', './composer.lock', './phpunit.dist.xml', './public', './src', './src/Kernel.php', './vendor', './vendor/acme', './vendor/bin', './vendor/bin/adzercms-adopt', './vendor/bin/adzercms-build', './vendor/bin/adzercms-check', './vendor/bin/adzercms-suites', './vendor/bin/adzercms-verify', './vendor/installed'],
             file($this->root.'/copied', \FILE_IGNORE_NEW_LINES),
-            'the copy is the tree with its environment, without its state and built static',
+            'the copy is the tree with its environment, without its state, built static and the link of a removed module',
         );
         self::assertSame(
             null === $refusal ? ['copy adzercms-suites.php'] : [],

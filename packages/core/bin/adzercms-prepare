@@ -22,6 +22,7 @@ if "$scripts/adzercms-stale" "$copy"; then
     [ -n "$installed" ] || bin/php "$(command -v composer)" install --working-dir="$copy" --no-interaction --no-progress --no-scripts
     # shellcheck disable=SC2086
     [ -z "$changed" ] || bin/php "$(command -v composer)" reinstall --working-dir="$copy" --no-interaction --no-progress $changed
+    find "$copy/vendor" -mindepth 2 -maxdepth 2 -xtype l -delete
     [ -z "$checked" ] || "$copy/vendor/bin/adzercms-verify" "$copy"
 fi
 cd "$copy"
