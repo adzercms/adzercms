@@ -267,7 +267,7 @@ final class EditorTest extends SchemaTestCase
         $free = array_column(json_decode((string) $builder->attr('data-types'), true), null, 'type')[FreeBlock::KEY];
         self::assertNull($free['dialog'], 'a free block takes no dialog of values');
 
-        $this->post($free['draw'], ['first' => '1']);
+        $this->post($free['draw'], ['stored' => '{}', 'first' => '1']);
         $drawn = json_decode((string) $this->client->getResponse()->getContent(), true);
         self::assertSame([], $drawn['values']);
         $empty = new Crawler($drawn['html']);

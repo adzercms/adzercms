@@ -6,10 +6,12 @@ namespace AdzerCMS\Builder;
 
 use AdzerCMS\Builder\Controller\EditorController;
 use AdzerCMS\Builder\Controller\ProjectController;
+use AdzerCMS\Builder\Entity\Project;
 use AdzerCMS\Builder\Entity\ProjectBlock;
 use AdzerCMS\Builder\Entity\ProjectPage;
 use AdzerCMS\Builder\Repository\ProjectBlockRepository;
 use AdzerCMS\Builder\Repository\ProjectPageRepository;
+use AdzerCMS\Builder\Repository\SavedBlockRepository;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Contracts\Ui\SiteLink;
 use AdzerCMS\Pages\Album;
@@ -32,6 +34,7 @@ final readonly class ProjectDocument implements Document
         private Site $site,
         private UrlGeneratorInterface $urls,
         private Projects $projects,
+        private SavedBlockRepository $saved,
     ) {
     }
 
@@ -70,9 +73,15 @@ final readonly class ProjectDocument implements Document
         return $this->album;
     }
 
+    public function project(): Project
+    {
+        return $this->page->getProject();
+    }
+
     public function sizeRefusal(array $blocks): ?Refusal
     {
-        $size = array_sum(array_map(static fn (array $block): int => self::size($block['values'], $block['style']), $this->blocks->others($this->page)))
+        $project = (int) $this->page->getProject()->getId();
+        $size = array_sum(array_map(static fn (array $block): int => self::size($block['values'], $block['style']), [...$this->blocks->others($this->page), ...$this->saved->held([$project])[$project] ?? []]))
             + array_sum(array_map(static fn (array $block): int => self::size(...$block), $blocks));
 
         return $size > Projects::SIZE * self::MEGABYTE ? new Refusal(t('builder.refusal.size', ['megabytes' => Projects::SIZE])) : null;

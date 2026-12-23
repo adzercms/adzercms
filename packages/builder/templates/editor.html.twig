@@ -13,7 +13,7 @@
 {% block bodyclass %}builder-page{% endblock %}
 
 {% block shell %}
-<div class="builder" data-builder data-title="{{ title }}" data-frame="{{ frame }}" data-save="{{ save }}" data-version="{{ version }}" data-blocks="{{ blocks|json_encode }}" data-types="{{ types|json_encode }}" data-style="{{ sectors|json_encode }}"
+<div class="builder" data-builder data-title="{{ title }}" data-frame="{{ frame }}" data-save="{{ save }}" data-version="{{ version }}" data-blocks="{{ blocks|json_encode }}" data-types="{{ types|json_encode }}" data-saved="{{ saved|json_encode }}" data-keep="{{ keep }}" data-style="{{ sectors|json_encode }}"
      data-pictures="{{ pictures|json_encode }}" data-upload="{{ upload }}" data-accept="{{ accept }}"
      data-free="{{ free }}" data-base="{{ base }}" data-paint="{{ paint }}" data-place="{{ 'builder.gradient.place'|trans }}" data-elements="{{ elements|json_encode }}" data-elements-label="{{ 'builder.elements'|trans }}" data-traits="{{ {link: 'builder.trait.link'|trans, alt: 'builder.trait.alt'|trans, tab: 'builder.trait.tab'|trans, zoom: 'builder.trait.zoom'|trans}|json_encode }}"
      data-screens="{{ screens|map(screen => {id: screen.id, media: screen.media, width: screen.width})|json_encode }}"

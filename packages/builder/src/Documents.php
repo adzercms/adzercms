@@ -6,6 +6,7 @@ namespace AdzerCMS\Builder;
 
 use AdzerCMS\Builder\Repository\ProjectBlockRepository;
 use AdzerCMS\Builder\Repository\ProjectPageRepository;
+use AdzerCMS\Builder\Repository\SavedBlockRepository;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Pages\PageForm;
@@ -33,6 +34,7 @@ final readonly class Documents implements ValueResolverInterface
         private Pictures $pictures,
         private ProjectPageRepository $projectPages,
         private ProjectBlockRepository $projectBlocks,
+        private SavedBlockRepository $saved,
         private ProjectAlbums $albums,
         private Site $site,
         private PageForm $form,
@@ -71,6 +73,6 @@ final readonly class Documents implements ValueResolverInterface
         $user = $this->security->getUser();
         $page = $user instanceof User ? $this->projectPages->owned($user, $project, $id) : throw new AccessDeniedException();
 
-        return new ProjectDocument($page ?? throw new NotFoundHttpException(), $this->projectBlocks, $this->projectPages, $this->albums->of($page->getProject()), $this->site, $this->urls, $this->projects);
+        return new ProjectDocument($page ?? throw new NotFoundHttpException(), $this->projectBlocks, $this->projectPages, $this->albums->of($page->getProject()), $this->site, $this->urls, $this->projects, $this->saved);
     }
 }

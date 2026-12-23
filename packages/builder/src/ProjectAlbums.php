@@ -11,6 +11,7 @@ use AdzerCMS\Builder\Entity\ProjectVersion;
 use AdzerCMS\Builder\Repository\ProjectBlockRepository;
 use AdzerCMS\Builder\Repository\ProjectRepository;
 use AdzerCMS\Builder\Repository\ProjectVersionRepository;
+use AdzerCMS\Builder\Repository\SavedBlockRepository;
 use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Pages\PhotoAlbum;
 use Symfony\Component\HttpFoundation\File\File;
@@ -32,6 +33,7 @@ final readonly class ProjectAlbums
         private ProjectBlockRepository $blocks,
         private ProjectRepository $projects,
         private ProjectVersionRepository $versions,
+        private SavedBlockRepository $saved,
     ) {
     }
 
@@ -39,7 +41,7 @@ final readonly class ProjectAlbums
     {
         $id = (int) $project->getId();
 
-        return $this->album($id, fn (): array => $this->blocks->held([$id])[$id] ?? [], static fn (): array => array_filter([$project->getCover()]));
+        return $this->album($id, fn (): array => $this->held([$id])[$id] ?? [], static fn (): array => array_filter([$project->getCover()]));
     }
 
     public function ofVersion(ProjectVersion $version): PhotoAlbum
@@ -84,7 +86,7 @@ final readonly class ProjectAlbums
         $before = now()->modify(self::TERM)->getTimestamp();
         $swept = 0;
         foreach (array_chunk($this->projects->ids(), self::CHUNK) as $ids) {
-            $held = $this->blocks->held($ids);
+            $held = $this->held($ids);
             $covers = $this->projects->covers($ids);
             foreach ($ids as $id) {
                 $swept += $this->album($id, static fn (): array => $held[$id] ?? [], static fn (): array => array_filter([$covers[$id] ?? null]))->sweep($before);
@@ -92,6 +94,21 @@ final readonly class ProjectAlbums
         }
 
         return $swept;
+    }
+
+    /**
+     * @param list<int> $projects
+     *
+     * @return array<int, list<array{values: array<string, string>, style: array<string, array<string, array<string, string>>>}>>
+     */
+    private function held(array $projects): array
+    {
+        $held = $this->blocks->held($projects);
+        foreach ($this->saved->held($projects) as $project => $saved) {
+            $held[$project] = [...$held[$project] ?? [], ...$saved];
+        }
+
+        return $held;
     }
 
     /**

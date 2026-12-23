@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Builder;
 
+use AdzerCMS\Builder\Entity\Project;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Contracts\Ui\SiteLink;
 use AdzerCMS\Pages\Album;
@@ -31,6 +32,8 @@ interface Document
     public function block(string $type): BlockRecord;
 
     public function album(): Album;
+
+    public function project(): ?Project;
 
     /** @param list<array{array<string, string>, array<string, array<string, array<string, string>>>}> $blocks */
     public function sizeRefusal(array $blocks): ?Refusal;

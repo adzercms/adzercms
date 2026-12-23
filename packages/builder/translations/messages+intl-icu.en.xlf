@@ -487,10 +487,16 @@
         <target>The project is yours already: give the email of another user</target>
       </segment>
     </unit>
+    <unit id="builder.refusal.saved">
+      <segment>
+        <source>builder.refusal.saved</source>
+        <target>Up to {limit, plural, one {# saved block} other {# saved blocks}}: delete one to save another</target>
+      </segment>
+    </unit>
     <unit id="builder.refusal.size">
       <segment>
         <source>builder.refusal.size</source>
-        <target>The pages of a project take up to {megabytes} MB: remove some blocks</target>
+        <target>The pages and the saved blocks of a project take up to {megabytes} MB: remove some blocks</target>
       </segment>
     </unit>
     <unit id="builder.refusal.taken">

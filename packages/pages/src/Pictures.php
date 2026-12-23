@@ -8,6 +8,7 @@ use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Pages\Controller\PageController;
 use AdzerCMS\Pages\Repository\PageBlockRepository;
 use AdzerCMS\Pages\Repository\PageRepository;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
@@ -21,18 +22,21 @@ final readonly class Pictures implements Album
 
     private PhotoAlbum $album;
 
+    /** @param iterable<PictureHolder> $holders */
     public function __construct(
         private Photos $photos,
         UrlGeneratorInterface $urls,
         PageBlockRepository $blocks,
         PageRepository $pages,
+        #[AutowireIterator(PictureHolder::class)]
+        iterable $holders,
     ) {
         $this->album = new PhotoAlbum(
             $photos,
             self::PLACE,
             self::SIDE,
             static fn (string $name): string => $urls->generate(PageController::PICTURE, ['file' => $name]),
-            static fn (): array => [...PhotoAlbum::blocks($blocks->held()), ...$pages->cards()],
+            static fn (): array => array_merge(PhotoAlbum::blocks($blocks->held()), $pages->cards(), ...array_map(static fn (PictureHolder $holder): array => $holder->pictures(), array_values([...$holders]))),
         );
     }
 

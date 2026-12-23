@@ -63,6 +63,11 @@ final readonly class SiteDocument implements Document
         return $this->pictures;
     }
 
+    public function project(): null
+    {
+        return null;
+    }
+
     public function sizeRefusal(array $blocks): ?Refusal
     {
         return null;

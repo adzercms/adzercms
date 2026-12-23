@@ -8,6 +8,7 @@ use AdzerCMS\Builder\Document;
 use AdzerCMS\Builder\Documents;
 use AdzerCMS\Builder\FreeBlock;
 use AdzerCMS\Builder\PageDocument;
+use AdzerCMS\Builder\SavedBlocks;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Photo\Photos;
@@ -44,15 +45,16 @@ final class EditorController extends AbstractController
     public const STORED = 'stored';
     public const FIRST = 'first';
 
-    private const ON_SITE = '/admin/pages/{id}/builder';
-    private const IN_PROJECT = '/builder/projects/{project}/pages/{id}/editor';
-    private const NUMBERS = ['id' => '\d+', 'project' => '\d+'];
-    private const SITE = [Documents::KIND => Documents::SITE];
-    private const OF_PROJECT = [Documents::KIND => Documents::PROJECT];
+    public const ON_SITE = '/admin/pages/{id}/builder';
+    public const IN_PROJECT = '/builder/projects/{project}/pages/{id}/editor';
+    public const NUMBERS = ['id' => '\d+', 'project' => '\d+'];
+    public const SITE = [Documents::KIND => Documents::SITE];
+    public const OF_PROJECT = [Documents::KIND => Documents::PROJECT];
     private const FRAME = '_frame';
     private const SAVE = '_save';
     private const TYPE = '_type';
     private const FILL = '_type_fill';
+    private const DRAW = '_type_draw';
     private const PICTURES = '_pictures';
     private const FILES = 'files';
     private const DRAWN = 'block';
@@ -69,6 +71,7 @@ final class EditorController extends AbstractController
         private readonly Site $site,
         private readonly Blocks $types,
         private readonly BlockForm $form,
+        private readonly SavedBlocks $saved,
         private readonly TranslatorInterface $translator,
     ) {
     }
@@ -89,7 +92,9 @@ final class EditorController extends AbstractController
             'save' => $this->url($document, self::SAVE),
             'version' => $opened[PageDocument::VERSION],
             'blocks' => array_map(fn (array $block): array => [...$block, PageDocument::VALUES => (object) $block[PageDocument::VALUES], PageDocument::STYLE => (object) $block[PageDocument::STYLE], 'dialog' => $block['available'] ? $this->opening($document, $block['type']) : null], $opened[PageDocument::BLOCKS]),
-            'types' => array_map(fn (array $type): array => $type + ['dialog' => $this->opening($document, $type['type']), 'draw' => $this->drawing($document, $type['type'])], $this->document->types()),
+            'types' => array_map(fn (array $type): array => $type + ['dialog' => $this->opening($document, $type['type']), 'draw' => $this->url($document, self::DRAW, ['type' => $type['type']])], $this->document->types()),
+            'saved' => $this->saved->entries($document),
+            'keep' => $this->url($document, SavedBlockController::SAVE),
             'screens' => array_map(static fn (Screen $screen): array => [
                 'id' => $screen->value,
                 'media' => $screen->width(),
@@ -178,7 +183,26 @@ final class EditorController extends AbstractController
             return $this->dialog($document, $block, $request->request->all(BlockForm::VALUE), $refusals, $request);
         }
 
-        $view = $this->site->block($block, $values, self::DRAWN, $request->request->getBoolean(self::FIRST), $document->album());
+        return $this->drawn($document, $block, $values, $request);
+    }
+
+    #[Route(self::ON_SITE.'/types/{type}/draw', name: self::EDITOR.self::DRAW, requirements: self::NUMBERS, defaults: self::SITE, methods: ['POST'])]
+    #[Route(self::IN_PROJECT.'/types/{type}/draw', name: self::PROJECT.self::DRAW, requirements: self::NUMBERS, defaults: self::OF_PROJECT, methods: ['POST'])]
+    public function draw(Document $document, string $type, Request $request): JsonResponse
+    {
+        $block = $this->kind($type);
+        $values = PageDocument::values(json_decode($request->request->getString(self::STORED), true)) ?? throw new BadRequestException();
+        $stored = $this->document->stored($block, $values, $document->album());
+
+        return $stored instanceof Refusal
+            ? $this->json(['message' => $stored->reason->trans($this->translator)], Response::HTTP_UNPROCESSABLE_ENTITY)
+            : $this->drawn($document, $block, $stored, $request);
+    }
+
+    /** @param array<string, string> $values */
+    private function drawn(Document $document, Block $type, array $values, Request $request): JsonResponse
+    {
+        $view = $this->site->block($type, $values, self::DRAWN, $request->request->getBoolean(self::FIRST), $document->album());
         $response = $this->json([PageDocument::VALUES => $values, 'anchor' => self::DRAWN, 'html' => $this->renderView($view['template'], $view)]);
         $response->headers->set('HX-Reswap', 'none');
 
@@ -217,11 +241,6 @@ final class EditorController extends AbstractController
     private function opening(Document $document, string $type): ?string
     {
         return [] === $this->kind($type)->fields() ? null : $this->url($document, self::TYPE, ['type' => $type]);
-    }
-
-    private function drawing(Document $document, string $type): ?string
-    {
-        return [] === $this->kind($type)->fields() ? $this->url($document, self::FILL, ['type' => $type]) : null;
     }
 
     private function kind(string $key): Block

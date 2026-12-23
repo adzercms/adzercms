@@ -487,10 +487,16 @@
         <target>Проект уже ваш: укажите почту другого пользователя</target>
       </segment>
     </unit>
+    <unit id="builder.refusal.saved">
+      <segment>
+        <source>builder.refusal.saved</source>
+        <target>Не больше {limit, plural, one {# своего блока} other {# своих блоков}}: удалите один, чтобы сохранить новый</target>
+      </segment>
+    </unit>
     <unit id="builder.refusal.size">
       <segment>
         <source>builder.refusal.size</source>
-        <target>Страницы проекта занимают не больше {megabytes} МБ: уберите часть блоков</target>
+        <target>Страницы и свои блоки проекта занимают не больше {megabytes} МБ: уберите часть блоков</target>
       </segment>
     </unit>
     <unit id="builder.refusal.taken">

@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- `PictureHolder` of `adzercms/pages`: a module that keeps names of the pictures of the site pages in records of its own lists them, and their files stay
 - A rectangle and a circle among the elements of a free block in the page builder: a fill, a border, a look under the pointer and a link of their own; a circle stays round on every screen width
 - A gradient in the background of a block and of an element of a free block in the page builder: linear with an angle or radial, colors with transparency and a place of their own; over a background picture it is the shade of the picture. A fixed background fixes the picture alone
 - A picture and a container of a free block take a link in the page builder; every link of the block opens in a new tab or in the same one by the choice of the owner, takes `#lead` for the lead window; a picture without a link can be enlarged on click
