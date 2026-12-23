@@ -15,10 +15,11 @@ git config core.hooksPath .githooks
 
 The root holds the development application: it takes all the packages and runs the tests and checks. It's set up like any site: the environment and the administrator as in [Installation](installation.md#environment), the database with `bin/console doctrine:migrations:migrate`.
 
-The tests need an empty database of their own, its address goes into `.env.test.local`: `DATABASE_URL=...`. All suites share the database, and each run recreates the schema.
+The tests need an empty database of their own, its address goes into `.env.test.local`: `DATABASE_URL=...`. All suites share the database, and each run recreates the schema. `vendor/bin/adzercms-suites` runs the named suites, or all of them, side by side, [each in a database of its own](installation.md#git-and-updates).
 
 ```sh
 bin/phpunit --testsuite Core
+vendor/bin/adzercms-suites Core Theme
 vendor/bin/adzercms-check
 ```
 

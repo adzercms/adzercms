@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Core\Tests\Module;
 
+use AdzerCMS\Core\Tests\Database;
 use AdzerCMS\Core\Tests\ModuleCheck;
 use AdzerCMS\Core\Tests\ModuleSuite;
 use PHPUnit\Framework\Attributes\Group;
@@ -26,7 +27,7 @@ final class ModuleCheckTest extends TestCase
     #[Group('ACMS-CORE-0956')]
     public function testModuleGoesThroughChecksInOrder(): void
     {
-        $check = new Process([\PHP_BINARY, 'vendor/bin/adzercms-module-check', 'adzercms/sms-pilot'], ModuleSuite::root(), [ModuleCheck::DATABASES => ''], timeout: null);
+        $check = new Process([\PHP_BINARY, 'vendor/bin/adzercms-module-check', 'adzercms/sms-pilot'], ModuleSuite::root(), [Database::LISTED => ''], timeout: null);
         $check->run();
 
         self::assertSame(0, $check->getExitCode(), $check->getOutput().$check->getErrorOutput());

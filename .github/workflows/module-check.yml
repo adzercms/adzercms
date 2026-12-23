@@ -69,7 +69,7 @@ jobs:
           --health-retries 30
     env:
       DATABASE_URL: postgresql://postgres:adzercms@postgresql:5432/adzercms_test?charset=utf8
-      MODULE_CHECK_DATABASES: >-
+      TEST_DATABASES: >-
         postgresql://postgres:adzercms@postgresql:5432/adzercms_test?charset=utf8
         mysql://root:adzercms@mysql:3306/adzercms_test?charset=utf8mb4
         mysql://root:adzercms@mariadb:3306/adzercms_test?charset=utf8mb4

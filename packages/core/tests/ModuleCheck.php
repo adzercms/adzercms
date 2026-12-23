@@ -23,7 +23,6 @@ final readonly class ModuleCheck
     public const PSALM = 'psalm';
     public const BOUNDARY = 'boundary';
     public const THEME = 'theme';
-    public const DATABASES = 'MODULE_CHECK_DATABASES';
 
     private const PSALM_CONFIG = '/var/module-check/psalm.xml';
     private const PSALM_PLUGIN = 'Psalm\SymfonyPsalmPlugin\Plugin';
@@ -98,12 +97,7 @@ final readonly class ModuleCheck
 
     private function bounded(): bool
     {
-        $listed = $_SERVER[self::DATABASES] ?? $_ENV[self::DATABASES] ?? null;
-        $databases = null === $listed
-            ? [(string) ($_SERVER['DATABASE_URL'] ?? $_ENV['DATABASE_URL'] ?? '')]
-            : (preg_split('~\s+~', (string) $listed, flags: \PREG_SPLIT_NO_EMPTY) ?: []);
-
-        return self::clean((new ModuleBoundary(Registry::installed(), $this->module()))->crossed($databases));
+        return self::clean((new ModuleBoundary(Registry::installed(), $this->module()))->crossed(Database::listed((string) ($_SERVER['DATABASE_URL'] ?? ''))));
     }
 
     /** @param list<string> $findings */

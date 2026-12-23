@@ -17,6 +17,7 @@ rewritten() {
     find . -maxdepth 1 \( -type f -o -name composer -o -name bin \)
     grep -lsE '"type": *"composer-plugin"' ./*/*/composer.json | sed 's#/composer\.json$##'
 }
+rm -rf "$to/vendor"
 if cp -al "$from/vendor" "$to/" 2>/dev/null; then
     rewritten | while read -r path; do
         rm -rf "$to/vendor/$path"

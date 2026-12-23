@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- `vendor/bin/adzercms-suites` runs the test suites of a site side by side, a large suite in parts: each lane is a copy of the tree with a database of its own, `ADZERCMS_LANES` sets their number. A failed suite tells each cause once with the names of its tests. `adzercms-module-check` takes several packages. The databases of both are listed in `TEST_DATABASES`, the former `MODULE_CHECK_DATABASES`; runs of different copies of a site with one test database wait for each other
 - The lead window of `adzercms/leads` shows that the request is sent in place of the form, the page under it stays as it was; without an answer of the site the window names the reason and keeps the input. `LeadSubject::check()` returns refusals by field names, the template of the subject fields gets them as `refusals`
 - `ContactKind::typed()` of the core reads a phone of a public form: ten digits are a number without the country code. The lead window and the checkout of `adzercms/shop` take such a number
 - The text of a ready block changes on the canvas of the page builder by a double click: a heading, a button, the lines of a list, a text with markup under the bar of marks and links. A block template marks the element of a text field with `field_mark()` of the core; a field without the mark changes in the dialog as before

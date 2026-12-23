@@ -24,9 +24,6 @@ final class ModuleSuite implements Extension
     private const DOTENV_VARS = 'SYMFONY_DOTENV_VARS';
     private const LOCK = '/var/tests.lock';
 
-    /** @var resource|null */
-    private static $lock;
-
     public function bootstrap(Configuration $configuration, Facade $facade, ParameterCollection $parameters): void
     {
         self::environment('test');
@@ -94,6 +91,19 @@ final class ModuleSuite implements Extension
         (new Dotenv())->bootEnv(self::root().'/.env');
     }
 
+    public static function database(string $root): string
+    {
+        [$server, $env] = [$_SERVER, $_ENV];
+        $_SERVER['APP_ENV'] = $_ENV['APP_ENV'] = 'test';
+        try {
+            (new Dotenv())->bootEnv($root.'/.env');
+
+            return (string) ($_SERVER['DATABASE_URL'] ?? '');
+        } finally {
+            [$_SERVER, $_ENV] = [$server, $env];
+        }
+    }
+
     /** @param list<Installed> $modules */
     public static function select(Registry $registry, array $modules): void
     {
@@ -150,18 +160,15 @@ final class ModuleSuite implements Extension
         $_ENV[self::DOTENV_VARS] = $_SERVER[self::DOTENV_VARS] = implode(',', $loaded);
     }
 
-    public static function occupy(): void
+    private static function occupy(): void
     {
-        if (null !== self::$lock) {
-            return;
-        }
         $file = self::root().self::LOCK;
         (new Filesystem())->mkdir(\dirname($file));
-        $lock = fopen($file, 'c');
+        $lock = fopen($file, 'ce');
         if (false === $lock || !flock($lock, \LOCK_EX)) {
-            throw new \RuntimeException('test run did not take the database: it is shared by all suites');
+            throw new \RuntimeException('test run did not take the tree: its files are shared by all suites');
         }
-        self::$lock = $lock;
+        register_shutdown_function(static fn (): bool => fclose($lock));
     }
 
     /**

@@ -129,14 +129,13 @@ final readonly class ModuleBoundary
      */
     private function schema(string $database, array $with): array
     {
-        ModuleSuite::occupy();
         $apart = $this->apart($with);
         $set = self::set($this->module);
         $namespace = (new \ReflectionClass($this->module->bundle))->getNamespaceName();
 
         return $this->build->within($with, $database, static function (Kernel $kernel) use ($apart, $set, $namespace, $database): array {
             $em = ModuleBuild::service($kernel, 'doctrine.orm.entity_manager', EntityManagerInterface::class);
-            ModuleBuild::createDatabase($kernel);
+            Database::hold($em->getConnection());
             (new SchemaTool($em))->dropDatabase();
             self::migrate($kernel, static fn (string $version): bool => [] === array_filter($apart, static fn (string $prefix): bool => str_starts_with($version, $prefix)));
             $schemas = $em->getConnection()->createSchemaManager();

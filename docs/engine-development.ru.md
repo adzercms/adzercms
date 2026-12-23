@@ -15,10 +15,11 @@ git config core.hooksPath .githooks
 
 В корне лежит приложение для разработки: оно подключает все пакеты и запускает тесты и проверки. Настраивается оно как обычный сайт: окружение и администратор — по [установке](installation.ru.md#окружение), база — командой `bin/console doctrine:migrations:migrate`.
 
-Для тестов нужна отдельная пустая база, её адрес записывается в `.env.test.local`: `DATABASE_URL=...`. База одна на все наборы, и каждый прогон создаёт схему заново.
+Для тестов нужна отдельная пустая база, её адрес записывается в `.env.test.local`: `DATABASE_URL=...`. База одна на все наборы, и каждый прогон создаёт схему заново. `vendor/bin/adzercms-suites` запускает названные наборы, а без имён — все, параллельно, [каждый в своей базе](installation.ru.md#git-и-обновления).
 
 ```sh
 bin/phpunit --testsuite Core
+vendor/bin/adzercms-suites Core Theme
 vendor/bin/adzercms-check
 ```
 

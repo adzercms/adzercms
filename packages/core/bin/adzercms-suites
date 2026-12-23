@@ -1,21 +1,4 @@
 #!/bin/sh
-set -u
+set -eu
 
-if [ "${1:-}" = --changed ]; then
-    # shellcheck disable=SC2046
-    set -- $(bin/php vendor/bin/adzercms-affected "${2:?base commit}")
-    [ $# -gt 0 ] || { echo 'no suite is touched'; exit 0; }
-fi
-# shellcheck disable=SC2046
-[ $# -gt 0 ] || set -- $(grep -o '<testsuite name="[^"]*"' phpunit.dist.xml | cut -d'"' -f2)
-
-failed=0
-for suite; do
-    if out=$(bin/phpunit --colors=never --testsuite "$suite" 2>&1); then
-        printf '%s: %s\n' "$suite" "$(printf '%s\n' "$out" | grep '^OK' | tail -n 1)"
-    else
-        failed=1
-        printf '%s: failed\n%s\n' "$suite" "$out"
-    fi
-done
-exit "$failed"
+exec bin/php "$(dirname "$(readlink -f "$0")")/adzercms-suites.php" "$@"

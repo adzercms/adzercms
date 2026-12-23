@@ -4,17 +4,43 @@
 declare(strict_types=1);
 
 use AdzerCMS\Core\Module\Registry;
+use AdzerCMS\Core\Tests\Database;
+use AdzerCMS\Core\Tests\Lanes;
 use AdzerCMS\Core\Tests\ModuleCheck;
 use AdzerCMS\Core\Tests\ModuleSuite;
+use Symfony\Component\Process\Process;
 
 require $_composer_autoload_path ?? __DIR__.'/../vendor/autoload.php';
 
-$package = strtolower($argv[1] ?? '');
-if (!in_array($package, Composer\InstalledVersions::getInstalledPackagesByType(Registry::TYPE), true)) {
-    fwrite(\STDERR, "usage: adzercms-module-check <installed module package>\n");
+const TOLD_LINES = 40;
+
+$packages = array_map(strtolower(...), array_slice($argv, 1));
+if ([] === $packages || [] !== array_diff($packages, Composer\InstalledVersions::getInstalledPackagesByType(Registry::TYPE))) {
+    fwrite(\STDERR, "usage: adzercms-module-check <installed module package>...\n");
     exit(2);
 }
 
+$root = ModuleSuite::root();
+if (1 < count($packages)) {
+    $databases = Database::listed(ModuleSuite::database($root));
+    $passed = true;
+    (new Lanes($root))->run(
+        $packages,
+        $databases,
+        static fn (string $package, string $directory, int $lane): Process => new Process(
+            [\PHP_BINARY, 'vendor/bin/adzercms-module-check', $package],
+            $directory,
+            [Database::LISTED => implode(' ', array_map(static fn (string $url): string => Database::ofLane($url, $lane), $databases))],
+        ),
+        static function (string $package, bool $success, string $output) use (&$passed): void {
+            $passed = $passed && $success;
+            fwrite(\STDOUT, $success ? $package.": passed\n" : sprintf("%s: failed\n%s\n", $package, implode("\n", array_slice(explode("\n", rtrim($output)), -TOLD_LINES))));
+        },
+    );
+    exit($passed ? 0 : 1);
+}
+
+[$package] = $packages;
 ModuleSuite::environment('test');
 try {
     $registry = Registry::installed();
@@ -24,7 +50,7 @@ try {
     fwrite(\STDERR, $error->getMessage()."\n");
     $failed = ModuleCheck::BUILD;
 }
-$failed ??= (new ModuleCheck(ModuleSuite::root(), $package))->failed();
+$failed ??= (new ModuleCheck($root, $package))->failed();
 
 fwrite(\STDOUT, null === $failed ? "module check passed\n" : sprintf("module check failed: %s\n", $failed));
 exit(null === $failed ? 0 : 1);

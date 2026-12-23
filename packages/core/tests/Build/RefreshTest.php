@@ -17,7 +17,7 @@ final class RefreshTest extends TestCase
     private const SCRIPTS = __DIR__.'/../../bin/';
     private const FIXTURE = __DIR__.'/Fixture/';
     private const LOCK = '{"packages": []}';
-    private const SUITES = '<phpunit><testsuites><testsuite name="First"/><testsuite name="Second"/></testsuites></phpunit>';
+    private const SUITES = '<phpunit><testsuites><testsuite name="Site"/></testsuites></phpunit>';
     private const PATCHED = 'acme/widget';
     private const INSTALLED = '/vendor/installed';
 
@@ -32,7 +32,6 @@ final class RefreshTest extends TestCase
         $this->base = realpath($base) ?: self::fail('the repository root is not made');
         $this->root = $this->base.'/site';
         $files->symlink(self::FIXTURE.'php', $this->root.'/bin/php');
-        $files->symlink(self::FIXTURE.'phpunit', $this->root.'/bin/phpunit');
         foreach (['adzercms-adopt' => self::SCRIPTS, 'adzercms-build' => self::SCRIPTS, 'adzercms-suites' => self::SCRIPTS, 'adzercms-verify' => self::FIXTURE.'verify', 'adzercms-check' => self::FIXTURE.'check'] as $script => $target) {
             $files->symlink(str_ends_with($target, '/') ? $target.$script : $target, $this->root.'/vendor/bin/'.$script);
         }
@@ -66,14 +65,14 @@ final class RefreshTest extends TestCase
             'the copy warms its cache and takes the importmap packages of the test environment',
         );
         self::assertSame(
-            ['./.env.local', './.env.test.local', './bin', './bin/php', './bin/phpunit', './composer.lock', './phpunit.dist.xml', './public', './src', './src/Kernel.php', './var', './var/tests.lock', './vendor', './vendor/bin', './vendor/bin/adzercms-adopt', './vendor/bin/adzercms-build', './vendor/bin/adzercms-check', './vendor/bin/adzercms-suites', './vendor/bin/adzercms-verify', './vendor/installed'],
+            ['./.env.local', './.env.test.local', './bin', './bin/php', './composer.lock', './phpunit.dist.xml', './public', './src', './src/Kernel.php', './vendor', './vendor/bin', './vendor/bin/adzercms-adopt', './vendor/bin/adzercms-build', './vendor/bin/adzercms-check', './vendor/bin/adzercms-suites', './vendor/bin/adzercms-verify', './vendor/installed'],
             file($this->root.'/copied', \FILE_IGNORE_NEW_LINES),
             'the copy is the tree with its environment, without its state and built static',
         );
         self::assertSame(
-            null === $refusal ? ['copy phpunit --colors=never --testsuite First', 'copy phpunit --colors=never --testsuite Second'] : [],
-            array_values(preg_grep('/^copy phpunit /', $calls) ?: []),
-            'each suite of the copy runs in its own process after the static checks',
+            null === $refusal ? ['copy adzercms-suites.php'] : [],
+            array_values(preg_replace('#^copy \S+/#', 'copy ', preg_grep('#^copy \S+/adzercms-suites\.php$#', $calls) ?: [])),
+            'the suites of the copy run after its static checks',
         );
         self::assertSame(null === $refusal, is_file($this->root.self::INSTALLED), 'the live tree takes the dependencies of the copy only after its check');
         self::assertSame([], null === $refusal ? [] : array_values(preg_grep('/^bin\/console /', $calls) ?: []), 'a refused copy leaves the live tree untouched');
@@ -124,21 +123,6 @@ final class RefreshTest extends TestCase
         );
         self::assertSame(null === $refusal, is_file($this->root.self::INSTALLED), 'the live tree takes it with the vendor of the copy after the check');
         self::assertSame(null === $refusal, is_file($this->root.'/var/patches.installed'), 'the live tree marks the patches installed with the vendor');
-    }
-
-    #[Group('ACMS-TEST-0023')]
-    public function testSuitesOfCopyShareLockOfLiveTreeRuns(): void
-    {
-        $run = fopen($this->root.'/var/tests.lock', 'c') ?: self::fail('the run of the live tree takes no lock');
-        flock($run, \LOCK_EX);
-
-        try {
-            $calls = $this->refresh(null);
-        } finally {
-            fclose($run);
-        }
-
-        self::assertContains('copy lock busy', $calls, 'the suites of the copy run past the lock of the live tree');
     }
 
     #[Group('ACMS-CORE-1130')]
