@@ -12,6 +12,8 @@ on:
         type: string
       packages:
         type: string
+      lanes:
+        type: string
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -104,8 +106,9 @@ jobs:
         with:
           fetch-depth: 0
       - *composer
-      - run: vendor/bin/adzercms-suites ${BASE:+--changed "$BASE"}
+      - run: ${LANES:+env ADZERCMS_LANES="$LANES"} vendor/bin/adzercms-suites ${BASE:+--changed "$BASE"}
         env:
+          LANES: ${{ inputs.lanes }}
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
 
   passed:

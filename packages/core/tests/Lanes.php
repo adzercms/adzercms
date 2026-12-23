@@ -15,13 +15,14 @@ final readonly class Lanes
     private const COPY = __DIR__.'/../bin/adzercms-copy';
     private const DIRECTORY = '/var/lanes';
     private const POLL_MICROSECONDS = 20000;
+    private const MEMORY_KILOBYTES = 1048576;
 
     public int $width;
     private string $directory;
 
     public function __construct(private string $root)
     {
-        $this->width = max(1, (int) ($_SERVER[self::WIDTH] ?? (new Process(['nproc']))->mustRun()->getOutput()));
+        $this->width = max(1, (int) ($_SERVER[self::WIDTH] ?? self::fitting()));
         $this->directory = $root.self::DIRECTORY;
     }
 
@@ -65,6 +66,14 @@ final readonly class Lanes
                 }
             }
         }
+    }
+
+    private static function fitting(): int
+    {
+        $processors = (int) (new Process(['nproc']))->mustRun()->getOutput();
+        $memory = is_readable('/proc/meminfo') ? (string) file_get_contents('/proc/meminfo') : '';
+
+        return 1 === preg_match('/^MemAvailable: +(\d+) kB$/m', $memory, $available) ? min($processors, intdiv((int) $available[1], self::MEMORY_KILOBYTES)) : $processors;
     }
 
     /**
