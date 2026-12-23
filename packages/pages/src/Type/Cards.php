@@ -8,14 +8,21 @@ use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Type as FieldType;
 use AdzerCMS\Core\Setting\Values;
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
 use function Symfony\Component\Translation\t;
 
+#[AsTaggedItem(priority: 20)]
 final class Cards extends Plain
 {
     public function key(): string
     {
         return 'cards';
+    }
+
+    public function icon(): string
+    {
+        return 'columns';
     }
 
     public function fields(): array

@@ -35,7 +35,8 @@
         "symfony/security-core": "7.4.*",
         "symfony/security-http": "7.4.*",
         "symfony/translation": "7.4.*",
-        "symfony/translation-contracts": "^3.7"
+        "symfony/translation-contracts": "^3.7",
+        "twig/twig": "^3.30"
     },
     "require-dev": {
         "adzercms/admin": "^1.0",

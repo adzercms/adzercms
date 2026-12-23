@@ -34,6 +34,8 @@ final class Blocks
                 }
                 $this->types[$type->key()] = $type;
             }
+            $order = Category::cases();
+            uasort($this->types, static fn (Block $one, Block $other): int => array_search($one->category(), $order, true) <=> array_search($other->category(), $order, true));
         }
 
         return $this->types;

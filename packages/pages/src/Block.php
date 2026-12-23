@@ -18,6 +18,10 @@ interface Block
 
     public function label(): TranslatableInterface;
 
+    public function category(): Category;
+
+    public function icon(): string;
+
     /** @return list<Field> */
     public function fields(): array;
 

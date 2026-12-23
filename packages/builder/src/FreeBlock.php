@@ -11,6 +11,7 @@ use AdzerCMS\Core\Ui\WebLink;
 use AdzerCMS\Pages\Album;
 use AdzerCMS\Pages\Block;
 use AdzerCMS\Pages\BlockStyle;
+use AdzerCMS\Pages\Category;
 use AdzerCMS\Pages\Type\Button;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
@@ -52,6 +53,16 @@ final readonly class FreeBlock implements Block
     public function label(): TranslatableInterface
     {
         return t('builder.block.free');
+    }
+
+    public function category(): Category
+    {
+        return Category::Content;
+    }
+
+    public function icon(): string
+    {
+        return 'shapes';
     }
 
     public function fields(): array

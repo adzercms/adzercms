@@ -13,6 +13,7 @@ use AdzerCMS\Organizations\LegalForm;
 use AdzerCMS\Organizations\SiteOperator;
 use AdzerCMS\Pages\Album;
 use AdzerCMS\Pages\Block;
+use AdzerCMS\Pages\Category;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
 use function Symfony\Component\Translation\t;
@@ -31,6 +32,16 @@ final readonly class ContactsBlock implements Block
     public function label(): TranslatableInterface
     {
         return t('organizations.block.contacts');
+    }
+
+    public function category(): Category
+    {
+        return Category::Contact;
+    }
+
+    public function icon(): string
+    {
+        return 'pin';
     }
 
     public function fields(): array

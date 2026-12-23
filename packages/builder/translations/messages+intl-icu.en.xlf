@@ -247,6 +247,12 @@
         <target>The page is not saved: check the connection and save again</target>
       </segment>
     </unit>
+    <unit id="builder.gradient.place">
+      <segment>
+        <source>builder.gradient.place</source>
+        <target>Color position</target>
+      </segment>
+    </unit>
     <unit id="builder.layers">
       <segment>
         <source>builder.layers</source>
@@ -263,6 +269,18 @@
       <segment>
         <source>builder.library</source>
         <target>Add a block</target>
+      </segment>
+    </unit>
+    <unit id="builder.library.all">
+      <segment>
+        <source>builder.library.all</source>
+        <target>All</target>
+      </segment>
+    </unit>
+    <unit id="builder.library.sample">
+      <segment>
+        <source>builder.library.sample</source>
+        <target>Tell the main thing here: what you offer, whom it suits and what sets you apart from others.</target>
       </segment>
     </unit>
     <unit id="builder.marks">
@@ -317,12 +335,6 @@
       <segment>
         <source>builder.notice.outcome.subject</source>
         <target>{brand}: transfer of the project «{name}»</target>
-      </segment>
-    </unit>
-    <unit id="builder.gradient.place">
-      <segment>
-        <source>builder.gradient.place</source>
-        <target>Color position</target>
       </segment>
     </unit>
     <unit id="builder.own.drop">

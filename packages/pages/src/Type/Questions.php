@@ -8,9 +8,11 @@ use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Type as FieldType;
 use AdzerCMS\Core\Setting\Values;
 use AdzerCMS\Core\Text\Markup;
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
 use function Symfony\Component\Translation\t;
 
+#[AsTaggedItem(priority: 10)]
 final class Questions extends Plain
 {
     private const QUESTION = 'question';
@@ -23,6 +25,11 @@ final class Questions extends Plain
     public function key(): string
     {
         return 'questions';
+    }
+
+    public function icon(): string
+    {
+        return 'question';
     }
 
     public function fields(): array

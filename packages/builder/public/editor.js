@@ -39,6 +39,10 @@ const KEEP = 'builder-keep';
 const ADD = 'builder-add';
 const OWN = new Set([VALUES, UP, DOWN, COPY, KEEP, ADD]);
 const SAVED = 'saved';
+const ALL = 'all';
+const FILLING = {display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', alignContent: 'safe center', minHeight: '100vh'};
+const CLIPPED = {overflow: 'hidden', scrollbarGutter: 'auto'};
+const ASKED = {headers: {'X-Requested-With': 'XMLHttpRequest'}};
 const KEPT = new Set(['tlb-move', 'tlb-delete']);
 const OPEN = 'background';
 const JSON_TYPE = 'application/json';
@@ -98,10 +102,12 @@ const pictures = JSON.parse(root.dataset.pictures);
 const free = root.dataset.free;
 const loose = kinds.find(kind => kind.type === free);
 const actions = JSON.parse(root.dataset.actions);
-const icons = Object.fromEntries([...root.querySelectorAll('template[data-icon]')].map(one => [one.dataset.icon, one.innerHTML]));
+const signs = kind => Object.fromEntries([...root.querySelectorAll(`template[data-${kind}]`)].map(one => [one.dataset[kind], one.innerHTML]));
+const icons = signs('icon');
+const glyphs = signs('glyph');
 const canvas = root.querySelector('[data-canvas]');
 const library = root.querySelector('[data-library]');
-const shelf = library.querySelector('[data-library-saved]');
+const tiles = library.querySelector('[data-tiles]');
 const shelved = new Map();
 const keeping = root.querySelector('[data-keeping]');
 const naming = keeping.querySelector('[data-keep-form]');
@@ -134,8 +140,9 @@ let fresh = 0;
 let adding = null;
 let kept = null;
 let pointer = null;
+let portrayed = false;
 
-const page = new DOMParser().parseFromString(await (await fetch(root.dataset.frame, {headers: {'X-Requested-With': 'XMLHttpRequest'}})).text(), 'text/html');
+const page = new DOMParser().parseFromString(await (await fetch(root.dataset.frame, ASKED)).text(), 'text/html');
 const end = page.querySelector('[data-builder-end]');
 const holder = end.parentElement;
 
@@ -431,6 +438,51 @@ const filled = answer => {
     }
 };
 
+const lay = (own, pane, {label, icon}) => {
+    const tile = root.querySelector('[data-tile]').content.firstElementChild.cloneNode(true);
+    Object.assign(tile.dataset, own, {paneBody: `${ALL} ${pane}`});
+    tile.querySelector('.builder-preview').innerHTML = glyphs[icon];
+    tile.querySelector('button').textContent = label;
+    tiles.append(tile);
+};
+
+const portrait = ({html, style}) => {
+    const drawing = Object.assign(document.createElement('template'), {innerHTML: html}).content;
+    drawing.querySelectorAll(SKIPPED).forEach(node => node.remove());
+    const head = document.createElement('head');
+    head.append(...[...page.head.querySelectorAll(`${SHEETS}, ${HEAD}`)].map(node => node.cloneNode(true)), Object.assign(document.createElement('style'), {textContent: style}));
+    let shell = holder.cloneNode(false);
+    Object.assign(shell.style, FILLING);
+    shell.append(drawing);
+    for (let outer = holder.parentElement; outer; outer = outer.parentElement) {
+        const inner = shell;
+        shell = outer.cloneNode(false);
+        shell.append(...(outer === page.documentElement ? [head, inner] : [inner]));
+    }
+    Object.assign(shell.style, CLIPPED);
+
+    return Object.assign(document.createElement('iframe'), {loading: 'lazy', srcdoc: `<!DOCTYPE html>${shell.outerHTML}`});
+};
+
+const portray = async () => {
+    if (portrayed) {
+        return;
+    }
+    portrayed = true;
+    try {
+        const {types, saved: own} = await (await fetch(root.dataset.previews, ASKED)).json();
+        for (const tile of tiles.children) {
+            const {libraryType, libraryOwn} = tile.dataset;
+            const drawing = libraryOwn ? own[libraryOwn] : types[libraryType];
+            if (drawing && !tile.querySelector('iframe')) {
+                tile.querySelector('.builder-preview').replaceChildren(portrait(drawing));
+            }
+        }
+    } catch {
+        portrayed = false;
+    }
+};
+
 const shelve = ({id, name, type, values, style, question, drop}) => {
     const kind = kinds.find(one => one.type === type);
     const entry = {...kind, values, style, place: kind.draw};
@@ -439,6 +491,7 @@ const shelve = ({id, name, type, values, style, question, drop}) => {
     shelved.set(String(id), entry);
     editor.Blocks.add(`${SAVED}-${id}`, {
         label: label.outerHTML,
+        media: glyphs[kind.icon],
         category: {id: SAVED, label: root.dataset.savedLabel},
         attributes: {'data-saved-block': id},
         content: {type: BLOCK, block: entry},
@@ -449,15 +502,14 @@ const shelve = ({id, name, type, values, style, question, drop}) => {
             el.append(button);
         },
     });
-    const pick = Object.assign(document.createElement('button'), {type: 'button', className: 'secondary', textContent: name});
-    pick.dataset.libraryOwn = id;
-    shelf.append(pick);
+    lay({libraryOwn: id}, SAVED, {label: name, icon: kind.icon});
+    portrayed = false;
 };
 
 const unshelve = async (id, drop) => {
     if (await send(drop).then(({ok}) => ok, () => false)) {
         editor.Blocks.remove(`${SAVED}-${id}`);
-        shelf.querySelector(`[data-library-own="${id}"]`).remove();
+        tiles.querySelector(`[data-library-own="${id}"]`).remove();
         shelved.delete(String(id));
     } else {
         status(root.dataset.unkept, true);
@@ -924,6 +976,8 @@ const setup = editor => {
     editor.Commands.add(ADD, {run: ed => {
         adding = ed.getSelected().index() + 1;
         library.showModal();
+        library.querySelector('[data-pane]').click();
+        portray();
     }});
 
     for (const [action, move] of Object.entries(LAYERS)) {
@@ -1084,6 +1138,7 @@ const setup = editor => {
         wrapper.addClass([...page.body.classList]);
         editor.Keymaps.remove(DELETE);
         editor.UndoManager.skip(() => placed().forEach(dressed));
+        kinds.forEach(kind => lay({libraryType: kind.type}, kind.category.id, kind));
         JSON.parse(root.dataset.saved).forEach(shelve);
         saved = JSON.stringify(documentOf());
     });
@@ -1092,6 +1147,7 @@ const setup = editor => {
 const pieces = elements.map(({kind, label}) => ({
     id: `free-${kind}`,
     label,
+    media: glyphs[kind],
     attributes: {'data-element-kind': kind},
     category: root.dataset.elementsLabel,
     content: element({kind, key: '', paragraphs: [[{text: label}]], name: '', label, link: kind === 'button' ? '/' : '', items: []}),
@@ -1115,7 +1171,7 @@ const editor = grapesjs.init({
     layerManager: {appendTo: root.querySelector('[data-layers]'), root: `[data-gjs-type="${BLOCKS}"]`},
     styleManager: {appendTo: root.querySelector('[data-style-panel]'), sectors: sectors.map(({id, name, properties}) => ({id, name, open: id === OPEN, properties: properties.map(field)}))},
     traitManager: {appendTo: root.querySelector('[data-traits-panel]')},
-    blockManager: {appendTo: root.querySelector('[data-palette]'), blocks: [...kinds.map(kind => ({id: kind.type, label: kind.label, attributes: {'data-type': kind.type}, content: {type: BLOCK, block: kind}})), ...pieces]},
+    blockManager: {appendTo: root.querySelector('[data-palette]'), blocks: [...kinds.map(kind => ({id: kind.type, label: kind.label, media: glyphs[kind.icon], category: kind.category, attributes: {'data-type': kind.type}, content: {type: BLOCK, block: kind}})), ...pieces]},
     assetManager: {assets: pictures, upload: root.dataset.upload, uploadName: FILES, params: {[TOKEN]: token()}, showUrlInput: false},
     richTextEditor: {actions: MARKS.map(name => ({name, attributes: {title: actions[name]}}))},
     modal: {custom: true},

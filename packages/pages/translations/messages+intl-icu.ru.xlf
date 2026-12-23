@@ -79,6 +79,24 @@
         <target>Блоки</target>
       </segment>
     </unit>
+    <unit id="pages.category.contact">
+      <segment>
+        <source>pages.category.contact</source>
+        <target>Заявка и контакты</target>
+      </segment>
+    </unit>
+    <unit id="pages.category.content">
+      <segment>
+        <source>pages.category.content</source>
+        <target>Содержание</target>
+      </segment>
+    </unit>
+    <unit id="pages.category.offer">
+      <segment>
+        <source>pages.category.offer</source>
+        <target>Товары и услуги</target>
+      </segment>
+    </unit>
     <unit id="pages.column.summary">
       <segment>
         <source>pages.column.summary</source>

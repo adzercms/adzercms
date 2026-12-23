@@ -230,6 +230,44 @@ test.describe('a page of the site', () => {
         ]);
     });
 
+    test('[ACMS-BLD-0054][ACMS-BLD-0055][ACMS-FLOW-0022] the panel and the library show the blocks by category, a tile of the library is the block in the design of the site', async ({ page }) => {
+        const root = page.locator('[data-builder]');
+        const kinds = JSON.parse(await root.getAttribute('data-types'));
+        const free = await root.getAttribute('data-free');
+        const categories = [...new Map(kinds.map(({ category }) => [category.id, category.label]))];
+        const library = page.locator('[data-library]');
+        const tiles = library.locator('[data-library-type]');
+        const listed = (some) => some.map(({ type }) => type);
+        const shown = () => library.locator('[data-library-type]:visible').evaluateAll((nodes) => nodes.map((node) => node.dataset.libraryType));
+
+        for (const [at, [id, label]] of categories.entries()) {
+            const group = page.locator('[data-palette] .gjs-block-category').nth(at);
+            await expect(group.locator('.gjs-title')).toHaveText(label);
+            await expect(group.locator('.gjs-block svg'), 'a tile of the panel carries an icon').toHaveCount(kinds.filter(({ category }) => category.id === id).length);
+        }
+
+        await canvas(page).locator(READY).first().click();
+        await page.locator('.gjs-toolbar-item[data-action="add"]').click();
+        await expect.poll(shown).toEqual(listed(kinds));
+        const drawn = kinds.find(({ type }) => type === 'text') ?? kinds.find(({ type }) => type !== free);
+        const preview = library.locator(`[data-library-type="${drawn.type}"]`).frameLocator('iframe');
+        await expect(preview.locator('.site-main .site-heading'), 'the block stands on the site frame').toBeVisible();
+        const look = (node) => {
+            const { fontFamily } = node.ownerDocument.defaultView.getComputedStyle(node);
+            return [fontFamily, node.ownerDocument.defaultView.getComputedStyle(node.ownerDocument.documentElement).getPropertyValue('--primary')];
+        };
+        expect(await preview.locator('.site-heading').evaluate(look), 'the preview takes the styles and the brand colour of the site').toEqual(await canvas(page).locator('.site-heading').first().evaluate(look));
+        await expect(library.locator(`[data-library-type="${free}"] iframe`), 'a block that draws nothing keeps its icon').toHaveCount(0);
+
+        const [id, label] = categories.at(-1);
+        await library.locator('.tab', { hasText: label }).click();
+        await expect.poll(shown, 'a tab leaves the blocks of its category').toEqual(listed(kinds.filter(({ category }) => category.id === id)));
+        await library.locator('.modal-close').click();
+        await page.locator('.gjs-toolbar-item[data-action="add"]').click();
+        await expect.poll(shown, 'the window opens with all the blocks').toEqual(listed(kinds));
+        await expect(tiles.first()).toBeVisible();
+    });
+
     test('[ACMS-BLD-0003][ACMS-FLOW-0022] a ready block takes its values from the dialog, the canvas shows the block the server draws, saving sends them', async ({ page }) => {
         const root = page.locator('[data-builder]');
         const blocks = JSON.parse(await root.getAttribute('data-blocks'));
@@ -1179,6 +1217,7 @@ test.describe('a page of a project', () => {
         await page.mouse.up();
         await expect(ready, 'the saved block goes to the page without a dialog').toHaveCount(2);
         await act('add');
+        await expect(page.locator('[data-library-own]').frameLocator('iframe').locator('.site-section'), 'the library shows the saved block with its style').toHaveCSS('background-color', 'rgb(17, 34, 51)');
         await page.locator('[data-library-own]').click();
         await expect(ready, 'the library carries the saved block').toHaveCount(3);
         for (const at of [0, 1, 2]) {

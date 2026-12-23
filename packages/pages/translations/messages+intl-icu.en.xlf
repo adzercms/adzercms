@@ -79,6 +79,24 @@
         <target>Blocks</target>
       </segment>
     </unit>
+    <unit id="pages.category.contact">
+      <segment>
+        <source>pages.category.contact</source>
+        <target>Leads and contacts</target>
+      </segment>
+    </unit>
+    <unit id="pages.category.content">
+      <segment>
+        <source>pages.category.content</source>
+        <target>Content</target>
+      </segment>
+    </unit>
+    <unit id="pages.category.offer">
+      <segment>
+        <source>pages.category.offer</source>
+        <target>Goods and services</target>
+      </segment>
+    </unit>
     <unit id="pages.column.summary">
       <segment>
         <source>pages.column.summary</source>

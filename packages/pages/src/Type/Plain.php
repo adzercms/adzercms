@@ -9,6 +9,7 @@ use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Type as FieldType;
 use AdzerCMS\Pages\Album;
 use AdzerCMS\Pages\Block;
+use AdzerCMS\Pages\Category;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
 use function Symfony\Component\Translation\t;
@@ -18,6 +19,11 @@ abstract class Plain implements Block
     public function label(): TranslatableInterface
     {
         return t('pages.block.'.$this->key());
+    }
+
+    public function category(): Category
+    {
+        return Category::Content;
     }
 
     public function template(): string

@@ -53,10 +53,13 @@ final readonly class PageDocument
         ], $blocks)];
     }
 
-    /** @return list<array{type: string, label: string, available: bool, question: string}> */
+    /** @return list<array{type: string, label: string, available: bool, question: string, icon: string, category: array{id: string, label: string}}> */
     public function types(): array
     {
-        return array_values(array_map(fn (Block $type): array => $this->entry($type->key()), $this->types->all()));
+        return array_values(array_map(fn (Block $type): array => $this->entry($type->key()) + [
+            'icon' => $type->icon(),
+            'category' => [self::ID => $type->category()->value, 'label' => $type->category()->label()->trans($this->translator)],
+        ], $this->types->all()));
     }
 
     /**

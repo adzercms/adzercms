@@ -247,6 +247,12 @@
         <target>Страница не сохранена: проверьте связь и сохраните снова</target>
       </segment>
     </unit>
+    <unit id="builder.gradient.place">
+      <segment>
+        <source>builder.gradient.place</source>
+        <target>Место цвета</target>
+      </segment>
+    </unit>
     <unit id="builder.layers">
       <segment>
         <source>builder.layers</source>
@@ -263,6 +269,18 @@
       <segment>
         <source>builder.library</source>
         <target>Добавить блок</target>
+      </segment>
+    </unit>
+    <unit id="builder.library.all">
+      <segment>
+        <source>builder.library.all</source>
+        <target>Все</target>
+      </segment>
+    </unit>
+    <unit id="builder.library.sample">
+      <segment>
+        <source>builder.library.sample</source>
+        <target>Расскажите здесь о главном: что вы предлагаете, кому это подойдёт и чем вы отличаетесь от других.</target>
       </segment>
     </unit>
     <unit id="builder.marks">
@@ -317,12 +335,6 @@
       <segment>
         <source>builder.notice.outcome.subject</source>
         <target>{brand}: передача проекта «{name}»</target>
-      </segment>
-    </unit>
-    <unit id="builder.gradient.place">
-      <segment>
-        <source>builder.gradient.place</source>
-        <target>Место цвета</target>
       </segment>
     </unit>
     <unit id="builder.own.drop">

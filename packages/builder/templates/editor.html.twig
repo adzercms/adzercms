@@ -13,7 +13,7 @@
 {% block bodyclass %}builder-page{% endblock %}
 
 {% block shell %}
-<div class="builder" data-builder data-title="{{ title }}" data-frame="{{ frame }}" data-save="{{ save }}" data-version="{{ version }}" data-blocks="{{ blocks|json_encode }}" data-types="{{ types|json_encode }}" data-saved="{{ saved|json_encode }}" data-saved-label="{{ 'builder.own.title'|trans }}" data-keep="{{ keep }}" data-unkept="{{ 'builder.own.failed'|trans }}" data-style="{{ sectors|json_encode }}"
+<div class="builder" data-builder data-title="{{ title }}" data-frame="{{ frame }}" data-save="{{ save }}" data-version="{{ version }}" data-blocks="{{ blocks|json_encode }}" data-types="{{ types|json_encode }}" data-saved="{{ saved|json_encode }}" data-saved-label="{{ 'builder.own.title'|trans }}" data-previews="{{ previews }}" data-keep="{{ keep }}" data-unkept="{{ 'builder.own.failed'|trans }}" data-style="{{ sectors|json_encode }}"
      data-pictures="{{ pictures|json_encode }}" data-upload="{{ upload }}" data-accept="{{ accept }}"
      data-free="{{ free }}" data-base="{{ base }}" data-paint="{{ paint }}" data-place="{{ 'builder.gradient.place'|trans }}" data-elements="{{ elements|json_encode }}" data-elements-label="{{ 'builder.elements'|trans }}" data-traits="{{ {link: 'builder.trait.link'|trans, alt: 'builder.trait.alt'|trans, tab: 'builder.trait.tab'|trans, zoom: 'builder.trait.zoom'|trans}|json_encode }}"
      data-screens="{{ screens|map(screen => {id: screen.id, media: screen.media, width: screen.width})|json_encode }}"
@@ -28,6 +28,15 @@
     {% for layer in ['raise', 'lower', 'front', 'back'] %}
         <template data-icon="{{ layer }}">{{ icon.glyph(layer) }}</template>
     {% endfor %}
+    {% for name in types|map(type => type.icon)|merge(elements|map(element => element.kind)) %}
+        <template data-glyph="{{ name }}">{{ icon.glyph(name) }}</template>
+    {% endfor %}
+    <template data-tile>
+        <div class="builder-tile">
+            <div class="builder-preview" inert></div>
+            <button type="button"></button>
+        </div>
+    </template>
     <header class="builder-bar">
         <div class="builder-screens">
             {% for screen in screens %}
@@ -74,18 +83,15 @@
             <div data-style-panel></div>
         </section>
     </aside>
-    <dialog class="modal" data-library>
+    <dialog class="modal builder-library" data-library>
         {% include '@Theme/_modal_header.html.twig' with {title: 'builder.library'|trans} only %}
-        <div class="modal-body">
-            <div class="builder-library">
-                {% for type in types %}
-                    <button type="button" class="secondary" data-library-type="{{ type.type }}">{{ type.label }}</button>
-                {% endfor %}
-            </div>
-            <section class="builder-own">
-                <h3>{{ 'builder.own.title'|trans }}</h3>
-                <div class="builder-library" data-library-saved></div>
-            </section>
+        <div class="modal-body" data-panes>
+            {% include '@Theme/_tabs.html.twig' with {tabs: [
+                {label: 'builder.library.all', pane: 'all', active: true},
+                ...categories|map(category => {label: category.label, pane: category.value, active: false}),
+                {label: 'builder.own.title', pane: 'saved', active: false},
+            ]} only %}
+            <div class="builder-tiles" data-tiles></div>
         </div>
     </dialog>
     <dialog class="modal" data-keeping>

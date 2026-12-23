@@ -17,6 +17,7 @@ use AdzerCMS\Pages\Block;
 use AdzerCMS\Pages\BlockForm;
 use AdzerCMS\Pages\Blocks;
 use AdzerCMS\Pages\BlockStyle;
+use AdzerCMS\Pages\Category;
 use AdzerCMS\Pages\Controller\Admin\BlockController;
 use AdzerCMS\Pages\Entity\BlockRecord;
 use AdzerCMS\Pages\Site;
@@ -95,6 +96,8 @@ final class EditorController extends AbstractController
             'types' => array_map(fn (array $type): array => $type + ['dialog' => $this->opening($document, $type['type']), 'draw' => $this->url($document, self::DRAW, ['type' => $type['type']])], $this->document->types()),
             'saved' => $this->saved->entries($document),
             'keep' => $this->url($document, SavedBlockController::SAVE),
+            'previews' => $this->url($document, LibraryController::PREVIEWS),
+            'categories' => array_values(array_unique(array_map(static fn (Block $type): Category => $type->category(), $this->types->all()), \SORT_REGULAR)),
             'screens' => array_map(static fn (Screen $screen): array => [
                 'id' => $screen->value,
                 'media' => $screen->width(),

@@ -157,6 +157,37 @@ final class EditorTest extends SchemaTestCase
         self::assertCount(0, $this->client->request('GET', '/tariffs')->filter('[data-field]'), 'the page of the visitor carries no marks');
     }
 
+    #[Group('ACMS-BLD-0054')]
+    #[Group('ACMS-BLD-0055')]
+    #[Group('ACMS-BLD-0056')]
+    #[Group('ACMS-PAGE-0043')]
+    #[Group('ACMS-FLOW-0022')]
+    #[Group('ACMS-US-0077')]
+    public function testLibraryShowsTypesByCategoryAsTheSiteDrawsThem(): void
+    {
+        [$page] = $this->page([]);
+        $builder = $this->client->request('GET', '/admin/pages/'.$page->getId().'/builder')->filter('[data-builder]');
+
+        self::assertSame(
+            [['hero', 'content'], ['text', 'content'], ['advantages', 'content'], ['cards', 'content'], ['questions', 'content'], [FreeBlock::KEY, 'content'], ['call', 'contact']],
+            array_map(static fn (array $type): array => [$type['type'], $type['category']['id']], json_decode((string) $builder->attr('data-types'), true)),
+            'the types go by categories, inside a category by priority',
+        );
+
+        $this->client->request('GET', (string) $builder->attr('data-previews'));
+        self::assertResponseIsSuccessful();
+        $previews = json_decode((string) $this->client->getResponse()->getContent(), true);
+        $hero = new Crawler($previews['types']['hero']['html']);
+        self::assertSame(
+            [self::phrase(t('pages.field.title')), self::phrase(t('builder.library.sample')), self::phrase(t('pages.field.button'))],
+            [$hero->filter('.site-heading')->text(), $hero->filter('.site-lead')->text(), $hero->filter('.button')->text()],
+            'a type is drawn with a sample of its fields',
+        );
+        self::assertStringStartsWith('data:image/svg+xml,', (string) $hero->filter('img')->attr('src'));
+        self::assertCount(3, (new Crawler($previews['types']['cards']['html']))->filter('.site-cards > li'), 'a group of rows takes several of them');
+        self::assertArrayNotHasKey(FreeBlock::KEY, $previews['types'], 'a type that draws nothing keeps its icon');
+    }
+
     #[Group('ACMS-BLD-0003')]
     #[Group('ACMS-BLD-0002')]
     #[Group('ACMS-PAGE-0012')]
