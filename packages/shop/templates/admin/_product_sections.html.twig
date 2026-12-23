@@ -1,0 +1,6 @@
+{% for key, panel in panels %}
+    <div class="section">
+        <div class="section-head"><h3>{{ panel.title|trans }}</h3></div>
+        {% include panel.template with panel.context|merge({refusals: refusals[key] ?? {}}) only %}
+    </div>
+{% endfor %}

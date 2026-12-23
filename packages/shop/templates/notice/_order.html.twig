@@ -1,0 +1,33 @@
+{% extends '@Core/notice/_layout.html.twig' %}
+{% import '@Core/notice/_macros.html.twig' as mail %}
+
+{% block subject %}{{ brand.title }}: {{ block('title') }}{% endblock %}
+
+{% block title %}{% endblock %}
+
+{% block lead %}{% endblock %}
+
+{% block fields %}
+{% for item in order.items %}{{ item.name }}{% if item.variant %}, {{ item.variant }}{% endif %} × {{ item.quantity }}: {{ item.sum|precise }}
+{% endfor %}
+{% if order.deliveryPrice %}{{ 'shop.cart.delivery'|trans }}: {{ order.deliveryPrice|precise }}
+{% endif %}
+{{ 'shop.cart.total'|trans }}: {{ order.total|precise }}
+{% if order.pointAddress %}{{ order.receipt.label|trans }}: {{ order.pointAddress }}
+{% endif %}
+{{ 'shop.field.payment'|trans }}: {{ order_payment(order)|trans }}
+{% endblock %}
+
+{% block text %}
+{{ block('title') }}
+{{ block('lead') }}
+{{ block('fields')|trim }}
+{{ url('shop_order', {key: order.key}) }}
+{% endblock %}
+
+{% block content %}
+<h2>{{ block('title') }}</h2>
+{% if block('lead')|trim %}<p>{{ block('lead') }}</p>{% endif %}
+<p class="message">{{ block('fields')|trim }}</p>
+{{ mail.button(url('shop_order', {key: order.key}), 'shop.notice.action'|trans) }}
+{% endblock %}

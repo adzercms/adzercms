@@ -1,0 +1,5 @@
+{% extends '@Shop/notice/_order.html.twig' %}
+
+{% block title %}{{ 'shop.notice.taken'|trans({number: order.id}) }}{% endblock %}
+
+{% block lead %}{% if order.deadline %}{{ 'shop.order.deadline'|trans({at: order.deadline}) }}{% endif %}{% endblock %}

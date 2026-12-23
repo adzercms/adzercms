@@ -1,7 +1,8 @@
 {% embed '@Theme/_section.html.twig' with {heading: 'shop.order.title'|trans({number: order.id}), level: 1} %}
     {% block content %}
-        <p>{{ badge(order.status) }}</p>
+        <p>{{ badge(order.status) }}{% if order.deadline and order.status == constant('AdzerCMS\\Shop\\OrderStatus::AwaitingPayment') %} {{ 'shop.order.deadline'|trans({at: order.deadline}) }}{% endif %}</p>
         {% include '@Shop/_order_lines.html.twig' %}
+        {% for part in fragments(constant('AdzerCMS\\Shop\\Place\\Places::ORDER'), order.id) %}{% include part.template with part.context only %}{% endfor %}
         {% if payable %}
             <form method="post" action="{{ path('shop_order_pay', {key: order.key}) }}">
                 {{ csrf_field() }}

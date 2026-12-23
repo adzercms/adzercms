@@ -21,6 +21,7 @@ final class Till implements AcquiringService
     public const PAGE = 'https://till.example.test/';
 
     public bool $ready = false;
+    public bool $manual = false;
     public string $floor = '0';
     public PaymentStatus $outcome = PaymentStatus::Pending;
 
@@ -66,7 +67,7 @@ final class Till implements AcquiringService
 
     public function manual(): bool
     {
-        return false;
+        return $this->manual;
     }
 
     public function lifetime(): \DateInterval
@@ -112,5 +113,10 @@ final class Till implements AcquiringService
     public function close(Closing $closing): void
     {
         throw new PaymentFailed('the till takes no advances');
+    }
+
+    public function refund(Payment $payment): bool
+    {
+        return true;
     }
 }

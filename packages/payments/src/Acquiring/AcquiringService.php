@@ -58,4 +58,7 @@ interface AcquiringService extends Owner
 
     /** @throws PaymentFailed */
     public function close(Closing $closing): void;
+
+    /** @throws PaymentFailed */
+    public function refund(Payment $payment): bool;
 }

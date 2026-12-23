@@ -7,9 +7,7 @@ namespace AdzerCMS\Shop\Controller\Admin;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Account\Role;
-use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Shop\Entity\Order;
-use AdzerCMS\Shop\OrderReceipts;
 use AdzerCMS\Shop\Orders;
 use AdzerCMS\Shop\OrderStatus;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -28,7 +26,7 @@ final class OrderController extends AbstractController
     private const LIST = 'admin_shop_orders';
     private const ORDER = 'admin_shop_order';
 
-    public function __construct(private readonly Orders $orders, private readonly OrderReceipts $receipts)
+    public function __construct(private readonly Orders $orders)
     {
     }
 
@@ -51,15 +49,13 @@ final class OrderController extends AbstractController
         if (null === $status || !\in_array($status, OrderStatus::MANUAL, true)) {
             return $this->card($order, new Refusal(t('shop.refusal.status')));
         }
-        $refusal = $this->orders->stage($order, $status);
-        if (null !== $refusal) {
-            return $this->card($order, $refusal);
+        $outcome = $this->orders->stage($order, $status);
+        if ($outcome instanceof Refusal) {
+            return $this->card($order, $outcome);
         }
-        $this->addFlash('success', $order->isRefunded()
-            ? t('shop.flash.refunded', ['number' => $order->getId(), 'sum' => Money::precise($order->getTotal())])
-            : t('shop.flash.staged', ['number' => $order->getId()]));
-        if ($order->isRefunded() && $this->receipts->returned($order)) {
-            $this->addFlash('warning', t('shop.flash.return_receipt', ['number' => $order->getId()]));
+        $this->addFlash('success', $outcome->returned ?? t('shop.flash.staged', ['number' => $order->getId()]));
+        if (null !== $outcome?->reminder) {
+            $this->addFlash('warning', $outcome->reminder);
         }
 
         return $this->redirectToRoute(self::ORDER, ['id' => $order->getId()], Response::HTTP_SEE_OTHER);

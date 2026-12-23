@@ -22,7 +22,7 @@ final class Table
     /** @var array<string, string> */
     private array $values = [];
 
-    private int $total = 0;
+    public private(set) int $total = 0;
 
     /**
      * @param list<Column>         $columns

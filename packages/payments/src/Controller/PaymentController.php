@@ -115,6 +115,7 @@ final class PaymentController extends AbstractController
         $this->addFlash(...match ($payment->getStatus()) {
             PaymentStatus::Confirmed => ['success', t($payment->isBinding() ? 'payments.flash.bound' : 'payments.flash.confirmed')],
             PaymentStatus::Pending => ['success', t('payments.flash.pending')],
+            PaymentStatus::Refunding, PaymentStatus::Refunded => ['warning', t('payments.flash.refunding')],
             default => ['error', t($payment->isBinding() ? 'payments.flash.unbound' : 'payments.flash.rejected')],
         });
     }

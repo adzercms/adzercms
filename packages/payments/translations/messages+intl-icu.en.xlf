@@ -55,6 +55,12 @@
         <target>The bank has not confirmed the payment yet</target>
       </segment>
     </unit>
+    <unit id="payments.flash.refunding">
+      <segment>
+        <source>payments.flash.refunding</source>
+        <target>The payment was no longer expected: the money returns the same way</target>
+      </segment>
+    </unit>
     <unit id="payments.flash.rejected">
       <segment>
         <source>payments.flash.rejected</source>
@@ -131,6 +137,18 @@
       <segment>
         <source>payments.status.pending</source>
         <target>Awaiting payment</target>
+      </segment>
+    </unit>
+    <unit id="payments.status.refunded">
+      <segment>
+        <source>payments.status.refunded</source>
+        <target>Refunded</target>
+      </segment>
+    </unit>
+    <unit id="payments.status.refunding">
+      <segment>
+        <source>payments.status.refunding</source>
+        <target>Being refunded</target>
       </segment>
     </unit>
     <unit id="payments.status.rejected">

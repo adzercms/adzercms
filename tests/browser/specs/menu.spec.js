@@ -15,7 +15,7 @@ test('[ACMS-UI-0156] the narrow-screen menu opens as a window under the header w
     await expect(sidebar.locator('.nav-item.active + .nav-submenu')).toBeVisible();
 });
 
-test('[ACMS-UI-0159] the narrow-screen site header keeps the brand, the entry and the menu button in one row, the menu opens as a window under it', async ({ page }, info) => {
+test('[ACMS-UI-0159][ACMS-UI-0206] the narrow-screen site header keeps the brand, the entry and the menu button in one row, the menu opens as a window under it', async ({ page }, info) => {
     test.skip(info.project.name !== 'phone', 'the menu window belongs to the narrow screen');
 
     await page.goto('/site-menu-probe', { waitUntil: 'networkidle' });
@@ -34,4 +34,8 @@ test('[ACMS-UI-0159] the narrow-screen site header keeps the brand, the entry an
     await toggle.click();
     await expect(nav).toBeVisible();
     expect(Math.round((await nav.boundingBox()).y)).toBe(Math.round(header.y + header.height));
+
+    await nav.evaluate((node) => node.insertAdjacentHTML('beforeend', '<a href="#place">Place</a>'));
+    await nav.getByRole('link', { name: 'Place' }).click();
+    await expect(nav, 'a link to a place of the same page closes the menu').toBeHidden();
 });

@@ -95,7 +95,7 @@ final readonly class ProductsBlock implements Block
     {
         $choices = [];
         foreach ($this->categories->all() as $category) {
-            $choices[(int) $category->getId()] = new StaticMessage($category->getName());
+            $choices[(int) $category->getId()] = new StaticMessage($category->title());
         }
 
         return $choices;

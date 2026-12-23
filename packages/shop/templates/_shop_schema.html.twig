@@ -1,8 +1,8 @@
 {% set schema = {
     '@type': 'CollectionPage',
-    name: 'shop.storefront.title'|trans,
-    description: 'shop.storefront.description'|trans({site: brand.title}),
-    url: url('shop'),
+    name: name,
+    description: description,
+    url: (trail|last).url,
     mainEntity: {
         '@type': 'ItemList',
         itemListElement: products|map((product, index) => {

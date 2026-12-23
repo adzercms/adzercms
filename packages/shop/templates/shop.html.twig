@@ -1,12 +1,22 @@
 {% extends '@Design/layout.html.twig' %}
 
-{% block title %}{{ 'shop.storefront.title'|trans }}{% endblock %}
+{% set name = title ? title|trans : (category ? category.name : 'shop.storefront.title'|trans) %}
+{% set description = category ? 'shop.storefront.category'|trans({name: category.name, site: brand.title}) : 'shop.storefront.description'|trans({site: brand.title}) %}
+
+{% block title %}{{ name }}{% endblock %}
 
 {% block meta %}
-    {% include '@Theme/_seo.html.twig' with {title: 'shop.storefront.title'|trans, description: 'shop.storefront.description'|trans({site: brand.title})} only %}
+    {% include '@Theme/_seo.html.twig' with {title: name, description: description} only %}
     {% include '@Shop/_shop_schema.html.twig' %}
 {% endblock %}
 
 {% block page %}
-{% include '@Shop/_shop.html.twig' with {heading: 'shop.storefront.title'|trans, level: 1} %}
+<div id="{{ table.id }}" hx-target="#{{ table.id }}" hx-swap="outerHTML show:top">
+    {% include '@Shop/_shop.html.twig' with {heading: name, level: 1} %}
+    {% if table.pages > 1 %}
+        {% embed '@Theme/_section.html.twig' %}
+            {% block content %}{% include '@Theme/_pager.html.twig' %}{% endblock %}
+        {% endembed %}
+    {% endif %}
+</div>
 {% endblock %}

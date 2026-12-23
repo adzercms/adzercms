@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Shop\Entity;
 
 use AdzerCMS\Core\Ui\Money;
+use AdzerCMS\Payments\ItemSubject;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -12,8 +13,11 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'shop_order_item')]
 #[ORM\Index(name: 'idx_shop_order_item_order', columns: ['order_id'])]
 #[ORM\Index(name: 'idx_shop_order_item_product', columns: ['product_id'])]
+#[ORM\Index(name: 'idx_shop_order_item_variant', columns: ['variant_id'])]
 class OrderItem
 {
+    public const SUBJECT = 32;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -34,6 +38,13 @@ class OrderItem
         private string $price,
         #[ORM\Column]
         private int $quantity,
+        #[ORM\ManyToOne]
+        #[ORM\JoinColumn(name: 'variant_id', onDelete: 'SET NULL')]
+        private ?Variant $chosen = null,
+        #[ORM\Column]
+        private bool $delivered = true,
+        #[ORM\Column(length: self::SUBJECT, nullable: true)]
+        private ?string $subject = null,
     ) {
     }
 
@@ -70,6 +81,21 @@ class OrderItem
     public function getQuantity(): int
     {
         return $this->quantity;
+    }
+
+    public function getChosen(): ?Variant
+    {
+        return $this->chosen;
+    }
+
+    public function isDelivered(): bool
+    {
+        return $this->delivered;
+    }
+
+    public function getSubject(): ?ItemSubject
+    {
+        return null === $this->subject ? null : ItemSubject::from($this->subject);
     }
 
     public function sum(): string

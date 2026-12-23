@@ -1,0 +1,13 @@
+{% set parts = parts ?? shop_card_parts(products) %}
+<div class="offer-grid fixed">
+    {% for product in products %}
+        {% set page = path('shop_product', {id: product.id}) %}
+        <article class="offer-card clickable-row" id="product-{{ product.id }}" data-href="{{ page }}">
+            {% if product.photo %}<img class="offer-cover" src="{{ shop_photo(product.photo) }}" alt="{{ product.name }}" loading="lazy">{% endif %}
+            <h{{ level }} class="offer-title"><a href="{{ page }}">{{ product.name }}</a></h{{ level }}>
+            {% for part in parts[product.id] ?? [] %}{% include part.template with part.context only %}{% endfor %}
+            <div class="offer-price">{% include '@Shop/_price.html.twig' %}</div>
+            <div class="offer-actions">{% include '@Shop/_buy.html.twig' with {product: product, card: true} only %}</div>
+        </article>
+    {% endfor %}
+</div>

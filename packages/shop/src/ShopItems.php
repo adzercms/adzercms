@@ -7,6 +7,7 @@ namespace AdzerCMS\Shop;
 use AdzerCMS\Contracts\Ui\Area;
 use AdzerCMS\Contracts\Ui\Menu;
 use AdzerCMS\Contracts\Ui\MenuItem;
+use AdzerCMS\Shop\Controller\Cabinet\PurchaseController;
 
 use function Symfony\Component\Translation\t;
 
@@ -23,6 +24,6 @@ final readonly class ShopItems implements Menu
                 new MenuItem('admin_shop_products', t('shop.menu.products'), 270, ['admin_shop_product', 'admin_shop_categories', 'admin_shop_category']),
                 new MenuItem('admin_shop_orders', t('shop.menu.orders'), 271, ['admin_shop_order'], count: $this->orders->counts()[OrderStatus::New->value] ?? 0),
             ]
-            : [];
+            : [new MenuItem(PurchaseController::LIST, t('shop.menu.orders'), 200)];
     }
 }

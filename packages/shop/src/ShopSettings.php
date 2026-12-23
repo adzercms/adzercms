@@ -13,6 +13,7 @@ use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Payments\PaymentService;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
+use function Symfony\Component\Clock\now;
 use function Symfony\Component\Translation\t;
 
 final readonly class ShopSettings implements Owner
@@ -23,6 +24,8 @@ final readonly class ShopSettings implements Owner
     public const ONLINE = 'shop.online';
     public const BALANCE = 'shop.balance';
     public const ON_RECEIPT = 'shop.on_receipt';
+    public const PAYMENT_DAYS = 'shop.payment_days';
+    private const DEFAULT_PAYMENT_DAYS = 3;
 
     /** @param iterable<PickupPoints> $sources */
     public function __construct(
@@ -43,6 +46,7 @@ final readonly class ShopSettings implements Owner
             null === $this->acquiring ? null : new Field(self::ONLINE, t('shop.setting.online'), Type::Toggle),
             null === $this->spending ? null : new Field(self::BALANCE, t('shop.setting.balance'), Type::Toggle),
             new Field(self::ON_RECEIPT, t('shop.setting.on_receipt'), Type::Toggle),
+            new Field(self::PAYMENT_DAYS, t('shop.setting.payment_days')),
         ]));
     }
 
@@ -66,25 +70,9 @@ final readonly class ShopSettings implements Owner
         ]));
     }
 
-    /** @return list<PaymentChoice> */
-    public function payments(): array
+    public function deadline(): \DateTimeImmutable
     {
-        $choices = [];
-        if (null !== $this->acquiring && $this->settings->on(self::ONLINE)) {
-            foreach ($this->acquiring->methods() as $method => $label) {
-                $choices[] = new PaymentChoice(PaymentMethod::Online, $method, $label);
-            }
-        }
-        if ($this->settings->on(self::ON_RECEIPT)) {
-            $choices[] = new PaymentChoice(PaymentMethod::OnReceipt, null, PaymentMethod::OnReceipt->label());
-        }
-
-        return $choices;
-    }
-
-    public function balance(): bool
-    {
-        return null !== $this->spending && $this->settings->on(self::BALANCE);
+        return now()->modify(\sprintf('+%d days', max(1, $this->settings->int(self::PAYMENT_DAYS, self::DEFAULT_PAYMENT_DAYS))));
     }
 
     public function deliveryPrice(): ?string

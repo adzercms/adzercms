@@ -33,6 +33,7 @@
     {% include '@Shop/_order_lines.html.twig' %}
     {% if order.comment %}<p class="page-lead">{{ order.comment|nl2br }}</p>{% endif %}
 </div>
+{% for part in fragments(constant('AdzerCMS\\Shop\\Place\\Places::ADMIN_ORDER'), order.id) %}{% include part.template with part.context only %}{% endfor %}
 
 {% if refusal %}<p class="flash flash-error">{{ refusal.reason|trans }}</p>{% endif %}
 {% if not order.refunded %}

@@ -72,6 +72,7 @@ composer create-project adzercms/skeleton my-site --stability=dev
 - [Установка](docs/installation.ru.md)
 - [Модули: подключение и настройки](docs/modules.ru.md)
 - [Как написать свой модуль](docs/module-development.ru.md)
+- [Как расширить магазин](packages/shop/docs/extending.ru.md)
 - [Как разместить расширение в каталоге](packages/extensions/docs/publishing.ru.md)
 - [Разработка движка](docs/engine-development.ru.md)
 

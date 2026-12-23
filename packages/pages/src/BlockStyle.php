@@ -207,7 +207,7 @@ final class BlockStyle
     {
         $place = match ($properties[Property::Pin->value] ?? Property::STATIC) {
             Property::TOP => 0.0 === (float) ($properties[Property::PinAfter->value] ?? '') ? 'position:sticky;top:var(--pinned,0px)' : 'position:fixed;inset:var(--pinned,0px) 0 auto',
-            Property::BOTTOM => 'position:fixed;inset:auto 0 0',
+            Property::BOTTOM => 'position:fixed;inset:auto 0 var(--docked,0px)',
             default => null,
         };
 

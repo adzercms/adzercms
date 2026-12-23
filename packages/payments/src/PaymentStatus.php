@@ -15,6 +15,8 @@ enum PaymentStatus: string implements Badged
     case Confirmed = 'confirmed';
     case Rejected = 'rejected';
     case Cancelled = 'cancelled';
+    case Refunding = 'refunding';
+    case Refunded = 'refunded';
 
     public function label(): TranslatableInterface
     {
@@ -24,10 +26,10 @@ enum PaymentStatus: string implements Badged
     public function badge(): string
     {
         return match ($this) {
-            self::Pending => 'warning',
+            self::Pending, self::Refunding => 'warning',
             self::Confirmed => 'success',
             self::Rejected => 'danger',
-            self::Cancelled => 'secondary',
+            self::Cancelled, self::Refunded => 'secondary',
         };
     }
 }

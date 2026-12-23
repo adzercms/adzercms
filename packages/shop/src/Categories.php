@@ -27,7 +27,7 @@ final readonly class Categories
             ->from(Category::class, 'c')
             ->leftJoin(Product::class, 'p', 'WITH', 'p.category = c')
             ->groupBy('c.id');
-        $table->total($this->count());
+        $table->total(\count($this->all()));
         $table->apply($builder);
 
         return array_map(
@@ -36,31 +36,80 @@ final readonly class Categories
         );
     }
 
-    public function count(): int
-    {
-        return (int) $this->em->createQueryBuilder()->select('COUNT(c.id)')->from(Category::class, 'c')->getQuery()->getSingleScalarResult();
-    }
-
     /** @return list<Category> */
     public function all(): array
     {
         return $this->em->getRepository(Category::class)->findBy([], ['position' => 'ASC', 'id' => 'ASC']);
     }
 
-    public function save(?Category $category, string $name): Category|Refusal
+    /** @return list<Category> */
+    public function parents(?Category $category): array
+    {
+        return array_values(array_filter($this->all(), static fn (Category $parent): bool => null === $category || !$parent->within($category)));
+    }
+
+    /**
+     * @param list<int> $ids
+     *
+     * @return list<int>
+     */
+    public function branches(array $ids): array
+    {
+        $branches = [];
+        foreach ($this->all() as $category) {
+            if (array_any($category->path(), static fn (Category $step): bool => \in_array($step->getId(), $ids, true))) {
+                $branches[] = (int) $category->getId();
+            }
+        }
+
+        return $branches;
+    }
+
+    /** @return array<int, Category> */
+    public function showcase(): array
+    {
+        $filled = array_map(intval(...), $this->em->createQueryBuilder()
+            ->select('DISTINCT IDENTITY(p.category)')
+            ->from(Product::class, 'p')
+            ->where('p.active = true')
+            ->getQuery()->getSingleColumnResult());
+
+        $all = [];
+        $shown = [];
+        foreach ($this->all() as $category) {
+            $all[(int) $category->getId()] = $category;
+            if (\in_array($category->getId(), $filled, true)) {
+                foreach ($category->path() as $step) {
+                    $shown[(int) $step->getId()] = true;
+                }
+            }
+        }
+
+        return array_intersect_key($all, $shown);
+    }
+
+    public function save(?Category $category, string $name, ?Category $parent = null): Category|Refusal
     {
         $name = trim($name);
         if ('' === $name || mb_strlen($name) > Category::NAME) {
             return new Refusal(t('shop.refusal.category_name', ['limit' => Category::NAME]));
         }
-
-        if (null === $category) {
-            $category = new Category($name, $this->last() + 1);
-            $this->em->persist($category);
-        } else {
-            $category->change($name);
+        if (null !== $category && true === $parent?->within($category)) {
+            return new Refusal(t('shop.refusal.category_parent', ['name' => $category->getName()]));
         }
-        $this->em->flush();
+
+        $moved = null === $category || $category->getParent() !== $parent;
+        $category ??= new Category($name);
+        $category->change($name, $parent);
+
+        $this->em->wrapInTransaction(function () use ($category, $moved): void {
+            if ($moved) {
+                $category->place($this->last() + 1);
+                $this->em->persist($category);
+                $this->em->flush();
+                $this->number();
+            }
+        });
 
         return $category;
     }
@@ -68,12 +117,16 @@ final readonly class Categories
     /** @param list<int> $moved */
     public function arrange(array $moved): void
     {
-        Order::place($this->all(), $moved);
+        Order::place($this->all(), $moved, static fn (Category $category): ?Category => $category->getParent());
+        $this->number();
         $this->em->flush();
     }
 
     public function remove(Category $category): ?Refusal
     {
+        if (null !== $this->em->getRepository(Category::class)->findOneBy(['parent' => $category])) {
+            return new Refusal(t('shop.refusal.category_nested', ['name' => $category->getName()]));
+        }
         if (null !== $this->em->getRepository(Product::class)->findOneBy(['category' => $category])) {
             return new Refusal(t('shop.refusal.category_filled', ['name' => $category->getName()]));
         }
@@ -87,5 +140,25 @@ final readonly class Categories
     private function last(): int
     {
         return (int) $this->em->createQueryBuilder()->select('MAX(c.position)')->from(Category::class, 'c')->getQuery()->getSingleScalarResult();
+    }
+
+    private function number(): void
+    {
+        $nested = [];
+        foreach ($this->all() as $category) {
+            $nested[(int) $category->getParent()?->getId()][] = $category;
+        }
+        foreach ($nested as $parent => $siblings) {
+            usort($siblings, static fn (Category $left, Category $right): int => $left->getPosition() <=> $right->getPosition());
+            $nested[$parent] = $siblings;
+        }
+
+        $position = 0;
+        $queue = $nested[0] ?? [];
+        while ([] !== $queue) {
+            $category = array_shift($queue);
+            $category->place(++$position);
+            array_unshift($queue, ...$nested[(int) $category->getId()] ?? []);
+        }
     }
 }

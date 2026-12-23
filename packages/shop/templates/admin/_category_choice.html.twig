@@ -1,0 +1,5 @@
+<select name="category" required{% if sections is defined %} hx-post="{{ sections }}" hx-target="#product-sections" hx-include="closest form" hx-params="not {{ constant('AdzerCMS\\Core\\Upload\\Uploads::FIELD') }}[]"{% endif %}>
+    {% for category in categories %}
+        <option value="{{ category.id }}" {{ chosen == category.id ? 'selected' }}>{{ category.title }}</option>
+    {% endfor %}
+</select>

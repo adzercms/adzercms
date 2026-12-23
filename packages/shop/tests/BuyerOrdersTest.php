@@ -1,0 +1,134 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AdzerCMS\Shop\Tests;
+
+use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Tests\Configuration;
+use AdzerCMS\Core\Tests\Delivery;
+use AdzerCMS\Core\Ui\Money;
+use AdzerCMS\Payments\PaymentStatus;
+use AdzerCMS\Shop\Controller\Admin\OrderController;
+use AdzerCMS\Shop\Entity\Order;
+use AdzerCMS\Shop\OrderStatus;
+use AdzerCMS\Shop\Payment\OnReceiptWay;
+use AdzerCMS\Shop\Receipt;
+use AdzerCMS\Shop\ShopSettings;
+use AdzerCMS\Shop\Tests\Fixture\Till;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Component\DomCrawler\Crawler;
+
+use function Symfony\Component\Translation\t;
+
+final class BuyerOrdersTest extends ShopTestCase
+{
+    use Configuration;
+    use Delivery;
+
+    private const LIST = '/cabinet/orders';
+    private const EMAIL = 'anna@example.test';
+
+    #[Group('ACMS-SHOP-0047')]
+    #[Group('ACMS-US-0042')]
+    public function testBuyerSeesOwnOrdersInTheCabinet(): void
+    {
+        $buyer = $this->record('79990000021');
+        $first = $this->order($buyer);
+        $second = $this->order($buyer);
+        $this->order($this->record('79990000022'));
+        $this->order(null);
+        $this->client->loginUser($buyer);
+
+        $page = $this->arrive(self::LIST);
+
+        self::assertSame(self::phrase('shop.menu.orders'), trim($page->filter('a.nav-item[href="'.self::LIST.'"]')->text()));
+        self::assertSame([(string) $second->getId(), (string) $first->getId()], self::firstCells($page));
+        self::assertSame(
+            ['/shop/order/'.$second->getKey(), '/shop/order/'.$first->getKey()],
+            $page->filter('tbody tr')->each(static fn (Crawler $row): ?string => $row->attr('data-href')),
+        );
+    }
+
+    #[Group('ACMS-SHOP-0015')]
+    #[Group('ACMS-US-0042')]
+    public function testCheckoutOpensWithContactsOfTheBuyer(): void
+    {
+        $this->configure([ShopSettings::DELIVERY => '1', ShopSettings::ON_RECEIPT => '1']);
+        $mug = $this->product($this->category('Кружки'), 'Кружка', '450');
+        $buyer = $this->record('79990000021', self::EMAIL)->setName('Иванова', 'Анна', null);
+        $this->em->flush();
+        $this->client->loginUser($buyer);
+        $this->post('/shop/cart', ['product' => (string) $mug->getId()]);
+
+        $form = $this->arrive('/shop/cart')->filter('form[action="/shop/order"]');
+
+        self::assertSame(
+            ['Анна Иванова', '+7 999 000-00-21', self::EMAIL],
+            array_map(static fn (string $field): ?string => $form->filter('input[name="'.$field.'"]')->attr('value'), ['name', 'phone', 'email']),
+        );
+    }
+
+    #[Group('ACMS-SHOP-0048')]
+    #[Group('ACMS-US-0042')]
+    #[TestWith([null])]
+    #[TestWith(['ru'])]
+    public function testBuyerGetsLetterOfEachStateInOwnLanguage(?string $language): void
+    {
+        $till = self::service(Till::class);
+        $till->ready = true;
+        $this->configure(self::MAIL + [ShopSettings::DELIVERY => '1', ShopSettings::ONLINE => '1']);
+        $mug = $this->product($this->category('Кружки'), 'Кружка', '450');
+        if (null !== $language) {
+            $buyer = $this->record('79990000021')->setLanguage($language);
+            $this->em->flush();
+            $this->client->loginUser($buyer);
+        }
+
+        $this->post('/shop/cart', ['product' => (string) $mug->getId()]);
+        $this->post('/shop/order', ['name' => 'Анна', 'phone' => '89991234567', 'email' => self::EMAIL, 'address' => 'Мира, 5', 'comment' => 'Позвонить', 'payment' => 'online.card']);
+        $order = $this->em->getRepository(Order::class)->findOneBy([]) ?? self::fail('the order is taken');
+        $taken = $this->told($order, 'shop.notice.taken', $language);
+        self::assertStringContainsString(self::phrase('shop.order.deadline', ['at' => $order->getDeadline()], $language), $taken);
+        self::assertStringContainsString('Кружка × 1', $taken);
+        foreach (['Анна', '999', 'Мира', 'Позвонить'] as $typed) {
+            self::assertStringNotContainsString($typed, str_replace($order->getKey(), '', $taken), 'a letter to an address typed by a visitor carries nothing else typed');
+        }
+
+        $till->outcome = PaymentStatus::Confirmed;
+        $this->client->request('GET', '/payment/'.$this->billed($order)->getNumber().'/return');
+        $this->told($order, 'shop.notice.paid', $language);
+
+        $this->signInOwner();
+        $this->owner?->setLanguage('ru');
+        $this->em->flush();
+        $this->post('/admin/shop/orders/'.$order->getId(), [OrderController::STATUS => OrderStatus::Cancelled->value]);
+        self::assertStringContainsString(
+            self::phrase(t('shop.notice.refund', ['sum' => Money::precise('450')]), locale: $language),
+            $this->told($order, 'shop.notice.cancelled', $language),
+        );
+    }
+
+    private function told(Order $order, string $title, ?string $language): string
+    {
+        $letter = $this->letter();
+        $text = $this->letterText();
+        $title = self::phrase($title, ['number' => $order->getId()], $language);
+        self::assertSame([self::EMAIL, 'Village network: '.$title], [$letter->getTo()[0]->getAddress(), $letter->getSubject()]);
+        self::assertSame($title, explode("\n", $text, 2)[0]);
+        self::assertStringEndsWith('http://localhost/shop/order/'.$order->getKey(), $text);
+
+        return $text;
+    }
+
+    private function order(?User $buyer): Order
+    {
+        $order = new Order('Анна', '79991234567', null, Receipt::Pickup, 'center', 'Ленина, 1', null, null, OnReceiptWay::KEY, null, '450.00', $buyer);
+        $order->hold(null, 'Кружка', null, '450.00', 1);
+        $this->em->persist($order);
+        $this->em->flush();
+
+        return $order;
+    }
+}

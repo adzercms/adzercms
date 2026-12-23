@@ -1,0 +1,11 @@
+{% set rows = {'shop.cart.total': total} %}
+{% if delivery and constant('AdzerCMS\\Shop\\Receipt::Delivery') in receipts %}{% set rows = rows|merge({'shop.cart.delivery': delivery, 'shop.cart.with_delivery': charged}) %}{% endif %}
+<tfoot>
+    {% for label, sum in rows %}
+        <tr>
+            <th colspan="3">{{ label|trans }}</th>
+            <th>{{ sum|precise }}</th>
+            {% if actions ?? false %}<th></th>{% endif %}
+        </tr>
+    {% endfor %}
+</tfoot>

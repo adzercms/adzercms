@@ -1,1 +1,1 @@
-{% include '@Shop/_shop.html.twig' with {heading: values.title, groups: data.groups} %}
+{% include '@Shop/_shop.html.twig' with {heading: values.title, groups: data.groups, category: null, categories: data.groups|map(group => group.category)} %}

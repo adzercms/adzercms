@@ -55,6 +55,12 @@
         <target>Платёж ещё не подтверждён банком</target>
       </segment>
     </unit>
+    <unit id="payments.flash.refunding">
+      <segment>
+        <source>payments.flash.refunding</source>
+        <target>Платёж больше не ждали: деньги вернутся тем же способом</target>
+      </segment>
+    </unit>
     <unit id="payments.flash.rejected">
       <segment>
         <source>payments.flash.rejected</source>
@@ -131,6 +137,18 @@
       <segment>
         <source>payments.status.pending</source>
         <target>Ожидает оплаты</target>
+      </segment>
+    </unit>
+    <unit id="payments.status.refunded">
+      <segment>
+        <source>payments.status.refunded</source>
+        <target>Возвращён</target>
+      </segment>
+    </unit>
+    <unit id="payments.status.refunding">
+      <segment>
+        <source>payments.status.refunding</source>
+        <target>Возвращается</target>
       </segment>
     </unit>
     <unit id="payments.status.rejected">

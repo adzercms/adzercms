@@ -4,27 +4,24 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop;
 
-use AdzerCMS\Contracts\Refusal;
-use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Core\Ui\Filter;
-use AdzerCMS\Core\Ui\Money;
-use AdzerCMS\Core\Ui\Order;
 use AdzerCMS\Core\Ui\Table;
+use AdzerCMS\Shop\Catalog\CatalogFilter;
+use AdzerCMS\Shop\Catalog\CatalogFilters;
 use AdzerCMS\Shop\Entity\Category;
-use AdzerCMS\Shop\Entity\Photo;
 use AdzerCMS\Shop\Entity\Product;
-use AdzerCMS\Shop\Entity\Variant;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Query;
+use Doctrine\ORM\QueryBuilder;
 use Twig\Attribute\AsTwigFunction;
 
-use function Symfony\Component\Translation\t;
-
+/** @phpstan-import-type Value from CatalogFilter */
 final readonly class Products
 {
     public const CATEGORY = 'category';
 
-    public function __construct(private EntityManagerInterface $em, private Photos $photos)
+    public function __construct(private EntityManagerInterface $em, private Categories $categories, private CatalogFilters $filters)
     {
     }
 
@@ -32,11 +29,9 @@ final readonly class Products
     public function listing(Table $table): array
     {
         $builder = $this->em->createQueryBuilder()
-            ->select('p', 'c', 'v', 'f')
+            ->select('p', 'c')
             ->from(Product::class, 'p')
-            ->join('p.category', 'c')
-            ->leftJoin('p.variants', 'v')
-            ->leftJoin('p.photos', 'f');
+            ->join('p.category', 'c');
 
         $term = $table->term();
         if ('' !== $term) {
@@ -44,13 +39,13 @@ final readonly class Products
         }
         $category = $table->value(self::CATEGORY);
         if ('' !== $category) {
-            $builder->andWhere('c.id = :category')->setParameter('category', (int) $category);
+            $builder->andWhere('c.id IN (:categories)')->setParameter('categories', $this->categories->branches([(int) $category]));
         }
 
         $table->apply($builder);
-        $builder->addOrderBy('p.id')->addOrderBy('v.position')->addOrderBy('f.position');
+        $builder->addOrderBy('p.id');
 
-        return $table->paginate($builder->getQuery());
+        return $table->paginate(self::filled($builder));
     }
 
     /**
@@ -60,25 +55,53 @@ final readonly class Products
      */
     public function groups(?array $categories = null): array
     {
+        if (null === $categories) {
+            return self::grouped($this->active());
+        }
+
+        $groups = self::grouped($this->active(categories: $this->categories->branches($categories)));
+        $ordered = [];
+        foreach ($categories as $id) {
+            foreach ($groups as $index => $group) {
+                if (array_any($group['category']->path(), static fn (Category $step): bool => $step->getId() === $id)) {
+                    $ordered[$index] ??= $group;
+                }
+            }
+        }
+
+        return array_values($ordered);
+    }
+
+    /**
+     * @param list<Product> $products
+     *
+     * @return list<array{category: Category, products: non-empty-list<Product>}>
+     */
+    public static function grouped(array $products): array
+    {
         $groups = [];
-        foreach ($this->active(categories: $categories) as $product) {
+        foreach ($products as $product) {
             $category = $product->getCategory();
             $groups[(int) $category->getId()] ??= ['category' => $category, 'products' => []];
             $groups[(int) $category->getId()]['products'][] = $product;
         }
 
-        if (null === $categories) {
-            return array_values($groups);
-        }
+        return array_values($groups);
+    }
 
-        $ordered = [];
-        foreach (array_unique($categories) as $id) {
-            if (isset($groups[$id])) {
-                $ordered[] = $groups[$id];
-            }
-        }
+    /**
+     * @param list<int>|null       $categories
+     * @param array<string, Value> $values
+     *
+     * @return list<array{category: ?Category, products: non-empty-list<Product>}>
+     */
+    public function catalog(Table $table, ?Category $category, ?array $categories, array $values): array
+    {
+        $builder = $this->shown(categories: $categories);
+        $ordered = $this->filters->narrow($builder, $values);
+        $products = $table->paginate(self::filled(self::placed($builder)));
 
-        return $ordered;
+        return $ordered && [] !== $products ? [['category' => $category, 'products' => $products]] : self::grouped($products);
     }
 
     /**
@@ -89,12 +112,19 @@ final readonly class Products
      */
     public function active(?array $ids = null, ?array $categories = null): array
     {
+        return self::filled(self::placed($this->shown($ids, $categories)))->getResult();
+    }
+
+    /**
+     * @param list<int>|null $ids
+     * @param list<int>|null $categories
+     */
+    private function shown(?array $ids = null, ?array $categories = null): QueryBuilder
+    {
         $builder = $this->em->createQueryBuilder()
-            ->select('p', 'c', 'v', 'f')
-            ->from(Product::class, 'p')
-            ->join('p.category', 'c')
-            ->leftJoin('p.variants', 'v')
-            ->leftJoin('p.photos', 'f')
+            ->select('p', 'c')
+            ->from(Product::class, CatalogFilter::PRODUCT)
+            ->join('p.category', CatalogFilter::CATEGORY)
             ->where('p.active = true');
         if (null !== $ids) {
             $builder->andWhere('p.id IN (:ids)')->setParameter('ids', $ids);
@@ -103,29 +133,29 @@ final readonly class Products
             $builder->andWhere('c.id IN (:categories)')->setParameter('categories', $categories);
         }
 
+        return $builder;
+    }
+
+    private static function placed(QueryBuilder $builder): QueryBuilder
+    {
         return $builder
-            ->orderBy('c.position')->addOrderBy('c.id')
-            ->addOrderBy('p.position')->addOrderBy('p.id')
-            ->addOrderBy('v.position')->addOrderBy('v.id')
-            ->addOrderBy('f.position')->addOrderBy('f.id')
-            ->getQuery()->getResult();
+            ->addOrderBy('c.position')->addOrderBy('c.id')
+            ->addOrderBy('p.position')->addOrderBy('p.id');
+    }
+
+    /** @return Query<null, Product> */
+    private static function filled(QueryBuilder $builder): Query
+    {
+        return $builder->getQuery()
+            ->setFetchMode(Product::class, 'variants', ClassMetadata::FETCH_EAGER)
+            ->setFetchMode(Product::class, 'photos', ClassMetadata::FETCH_EAGER);
     }
 
     /** @return list<Product> */
     #[AsTwigFunction('shop_products')]
     public function first(int $limit): array
     {
-        $ids = $this->em->createQueryBuilder()
-            ->select('p.id')
-            ->from(Product::class, 'p')
-            ->join('p.category', 'c')
-            ->where('p.active = true')
-            ->orderBy('c.position')->addOrderBy('c.id')
-            ->addOrderBy('p.position')->addOrderBy('p.id')
-            ->setMaxResults($limit)
-            ->getQuery()->getSingleColumnResult();
-
-        return [] === $ids ? [] : $this->active(array_values(array_map(intval(...), $ids)));
+        return self::filled(self::placed($this->shown())->setMaxResults($limit))->getResult();
     }
 
     /**
@@ -159,138 +189,5 @@ final readonly class Products
             'products' => (int) $this->em->createQueryBuilder()->select('COUNT(p.id)')->from(Product::class, 'p')->getQuery()->getSingleScalarResult(),
             'categories' => (int) $this->em->createQueryBuilder()->select('COUNT(c.id)')->from(Category::class, 'c')->getQuery()->getSingleScalarResult(),
         ];
-    }
-
-    /**
-     * @param array<array-key, mixed> $variants
-     * @param list<UploadedFile>      $uploads
-     * @param list<int>               $hidden
-     */
-    public function save(
-        ?Product $product,
-        ?Category $category,
-        string $name,
-        string $description,
-        string $price,
-        array $variants,
-        bool $active,
-        array $uploads,
-        array $hidden,
-    ): Product|Refusal {
-        $name = trim($name);
-        $description = trim($description);
-
-        if (null === $category) {
-            return new Refusal(t('shop.refusal.category'));
-        }
-        if ('' === $name || mb_strlen($name) > Product::NAME) {
-            return new Refusal(t('shop.refusal.name', ['limit' => Product::NAME]));
-        }
-        $rows = self::rows($variants);
-        if ($rows instanceof Refusal) {
-            return $rows;
-        }
-        $single = '' === trim($price) ? null : self::amount($price);
-        if (false === $single) {
-            return new Refusal(t('shop.refusal.price'));
-        }
-        if (null === $single && [] === $rows) {
-            return new Refusal(t('shop.refusal.unpriced'));
-        }
-        $refusal = Photos::refusal($uploads);
-        if (null !== $refusal) {
-            return $refusal;
-        }
-
-        $moved = null === $product || $product->getCategory() !== $category;
-        if (null === $product) {
-            $product = new Product($category, $name);
-            $this->em->persist($product);
-        }
-        if ($moved) {
-            $product->place($this->last($category) + 1);
-        }
-        $product->change($category, $name, '' === $description ? null : $description, $active);
-        $product->vary($single, $rows);
-
-        $gone = [];
-        foreach ($product->getPhotos() as $photo) {
-            if (\in_array($photo->getId(), $hidden, true)) {
-                $gone[] = $photo->getFile();
-                $product->hide($photo);
-            }
-        }
-        foreach ($uploads as $upload) {
-            $product->show($this->photos->store($upload, Photo::PLACE, Photo::SIDE));
-        }
-        $this->em->flush();
-        $this->photos->drop(Photo::PLACE, $gone);
-
-        return $product;
-    }
-
-    /** @param list<int> $moved */
-    public function arrange(array $moved): void
-    {
-        $first = [] === $moved ? null : $this->em->find(Product::class, $moved[0]);
-        if (null === $first) {
-            return;
-        }
-
-        Order::place($this->em->getRepository(Product::class)->findBy(['category' => $first->getCategory()], ['position' => 'ASC', 'id' => 'ASC']), $moved);
-        $this->em->flush();
-    }
-
-    public function remove(Product $product): void
-    {
-        $gone = array_map(static fn (Photo $photo): string => $photo->getFile(), $product->getPhotos());
-        $this->em->remove($product);
-        $this->em->flush();
-        $this->photos->drop(Photo::PLACE, $gone);
-    }
-
-    /**
-     * @param array<array-key, mixed> $variants
-     *
-     * @return list<array{id: ?int, name: string, price: string}>|Refusal
-     */
-    private static function rows(array $variants): array|Refusal
-    {
-        $rows = [];
-        foreach ($variants as $variant) {
-            $variant = \is_array($variant) ? $variant : [];
-            $name = trim(\is_string($variant['name'] ?? null) ? $variant['name'] : '');
-            $price = \is_string($variant['price'] ?? null) ? $variant['price'] : '';
-            if ('' === $name && '' === trim($price)) {
-                continue;
-            }
-
-            $amount = self::amount($price);
-            if ('' === $name || mb_strlen($name) > Variant::NAME || false === $amount) {
-                return new Refusal(t('shop.refusal.variant', ['limit' => Variant::NAME]));
-            }
-            $id = \is_string($variant['id'] ?? null) && ctype_digit($variant['id']) ? (int) $variant['id'] : null;
-            $rows[] = ['id' => $id, 'name' => $name, 'price' => $amount];
-        }
-
-        return $rows;
-    }
-
-    private static function amount(string $price): string|false
-    {
-        $amount = Money::parse($price);
-
-        return null !== $amount && Money::isPositive($amount) ? $amount : false;
-    }
-
-    private function last(Category $category): int
-    {
-        return (int) $this->em->createQueryBuilder()
-            ->select('MAX(p.position)')
-            ->from(Product::class, 'p')
-            ->where('p.category = :category')
-            ->setParameter('category', $category)
-            ->getQuery()
-            ->getSingleScalarResult();
     }
 }

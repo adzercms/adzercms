@@ -1,0 +1,8 @@
+{% extends '@Theme/panel.html.twig' %}
+
+{% block title %}{{ 'shop.menu.products'|trans }}{% endblock %}
+
+{% block page %}
+{% include '@Shop/admin/_tabs.html.twig' with {active: tab} only %}
+{% include fragment.template with fragment.context %}
+{% endblock %}

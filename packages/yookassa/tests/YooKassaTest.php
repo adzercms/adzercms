@@ -19,6 +19,7 @@ use AdzerCMS\Payments\Repository\PaymentRepository;
 use AdzerCMS\YooKassa\YooKassaService;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
@@ -172,6 +173,53 @@ final class YooKassaTest extends SchemaTestCase
 
         $this->answers = [['id' => 'rc-2', 'type' => 'payment', 'payment_id' => 'op-16', 'status' => 'canceled']];
         self::assertInstanceOf(Refusal::class, self::service(PaymentService::class)->close($this->closing($payment, '100.00')), 'the cancelled receipt is a refusal');
+    }
+
+    /**
+     * @param list<string>              $known
+     * @param array<string, mixed>|null $answer
+     */
+    #[Group('ACMS-PAY-0062')]
+    #[Group('ACMS-PAY-0064')]
+    #[TestWith([[], ['status' => 'succeeded'], Command::SUCCESS, PaymentStatus::Refunded])]
+    #[TestWith([['canceled'], ['status' => 'pending'], Command::SUCCESS, PaymentStatus::Refunding])]
+    #[TestWith([[], ['status' => 'canceled', 'cancellation_details' => ['reason' => 'insufficient_funds']], Command::FAILURE, PaymentStatus::Refunding])]
+    #[TestWith([['pending'], null, Command::SUCCESS, PaymentStatus::Refunding])]
+    #[TestWith([['succeeded'], null, Command::SUCCESS, PaymentStatus::Refunded])]
+    public function testRoundReturnsTheWholePaymentUnlessTheProviderDoesItAlready(array $known, ?array $answer, int $code, PaymentStatus $status): void
+    {
+        $amount = ['value' => '500.00', 'currency' => 'RUB'];
+        $this->answers = [['type' => 'list', 'items' => array_map(static fn (string $state): array => ['status' => $state, 'amount' => $amount], $known)], $answer ?? []];
+        $payment = $this->registered('500.00', 'op-17')->confirm('500.00', null);
+        $this->em->flush();
+        self::assertTrue(self::service(PaymentService::class)->refund($payment));
+
+        self::assertSame($code, self::command('adzercms:payments')->execute([]));
+
+        self::assertSame($status, $this->reread($payment)->getStatus());
+        self::assertSame(['GET', 'https://api.yookassa.ru/v3/refunds?payment_id=op-17'], [$this->sent[0]['method'], $this->sent[0]['url']]);
+        self::assertSame(
+            null === $answer ? [] : [['POST', 'https://api.yookassa.ru/v3/refunds', ['payment_id' => 'op-17', 'amount' => $amount]]],
+            array_map(static fn (array $sent): array => [$sent['method'], $sent['url'], $sent['body']], \array_slice($this->sent, 1)),
+        );
+    }
+
+    #[Group('ACMS-PAY-0060')]
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function testItemHandedOverByThePaymentIsSettledAndLeavesNoAdvance(bool $mixed): void
+    {
+        $this->answers = [['id' => 'op-18', 'status' => 'pending', 'confirmation' => ['confirmation_url' => 'https://yoomoney.ru/pay']]];
+        $payment = self::service(PaymentService::class)->order([
+            ['name' => 'Drawing', 'quantity' => 1, 'price' => '30.00', 'settled' => true],
+            ['name' => 'Mug', 'quantity' => 1, 'price' => '100.00', 'settled' => !$mixed],
+        ], YooKassaService::METHOD_PAGE, 'Order', null, self::EMAIL, self::BACK);
+        self::assertInstanceOf(Payment::class, $payment);
+
+        $this->offer($payment);
+
+        self::assertSame(['full_payment', $mixed ? 'full_prepayment' : 'full_payment'], array_column($this->sent[0]['body']['receipt']['items'] ?? [], 'payment_mode'));
+        self::assertSame($mixed, $payment->isAdvance());
     }
 
     #[Group('ACMS-PAY-0055')]

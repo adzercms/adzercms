@@ -1,0 +1,74 @@
+{% extends '@Theme/panel.html.twig' %}
+
+{% import '@Theme/_refusal.html.twig' as refusal %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block actions %}
+    {% if product.active %}<a class="button secondary" href="{{ path('shop_product', {id: product.id}) }}" target="_blank" rel="noopener">{{ 'shop.product.open'|trans }}</a>{% endif %}
+    <form method="post" action="{{ path('admin_shop_product_drop', {id: product.id}) }}" data-confirm="{{ 'shop.product.confirm_drop'|trans({name: product.name}) }}">
+        {{ csrf_field() }}<button type="submit" class="danger">{{ 'core.action.drop'|trans }}</button>
+    </form>
+    <a class="button secondary" href="{{ path('admin_shop_products') }}">{{ 'core.action.to_list'|trans }}</a>
+{% endblock %}
+
+{% block page %}
+{% set own = refusals[constant('AdzerCMS\\Shop\\Form\\ProductEditor::OWN')] ?? {} %}
+{% if refusals is not empty %}<p class="flash flash-error">{{ 'shop.product.refused'|trans }}</p>{% endif %}
+<form method="post" action="{{ path('admin_shop_product', {id: product.id}) }}" enctype="multipart/form-data">
+    {{ csrf_field() }}
+    <div class="section">
+        <div class="fields">
+            <label>{{ 'shop.column.category'|trans }}
+                {% include '@Shop/admin/_category_choice.html.twig' with {categories: categories, chosen: form.category ? form.category.id, sections: path('admin_shop_product_sections', {id: product.id})} only %}
+                {{ refusal.of(own, constant('AdzerCMS\\Shop\\Form\\ProductEditor::CATEGORY')) }}
+            </label>
+            <label>{{ 'shop.column.name'|trans }}
+                <input type="text" name="name" value="{{ form.name }}" maxlength="{{ constant('AdzerCMS\\Shop\\Entity\\Product::NAME') }}" required>
+                {{ refusal.of(own, constant('AdzerCMS\\Shop\\Form\\ProductEditor::NAME')) }}
+            </label>
+            <label>{{ 'shop.column.price'|trans }}
+                <input type="text" name="price" value="{{ form.price|plain }}" inputmode="decimal">
+                {{ refusal.of(own, constant('AdzerCMS\\Shop\\Form\\ProductEditor::PRICE')) }}
+            </label>
+            <label class="field-wide">{{ 'shop.field.description'|trans }}
+                <textarea name="description" rows="6">{{ form.description }}</textarea>
+            </label>
+            <div class="field-wide">{% include '@Theme/_check.html.twig' with {name: 'active', on: form.active, label: 'core.state.active'|trans} only %}</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-head"><h3>{{ 'shop.field.variants'|trans }}</h3></div>
+        {% for index, row in form.rows %}
+            <div class="fields">
+                {% if row.id %}<input type="hidden" name="variants[{{ index }}][id]" value="{{ row.id }}">{% endif %}
+                <label>{{ 'shop.field.variant'|trans }}
+                    <input type="text" name="variants[{{ index }}][name]" value="{{ row.name }}" maxlength="{{ constant('AdzerCMS\\Shop\\Entity\\Variant::NAME') }}">
+                    {{ refusal.of(own, constant('AdzerCMS\\Shop\\Form\\ProductEditor::VARIANT') ~ index) }}
+                </label>
+                <label>{{ 'shop.field.variant_price'|trans }}
+                    <input type="text" name="variants[{{ index }}][price]" value="{{ row.price|plain }}" inputmode="decimal">
+                </label>
+                {% for key, panel in panels|filter(panel => panel.row) %}
+                    {% include panel.row with panel.context|merge({index: index, row: row, refusals: refusals[key] ?? {}}) only %}
+                {% endfor %}
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="section">
+        <div class="section-head"><h3>{{ 'shop.field.photos'|trans }}</h3></div>
+        {% include '@Theme/_photos.html.twig' with {
+            name: constant('AdzerCMS\\Shop\\Form\\ProductForm::PHOTOS') ~ '[]',
+            added: constant('AdzerCMS\\Shop\\Form\\ProductForm::ADDED') ~ '[]',
+            photos: form.photos|map(file => {name: file, src: shop_photo(file)}),
+            first: 'shop.field.main_photo',
+        } only %}
+        {{ refusal.of(own, constant('AdzerCMS\\Shop\\Form\\ProductEditor::PHOTOS')) }}
+    </div>
+
+    <div class="section" id="product-sections">{% include '@Shop/admin/_product_sections.html.twig' %}</div>
+    <div class="section"><button type="submit">{{ 'core.action.save'|trans }}</button></div>
+</form>
+{% endblock %}

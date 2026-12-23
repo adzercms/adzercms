@@ -7,6 +7,6 @@
 {% endblock %}
 
 {% block page %}
-{% include '@Shop/admin/_tabs.html.twig' %}
+{% include '@Shop/admin/_tabs.html.twig' with {active: table.route} only %}
 {% include '@Shop/admin/_products.html.twig' %}
 {% endblock %}

@@ -1,26 +1,18 @@
 {% embed '@Theme/_section.html.twig' %}
+    {% block eyebrow %}{% if category %}{% include '@Theme/_crumbs.html.twig' with {trail: trail} only %}{% endif %}{% endblock %}
     {% block content %}
+        {% if categories is not empty %}
+            {% include '@Theme/_tabs.html.twig' with {tabs: categories|map(nested => {label: nested.name, href: path('shop_category', {id: nested.id}|merge(kept[nested.id] ?? {})), active: false})} only %}
+        {% endif %}
+        {% include '@Shop/_filters.html.twig' %}
         {% if groups is empty %}
-            <p class="empty-state">{{ 'shop.storefront.empty'|trans }}</p>
-        {% else %}
-            {% include '@Theme/_tabs.html.twig' with {tabs: groups|map(group => {label: group.category.name, href: '#category-' ~ group.category.id, active: false})} only %}
+            <p class="empty-state">{{ (narrowed ?? false ? 'shop.storefront.nothing' : 'shop.storefront.empty')|trans }}</p>
         {% endif %}
     {% endblock %}
 {% endembed %}
+{% set parts = shop_card_parts(groups|reduce((all, group) => [...all, ...group.products], [])) %}
 {% for group in groups %}
-    {% embed '@Theme/_section.html.twig' with {heading: group.category.name, level: level + 1, id: 'category-' ~ group.category.id} %}
-        {% block content %}
-            <div class="offer-grid fixed">
-                {% for product in group.products %}
-                    {% set page = path('shop_product', {id: product.id}) %}
-                    <article class="offer-card clickable-row" id="product-{{ product.id }}" data-href="{{ page }}">
-                        {% if product.photo %}<img class="offer-cover" src="{{ path('shop_photo', {name: product.photo}) }}" alt="{{ product.name }}" loading="lazy">{% endif %}
-                        <h{{ level + 2 }} class="offer-title"><a href="{{ page }}">{{ product.name }}</a></h{{ level + 2 }}>
-                        <div class="offer-price">{% include '@Shop/_price.html.twig' %}</div>
-                        <div class="offer-actions">{% include '@Shop/_buy.html.twig' with {product: product, card: true} only %}</div>
-                    </article>
-                {% endfor %}
-            </div>
-        {% endblock %}
+    {% embed '@Theme/_section.html.twig' with {heading: group.category is same as(category) ? null : group.category.name, level: level + 1, id: group.category ? 'category-' ~ group.category.id : 'products'} %}
+        {% block content %}{% include '@Shop/_cards.html.twig' with {products: group.products, parts: parts, level: level + 1} only %}{% endblock %}
     {% endembed %}
 {% endfor %}

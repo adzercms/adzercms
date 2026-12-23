@@ -185,6 +185,7 @@ final class StyleTest extends SchemaTestCase
 
     #[Group('ACMS-PAGE-0054')]
     #[Group('ACMS-PAGE-0055')]
+    #[Group('ACMS-UI-0213')]
     #[Group('ACMS-US-0070')]
     public function testPinnedBlockKeepsToItsEdgeByScreensAndBringsItsScriptOnlyToThePageThatHasIt(): void
     {
@@ -217,7 +218,7 @@ final class StyleTest extends SchemaTestCase
         self::assertSame(BlockStyle::BASE
             .'@media screen and (width>'.$tablet.'px){'.$selector.'{position:sticky;top:var(--pinned,0px)'.$ground
             .'@media screen and (max-width:'.$tablet.'px) and (width>'.$phone.'px){'.$selector.'{position:fixed;inset:var(--pinned,0px) 0 auto'.$ground
-            .'@media screen and (max-width:'.$phone.'px) and (width>'.$narrow.'px){'.$selector.'{position:fixed;inset:auto 0 0'.$ground
+            .'@media screen and (max-width:'.$phone.'px) and (width>'.$narrow.'px){'.$selector.'{position:fixed;inset:auto 0 var(--docked,0px)'.$ground
             .$selector.'{--pin:top;background-color:#112233}'
             .'@media (max-width:'.$tablet.'px){'.$selector.'{--pin-after:50vh}}'
             .'@media (max-width:'.$phone.'px){'.$selector.'{--pin:bottom}}'

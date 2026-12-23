@@ -15,6 +15,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'shop_product')]
 #[ORM\Index(name: 'idx_shop_product_category', columns: ['category_id'])]
 #[ORM\Index(name: 'idx_shop_product_active_position', columns: ['active', 'position'])]
+#[ORM\Index(name: 'idx_shop_product_active_lowest', columns: ['active', 'lowest'])]
 class Product implements Placed
 {
     public const int NAME = 190;
@@ -29,6 +30,9 @@ class Product implements Placed
 
     #[ORM\Column(type: Types::DECIMAL, precision: 12, scale: 2, nullable: true)]
     private ?string $price = null;
+
+    #[ORM\Column(type: Types::DECIMAL, precision: 12, scale: 2)]
+    private string $lowest = '0';
 
     #[ORM\Column]
     private bool $active = true;
@@ -111,21 +115,14 @@ class Product implements Placed
         return false === $photo ? null : $photo->getFile();
     }
 
-    public function lowest(): ?string
+    public function lowest(): string
     {
-        $lowest = null;
-        foreach ($this->variants as $variant) {
-            $lowest = null === $lowest ? $variant->getPrice() : Money::least($lowest, $variant->getPrice());
-        }
-
-        return $lowest ?? $this->price;
+        return $this->lowest;
     }
 
     public function isPriceFrom(): bool
     {
-        $lowest = $this->lowest();
-
-        return null !== $this->variants->findFirst(static fn (int $key, Variant $variant): bool => 0 !== Money::compare($variant->getPrice(), (string) $lowest));
+        return null !== $this->variants->findFirst(fn (int $key, Variant $variant): bool => 0 !== Money::compare($variant->getPrice(), $this->lowest));
     }
 
     public function change(Category $category, string $name, ?string $description, bool $active): void
@@ -141,8 +138,12 @@ class Product implements Placed
         $this->position = $position;
     }
 
-    /** @param list<array{id: ?int, name: string, price: string}> $rows */
-    public function vary(?string $price, array $rows): void
+    /**
+     * @param array<int, array{id: ?int, name: string, price: string}> $rows
+     *
+     * @return array<int, Variant>
+     */
+    public function vary(?string $price, array $rows): array
     {
         $kept = array_filter(array_column($rows, 'id'));
         foreach ($this->variants as $variant) {
@@ -150,25 +151,49 @@ class Product implements Placed
                 $this->variants->removeElement($variant);
             }
         }
-        foreach ($rows as $position => $row) {
+        $varied = [];
+        $position = 0;
+        foreach ($rows as $index => $row) {
+            ++$position;
             $variant = null === $row['id'] ? null : $this->variant($row['id']);
             if (null === $variant) {
-                $this->variants->add(new Variant($this, $row['name'], $row['price'], $position + 1));
+                $variant = new Variant($this, $row['name'], $row['price'], $position);
+                $this->variants->add($variant);
             } else {
-                $variant->change($row['name'], $row['price'], $position + 1);
+                $variant->change($row['name'], $row['price'], $position);
             }
+            $varied[$index] = $variant;
         }
-        $this->price = [] === $rows ? $price : null;
+        $prices = array_column($rows, 'price');
+        $this->price = [] === $prices ? $price : null;
+        $this->lowest = [] === $prices ? $price ?? '0' : array_reduce($prices, Money::least(...), $prices[0]);
+
+        return $varied;
     }
 
     public function show(string $file): void
     {
-        $last = $this->photos->last();
-        $this->photos->add(new Photo($this, $file, false === $last ? 1 : $last->getPosition() + 1));
+        $this->photos->add(new Photo($this, $file, max([0, ...array_map(static fn (Photo $photo): int => $photo->getPosition(), $this->getPhotos())]) + 1));
     }
 
-    public function hide(Photo $photo): void
+    /**
+     * @param list<string> $files
+     *
+     * @return list<string>
+     */
+    public function keep(array $files): array
     {
-        $this->photos->removeElement($photo);
+        $gone = [];
+        foreach ($this->getPhotos() as $photo) {
+            $place = array_search($photo->getFile(), $files, true);
+            if (false === $place) {
+                $gone[] = $photo->getFile();
+                $this->photos->removeElement($photo);
+            } else {
+                $photo->place($place + 1);
+            }
+        }
+
+        return $gone;
     }
 }

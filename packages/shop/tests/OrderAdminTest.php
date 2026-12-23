@@ -6,26 +6,42 @@ namespace AdzerCMS\Shop\Tests;
 
 use AdzerCMS\Balance\Ledger;
 use AdzerCMS\Balance\Tests\Balances;
+use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Payments\Entity\Closing;
 use AdzerCMS\Payments\Entity\Payment;
+use AdzerCMS\Payments\ItemSubject;
+use AdzerCMS\Payments\PaymentRevoking;
+use AdzerCMS\Payments\PaymentStatus;
 use AdzerCMS\Payments\Repository\ClosingRepository;
 use AdzerCMS\Realtime\Tests\Heralded;
 use AdzerCMS\Shop\Controller\Admin\OrderController;
 use AdzerCMS\Shop\Entity\Order;
 use AdzerCMS\Shop\LiveOrders;
-use AdzerCMS\Shop\OrderBalance;
+use AdzerCMS\Shop\OrderCancelled;
+use AdzerCMS\Shop\OrderPaid;
+use AdzerCMS\Shop\OrderRefused;
+use AdzerCMS\Shop\OrderResumed;
 use AdzerCMS\Shop\Orders;
 use AdzerCMS\Shop\OrderSlice;
 use AdzerCMS\Shop\OrderStatus;
-use AdzerCMS\Shop\PaymentMethod;
+use AdzerCMS\Shop\Payment\BalanceWay;
+use AdzerCMS\Shop\Payment\OnlineWay;
+use AdzerCMS\Shop\Payment\OnReceiptWay;
+use AdzerCMS\Shop\Payment\Purchase;
+use AdzerCMS\Shop\Place\Places;
 use AdzerCMS\Shop\Receipt;
+use AdzerCMS\Shop\Settlement;
+use AdzerCMS\Shop\Tests\Fixture\Till;
+use AdzerCMS\Shop\Tests\Fixture\Weights;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Translation\StaticMessage;
 
 use function Symfony\Component\Translation\t;
 
@@ -43,16 +59,29 @@ final class OrderAdminTest extends ShopTestCase
         $this->signInOwner();
     }
 
+    #[Group('ACMS-SHOP-0082')]
+    public function testModuleAddsItsPartToOrderPages(): void
+    {
+        $order = $this->order('Анна', OnReceiptWay::KEY);
+        $weights = self::service(Weights::class);
+        $weights->ready = true;
+
+        foreach ([Places::ORDER => '/shop/order/'.$order->getKey(), Places::ADMIN_ORDER => self::LIST.'/'.$order->getId()] as $place => $address) {
+            $weights->place = $place;
+            self::assertSame([$place.' '.$order->getId()], $this->arrive($address)->filter('input[name="part"]')->each(static fn (Crawler $part): ?string => $part->attr('value')));
+        }
+    }
+
     #[Group('ACMS-SHOP-0028')]
     #[Group('ACMS-US-0043')]
     public function testTabsSplitOrdersByStatusWithCountsAndMenuCountsNewOnes(): void
     {
-        $this->order('Анна', PaymentMethod::OnReceipt);
-        $this->order('Борис', PaymentMethod::OnReceipt);
-        $this->order('Вера', PaymentMethod::OnReceipt, OrderStatus::InProgress);
-        $this->order('Глеб', PaymentMethod::Online);
-        $this->order('Дина', PaymentMethod::OnReceipt, OrderStatus::Done);
-        $this->order('Егор', PaymentMethod::OnReceipt, OrderStatus::Cancelled);
+        $this->order('Анна', OnReceiptWay::KEY);
+        $this->order('Борис', OnReceiptWay::KEY);
+        $this->order('Вера', OnReceiptWay::KEY, OrderStatus::InProgress);
+        $this->order('Глеб', OnlineWay::KEY);
+        $this->order('Дина', OnReceiptWay::KEY, OrderStatus::Done);
+        $this->order('Егор', OnReceiptWay::KEY, OrderStatus::Cancelled);
 
         $page = $this->arrive(self::LIST);
 
@@ -73,7 +102,7 @@ final class OrderAdminTest extends ShopTestCase
         $this->herald(new LiveOrders());
         $staff = [['staff:localhost']];
 
-        $order = $this->order('Анна', PaymentMethod::OnReceipt);
+        $order = $this->order('Анна', OnReceiptWay::KEY);
         self::assertSame($staff, $this->released(), 'a new order reaches the list and the menu counter of the operators');
 
         $order->stage(OrderStatus::InProgress);
@@ -87,8 +116,8 @@ final class OrderAdminTest extends ShopTestCase
     #[DataProvider('terms')]
     public function testSearchFindsOrderByNumberNameAndContacts(string $term, string $found): void
     {
-        $this->order('Анна', PaymentMethod::OnReceipt, email: 'anna@site.test');
-        $boris = $this->order('Борис', PaymentMethod::OnReceipt, phone: '79990000003');
+        $this->order('Анна', OnReceiptWay::KEY, phone: '00000000000', email: 'anna@site.test');
+        $boris = $this->order('Борис', OnReceiptWay::KEY, phone: '79990000003');
 
         $term = '#' === $term ? (string) $boris->getId() : $term;
 
@@ -108,7 +137,7 @@ final class OrderAdminTest extends ShopTestCase
     #[Group('ACMS-US-0043')]
     public function testOrderPageShowsBuyerAndChangesStatusButNeverToAwaitingPayment(): void
     {
-        $order = $this->order('Анна', PaymentMethod::Online, email: 'anna@site.test');
+        $order = $this->order('Анна', OnlineWay::KEY, email: 'anna@site.test');
         $page = '/admin/shop/orders/'.$order->getId();
 
         $shown = $this->arrive($page);
@@ -133,7 +162,7 @@ final class OrderAdminTest extends ShopTestCase
     public function testCancelledOrderReturnsMoneyToTheBalanceOnceAndForGood(): void
     {
         $buyer = $this->record('79990000021');
-        $order = $this->order('Анна', PaymentMethod::Balance, payer: $buyer);
+        $order = $this->order('Анна', BalanceWay::KEY, buyer: $buyer);
         $order->settle();
         $this->em->flush();
         $page = '/admin/shop/orders/'.$order->getId();
@@ -148,7 +177,7 @@ final class OrderAdminTest extends ShopTestCase
 
         $refused = $this->post($page, [OrderController::STATUS => OrderStatus::InProgress->value]);
         self::assertSame(self::phrase('shop.refusal.refunded'), $refused->filter('.flash-error')->text());
-        self::service(OrderBalance::class)->refund($this->reread($order));
+        self::assertInstanceOf(Refusal::class, self::service(Settlement::class)->cancel($this->reread($order)));
         self::assertSame('450.00', $this->account($buyer)->getBalance(), 'a parallel cancellation returns nothing twice');
     }
 
@@ -162,8 +191,8 @@ final class OrderAdminTest extends ShopTestCase
         $buyer = $this->record('79990000021');
         $advance = $this->paid('1000.00');
         self::service(Ledger::class)->credit($buyer, '1000.00', '', $advance);
-        $order = $this->order('Анна', PaymentMethod::Balance, payer: $buyer);
-        self::service(OrderBalance::class)->pay($order, $buyer);
+        $order = $this->order('Анна', BalanceWay::KEY, buyer: $buyer);
+        self::assertNull($this->spend($order, $buyer));
         $page = '/admin/shop/orders/'.$order->getId();
         self::assertSame([], $this->closings(), 'goods not handed over yet');
 
@@ -182,21 +211,145 @@ final class OrderAdminTest extends ShopTestCase
         self::assertSame('1000.00', $this->account($buyer)->getBalance());
     }
 
+    /** @param list<list<array{string, int, string, string}>> $closed */
     #[Group('ACMS-SHOP-0032')]
+    #[Group('ACMS-PAY-0060')]
     #[Group('ACMS-US-0042')]
-    #[TestWith([true, 1])]
-    #[TestWith([false, 0])]
-    public function testDoneOrderPaidOnlineClosesOnlyPaymentWithAdvanceReceipt(bool $advance, int $closings): void
+    #[TestWith([true, [[['Кружка', 1, '450.00', 'goods']]]])]
+    #[TestWith([false, []])]
+    public function testDoneOrderPaidOnlineClosesGoodsOfPaymentWithAdvanceReceipt(bool $advance, array $closed): void
     {
-        $order = $this->order('Анна', PaymentMethod::Online);
-        $order->bill((int) $this->paid('450.00')->markAdvance($advance)->getId());
+        $order = $this->order('Анна', OnlineWay::KEY);
+        $order->hold(null, 'Модель', null, '100.00', 1, delivered: false);
+        $order->bill((int) $this->paid('550.00')->markAdvance($advance)->getId());
         $order->settle();
         $this->em->flush();
 
         $this->post('/admin/shop/orders/'.$order->getId(), [OrderController::STATUS => OrderStatus::Done->value]);
 
-        self::assertCount($closings, $this->closings());
+        self::assertSame($closed, array_column($this->closings(), 2));
         self::assertSame(OrderStatus::Done, $this->reread($order)->getStatus());
+    }
+
+    #[Group('ACMS-SHOP-0046')]
+    #[Group('ACMS-BAL-0013')]
+    public function testOrderWithoutDeliveryPaidFromTheBalanceClosesItsAdvanceAtOnce(): void
+    {
+        $buyer = $this->record('79990000021');
+        self::service(Ledger::class)->credit($buyer, '1000.00', '', $this->paid('1000.00'));
+        $order = new Order('Анна', '79991234567', 'anna@site.test', Receipt::None, null, null, null, null, BalanceWay::KEY, null, '450.00', $buyer, true);
+        $order->hold(null, 'Модель', null, '450.00', 1, delivered: false, subject: ItemSubject::IntellectualActivity);
+
+        self::assertNull($this->spend($order, $buyer));
+
+        self::assertSame([OrderStatus::Done, true], [$this->reread($order)->getStatus(), $order->isPaid()]);
+        self::assertSame([[['Модель', 1, '450.00', 'intellectual_activity']]], array_column($this->closings(), 2));
+    }
+
+    #[Group('ACMS-SHOP-0017')]
+    #[TestWith([null, OrderStatus::AwaitingPayment])]
+    #[TestWith([OrderStatus::Cancelled, OrderStatus::Cancelled])]
+    public function testRevokedConfirmationReturnsOrderToAwaitingPayment(?OrderStatus $before, OrderStatus $after): void
+    {
+        $payment = $this->paid('450.00');
+        $order = $this->order('Анна', OnlineWay::KEY);
+        $order->bill((int) $payment->getId());
+        $order->settle();
+        $order->stage($before ?? $order->getStatus());
+        $this->em->flush();
+
+        self::service(EventDispatcherInterface::class, 'event_dispatcher')->dispatch(new PaymentRevoking($payment));
+        $this->em->flush();
+
+        $order = $this->reread($order);
+        self::assertSame([$after, false], [$order->getStatus(), $order->isPaid()]);
+    }
+
+    #[Group('ACMS-SHOP-0086')]
+    #[Group('ACMS-PAY-0061')]
+    #[Group('ACMS-US-0043')]
+    public function testCancelledOrderWithdrawsItsPendingPayment(): void
+    {
+        $payment = new Payment([], '450.00', 'card', 'Оплата', '79991234567', null, null, 'http://localhost/', new \DateInterval('P1D'));
+        $this->em->persist($payment);
+        $this->em->flush();
+        $order = $this->order('Анна', OnlineWay::KEY);
+        $order->bill((int) $payment->getId());
+        $this->em->flush();
+
+        $this->post(self::LIST.'/'.$order->getId(), [OrderController::STATUS => OrderStatus::Cancelled->value]);
+
+        self::assertSame([OrderStatus::Cancelled, PaymentStatus::Cancelled], [$this->reread($order)->getStatus(), $this->reread($payment)->getStatus()]);
+    }
+
+    #[Group('ACMS-SHOP-0116')]
+    #[Group('ACMS-SHOP-0126')]
+    #[Group('ACMS-US-0043')]
+    #[TestWith([false, 'success', 'shop.flash.refunding', PaymentStatus::Refunding])]
+    #[TestWith([true, 'warning', 'shop.flash.return_money', PaymentStatus::Confirmed])]
+    public function testCancellationOfOrderPaidOnlineReturnsMoneyOrRemindsOfIt(bool $manual, string $kind, string $message, PaymentStatus $money): void
+    {
+        $till = self::service(Till::class);
+        $till->ready = true;
+        $till->manual = $manual;
+        $payment = $this->paid('450.00');
+        $order = $this->order('Анна', OnlineWay::KEY);
+        $order->bill((int) $payment->getId());
+        $order->settle();
+        $this->em->flush();
+
+        $this->post(self::LIST.'/'.$order->getId(), [OrderController::STATUS => OrderStatus::Cancelled->value]);
+
+        self::assertSame(self::phrase($message, ['number' => $order->getId(), 'sum' => Money::precise('450')]), self::toast($this->client->followRedirect(), $kind));
+        self::assertSame([OrderStatus::Cancelled, $manual, !$manual], [$this->reread($order)->getStatus(), $order->isPaid(), $order->isRefunded()]);
+        self::assertSame($money, $this->reread($payment)->getStatus());
+    }
+
+    #[Group('ACMS-SHOP-0105')]
+    public function testPaymentOfCancelledOrderIsNotToldToModules(): void
+    {
+        $told = 0;
+        self::service(EventDispatcherInterface::class, 'event_dispatcher')->addListener(OrderPaid::class, static function () use (&$told): void {
+            ++$told;
+        });
+        $order = $this->order('Анна', OnlineWay::KEY, OrderStatus::Cancelled);
+
+        self::service(Settlement::class)->pay($order);
+
+        self::assertSame([OrderStatus::Cancelled, true, 0], [$order->getStatus(), $order->isPaid(), $told]);
+    }
+
+    #[Group('ACMS-SHOP-0105')]
+    public function testCancellationAndReturnToWorkAreToldToModulesOnce(): void
+    {
+        $told = [];
+        $outer = $this->em->getConnection()->getTransactionNestingLevel();
+        foreach ([OrderCancelled::class, OrderResumed::class] as $event) {
+            self::service(EventDispatcherInterface::class, 'event_dispatcher')->addListener($event, function (OrderCancelled|OrderResumed $happened) use (&$told, $outer): void {
+                $told[] = [$happened::class, $happened->order->getStatus(), $this->em->getConnection()->getTransactionNestingLevel() > $outer];
+            });
+        }
+        $order = $this->order('Анна', OnReceiptWay::KEY);
+
+        foreach ([OrderStatus::Cancelled, OrderStatus::Cancelled, OrderStatus::New, OrderStatus::InProgress] as $status) {
+            self::assertNotInstanceOf(Refusal::class, self::service(Orders::class)->stage($order, $status));
+        }
+
+        self::assertSame([[OrderCancelled::class, OrderStatus::Cancelled, true], [OrderResumed::class, OrderStatus::New, true]], $told);
+    }
+
+    #[Group('ACMS-SHOP-0148')]
+    #[Group('ACMS-US-0043')]
+    public function testModuleRefusesToReturnCancelledOrderToWork(): void
+    {
+        $order = $this->order('Анна', OnReceiptWay::KEY, OrderStatus::Cancelled);
+        self::service(EventDispatcherInterface::class, 'event_dispatcher')->addListener(OrderResumed::class, static fn () => throw new OrderRefused(new Refusal(new StaticMessage('Sold out'))));
+
+        $page = $this->post(self::LIST.'/'.$order->getId(), [OrderController::STATUS => OrderStatus::New->value]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame('Sold out', $page->filter('.flash-error')->text());
+        self::assertSame(OrderStatus::Cancelled, $this->em->find(Order::class, $order->getId())?->getStatus());
     }
 
     private function paid(string $amount): Payment
@@ -224,9 +377,14 @@ final class OrderAdminTest extends ShopTestCase
         );
     }
 
-    private function order(string $name, PaymentMethod $payment, ?OrderStatus $status = null, string $phone = '79991234567', ?string $email = null, ?User $payer = null): Order
+    private function spend(Order $order, User $buyer): ?Refusal
     {
-        $order = new Order($name, $phone, $email, Receipt::Pickup, 'center', 'Ленина, 1', null, null, $payment, null, '450.00', $payer);
+        return self::service(Settlement::class)->take($order, self::service(BalanceWay::class)->pledge(new Purchase($buyer, [], $order->getTotal()), null));
+    }
+
+    private function order(string $name, string $payment, ?OrderStatus $status = null, string $phone = '79991234567', ?string $email = null, ?User $buyer = null): Order
+    {
+        $order = new Order($name, $phone, $email, Receipt::Pickup, 'center', 'Ленина, 1', null, null, $payment, null, '450.00', $buyer, OnReceiptWay::KEY !== $payment);
         $order->hold(null, 'Кружка', null, '450.00', 1);
         if (null !== $status) {
             $order->stage($status);

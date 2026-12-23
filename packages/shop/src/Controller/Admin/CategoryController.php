@@ -12,7 +12,7 @@ use AdzerCMS\Core\Ui\Order;
 use AdzerCMS\Core\Ui\Table;
 use AdzerCMS\Shop\Categories;
 use AdzerCMS\Shop\Entity\Category;
-use AdzerCMS\Shop\Products;
+use AdzerCMS\Shop\Place\ProductTabs;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -25,9 +25,9 @@ use function Symfony\Component\Translation\t;
 #[IsGranted(Role::ADMIN)]
 final class CategoryController extends AbstractController
 {
-    private const LIST = 'admin_shop_categories';
+    private const LIST = ProductTabs::CATEGORIES;
 
-    public function __construct(private readonly Categories $categories, private readonly Products $products)
+    public function __construct(private readonly Categories $categories)
     {
     }
 
@@ -39,13 +39,8 @@ final class CategoryController extends AbstractController
             Column::of('products', t('shop.column.products'), 'products'),
             Column::plain('actions'),
         ], 'name', t('shop.category.empty'), order: Order::of('admin_shop_categories_order', 'c.position'));
-        $context = ['table' => $table, 'rows' => $this->categories->listing($table)];
 
-        if ($request->headers->has('HX-Request')) {
-            return $this->render('@Shop/admin/_categories.html.twig', $context);
-        }
-
-        return $this->render('@Shop/admin/categories.html.twig', $context + ['counts' => $this->products->counts()]);
+        return $this->render($request->headers->has('HX-Request') ? '@Shop/admin/_categories.html.twig' : '@Shop/admin/categories.html.twig', ['table' => $table, 'rows' => $this->categories->listing($table)]);
     }
 
     #[Route('/order', name: 'admin_shop_categories_order', methods: ['POST'])]
@@ -81,11 +76,14 @@ final class CategoryController extends AbstractController
     private function edit(?Category $category, Request $request): Response
     {
         $name = $category?->getName() ?? '';
+        $chosen = $category?->getParent()?->getId();
+        $parents = $this->categories->parents($category);
         $error = null;
 
         if ($request->isMethod('POST')) {
             $name = $request->request->getString('name');
-            $saved = $this->categories->save($category, $name);
+            $chosen = (int) $request->request->getString('parent');
+            $saved = $this->categories->save($category, $name, array_find($this->categories->all(), static fn (Category $parent): bool => $parent->getId() === $chosen));
             if ($saved instanceof Category) {
                 $this->addFlash('success', t('shop.flash.category_saved', ['name' => $saved->getName()]));
 
@@ -94,6 +92,6 @@ final class CategoryController extends AbstractController
             $error = $saved->reason;
         }
 
-        return $this->render('@Shop/admin/_category.html.twig', ['category' => $category, 'name' => $name, 'error' => $error]);
+        return $this->render('@Shop/admin/_category.html.twig', ['category' => $category, 'name' => $name, 'chosen' => $chosen, 'parents' => $parents, 'error' => $error]);
     }
 }

@@ -1,0 +1,23 @@
+{% import '@Theme/_refusal.html.twig' as refusal %}
+{% include '@Theme/_modal_header.html.twig' with {title: 'shop.product.new'|trans} only %}
+
+<div class="modal-body">
+    <form hx-post="{{ path('admin_shop_product_new') }}" hx-target="#record">
+        {{ csrf_field() }}
+        <div class="fields">
+            <label>{{ 'shop.column.category'|trans }}
+                {% include '@Shop/admin/_category_choice.html.twig' with {categories: categories, chosen: input.category ?? null} only %}
+                {{ refusal.of(refusals, constant('AdzerCMS\\Shop\\Form\\ProductEditor::CATEGORY')) }}
+            </label>
+            <label>{{ 'shop.column.name'|trans }}
+                <input type="text" name="name" value="{{ input.name ?? '' }}" maxlength="{{ constant('AdzerCMS\\Shop\\Entity\\Product::NAME') }}" required>
+                {{ refusal.of(refusals, constant('AdzerCMS\\Shop\\Form\\ProductEditor::NAME')) }}
+            </label>
+            <label>{{ 'shop.column.price'|trans }}
+                <input type="text" name="price" value="{{ input.price ?? '' }}" inputmode="decimal" required>
+                {{ refusal.of(refusals, constant('AdzerCMS\\Shop\\Form\\ProductEditor::PRICE')) }}
+            </label>
+        </div>
+        <button type="submit">{{ 'core.action.create'|trans }}</button>
+    </form>
+</div>

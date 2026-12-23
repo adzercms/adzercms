@@ -12,6 +12,7 @@ enum Receipt: string
 {
     case Pickup = 'pickup';
     case Delivery = 'delivery';
+    case None = 'none';
 
     public function label(): TranslatableInterface
     {

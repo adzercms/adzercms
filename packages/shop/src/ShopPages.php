@@ -20,7 +20,7 @@ final readonly class ShopPages implements Pages
 {
     private const SOURCES = [Product::class, Variant::class, Photo::class];
 
-    public function __construct(private Products $products)
+    public function __construct(private Products $products, private Categories $categories)
     {
     }
 
@@ -29,12 +29,23 @@ final readonly class ShopPages implements Pages
         return [
             new Page(StorefrontController::PAGE, t('shop.storefront.title'), [PhotoController::ROUTE], [...self::SOURCES, Category::class]),
             new PageSet(
+                StorefrontController::CATEGORY,
+                fn (): array => array_values(array_map(self::category(...), $this->categories->showcase())),
+                fn (array $parameters): ?Page => array_map(self::category(...), $this->categories->showcase())[(int) ($parameters['id'] ?? 0)] ?? null,
+                sources: [...self::SOURCES, Category::class],
+            ),
+            new PageSet(
                 StorefrontController::PRODUCT,
                 fn (): array => self::products($this->products->names()),
                 fn (array $parameters): ?Page => self::products($this->products->names([(int) ($parameters['id'] ?? 0)]))[0] ?? null,
                 sources: self::SOURCES,
             ),
         ];
+    }
+
+    private static function category(Category $category): Page
+    {
+        return new Page(StorefrontController::CATEGORY, t('shop.page.category', ['name' => $category->title()]), sources: [...self::SOURCES, Category::class], parameters: ['id' => (int) $category->getId()]);
     }
 
     /**

@@ -5,16 +5,25 @@ declare(strict_types=1);
 namespace AdzerCMS\Shop;
 
 use AdzerCMS\Contracts\Refusal;
+use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Notice\Notifier;
 use AdzerCMS\Core\Repository\UserRepository;
+use AdzerCMS\Core\Setting\Language;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Core\Ui\Table;
 use AdzerCMS\Shop\Entity\Order;
+use AdzerCMS\Shop\Payment\Cancellation;
+use AdzerCMS\Shop\Payment\PaymentWays;
 use Doctrine\DBAL\LockMode;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\QueryBuilder;
+use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Translation\LocaleSwitcher;
 
+use function Symfony\Component\Clock\now;
 use function Symfony\Component\Translation\t;
 
 final readonly class Orders
@@ -25,8 +34,11 @@ final readonly class Orders
         private EntityManagerInterface $em,
         private Notifier $notifier,
         private UserRepository $users,
-        private OrderBalance $funds,
-        private OrderReceipts $receipts,
+        private Settlement $settlement,
+        private PaymentWays $ways,
+        private Language $language,
+        private LocaleSwitcher $switcher,
+        private ManagerRegistry $managers,
     ) {
     }
 
@@ -90,38 +102,118 @@ final readonly class Orders
             $builder->andWhere($match);
         }
 
-        $table->apply($builder);
-        $builder->addOrderBy('o.id', \SortDirection::Descending);
-
-        /** @var list<Order> $rows */
-        $rows = $table->paginate($builder->getQuery());
-
-        return ['table' => $table, 'rows' => $rows];
+        return self::found($table, $builder);
     }
 
-    public function stage(Order $order, OrderStatus $status): ?Refusal
+    /** @return array{table: Table, rows: list<Order>} */
+    public function bought(User $buyer, Request $request, string $route): array
     {
-        if (OrderStatus::Cancelled === $status && PaymentMethod::Balance === $order->getPayment() && !$order->isRefunded()) {
-            return $this->funds->refund($order);
+        $table = Table::of($request, $route, [
+            Column::of('number', t('shop.column.number'), 'o.id'),
+            Column::of('total', t('shop.cart.total'), 'o.total'),
+            Column::of('payment', t('shop.field.payment'), 'o.payment')->aside(),
+            Column::of('arrived', t('shop.column.arrived'), 'o.arrived')->aside(),
+            Column::of('status', t('core.column.status'), 'o.status'),
+        ], 'arrived', t('shop.orders.empty'), false);
+
+        return self::found($table, $this->em->createQueryBuilder()
+            ->select('o')
+            ->from(Order::class, 'o')
+            ->where('o.buyer = :buyer')
+            ->setParameter('buyer', $buyer));
+    }
+
+    public function stage(Order $order, OrderStatus $status): Cancellation|Refusal|null
+    {
+        if (OrderStatus::Cancelled === $status) {
+            $outcome = $this->settlement->cancel($order);
+            if ($outcome instanceof Cancellation) {
+                $this->announce($order);
+            }
+
+            return $outcome;
         }
 
-        return $this->em->wrapInTransaction(function () use ($order, $status): ?Refusal {
-            $refusal = OrderStatus::Done === $status ? $this->receipts->handOver($order) : null;
-            $this->em->refresh($order, LockMode::PESSIMISTIC_WRITE);
-            if (null !== $refusal || $order->isRefunded()) {
-                return $refusal ?? new Refusal(t('shop.refusal.refunded'));
-            }
-            if (OrderStatus::Done !== $status) {
-                $this->receipts->reopen($order, false);
-            }
-            $order->stage($status);
+        try {
+            return $this->em->wrapInTransaction(function () use ($order, $status): ?Refusal {
+                $refusal = OrderStatus::Done === $status ? $this->ways->handOver($order) : null;
+                $this->em->refresh($order, LockMode::PESSIMISTIC_WRITE);
+                if (null !== $refusal || $order->isRefunded()) {
+                    return $refusal ?? new Refusal(t('shop.refusal.refunded'));
+                }
+                if (OrderStatus::Done !== $status) {
+                    $this->ways->reopen($order);
+                }
+                $this->settlement->stage($order, $status);
 
-            return null;
-        });
+                return null;
+            });
+        } catch (OrderRefused $refused) {
+            $this->managers->resetManager();
+            $order->stage(OrderStatus::Cancelled);
+
+            return $refused->refusal;
+        }
+    }
+
+    /** @return list<int> */
+    public function cancelOverdue(): array
+    {
+        /** @var list<Order> $overdue */
+        $overdue = $this->em->createQueryBuilder()
+            ->select('o')
+            ->from(Order::class, 'o')
+            ->where('o.status = :awaiting')
+            ->andWhere('o.deadline <= :now')
+            ->setParameter('awaiting', OrderStatus::AwaitingPayment->value)
+            ->setParameter('now', now(), Types::DATETIME_IMMUTABLE)
+            ->orderBy('o.id', \SortDirection::Ascending)
+            ->getQuery()->getResult();
+
+        $cancelled = [];
+        foreach ($overdue as $order) {
+            if ($this->settlement->lapse($order)) {
+                $this->announce($order);
+                $cancelled[] = (int) $order->getId();
+            }
+        }
+
+        return $cancelled;
     }
 
     public function announce(Order $order): void
     {
-        $this->notifier->each($this->users->admins(), ShopEvent::NewOrder, ['order' => $order], (string) $order->getId());
+        $context = ['order' => $order];
+        $item = (string) $order->getId();
+        if (\in_array($order->getStatus(), [OrderStatus::New, OrderStatus::Done], true)) {
+            $this->notifier->each($this->users->admins(), ShopEvent::NewOrder, $context, $item, window: $order->getArrived());
+        }
+
+        $email = $order->getEmail();
+        if (null === $email) {
+            return;
+        }
+        $event = match (true) {
+            OrderStatus::Cancelled === $order->getStatus() => ShopEvent::OrderCancelled,
+            $order->isPaid() => ShopEvent::OrderPaid,
+            default => ShopEvent::OrderTaken,
+        };
+        $buyer = $order->getBuyer();
+        $this->switcher->runWithLocale(
+            null === $buyer ? $this->language->instance() : $this->language->of($buyer),
+            fn () => $this->notifier->mail($email, $event, $context, $item.($order->isRefunded() ? ' refunded' : ''), $order->getArrived()),
+        );
+    }
+
+    /** @return array{table: Table, rows: list<Order>} */
+    private static function found(Table $table, QueryBuilder $orders): array
+    {
+        $table->apply($orders);
+        $orders->addOrderBy('o.id', \SortDirection::Descending);
+
+        /** @var list<Order> $rows */
+        $rows = $table->paginate($orders->getQuery());
+
+        return ['table' => $table, 'rows' => $rows];
     }
 }

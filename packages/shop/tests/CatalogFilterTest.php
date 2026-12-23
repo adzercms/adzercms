@@ -1,0 +1,112 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AdzerCMS\Shop\Tests;
+
+use AdzerCMS\Shop\Controller\StorefrontController;
+use AdzerCMS\Shop\Entity\Category;
+use AdzerCMS\Shop\Tests\Fixture\PriceLimit;
+use PHPUnit\Framework\Attributes\Group;
+use Symfony\Component\DomCrawler\Crawler;
+
+final class CatalogFilterTest extends ShopTestCase
+{
+    private const SHOP = '/shop';
+    private const LIMIT = '?limit%5Bupto%5D=';
+
+    private Category $mugs;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->mugs = $this->category('Кружки');
+        $this->filter(PriceLimit::FIRST)->ready = true;
+    }
+
+    #[Group('ACMS-SHOP-0045')]
+    #[Group('ACMS-SHOP-0080')]
+    #[Group('ACMS-SHOP-0081')]
+    #[Group('ACMS-SHOP-0107')]
+    public function testModuleNarrowsCatalogByParameterItsLinksKeep(): void
+    {
+        $steel = $this->category('Стальные', 2, $this->mugs);
+        $glass = $this->category('Стеклянные', 3, $this->mugs);
+        foreach (range(1, StorefrontController::SIZE + 1) as $number) {
+            $this->product($steel, 'Кружка '.$number, null, ['S' => '500', 'L' => '900'], position: $number);
+        }
+        $this->product($glass, 'Бокал', '501');
+        $this->filter(PriceLimit::FIRST)->closed = [(int) $glass->getId()];
+        $address = self::SHOP.'/category/'.$this->mugs->getId();
+
+        $page = $this->arrive($address.'?limit[upto]=500&limit[sort]=&limit[alien]=1&unknown=2');
+
+        self::assertCount(StorefrontController::SIZE, $page->filter('.offer-title'));
+        self::assertStringContainsString(self::phrase('shop.filter.found', ['count' => StorefrontController::SIZE + 1]), $page->filter('main')->text());
+        self::assertSame('500', $page->filter('form input[name="limit[upto]"]')->attr('value'));
+        self::assertSame($address, parse_url((string) $page->filter('link[rel="canonical"]')->attr('href'), \PHP_URL_PATH));
+        self::assertNull(parse_url((string) $page->filter('link[rel="canonical"]')->attr('href'), \PHP_URL_QUERY));
+        self::assertSame(
+            [
+                ['Стальные', self::SHOP.'/category/'.$steel->getId().self::LIMIT.'500'],
+                ['Стеклянные', self::SHOP.'/category/'.$glass->getId()],
+                ['Up to 500 ×', $address],
+                [self::phrase('shop.filter.reset'), $address],
+            ],
+            $page->filter('nav.tabs a')->each(static fn (Crawler $link): array => [$link->text(), $link->attr('href')]),
+        );
+
+        $next = (string) $page->filter('.pager a')->last()->attr('href');
+        self::assertSame(['Кружка '.(StorefrontController::SIZE + 1)], self::names($this->arrive($next)));
+
+        $this->client->request('GET', $address.'?limit[upto]=500&limit[sort]=', server: ['HTTP_HX_REQUEST' => 'true']);
+        self::assertResponseHeaderSame('HX-Push-Url', $address.self::LIMIT.'500');
+    }
+
+    #[Group('ACMS-SHOP-0107')]
+    public function testEmptyOutcomeNamesModuleTitleAndOffersReset(): void
+    {
+        $this->product($this->mugs, 'Кружка', '300');
+        $this->filter(PriceLimit::FIRST)->title = 'До сотни';
+
+        $page = $this->arrive(self::SHOP.self::LIMIT.'100');
+
+        self::assertSame('До сотни', $page->filter('h1')->text());
+        self::assertSame(self::phrase('shop.storefront.nothing'), $page->filter('.empty-state')->text());
+        self::assertSame(self::SHOP, $page->filter('nav.tabs a')->last()->attr('href'));
+    }
+
+    #[Group('ACMS-SHOP-0080')]
+    #[Group('ACMS-SHOP-0085')]
+    #[Group('ACMS-SHOP-0106')]
+    public function testLowestModuleOrdersCatalogBeforeItsOwnOrder(): void
+    {
+        $plates = $this->category('Тарелки', 2);
+        $this->product($this->mugs, 'Кружка', '700');
+        $this->product($this->mugs, 'Термокружка', null, ['S' => '900', 'L' => '200'], position: 2);
+        $this->product($plates, 'Тарелка', null, ['S' => '500', 'M' => '550', 'L' => '600']);
+        $this->filter(PriceLimit::SECOND)->ready = true;
+
+        self::assertSame(['Кружка', 'Термокружка', 'Тарелка'], self::names($this->arrive(self::SHOP)));
+
+        $page = $this->arrive(self::SHOP.'?other[sort]=varied');
+        self::assertSame(['Тарелка', 'Термокружка', 'Кружка'], self::names($page));
+        self::assertCount(0, $page->filter('h2'), 'the categories do not part the products a module orders');
+
+        self::assertSame(['Тарелка', 'Термокружка'], self::names($this->arrive(self::SHOP.'?other[sort]=varied&other[upto]=600&limit[sort]=cheap&limit[upto]=1000')));
+    }
+
+    /** @return list<string> */
+    private static function names(Crawler $page): array
+    {
+        return $page->filter('.offer-title')->each(static fn (Crawler $title): string => $title->text());
+    }
+
+    private function filter(string $key): PriceLimit
+    {
+        $filter = self::getContainer()->get($key);
+        self::assertInstanceOf(PriceLimit::class, $filter);
+
+        return $filter;
+    }
+}

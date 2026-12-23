@@ -14,11 +14,11 @@ use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Login\Authorizations;
 use AdzerCMS\Core\Login\ConnectedServices;
 use AdzerCMS\Core\Repository\ConnectedServiceRepository;
+use AdzerCMS\Core\Ui\Toast;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Translation\TranslatableMessage;
 
@@ -35,6 +35,7 @@ final readonly class ServiceProof implements LoginListener
         private ConfirmationService $confirmations,
         private Security $security,
         private UrlGeneratorInterface $urls,
+        private Toast $toast,
     ) {
     }
 
@@ -60,21 +61,18 @@ final readonly class ServiceProof implements LoginListener
         $session->remove(self::FLIGHT);
         $contact = \is_string($flight[1] ?? null) ? $flight[1] : '';
         if ($this->connected->profile($service, $profile->id)?->getUser() !== $user) {
-            return $this->back($request, 'error', t('cabinet.email.stranger', ['service' => $this->services->name($service)]), 'cabinet_profile_email', ['contact' => $contact]);
+            return $this->back('error', t('cabinet.email.stranger', ['service' => $this->services->name($service)]), 'cabinet_profile_email', ['contact' => $contact]);
         }
 
         [$kind, $message] = ContactFlash::of($this->confirmations->releaseTo($user, $contact), $contact, $user);
 
-        return $this->back($request, $kind, $message, CabinetEntry::Contacts->route(), CabinetEntry::Contacts->parameters());
+        return $this->back($kind, $message, CabinetEntry::Contacts->route(), CabinetEntry::Contacts->parameters());
     }
 
     /** @param array<string, string> $parameters */
-    private function back(Request $request, string $kind, TranslatableMessage $message, string $route, array $parameters = []): Response
+    private function back(string $kind, TranslatableMessage $message, string $route, array $parameters = []): Response
     {
-        $session = $request->getSession();
-        if ($session instanceof FlashBagAwareSessionInterface) {
-            $session->getFlashBag()->add($kind, $message);
-        }
+        $this->toast->show($kind, $message);
 
         return new RedirectResponse($this->urls->generate($route, $parameters));
     }

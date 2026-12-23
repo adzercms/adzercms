@@ -2,11 +2,13 @@
     {% block content %}
         {% import '@Theme/_refusal.html.twig' as refusal %}
         {% if closed %}
-            <p class="flash flash-warning">{{ refusal.linked(closed) }}</p>
+            {% for reason in closed %}<p class="flash flash-warning">{{ refusal.linked(reason) }}</p>{% endfor %}
         {% else %}
             {% if refusals.form is defined %}<p class="flash flash-error">{{ refusals.form.reason|trans }}</p>{% endif %}
-            <form method="post" action="{{ path('shop_order_take') }}">
+            <form method="post" action="{{ action ?? path('shop_order_take') }}">
                 {{ csrf_field() }}
+                {{ back_field() }}
+                <input type="hidden" name="key" value="{{ key }}">
                 <div class="fields">
                     <label>{{ 'shop.field.name'|trans }}
                         <input type="text" name="name" maxlength="{{ constant('AdzerCMS\\Shop\\Entity\\Order::NAME') }}" value="{{ input.name ?? '' }}" autocomplete="name" required>
@@ -17,7 +19,7 @@
                         {{ refusal.of(refusals, 'phone') }}
                     </label>
                     <label>{{ 'shop.field.email'|trans }}
-                        <input type="email" name="email" maxlength="{{ constant('AdzerCMS\\Shop\\Entity\\Order::EMAIL') }}" value="{{ input.email ?? '' }}" autocomplete="email">
+                        <input type="email" name="email" maxlength="{{ constant('AdzerCMS\\Shop\\Entity\\Order::EMAIL') }}" value="{{ input.email ?? '' }}" autocomplete="email" {{ mailed ? 'required' }}>
                         {{ refusal.of(refusals, 'email') }}
                     </label>
                 </div>
@@ -29,6 +31,8 @@
                         {% endfor %}
                         {{ refusal.of(refusals, 'receipt') }}
                     </fieldset>
+                {% else %}
+                    {{ refusal.of(refusals, 'receipt') }}
                 {% endif %}
                 {% if constant('AdzerCMS\\Shop\\Receipt::Pickup') in receipts %}
                     <fieldset class="choices" {% if receipts|length > 1 %}data-when="receipt=pickup"{% endif %}>
@@ -55,13 +59,20 @@
                     <fieldset class="choices">
                         <legend>{{ 'shop.field.payment'|trans }}</legend>
                         {% for payment in payments %}
-                            <label><input type="radio" name="payment" value="{{ payment.value }}" {{ (input.payment ?? payments|first.value) == payment.value ? 'checked' }}> <span>{{ payment.label|trans }}</span></label>
+                            <label><input type="radio" name="payment" value="{{ payment.value }}" {{ (input.payment ?? payments|first.value) == payment.value ? 'checked' }}> <span>{{ payment.choice.label|trans }}</span></label>
                         {% endfor %}
                         {{ refusal.of(refusals, 'payment') }}
                     </fieldset>
                 {% else %}
-                    <p class="muted">{{ 'shop.order.payment_only'|trans({method: (payments|first).label|trans}) }}</p>
+                    <p class="muted">{{ 'shop.order.payment_only'|trans({method: (payments|first).choice.label|trans}) }}</p>
+                    {{ refusal.of(refusals, 'payment') }}
                 {% endif %}
+                {% for payment in payments|filter(payment => payment.choice.template) %}
+                    <div class="fields" {% if payments|length > 1 %}data-when="payment={{ payment.value }}"{% endif %}>
+                        {% include payment.choice.template with payment.choice.context|merge({refusals: refusals.fields ?? {}}) only %}
+                    </div>
+                {% endfor %}
+                {% for reason in unavailable %}<p class="muted">{{ refusal.linked(reason) }}</p>{% endfor %}
                 <div class="fields">
                     <label class="field-wide">{{ 'shop.field.comment'|trans }}
                         <textarea name="comment" rows="3" maxlength="{{ constant('AdzerCMS\\Shop\\Entity\\Order::COMMENT') }}">{{ input.comment ?? '' }}</textarea>

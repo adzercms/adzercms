@@ -109,6 +109,12 @@
         <target>New category</target>
       </segment>
     </unit>
+    <unit id="shop.category.top">
+      <segment>
+        <source>shop.category.top</source>
+        <target>Top level</target>
+      </segment>
+    </unit>
     <unit id="shop.column.arrived">
       <segment>
         <source>shop.column.arrived</source>
@@ -175,10 +181,22 @@
         <target>New order</target>
       </segment>
     </unit>
-    <unit id="shop.field.add_photos">
+    <unit id="shop.event.order_cancelled">
       <segment>
-        <source>shop.field.add_photos</source>
-        <target>Add photos</target>
+        <source>shop.event.order_cancelled</source>
+        <target>Order cancelled</target>
+      </segment>
+    </unit>
+    <unit id="shop.event.order_paid">
+      <segment>
+        <source>shop.event.order_paid</source>
+        <target>Order paid</target>
+      </segment>
+    </unit>
+    <unit id="shop.event.order_taken">
+      <segment>
+        <source>shop.event.order_taken</source>
+        <target>Order received</target>
       </segment>
     </unit>
     <unit id="shop.field.address">
@@ -205,16 +223,22 @@
         <target>Email</target>
       </segment>
     </unit>
-    <unit id="shop.field.hide_photo">
+    <unit id="shop.field.main_photo">
       <segment>
-        <source>shop.field.hide_photo</source>
-        <target>Remove</target>
+        <source>shop.field.main_photo</source>
+        <target>Main</target>
       </segment>
     </unit>
     <unit id="shop.field.name">
       <segment>
         <source>shop.field.name</source>
         <target>Name</target>
+      </segment>
+    </unit>
+    <unit id="shop.field.parent">
+      <segment>
+        <source>shop.field.parent</source>
+        <target>Inside category</target>
       </segment>
     </unit>
     <unit id="shop.field.payment">
@@ -271,10 +295,28 @@
         <target>Variants</target>
       </segment>
     </unit>
+    <unit id="shop.filter.apply">
+      <segment>
+        <source>shop.filter.apply</source>
+        <target>Show</target>
+      </segment>
+    </unit>
     <unit id="shop.filter.category">
       <segment>
         <source>shop.filter.category</source>
         <target>All categories</target>
+      </segment>
+    </unit>
+    <unit id="shop.filter.found">
+      <segment>
+        <source>shop.filter.found</source>
+        <target>{count, plural, one {# product found} other {# products found}}</target>
+      </segment>
+    </unit>
+    <unit id="shop.filter.reset">
+      <segment>
+        <source>shop.filter.reset</source>
+        <target>Reset</target>
       </segment>
     </unit>
     <unit id="shop.flash.added">
@@ -307,6 +349,12 @@
         <target>The order is placed</target>
       </segment>
     </unit>
+    <unit id="shop.flash.product_added">
+      <segment>
+        <source>shop.flash.product_added</source>
+        <target>Product {name} is added: complete it and mark it active to show it on the site</target>
+      </segment>
+    </unit>
     <unit id="shop.flash.product_dropped">
       <segment>
         <source>shop.flash.product_dropped</source>
@@ -325,10 +373,22 @@
         <target>Order #{number} is cancelled: {sum} returned to the balance of the buyer</target>
       </segment>
     </unit>
+    <unit id="shop.flash.refunding">
+      <segment>
+        <source>shop.flash.refunding</source>
+        <target>Order #{number} is cancelled: {sum} returns to the buyer the way it was paid</target>
+      </segment>
+    </unit>
     <unit id="shop.flash.removed">
       <segment>
         <source>shop.flash.removed</source>
         <target>Removed from the cart: {name}</target>
+      </segment>
+    </unit>
+    <unit id="shop.flash.return_money">
+      <segment>
+        <source>shop.flash.return_money</source>
+        <target>Return {sum} for order #{number} to the buyer: the site does not refund this payment itself</target>
       </segment>
     </unit>
     <unit id="shop.flash.return_receipt">
@@ -373,10 +433,34 @@
         <target>Open the order</target>
       </segment>
     </unit>
+    <unit id="shop.notice.cancelled">
+      <segment>
+        <source>shop.notice.cancelled</source>
+        <target>Order #{number} is cancelled</target>
+      </segment>
+    </unit>
+    <unit id="shop.notice.paid">
+      <segment>
+        <source>shop.notice.paid</source>
+        <target>Order #{number} is paid</target>
+      </segment>
+    </unit>
+    <unit id="shop.notice.refund">
+      <segment>
+        <source>shop.notice.refund</source>
+        <target>You get {sum} back the way you paid</target>
+      </segment>
+    </unit>
     <unit id="shop.notice.subject">
       <segment>
         <source>shop.notice.subject</source>
         <target>{brand}: new order #{number}</target>
+      </segment>
+    </unit>
+    <unit id="shop.notice.taken">
+      <segment>
+        <source>shop.notice.taken</source>
+        <target>Order #{number} is received</target>
       </segment>
     </unit>
     <unit id="shop.notice.title">
@@ -389,6 +473,12 @@
       <segment>
         <source>shop.order.buyer</source>
         <target>Buyer</target>
+      </segment>
+    </unit>
+    <unit id="shop.order.deadline">
+      <segment>
+        <source>shop.order.deadline</source>
+        <target>Pay by {at, date, ::yMMddjmm}</target>
       </segment>
     </unit>
     <unit id="shop.order.heading">
@@ -424,7 +514,7 @@
     <unit id="shop.order.refunded">
       <segment>
         <source>shop.order.refunded</source>
-        <target>money returned to the balance</target>
+        <target>refund issued</target>
       </segment>
     </unit>
     <unit id="shop.order.send">
@@ -443,6 +533,12 @@
       <segment>
         <source>shop.orders.empty</source>
         <target>No orders</target>
+      </segment>
+    </unit>
+    <unit id="shop.page.category">
+      <segment>
+        <source>shop.page.category</source>
+        <target>Category: {name}</target>
       </segment>
     </unit>
     <unit id="shop.page.product">
@@ -511,10 +607,28 @@
         <target>New product</target>
       </segment>
     </unit>
+    <unit id="shop.product.open">
+      <segment>
+        <source>shop.product.open</source>
+        <target>On the site</target>
+      </segment>
+    </unit>
+    <unit id="shop.product.refused">
+      <segment>
+        <source>shop.product.refused</source>
+        <target>The product is not saved: correct the marked fields</target>
+      </segment>
+    </unit>
     <unit id="shop.receipt.delivery">
       <segment>
         <source>shop.receipt.delivery</source>
         <target>Delivery</target>
+      </segment>
+    </unit>
+    <unit id="shop.receipt.none">
+      <segment>
+        <source>shop.receipt.none</source>
+        <target>No delivery</target>
       </segment>
     </unit>
     <unit id="shop.receipt.pickup">
@@ -532,7 +646,7 @@
     <unit id="shop.refusal.balance">
       <segment>
         <source>shop.refusal.balance</source>
-        <target>The order is paid from the balance of your account: sign in and top it up</target>
+        <target>Payment from the balance of your account: sign in and top it up</target>
       </segment>
     </unit>
     <unit id="shop.refusal.balance_off">
@@ -565,6 +679,18 @@
         <target>Name the category in up to {limit} characters</target>
       </segment>
     </unit>
+    <unit id="shop.refusal.category_nested">
+      <segment>
+        <source>shop.refusal.category_nested</source>
+        <target>Category {name} has nested ones: move or remove them first</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.category_parent">
+      <segment>
+        <source>shop.refusal.category_parent</source>
+        <target>Category {name} does not go inside its own nested one</target>
+      </segment>
+    </unit>
     <unit id="shop.refusal.choose">
       <segment>
         <source>shop.refusal.choose</source>
@@ -581,6 +707,12 @@
       <segment>
         <source>shop.refusal.email</source>
         <target>The email address is not recognized</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.email_needed">
+      <segment>
+        <source>shop.refusal.email_needed</source>
+        <target>Enter an email: the link to the order comes to it</target>
       </segment>
     </unit>
     <unit id="shop.refusal.empty">
@@ -643,6 +775,12 @@
         <target>Choose a pickup point</target>
       </segment>
     </unit>
+    <unit id="shop.refusal.prepaid">
+      <segment>
+        <source>shop.refusal.prepaid</source>
+        <target>A product without delivery can't be paid on receipt</target>
+      </segment>
+    </unit>
     <unit id="shop.refusal.price">
       <segment>
         <source>shop.refusal.price</source>
@@ -664,19 +802,25 @@
     <unit id="shop.refusal.refunded">
       <segment>
         <source>shop.refusal.refunded</source>
-        <target>The money for the order is returned to the balance: the status changes no more</target>
+        <target>The money for the order is returned to the buyer: the status changes no more</target>
       </segment>
     </unit>
     <unit id="shop.refusal.status">
       <segment>
         <source>shop.refusal.status</source>
-        <target>Choose a status: awaiting payment is set by placing an order with online payment only</target>
+        <target>Choose a status: awaiting payment is set by placing an order paid in advance only</target>
       </segment>
     </unit>
     <unit id="shop.refusal.unpriced">
       <segment>
         <source>shop.refusal.unpriced</source>
         <target>Give the product a price or variants</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.unsold">
+      <segment>
+        <source>shop.refusal.unsold</source>
+        <target>Remove the marked products from the cart: they aren't sold</target>
       </segment>
     </unit>
     <unit id="shop.refusal.variant">
@@ -713,6 +857,12 @@
       <segment>
         <source>shop.setting.online</source>
         <target>Online payment</target>
+      </segment>
+    </unit>
+    <unit id="shop.setting.payment_days">
+      <segment>
+        <source>shop.setting.payment_days</source>
+        <target>Order payment term, days</target>
       </segment>
     </unit>
     <unit id="shop.setting.pickup">
@@ -769,6 +919,12 @@
         <target>In progress</target>
       </segment>
     </unit>
+    <unit id="shop.storefront.category">
+      <segment>
+        <source>shop.storefront.category</source>
+        <target>{name} — products of {site}: photos, prices and ordering on the site</target>
+      </segment>
+    </unit>
     <unit id="shop.storefront.description">
       <segment>
         <source>shop.storefront.description</source>
@@ -779,6 +935,12 @@
       <segment>
         <source>shop.storefront.empty</source>
         <target>No products yet</target>
+      </segment>
+    </unit>
+    <unit id="shop.storefront.nothing">
+      <segment>
+        <source>shop.storefront.nothing</source>
+        <target>Nothing found</target>
       </segment>
     </unit>
     <unit id="shop.storefront.title">

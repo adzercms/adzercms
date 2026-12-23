@@ -147,6 +147,11 @@ final readonly class BankTransferService implements AcquiringService
         throw new PaymentFailed('a transfer gives no receipt');
     }
 
+    public function refund(Payment $payment): bool
+    {
+        throw new PaymentFailed('a transfer is returned by the owner');
+    }
+
     private function detail(string $name): string
     {
         return trim($this->settings->get($name));

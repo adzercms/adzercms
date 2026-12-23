@@ -10,9 +10,12 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity]
 #[ORM\Table(name: 'shop_category')]
 #[ORM\Index(name: 'idx_shop_category_position', columns: ['position'])]
+#[ORM\Index(name: 'idx_shop_category_parent', columns: ['parent_id'])]
 class Category implements Placed
 {
     public const int NAME = 190;
+
+    private const string STEP = ' / ';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -24,6 +27,8 @@ class Category implements Placed
         private string $name,
         #[ORM\Column]
         private int $position = 0,
+        #[ORM\ManyToOne(targetEntity: self::class)]
+        private ?self $parent = null,
     ) {
     }
 
@@ -37,9 +42,36 @@ class Category implements Placed
         return $this->name;
     }
 
-    public function change(string $name): void
+    public function getParent(): ?self
+    {
+        return $this->parent;
+    }
+
+    public function getPosition(): int
+    {
+        return $this->position;
+    }
+
+    /** @return non-empty-list<self> */
+    public function path(): array
+    {
+        return [...$this->parent?->path() ?? [], $this];
+    }
+
+    public function title(): string
+    {
+        return implode(self::STEP, array_map(static fn (self $step): string => $step->name, $this->path()));
+    }
+
+    public function within(self $branch): bool
+    {
+        return \in_array($branch, $this->path(), true);
+    }
+
+    public function change(string $name, ?self $parent): void
     {
         $this->name = $name;
+        $this->parent = $parent;
     }
 
     public function place(int $position): void

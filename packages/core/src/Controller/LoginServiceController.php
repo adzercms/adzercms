@@ -12,12 +12,12 @@ use AdzerCMS\Core\Login\Authorizations;
 use AdzerCMS\Core\Login\ConnectedServices;
 use AdzerCMS\Core\Ui\Entries;
 use AdzerCMS\Core\Ui\Intent;
+use AdzerCMS\Core\Ui\Toast;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
@@ -40,6 +40,7 @@ final class LoginServiceController
         private readonly HttpUtils $http,
         private readonly Intent $intent,
         private readonly Entries $entries,
+        private readonly Toast $toast,
         #[AutowireIterator(LoginListener::class)]
         private readonly iterable $listeners,
     ) {
@@ -91,10 +92,7 @@ final class LoginServiceController
 
     private function back(Request $request, string $kind, TranslatableInterface $message, string $target): Response
     {
-        $session = $request->getSession();
-        if ($session instanceof FlashBagAwareSessionInterface) {
-            $session->getFlashBag()->add($kind, $message);
-        }
+        $this->toast->show($kind, $message);
 
         return $this->http->createRedirectResponse($request, $target);
     }

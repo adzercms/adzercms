@@ -6,6 +6,8 @@ namespace AdzerCMS\Shop;
 
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Ui\Money;
+use AdzerCMS\Shop\Sale\Offer;
+use AdzerCMS\Shop\Sale\Offers;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Twig\Attribute\AsTwigFunction;
 
@@ -19,6 +21,7 @@ final readonly class Cart
     public function __construct(
         private RequestStack $requests,
         private Products $products,
+        private Offers $offers,
     ) {
     }
 
@@ -26,26 +29,10 @@ final readonly class Cart
     public function lines(): array
     {
         $held = $this->held();
-        if ([] === $held) {
-            return [];
-        }
-
-        $products = [];
-        foreach ($this->products->active(array_values(array_unique(array_map(static fn (int|string $key): int => CartLine::ids((string) $key)[0], array_keys($held))))) as $product) {
-            $products[(int) $product->getId()] = $product;
-        }
-
-        $lines = [];
+        $lines = $this->read($held);
         $kept = [];
-        foreach ($held as $key => $quantity) {
-            [$id, $variant] = CartLine::ids((string) $key);
-            $product = $products[$id] ?? null;
-            $chosen = null === $variant ? null : $product?->variant($variant);
-            if (null === $product || (null === $variant ? [] !== $product->getVariants() : null === $chosen)) {
-                continue;
-            }
-            $kept[$key] = $quantity;
-            $lines[] = new CartLine((string) $key, $product, $chosen, $quantity);
+        foreach ($lines as $line) {
+            $kept[$line->offer->key()] = $line->quantity;
         }
         if ($kept !== $held) {
             $this->keep($kept);
@@ -63,52 +50,34 @@ final readonly class Cart
     /** @param list<CartLine> $lines */
     public static function total(array $lines): string
     {
-        return array_reduce($lines, static fn (string $total, CartLine $line): string => Money::add($total, $line->sum()), '0');
+        return array_reduce($lines, static fn (string $total, CartLine $line): string => null === $line->offer->terms->refusal ? Money::add($total, $line->sum()) : $total, '0');
+    }
+
+    public function pick(int $id, ?int $variant, string $quantity): CartLine|Refusal
+    {
+        return $this->raise([], $id, $variant, $quantity);
     }
 
     public function add(int $id, ?int $variant, string $quantity): CartLine|Refusal
     {
-        $product = $this->products->active([$id])[0] ?? null;
-        if (null === $product) {
-            return new Refusal(t('shop.refusal.gone'));
-        }
-        $chosen = null === $variant ? null : $product->variant($variant);
-        if ([] !== $product->getVariants() && null === $chosen) {
-            return new Refusal(t('shop.refusal.choose'));
-        }
-        $amount = self::quantity($quantity, 1);
-        if (null === $amount) {
-            return new Refusal(t('shop.refusal.quantity', ['limit' => self::LIMIT]));
-        }
+        $line = $this->raise($this->held(), $id, $variant, $quantity);
 
-        $key = CartLine::key($product, $chosen);
-        $held = $this->held();
-        $held[$key] = min(self::LIMIT, ($held[$key] ?? 0) + $amount);
-        $this->keep($held);
-
-        return new CartLine($key, $product, $chosen, $held[$key]);
+        return $line instanceof Refusal ? $line : $this->put($line->offer, $line->quantity);
     }
 
-    public function change(string $key, string $quantity): CartLine|Refusal|null
+    public function change(string $key, string $quantity, ?int $variant = null): CartLine|Refusal|null
     {
-        $line = array_find($this->lines(), static fn (CartLine $line): bool => $key === $line->key);
+        $line = self::line($this->read($this->held()), $key);
         if (null === $line) {
             return null;
         }
-        $amount = self::quantity($quantity, 0);
-        if (null === $amount) {
-            return new Refusal(t('shop.refusal.quantity', ['limit' => self::LIMIT]));
+        $product = (int) $line->offer->product->getId();
+        if (0 !== (int) $quantity && null !== $variant && Offer::join($product, $variant) !== $key) {
+            return $this->replace($key, $product, $variant, $quantity);
         }
+        $amount = self::quantity($quantity, 0, $line->offer);
 
-        $held = $this->held();
-        if (0 === $amount) {
-            unset($held[$key]);
-        } else {
-            $held[$key] = $amount;
-        }
-        $this->keep($held);
-
-        return new CartLine($key, $line->product, $line->variant, $amount);
+        return $amount instanceof Refusal ? $amount : $this->put($line->offer, $amount);
     }
 
     public function clear(): void
@@ -116,11 +85,98 @@ final readonly class Cart
         $this->keep([]);
     }
 
-    private static function quantity(string $input, int $least): ?int
+    private function replace(string $key, int $product, int $variant, string $quantity): CartLine|Refusal
+    {
+        $held = $this->held();
+        $line = $this->raise(array_diff_key($held, [$key => 0]), $product, $variant, $quantity);
+        if ($line instanceof Refusal) {
+            return $line;
+        }
+
+        $kept = [];
+        foreach ($held as $own => $amount) {
+            if ($own === $key) {
+                $kept[$line->offer->key()] = $line->quantity;
+            } elseif ($own !== $line->offer->key()) {
+                $kept[$own] = $amount;
+            }
+        }
+        $this->keep($kept);
+
+        return $line;
+    }
+
+    /** @param array<int|string, int> $held */
+    private function raise(array $held, int $id, ?int $variant, string $quantity): CartLine|Refusal
+    {
+        $key = Offer::join($id, $variant);
+        $line = self::line($this->read($held + [$key => 0]), $key);
+        if (null === $line) {
+            return new Refusal(t([] === $this->products->active([$id]) ? 'shop.refusal.gone' : 'shop.refusal.choose'));
+        }
+        if (null !== $line->offer->terms->refusal) {
+            return $line->offer->terms->refusal;
+        }
+        $amount = self::quantity($quantity, 1, $line->offer);
+
+        return $amount instanceof Refusal ? $amount : new CartLine($line->offer, min($line->offer->terms->limit, $line->quantity + $amount));
+    }
+
+    /**
+     * @param array<int|string, int> $held
+     *
+     * @return list<CartLine>
+     */
+    private function read(array $held): array
+    {
+        if ([] === $held) {
+            return [];
+        }
+
+        $products = [];
+        foreach ($this->products->active(array_values(array_unique(array_map(static fn (int|string $key): int => Offer::ids((string) $key)[0], array_keys($held))))) as $product) {
+            $products[(int) $product->getId()] = $product;
+        }
+
+        $offers = [];
+        foreach (array_keys($held) as $key) {
+            [$id, $variant] = Offer::ids((string) $key);
+            $product = $products[$id] ?? null;
+            $chosen = null === $variant ? null : $product?->variant($variant);
+            if (null !== $product && (null === $variant ? [] === $product->getVariants() : null !== $chosen)) {
+                $offers[] = new Offer($product, $chosen);
+            }
+        }
+
+        return array_map(static fn (Offer $offer): CartLine => new CartLine($offer, min($held[$offer->key()], $offer->terms->limit)), $this->offers->settle($offers));
+    }
+
+    /** @param list<CartLine> $lines */
+    private static function line(array $lines, string $key): ?CartLine
+    {
+        return array_find($lines, static fn (CartLine $line): bool => $key === $line->offer->key());
+    }
+
+    private function put(Offer $offer, int $quantity): CartLine
+    {
+        $held = $this->held();
+        if (0 === $quantity) {
+            unset($held[$offer->key()]);
+        } else {
+            $held[$offer->key()] = $quantity;
+        }
+        $this->keep($held);
+
+        return new CartLine($offer, $quantity);
+    }
+
+    private static function quantity(string $input, int $least, Offer $offer): int|Refusal
     {
         $input = trim($input);
 
-        return ctype_digit($input) && (int) $input >= $least && (int) $input <= self::LIMIT ? (int) $input : null;
+        return ctype_digit($input) && (int) $input >= $least && (int) $input <= $offer->terms->limit
+            ? (int) $input
+            : new Refusal(t('shop.refusal.quantity', ['limit' => $offer->terms->limit]));
     }
 
     /** @return array<int|string, int> */

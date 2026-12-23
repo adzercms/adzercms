@@ -6,6 +6,7 @@ namespace AdzerCMS\Shop\Tests;
 
 use AdzerCMS\Balance\Repository\LedgerEntryRepository;
 use AdzerCMS\Balance\Tests\Balances;
+use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Account\Status;
 use AdzerCMS\Core\Entity\Notice;
@@ -14,9 +15,12 @@ use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\Delivery;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Core\Ui\PublicForm;
-use AdzerCMS\Payments\Entity\Payment;
 use AdzerCMS\Payments\PaymentStatus;
+use AdzerCMS\Shop\Cart;
+use AdzerCMS\Shop\CartLine;
+use AdzerCMS\Shop\Checkout;
 use AdzerCMS\Shop\Entity\Order;
+use AdzerCMS\Shop\Entity\OrderItem;
 use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\OrderEntry;
 use AdzerCMS\Shop\OrderStatus;
@@ -29,6 +33,7 @@ use AdzerCMS\Shop\Tests\Fixture\Till;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpFoundation\Request;
 use Twig\Environment;
 
 use function Symfony\Component\Translation\t;
@@ -41,6 +46,7 @@ final class CheckoutTest extends ShopTestCase
 
     private const CART = '/shop/cart';
     private const ORDER = '/shop/order';
+    private const FORM = 'form[action="/shop/order"]';
 
     private Product $mug;
 
@@ -76,6 +82,59 @@ final class CheckoutTest extends ShopTestCase
             [$order->getStatus(), $order->getPhone(), $order->getEmail(), $order->getReceipt(), $order->getPointKey(), $order->getPointAddress(), $order->getAddress(), $order->getDeliveryPrice(), $order->getTotal(), $order->getComment()],
         );
         self::assertSame(self::phrase('shop.cart.empty'), $this->arrive(self::CART)->filter('.empty-state')->text());
+    }
+
+    #[Group('ACMS-SHOP-0133')]
+    #[Group('ACMS-US-0042')]
+    public function testRepeatedFormLeadsToThePaymentOfItsOrder(): void
+    {
+        self::till()->ready = true;
+        $this->configure([ShopSettings::PICKUP => '1', ShopSettings::ONLINE => '1']);
+        $this->fill(1);
+        $form = $this->arrive(self::CART)->filter(self::FORM)->form();
+        $page = $this->submitWith($form, ['name' => 'Анна', 'phone' => '12']);
+        self::assertResponseStatusCodeSame(422);
+        $form = $page->filter(self::FORM)->form();
+        $typed = ['phone' => '89991234567', 'payment' => 'online.card'];
+
+        $this->submitWith($form, $typed);
+        $order = $this->em->getRepository(Order::class)->findOneBy([]) ?? self::fail('the order is taken');
+        $payment = '/payment/'.$this->billed($order)->getNumber();
+        self::assertResponseRedirects($payment, 303);
+
+        $this->fill(1);
+        $this->submitWith($form, $typed);
+        self::assertResponseRedirects($payment, 303);
+        self::assertSame(1, $this->em->getRepository(Order::class)->count());
+        self::assertCount(1, $this->arrive(self::CART)->filter(self::FORM), 'the cart filled after the order stays');
+    }
+
+    #[Group('ACMS-SHOP-0132')]
+    #[Group('ACMS-SHOP-0133')]
+    public function testModuleTakesOrderOfItsOwnPositionPastTheCart(): void
+    {
+        $this->configure([ShopSettings::PICKUP => '1', ShopSettings::ON_RECEIPT => '1']);
+        $this->fill(1);
+        $cart = self::service(Cart::class);
+        $checkout = self::service(Checkout::class);
+
+        $refusal = $cart->pick((int) $this->mug->getId(), null, '1');
+        self::assertInstanceOf(Refusal::class, $refusal);
+        self::assertSame(self::phrase('shop.refusal.choose'), self::phrase($refusal->reason));
+        $line = $cart->pick((int) $this->mug->getId(), $this->mug->getVariants()[0]->getId(), '3');
+        self::assertInstanceOf(CartLine::class, $line);
+
+        $form = $checkout->form([$line], null);
+        self::assertSame('1351.50', $form['total']);
+        $request = Request::create('/', 'POST', ['name' => 'Анна', 'phone' => '89991234567', 'key' => $form['key']]);
+        $order = $checkout->take($request, null, [$line]);
+        self::assertInstanceOf(Order::class, $order);
+        self::assertSame([[3, '450.50']], array_map(static fn (OrderItem $item): array => [$item->getQuantity(), $item->getPrice()], $order->getItems()));
+
+        $repeated = $checkout->take($request, null, [$line]);
+        self::assertInstanceOf(Order::class, $repeated);
+        self::assertSame([$order->getId(), 1], [$repeated->getId(), $this->em->getRepository(Order::class)->count()], 'two forms sent at once give one order');
+        self::assertSame('1', $this->arrive(self::CART)->filter('input[name="quantity"]')->attr('value'), 'the cart keeps its own');
     }
 
     #[Group('ACMS-SHOP-0012')]
@@ -184,7 +243,7 @@ final class CheckoutTest extends ShopTestCase
         $this->post(self::ORDER, ['name' => 'Анна', 'phone' => '89991234567', 'email' => 'anna@example.test', 'address' => 'Мира, 5', 'payment' => 'online.sbp']);
 
         $order = $this->em->getRepository(Order::class)->findOneBy([]) ?? self::fail('the order is taken');
-        $payment = $this->em->find(Payment::class, $order->getPaymentId()) ?? self::fail('the order is billed');
+        $payment = $this->billed($order);
         $page = 'http://localhost'.self::ORDER.'/'.$order->getKey();
         self::assertResponseRedirects('/payment/'.$payment->getNumber(), 303);
         $this->client->followRedirect();
@@ -225,7 +284,7 @@ final class CheckoutTest extends ShopTestCase
         $awaiting = $this->announced();
         self::assertCount(1, $awaiting, 'an order awaiting payment reaches nobody');
 
-        $payment = $this->em->find(Payment::class, $online->getPaymentId()) ?? self::fail('the order is billed');
+        $payment = $this->billed($online);
         $till->outcome = PaymentStatus::Confirmed;
         $this->client->request('GET', '/payment/'.$payment->getNumber().'/return');
 
@@ -254,14 +313,14 @@ final class CheckoutTest extends ShopTestCase
         $this->fill(1);
         $this->post(self::ORDER, ['name' => 'Анна', 'phone' => '89991234567', 'payment' => 'online.card']);
         $order = $this->em->getRepository(Order::class)->findOneBy([]) ?? self::fail('the order is taken');
-        $first = $this->em->find(Payment::class, $order->getPaymentId()) ?? self::fail('the order is billed');
+        $first = $this->billed($order);
 
         $till->outcome = $outcome;
         $this->client->request('GET', '/payment/'.$first->getNumber().'/return');
         $this->client->submit($this->client->followRedirect()->filter('form[action$="/pay"]')->form());
 
         $order = $this->reread($order);
-        $payment = $this->em->find(Payment::class, $order->getPaymentId()) ?? self::fail('the order is billed');
+        $payment = $this->billed($order);
         self::assertResponseRedirects('/payment/'.$payment->getNumber(), 303);
         self::assertSame([$same, 'card'], [$payment->getNumber() === $first->getNumber(), $payment->getMethod()]);
     }
@@ -319,6 +378,7 @@ final class CheckoutTest extends ShopTestCase
         $this->configure([ShopSettings::PICKUP => '1', ShopSettings::BALANCE => '1', ShopSettings::ON_RECEIPT => '1']);
         $this->fill(2);
         self::assertSame([], $this->ways(), 'a visitor pays on receipt only');
+        self::assertSame(self::phrase('shop.refusal.balance'), $this->arrive(self::CART)->filter('form[action="'.self::ORDER.'"] a[href="/payment"]')->text());
 
         $buyer = $this->record('79990000021');
         $this->fund($buyer, '1000');
@@ -329,7 +389,7 @@ final class CheckoutTest extends ShopTestCase
         $this->post(self::ORDER, ['name' => 'Анна', 'phone' => '89991234567', 'payment' => 'balance']);
 
         $order = $this->em->getRepository(Order::class)->findOneBy([]) ?? self::fail('the order is taken');
-        self::assertSame([OrderStatus::New, true, $buyer->getId()], [$order->getStatus(), $order->isPaid(), $order->getPayer()?->getId()]);
+        self::assertSame([OrderStatus::New, true, $buyer->getId()], [$order->getStatus(), $order->isPaid(), $order->getBuyer()?->getId()]);
         self::assertContains(self::phrase('shop.payment.balance').', '.self::phrase('shop.order.paid'), $this->client->followRedirect()->filter('.info-value')->each(static fn (Crawler $value): string => $value->text()));
         self::assertSame('99.00', $this->account($buyer)->getBalance());
         $entry = self::service(LedgerEntryRepository::class)->findOneBy(['kind' => OrderEntry::Purchase->key()]) ?? self::fail('the purchase is in the history');

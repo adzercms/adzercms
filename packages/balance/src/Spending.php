@@ -46,15 +46,21 @@ final readonly class Spending
             : null;
     }
 
-    /** @param \Closure(): Subject $purchase */
-    public function spend(User $user, LedgerKind $kind, string $amount, \Closure $purchase): ?Refusal
+    /**
+     * @param \Closure(): Subject     $purchase
+     * @param (\Closure(): void)|null $spent
+     */
+    public function spend(User $user, LedgerKind $kind, string $amount, \Closure $purchase, ?\Closure $spent = null): ?Refusal
     {
-        $refusal = $this->em->wrapInTransaction(function () use ($user, $kind, $amount, $purchase): ?Refusal {
+        $refusal = $this->em->wrapInTransaction(function () use ($user, $kind, $amount, $purchase, $spent): ?Refusal {
             $this->ledger->lock($user);
             $refusal = $this->shortage($user, $amount);
             if (null === $refusal) {
                 $subject = $purchase();
                 $this->ledger->record($user, $kind, Money::sub('0', $amount), $subject->description, subject: $subject->id);
+                if (null !== $spent) {
+                    $spent();
+                }
             }
 
             return $refusal;

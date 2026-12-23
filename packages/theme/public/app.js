@@ -1,4 +1,6 @@
+import 'adzercms/anchors';
 import 'adzercms/dialogs';
+import {conditions} from 'adzercms/conditions';
 import htmx from 'htmx.org';
 import Sortable from 'sortablejs';
 import {showToasts} from 'adzercms/toasts';
@@ -158,14 +160,17 @@ document.addEventListener('input', event => {
 
     if (field.dataset.mirror) {
         field.dataset.own = field.value === form.elements[field.dataset.mirror]?.value ? '' : '1';
-    } else {
-        form.querySelectorAll(`[data-mirror="${CSS.escape(field.name)}"]`).forEach(follower => {
-            if (follows(follower, field)) {
-                follower.value = field.value;
-            }
-        });
+
+        return;
     }
-    conditionals(form);
+
+    const followers = [...form.querySelectorAll(`[data-mirror="${CSS.escape(field.name)}"]`)].filter(follower => follows(follower, field));
+    if (followers.length) {
+        followers.forEach(follower => {
+            follower.value = field.value;
+        });
+        conditions(form);
+    }
 });
 
 ['click', 'auxclick'].forEach(type => document.addEventListener(type, event => {
@@ -182,48 +187,6 @@ document.addEventListener('input', event => {
 
     event.target.form.querySelectorAll('.amounts button').forEach(button => button.classList.remove('active'));
 });
-
-const FIELDS = 'input, select, textarea';
-const switchedOff = field => field.closest('[data-when][hidden]') !== null;
-
-const liveValue = (fields, name) => {
-    const found = fields?.[name];
-    const named = found instanceof RadioNodeList ? [...found] : found ? [found] : [];
-
-    return named.find(field => !switchedOff(field) && (!['checkbox', 'radio'].includes(field.type) || field.checked))?.value ?? '';
-};
-
-const holds = (fields, condition) => {
-    const [, name, sign, expected] = condition.match(/^([^=~]+)([=~])(.*)$/);
-    const value = liveValue(fields, name);
-
-    return sign === '~' ? new RegExp(expected).test(value) : expected.split('|').includes(value);
-};
-
-const conditionals = scope => {
-    const nodes = [...scope.querySelectorAll('[data-when]')];
-    let changed = true;
-
-    for (let pass = 0; changed && pass <= nodes.length; pass++) {
-        changed = false;
-        nodes.forEach(node => {
-            const fields = node.closest('form')?.elements;
-            const hidden = !node.dataset.when.split(';').some(set => set.split('&').every(condition => holds(fields, condition)));
-            changed ||= node.hidden !== hidden;
-            node.hidden = hidden;
-        });
-    }
-
-    nodes.flatMap(node => [node, ...node.querySelectorAll(FIELDS)]).filter(field => field.matches(FIELDS)).forEach(field => {
-        if (switchedOff(field) && !field.disabled) {
-            field.disabled = true;
-            field.dataset.whenOff = '';
-        } else if (!switchedOff(field) && field.dataset.whenOff !== undefined) {
-            field.disabled = false;
-            delete field.dataset.whenOff;
-        }
-    });
-};
 
 const STEP = '[data-step]';
 const stepsOf = form => [...form.querySelectorAll(STEP)].filter(step => !step.hidden);
@@ -348,7 +311,7 @@ const steppers = scope => [scope, ...scope.querySelectorAll('form[data-steps]')]
     .filter(node => node.matches?.('form[data-steps]'))
     .forEach(form => {
         const step = restoreDraft(form);
-        conditionals(form);
+        conditions(form);
         showStep(form, form.dataset.stepOpen ?? step);
     });
 
@@ -453,13 +416,11 @@ document.addEventListener('change', event => {
         const [name, value] = preset.split('=');
         if (form.elements[name]) {
             form.elements[name].value = value;
+            conditions(form);
         }
     }
-    if (form) {
-        conditionals(form);
-        if (form.matches('[data-steps]')) {
-            showStep(form, form.dataset.stepAt);
-        }
+    if (form?.matches('[data-steps]')) {
+        showStep(form, form.dataset.stepAt);
     }
 });
 
@@ -1027,7 +988,7 @@ const enhance = scope => {
     scope.querySelectorAll('.table-responsive').forEach(list => lists.observe(list));
     seen(scope);
     editors(scope);
-    conditionals(scope);
+    conditions(scope);
     steppers(scope);
     arrange(scope);
     photos(scope);

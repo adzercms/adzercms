@@ -72,6 +72,7 @@ How to connect the database, create an administrator and turn on the scheduler i
 - [Installation](docs/installation.md)
 - [Modules: enabling and settings](docs/modules.md)
 - [Writing your own module](docs/module-development.md)
+- [Extending the shop](packages/shop/docs/extending.md)
 - [Publishing an extension in the catalog](packages/extensions/docs/publishing.md)
 - [Engine development](docs/engine-development.md)
 

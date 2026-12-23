@@ -219,6 +219,44 @@ final class TBankTest extends SchemaTestCase
         self::assertStringContainsString('Amount is out of the SBP range', self::phrase($refusal->reason));
     }
 
+    #[Group('ACMS-PAY-0062')]
+    #[Group('ACMS-PAY-0063')]
+    #[TestWith(['CONFIRMED', 'REFUNDED', PaymentStatus::Refunded])]
+    #[TestWith(['CONFIRMED', 'ASYNC_REFUNDING', PaymentStatus::Refunding])]
+    #[TestWith(['REFUNDED', null, PaymentStatus::Refunded])]
+    #[TestWith(['ASYNC_REFUNDING', null, PaymentStatus::Refunding])]
+    public function testRoundReturnsTheWholePaymentAndAsksTheBankOnce(string $state, ?string $answer, PaymentStatus $status): void
+    {
+        $this->respond(['GetState' => ['Success' => true, 'Status' => $state], 'Cancel' => ['Success' => true, 'Status' => $answer]]);
+        $payment = $this->refunding();
+
+        self::assertSame(Command::SUCCESS, self::command('adzercms:payments')->execute([]));
+
+        self::assertSame($status, $this->reread($payment)->getStatus());
+        if (null === $answer) {
+            self::assertArrayNotHasKey('Cancel', $this->requests);
+        } else {
+            self::assertSame(['TerminalKey', 'PaymentId', 'Token'], array_keys($this->sent('Cancel')), 'neither an amount nor a receipt: the bank returns all of it by the receipt of the payment');
+            self::assertSame('900001', $this->sent('Cancel')['PaymentId']);
+        }
+    }
+
+    #[Group('ACMS-PAY-0010')]
+    #[Group('ACMS-PAY-0062')]
+    public function testRefusedRefundWaitsForTheNextRoundAndIsNotConfirmedAgain(): void
+    {
+        $this->respond(['GetState' => ['Success' => true, 'Status' => 'CONFIRMED'], 'Cancel' => ['Success' => false, 'Details' => 'Not enough money']]);
+        $payment = $this->refunding();
+        $round = self::command('adzercms:payments');
+
+        self::assertSame(Command::FAILURE, $round->execute([]));
+        self::assertStringContainsString($payment->getNumber().' — Not enough money', $round->getDisplay());
+
+        $this->notify($payment, 'CONFIRMED');
+        self::assertSame(PaymentStatus::Refunding, $this->reread($payment)->getStatus());
+        self::assertSame([], $this->events);
+    }
+
     #[Group('ACMS-PAY-0002')]
     #[Group('ACMS-PAY-0003')]
     #[Group('ACMS-PAY-0020')]
@@ -607,6 +645,15 @@ final class TBankTest extends SchemaTestCase
     {
         $payment = $this->order($amount)->setOperationId($operation);
         $this->em->flush();
+
+        return $payment;
+    }
+
+    private function refunding(): Payment
+    {
+        $payment = $this->registered('500.00', '900001')->confirm('500.00', null);
+        $this->em->flush();
+        self::assertTrue(self::service(PaymentService::class)->refund($payment));
 
         return $payment;
     }

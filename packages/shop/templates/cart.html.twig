@@ -6,4 +6,5 @@
 
 {% block page %}
 {% include '@Shop/_cart.html.twig' %}
+{% for part in fragments(constant('AdzerCMS\\Shop\\Place\\Places::CART')) %}{% include part.template with part.context only %}{% endfor %}
 {% endblock %}

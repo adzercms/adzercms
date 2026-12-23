@@ -1,4 +1,1 @@
-{% include '@Theme/_tabs.html.twig' with {tabs: [
-    {label: 'shop.tab.products', count: counts.products, href: path('admin_shop_products'), active: app.current_route == 'admin_shop_products'},
-    {label: 'shop.tab.categories', count: counts.categories, href: path('admin_shop_categories'), active: app.current_route == 'admin_shop_categories'},
-]} only %}
+{% include '@Theme/_tabs.html.twig' with {tabs: shop_product_tabs(active)} only %}

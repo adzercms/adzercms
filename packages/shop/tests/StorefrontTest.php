@@ -9,9 +9,12 @@ use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\Queries;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Shop\Cart;
+use AdzerCMS\Shop\Controller\StorefrontController;
 use AdzerCMS\Shop\Entity\Category;
 use AdzerCMS\Shop\Entity\Product;
+use AdzerCMS\Shop\Place\Places;
 use AdzerCMS\Shop\Products;
+use AdzerCMS\Shop\Tests\Fixture\Weights;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\DomCrawler\Crawler;
@@ -52,7 +55,7 @@ final class StorefrontTest extends ShopTestCase
         $page = $this->arrive(self::SHOP);
 
         self::assertSame(
-            [['Кружки', '#category-'.$this->mugs->getId()], ['Чашки', '#category-'.$cups->getId()]],
+            [['Кружки', self::SHOP.'/category/'.$this->mugs->getId()], ['Чашки', self::SHOP.'/category/'.$cups->getId()]],
             $page->filter('nav.tabs a')->each(static fn (Crawler $link): array => [$link->text(), $link->attr('href')]),
         );
         self::assertSame(
@@ -69,6 +72,56 @@ final class StorefrontTest extends ShopTestCase
         self::assertSame(self::phrase('shop.price.from')."\u{a0}".self::sum('450'), $card->filter('.offer-price')->text());
         self::assertCount(0, $card->filter('form'));
         self::assertSame('/shop/'.$tall->getId(), $card->filter('.offer-actions a')->attr('href'));
+    }
+
+    #[Group('ACMS-SHOP-0044')]
+    #[Group('ACMS-US-0042')]
+    public function testCategoryPageShowsProductsOfItsBranchAndLinksNestedOnes(): void
+    {
+        $travel = $this->category('Походные', 2, $this->mugs);
+        $steel = $this->category('Стальные', 3, $travel);
+        $empty = $this->category('Пустые', 4, $this->mugs);
+        $hidden = $this->category('Снятые', 5);
+        $this->product($this->mugs, 'Кружка', '300');
+        $this->product($steel, 'Термокружка', '900');
+        $this->product($hidden, 'Снятая', '100', active: false);
+
+        $page = $this->arrive(self::SHOP.'/category/'.$this->mugs->getId());
+        self::assertSame('Кружки', $page->filter('h1')->text());
+        self::assertSame([['Походные', self::SHOP.'/category/'.$travel->getId()]], $page->filter('nav.tabs a')->each(static fn (Crawler $link): array => [$link->text(), $link->attr('href')]));
+        self::assertSame(['Кружка', 'Термокружка'], $page->filter('.offer-title')->each(static fn (Crawler $title): string => $title->text()));
+        self::assertSame(['Стальные'], $page->filter('h2')->each(static fn (Crawler $title): string => $title->text()), 'the products of the category itself go under its page title');
+
+        [$collection, $trail] = self::graph($this->arrive(self::SHOP.'/category/'.$steel->getId()));
+        $links = array_map(static fn (Category $step): string => self::absolute('shop_category', ['id' => $step->getId()]), [$this->mugs, $travel, $steel]);
+        self::assertSame(['CollectionPage', 'Стальные', $links[2]], [$collection['@type'], $collection['name'], $collection['url']]);
+        self::assertSame([[2, self::absolute('shop')], [3, $links[0]], [4, $links[1]], [5, $links[2]]], self::links($trail));
+
+        foreach ([$empty->getId(), $hidden->getId(), (int) $hidden->getId() + 1] as $id) {
+            $this->client->request('GET', self::SHOP.'/category/'.$id);
+            self::assertResponseStatusCodeSame(404);
+        }
+    }
+
+    #[Group('ACMS-SHOP-0007')]
+    #[Group('ACMS-SHOP-0044')]
+    #[Group('ACMS-US-0042')]
+    public function testCatalogGoesByPages(): void
+    {
+        foreach (range(1, StorefrontController::SIZE + 1) as $number) {
+            $this->product($this->mugs, 'Кружка '.$number, null, ['S' => '100', 'L' => '200'], position: $number);
+        }
+
+        foreach ([self::SHOP, self::SHOP.'/category/'.$this->mugs->getId()] as $address) {
+            $page = $this->arrive($address);
+            self::assertCount(StorefrontController::SIZE, $page->filter('.offer-title'));
+            $next = $page->filter('.pager a')->last()->attr('href');
+            self::assertSame($address.'?page=2', $next);
+
+            self::assertSame(['Кружка '.(StorefrontController::SIZE + 1)], $this->arrive($next)->filter('.offer-title')->each(static fn (Crawler $title): string => $title->text()));
+            $this->client->request('GET', $address.'?page=3');
+            self::assertResponseStatusCodeSame(404);
+        }
     }
 
     #[Group('ACMS-SHOP-0035')]
@@ -108,6 +161,34 @@ final class StorefrontTest extends ShopTestCase
             ]),
         );
         self::assertSame('1', $page->filter('input[name="quantity"]')->attr('value'));
+    }
+
+    #[Group('ACMS-SHOP-0082')]
+    #[Group('ACMS-SHOP-0109')]
+    public function testModuleAddsItsPartsToCardsAndProductPage(): void
+    {
+        $low = $this->product($this->mugs, 'Низкая', '300', position: 1);
+        $this->product($this->mugs, 'Высокая', '500', position: 2);
+        $this->product($this->category('Чашки', 2), 'Чашка', '200');
+        $weights = self::service(Weights::class);
+        $weights->ready = true;
+
+        $page = $this->arrive(self::SHOP);
+        self::assertSame([3], $weights->asked, 'a module gives the parts of all the cards of a page by one call');
+        self::assertSame('card', $page->filter('.offer-card input[name="part"]')->attr('value'));
+        self::assertCount(1, $page->filter('input[name="part"]'));
+
+        $parts = static fn (Crawler $page): array => $page->filter('input[name="part"]')->each(static fn (Crawler $part): ?string => $part->attr('value'));
+        $weights->place = Places::CART;
+        self::assertSame([Places::CART.' '], $parts($this->arrive(self::SHOP.'/cart')));
+        foreach ([Places::PRODUCT, Places::PRODUCT_AFTER, Places::PRODUCT_BUY] as $place) {
+            $weights->place = $place;
+            $page = $this->arrive(self::SHOP.'/'.$low->getId());
+            self::assertSame([$place.' '.$low->getId()], $parts($page));
+        }
+        self::assertCount(1, $page->filter('form[action="/shop/cart"] input[name="part"]'), 'the place beside the button sends the form of the product');
+        $schema = self::graph($page)[0];
+        self::assertSame(['Низкая', 'Низкая'], [$schema['name'], $schema['weight']], 'a module adds to the product and does not replace the properties of the shop');
     }
 
     #[Group('ACMS-SHOP-0008')]
@@ -244,7 +325,7 @@ final class StorefrontTest extends ShopTestCase
 
         $page = $this->arrive('/shop/'.$tall->getId());
         [$product, $trail] = self::graph($page);
-        $category = self::absolute('shop').'#category-'.$this->mugs->getId();
+        $category = self::absolute('shop_category', ['id' => $this->mugs->getId()]);
         self::assertSame([[2, self::absolute('shop')], [3, $category], [4, self::absolute('shop_product', ['id' => $tall->getId()])]], self::links($trail));
         self::assertSame(
             [[self::phrase('shop.storefront.title'), self::absolute('shop')], ['Кружки', $category], ['Высокая', null]],
@@ -262,9 +343,11 @@ final class StorefrontTest extends ShopTestCase
     }
 
     #[Group('ACMS-SHOP-0008')]
-    public function testSitemapListsActiveProductPages(): void
+    #[Group('ACMS-SHOP-0044')]
+    public function testSitemapListsPagesOfActiveProductsAndTheirCategories(): void
     {
         $this->configure([Indexing::NAME => '1']);
+        $this->category('Пустая', 2);
         $shown = $this->product($this->mugs, 'Низкая', '300');
         $this->product($this->mugs, 'Снятая', '100', active: false);
 
@@ -273,7 +356,7 @@ final class StorefrontTest extends ShopTestCase
         $sitemap->registerXPathNamespace('s', 'http://www.sitemaps.org/schemas/sitemap/0.9');
         $shop = array_values(array_filter(array_map(strval(...), $sitemap->xpath('//s:loc') ?: []), static fn (string $loc): bool => str_starts_with($loc, self::absolute('shop'))));
 
-        self::assertSame([self::absolute('shop'), self::absolute('shop_product', ['id' => $shown->getId()])], $shop);
+        self::assertSame([self::absolute('shop'), self::absolute('shop_category', ['id' => $this->mugs->getId()]), self::absolute('shop_product', ['id' => $shown->getId()])], $shop);
         self::assertNotSame([], $sitemap->xpath(\sprintf('//s:url[s:loc="%s"]/s:lastmod', self::absolute('shop_product', ['id' => $shown->getId()]))));
         $this->client->request('GET', '/robots.txt');
         self::assertStringNotContainsString('Disallow: /shop/photo', (string) $this->client->getResponse()->getContent());
@@ -302,7 +385,7 @@ final class StorefrontTest extends ShopTestCase
     {
         return $this->arrive(self::CART)->filter('tbody tr')->each(static fn (Crawler $line): array => [
             $line->filter('td a')->text(),
-            $line->filter('td .muted')->text(''),
+            $line->filter('td .muted, option[selected]')->text(''),
             $line->filter('td')->eq(1)->text(),
             (string) $line->filter('input[name="quantity"][type="number"]')->attr('value'),
             $line->filter('td')->eq(3)->text(),

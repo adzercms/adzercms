@@ -8,6 +8,14 @@
             <label class="field-wide">{{ 'shop.column.name'|trans }}
                 <input type="text" name="name" value="{{ name }}" maxlength="{{ constant('AdzerCMS\\Shop\\Entity\\Category::NAME') }}" required>
             </label>
+            <label class="field-wide">{{ 'shop.field.parent'|trans }}
+                <select name="parent">
+                    <option value="">{{ 'shop.category.top'|trans }}</option>
+                    {% for parent in parents %}
+                        <option value="{{ parent.id }}" {{ chosen == parent.id ? 'selected' }}>{{ parent.title }}</option>
+                    {% endfor %}
+                </select>
+            </label>
         </div>
         <button type="submit">{{ 'core.action.save'|trans }}</button>
     </form>

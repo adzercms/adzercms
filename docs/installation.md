@@ -143,7 +143,8 @@ Jobs of the core:
 
 Jobs of the modules, if the modules are enabled:
 
-- `adzercms:payments`, every 5 minutes — checks the status of unfinished payments with the payment service, cancels stale ones and sends closing receipts
+- `adzercms:payments`, every 5 minutes — checks the status of unfinished payments with the payment service, cancels stale ones, returns the money of refunded ones and sends closing receipts
+- `adzercms:shop`, every 5 minutes — cancels orders past their term of payment
 - `adzercms:bank`, every 10 minutes — reads the bank statement and marks invoices as paid
 - `adzercms:invoices`, daily at 3:10 — cancels invoices past their term of payment
 - `adzercms:mailing`, every minute — sends the queued mailings outside quiet hours

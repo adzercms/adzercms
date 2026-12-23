@@ -3,33 +3,45 @@
     {% block content %}
         {% if product.photos is not empty %}
             <div class="photos">
-                {% for photo in product.photos %}<img src="{{ path('shop_photo', {name: photo.file}) }}" alt="{{ product.name }}" {% if not loop.first %}loading="lazy"{% endif %}>{% endfor %}
+                {% for photo in product.photos %}<img src="{{ shop_photo(photo.file) }}" alt="{{ product.name }}" {% if not loop.first %}loading="lazy"{% endif %}>{% endfor %}
             </div>
         {% endif %}
         {% if product.description %}<p class="page-lead">{{ product.description|nl2br }}</p>{% endif %}
+        {% for part in fragments(constant('AdzerCMS\\Shop\\Place\\Places::PRODUCT'), product.id) %}{% include part.template with part.context only %}{% endfor %}
+        {% import '@Theme/_refusal.html.twig' as refusal %}
+        {% set sold = offers|filter(offer => not offer.terms.refusal) %}
         <form method="post" action="{{ path('shop_cart_add') }}">
             {{ back_field() }}
             <input type="hidden" name="product" value="{{ product.id }}">
             {% if product.variants is empty %}
-                <div class="offer-price">{{ product.price|precise }}</div>
+                {% set offer = offers|first %}
+                <div class="offer-price">{{ offer.price|precise }}</div>
+                {% if offer.terms.refusal %}<p>{{ refusal.linked(offer.terms.refusal) }}</p>{% endif %}
             {% else %}
                 <fieldset class="choices">
                     <legend>{{ 'shop.field.variant'|trans }}</legend>
-                    {% for variant in product.variants %}
+                    {% for offer in offers %}
                         <label>
-                            <input type="radio" name="variant" value="{{ variant.id }}" {{ loop.first ? 'checked' }} required>
-                            <span>{{ variant.name }}</span>
-                            <span class="muted">{{ variant.price|precise }}</span>
+                            <input type="radio" name="variant" value="{{ offer.variant.id }}" {{ offer is same as(sold|first) ? 'checked' }} {{ offer.terms.refusal ? 'disabled' }} required>
+                            <span>{{ offer.variant.name }}</span>
+                            <span class="muted">{% if offer.terms.refusal %}{{ refusal.linked(offer.terms.refusal) }}{% else %}{{ offer.price|precise }}{% endif %}</span>
                         </label>
                     {% endfor %}
                 </fieldset>
             {% endif %}
-            <div class="inline-action">
-                <label>{{ 'shop.field.quantity'|trans }}
-                    <input type="number" name="quantity" value="1" min="1" max="{{ constant('AdzerCMS\\Shop\\Cart::LIMIT') }}" required>
-                </label>
-                <button class="button" type="submit">{{ 'shop.cart.add'|trans }}</button>
-            </div>
+            {% if sold is not empty %}
+                {% set limit = max(sold|map(offer => offer.terms.limit)) %}
+                <div class="inline-action">
+                    {% if limit > 1 %}
+                        <label>{{ 'shop.field.quantity'|trans }}
+                            <input type="number" name="quantity" value="1" min="1" max="{{ limit }}" required>
+                        </label>
+                    {% endif %}
+                    <button class="button" type="submit">{{ 'shop.cart.add'|trans }}</button>
+                    {% for part in fragments(constant('AdzerCMS\\Shop\\Place\\Places::PRODUCT_BUY'), product.id) %}{% include part.template with part.context only %}{% endfor %}
+                </div>
+            {% endif %}
         </form>
     {% endblock %}
 {% endembed %}
+{% for part in fragments(constant('AdzerCMS\\Shop\\Place\\Places::PRODUCT_AFTER'), product.id) %}{% include part.template with part.context only %}{% endfor %}

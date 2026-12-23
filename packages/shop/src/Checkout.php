@@ -10,7 +10,14 @@ use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Core\Ui\PublicForm;
 use AdzerCMS\Shop\Entity\Order;
-use Doctrine\ORM\EntityManagerInterface;
+use AdzerCMS\Shop\Payment\OfferedPayment;
+use AdzerCMS\Shop\Payment\PaymentOffers;
+use AdzerCMS\Shop\Payment\PaymentWays;
+use AdzerCMS\Shop\Payment\Pledge;
+use AdzerCMS\Shop\Payment\Purchase;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\Request;
 
 use function Symfony\Component\Translation\t;
@@ -26,57 +33,88 @@ final readonly class Checkout
     public const PAYMENT = 'payment';
     public const COMMENT = 'comment';
     public const FORM = 'form';
+    public const FIELDS = 'fields';
+    public const KEY = 'key';
 
     public function __construct(
-        private Cart $cart,
         private ShopSettings $settings,
-        private EntityManagerInterface $em,
         private PublicForm $form,
-        private OrderPayments $paying,
         private Orders $orders,
-        private OrderBalance $funds,
+        private PaymentWays $ways,
+        private Settlement $settlement,
+        private ManagerRegistry $managers,
     ) {
     }
 
-    /** @param list<CartLine> $lines */
-    public function closed(?User $user, array $lines): ?Refusal
+    public function placed(Request $request): ?Order
     {
-        return match (true) {
-            [] === $this->settings->receipts() => new Refusal(t('shop.refusal.no_receipt')),
-            [] === $this->payments($user, $lines) => $this->funds->closed() ?? new Refusal(t('shop.refusal.no_payment')),
-            default => null,
-        };
+        $key = self::key($request->request);
+
+        return null === $key ? null : $this->managers->getRepository(Order::class)->findOneBy(['key' => $key]);
+    }
+
+    /**
+     * @param list<CartLine>                                $lines
+     * @param InputBag<bool|float|int|string>|null          $input
+     * @param array<string, Refusal|array<string, Refusal>> $refusals
+     *
+     * @return array<string, mixed>
+     */
+    public function form(array $lines, ?User $user, ?InputBag $input = null, array $refusals = []): array
+    {
+        $total = Cart::total($lines);
+        $delivery = $this->settings->deliveryPrice();
+        $purchase = $this->purchase($user, $lines, $input);
+        $offers = $this->ways->offer($purchase);
+
+        return [
+            'lines' => $lines,
+            'total' => $total,
+            'charged' => null === $delivery ? null : Money::add($total, $delivery),
+            'closed' => $this->closed($lines, $offers),
+            'receipts' => $this->receipts($lines),
+            'payments' => $offers->payments,
+            'unavailable' => $offers->refusals,
+            'mailed' => $purchase->handsOver(),
+            'points' => $this->settings->points(),
+            'delivery' => $delivery,
+            'input' => $input?->all() ?? self::known($user),
+            'key' => (null === $input ? null : self::key($input)) ?? Order::newKey(),
+            'refusals' => $refusals,
+        ];
     }
 
     /**
      * @param list<CartLine> $lines
      *
-     * @return list<PaymentChoice>
+     * @return Order|array<string, Refusal|array<string, Refusal>>|null
      */
-    public function payments(?User $user, array $lines): array
+    public function take(Request $request, ?User $user, array $lines): Order|array|null
     {
-        $delivery = \in_array(Receipt::Pickup, $this->settings->receipts(), true) ? null : $this->settings->deliveryPrice();
-
-        return array_values(array_filter([...$this->settings->payments(), $this->funds->choice($user, Money::add(Cart::total($lines), $delivery ?? '0'))]));
-    }
-
-    /** @return Order|array<string, Refusal>|null */
-    public function take(Request $request, ?User $user): Order|array|null
-    {
-        $input = $request->request;
-        if (PublicForm::trapped($input)) {
+        if (PublicForm::trapped($request->request)) {
             return null;
         }
+        $taken = $this->accept($request, $user, $lines);
 
-        $lines = $this->cart->lines();
-        $closed = [] === $lines ? new Refusal(t('shop.refusal.empty')) : $this->closed($user, $lines);
-        if (null !== $closed) {
-            return [self::FORM => $closed];
+        return $taken instanceof Order ? $taken : $this->placed($request) ?? $taken;
+    }
+
+    /**
+     * @param list<CartLine> $lines
+     *
+     * @return Order|array<string, Refusal|array<string, Refusal>>
+     */
+    private function accept(Request $request, ?User $user, array $lines): Order|array
+    {
+        $input = $request->request;
+        $offers = $this->ways->offer($this->purchase($user, $lines, $input));
+        $closed = [] === $lines ? [new Refusal(t('shop.refusal.empty'))] : $this->closed($lines, $offers);
+        if ([] !== $closed) {
+            return [self::FORM => $closed[0]];
         }
 
-        $receipt = self::chosen($this->settings->receipts(), $input->getString(self::RECEIPT), static fn (Receipt $receipt): string => $receipt->value);
-        $payment = self::chosen($this->payments($user, $lines), $input->getString(self::PAYMENT), static fn (PaymentChoice $choice): string => $choice->value());
-        $payer = PaymentMethod::Balance === $payment?->method ? $user : null;
+        $receipt = self::chosen($this->receipts($lines), $input->getString(self::RECEIPT), static fn (Receipt $receipt): string => $receipt->value);
+        $payment = self::chosen($offers->payments, $input->getString(self::PAYMENT), static fn (OfferedPayment $payment): string => $payment->value());
         $point = self::chosen($this->settings->points(), $input->getString(self::POINT), static fn (PickupPoint $point): string => $point->key);
         $price = Receipt::Delivery === $receipt ? $this->settings->deliveryPrice() : null;
         $total = Money::add(Cart::total($lines), $price ?? '0');
@@ -85,20 +123,22 @@ final readonly class Checkout
         $email = trim($input->getString(self::EMAIL));
         $delivery = trim($input->getString(self::ADDRESS));
         $comment = trim($input->getString(self::COMMENT));
+        $purchase = new Purchase($user, $lines, $total, $input);
+        $pledge = null === $payment ? Pledge::refused(new Refusal(t('shop.refusal.payment'))) : $payment->way->pledge($purchase, $payment->choice->option);
 
         $refusals = array_filter([
             self::NAME => '' === $name || mb_strlen($name) > Order::NAME ? new Refusal(t('shop.refusal.buyer', ['limit' => Order::NAME])) : null,
             self::PHONE => null === $phone ? new Refusal(t('shop.refusal.phone')) : null,
-            self::EMAIL => '' === $email || null !== ContactKind::Email->normalize($email) ? null : new Refusal(t('shop.refusal.email')),
+            self::EMAIL => match (true) {
+                '' === $email => $purchase->handsOver() ? new Refusal(t('shop.refusal.email_needed')) : null,
+                null === ContactKind::Email->normalize($email) => new Refusal(t('shop.refusal.email')),
+                default => null,
+            },
             self::RECEIPT => null === $receipt ? new Refusal(t('shop.refusal.receipt')) : null,
             self::POINT => Receipt::Pickup === $receipt && null === $point ? new Refusal(t('shop.refusal.point')) : null,
             self::ADDRESS => Receipt::Delivery === $receipt && ('' === $delivery || mb_strlen($delivery) > Order::ADDRESS) ? new Refusal(t('shop.refusal.address', ['limit' => Order::ADDRESS])) : null,
-            self::PAYMENT => match (true) {
-                null === $payment => new Refusal(t('shop.refusal.payment')),
-                null !== $payment->online => $this->paying->below($total),
-                null !== $payer => $this->funds->shortage($payer, $total),
-                default => null,
-            },
+            self::PAYMENT => $pledge->refusal,
+            self::FIELDS => $pledge->refusals,
             self::COMMENT => mb_strlen($comment) > Order::COMMENT ? new Refusal(t('shop.refusal.comment', ['limit' => Order::COMMENT])) : null,
         ]);
         if ([] !== $refusals || null === $receipt || null === $payment || null === $phone) {
@@ -119,31 +159,89 @@ final readonly class Checkout
             $pickup?->address,
             Receipt::Delivery === $receipt ? $delivery : null,
             '' === $comment ? null : $comment,
-            $payment->method,
+            $payment->way->key(),
             $price,
             $total,
-            $payer,
+            $user,
+            $payment->way->prepaid(),
+            self::key($input),
         );
         foreach ($lines as $line) {
-            $order->hold($line->product, $line->product->getName(), $line->variant?->getName(), $line->price(), $line->quantity);
+            $offer = $line->offer;
+            $order->hold($offer->product, $offer->product->getName(), $offer->variant?->getName(), $offer->price(), $line->quantity, $offer->variant, $offer->terms->delivered, $offer->terms->subject);
         }
-        if (null === $payer) {
-            $this->em->persist($order);
-            $this->em->flush();
-        } else {
-            $refusal = $this->funds->pay($order, $payer);
-            if (null !== $refusal) {
-                return [self::PAYMENT => $refusal];
-            }
+        try {
+            $refusal = $this->settlement->take($order, $pledge);
+        } catch (OrderRefused $refused) {
+            $this->managers->resetManager();
+
+            return [self::FORM => $refused->refusal];
+        } catch (UniqueConstraintViolationException $repeated) {
+            $this->managers->resetManager();
+
+            return $this->placed($request) ?? throw $repeated;
         }
-        $this->cart->clear();
-        if (null === $payment->online) {
-            $this->orders->announce($order);
-        } else {
-            $this->paying->open($order, $payment->online);
+        if (null !== $refusal) {
+            return [self::PAYMENT => $refusal];
         }
+        $this->orders->announce($order);
 
         return $order;
+    }
+
+    /**
+     * @param list<CartLine> $lines
+     *
+     * @return list<Refusal>
+     */
+    private function closed(array $lines, PaymentOffers $offers): array
+    {
+        return match (true) {
+            array_any($lines, static fn (CartLine $line): bool => null !== $line->offer->terms->refusal) => [new Refusal(t('shop.refusal.unsold'))],
+            [] === $this->receipts($lines) => [new Refusal(t('shop.refusal.no_receipt'))],
+            [] !== $offers->payments => [],
+            [] !== $offers->refusals => $offers->refusals,
+            default => [new Refusal(t('shop.refusal.no_payment'))],
+        };
+    }
+
+    /**
+     * @param list<CartLine> $lines
+     *
+     * @return list<Receipt>
+     */
+    private function receipts(array $lines): array
+    {
+        return array_any($lines, static fn (CartLine $line): bool => $line->offer->terms->delivered) ? $this->settings->receipts() : [Receipt::None];
+    }
+
+    /**
+     * @param list<CartLine>                       $lines
+     * @param InputBag<bool|float|int|string>|null $input
+     */
+    private function purchase(?User $user, array $lines, ?InputBag $input): Purchase
+    {
+        $delivery = [Receipt::Delivery] === $this->receipts($lines) ? $this->settings->deliveryPrice() : null;
+
+        return new Purchase($user, $lines, Money::add(Cart::total($lines), $delivery ?? '0'), $input);
+    }
+
+    /** @param InputBag<bool|float|int|string> $input */
+    private static function key(InputBag $input): ?string
+    {
+        $key = $input->getString(self::KEY);
+
+        return 1 === preg_match('/^[0-9a-f]{32}$/D', $key) ? $key : null;
+    }
+
+    /** @return array<string, string> */
+    private static function known(?User $user): array
+    {
+        return null === $user ? [] : [
+            self::NAME => trim($user->getFirstName().' '.$user->getLastName()),
+            self::PHONE => ContactKind::Phone->display((string) $user->getPhone()),
+            self::EMAIL => (string) $user->getEmail(),
+        ];
     }
 
     /**

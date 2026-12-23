@@ -5,7 +5,7 @@
             <td class="{{ table.aside('phone') }}">{{ row.phone|contact }}</td>
             <td class="{{ table.aside('total') }}">{{ row.total|precise }}</td>
             <td class="{{ table.aside('receipt') }}">{{ row.receipt.label|trans }}</td>
-            <td class="{{ table.aside('payment') }}">{{ row.payment.label|trans }}</td>
+            <td class="{{ table.aside('payment') }}">{{ order_payment(row)|trans }}</td>
             <td class="{{ table.aside('arrived') }}">{{ moment(row.arrived) }}</td>
             <td class="{{ table.aside('status') }}">{{ badge(row.status) }}</td>
         </tr>

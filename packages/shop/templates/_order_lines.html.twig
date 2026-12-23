@@ -27,12 +27,15 @@
     </table>
 </div>
 <div class="info-grid">
-    <div class="info-item">
-        <span class="info-label">{{ order.receipt.label|trans }}</span>
-        <span class="info-value">{{ order.pointAddress ?? order.address }}</span>
-    </div>
+    {% set place = order.pointAddress ?? order.address %}
+    {% if place %}
+        <div class="info-item">
+            <span class="info-label">{{ order.receipt.label|trans }}</span>
+            <span class="info-value">{{ place }}</span>
+        </div>
+    {% endif %}
     <div class="info-item">
         <span class="info-label">{{ 'shop.field.payment'|trans }}</span>
-        <span class="info-value">{{ order.payment.label|trans }}{% if order.paid %}, {{ 'shop.order.paid'|trans }}{% elseif order.refunded %}, {{ 'shop.order.refunded'|trans }}{% endif %}</span>
+        <span class="info-value">{{ order_payment(order)|trans }}{% if order.paid %}, {{ 'shop.order.paid'|trans }}{% elseif order.refunded %}, {{ 'shop.order.refunded'|trans }}{% endif %}</span>
     </div>
 </div>

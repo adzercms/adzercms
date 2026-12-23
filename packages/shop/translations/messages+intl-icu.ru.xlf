@@ -109,6 +109,12 @@
         <target>Новая категория</target>
       </segment>
     </unit>
+    <unit id="shop.category.top">
+      <segment>
+        <source>shop.category.top</source>
+        <target>Верхний уровень</target>
+      </segment>
+    </unit>
     <unit id="shop.column.arrived">
       <segment>
         <source>shop.column.arrived</source>
@@ -175,10 +181,22 @@
         <target>Новый заказ</target>
       </segment>
     </unit>
-    <unit id="shop.field.add_photos">
+    <unit id="shop.event.order_cancelled">
       <segment>
-        <source>shop.field.add_photos</source>
-        <target>Добавить фото</target>
+        <source>shop.event.order_cancelled</source>
+        <target>Заказ отменён</target>
+      </segment>
+    </unit>
+    <unit id="shop.event.order_paid">
+      <segment>
+        <source>shop.event.order_paid</source>
+        <target>Заказ оплачен</target>
+      </segment>
+    </unit>
+    <unit id="shop.event.order_taken">
+      <segment>
+        <source>shop.event.order_taken</source>
+        <target>Заказ принят</target>
       </segment>
     </unit>
     <unit id="shop.field.address">
@@ -205,16 +223,22 @@
         <target>Почта</target>
       </segment>
     </unit>
-    <unit id="shop.field.hide_photo">
+    <unit id="shop.field.main_photo">
       <segment>
-        <source>shop.field.hide_photo</source>
-        <target>Удалить</target>
+        <source>shop.field.main_photo</source>
+        <target>Главное</target>
       </segment>
     </unit>
     <unit id="shop.field.name">
       <segment>
         <source>shop.field.name</source>
         <target>Имя</target>
+      </segment>
+    </unit>
+    <unit id="shop.field.parent">
+      <segment>
+        <source>shop.field.parent</source>
+        <target>Внутри категории</target>
       </segment>
     </unit>
     <unit id="shop.field.payment">
@@ -271,10 +295,28 @@
         <target>Варианты</target>
       </segment>
     </unit>
+    <unit id="shop.filter.apply">
+      <segment>
+        <source>shop.filter.apply</source>
+        <target>Показать</target>
+      </segment>
+    </unit>
     <unit id="shop.filter.category">
       <segment>
         <source>shop.filter.category</source>
         <target>Все категории</target>
+      </segment>
+    </unit>
+    <unit id="shop.filter.found">
+      <segment>
+        <source>shop.filter.found</source>
+        <target>{count, plural, one {Найден # товар} few {Найдено # товара} many {Найдено # товаров} other {Найдено # товара}}</target>
+      </segment>
+    </unit>
+    <unit id="shop.filter.reset">
+      <segment>
+        <source>shop.filter.reset</source>
+        <target>Сбросить</target>
       </segment>
     </unit>
     <unit id="shop.flash.added">
@@ -307,6 +349,12 @@
         <target>Заказ принят</target>
       </segment>
     </unit>
+    <unit id="shop.flash.product_added">
+      <segment>
+        <source>shop.flash.product_added</source>
+        <target>Товар {name} заведён: дополните его и отметьте активным, чтобы показать на сайте</target>
+      </segment>
+    </unit>
     <unit id="shop.flash.product_dropped">
       <segment>
         <source>shop.flash.product_dropped</source>
@@ -325,10 +373,22 @@
         <target>Заказ №{number} отменён: {sum} возвращены на баланс покупателя</target>
       </segment>
     </unit>
+    <unit id="shop.flash.refunding">
+      <segment>
+        <source>shop.flash.refunding</source>
+        <target>Заказ №{number} отменён: {sum} вернутся покупателю тем же способом, каким он платил</target>
+      </segment>
+    </unit>
     <unit id="shop.flash.removed">
       <segment>
         <source>shop.flash.removed</source>
         <target>Убрано из корзины: {name}</target>
+      </segment>
+    </unit>
+    <unit id="shop.flash.return_money">
+      <segment>
+        <source>shop.flash.return_money</source>
+        <target>Верните покупателю {sum} за заказ №{number}: сам сайт эту оплату не возвращает</target>
       </segment>
     </unit>
     <unit id="shop.flash.return_receipt">
@@ -373,10 +433,34 @@
         <target>Открыть заказ</target>
       </segment>
     </unit>
+    <unit id="shop.notice.cancelled">
+      <segment>
+        <source>shop.notice.cancelled</source>
+        <target>Заказ №{number} отменён</target>
+      </segment>
+    </unit>
+    <unit id="shop.notice.paid">
+      <segment>
+        <source>shop.notice.paid</source>
+        <target>Заказ №{number} оплачен</target>
+      </segment>
+    </unit>
+    <unit id="shop.notice.refund">
+      <segment>
+        <source>shop.notice.refund</source>
+        <target>{sum} вернутся тем же способом, каким вы платили</target>
+      </segment>
+    </unit>
     <unit id="shop.notice.subject">
       <segment>
         <source>shop.notice.subject</source>
         <target>{brand}: новый заказ №{number}</target>
+      </segment>
+    </unit>
+    <unit id="shop.notice.taken">
+      <segment>
+        <source>shop.notice.taken</source>
+        <target>Заказ №{number} принят</target>
       </segment>
     </unit>
     <unit id="shop.notice.title">
@@ -389,6 +473,12 @@
       <segment>
         <source>shop.order.buyer</source>
         <target>Покупатель</target>
+      </segment>
+    </unit>
+    <unit id="shop.order.deadline">
+      <segment>
+        <source>shop.order.deadline</source>
+        <target>Оплатите до {at, date, ::yMMddjmm}</target>
       </segment>
     </unit>
     <unit id="shop.order.heading">
@@ -424,7 +514,7 @@
     <unit id="shop.order.refunded">
       <segment>
         <source>shop.order.refunded</source>
-        <target>деньги возвращены на баланс</target>
+        <target>возврат оформлен</target>
       </segment>
     </unit>
     <unit id="shop.order.send">
@@ -443,6 +533,12 @@
       <segment>
         <source>shop.orders.empty</source>
         <target>Заказов нет</target>
+      </segment>
+    </unit>
+    <unit id="shop.page.category">
+      <segment>
+        <source>shop.page.category</source>
+        <target>Категория: {name}</target>
       </segment>
     </unit>
     <unit id="shop.page.product">
@@ -511,10 +607,28 @@
         <target>Новый товар</target>
       </segment>
     </unit>
+    <unit id="shop.product.open">
+      <segment>
+        <source>shop.product.open</source>
+        <target>На сайте</target>
+      </segment>
+    </unit>
+    <unit id="shop.product.refused">
+      <segment>
+        <source>shop.product.refused</source>
+        <target>Товар не сохранён: исправьте отмеченные поля</target>
+      </segment>
+    </unit>
     <unit id="shop.receipt.delivery">
       <segment>
         <source>shop.receipt.delivery</source>
         <target>Доставка</target>
+      </segment>
+    </unit>
+    <unit id="shop.receipt.none">
+      <segment>
+        <source>shop.receipt.none</source>
+        <target>Без доставки</target>
       </segment>
     </unit>
     <unit id="shop.receipt.pickup">
@@ -532,7 +646,7 @@
     <unit id="shop.refusal.balance">
       <segment>
         <source>shop.refusal.balance</source>
-        <target>Заказ оплачивается с баланса личного кабинета: войдите и пополните его</target>
+        <target>Оплата с баланса личного кабинета: войдите и пополните его</target>
       </segment>
     </unit>
     <unit id="shop.refusal.balance_off">
@@ -565,6 +679,18 @@
         <target>Название категории — до {limit} знаков</target>
       </segment>
     </unit>
+    <unit id="shop.refusal.category_nested">
+      <segment>
+        <source>shop.refusal.category_nested</source>
+        <target>В категории {name} есть вложенные: перенесите либо удалите их</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.category_parent">
+      <segment>
+        <source>shop.refusal.category_parent</source>
+        <target>Категория {name} не вкладывается в свою вложенную</target>
+      </segment>
+    </unit>
     <unit id="shop.refusal.choose">
       <segment>
         <source>shop.refusal.choose</source>
@@ -581,6 +707,12 @@
       <segment>
         <source>shop.refusal.email</source>
         <target>Адрес почты не распознан</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.email_needed">
+      <segment>
+        <source>shop.refusal.email_needed</source>
+        <target>Укажите почту: на неё придёт ссылка на заказ</target>
       </segment>
     </unit>
     <unit id="shop.refusal.empty">
@@ -643,6 +775,12 @@
         <target>Выберите точку самовывоза</target>
       </segment>
     </unit>
+    <unit id="shop.refusal.prepaid">
+      <segment>
+        <source>shop.refusal.prepaid</source>
+        <target>Товар без доставки при получении не оплатить</target>
+      </segment>
+    </unit>
     <unit id="shop.refusal.price">
       <segment>
         <source>shop.refusal.price</source>
@@ -664,19 +802,25 @@
     <unit id="shop.refusal.refunded">
       <segment>
         <source>shop.refusal.refunded</source>
-        <target>Деньги за заказ возвращены на баланс: статус больше не меняется</target>
+        <target>Деньги за заказ возвращены покупателю: статус больше не меняется</target>
       </segment>
     </unit>
     <unit id="shop.refusal.status">
       <segment>
         <source>shop.refusal.status</source>
-        <target>Выберите статус: «ждёт оплаты» ставит только заказ с онлайн-оплатой</target>
+        <target>Выберите статус: «ждёт оплаты» ставит только заказ с предоплатой</target>
       </segment>
     </unit>
     <unit id="shop.refusal.unpriced">
       <segment>
         <source>shop.refusal.unpriced</source>
         <target>Укажите цену либо варианты товара</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.unsold">
+      <segment>
+        <source>shop.refusal.unsold</source>
+        <target>Уберите из корзины отмеченные товары: они не продаются</target>
       </segment>
     </unit>
     <unit id="shop.refusal.variant">
@@ -713,6 +857,12 @@
       <segment>
         <source>shop.setting.online</source>
         <target>Онлайн-оплата</target>
+      </segment>
+    </unit>
+    <unit id="shop.setting.payment_days">
+      <segment>
+        <source>shop.setting.payment_days</source>
+        <target>Срок оплаты заказа, дней</target>
       </segment>
     </unit>
     <unit id="shop.setting.pickup">
@@ -769,6 +919,12 @@
         <target>В работе</target>
       </segment>
     </unit>
+    <unit id="shop.storefront.category">
+      <segment>
+        <source>shop.storefront.category</source>
+        <target>{name} — товары {site}: фото, цены и заказ на сайте</target>
+      </segment>
+    </unit>
     <unit id="shop.storefront.description">
       <segment>
         <source>shop.storefront.description</source>
@@ -779,6 +935,12 @@
       <segment>
         <source>shop.storefront.empty</source>
         <target>Товаров пока нет</target>
+      </segment>
+    </unit>
+    <unit id="shop.storefront.nothing">
+      <segment>
+        <source>shop.storefront.nothing</source>
+        <target>Ничего не найдено</target>
       </segment>
     </unit>
     <unit id="shop.storefront.title">

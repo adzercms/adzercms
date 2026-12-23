@@ -18,6 +18,7 @@ document.addEventListener('click', event => {
         event.preventDefault();
     } else {
         link.closest('dialog')?.close();
+        link.closest(':popover-open')?.hidePopover();
     }
 });
 

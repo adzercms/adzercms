@@ -45,4 +45,9 @@ class Photo
     {
         return $this->position;
     }
+
+    public function place(int $position): void
+    {
+        $this->position = $position;
+    }
 }

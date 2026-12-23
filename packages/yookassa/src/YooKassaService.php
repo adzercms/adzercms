@@ -241,6 +241,38 @@ final readonly class YooKassaService implements AcquiringService, Guided
         }
     }
 
+    public function refund(Payment $payment): bool
+    {
+        $known = $this->call('GET', 'refunds?payment_id='.$payment->getOperationId())['items'] ?? null;
+        if (!\is_array($known)) {
+            throw new PaymentFailed('YooKassa did not list the refunds of the payment');
+        }
+
+        $returned = Money::normalize('0');
+        foreach ($known as $refund) {
+            $status = \is_array($refund) ? self::status($refund) : null;
+            if (PaymentStatus::Pending === $status) {
+                return false;
+            }
+            if (PaymentStatus::Confirmed === $status) {
+                $returned = Money::add($returned, self::value($refund, 'amount') ?? '0');
+            }
+        }
+        if (Money::compare($returned, $payment->getAmount()) >= 0) {
+            return true;
+        }
+
+        $answer = $this->call('POST', 'refunds', ['payment_id' => $payment->getOperationId(), 'amount' => self::amount($payment->getAmount())]);
+        $reason = \is_array($answer['cancellation_details'] ?? null) ? ($answer['cancellation_details']['reason'] ?? null) : null;
+
+        return match (self::status($answer)) {
+            PaymentStatus::Confirmed => true,
+            PaymentStatus::Pending => false,
+            PaymentStatus::Rejected => throw new PaymentFailed(\is_string($reason) ? $reason : 'YooKassa cancelled the refund'),
+            default => throw new PaymentFailed(self::fault($answer)),
+        };
+    }
+
     /** @param array<mixed> $answer */
     private static function paid(?string $number, array $answer): PaymentCallback
     {

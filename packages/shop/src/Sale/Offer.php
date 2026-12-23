@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AdzerCMS\Shop\Sale;
+
+use AdzerCMS\Shop\Entity\Product;
+use AdzerCMS\Shop\Entity\Variant;
+
+final readonly class Offer
+{
+    private const GLUE = '.';
+
+    public function __construct(
+        public Product $product,
+        public ?Variant $variant,
+        public Terms $terms = new Terms(),
+    ) {
+    }
+
+    public static function join(int $product, ?int $variant): string
+    {
+        return null === $variant ? (string) $product : $product.self::GLUE.$variant;
+    }
+
+    /** @return array{int, ?int} */
+    public static function ids(string $key): array
+    {
+        $ids = explode(self::GLUE, $key, 2);
+
+        return [(int) $ids[0], isset($ids[1]) ? (int) $ids[1] : null];
+    }
+
+    public function key(): string
+    {
+        return self::join((int) $this->product->getId(), $this->variant?->getId());
+    }
+
+    public function name(): string
+    {
+        return null === $this->variant ? $this->product->getName() : $this->product->getName().', '.$this->variant->getName();
+    }
+
+    public function price(): string
+    {
+        return $this->terms->price ?? $this->variant?->getPrice() ?? (string) $this->product->getPrice();
+    }
+}

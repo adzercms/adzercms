@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace AdzerCMS\Shop\Entity;
 
 use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Payments\ItemSubject;
 use AdzerCMS\Shop\OrderStatus;
-use AdzerCMS\Shop\PaymentMethod;
 use AdzerCMS\Shop\Receipt;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -19,8 +19,7 @@ use function Symfony\Component\Clock\now;
 #[ORM\Table(name: 'shop_order')]
 #[ORM\UniqueConstraint(name: 'uniq_shop_order_key', columns: ['page_key'])]
 #[ORM\Index(name: 'idx_shop_order_status_arrived', columns: ['status', 'arrived'])]
-#[ORM\Index(name: 'idx_shop_order_payment', columns: ['payment_id'])]
-#[ORM\Index(name: 'idx_shop_order_payer', columns: ['payer_id'])]
+#[ORM\Index(name: 'idx_shop_order_buyer', columns: ['buyer_id'])]
 class Order
 {
     public const KEY = 32;
@@ -30,6 +29,7 @@ class Order
     public const POINT = 64;
     public const ADDRESS = 255;
     public const COMMENT = 2000;
+    public const PAYMENT = 16;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -39,11 +39,11 @@ class Order
     #[ORM\Column(name: 'page_key', length: self::KEY)]
     private string $key;
 
-    #[ORM\Column(nullable: true)]
-    private ?int $paymentId = null;
-
     #[ORM\Column]
     private bool $paid = false;
+
+    #[ORM\Column]
+    private bool $refunded = false;
 
     #[ORM\Column(length: 16, enumType: OrderStatus::class)]
     private OrderStatus $status;
@@ -51,10 +51,17 @@ class Order
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $arrived;
 
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $deadline = null;
+
     /** @var Collection<int, OrderItem> */
     #[ORM\OneToMany(targetEntity: OrderItem::class, mappedBy: 'order', cascade: ['persist'])]
     #[ORM\OrderBy(['id' => 'ASC'])]
     private Collection $items;
+
+    /** @var Collection<int, OrderPayment> */
+    #[ORM\OneToMany(targetEntity: OrderPayment::class, mappedBy: 'order', cascade: ['persist'])]
+    private Collection $payments;
 
     public function __construct(
         #[ORM\Column(length: self::NAME)]
@@ -73,20 +80,28 @@ class Order
         private ?string $address,
         #[ORM\Column(type: Types::TEXT, nullable: true)]
         private ?string $comment,
-        #[ORM\Column(length: 16, enumType: PaymentMethod::class)]
-        private PaymentMethod $payment,
+        #[ORM\Column(length: self::PAYMENT)]
+        private string $payment,
         #[ORM\Column(type: Types::DECIMAL, precision: 12, scale: 2, nullable: true)]
         private ?string $deliveryPrice,
         #[ORM\Column(type: Types::DECIMAL, precision: 12, scale: 2)]
         private string $total,
         #[ORM\ManyToOne]
         #[ORM\JoinColumn(onDelete: 'SET NULL')]
-        private ?User $payer = null,
+        private ?User $buyer = null,
+        bool $prepaid = false,
+        ?string $key = null,
     ) {
-        $this->key = bin2hex(random_bytes(self::KEY / 2));
-        $this->status = PaymentMethod::Online === $payment ? OrderStatus::AwaitingPayment : OrderStatus::New;
+        $this->key = $key ?? self::newKey();
+        $this->status = $prepaid ? OrderStatus::AwaitingPayment : OrderStatus::New;
         $this->arrived = now();
         $this->items = new ArrayCollection();
+        $this->payments = new ArrayCollection();
+    }
+
+    public static function newKey(): string
+    {
+        return bin2hex(random_bytes(self::KEY / 2));
     }
 
     public function getId(): ?int
@@ -139,7 +154,7 @@ class Order
         return $this->comment;
     }
 
-    public function getPayment(): PaymentMethod
+    public function getPayment(): string
     {
         return $this->payment;
     }
@@ -154,14 +169,15 @@ class Order
         return $this->total;
     }
 
-    public function getPaymentId(): ?int
+    /** @return list<int> */
+    public function getPaymentIds(): array
     {
-        return $this->paymentId;
+        return array_values($this->payments->map(static fn (OrderPayment $payment): int => $payment->getPaymentId())->toArray());
     }
 
-    public function getPayer(): ?User
+    public function getBuyer(): ?User
     {
-        return $this->payer;
+        return $this->buyer;
     }
 
     public function isPaid(): bool
@@ -171,7 +187,7 @@ class Order
 
     public function isRefunded(): bool
     {
-        return PaymentMethod::Balance === $this->payment && !$this->paid;
+        return $this->refunded;
     }
 
     public function getStatus(): OrderStatus
@@ -184,34 +200,56 @@ class Order
         return $this->arrived;
     }
 
+    public function getDeadline(): ?\DateTimeImmutable
+    {
+        return $this->deadline;
+    }
+
     /** @return list<OrderItem> */
     public function getItems(): array
     {
         return array_values($this->items->toArray());
     }
 
-    public function hold(?Product $product, string $name, ?string $variant, string $price, int $quantity): void
+    public function hold(?Product $product, string $name, ?string $variant, string $price, int $quantity, ?Variant $chosen = null, bool $delivered = true, ?ItemSubject $subject = null): void
     {
-        $this->items->add(new OrderItem($this, $product, $name, $variant, $price, $quantity));
+        $this->items->add(new OrderItem($this, $product, $name, $variant, $price, $quantity, $chosen, $delivered, $subject?->value));
     }
 
     public function bill(int $payment): void
     {
-        $this->paymentId = $payment;
+        $this->payments->add(new OrderPayment($this, $payment));
     }
 
-    public function settle(): void
+    public function waitUntil(\DateTimeImmutable $deadline): void
+    {
+        $this->deadline = $deadline;
+    }
+
+    public function settle(bool $resume = false): void
     {
         $this->paid = true;
-        if (OrderStatus::AwaitingPayment === $this->status) {
+        $this->refunded = false;
+        if (OrderStatus::AwaitingPayment === $this->status || ($resume && OrderStatus::Cancelled === $this->status)) {
             $this->status = OrderStatus::New;
         }
     }
 
-    public function refund(): void
+    public function unsettle(): void
     {
         $this->paid = false;
+        if (OrderStatus::Cancelled !== $this->status) {
+            $this->status = OrderStatus::AwaitingPayment;
+        }
+    }
+
+    public function cancel(bool $returned): void
+    {
         $this->status = OrderStatus::Cancelled;
+        if ($returned) {
+            $this->paid = false;
+            $this->refunded = true;
+        }
     }
 
     public function stage(OrderStatus $status): void

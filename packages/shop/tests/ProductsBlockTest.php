@@ -17,6 +17,7 @@ final class ProductsBlockTest extends ShopTestCase
     {
         [$mugs, $cups, $plates] = [$this->category('Кружки', 1), $this->category('Чашки', 2), $this->category('Блюдца', 3)];
         $mug = $this->product($mugs, 'Кружка', '300');
+        $this->product($this->category('Походные', 1, $mugs), 'Термокружка', '900');
         $this->product($cups, 'Чашка', '200');
         $this->product($plates, 'Блюдце', '100');
         $page = new Page('Главная', Page::ROOT);
@@ -30,8 +31,8 @@ final class ProductsBlockTest extends ShopTestCase
 
         $home = $this->client->request('GET', '/');
         self::assertResponseIsSuccessful();
-        self::assertSame(['Популярное', 'Блюдца', 'Кружки'], self::texts($home, '.site-heading'));
-        self::assertSame(['Блюдце', 'Кружка'], self::texts($home, '.offer-title'));
+        self::assertSame(['Популярное', 'Блюдца', 'Кружки', 'Походные'], self::texts($home, '.site-heading'));
+        self::assertSame(['Блюдце', 'Кружка', 'Термокружка'], self::texts($home, '.offer-title'));
 
         $this->client->submit($home->filter('#product-'.$mug->getId().' form')->form());
         self::assertResponseRedirects('/#product-'.$mug->getId());
@@ -39,7 +40,7 @@ final class ProductsBlockTest extends ShopTestCase
         $this->em->clear();
         ($this->em->find(PageBlock::class, $block->getId()) ?? self::fail('the block is gone'))->fill(['title' => 'Все товары']);
         $this->em->flush();
-        self::assertSame(['Кружка', 'Чашка', 'Блюдце'], self::texts($this->client->request('GET', '/'), '.offer-title'), 'a block without categories shows all of them');
+        self::assertSame(['Кружка', 'Термокружка', 'Чашка', 'Блюдце'], self::texts($this->client->request('GET', '/'), '.offer-title'), 'a block without categories shows all of them');
     }
 
     /** @return list<string> */

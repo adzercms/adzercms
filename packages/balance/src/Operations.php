@@ -51,7 +51,7 @@ final readonly class Operations
             filters: [
                 Filter::search(),
                 ...null === $only ? [Filter::select('kind', t('balance.column.kind'), $this->kinds->labels())->on('kind')] : [],
-                Filter::select('status', t('core.column.status'), [self::DONE => State::Done->label()] + Labels::of(PaymentStatus::cases()))->on('status'),
+                Filter::select('status', t('core.column.status'), [self::DONE => State::Done->label()] + Labels::of([PaymentStatus::Pending, PaymentStatus::Confirmed, PaymentStatus::Rejected, PaymentStatus::Cancelled]))->on('status'),
                 ...$period->filters($this->entries->firstYear($now, $user), $now),
             ],
             sticky: $sticky,

@@ -309,6 +309,68 @@ final class PaymentService
         return $this->module()->acknowledgement();
     }
 
+    public function cancel(Payment $payment): void
+    {
+        $this->em->wrapInTransaction(function () use ($payment): void {
+            $locked = $this->em->find(Payment::class, $payment->getId(), LockMode::PESSIMISTIC_WRITE);
+            if (PaymentStatus::Pending === $locked?->getStatus()) {
+                $locked->setStatus(PaymentStatus::Cancelled);
+            }
+        });
+    }
+
+    public function refundable(Payment $payment): bool
+    {
+        return $this->ready() && !$this->module()->manual() && isset($this->module()->methods()[$payment->getMethod()]);
+    }
+
+    public function refund(Payment $payment): bool
+    {
+        return $this->refundable($payment) && $this->em->wrapInTransaction(function () use ($payment): bool {
+            $locked = $this->em->find(Payment::class, $payment->getId(), LockMode::PESSIMISTIC_WRITE);
+            if (PaymentStatus::Confirmed !== $locked?->getStatus()) {
+                return false;
+            }
+            $locked->setStatus(PaymentStatus::Refunding);
+
+            return true;
+        });
+    }
+
+    /** @return array{refunded: list<string>, failures: list<string>} */
+    public function refundAsked(): array
+    {
+        $refunded = [];
+        $failures = [];
+        foreach ($this->payments->findBy(['status' => PaymentStatus::Refunding], ['id' => 'ASC']) as $payment) {
+            $outcome = $this->em->wrapInTransaction(function () use ($payment): bool|PaymentFailed {
+                $locked = $this->em->find(Payment::class, $payment->getId(), LockMode::PESSIMISTIC_WRITE);
+                if (PaymentStatus::Refunding !== $locked?->getStatus()) {
+                    return false;
+                }
+
+                try {
+                    $returned = $this->module()->refund($locked);
+                } catch (PaymentFailed $failure) {
+                    return $failure;
+                }
+                if ($returned) {
+                    $locked->setStatus(PaymentStatus::Refunded);
+                }
+
+                return $returned;
+            });
+
+            if ($outcome instanceof PaymentFailed) {
+                $failures[] = \sprintf('%s — %s', $payment->getNumber(), $outcome->getMessage());
+            } elseif ($outcome) {
+                $refunded[] = \sprintf('%s %s', $payment->getNumber(), $payment->getAmount());
+            }
+        }
+
+        return ['refunded' => $refunded, 'failures' => $failures];
+    }
+
     public function cancelStale(): int
     {
         return $this->em->wrapInTransaction(function (): int {
@@ -349,7 +411,7 @@ final class PaymentService
     {
         $confirmed = $this->em->wrapInTransaction(function () use ($payment, $callback): ?Payment {
             $locked = $this->em->find(Payment::class, $payment->getId(), LockMode::PESSIMISTIC_WRITE);
-            if (null === $locked || PaymentStatus::Confirmed === $locked->getStatus()) {
+            if (null === $locked || null !== $locked->getConfirmedAt()) {
                 return null;
             }
 
@@ -363,6 +425,7 @@ final class PaymentService
                 $callback->operationId,
                 null !== $callback->fee ? Money::normalize($callback->fee) : null,
             );
+            $this->em->flush();
             $this->events->dispatch(new PaymentConfirming($locked, $locked->remembers() ? $callback->card : null, $callback->cardPrint));
             $this->em->flush();
 

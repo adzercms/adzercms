@@ -11,7 +11,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 
-#[AsCommand(name: 'adzercms:payments', description: 'Settles started payments by asking the provider, cancels stale ones and sends closing receipts')]
+#[AsCommand(name: 'adzercms:payments', description: 'Settles started payments by asking the provider, cancels stale ones, returns the money of refunded ones and sends closing receipts')]
 #[Scheduled('*/5 * * * *')]
 final class PaymentCommand
 {
@@ -35,6 +35,14 @@ final class PaymentCommand
             $output->writeln(\sprintf('provider did not answer: %s', implode('; ', $round['failures'])));
         }
 
+        $refunds = $this->payments->refundAsked();
+        if ([] !== $refunds['refunded']) {
+            $output->writeln(\sprintf('refunded: %s', implode(', ', $refunds['refunded'])));
+        }
+        if ([] !== $refunds['failures']) {
+            $output->writeln(\sprintf('refund refused: %s', implode('; ', $refunds['failures'])));
+        }
+
         $closings = $this->closings->round();
         if ([] !== $closings['sent']) {
             $output->writeln(\sprintf('closing receipts: %s', implode(', ', $closings['sent'])));
@@ -43,6 +51,6 @@ final class PaymentCommand
             $output->writeln(\sprintf('closing receipt refused: %s', implode('; ', $closings['failures'])));
         }
 
-        return [] === $round['failures'] && [] === $closings['failures'] ? Command::SUCCESS : Command::FAILURE;
+        return [] === $round['failures'] && [] === $refunds['failures'] && [] === $closings['failures'] ? Command::SUCCESS : Command::FAILURE;
     }
 }
