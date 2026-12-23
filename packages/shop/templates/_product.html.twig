@@ -28,7 +28,7 @@
                 <label>{{ 'shop.field.quantity'|trans }}
                     <input type="number" name="quantity" value="1" min="1" max="{{ constant('AdzerCMS\\Shop\\Cart::LIMIT') }}" required>
                 </label>
-                <button type="submit">{{ 'shop.cart.add'|trans }}</button>
+                <button class="button" type="submit">{{ 'shop.cart.add'|trans }}</button>
             </div>
         </form>
     {% endblock %}

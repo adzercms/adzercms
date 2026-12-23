@@ -1,0 +1,11 @@
+{% set class = class ?? 'button' %}
+{% if product.variants is empty %}
+    <form method="post" action="{{ path('shop_cart_add') }}">
+        {{ back_field() }}
+        <input type="hidden" name="product" value="{{ product.id }}">
+        {% if card ?? false %}<input type="hidden" name="card" value="1">{% endif %}
+        <button class="{{ class }}" type="submit">{{ 'shop.cart.add'|trans }}</button>
+    </form>
+{% else %}
+    <a class="{{ class }}" href="{{ path('shop_product', {id: product.id}) }}">{{ 'shop.cart.choose'|trans }}</a>
+{% endif %}

@@ -11,6 +11,7 @@ use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Shop\Cart;
 use AdzerCMS\Shop\Entity\Category;
 use AdzerCMS\Shop\Entity\Product;
+use AdzerCMS\Shop\Products;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\DomCrawler\Crawler;
@@ -35,6 +36,7 @@ final class StorefrontTest extends ShopTestCase
     }
 
     #[Group('ACMS-SHOP-0007')]
+    #[Group('ACMS-SHOP-0036')]
     #[Group('ACMS-US-0042')]
     public function testVisitorSeesActiveProductsByCategories(): void
     {
@@ -67,6 +69,17 @@ final class StorefrontTest extends ShopTestCase
         self::assertSame(self::phrase('shop.price.from')."\u{a0}".self::sum('450'), $card->filter('.offer-price')->text());
         self::assertCount(0, $card->filter('form'));
         self::assertSame('/shop/'.$tall->getId(), $card->filter('.offer-actions a')->attr('href'));
+    }
+
+    #[Group('ACMS-SHOP-0035')]
+    public function testFirstProductsGoInOrderOfShopPageWithoutHiddenOnes(): void
+    {
+        $this->product($this->category('Чашки', 2), 'Чашка', '200');
+        $this->product($this->mugs, 'Снятая', '100', active: false, position: 1);
+        $this->product($this->mugs, 'Низкая', '300', position: 3);
+        $this->product($this->mugs, 'Высокая', null, ['250 мл' => '450', '400 мл' => '590.50'], position: 2);
+
+        self::assertSame(['Высокая', 'Низкая'], array_map(static fn (Product $product): string => $product->getName(), self::service(Products::class)->first(2)));
     }
 
     #[Group('ACMS-SHOP-0008')]

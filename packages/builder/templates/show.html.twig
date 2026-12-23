@@ -7,7 +7,7 @@
         <form class="preview-bar" method="post" action="{{ action }}"{% if not app.user %} hx-post="{{ action }}" hx-target="#record"{% endif %} data-template-copy>
             {{ csrf_field() }}
             <span class="preview-text">{{ version.name }}</span>
-            <button type="submit">{{ 'builder.show.copy'|trans }}</button>
+            <button class="button" type="submit">{{ 'builder.show.copy'|trans }}</button>
         </form>
     {% endif %}
 {% endblock %}

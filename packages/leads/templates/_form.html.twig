@@ -9,6 +9,6 @@
         {% endif %}
     </div>
     <div data-lead-guard>{% if guarded %}{{ csrf_field() }}{{ back_field() }}{{ form_guard() }}{% endif %}</div>
-    <button type="submit">{{ 'leads.window.send'|trans }}</button>
+    <button class="button" type="submit">{{ 'leads.window.send'|trans }}</button>
     {{ privacy_note() }}
 </form>

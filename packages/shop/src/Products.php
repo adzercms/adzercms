@@ -16,6 +16,7 @@ use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Entity\Variant;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Twig\Attribute\AsTwigFunction;
 
 use function Symfony\Component\Translation\t;
 
@@ -108,6 +109,23 @@ final readonly class Products
             ->addOrderBy('v.position')->addOrderBy('v.id')
             ->addOrderBy('f.position')->addOrderBy('f.id')
             ->getQuery()->getResult();
+    }
+
+    /** @return list<Product> */
+    #[AsTwigFunction('shop_products')]
+    public function first(int $limit): array
+    {
+        $ids = $this->em->createQueryBuilder()
+            ->select('p.id')
+            ->from(Product::class, 'p')
+            ->join('p.category', 'c')
+            ->where('p.active = true')
+            ->orderBy('c.position')->addOrderBy('c.id')
+            ->addOrderBy('p.position')->addOrderBy('p.id')
+            ->setMaxResults($limit)
+            ->getQuery()->getSingleColumnResult();
+
+        return [] === $ids ? [] : $this->active(array_values(array_map(intval(...), $ids)));
     }
 
     /**

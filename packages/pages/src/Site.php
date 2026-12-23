@@ -137,9 +137,11 @@ final readonly class Site
         }
         $root = $this->urls->generate(PageController::ROOT, [], UrlGeneratorInterface::ABSOLUTE_URL);
 
+        $organization = ['@id' => $root.'#organization'];
+
         return [
-            ['@type' => 'WebSite', 'name' => $this->brand->title(), 'url' => $root],
-            array_filter(['@type' => 'Organization', 'name' => $this->brand->title(), 'url' => $root, 'logo' => $this->brand->logo()]),
+            ['@type' => 'WebSite', '@id' => $root.'#website', 'name' => $this->brand->title(), 'url' => $root, 'publisher' => $organization],
+            array_filter(['@type' => 'Organization', ...$organization, 'name' => $this->brand->title(), 'url' => $root, 'logo' => $this->brand->logo()]),
         ];
     }
 

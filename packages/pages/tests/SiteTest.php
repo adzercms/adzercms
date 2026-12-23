@@ -54,6 +54,7 @@ final class SiteTest extends SchemaTestCase
         self::assertCount(1, $page->filter('.site-entry'), 'the header leads into the cabinet');
         self::assertSame('<strong>week</strong>', $page->filter('.site-questions .prose strong')->outerHtml());
         self::assertSame(['WebSite', 'Organization', 'FAQPage'], self::schema($page));
+        self::assertSame(['http://localhost/#website', 'http://localhost/#organization'], self::schema($page, '@id'), 'a node of a module with the same id adds to the node of the brand');
 
         $page = $this->client->request('GET', '/tariffs');
         self::assertSame(['Tariffs'], $page->filter('h1')->each(static fn (Crawler $node): string => trim($node->text())), 'a first block without a title gives H1 to the page title');
@@ -309,10 +310,10 @@ final class SiteTest extends SchemaTestCase
     }
 
     /** @return list<string> */
-    private static function schema(Crawler $page): array
+    private static function schema(Crawler $page, string $key = '@type'): array
     {
         $graph = json_decode($page->filter('script[type="application/ld+json"]')->text(), true, 16, \JSON_THROW_ON_ERROR);
 
-        return array_column($graph['@graph'], '@type');
+        return array_column($graph['@graph'], $key);
     }
 }

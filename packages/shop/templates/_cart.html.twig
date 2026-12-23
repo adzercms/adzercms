@@ -24,7 +24,7 @@
                                         {{ back_field() }}
                                         <input type="hidden" name="line" value="{{ line.key }}">
                                         <input type="number" name="quantity" value="{{ line.quantity }}" min="0" max="{{ constant('AdzerCMS\\Shop\\Cart::LIMIT') }}" aria-label="{{ 'shop.field.quantity'|trans }}" required>
-                                        <button type="submit" class="secondary">{{ 'shop.cart.change'|trans }}</button>
+                                        <button class="button secondary" type="submit">{{ 'shop.cart.change'|trans }}</button>
                                     </form>
                                 </td>
                                 <td>{{ line.sum|precise }}</td>
@@ -33,7 +33,7 @@
                                         {{ back_field() }}
                                         <input type="hidden" name="line" value="{{ line.key }}">
                                         <input type="hidden" name="quantity" value="0">
-                                        <button type="submit" class="secondary">{{ 'shop.cart.remove'|trans }}</button>
+                                        <button class="button secondary" type="submit">{{ 'shop.cart.remove'|trans }}</button>
                                     </form>
                                 </td>
                             </tr>
