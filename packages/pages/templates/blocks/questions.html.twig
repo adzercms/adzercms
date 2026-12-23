@@ -3,8 +3,8 @@
         <div class="site-questions">
             {% for pair in values.pairs %}
                 <details>
-                    <summary>{{ pair.question }}</summary>
-                    <div class="prose">{{ pair.answer|markup }}</div>
+                    <summary><span{{ field_mark(pair.question) }}>{{ pair.question }}</span></summary>
+                    <div class="prose"{{ field_mark(pair.answer) }}>{{ pair.answer|markup }}</div>
                 </details>
             {% endfor %}
         </div>

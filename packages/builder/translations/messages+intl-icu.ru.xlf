@@ -265,6 +265,12 @@
         <target>Добавить блок</target>
       </segment>
     </unit>
+    <unit id="builder.marks">
+      <segment>
+        <source>builder.marks</source>
+        <target>Оформление текста</target>
+      </segment>
+    </unit>
     <unit id="builder.notice.decision.body">
       <segment>
         <source>builder.notice.decision.body</source>

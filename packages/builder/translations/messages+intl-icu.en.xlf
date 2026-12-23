@@ -265,6 +265,12 @@
         <target>Add a block</target>
       </segment>
     </unit>
+    <unit id="builder.marks">
+      <segment>
+        <source>builder.marks</source>
+        <target>Text formatting</target>
+      </segment>
+    </unit>
     <unit id="builder.notice.decision.body">
       <segment>
         <source>builder.notice.decision.body</source>

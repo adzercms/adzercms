@@ -35,6 +35,10 @@
                 <button type="button" class="secondary small" data-screen="{{ screen.id }}" aria-pressed="{{ loop.first ? 'true' : 'false' }}" aria-label="{{ label }}" title="{{ label }}">{{ icon.glyph(screen.icon) }}</button>
             {% endfor %}
         </div>
+        <div class="editor-bar builder-marks" role="toolbar" aria-label="{{ 'builder.marks'|trans }}" data-marks data-editor-bar hidden>
+            {% include '@Theme/_editor_marks.html.twig' only %}
+            <input type="text" aria-label="{{ 'builder.trait.link'|trans }}" data-marks-link>
+        </div>
         <p class="builder-status" role="status" data-status></p>
         <button type="button" class="secondary small" data-settings-open>{{ 'builder.settings'|trans }}</button>
         <button type="button" class="secondary small" data-undo>{{ 'builder.undo'|trans }}</button>

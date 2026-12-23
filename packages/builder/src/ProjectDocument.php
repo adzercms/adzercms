@@ -99,7 +99,7 @@ final readonly class ProjectDocument implements Document
 
     public function view(): array
     {
-        return $this->site->sheet($this->page->getTitle(), $this->blocks(), $this->album);
+        return $this->site->sheet($this->page->getTitle(), $this->blocks(), $this->album, true);
     }
 
     public function menu(): array

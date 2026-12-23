@@ -127,6 +127,36 @@ final class EditorTest extends SchemaTestCase
         self::assertResponseStatusCodeSame(422, 'settings changed after the editor opened are not overwritten');
     }
 
+    #[Group('ACMS-BLD-0053')]
+    #[Group('ACMS-PAGE-0042')]
+    #[Group('ACMS-US-0077')]
+    public function testCanvasMarksTextFieldsOfReadyBlocksAndVisitorGetsNoMarks(): void
+    {
+        [$page, [$points, $call]] = $this->page([
+            'advantages' => ['title' => 'Why us', 'points' => json_encode([['title' => 'Fast'], ['title' => 'Near', 'text' => "In your yard\nSince 2010"]], \JSON_THROW_ON_ERROR)],
+            'call' => ['text' => 'Write **us**', 'button' => 'Order', 'link' => '/tariffs'],
+        ]);
+        $marks = static fn (Crawler $scope): array => $scope->filter('[data-field]')->each(static fn (Crawler $element): array => [$element->attr('data-field'), $element->attr('data-field-type'), $element->text()]);
+        $builder = $this->client->request('GET', '/admin/pages/'.$page->getId().'/builder')->filter('[data-builder]');
+
+        $frame = $this->client->request('GET', (string) $builder->attr('data-frame'));
+        self::assertSame([
+            ['title', 'text', 'Why us'],
+            ['points.0.title', 'text', 'Fast'],
+            ['points.1.title', 'text', 'Near'],
+            ['points.1.text', 'lines', 'In your yardSince 2010'],
+        ], $marks($frame->filter('#block-'.$points->getId())), 'a text field and a cell of a list tell the canvas their place and type');
+        self::assertSame([['text', 'markup', 'Write us'], ['button', 'text', 'Order']], $marks($frame->filter('#block-'.$call->getId())), 'an address is changed in the dialog');
+
+        $draw = array_column(json_decode((string) $builder->attr('data-types'), true), 'draw', 'type')['call'];
+        $this->post($draw, ['stored' => json_encode(['title' => ' Call us '])]);
+        $drawn = json_decode((string) $this->client->getResponse()->getContent(), true);
+        self::assertSame(['title' => 'Call us'], $drawn['values'], 'the canvas takes the value as it is stored');
+        self::assertSame([['title', 'text', 'Call us']], $marks(new Crawler($drawn['html'])));
+
+        self::assertCount(0, $this->client->request('GET', '/tariffs')->filter('[data-field]'), 'the page of the visitor carries no marks');
+    }
+
     #[Group('ACMS-BLD-0003')]
     #[Group('ACMS-BLD-0002')]
     #[Group('ACMS-PAGE-0012')]

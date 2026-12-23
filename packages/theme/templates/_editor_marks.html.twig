@@ -1,0 +1,5 @@
+{% import '@Theme/_icons.html.twig' as icon %}
+{% for mark in ['bold', 'italic', 'bullets', 'numbers', 'quote'] %}
+    {% set caption = ('theme.editor.' ~ mark)|trans %}
+    <button type="button" class="icon-act" data-editor-mark="{{ mark }}" aria-pressed="false" aria-label="{{ caption }}" title="{{ caption }}">{{ icon.glyph(mark) }}</button>
+{% endfor %}

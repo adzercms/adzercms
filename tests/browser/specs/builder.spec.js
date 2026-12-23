@@ -260,6 +260,103 @@ test.describe('a page of the site', () => {
         expect(sent[0].blocks[at].values.title, 'saving sends the values of the dialog').toBe('Fiber to every flat');
     });
 
+    test('[ACMS-BLD-0053][ACMS-PAGE-0042][ACMS-FLOW-0022] a text of a ready block changes on the canvas, a refused one stays typed, undo returns the one before', async ({ page }) => {
+        const root = page.locator('[data-builder]');
+        const blocks = JSON.parse(await root.getAttribute('data-blocks'));
+        const at = blocks.findIndex((block) => block.type === 'text' && block.values.title && block.values.text);
+        test.skip(at < 0, 'the page has no text block with a title');
+        const target = blocks[at];
+        const block = canvas(page).locator(`#${target.anchor}`);
+        const field = (path) => block.locator(`[data-field="${path}"]`);
+        const bar = page.locator('[data-marks]');
+        const heading = canvas(page).locator('.site-section', { hasText: 'Fiber to every flat' });
+        const away = () => page.locator('.builder-side .builder-heading').first().click();
+
+        await field('title').dblclick();
+        await expect(field('title')).toHaveAttribute('contenteditable', 'plaintext-only');
+        await expect(bar, 'a plain text takes no marks').toBeHidden();
+        await page.keyboard.press('ControlOrMeta+A');
+        await page.keyboard.type('Fiber to every flat');
+        await page.keyboard.press('Enter');
+        await expect(field('title'), 'Enter ends the change of a line').not.toHaveAttribute('contenteditable');
+        await expect(heading).toHaveCount(1);
+
+        await field('text').dblclick();
+        await expect(bar).toBeVisible();
+        await page.keyboard.press('ControlOrMeta+A');
+        await page.keyboard.type('Call {{core.none_such}} now');
+        await away();
+        await expect(bar).toBeHidden();
+        await expect(page.locator('[data-status]'), 'an unknown value is refused with its reason').toContainText('{{core.none_such}}');
+        await expect(field('text'), 'the refused text stays on the canvas').toHaveText('Call {{core.none_such}} now');
+        caught = caught.filter((fault) => !/status of 422|^\{"message":/.test(fault));
+
+        await field('text').dblclick();
+        await page.keyboard.press('ControlOrMeta+A');
+        await page.keyboard.type('Call us');
+        await page.keyboard.press('ControlOrMeta+A');
+        await bar.locator('[data-editor-mark="bold"]').click();
+        await bar.locator('[data-marks-link]').fill('/tariffs');
+        await away();
+        await expect(field('text').locator('strong'), 'the canvas shows the text the server draws').toHaveText('Call us');
+        await expect(field('text').locator('a[href="/tariffs"]')).toHaveText('Call us');
+        await expect(page.locator('[data-status]')).toBeHidden();
+
+        const sent = await saving(page);
+        await page.click('[data-save-document]');
+        await expect(page.locator('[data-status]')).toHaveText('saved');
+        expect(sent[0].blocks[at].values.title).toBe('Fiber to every flat');
+        expect(sent[0].blocks[at].values.text, 'saving sends the markup of the text').toMatch(/^(\*\*\[Call us\]\(\/tariffs\)\*\*|\[\*\*Call us\*\*\]\(\/tariffs\))$/);
+
+        await field('title').dblclick();
+        await page.keyboard.press('ControlOrMeta+A');
+        await page.keyboard.type('Another title');
+        await away();
+        await expect(field('title')).toHaveText('Another title');
+        await page.click('[data-undo]');
+        await expect(field('title'), 'undo returns the text before').toHaveText('Fiber to every flat');
+        await page.click('[data-redo]');
+        await expect(field('title')).toHaveText('Another title');
+    });
+
+    test('[ACMS-BLD-0053][ACMS-FLOW-0022] a cell of a list changes on the canvas in its own row, an answer stands open', async ({ page }) => {
+        const root = page.locator('[data-builder]');
+        const kinds = JSON.parse(await root.getAttribute('data-types'));
+        test.skip(!kinds.some(({ type }) => type === 'questions'), 'the instance has no block of questions');
+        const dialog = page.locator('#record');
+        const ready = canvas(page).locator(READY);
+        const { length: count } = JSON.parse(await root.getAttribute('data-blocks'));
+
+        await ready.first().click();
+        await page.locator('.gjs-toolbar-item[data-action="add"]').click();
+        await page.locator('[data-library] [data-library-type="questions"]').click();
+        await expect(dialog).toBeVisible();
+        for (const [row, [question, answer]] of [['How fast?', 'A day'], ['How much?', 'Free']].entries()) {
+            await dialog.locator(`[name="value[pairs][${row}][question]"]`).fill(question);
+            await dialog.locator(`[name="value[pairs][${row}][answer]"]`).fill(answer);
+        }
+        await dialog.locator('form > button[type="submit"]').click();
+        await expect(ready).toHaveCount(count + 1);
+        const question = ready.nth(1).locator('[data-field="pairs.1.question"]');
+        const answer = ready.nth(1).locator('[data-field="pairs.1.answer"]');
+
+        await expect(answer, 'the canvas shows the answer without opening the question').toBeVisible();
+        await question.dblclick();
+        await page.keyboard.press('ControlOrMeta+A');
+        await page.keyboard.type('What is the price?');
+        await answer.dblclick();
+        await page.keyboard.press('ControlOrMeta+A');
+        await page.keyboard.type('Nothing at all');
+        await page.locator('.builder-side .builder-heading').first().click();
+        await expect(question).toHaveText('What is the price?');
+        await expect(answer).toHaveText('Nothing at all');
+
+        const sent = await saving(page);
+        await page.click('[data-save-document]');
+        await expect(page.locator('[data-status]')).toHaveText('saved');
+        expect(JSON.parse(sent[0].blocks[1].values.pairs)).toEqual([{ question: 'How fast?', answer: 'A day' }, { question: 'What is the price?', answer: 'Nothing at all' }]);
+    });
+
     test('[ACMS-BLD-0008][ACMS-FLOW-0022] the picture of a block comes from the panel of pictures: an upload goes first, a click puts it into the field', async ({ page }) => {
         const root = page.locator('[data-builder]');
         const blocks = JSON.parse(await root.getAttribute('data-blocks'));

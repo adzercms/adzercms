@@ -5,8 +5,8 @@
                 <li>
                     {% if card.link %}<a href="{{ card.link }}"{% if card.link starts with 'https://' %} target="_blank" rel="noopener"{% endif %}>{% endif %}
                     {% if card.picture %}<img src="{{ card.picture.src }}" width="{{ card.picture.width }}" height="{{ card.picture.height }}" alt="" loading="lazy">{% endif %}
-                    {% if card.title %}<h{{ level + 1 }}>{{ card.title }}</h{{ level + 1 }}>{% endif %}
-                    {% for line in card.text|split("\n")|filter(line => line) %}<p>{{ line }}</p>{% endfor %}
+                    {% if card.title %}<h{{ level + 1 }}{{ field_mark(card.title) }}>{{ card.title }}</h{{ level + 1 }}>{% endif %}
+                    {% if card.text %}<div{{ field_mark(card.text) }}>{% for line in card.text|split("\n")|filter(line => line) %}<p>{{ line }}</p>{% endfor %}</div>{% endif %}
                     {% if card.link %}</a>{% endif %}
                 </li>
             {% endfor %}

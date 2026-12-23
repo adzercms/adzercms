@@ -10,6 +10,7 @@ use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Core\Seo\Breadcrumbs;
 use AdzerCMS\Core\Setting\Brand;
 use AdzerCMS\Core\Setting\Values;
+use AdzerCMS\Core\Text\FieldText;
 use AdzerCMS\Core\Text\TextValues;
 use AdzerCMS\Pages\Controller\PageController;
 use AdzerCMS\Pages\Entity\BlockRecord;
@@ -33,9 +34,9 @@ final readonly class Site
     }
 
     /** @return array{title: string, description: string, card: ?string, header: bool, footer: bool, heading: ?string, tabs: list<array{label: string, href: string, active: bool}>, blocks: list<array{template: string, key: string, id: string, values: array<string, mixed>, data: array<string, mixed>, level: int}>, style: string, schema: list<array<string, mixed>>} */
-    public function view(Page $page): array
+    public function view(Page $page, bool $marked = false): array
     {
-        $view = $this->sheet($this->title($page), $this->repository->of($page), $this->pictures);
+        $view = $this->sheet($this->title($page), $this->repository->of($page), $this->pictures, $marked);
 
         return [
             'description' => $this->values->fill($page->getDescription() ?? ''),
@@ -52,7 +53,7 @@ final readonly class Site
      *
      * @return array{title: string, description: string, card: ?string, header: bool, footer: bool, heading: ?string, tabs: list<array{label: string, href: string, active: bool}>, blocks: list<array{template: string, key: string, id: string, values: array<string, mixed>, data: array<string, mixed>, level: int}>, style: string, schema: list<array<string, mixed>>}
      */
-    public function sheet(string $title, iterable $records, Album $album): array
+    public function sheet(string $title, iterable $records, Album $album, bool $marked = false): array
     {
         $blocks = [];
         $shown = [];
@@ -63,7 +64,7 @@ final readonly class Site
                 continue;
             }
             $shown[] = $record;
-            $blocks[] = $this->block($type, $record->getValues(), BlockStyle::anchor($record), [] === $blocks, $album);
+            $blocks[] = $this->block($type, $record->getValues(), BlockStyle::anchor($record), [] === $blocks, $album, $marked);
             $schema[] = $type->schema($record->getValues());
         }
 
@@ -75,16 +76,15 @@ final readonly class Site
      *
      * @return array{template: string, key: string, id: string, values: array<string, mixed>, data: array<string, mixed>, level: int}
      */
-    public function block(Block $type, array $stored, string $id, bool $first, Album $album): array
+    public function block(Block $type, array $stored, string $id, bool $first, Album $album, bool $marked = false): array
     {
         $values = [];
         foreach ($type->fields() as $field) {
             $value = $stored[$field->name] ?? '';
-            $values[$field->name] = match (true) {
-                Type::Rows === $field->type => array_map(static fn (array $row): array => self::shown($field->fields, $row, $album), Values::entries($field, $value)),
-                $field->type->picture() => self::picture($value, $album),
-                default => $value,
-            };
+            $path = $marked ? $field->name : null;
+            $values[$field->name] = Type::Rows === $field->type
+                ? self::rows($field, Values::entries($field, $value), $path, $album)
+                : self::shown($field, $value, $path, $album);
         }
 
         return ['template' => $type->template(), 'key' => $type->key(), 'id' => $id, 'values' => $values, 'data' => $type->data($stored, $album), 'level' => $first && '' !== ($values[Block::TITLE] ?? '') ? 1 : 2];
@@ -132,27 +132,32 @@ final readonly class Site
     }
 
     /**
-     * @param list<Field>           $cells
-     * @param array<string, string> $row
+     * @param list<array<string, string>> $entries
      *
-     * @return array<string, mixed>
+     * @return list<array<string, FieldText|string|array{src: string, width: int, height: int}|null>>
      */
-    private static function shown(array $cells, array $row, Album $album): array
+    private static function rows(Field $field, array $entries, ?string $path, Album $album): array
     {
-        $shown = $row;
-        foreach ($cells as $cell) {
-            if ($cell->type->picture()) {
-                $shown[$cell->name] = self::picture($row[$cell->name] ?? '', $album);
+        $rows = [];
+        foreach ($entries as $at => $entry) {
+            $row = [];
+            foreach ($field->fields as $cell) {
+                $row[$cell->name] = self::shown($cell, $entry[$cell->name] ?? '', null === $path ? null : \sprintf('%s.%d.%s', $path, $at, $cell->name), $album);
             }
+            $rows[] = $row;
         }
 
-        return $shown;
+        return $rows;
     }
 
-    /** @return array{src: string, width: int, height: int}|null */
-    private static function picture(string $name, Album $album): ?array
+    /** @return FieldText|string|array{src: string, width: int, height: int}|null */
+    private static function shown(Field $field, string $value, ?string $path, Album $album): FieldText|string|array|null
     {
-        return '' === $name ? null : $album->shown($name);
+        return match (true) {
+            $field->type->picture() => '' === $value ? null : $album->shown($value),
+            null === $path => $value,
+            default => FieldText::of($value, $path, $field->type),
+        };
     }
 
     public function title(Page $page): string

@@ -84,7 +84,7 @@ final readonly class SiteDocument implements Document
 
     public function view(): array
     {
-        return $this->site->view($this->page);
+        return $this->site->view($this->page, true);
     }
 
     public function menu(): ?array

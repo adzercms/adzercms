@@ -1,1 +1,1 @@
-{% if values.button and values.link %}<p class="button-row"><a class="button" href="{{ values.link }}">{{ values.button }}</a></p>{% endif %}
+{% if values.button and values.link %}<p class="button-row"><a class="button" href="{{ values.link }}"{{ field_mark(values.button) }}>{{ values.button }}</a></p>{% endif %}

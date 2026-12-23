@@ -3,8 +3,8 @@
         <ul class="site-points">
             {% for point in values.points %}
                 <li>
-                    {% if point.title %}<h{{ level + 1 }}>{{ point.title }}</h{{ level + 1 }}>{% endif %}
-                    {% for line in point.text|split("\n")|filter(line => line) %}<p>{{ line }}</p>{% endfor %}
+                    {% if point.title %}<h{{ level + 1 }}{{ field_mark(point.title) }}>{{ point.title }}</h{{ level + 1 }}>{% endif %}
+                    {% if point.text %}<div{{ field_mark(point.text) }}>{% for line in point.text|split("\n")|filter(line => line) %}<p>{{ line }}</p>{% endfor %}</div>{% endif %}
                 </li>
             {% endfor %}
         </ul>

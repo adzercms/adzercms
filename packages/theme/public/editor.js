@@ -1,6 +1,10 @@
 import {Editor} from '@tiptap/core';
-import StarterKit from '@tiptap/starter-kit';
+import Image from '@tiptap/extension-image';
+import {TaskItem, TaskList} from '@tiptap/extension-list';
+import {Paragraph} from '@tiptap/extension-paragraph';
+import {TableKit} from '@tiptap/extension-table';
 import {Markdown} from '@tiptap/markdown';
+import StarterKit from '@tiptap/starter-kit';
 
 const MARKS = {
     bold: ['bold', 'toggleBold'],
@@ -10,11 +14,48 @@ const MARKS = {
     quote: ['blockquote', 'toggleBlockquote'],
 };
 
-const editors = new WeakMap();
+const VALUE = /\{\{\s*(?:\w|\\_)+\.(?:\w|\\_)+\s*\}\}/g;
+const PICTURE = /<img\b[^>]*>/gi;
 
-const paint = (box, editor) => box.querySelectorAll('[data-editor-mark]').forEach(button => {
+const Line = Paragraph.extend({
+    parseMarkdown(token, helpers) {
+        const parsed = this.parent(token, helpers);
+
+        return Array.isArray(parsed) ? helpers.createNode('paragraph', undefined, parsed) : parsed;
+    },
+});
+
+const editors = new WeakMap();
+const bars = new WeakMap();
+
+const paint = (bar, editor) => bar.querySelectorAll('[data-editor-mark]').forEach(button => {
     button.setAttribute('aria-pressed', String(editor.isActive(MARKS[button.dataset.editorMark][0])));
 });
+
+export const written = editor => editor.getMarkdown().trim().replace(VALUE, value => value.replaceAll('\\', ''));
+
+export const write = (bar, {element, content, attributes = {}, onUpdate = () => {}}) => {
+    const editor = new Editor({
+        element,
+        extensions: [
+            StarterKit.configure({underline: false, paragraph: false, link: {openOnClick: false}}),
+            Line,
+            TaskList,
+            TaskItem.configure({nested: true}),
+            TableKit,
+            Image.configure({inline: true}),
+            Markdown,
+        ],
+        content,
+        contentType: 'markdown',
+        editorProps: {attributes: {'aria-multiline': 'true', ...attributes}, transformPastedHTML: html => html.replace(PICTURE, '')},
+        onUpdate,
+        onTransaction: ({editor: own}) => paint(bar, own),
+    });
+    bars.set(bar, editor);
+
+    return editor;
+};
 
 const build = box => {
     const field = box.querySelector('textarea');
@@ -22,21 +63,19 @@ const build = box => {
     area.style.setProperty('--rows', field.rows);
     field.after(area);
 
-    const editor = new Editor({
+    const bar = box.querySelector('[data-editor-bar]');
+    const editor = write(bar, {
         element: area,
-        extensions: [StarterKit.configure({underline: false, link: {openOnClick: false}}), Markdown],
         content: field.value,
-        contentType: 'markdown',
-        editorProps: {attributes: {class: 'prose', role: 'textbox', 'aria-multiline': 'true', 'aria-label': box.querySelector('label').textContent.trim()}},
-        onUpdate: () => {
-            field.value = editor.getMarkdown();
+        attributes: {class: 'prose', 'aria-label': box.querySelector('label').textContent.trim()},
+        onUpdate: ({editor: own}) => {
+            field.value = written(own);
         },
-        onTransaction: () => paint(box, editor),
     });
 
     field.required = false;
     field.hidden = true;
-    box.querySelector('.editor-bar').hidden = false;
+    bar.hidden = false;
     editors.set(box, {editor, field, area});
 };
 
@@ -82,15 +121,15 @@ document.addEventListener('mousedown', event => {
 });
 
 document.addEventListener('click', event => {
-    const box = event.target.closest('[data-editor]');
-    const built = box && editors.get(box);
-    if (!built) {
+    const mark = event.target.closest('[data-editor-mark]');
+    if (mark) {
+        bars.get(mark.closest('[data-editor-bar]'))?.chain().focus()[MARKS[mark.dataset.editorMark][1]]().run();
         return;
     }
 
-    const mark = event.target.closest('[data-editor-mark]');
-    if (mark) {
-        built.editor.chain().focus()[MARKS[mark.dataset.editorMark][1]]().run();
+    const box = event.target.closest('[data-editor]');
+    const built = box && editors.get(box);
+    if (!built) {
         return;
     }
 

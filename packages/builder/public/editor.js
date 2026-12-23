@@ -1,10 +1,15 @@
 import grapesjs from 'grapesjs';
 import ru from 'grapesjs/locale/ru';
 import htmx from 'htmx.org';
+import {write, written} from 'adzercms/editor';
 
 const PART = 'frame-part';
 const BLOCKS = 'page-blocks';
 const BLOCK = 'ready-block';
+const FIELD = 'ready-text';
+const PATH = 'data-field';
+const FIELD_TYPE = 'data-field-type';
+const PLAIN = 'plaintext-only';
 const BODY = 'free-body';
 const TEXT = 'free-text';
 const PICTURE = 'free-picture';
@@ -22,6 +27,7 @@ const HEAD = 'link[rel="preload"], style';
 const LOCKED = {selectable: false, hoverable: false, highlightable: false, draggable: false, droppable: false, removable: false, copyable: false, layerable: false, editable: false, stylable: false, badgable: false};
 const UNAVAILABLE = 'builder-unavailable';
 const FREE_BODY = 'site-free-body';
+const LIVE = `.${FREE_BODY}, [${PATH}]`;
 const KEY = 'data-element';
 const TOKEN = '_token';
 const DELETE = 'core:component-delete';
@@ -113,6 +119,11 @@ const refusal = panel.querySelector('[data-pictures-refusal]');
 const settings = root.querySelector('[data-settings]');
 const fields = settings.querySelector('form');
 const states = root.querySelector('[data-states]');
+const marks = root.querySelector('[data-marks]');
+const target = marks.querySelector('[data-marks-link]');
+const drawings = new Map();
+const drawn = new WeakMap();
+let writer = null;
 let version = root.dataset.version;
 let saved = '';
 let agreed = null;
@@ -210,29 +221,84 @@ const element = node => {
 
 const framed = (node, items) => {
     if (node.nodeType === Node.TEXT_NODE) {
-        return node.textContent.trim() === '' ? null : {type: 'textnode', content: node.textContent};
+        return {type: 'textnode', content: node.textContent};
     }
     if (node.nodeType !== Node.ELEMENT_NODE) {
         return null;
     }
-    const own = {tagName: node.localName, attributes: attributes(node)};
+    const own = {tagName: node.localName, attributes: {...attributes(node), ...(node.localName === 'details' ? {open: 'open'} : {})}};
     if (node.classList.contains(FREE_BODY)) {
         return {...own, type: BODY, components: items.map(element)};
     }
+    if (node.hasAttribute(PATH)) {
+        return {...own, type: FIELD, content: node.innerHTML};
+    }
 
-    return node.querySelector(`.${FREE_BODY}`)
+    return node.querySelector(LIVE)
         ? {...own, type: PART, components: [...node.childNodes].map(child => framed(child, items)).filter(Boolean)}
         : {...own, type: PART, content: node.innerHTML};
 };
 
-const shape = (drawn, block) => (block.type === free
-    ? {attributes: attributes(drawn), components: [...drawn.childNodes].map(node => framed(node, JSON.parse(block.values.elements ?? '[]'))).filter(Boolean)}
-    : {attributes: attributes(drawn), content: drawn.innerHTML});
+const shape = (node, {values}) => ({attributes: attributes(node), components: [...node.childNodes].map(child => framed(child, JSON.parse(values.elements ?? '[]'))).filter(Boolean)});
+
+const stateOf = ({type, values = {}}) => JSON.stringify([type, sorted(values)]);
+
+const learned = (type, {values, anchor, html}, asked = values) => {
+    const node = new DOMParser().parseFromString(html, 'text/html').getElementById(anchor);
+    [asked, values].forEach(one => drawings.set(stateOf({type, values: one}), {values, node}));
+
+    return node;
+};
+
+const place = (component, state) => {
+    const {values, node} = drawings.get(state);
+    const block = {...component.get('block'), values};
+    const {attributes: own, components} = shape(node, block);
+    drawn.set(component, stateOf(block));
+    editor.UndoManager.skip(() => {
+        component.components(components);
+        component.setAttributes({...own, id: component.getId()});
+        component.set({block});
+    });
+};
+
+const redraw = async component => {
+    const {type, values} = component.get('block');
+    const kind = kinds.find(one => one.type === type);
+    const state = stateOf({type, values});
+    if (!kind || type === free || drawn.get(component) === state) {
+        return;
+    }
+    if (!drawings.has(state)) {
+        try {
+            const response = await send(kind.draw, {stored: JSON.stringify(values), first: placed()[0] === component ? '1' : ''});
+            const answer = await response.text();
+            if (!response.ok) {
+                status(reason(answer), true);
+
+                return;
+            }
+            learned(type, JSON.parse(answer), values);
+            status('');
+        } catch {
+            status(root.dataset.failed, true);
+
+            return;
+        }
+    }
+    if (stateOf(component.get('block')) === state && editor.getEditing()?.closestType(BLOCK) !== component) {
+        place(component, state);
+    }
+};
 
 const ready = block => {
-    const drawn = page.getElementById(block.anchor);
+    const node = page.getElementById(block.anchor);
+    if (!node) {
+        return absent(block);
+    }
+    drawings.set(stateOf(block), {values: block.values, node});
 
-    return drawn ? {type: BLOCK, tagName: drawn.localName, ...shape(drawn, block), name: block.label, block} : absent(block);
+    return {type: BLOCK, tagName: node.localName, ...shape(node, block), name: block.label, block};
 };
 
 const part = node => {
@@ -345,18 +411,18 @@ const fill = (component, entry = component.get('block'), at = null, carried = nu
     htmx.ajax('POST', component ? entry.dialog : entry.place ?? entry.dialog ?? entry.draw, {target: '#record', values: {[TOKEN]: token(), stored: JSON.stringify(component || entry.place ? entry.values : {}), first: first ? '1' : ''}});
 };
 
-const filled = ({values, anchor, html}) => {
+const filled = answer => {
     const {component, entry, at, carried} = editing;
-    const drawn = new DOMParser().parseFromString(html, 'text/html').getElementById(anchor);
-    const block = component ? {...entry, values} : {style: {}, ...entry, values: carried ? {...values, elements: JSON.stringify([carried])} : values, id: null, anchor: `${FRESH}${++fresh}`};
-    const shown = {...shape(drawn, block), block};
-    shown.attributes.id = block.anchor;
+    const {values} = answer;
+    const node = learned(entry.type, answer);
     editing = null;
     record.close();
     if (component) {
-        component.set(shown);
+        component.set({block: {...entry, values}});
     } else {
-        const [added] = container().append({type: BLOCK, tagName: drawn.localName, name: block.label, ...shown}, {at});
+        const block = {style: {}, ...entry, values: carried ? {...values, elements: JSON.stringify([carried])} : values, id: null, anchor: `${FRESH}${++fresh}`};
+        const {attributes: own, components} = shape(node, block);
+        const [added] = container().append({type: BLOCK, tagName: node.localName, name: block.label, attributes: {...own, id: block.anchor}, components, block}, {at});
         dressed(added);
         editor.select(added);
         if (carried) {
@@ -477,6 +543,54 @@ const runs = node => {
     close();
 
     return paragraphs.map(one => one.map(({text, bold, italic, link, tab}) => ({text, ...(bold ? {bold} : {}), ...(italic ? {italic} : {}), ...(link ? {link} : {}), ...(tab === undefined ? {} : {tab})})));
+};
+
+const words = (el, seam) => runs(el).map(line => line.map(({text}) => text).join('')).join(seam).trim();
+
+const valueAt = (values, path) => {
+    const [name, at, cell] = path.split('.');
+
+    return cell === undefined ? values[name] : JSON.parse(values[name])[at][cell];
+};
+
+const valued = (values, path, value) => {
+    const [name, at, cell] = path.split('.');
+    if (cell === undefined) {
+        const {[name]: before, ...rest} = values;
+
+        return value ? {...values, [name]: value} : rest;
+    }
+    const rows = JSON.parse(values[name]);
+    rows[at] = {...rows[at], [cell]: value};
+
+    return {...values, [name]: JSON.stringify(rows)};
+};
+
+const linkShown = () => {
+    const {href = ''} = writer.getAttributes('link');
+    target.disabled = !href && writer.state.selection.empty;
+    if (target.value !== href) {
+        target.value = href;
+    }
+};
+
+const compose = (el, text, {clientX: left, clientY: top}) => {
+    writer = write(marks, {element: {mount: el}, content: text});
+    writer.commands.setTextSelection(writer.view.posAtCoords({left, top})?.pos ?? 0);
+    writer.view.focus();
+    writer.on('transaction', linkShown);
+    marks.hidden = false;
+    linkShown();
+
+    return () => written(writer);
+};
+
+const settled = el => {
+    const {innerHTML} = el;
+    writer.destroy();
+    writer = null;
+    marks.hidden = true;
+    el.innerHTML = innerHTML;
 };
 
 const named = src => editor.AssetManager.getAll().find(asset => asset.getSrc() === src)?.get('name') ?? '';
@@ -681,7 +795,62 @@ const setup = editor => {
                 item('add', ADD),
                 ...this.get('toolbar').filter(one => KEPT.has(one.command) && !OWN.has(one.command)),
             ]);
+            drawn.set(this, stateOf(this.get('block')));
+            this.on('change:block', () => queueMicrotask(() => redraw(this)));
         },
+    }});
+    types.addType(FIELD, {extend: 'text', isComponent: never, model: {defaults: {...LOCKED, editable: true}}, view: {
+        events: {dblclick: 'onActive', input: 'onInput', keydown: 'onKey'},
+        onActive(event) {
+            if (!this.canActivate().result) {
+                return;
+            }
+            event.stopPropagation();
+            const {el, model} = this;
+            const {[PATH]: path, [FIELD_TYPE]: type} = model.getAttributes();
+            if (type === 'markup') {
+                this.reading = compose(el, valueAt(model.closestType(BLOCK).get('block').values, path), event);
+            } else {
+                this.reading = () => words(el, type === 'lines' ? '\n' : ' ');
+                el.contentEditable = PLAIN;
+                el.focus();
+            }
+            this.began = this.reading();
+            this.toggleEvents(true);
+        },
+        onKey(event) {
+            if (event.key === 'Enter' && !event.isComposing && this.model.getAttributes()[FIELD_TYPE] === 'text') {
+                event.preventDefault();
+                this.disableEditing();
+            }
+        },
+        onDisable(event) {
+            if (!event?.target?.closest?.('[data-marks]')) {
+                this.disableEditing();
+            }
+        },
+        disableEditing() {
+            if (!this.rteEnabled) {
+                return;
+            }
+            this.toggleEvents();
+            const {el, model} = this;
+            const value = this.reading();
+            if (writer) {
+                settled(el);
+            } else {
+                el.removeAttribute('contenteditable');
+            }
+            const component = model.closestType(BLOCK);
+            const block = component.get('block');
+            drawn.delete(component);
+            if (value === this.began) {
+                redraw(component);
+            } else {
+                component.set({block: {...block, values: valued(block.values, model.getAttributes()[PATH], value)}});
+            }
+        },
+        syncContent: never,
     }});
     types.addType(BODY, {model: {defaults: {...LOCKED, highlightable: true, droppable: holding}}});
     types.addType(PASSAGE, {extend: 'link', isComponent: el => el.tagName === 'A', model: {defaults: {name: traits.link, locked: false, draggable: false, copyable: false, layerable: false, stylable: false, toolbar: [], traits: [address, tabbed]}}});
@@ -939,7 +1108,7 @@ const editor = grapesjs.init({
     panels: {defaults: []},
     protectedCss: '',
     canvas: {styles: [...page.head.querySelectorAll(SHEETS)].map(link => link.href)},
-    canvasCss: `${root.dataset.base}.${UNAVAILABLE}{padding:1rem;border:1px dashed;opacity:.6}.${FREE_BODY}:empty,[data-gjs-type="${BOX}"]:empty{min-height:3rem;outline:1px dashed}.${FREE_BODY}:empty{min-height:20rem}`,
+    canvasCss: `${root.dataset.base}.${UNAVAILABLE}{padding:1rem;border:1px dashed;opacity:.6}.${FREE_BODY}:empty,[data-gjs-type="${BOX}"]:empty{min-height:3rem;outline:1px dashed}.${FREE_BODY}:empty{min-height:20rem}[${PATH}]{cursor:text}[${PATH}]:hover{outline:1px dashed;outline-offset:4px}[${PATH}][contenteditable]{outline:1px solid;outline-offset:4px;white-space:pre-wrap}`,
     deviceManager: {default: screens[0].id, devices: screens.map(({id, media, width}) => ({id, name: id, width: `${width}px`, widthMedia: media ? `${media}px` : ''}))},
     mediaCondition: 'max-width',
     domComponents: {disableTextInnerChilds: child => !child.is(PASSAGE)},
@@ -996,7 +1165,7 @@ const documentOf = () => ({version, settings: Object.fromEntries(new FormData(fi
 
     return {id, type, values: valuesOf(component), style: styleOf(component)};
 })});
-const dirty = () => JSON.stringify(documentOf()) !== saved;
+const dirty = () => Boolean(editor.getEditing()) || JSON.stringify(documentOf()) !== saved;
 
 const status = (message, failed) => {
     const line = root.querySelector('[data-status]');
@@ -1066,6 +1235,17 @@ document.addEventListener('click', event => {
     if (pick) {
         picking = pick.closest('[data-picture]');
         editor.AssetManager.open({accept: root.dataset.accept, select: chosen});
+    }
+});
+
+target.placeholder = ADDRESSES;
+target.addEventListener('input', () => {
+    const passage = writer.chain().extendMarkRange('link');
+    (target.value ? passage.setLink({href: target.value}) : passage.unsetLink()).run();
+});
+target.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+        writer.view.focus();
     }
 });
 

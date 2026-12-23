@@ -202,7 +202,7 @@ final class EditorController extends AbstractController
     /** @param array<string, string> $values */
     private function drawn(Document $document, Block $type, array $values, Request $request): JsonResponse
     {
-        $view = $this->site->block($type, $values, self::DRAWN, $request->request->getBoolean(self::FIRST), $document->album());
+        $view = $this->site->block($type, $values, self::DRAWN, $request->request->getBoolean(self::FIRST), $document->album(), true);
         $response = $this->json([PageDocument::VALUES => $values, 'anchor' => self::DRAWN, 'html' => $this->renderView($view['template'], $view)]);
         $response->headers->set('HX-Reswap', 'none');
 
