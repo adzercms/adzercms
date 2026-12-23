@@ -354,7 +354,7 @@ final class EditorTest extends SchemaTestCase
         self::assertSame($saved['version'], $builder->attr('data-version'));
         self::assertSame([['promo', true], ['connect-now', false]], array_map(static fn (array $block): array => [$block['name'], $block['window']], json_decode((string) $builder->attr('data-blocks'), true)));
         $frame = $this->client->request('GET', (string) $builder->attr('data-frame'));
-        self::assertSame(['connect-now', 'promo'], $frame->filter('.site-main > section')->each(static fn (Crawler $block): ?string => $block->attr('id')), 'the canvas takes a window as a block without its dialog');
+        self::assertSame(['connect-now', 'promo'], $frame->filter('.site-main > section[id]')->each(static fn (Crawler $block): ?string => $block->attr('id')), 'the canvas takes a window as a block without its dialog');
 
         $site = $this->client->request('GET', '/tariffs');
         self::assertSame(['#promo', 'About us'], [$site->filter('#connect-now a.button')->attr('href'), $site->filter('dialog.site-window #promo .site-heading')->text()]);

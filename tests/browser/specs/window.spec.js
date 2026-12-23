@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { faults } = require('../faults');
+const { players } = require('../players');
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -41,6 +42,21 @@ test('[ACMS-PAGE-0051][ACMS-PAGE-0052][ACMS-UI-0076][ACMS-US-0070] a link opens 
         await expect(window, `${way} closes the window`).toBeHidden();
         expect(page.url(), 'the address of the page stays').toBe(address);
     }
+});
+
+test('[ACMS-PAGE-0052][ACMS-US-0070] closing the window stops its video', async ({ page }) => {
+    await players(page);
+    const { link, window } = await opened(page);
+    test.skip(await window.locator('iframe').count() === 0, 'the window has no video');
+    const player = window.frameLocator('iframe').first().getByRole('button');
+
+    await link.click();
+    await player.click();
+    await expect(player).toHaveText('playing');
+    await window.locator('.site-window-close').click();
+    await expect(window).toBeHidden();
+    await link.click();
+    await expect(player, 'the video stands at its start').toHaveText('play');
 });
 
 test('[ACMS-PAGE-0051][ACMS-UI-0206][ACMS-US-0070] an address with the name of the window opens it and takes the name off, a drag out of the block keeps it open', async ({ page }) => {

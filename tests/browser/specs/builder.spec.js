@@ -1,10 +1,10 @@
 const { test, expect } = require('@playwright/test');
 const { faults } = require('../faults');
+const { players } = require('../players');
 
 const PAGES = '/admin/pages';
 const PROJECTS = '/builder/projects';
 const READY = '[data-gjs-type="ready-block"]';
-const PLAYERS = /^https:\/\/(vkvideo|rutube)\.ru\//;
 
 let caught = [];
 
@@ -86,7 +86,7 @@ const served = async (page, address, absent) => {
 test.beforeEach(async ({ page, isMobile }) => {
     test.skip(isMobile, 'the editor works on a computer screen');
     caught = faults(page);
-    await page.route(PLAYERS, (route) => route.fulfill({ contentType: 'text/html', body: '<p>player</p>' }));
+    await players(page);
 });
 
 test.afterEach(() => {
