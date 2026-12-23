@@ -10,6 +10,7 @@
 {% else %}
 <form method="post" action="{{ path('telegram_app_open') }}" data-telegram-launch>
     <input type="hidden" name="{{ constant('AdzerCMS\\TelegramApp\\Controller\\EntryController::DATA') }}">
+    <input type="hidden" name="{{ constant('AdzerCMS\\TelegramApp\\Controller\\EntryController::THEME') }}">
 </form>
 <div data-telegram-outside hidden>
     <p class="flash">{{ 'telegramapp.entry.outside'|trans }}</p>

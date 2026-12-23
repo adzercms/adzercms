@@ -21,7 +21,9 @@ use AdzerCMS\Core\Tests\Login\Fixture\Latch\LatchService;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\TelegramApp\Controller\EntryController;
 use AdzerCMS\TelegramApp\InitData;
+use AdzerCMS\TelegramApp\Launch;
 use AdzerCMS\TelegramApp\TelegramApp;
+use AdzerCMS\TelegramApp\Tests\Fixture\Neighbour;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\BrowserKit\Cookie as BrowserCookie;
 use Symfony\Component\DomCrawler\Crawler;
@@ -90,7 +92,7 @@ final class MiniAppTest extends SchemaTestCase
             'another bot' => $this->data(bot: '7000000000'),
             'changed text' => str_replace('johndoe', 'intruder', $good),
             'no signature' => explode('&signature=', $good)[0],
-            'stale' => $this->data(age: InitData::LIFETIME + 1),
+            'stale' => $this->data(age: Launch::LIFETIME + 1),
             'nobody' => $this->data(user: null),
         ];
 
@@ -233,6 +235,53 @@ final class MiniAppTest extends SchemaTestCase
         self::assertStringStartsWith(LatchService::AUTHORIZE, (string) $leave->filter('a[data-telegram-leave]')->attr('href'));
     }
 
+    #[Group('ACMS-TGA-0011')]
+    #[Group('ACMS-TGA-0012')]
+    #[Group('ACMS-TGA-0009')]
+    public function testLaunchForAnotherSiteLeavesWithProfileTokenAndPalette(): void
+    {
+        $this->sign();
+        $user = $this->connected($this->record(self::PHONE));
+        $this->client->setServerParameters(['HTTPS' => 'on', 'HTTP_SEC_FETCH_DEST' => 'iframe']);
+        $origin = ['HTTP_ORIGIN' => 'https://localhost'];
+        $this->launch($this->data(), $origin);
+        self::assertSame(1, $this->logins($user));
+
+        $entry = self::ADDRESS.'?tgWebAppStartParam=';
+        self::assertStringContainsString("form-action 'self' ".Neighbour::SITE.';', $this->policy($entry.Neighbour::START));
+        self::assertStringContainsString("form-action 'self';", $this->policy($entry.'stranger_example'));
+
+        $this->launch($this->data(start: Neighbour::START), $origin, ['bg_color' => '#17212b']);
+        [$address, $fragment] = explode('#', (string) $this->client->getResponse()->headers->get('Location')) + [1 => ''];
+        parse_str($fragment, $passed);
+        self::assertSame(Neighbour::SITE.self::ADDRESS, $address);
+        self::assertSame(['tgWebAppData' => '987654321 '.$address, 'tgWebAppThemeParams' => '{"bg_color":"#17212b"}'], $passed);
+        self::assertSame(1, $this->logins($user));
+
+        $this->launch($this->data(start: 'stranger_example'), $origin);
+        self::assertResponseRedirects(self::CABINET);
+    }
+
+    #[Group('ACMS-TGA-0013')]
+    #[Group('ACMS-TGA-0006')]
+    public function testProfileOfAnotherSiteOpensAccountWithoutOwnBot(): void
+    {
+        $this->configure(['telegramapp.'.TelegramApp::BOT => '']);
+        $this->client->request('GET', self::ADDRESS);
+        self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+
+        self::service(Neighbour::class)->shared = true;
+        self::service(OpenPolicy::class)->registration = true;
+        $this->launch('55 '.Neighbour::SITE.self::ADDRESS);
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+
+        $this->launch('55 http://localhost'.self::ADDRESS);
+        self::assertResponseRedirects(self::START);
+        $this->client->submit($this->client->followRedirect()->filter('form')->form());
+        self::assertResponseRedirects(self::CABINET);
+        self::assertNotNull($this->owner('55'));
+    }
+
     #[Group('ACMS-TGA-0001')]
     public function testAddressLivesWithEnabledModule(): void
     {
@@ -251,9 +300,10 @@ final class MiniAppTest extends SchemaTestCase
     }
 
     /** @param array<string, mixed>|null $user */
-    private function data(?array $user = [], string $bot = self::BOT, int $age = 0): string
+    private function data(?array $user = [], string $bot = self::BOT, int $age = 0, ?string $start = null): string
     {
         $fields = ['auth_date' => (string) (now()->getTimestamp() - $age), 'chat_type' => 'sender']
+            + (null === $start ? [] : ['start_param' => $start])
             + (null === $user ? [] : ['user' => json_encode(['id' => 987654321, 'first_name' => 'John', 'username' => 'johndoe'] + $user, \JSON_THROW_ON_ERROR)]);
         $lines = array_map(static fn (string $name, string $value): string => $name.'='.$value, array_keys($fields), $fields);
         $signature = sodium_crypto_sign_detached(implode("\n", [$bot.':WebAppData', ...$lines]), $this->secret);
@@ -261,10 +311,15 @@ final class MiniAppTest extends SchemaTestCase
         return http_build_query($fields).'&signature='.rtrim(strtr(base64_encode($signature), '+/', '-_'), '=');
     }
 
-    /** @param array<string, string> $server */
-    private function launch(string $data, array $server = []): Crawler
+    /**
+     * @param array<string, string> $server
+     * @param array<string, string> $theme
+     */
+    private function launch(string $data, array $server = [], array $theme = []): Crawler
     {
-        return $this->client->request('POST', self::ADDRESS, [EntryController::DATA => $data], server: $server + ['HTTP_ORIGIN' => 'http://localhost']);
+        $fields = [EntryController::DATA => $data, EntryController::THEME => [] === $theme ? '' : json_encode($theme, \JSON_THROW_ON_ERROR)];
+
+        return $this->client->request('POST', self::ADDRESS, $fields, server: $server + ['HTTP_ORIGIN' => 'http://localhost']);
     }
 
     private function connected(User $user): User

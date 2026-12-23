@@ -19,7 +19,7 @@ final readonly class TelegramApp implements MiniApp, Guided
     public const SERVICE = 'telegram';
     public const BOT = 'bot';
 
-    public function __construct(private UrlGeneratorInterface $urls)
+    public function __construct(private UrlGeneratorInterface $urls, private Relay $relay)
     {
     }
 
@@ -35,12 +35,15 @@ final readonly class TelegramApp implements MiniApp, Guided
 
     public function credentials(): array
     {
-        return [new Field(self::BOT, t('telegramapp.bot'), Type::Decimal, required: true)];
+        return [new Field(self::BOT, t('telegramapp.bot'), Type::Decimal, required: null === $this->relay->link())];
     }
 
     public function guide(): array
     {
+        $link = $this->relay->link();
+
         return [
+            ...null === $link ? [] : [t('telegramapp.guide.link', ['url' => $link])],
             t('telegramapp.guide.bot'),
             t('telegramapp.guide.app', ['url' => $this->urls->generate(EntryController::ENTRY, [], UrlGeneratorInterface::ABSOLUTE_URL)]),
             t('telegramapp.guide.id'),

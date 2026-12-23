@@ -9,12 +9,8 @@ use AdzerCMS\Contracts\Login\Profile;
 use AdzerCMS\Contracts\Notice\BotGateway;
 use AdzerCMS\Core\Module\Switches;
 
-use function Symfony\Component\Clock\now;
-
 final readonly class InitData
 {
-    public const LIFETIME = 3600;
-
     private const KEY = 'e7bf03a2fa4602af4580703d88dda5bb59f32ed8b02a56c187fe7d34caed242d';
     private const SUBJECT = 'WebAppData';
     private const SIGNATURE = 'signature';
@@ -35,7 +31,7 @@ final readonly class InitData
     {
         $bot = $this->bot();
         $fields = self::fields($raw);
-        if (null === $bot || !$this->signed($bot, $fields) || (int) ($fields['auth_date'] ?? '') < now()->getTimestamp() - self::LIFETIME) {
+        if (null === $bot || '' === $bot || !$this->signed($bot, $fields)) {
             return null;
         }
 
@@ -49,7 +45,7 @@ final readonly class InitData
         $username = $user->text('username');
         [$first, $last] = [$user->text('first_name'), $user->text('last_name')];
 
-        return new Launch(
+        $launch = new Launch(
             new Profile(
                 $id,
                 firstName: $first,
@@ -58,7 +54,11 @@ final readonly class InitData
                 picture: $user->text('photo_url'),
             ),
             null !== $user->text('allows_write_to_pm') || !$this->notifies($bot),
+            (int) ($fields['auth_date'] ?? ''),
+            $fields['start_param'] ?? '',
         );
+
+        return $launch->fresh() ? $launch : null;
     }
 
     private function notifies(string $bot): bool

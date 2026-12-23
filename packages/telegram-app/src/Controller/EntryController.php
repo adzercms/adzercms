@@ -19,6 +19,7 @@ use AdzerCMS\Core\Ui\Entries;
 use AdzerCMS\Core\Ui\Intent;
 use AdzerCMS\TelegramApp\InitData;
 use AdzerCMS\TelegramApp\Launch;
+use AdzerCMS\TelegramApp\Relay;
 use AdzerCMS\TelegramApp\TelegramApp;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -37,11 +38,13 @@ final class EntryController extends AbstractController
     public const ENTRY = 'telegram_app';
     public const OPEN = 'telegram_app_open';
     public const DATA = 'init_data';
+    public const THEME = 'theme_params';
 
     private const PENDING = 'telegram_app.launch';
 
     public function __construct(
         private readonly InitData $data,
+        private readonly Relay $relay,
         private readonly ConnectedServices $services,
         private readonly ConnectedServiceRepository $connected,
         private readonly Security $security,
@@ -68,15 +71,20 @@ final class EntryController extends AbstractController
         }
 
         $raw = $request->request->getString(self::DATA);
-        $launch = $this->data->launch($raw);
+        $launch = $this->data->launch($raw) ?? $this->relay->received($raw);
         if (null === $launch) {
             return $this->refused();
+        }
+
+        $away = $this->relay->away($launch, $request->request->getString(self::THEME));
+        if (null !== $away) {
+            return $this->redirect($away, Response::HTTP_SEE_OTHER);
         }
 
         Embedded::open($request, TelegramApp::SERVICE);
         $owner = $this->connected->profile(TelegramApp::SERVICE, $launch->profile->id)?->getUser();
         if (null === $owner) {
-            $request->getSession()->set(self::PENDING, $raw);
+            $request->getSession()->set(self::PENDING, $launch);
 
             return $this->redirectToRoute('telegram_app_start');
         }
@@ -142,9 +150,9 @@ final class EntryController extends AbstractController
 
     private function pending(Request $request): ?Launch
     {
-        $raw = $request->getSession()->get(self::PENDING);
+        $launch = $request->getSession()->get(self::PENDING);
 
-        return \is_string($raw) ? $this->data->launch($raw) : null;
+        return $launch instanceof Launch && $launch->fresh() ? $launch : null;
     }
 
     private function refused(): Response

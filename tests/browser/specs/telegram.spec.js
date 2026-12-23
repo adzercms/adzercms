@@ -30,7 +30,7 @@ const ROLES = {
 
 const page = (body) => `<!doctype html><title>site</title><script type="module" src="/app.js" data-telegram-home="/cabinet"></script>${body}`;
 const PAGES = {
-    '/telegram-app': page('<form method="post" action="/telegram-app" data-telegram-launch><input type="hidden" name="init_data"></form><p data-telegram-outside hidden>outside</p>'),
+    '/telegram-app': page('<form method="post" action="/telegram-app" data-telegram-launch><input type="hidden" name="init_data"><input type="hidden" name="theme_params"></form><p data-telegram-outside hidden>outside</p>'),
     '/cabinet': page('<a id="profile" href="/profile">profile</a>'),
     '/profile': page('profile'),
     '/start': page('<div data-telegram-write><form method="post" action="/register"><button>create</button></form><a href="/link" data-telegram-link>own</a></div>'),
@@ -48,7 +48,7 @@ const serve = async (browser) => {
             return route.fulfill({ path: CLIENT, contentType: 'text/javascript' });
         }
         if (route.request().method() === 'POST') {
-            posted.push([pathname, new URLSearchParams(route.request().postData() ?? '').get('init_data')]);
+            posted.push([pathname, Object.fromEntries(new URLSearchParams(route.request().postData() ?? ''))]);
 
             return route.fulfill({ contentType: 'text/html', body: '<!doctype html><script>location.replace("/cabinet")</script>' });
         }
@@ -85,7 +85,7 @@ test('[ACMS-US-0083] [ACMS-TGA-0008] an app of Telegram launches the account, it
 
     await browser.goto(`${SITE}/telegram-app#tgWebAppData=${encodeURIComponent(LAUNCH)}&tgWebAppVersion=9.0`);
     await browser.waitForURL('**/cabinet');
-    expect(posted).toEqual([['/telegram-app', LAUNCH]]);
+    expect(posted).toEqual([['/telegram-app', { init_data: LAUNCH, theme_params: '' }]]);
     expect(await browser.evaluate(() => window.heard.map(([type]) => type))).toEqual(expect.arrayContaining(['web_app_ready', 'web_app_expand']));
     expect(await visible(), 'the home of the account has no way back').toBe(false);
 
@@ -105,9 +105,10 @@ const look = (place) => place.evaluate((roles) => {
 const themes = async (browser) => (await browser.context().cookies(SITE)).filter(({ name }) => name === 'theme').map(({ value }) => value);
 
 test('[ACMS-US-0083] [ACMS-TGA-0010] the account takes the colors of Telegram on every page and follows their change', async ({ page: browser }) => {
-    await serve(browser);
+    const posted = await serve(browser);
     await browser.goto(`${SITE}/telegram-app#tgWebAppData=${encodeURIComponent(LAUNCH)}&tgWebAppThemeParams=${encodeURIComponent(JSON.stringify(NIGHT))}`);
     await browser.waitForURL('**/cabinet');
+    expect(posted).toEqual([['/telegram-app', { init_data: LAUNCH, theme_params: JSON.stringify(NIGHT) }]]);
     expect(await look(browser)).toEqual(looks('dark', NIGHT));
     expect(await themes(browser)).toEqual(['dark']);
 

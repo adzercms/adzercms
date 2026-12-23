@@ -49,6 +49,12 @@
         <target>In "API Token" copy the digits of the token before the colon into "Bot ID"</target>
       </segment>
     </unit>
+    <unit id="telegramapp.guide.link">
+      <segment>
+        <source>telegramapp.guide.link</source>
+        <target>The shared bot already opens the account by the link {url}: put it on the site and in social networks. The next steps are only for a bot of your own</target>
+      </segment>
+    </unit>
     <unit id="telegramapp.leave.back">
       <segment>
         <source>telegramapp.leave.back</source>

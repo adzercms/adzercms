@@ -49,6 +49,12 @@
         <target>В «API Token» скопируйте цифры токена до двоеточия в поле «Id бота»</target>
       </segment>
     </unit>
+    <unit id="telegramapp.guide.link">
+      <segment>
+        <source>telegramapp.guide.link</source>
+        <target>Кабинет уже открывает общий бот по ссылке {url}: поставьте её на сайт и в соцсети. Следующие шаги — только для своего бота</target>
+      </segment>
+    </unit>
     <unit id="telegramapp.leave.back">
       <segment>
         <source>telegramapp.leave.back</source>

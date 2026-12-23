@@ -195,6 +195,8 @@ A feature module that opens the account inside a messenger implements `AdzerCMS\
 
 In a marked session the Twig function `embedded()` returns `true`, the record menu has no sign-out, and the header and the profile offer no choice of the theme. The scheme of the pages comes from the `theme` cookie, `light` or `dark`, past the choice of the record: the client of the module writes it and sets the colors of the messenger as the variables of `AdzerCMS\Contracts\Ui\ThemeRole` in the style of the root element. If the messenger opened the site in a frame, the session cookie goes out with `SameSite=None` and `Partitioned`; the module allows the frame through `frame-ancestors` of its `ContentSource`.
 
+One bot can open the accounts of several sites: the site of the bot checks the launch data and passes the profile on. On that site a service implements `AdzerCMS\Contracts\Login\ProfileSender`: `site()` returns the origin of the site named by the start parameter of the launch, `https://<host>`, or `null`, and `token()` signs the profile for the address of the mini app on that site. On the other site a service implements `ProfileReceiver`: `profile()` returns the profile of a token issued for the given address, once and before it expires, and `link()` the launch link for the owner of the site, or `null` while the service isn't set up. With a link the bot ID of `telegram-app` is optional. Telegram answers the pages of another domain only after the domain protection of the mini app is switched off in @BotFather.
+
 ## Package layout
 
 - `src/Entity/` — Doctrine entities with attributes; table names start with the module name

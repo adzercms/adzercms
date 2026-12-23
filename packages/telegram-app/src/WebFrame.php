@@ -17,24 +17,28 @@ use Twig\Environment;
 final readonly class WebFrame implements ContentSource
 {
     private const ORIGIN = 'https://web.telegram.org';
+    private const START = 'tgWebAppStartParam';
     private const BEFORE_CONTENT_POLICY = 16;
 
-    public function __construct(private Environment $twig)
+    public function __construct(private Environment $twig, private Relay $relay)
     {
     }
 
     public function sources(Request $request): array
     {
-        $entry = \in_array($request->attributes->get('_route'), [EntryController::ENTRY, EntryController::OPEN], true);
+        $route = $request->attributes->get('_route');
+        $site = EntryController::ENTRY === $route ? $this->relay->site($request->query->getString(self::START)) : null;
 
-        return $entry || self::holds($request) ? [self::FRAME_ANCESTORS => [self::ORIGIN]] : [];
+        return (EntryController::ENTRY === $route || EntryController::OPEN === $route || self::holds($request) ? [self::FRAME_ANCESTORS => [self::ORIGIN]] : [])
+            + (null === $site ? [] : [self::FORM => [$site]]);
     }
 
     #[AsEventListener(priority: self::BEFORE_CONTENT_POLICY)]
     public function leave(ResponseEvent $event): void
     {
         $response = $event->getResponse();
-        if (!$event->isMainRequest() || !$response instanceof RedirectResponse || !self::holds($event->getRequest())) {
+        $passed = EntryController::OPEN === $event->getRequest()->attributes->get('_route');
+        if ($passed || !$event->isMainRequest() || !$response instanceof RedirectResponse || !self::holds($event->getRequest())) {
             return;
         }
 

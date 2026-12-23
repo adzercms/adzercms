@@ -79,7 +79,8 @@ const launch = () => {
     }
     const data = launched.get('tgWebAppData');
     if (data) {
-        form.querySelector('input').value = data;
+        form.elements.init_data.value = data;
+        form.elements.theme_params.value = launched.get(THEME_PARAMS) ?? '';
         form.submit();
     } else {
         document.querySelector('[data-telegram-outside]').hidden = false;
