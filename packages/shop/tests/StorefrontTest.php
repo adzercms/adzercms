@@ -215,7 +215,8 @@ final class StorefrontTest extends ShopTestCase
     #[Group('ACMS-US-0042')]
     public function testPagesDescribeProductsForSearch(): void
     {
-        $low = $this->product($this->mugs, 'Низкая', '300');
+        $name = 'Кружка "Утро" & чай';
+        $low = $this->product($this->mugs, $name, '300');
         $tall = $this->product($this->mugs, 'Высокая', null, ['250 мл' => '450', '400 мл' => '590.50'], position: 2);
         $tall->show(self::file('a'));
         $this->em->flush();
@@ -224,7 +225,7 @@ final class StorefrontTest extends ShopTestCase
         self::assertSame('CollectionPage', $shop['@type']);
         self::assertSame([[2, self::absolute('shop')]], self::links($trail));
         self::assertSame(
-            [[1, 'Низкая', self::absolute('shop_product', ['id' => $low->getId()])], [2, 'Высокая', self::absolute('shop_product', ['id' => $tall->getId()])]],
+            [[1, $name, self::absolute('shop_product', ['id' => $low->getId()])], [2, 'Высокая', self::absolute('shop_product', ['id' => $tall->getId()])]],
             array_map(static fn (array $element): array => [$element['position'], $element['name'], $element['url']], $shop['mainEntity']['itemListElement']),
         );
 
@@ -241,8 +242,10 @@ final class StorefrontTest extends ShopTestCase
             [['250 мл', '450.00', Money::CURRENCY], ['400 мл', '590.50', Money::CURRENCY]],
             array_map(static fn (array $offer): array => [$offer['name'], $offer['price'], $offer['priceCurrency']], $product['offers']),
         );
-        $single = self::graph($this->arrive('/shop/'.$low->getId()))[0]['offers'];
+        $page = $this->arrive('/shop/'.$low->getId());
+        $single = self::graph($page)[0]['offers'];
         self::assertSame(['Offer', '300.00'], [$single['@type'], $single['price']]);
+        self::assertSame([$name, $name], [$page->filter('title')->text(), $page->filter('meta[property="og:title"]')->attr('content')], 'the link card takes the name as it is typed');
     }
 
     #[Group('ACMS-SHOP-0008')]

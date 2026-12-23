@@ -12,6 +12,8 @@ final readonly class Head
         public ?Page $page,
         public string $canonical,
         public bool $indexed,
+        public ?string $title = null,
+        public ?string $description = null,
     ) {
     }
 }

@@ -3,7 +3,7 @@
 {% block title %}{{ 'builder.catalog.title'|trans }}{% endblock %}
 
 {% block meta %}
-    {% include '@Theme/_seo.html.twig' with {title: block('title'), description: 'builder.catalog.description'|trans({brand: brand.title})} only %}
+    {% include '@Theme/_seo.html.twig' with {title: 'builder.catalog.title'|trans, description: 'builder.catalog.description'|trans({brand: brand.title})} only %}
     {% include '@Builder/_catalog_schema.html.twig' %}
 {% endblock %}
 

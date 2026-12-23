@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Core\Seo;
 
 use AdzerCMS\Contracts\Seo\Page;
+use AdzerCMS\Contracts\Seo\PageTexts;
 use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Owner;
 use AdzerCMS\Contracts\Setting\Page as SettingPage;
@@ -14,6 +15,8 @@ use AdzerCMS\Core\Setting\Brand;
 use AdzerCMS\Core\Setting\Settings;
 use AdzerCMS\Core\Site\Hosts;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
@@ -31,7 +34,11 @@ final readonly class Indexing implements Owner
     private const OPEN = ['setting_image', Brand::CARD, self::ROBOTS, self::SITEMAP, IndexNow::KEY];
     private const TRACKING = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid', 'gclid', 'fbclid'];
     private const NAMESPACE = 'http://www.sitemaps.org/schemas/sitemap/0.9';
+    private const HEAD = '_page_head';
 
+    private ?PageTexts $texts;
+
+    /** @param iterable<PageTexts> $texts */
     public function __construct(
         private EntityManagerInterface $em,
         private PageMap $pages,
@@ -39,7 +46,10 @@ final readonly class Indexing implements Owner
         private RequestStack $requests,
         private RouterInterface $router,
         private Hosts $hosts,
+        #[AutowireIterator(PageTexts::class)]
+        iterable $texts,
     ) {
+        $this->texts = [...$texts][0] ?? null;
     }
 
     public function settingFields(): array
@@ -64,17 +74,31 @@ final readonly class Indexing implements Owner
     public function head(): Head
     {
         $request = $this->requests->getCurrentRequest() ?? throw new \LogicException('the page head needs a request');
+        $head = $request->attributes->get(self::HEAD);
+        if (!$head instanceof Head) {
+            $head = $this->read($request);
+            $request->attributes->set(self::HEAD, $head);
+        }
+
+        return $head;
+    }
+
+    private function read(Request $request): Head
+    {
         $route = (string) $request->attributes->get('_route');
         if ('' === $route) {
             return new Head(null, $request->getSchemeAndHttpHost().$request->getBaseUrl().$request->getPathInfo(), false);
         }
         $parameters = (array) $request->attributes->get('_route_params');
         $page = $this->pages->of($route, $parameters);
+        $text = null === $page ? null : $this->texts?->of($page);
 
         return new Head(
             $page,
             null === $page ? $this->router->generate($route, $parameters, UrlGeneratorInterface::ABSOLUTE_URL) : $this->pages->url($page),
             $this->on(),
+            $text?->title,
+            $text?->description,
         );
     }
 

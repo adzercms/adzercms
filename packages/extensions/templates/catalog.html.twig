@@ -2,10 +2,8 @@
 
 {% block title %}{{ 'extensions.catalog.title'|trans }}{% endblock %}
 
-{% block description %}{{ 'extensions.catalog.description'|trans }}{% endblock %}
-
 {% block meta %}
-    {% include '@Theme/_seo.html.twig' with {title: block('title'), description: block('description')} only %}
+    {% include '@Theme/_seo.html.twig' with {title: 'extensions.catalog.title'|trans, description: 'extensions.catalog.description'|trans} only %}
     {% include '@Extensions/_schema.html.twig' %}
 {% endblock %}
 

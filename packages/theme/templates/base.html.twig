@@ -8,7 +8,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}{{ brand.title }}{% endblock %}{% block title_ending %}{% endblock %}</title>
+    <title>{% block title_text %}{% block title %}{{ brand.title }}{% endblock %}{% endblock %}{% block title_ending %}{% endblock %}</title>
     {% if brand.icon %}<link rel="icon" href="{{ brand.icon }}">{% endif %}
     {% include '@Theme/_fonts.html.twig' %}
     <link rel="stylesheet" href="{{ asset('bundles/theme/style.css') }}">

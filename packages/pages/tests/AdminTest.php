@@ -19,6 +19,7 @@ use AdzerCMS\Pages\MenuForm;
 use AdzerCMS\Pages\Pictures;
 use AdzerCMS\Pages\Repository\MenuEntryRepository;
 use AdzerCMS\Pages\Repository\PageBlockRepository;
+use AdzerCMS\Pages\Repository\PageHeadRepository;
 use AdzerCMS\Pages\Repository\PageRepository;
 use AdzerCMS\Pages\Tests\Fixture\Lounge;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -34,6 +35,7 @@ final class AdminTest extends SchemaTestCase
     use Configuration;
 
     private const LIST = '/admin/pages';
+    private const HEADS = '/admin/pages/seo';
 
     protected function setUp(): void
     {
@@ -325,6 +327,44 @@ final class AdminTest extends SchemaTestCase
         );
     }
 
+    #[Group('ACMS-PAGE-0056')]
+    #[Group('ACMS-PAGE-0057')]
+    #[Group('ACMS-SEO-0037')]
+    #[Group('ACMS-US-0071')]
+    public function testOwnerGivesTitleAndDescriptionToPageOfAnotherModule(): void
+    {
+        $page = new Page('Contacts', '/contacts');
+        $page->edit('Contacts', '/contacts', null, true, null);
+        $this->em->persist($page);
+        $this->em->flush();
+        $head = function (): array {
+            $visit = $this->client->request('GET', '/shop');
+
+            return [$visit->filter('title')->text(), $visit->filter('meta[property="og:title"]')->attr('content'), $visit->filter('meta[name="description"]')->attr('content')];
+        };
+        $default = $head();
+
+        $rows = $this->fragment(self::HEADS)->filter('tbody tr');
+        self::assertCount(0, $rows->reduce(static fn (Crawler $row): bool => str_contains($row->text(), '/contacts')), 'a page of the module has fields of its own');
+        $record = (string) $rows->reduce(static fn (Crawler $row): bool => '/shop' === trim($row->filter('td')->eq(1)->text()))->attr('data-record');
+        self::assertCount(1, $this->client->request('GET', $record)->filter('.text-values'), 'the dialog lists the values');
+
+        $refused = $this->post($record, ['title' => str_repeat('t', Page::TITLE + 1), 'description' => 'Enter {{core.nowhere}}']);
+        self::assertCount(2, $refused->filter('.field-refusal'));
+        self::assertSame($default, $head(), 'refused texts are not saved');
+
+        $this->post($record, ['title' => 'Mugs & "cups" {{core.home}}', 'description' => '']);
+        self::assertResponseHeaderSame('HX-Redirect', self::HEADS);
+        $home = self::service(ValueSections::class)->section(ValueSections::CORE)['home'] ?? null;
+        self::assertIsString($home);
+        $title = 'Mugs & "cups" '.$home;
+        self::assertSame([$title, $title, $default[2]], $head(), 'an empty field leaves the text of the module');
+
+        $this->post($record, ['title' => '', 'description' => '']);
+        self::assertSame($default, $head());
+        self::assertCount(0, self::service(PageHeadRepository::class)->findAll(), 'a record without texts is dropped');
+    }
+
     #[Group('ACMS-PAGE-0002')]
     #[Group('ACMS-US-0071')]
     #[DataProvider('addresses')]
@@ -387,13 +427,14 @@ final class AdminTest extends SchemaTestCase
             static fn (Crawler $option): array => [trim($option->text()), (string) $option->attr('value')],
         );
         $targets = array_column($options(), 1, 0);
-        self::assertSame(['Tariffs', 'Draft', Lounge::LABEL, $link], array_keys($targets), 'the dialog offers every page, every declared section and a link');
+        $shop = [self::phrase(t('shop.storefront.title')), self::phrase(t('shop.cart.link', ['count' => 0]))];
+        self::assertSame(['Tariffs', 'Draft', Lounge::LABEL, ...$shop, $link], array_keys($targets), 'the dialog offers every page, every declared section and a link');
 
         foreach (['Tariffs', Lounge::LABEL, 'Draft'] as $label) {
             $this->post($menu.'/new', [MenuForm::TARGET => $targets[$label]]);
             self::assertResponseHeaderSame('HX-Redirect', $menu);
         }
-        self::assertSame([$link], array_column($options(), 0), 'a page or a section in the menu is offered no more');
+        self::assertSame([...$shop, $link], array_column($options(), 0), 'a page or a section in the menu is offered no more');
         $refused = $this->post($menu.'/new', [MenuForm::TARGET => $targets['Tariffs']]);
         self::assertSame(self::phrase(t('pages.refusal.menu_target')), trim($refused->filter('.field-refusal')->text()));
         $refused = $this->post($menu.'/new', [MenuForm::TARGET => MenuForm::LINK, MenuForm::LABEL => '', MenuForm::ADDRESS => 'ftp://plans']);

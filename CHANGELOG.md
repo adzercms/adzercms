@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- A title and a description for search engines of the pages of other modules, such as the shop or the knowledge base, on the SEO tab of the Site section of `adzercms/pages`; an empty field keeps the text of the module. `PageTexts` of `adzercms/contracts` gives them, `page_head()` of the core carries them as `title` and `description`, the site layout of the theme and `packages/theme/templates/_seo.html.twig` put them in place of the texts of the page template: a site design with a layout of its own does the same in its `<title>`
 - Pinning of a block on scroll in the page builder, by screen widths: at the top the block keeps its place and stays under the header once the scroll reaches it, at the bottom it stands at the edge of the screen all the time; with "Show after scrolling" it slides out of its edge after that much scroll. The end of the page and a block a link leads to stay open. A site design gives the height of its pinned header in the CSS variable `--pinned`
 - The page builder fits a phone and a narrow tablet: the page on top, the blocks and the design side by side under it
 - A name and a window of a block in the page builder. A block takes a name for links: `#name` leads a button and a link of a free block to it, the menu takes `/page#name`. "Show as a window" takes the block out of the page: a link to its name or the address of the page with the name opens it over the page, the button, a click beside it, Escape and going back close it and stop its video; the shade under the window is its style. `Site::sheet()` of `adzercms/pages` gives the windows apart as `windows`, a page template of a design draws them in its block `windows`; `Anchor::of()` replaces `BlockStyle::anchor()`, `Anchor::LEAD` replaces `Button::LEAD`
@@ -139,6 +140,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- The link card and the description of the shop, the extension catalog, the knowledge base and the template catalog show quotes and `&` as they are typed: before, a product name with them went to messengers with `&quot;`
 - Receipts of `adzercms/tbank` go in the format 1.2 with its version and the measure of each item; the composite payment object is gone from the settings, the format has none. The cash register of the terminal has to be on 1.2 too: the bank does not compare the versions when it takes a payment
 - `adzercms-refresh --revision` passes a revision that removes a module of the site: before, its empty directory stayed in the copy and the check refused it
 - The font of the theme draws the rouble sign and the extended Latin letters itself and takes weights up to 900: before, a system font drew the sign and a heading heavier than 700 stayed at 700. The styles of the font moved to `packages/theme/public/fonts/golos-text.css` of `adzercms/theme`, a design still includes `@Theme/_fonts.html.twig`

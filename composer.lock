@@ -1629,7 +1629,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/pages",
-                "reference": "d898b79c935f5ab73bda9778a0c29d94ecd6ccd4"
+                "reference": "d0f10f5be02390b55ce8a62e44df863951490186"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1655,7 +1655,8 @@
             },
             "require-dev": {
                 "adzercms/admin": "^1.0",
-                "adzercms/cabinet": "^1.0"
+                "adzercms/cabinet": "^1.0",
+                "adzercms/shop": "^1.0"
             },
             "type": "adzercms-module",
             "extra": {

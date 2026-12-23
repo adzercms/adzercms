@@ -2,10 +2,11 @@
 
 {% block title %}{{ product.name }}{% endblock %}
 
-{% block description %}{{ product.description ? product.description|slice(0, 160) : 'shop.product.description'|trans({name: product.name, site: brand.title}) }}{% endblock %}
-
 {% block meta %}
-    {% include '@Theme/_seo.html.twig' with {title: block('title'), description: block('description')} only %}
+    {% include '@Theme/_seo.html.twig' with {
+        title: product.name,
+        description: product.description ? product.description|slice(0, 160) : 'shop.product.description'|trans({name: product.name, site: brand.title}),
+    } only %}
     {% include '@Shop/_product_schema.html.twig' %}
 {% endblock %}
 

@@ -1,0 +1,20 @@
+{% import '@Theme/_refusal.html.twig' as refusal %}
+{% include '@Theme/_modal_header.html.twig' with {title: page.label|trans} only %}
+
+<div class="modal-body">
+    <form hx-post="{{ path('admin_pages_head', {route: page.route, of: page.parameters}) }}" hx-target="#record">
+        {{ csrf_field() }}{{ back_field() }}
+        <div class="fields">
+            <label class="field-wide">{{ 'pages.field.title'|trans }}
+                <input type="text" name="title" maxlength="{{ constant('AdzerCMS\\Pages\\Entity\\Page::TITLE') }}" value="{{ input.title }}" placeholder="{{ 'pages.seo.default'|trans }}">
+                {{ refusal.of(refusals, 'title') }}
+            </label>
+            <label class="field-wide">{{ 'pages.field.description'|trans }}
+                <textarea name="description" rows="3" placeholder="{{ 'pages.seo.default'|trans }}">{{ input.description }}</textarea>
+                {{ refusal.of(refusals, 'description') }}
+            </label>
+            {% include '@Theme/_text_values.html.twig' only %}
+        </div>
+        <button type="submit">{{ 'core.action.save'|trans }}</button>
+    </form>
+</div>

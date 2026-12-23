@@ -397,6 +397,12 @@
         <target>Прежний адрес {path}: / либо слова из букв, цифр и знаков - . _ ~ ! $ &amp; '' ( ) * + , ; = : @ через /</target>
       </segment>
     </unit>
+    <unit id="pages.refusal.head_title">
+      <segment>
+        <source>pages.refusal.head_title</source>
+        <target>Заголовок: до {limit} знаков</target>
+      </segment>
+    </unit>
     <unit id="pages.refusal.link">
       <segment>
         <source>pages.refusal.link</source>
@@ -467,6 +473,30 @@
       <segment>
         <source>pages.refusal.title</source>
         <target>Заголовок: от 1 до {limit} знаков</target>
+      </segment>
+    </unit>
+    <unit id="pages.seo.default">
+      <segment>
+        <source>pages.seo.default</source>
+        <target>Текст модуля</target>
+      </segment>
+    </unit>
+    <unit id="pages.seo.empty">
+      <segment>
+        <source>pages.seo.empty</source>
+        <target>Страниц модулей нет</target>
+      </segment>
+    </unit>
+    <unit id="pages.seo.page">
+      <segment>
+        <source>pages.seo.page</source>
+        <target>Страница</target>
+      </segment>
+    </unit>
+    <unit id="pages.seo.saved">
+      <segment>
+        <source>pages.seo.saved</source>
+        <target>Заголовок и описание сохранены</target>
       </segment>
     </unit>
     <unit id="pages.style.--appear">
@@ -1133,6 +1163,12 @@
       <segment>
         <source>pages.tab.pages</source>
         <target>Страницы</target>
+      </segment>
+    </unit>
+    <unit id="pages.tab.seo">
+      <segment>
+        <source>pages.tab.seo</source>
+        <target>SEO</target>
       </segment>
     </unit>
     <unit id="pages.window">

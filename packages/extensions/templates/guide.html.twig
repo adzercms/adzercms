@@ -2,10 +2,8 @@
 
 {% block title %}{{ guide.title }}{% endblock %}
 
-{% block description %}{{ 'extensions.guide.description'|trans }}{% endblock %}
-
 {% block meta %}
-    {% include '@Theme/_seo.html.twig' with {title: block('title'), description: block('description')} only %}
+    {% include '@Theme/_seo.html.twig' with {title: guide.title, description: 'extensions.guide.description'|trans} only %}
 {% endblock %}
 
 {% block page %}

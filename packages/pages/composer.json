@@ -34,7 +34,8 @@
     },
     "require-dev": {
         "adzercms/admin": "^1.0",
-        "adzercms/cabinet": "^1.0"
+        "adzercms/cabinet": "^1.0",
+        "adzercms/shop": "^1.0"
     },
     "autoload": {
         "psr-4": {
