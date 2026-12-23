@@ -115,7 +115,19 @@ final class EntryController extends AbstractController
 
     #[Route('/link', name: 'telegram_app_link', methods: ['GET'])]
     #[IsGranted(Role::USER)]
-    public function link(Request $request, #[CurrentUser] User $user): Response
+    public function link(Request $request): Response
+    {
+        $launch = $this->pending($request);
+
+        return null === $launch ? $this->refused() : $this->render('@TelegramApp/link.html.twig', [
+            'account' => $launch->profile->account ?? $launch->profile->id,
+            'home' => $this->entries->home(),
+        ]);
+    }
+
+    #[Route('/link', name: 'telegram_app_connect', methods: ['POST'])]
+    #[IsGranted(Role::USER)]
+    public function connect(Request $request, #[CurrentUser] User $user): Response
     {
         $launch = $this->pending($request);
         $request->getSession()->remove(self::PENDING);

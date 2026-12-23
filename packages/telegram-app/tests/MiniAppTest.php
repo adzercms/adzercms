@@ -42,6 +42,8 @@ final class MiniAppTest extends SchemaTestCase
 
     private const ADDRESS = '/telegram-app';
     private const START = '/telegram-app/start';
+    private const LINK = '/telegram-app/link';
+    private const CONSENT = 'form[action="'.self::LINK.'"]';
     private const CABINET = '/cabinet';
     private const BOT = '7342037359';
     private const SIGNED_BY_TELEGRAM = 'user=%7B%22id%22%3A279058397%2C%22first_name%22%3A%22Vladislav%20%2B%20-%20%3F%20%5C%2F%22%2C%22last_name%22%3A%22Kibenko%22%2C%22username%22%3A%22vdkfrost%22%2C%22language_code%22%3A%22ru%22%2C%22is_premium%22%3Atrue%2C%22allows_write_to_pm%22%3Atrue%2C%22photo_url%22%3A%22https%3A%5C%2F%5C%2Ft.me%5C%2Fi%5C%2Fuserpic%5C%2F320%5C%2F4FPEE4tmP3ATHa57u6MqTDih13LTOiMoKoLDRG4PnSA.svg%22%7D&chat_instance=8134722200314281151&chat_type=private&auth_date=1733584787&signature=zL-ucjNyREiHDE8aihFwpfR9aggP2xiAo3NSpfe-p7IbCisNlDKlo7Kb6G4D0Ao2mBrSgEk4maLSdv6MLIlADQ&hash=2174df5b000556d044f3f020384e879c8efcab55ddea2ced4eb752e93e7080d6';
@@ -172,7 +174,7 @@ final class MiniAppTest extends SchemaTestCase
 
         $this->client->click($start->filter('a[data-telegram-link]')->link());
         $this->signIn('79001112233', self::PASSWORD);
-        $this->client->followRedirect();
+        $this->client->submit($this->client->followRedirect()->filter(self::CONSENT)->form());
         self::assertResponseRedirects(self::CABINET);
         self::assertSame($user->getId(), $this->owner()?->getId());
 
@@ -191,6 +193,25 @@ final class MiniAppTest extends SchemaTestCase
         $this->em->flush();
         $this->launch($this->data());
         $this->post('/profile/service/telegram');
+        self::assertNull($this->owner());
+    }
+
+    #[Group('ACMS-TGA-0006')]
+    #[Group('ACMS-CORE-0027')]
+    public function testLaunchOfAnotherPersonInLiveLoginConnectsNothingWithoutConsent(): void
+    {
+        $this->sign();
+        $this->record(self::PHONE);
+        $this->signIn('79001112233', self::PASSWORD);
+        $this->launch($this->data());
+
+        $page = $this->client->request('GET', self::LINK);
+        self::assertNull($this->owner(), 'opening the address alone connects nothing');
+        self::assertCount(1, $page->filter(self::CONSENT));
+        self::assertStringContainsString('@johndoe', $page->filter('.auth-container')->text());
+
+        $this->client->request('POST', self::LINK);
+        self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
         self::assertNull($this->owner());
     }
 

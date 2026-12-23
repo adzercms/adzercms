@@ -1,0 +1,12 @@
+{% extends '@TelegramApp/_page.html.twig' %}
+
+{% block title %}{{ 'telegramapp.link.title'|trans }}{% endblock %}
+
+{% block content %}
+<p class="auth-links">{{ 'telegramapp.link.consent'|trans({account, login: login(app.user)}) }}</p>
+<form method="post" action="{{ path('telegram_app_connect') }}">
+    {{ csrf_field() }}
+    <button class="wide" type="submit">{{ 'telegramapp.link.connect'|trans }}</button>
+</form>
+<a class="button secondary wide" href="{{ home }}">{{ 'telegramapp.link.leave'|trans }}</a>
+{% endblock %}

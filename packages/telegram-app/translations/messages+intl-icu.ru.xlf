@@ -73,6 +73,30 @@
         <target>Дальше — {host}</target>
       </segment>
     </unit>
+    <unit id="telegramapp.link.connect">
+      <segment>
+        <source>telegramapp.link.connect</source>
+        <target>Подключить</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.link.consent">
+      <segment>
+        <source>telegramapp.link.consent</source>
+        <target>Telegram {account} будет открывать кабинет {login} без пароля. Подключайте только свой Telegram</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.link.leave">
+      <segment>
+        <source>telegramapp.link.leave</source>
+        <target>Не подключать</target>
+      </segment>
+    </unit>
+    <unit id="telegramapp.link.title">
+      <segment>
+        <source>telegramapp.link.title</source>
+        <target>Подключить Telegram к кабинету?</target>
+      </segment>
+    </unit>
     <unit id="telegramapp.name">
       <segment>
         <source>telegramapp.name</source>
