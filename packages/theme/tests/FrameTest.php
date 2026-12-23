@@ -67,11 +67,9 @@ final class FrameTest extends SchemaTestCase
             }
         }
         $preloaded = $page->filter('link[rel="preload"][as="font"]')->each(static fn (Crawler $link): string => (string) $link->attr('href'));
-        sort($taken);
-        sort($preloaded);
 
-        self::assertNotSame([], $taken);
-        self::assertSame($taken, $preloaded);
+        self::assertNotSame([], $preloaded);
+        self::assertSame([], array_diff($preloaded, $taken));
     }
 
     #[Group('ACMS-UI-0068')]

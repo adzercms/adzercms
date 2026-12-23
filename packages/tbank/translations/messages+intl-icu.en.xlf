@@ -31,6 +31,12 @@
         <target>Enter https://securepay.tinkoff.ru/v2/ into "API address"</target>
       </segment>
     </unit>
+    <unit id="tbank.guide.receipt">
+      <segment>
+        <source>tbank.guide.receipt</source>
+        <target>Receipts go in the FFD 1.2 format: the cash register of the bank itself has it from the start, for another one choose it on the online cash register tab of the shop</target>
+      </segment>
+    </unit>
     <unit id="tbank.guide.terminal">
       <segment>
         <source>tbank.guide.terminal</source>
@@ -125,12 +131,6 @@
       <segment>
         <source>tbank.payment_object.commodity</source>
         <target>Commodity</target>
-      </segment>
-    </unit>
-    <unit id="tbank.payment_object.composite">
-      <segment>
-        <source>tbank.payment_object.composite</source>
-        <target>Composite payment object</target>
       </segment>
     </unit>
     <unit id="tbank.payment_object.excise">

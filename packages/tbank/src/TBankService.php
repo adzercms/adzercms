@@ -58,6 +58,8 @@ final readonly class TBankService implements AcquiringService, Guided
     private const TIMEOUT = 20.0;
     private const DESCRIPTION_LENGTH = 140;
     private const NAME_LENGTH = 128;
+    private const FFD_VERSION = '1.2';
+    private const MEASURE = 'шт';
     private const CLOSING = '../cashbox/SendClosingReceipt';
     private const FINAL_FAILURES = ['REJECTED', 'CANCELED', 'DEADLINE_EXPIRED', 'AUTH_FAIL'];
     private const NO_RECEIPT = 'none';
@@ -66,7 +68,7 @@ final readonly class TBankService implements AcquiringService, Guided
     private const SETTLED = 'full_payment';
     private const PAYMENT_METHODS = ['full_prepayment', 'prepayment', 'advance', self::SETTLED, 'partial_payment', 'credit', 'credit_payment'];
     private const ADVANCES = ['full_prepayment', 'prepayment', 'advance'];
-    private const PAYMENT_OBJECTS = ['commodity', 'excise', 'job', 'service', 'gambling_bet', 'gambling_prize', 'lottery', 'lottery_prize', 'intellectual_activity', 'payment', 'agent_commission', 'composite', 'another'];
+    private const PAYMENT_OBJECTS = ['commodity', 'excise', 'job', 'service', 'gambling_bet', 'gambling_prize', 'lottery', 'lottery_prize', 'intellectual_activity', 'payment', 'agent_commission', 'another'];
 
     public function __construct(
         private HttpClientInterface $http,
@@ -92,7 +94,7 @@ final readonly class TBankService implements AcquiringService, Guided
 
     public function guide(): array
     {
-        return [t('tbank.guide.terminals'), t('tbank.guide.terminal'), t('tbank.guide.api')];
+        return [t('tbank.guide.terminals'), t('tbank.guide.terminal'), t('tbank.guide.api'), t('tbank.guide.receipt')];
     }
 
     public function ready(): bool
@@ -332,7 +334,7 @@ final readonly class TBankService implements AcquiringService, Guided
             throw new PaymentFailed('the receipt has neither phone nor email');
         }
 
-        return $contacts + ['Taxation' => $this->settings->get(self::TAXATION), 'Items' => $items];
+        return ['FfdVersion' => self::FFD_VERSION] + $contacts + ['Taxation' => $this->settings->get(self::TAXATION), 'Items' => $items];
     }
 
     /**
@@ -354,6 +356,7 @@ final readonly class TBankService implements AcquiringService, Guided
                 ItemSubject::Service => 'service',
                 null => $this->settings->get($object),
             },
+            'MeasurementUnit' => self::MEASURE,
         ], $items);
     }
 

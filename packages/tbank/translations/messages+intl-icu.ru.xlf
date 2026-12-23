@@ -31,6 +31,12 @@
         <target>Впишите в поле «Адрес API» https://securepay.tinkoff.ru/v2/</target>
       </segment>
     </unit>
+    <unit id="tbank.guide.receipt">
+      <segment>
+        <source>tbank.guide.receipt</source>
+        <target>Чеки уходят в формате ФФД 1.2: у «Чеков от Т-Банк Бизнеса» он такой сразу, другой кассе выберите его на вкладке «Онлайн-касса» магазина</target>
+      </segment>
+    </unit>
     <unit id="tbank.guide.terminal">
       <segment>
         <source>tbank.guide.terminal</source>
@@ -125,12 +131,6 @@
       <segment>
         <source>tbank.payment_object.commodity</source>
         <target>Товар</target>
-      </segment>
-    </unit>
-    <unit id="tbank.payment_object.composite">
-      <segment>
-        <source>tbank.payment_object.composite</source>
-        <target>Составной предмет расчёта</target>
       </segment>
     </unit>
     <unit id="tbank.payment_object.excise">

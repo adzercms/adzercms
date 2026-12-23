@@ -130,6 +130,8 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- Receipts of `adzercms/tbank` go in the format 1.2 with its version and the measure of each item; the composite payment object is gone from the settings, the format has none. The cash register of the terminal has to be on 1.2 too: the bank does not compare the versions when it takes a payment
+- The font of the theme draws the rouble sign and the extended Latin letters itself and takes weights up to 900: before, a system font drew the sign and a heading heavier than 700 stayed at 700. The styles of the font moved to `packages/theme/public/fonts/golos-text.css` of `adzercms/theme`, a design still includes `@Theme/_fonts.html.twig`
 - A list of the admin panel and the cabinet does not scroll sideways on a tablet and a small laptop: a list wider than its place breaks the words of its headings and cells, then hides its secondary columns
 - A broadcast of `adzercms/mailing` whose scope is gone by the sending — a tariff deleted after the form was opened — is refused instead of going to the first value of the selection; a form without a scope no longer means everyone
 - The heading of a page keeps its gap when the first block of the page has a background of its own: half of the gap belongs to the heading

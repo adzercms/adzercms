@@ -79,6 +79,7 @@ final class TBankTest extends SchemaTestCase
     #[Group('ACMS-PAY-0025')]
     #[Group('ACMS-PAY-0030')]
     #[Group('ACMS-PAY-0032')]
+    #[Group('ACMS-PAY-0058')]
     #[TestWith([true])]
     #[TestWith([false])]
     public function testStartRegistersSignedOrderWithReceiptAndGivesBankPage(bool $receipts): void
@@ -112,6 +113,7 @@ final class TBankTest extends SchemaTestCase
             return;
         }
         self::assertSame([
+            'FfdVersion' => '1.2',
             'Phone' => '+'.self::PHONE,
             'Taxation' => 'usn_income',
             'Items' => [[
@@ -122,6 +124,7 @@ final class TBankTest extends SchemaTestCase
                 'Tax' => 'none',
                 'PaymentMethod' => 'full_prepayment',
                 'PaymentObject' => 'service',
+                'MeasurementUnit' => 'шт',
             ]],
         ], $sent['Receipt']);
     }
