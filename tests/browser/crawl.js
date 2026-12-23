@@ -123,7 +123,7 @@ const impersonate = async (page) => {
 };
 
 const paths = (process.env.ADZERCMS_PATHS ?? '').split(/\s+/).filter(Boolean);
-const operated = (path) => path === '/admin' || path.startsWith('/admin/');
+const operated = (path) => /^\/admin(?=[/?#]|$)/.test(path);
 
 const walk = async (page, faults, visit) => {
     const named = paths.length > 0;
