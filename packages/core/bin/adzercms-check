@@ -1,27 +1,41 @@
 #!/bin/sh
 set -eu
 
-bin/php vendor/bin/php-cs-fixer check --show-progress=none
-bin/phpstan analyse --no-progress
-# shellcheck disable=SC2046
-find $(ls -d bin/console config migrations modules packages public/index.php src tests 2>/dev/null || true) -type f \( -name '*.php' -o -path bin/console \) \
-    -not -path '*/vendor/*' -not -path '*/node_modules/*' | "$(dirname "$(readlink -f "$0")")/adzercms-source"
+self=$(readlink -f "$0")
+
+case ${1:-} in
+    style) exec bin/php vendor/bin/php-cs-fixer check --show-progress=none ;;
+    types) exec bin/phpstan analyse --no-progress ;;
+    source)
+        # shellcheck disable=SC2046
+        find $(ls -d bin/console config migrations modules packages public/index.php src tests 2>/dev/null || true) -type f \( -name '*.php' -o -path bin/console \) \
+            -not -path '*/vendor/*' -not -path '*/node_modules/*' | "$(dirname "$self")/adzercms-source"
+        exit ;;
+    xliff) shift; exec bin/php bin/console lint:xliff "$@" ;;
+    package)
+        package=$2
+        shift 2
+        [ ! -d "$package/translations" ] || bin/php vendor/bin/adzercms-package-console "$package" lint:translations "$@"
+        [ ! -d "$package/templates" ] || bin/php vendor/bin/adzercms-package-console "$package" lint:twig "$package/templates"
+        [ "$package" != . ] || exit 0
+        bin/php vendor/bin/adzercms-package-console "$package" adzercms:catalogs "$package"
+        bin/php vendor/bin/adzercms-package-dependencies "$package"
+        bin/php vendor/bin/adzercms-package-routes "$package"
+        exit ;;
+esac
 
 trees=$(ls -d translations packages modules 2>/dev/null || true)
 locales=
 if [ -n "$trees" ]; then
     # shellcheck disable=SC2086
-    bin/php bin/console lint:xliff $trees
-    # shellcheck disable=SC2086
     locales=$(find $trees -name '*.xlf' | sed -n 's/.*\.\([A-Za-z_]*\)\.xlf$/--locale=\1/p' | sort -u)
 fi
 
-for package in . $(ls -d packages/*/ modules/*/ 2>/dev/null || true); do
-    package=${package%/}
-    # shellcheck disable=SC2086
-    [ ! -d "$package/translations" ] || bin/php vendor/bin/adzercms-package-console "$package" lint:translations $locales
-    [ ! -d "$package/templates" ] || bin/php vendor/bin/adzercms-package-console "$package" lint:twig "$package/templates"
-    [ "$package" = . ] || bin/php vendor/bin/adzercms-package-console "$package" adzercms:catalogs "$package"
-    [ "$package" = . ] || bin/php vendor/bin/adzercms-package-dependencies "$package"
-    [ "$package" = . ] || bin/php vendor/bin/adzercms-package-routes "$package"
-done
+# shellcheck disable=SC2016,SC2086
+{
+    printf '%s\n' style types source
+    [ -z "$trees" ] || echo xliff $trees
+    for package in . $(ls -d packages/*/ modules/*/ 2>/dev/null || true); do
+        echo package "${package%/}" $locales
+    done
+} | xargs -P 4 -L 1 sh -c 'output=$("$0" "$@" 2>&1) && echo "$1 ${2:-}: OK" || { printf "%s\n%s: FAILED\n" "$output" "$*"; exit 1; }' "$self"
