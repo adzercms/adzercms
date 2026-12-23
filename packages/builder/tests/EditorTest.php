@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Builder\Tests;
 
 use AdzerCMS\Builder\FreeBlock;
+use AdzerCMS\Builder\Icons;
 use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Browser;
 use AdzerCMS\Core\Tests\SchemaTestCase;
@@ -439,6 +440,32 @@ final class EditorTest extends SchemaTestCase
         self::assertMatchesRegularExpression('~frame-src [^;]*https://vkvideo\.ru https://rutube\.ru~', (string) $this->client->getResponse()->headers->get('Content-Security-Policy'), 'the browser opens the players');
     }
 
+    #[Group('ACMS-BLD-0062')]
+    #[Group('ACMS-BLD-0063')]
+    #[Group('ACMS-BLD-0046')]
+    #[Group('ACMS-US-0077')]
+    public function testVisitorSeesIconsOfFreeBlockFromTheListOfTheEditor(): void
+    {
+        [$page] = $this->page([]);
+        $editor = '/admin/pages/'.$page->getId().'/builder';
+        $builder = $this->client->request('GET', $editor)->filter('[data-builder]');
+        $listed = $builder->filter('[data-emblem]')->each(static fn (Crawler $icon): array => [$icon->attr('data-emblem'), $icon->filter('svg > *')->count() > 0, str_starts_with((string) $icon->attr('aria-label'), 'builder.')]);
+        self::assertSame(array_map(static fn (string $name): array => [$name, true, false], Icons::NAMES), $listed, 'an icon of the list has its drawing and its name');
+
+        $tree = [
+            ['kind' => 'icon', 'key' => 'mark', 'icon' => 'star'],
+            ['kind' => 'icon', 'key' => 'call', 'icon' => 'phone', 'link' => 'tel:+79001112233'],
+        ];
+        $this->post($editor, ['document' => json_encode(['version' => $builder->attr('data-version'), 'settings' => self::SETTINGS, 'blocks' => [['id' => null, 'type' => FreeBlock::KEY, 'values' => [FreeBlock::ELEMENTS => json_encode($tree)], 'style' => []]]])]);
+        self::assertResponseIsSuccessful();
+
+        $drawings = array_map(static fn (string $name): string => $builder->filter('[data-emblem="'.$name.'"]')->html(), ['star', 'phone']);
+        self::assertSame(
+            [['div', 'mark', null, $drawings[0]], ['a', 'call', 'tel:+79001112233', $drawings[1]]],
+            $this->client->request('GET', '/tariffs')->filter('.site-free-icon')->each(static fn (Crawler $icon): array => [$icon->nodeName(), $icon->attr('data-element'), $icon->attr('href'), $icon->html()]),
+        );
+    }
+
     #[Group('ACMS-BLD-0059')]
     #[Group('ACMS-PAGE-0006')]
     #[Group('ACMS-US-0077')]
@@ -497,6 +524,7 @@ final class EditorTest extends SchemaTestCase
         yield 'an enlarged picture inside a box with a link' => [[['kind' => 'box', 'key' => 'side', 'link' => '/', 'items' => [['kind' => 'picture', 'key' => 'photo', 'name' => 'gone.webp', 'zoom' => true]]]], 'builder.refusal.nested'];
         yield 'a video of another site' => [[['kind' => 'video', 'key' => 'clip', 'address' => 'https://vkvideo.ru.example.com/video-1_2']], 'builder.refusal.video'];
         yield 'a video inside a box with a link' => [[['kind' => 'box', 'key' => 'side', 'link' => '/', 'items' => [['kind' => 'video', 'key' => 'clip', 'address' => 'https://vkvideo.ru/video-1_2']]]], 'builder.refusal.nested'];
+        yield 'an icon out of the list' => [[['kind' => 'icon', 'key' => 'mark', 'icon' => '../blocks/free.html.twig']], 'builder.refusal.element'];
         yield 'a picture out of the photos' => [[['kind' => 'picture', 'key' => 'photo', 'name' => 'gone.webp']], 'builder.refusal.picture'];
     }
 

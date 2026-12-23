@@ -29,6 +29,9 @@ html:has(.builder-page) { overflow: hidden; scrollbar-gutter: auto; }
 .builder-preview { position: relative; display: grid; place-items: center; height: 240px; overflow: hidden; border-bottom: 1px solid var(--border); background: var(--bg-light); color: var(--text-muted); }
 .builder-preview svg { width: 3rem; height: 3rem; }
 .builder-preview iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform: scale(0.3); transform-origin: 0 0; }
+.builder-emblems { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr)); gap: 0.25rem; }
+.builder-emblems button { height: 3.5rem; }
+.builder-emblems svg { width: 2rem; height: 2rem; }
 .builder .gjs-block-category:not(:has(.gjs-block)), .builder-library:not(:has([data-library-own])) [data-pane="saved"] { display: none; }
 .builder .gjs-block[data-saved-block] { position: relative; padding-right: 1.75rem; overflow-wrap: anywhere; }
 .builder-unkeep { position: absolute; top: 0.25rem; right: 0.25rem; min-height: 0; padding: 0.15rem; border: 0; background: none; color: var(--text-muted); }

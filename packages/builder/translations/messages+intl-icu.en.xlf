@@ -187,6 +187,12 @@
         <target>Circle</target>
       </segment>
     </unit>
+    <unit id="builder.element.icon">
+      <segment>
+        <source>builder.element.icon</source>
+        <target>Icon</target>
+      </segment>
+    </unit>
     <unit id="builder.element.line">
       <segment>
         <source>builder.element.line</source>
@@ -257,6 +263,684 @@
       <segment>
         <source>builder.gradient.place</source>
         <target>Color position</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.apple">
+      <segment>
+        <source>builder.icon.apple</source>
+        <target>Apple</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.arrow-down">
+      <segment>
+        <source>builder.icon.arrow-down</source>
+        <target>Arrow down</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.arrow-right">
+      <segment>
+        <source>builder.icon.arrow-right</source>
+        <target>Arrow right</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.award">
+      <segment>
+        <source>builder.icon.award</source>
+        <target>Award</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.baby">
+      <segment>
+        <source>builder.icon.baby</source>
+        <target>Baby</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.badge-check">
+      <segment>
+        <source>builder.icon.badge-check</source>
+        <target>Quality badge</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.banknote">
+      <segment>
+        <source>builder.icon.banknote</source>
+        <target>Banknote</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.bath">
+      <segment>
+        <source>builder.icon.bath</source>
+        <target>Bath</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.bed">
+      <segment>
+        <source>builder.icon.bed</source>
+        <target>Bed</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.bell">
+      <segment>
+        <source>builder.icon.bell</source>
+        <target>Bell</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.bike">
+      <segment>
+        <source>builder.icon.bike</source>
+        <target>Bicycle</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.book-open">
+      <segment>
+        <source>builder.icon.book-open</source>
+        <target>Book</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.briefcase">
+      <segment>
+        <source>builder.icon.briefcase</source>
+        <target>Briefcase</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.building">
+      <segment>
+        <source>builder.icon.building</source>
+        <target>Building</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.bus">
+      <segment>
+        <source>builder.icon.bus</source>
+        <target>Bus</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.cake">
+      <segment>
+        <source>builder.icon.cake</source>
+        <target>Cake</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.calendar">
+      <segment>
+        <source>builder.icon.calendar</source>
+        <target>Calendar</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.camera">
+      <segment>
+        <source>builder.icon.camera</source>
+        <target>Photo camera</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.car">
+      <segment>
+        <source>builder.icon.car</source>
+        <target>Car</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.check">
+      <segment>
+        <source>builder.icon.check</source>
+        <target>Check</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.circle-check">
+      <segment>
+        <source>builder.icon.circle-check</source>
+        <target>Check in a circle</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.circle-question-mark">
+      <segment>
+        <source>builder.icon.circle-question-mark</source>
+        <target>Question</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.clock">
+      <segment>
+        <source>builder.icon.clock</source>
+        <target>Clock</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.cloud">
+      <segment>
+        <source>builder.icon.cloud</source>
+        <target>Cloud</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.code">
+      <segment>
+        <source>builder.icon.code</source>
+        <target>Code</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.coffee">
+      <segment>
+        <source>builder.icon.coffee</source>
+        <target>Coffee</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.credit-card">
+      <segment>
+        <source>builder.icon.credit-card</source>
+        <target>Bank card</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.door-open">
+      <segment>
+        <source>builder.icon.door-open</source>
+        <target>Door</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.download">
+      <segment>
+        <source>builder.icon.download</source>
+        <target>Download</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.droplet">
+      <segment>
+        <source>builder.icon.droplet</source>
+        <target>Drop</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.dumbbell">
+      <segment>
+        <source>builder.icon.dumbbell</source>
+        <target>Dumbbell</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.factory">
+      <segment>
+        <source>builder.icon.factory</source>
+        <target>Factory</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.file-text">
+      <segment>
+        <source>builder.icon.file-text</source>
+        <target>Document</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.flag">
+      <segment>
+        <source>builder.icon.flag</source>
+        <target>Flag</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.flame">
+      <segment>
+        <source>builder.icon.flame</source>
+        <target>Flame</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.flower">
+      <segment>
+        <source>builder.icon.flower</source>
+        <target>Flower</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.fuel">
+      <segment>
+        <source>builder.icon.fuel</source>
+        <target>Fuel</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.gem">
+      <segment>
+        <source>builder.icon.gem</source>
+        <target>Gem</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.gift">
+      <segment>
+        <source>builder.icon.gift</source>
+        <target>Gift</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.globe">
+      <segment>
+        <source>builder.icon.globe</source>
+        <target>Globe</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.graduation-cap">
+      <segment>
+        <source>builder.icon.graduation-cap</source>
+        <target>Education</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.hammer">
+      <segment>
+        <source>builder.icon.hammer</source>
+        <target>Hammer</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.handshake">
+      <segment>
+        <source>builder.icon.handshake</source>
+        <target>Handshake</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.hard-hat">
+      <segment>
+        <source>builder.icon.hard-hat</source>
+        <target>Hard hat</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.headphones">
+      <segment>
+        <source>builder.icon.headphones</source>
+        <target>Headphones</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.heart">
+      <segment>
+        <source>builder.icon.heart</source>
+        <target>Heart</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.heart-pulse">
+      <segment>
+        <source>builder.icon.heart-pulse</source>
+        <target>Pulse</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.house">
+      <segment>
+        <source>builder.icon.house</source>
+        <target>House</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.image">
+      <segment>
+        <source>builder.icon.image</source>
+        <target>Image</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.info">
+      <segment>
+        <source>builder.icon.info</source>
+        <target>Information</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.key">
+      <segment>
+        <source>builder.icon.key</source>
+        <target>Key</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.laptop">
+      <segment>
+        <source>builder.icon.laptop</source>
+        <target>Laptop</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.leaf">
+      <segment>
+        <source>builder.icon.leaf</source>
+        <target>Leaf</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.lightbulb">
+      <segment>
+        <source>builder.icon.lightbulb</source>
+        <target>Light bulb</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.link">
+      <segment>
+        <source>builder.icon.link</source>
+        <target>Link</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.lock">
+      <segment>
+        <source>builder.icon.lock</source>
+        <target>Lock</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.mail">
+      <segment>
+        <source>builder.icon.mail</source>
+        <target>Mail</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.map-pin">
+      <segment>
+        <source>builder.icon.map-pin</source>
+        <target>Map pin</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.message-circle">
+      <segment>
+        <source>builder.icon.message-circle</source>
+        <target>Message</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.mic">
+      <segment>
+        <source>builder.icon.mic</source>
+        <target>Microphone</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.monitor">
+      <segment>
+        <source>builder.icon.monitor</source>
+        <target>Monitor</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.music">
+      <segment>
+        <source>builder.icon.music</source>
+        <target>Music</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.package">
+      <segment>
+        <source>builder.icon.package</source>
+        <target>Parcel</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.paintbrush">
+      <segment>
+        <source>builder.icon.paintbrush</source>
+        <target>Brush</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.paw-print">
+      <segment>
+        <source>builder.icon.paw-print</source>
+        <target>Paw</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.percent">
+      <segment>
+        <source>builder.icon.percent</source>
+        <target>Percent</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.phone">
+      <segment>
+        <source>builder.icon.phone</source>
+        <target>Phone</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.pill">
+      <segment>
+        <source>builder.icon.pill</source>
+        <target>Pill</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.pizza">
+      <segment>
+        <source>builder.icon.pizza</source>
+        <target>Pizza</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.plane">
+      <segment>
+        <source>builder.icon.plane</source>
+        <target>Plane</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.play">
+      <segment>
+        <source>builder.icon.play</source>
+        <target>Play</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.plug">
+      <segment>
+        <source>builder.icon.plug</source>
+        <target>Plug</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.receipt">
+      <segment>
+        <source>builder.icon.receipt</source>
+        <target>Receipt</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.rocket">
+      <segment>
+        <source>builder.icon.rocket</source>
+        <target>Rocket</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.ruler">
+      <segment>
+        <source>builder.icon.ruler</source>
+        <target>Ruler</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.russian-ruble">
+      <segment>
+        <source>builder.icon.russian-ruble</source>
+        <target>Ruble</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.scissors">
+      <segment>
+        <source>builder.icon.scissors</source>
+        <target>Scissors</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.search">
+      <segment>
+        <source>builder.icon.search</source>
+        <target>Search</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.send">
+      <segment>
+        <source>builder.icon.send</source>
+        <target>Send</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.server">
+      <segment>
+        <source>builder.icon.server</source>
+        <target>Server</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.settings">
+      <segment>
+        <source>builder.icon.settings</source>
+        <target>Gear</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.shield-check">
+      <segment>
+        <source>builder.icon.shield-check</source>
+        <target>Protection</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.ship">
+      <segment>
+        <source>builder.icon.ship</source>
+        <target>Ship</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.shopping-bag">
+      <segment>
+        <source>builder.icon.shopping-bag</source>
+        <target>Shopping bag</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.shopping-cart">
+      <segment>
+        <source>builder.icon.shopping-cart</source>
+        <target>Shopping cart</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.smartphone">
+      <segment>
+        <source>builder.icon.smartphone</source>
+        <target>Smartphone</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.smile">
+      <segment>
+        <source>builder.icon.smile</source>
+        <target>Smile</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.snowflake">
+      <segment>
+        <source>builder.icon.snowflake</source>
+        <target>Snowflake</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.sofa">
+      <segment>
+        <source>builder.icon.sofa</source>
+        <target>Sofa</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.sparkles">
+      <segment>
+        <source>builder.icon.sparkles</source>
+        <target>Sparkles</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.star">
+      <segment>
+        <source>builder.icon.star</source>
+        <target>Star</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.stethoscope">
+      <segment>
+        <source>builder.icon.stethoscope</source>
+        <target>Stethoscope</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.store">
+      <segment>
+        <source>builder.icon.store</source>
+        <target>Store</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.sun">
+      <segment>
+        <source>builder.icon.sun</source>
+        <target>Sun</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.tag">
+      <segment>
+        <source>builder.icon.tag</source>
+        <target>Price tag</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.target">
+      <segment>
+        <source>builder.icon.target</source>
+        <target>Target</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.thermometer">
+      <segment>
+        <source>builder.icon.thermometer</source>
+        <target>Thermometer</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.thumbs-up">
+      <segment>
+        <source>builder.icon.thumbs-up</source>
+        <target>Thumbs up</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.tree-pine">
+      <segment>
+        <source>builder.icon.tree-pine</source>
+        <target>Pine tree</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.trending-up">
+      <segment>
+        <source>builder.icon.trending-up</source>
+        <target>Growth</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.trophy">
+      <segment>
+        <source>builder.icon.trophy</source>
+        <target>Trophy</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.truck">
+      <segment>
+        <source>builder.icon.truck</source>
+        <target>Delivery</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.user">
+      <segment>
+        <source>builder.icon.user</source>
+        <target>Person</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.users">
+      <segment>
+        <source>builder.icon.users</source>
+        <target>People</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.utensils">
+      <segment>
+        <source>builder.icon.utensils</source>
+        <target>Fork and knife</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.video">
+      <segment>
+        <source>builder.icon.video</source>
+        <target>Video camera</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.wallet">
+      <segment>
+        <source>builder.icon.wallet</source>
+        <target>Wallet</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.warehouse">
+      <segment>
+        <source>builder.icon.warehouse</source>
+        <target>Warehouse</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.wifi">
+      <segment>
+        <source>builder.icon.wifi</source>
+        <target>Wi-Fi</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.wind">
+      <segment>
+        <source>builder.icon.wind</source>
+        <target>Wind</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.wine">
+      <segment>
+        <source>builder.icon.wine</source>
+        <target>Wine glass</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.wrench">
+      <segment>
+        <source>builder.icon.wrench</source>
+        <target>Wrench</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.zap">
+      <segment>
+        <source>builder.icon.zap</source>
+        <target>Lightning</target>
       </segment>
     </unit>
     <unit id="builder.layers">
@@ -719,6 +1403,12 @@
       <segment>
         <source>builder.trait.alt</source>
         <target>Picture description</target>
+      </segment>
+    </unit>
+    <unit id="builder.trait.icon">
+      <segment>
+        <source>builder.trait.icon</source>
+        <target>Choose an icon</target>
       </segment>
     </unit>
     <unit id="builder.trait.level">

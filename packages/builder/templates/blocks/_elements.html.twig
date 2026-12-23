@@ -16,6 +16,10 @@
             {%- endif -%}
         {%- elseif item.kind == 'video' and item.player -%}
             <div class="site-free-video" data-element="{{ item.key }}"><iframe src="{{ item.player }}" title="{{ 'builder.element.video'|trans }}" loading="lazy" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe></div>
+        {%- elseif item.kind == 'icon' and item.link is defined -%}
+            <a class="site-free-icon" data-element="{{ item.key }}" href="{{ item.link }}"{{ free.away(item) }} aria-label="{{ item.link }}">{{ free.icon(item.icon) }}</a>
+        {%- elseif item.kind == 'icon' -%}
+            <div class="site-free-icon" data-element="{{ item.key }}">{{ free.icon(item.icon) }}</div>
         {%- elseif item.kind == 'button' -%}
             <a class="button" data-element="{{ item.key }}" href="{{ item.link }}"{{ free.away(item) }}>{{ item.label }}</a>
         {%- elseif item.kind == 'line' -%}
@@ -33,6 +37,8 @@
 {% endmacro %}
 
 {% macro picture(item) %}<img class="site-picture" data-element="{{ item.key }}" src="{{ item.picture.src }}" width="{{ item.picture.width }}" height="{{ item.picture.height }}" alt="{{ item.alt }}" loading="lazy">{% endmacro %}
+
+{% macro icon(name) %}{{ include('@Builder/icons/' ~ name ~ '.svg', with_context = false, ignore_missing = true) }}{% endmacro %}
 
 {% macro run(run) %}
     {%- import _self as free -%}

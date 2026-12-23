@@ -7,6 +7,7 @@ namespace AdzerCMS\Builder\Controller;
 use AdzerCMS\Builder\Document;
 use AdzerCMS\Builder\Documents;
 use AdzerCMS\Builder\FreeBlock;
+use AdzerCMS\Builder\Icons;
 use AdzerCMS\Builder\PageDocument;
 use AdzerCMS\Builder\SavedBlocks;
 use AdzerCMS\Builder\Video;
@@ -117,6 +118,7 @@ final class EditorController extends AbstractController
             'elements' => array_map(fn (string $kind): array => ['kind' => $kind, 'label' => $this->translator->trans('builder.element.'.$kind)], FreeBlock::kinds()),
             'levels' => FreeBlock::LEVELS,
             'players' => Video::PLAYERS,
+            'icons' => Icons::NAMES,
         ]);
     }
 

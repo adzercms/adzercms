@@ -4,6 +4,7 @@ const { faults } = require('../faults');
 const PAGES = '/admin/pages';
 const PROJECTS = '/builder/projects';
 const READY = '[data-gjs-type="ready-block"]';
+const PLAYERS = /^https:\/\/(vkvideo|rutube)\.ru\//;
 
 let caught = [];
 
@@ -85,6 +86,7 @@ const served = async (page, address, absent) => {
 test.beforeEach(async ({ page, isMobile }) => {
     test.skip(isMobile, 'the editor works on a computer screen');
     caught = faults(page);
+    await page.route(PLAYERS, (route) => route.fulfill({ contentType: 'text/html', body: '<p>player</p>' }));
 });
 
 test.afterEach(() => {
@@ -1326,7 +1328,6 @@ test.describe('a page of the site', () => {
         const blocks = JSON.parse(await root.getAttribute('data-blocks'));
         const free = await root.getAttribute('data-free');
         test.skip(!JSON.parse(await root.getAttribute('data-types')).some((one) => one.type === free), 'the instance has no free block');
-        await page.route(/^https:\/\/(vkvideo|rutube)\.ru\//, (route) => route.fulfill({ contentType: 'text/html', body: '<p>player</p>' }));
         const ready = canvas(page).locator(READY);
         const body = ready.first().locator('.site-free-body');
         const video = body.locator('> [data-element]');
@@ -1370,6 +1371,52 @@ test.describe('a page of the site', () => {
         expect(JSON.parse(sent[0].blocks[0].values.elements)).toEqual([{ kind: 'video', key: 'e1', address: `https://rutube.ru/play/embed/${clip}/?t=5&p=Kq` }]);
     });
 
+    test('[ACMS-BLD-0062][ACMS-BLD-0046][ACMS-BLD-0045][ACMS-FLOW-0022] a new icon opens the list of icons, the chosen one stands on the canvas, another one takes its place by the properties, a width keeps it even, saving sends it with its link', async ({ page }) => {
+        const root = page.locator('[data-builder]');
+        const blocks = JSON.parse(await root.getAttribute('data-blocks'));
+        const free = await root.getAttribute('data-free');
+        test.skip(!JSON.parse(await root.getAttribute('data-types')).some((one) => one.type === free), 'the instance has no free block');
+        const ready = canvas(page).locator(READY);
+        const body = ready.first().locator('.site-free-body');
+        const icon = body.locator('> [data-element]');
+        const list = page.locator('[data-emblems]');
+        const drawn = async (name, message) => expect(await icon.innerHTML(), message).toBe((await list.locator(`[data-emblem="${name}"]`).innerHTML()).trim());
+
+        const head = await still(ready.first());
+        await drop(page, `[data-type="${free}"]`, { x: head.x + head.width / 2, y: head.y + head.height / 4 });
+        await expect(ready).toHaveCount(blocks.length + 1);
+        const room = await still(body);
+        await drop(page, '[data-element-kind="icon"]', { x: room.x + 20, y: room.y + 20 });
+        await expect(list, 'a new icon opens the list').toBeVisible();
+        await list.locator('[data-emblem="phone"]').click();
+        await expect(list).toBeHidden();
+        await expect(icon).toHaveCount(1);
+        await drawn('phone', 'the canvas shows the chosen icon');
+
+        await page.locator('[data-traits-panel] .gjs-trt-trait__wrp-icon button').click();
+        await list.locator('[data-emblem="mail"]').click();
+        await drawn('mail', 'another icon takes the place of the first');
+        await page.click('[data-undo]');
+        await drawn('phone', 'undo returns the icon before');
+        await page.click('[data-redo]');
+
+        const { width } = await still(icon);
+        await expect(page.locator('.gjs-resizer-h-bc'), 'an icon has no height of its own').toBeHidden();
+        const edge = await page.locator('.gjs-resizer-h-cr').boundingBox();
+        await pull(page, { x: edge.x + edge.width / 2, y: edge.y + edge.height / 2 }, { x: 60, y: 0 });
+        await expect.poll(async () => (await icon.boundingBox()).width - width, 'the edge takes the width').toBeGreaterThan(50);
+        const wide = await still(icon);
+        expect(Math.abs(wide.width - wide.height), 'a new width keeps the icon even').toBeLessThan(1);
+
+        await expect(page.locator('[data-state="hover"]'), 'an icon has a look under the pointer').toBeVisible();
+        await page.locator('[data-traits-panel] .gjs-trt-trait__wrp-href input').fill('mailto:hi@example.com');
+        await page.locator('[data-traits-panel] .gjs-trt-trait__wrp-href input').press('Tab');
+        const sent = await saving(page);
+        await page.click('[data-save-document]');
+        await expect(page.locator('[data-status]')).toHaveText('saved');
+        expect(JSON.parse(sent[0].blocks[0].values.elements)).toEqual([{ kind: 'icon', key: 'e1', icon: 'mail', link: 'mailto:hi@example.com' }]);
+    });
+
     test('[ACMS-BLD-0041][ACMS-FLOW-0022] the first element taken out of the flow keeps the places of its neighbours, undo returns the flow', async ({ page }) => {
         const root = page.locator('[data-builder]');
         const blocks = JSON.parse(await root.getAttribute('data-blocks'));
@@ -1402,7 +1449,8 @@ test.describe('a page of the site', () => {
         await expect(elements.first()).toHaveClass(/gjs-selected/);
         await block.click({ position: { x: 5, y: 5 } });
         await expect(block).toHaveClass(/gjs-selected/);
-        const taken = await block.boundingBox();
+        await block.evaluate((node) => node.scrollIntoView({ block: 'end' }));
+        const taken = await still(block);
         const edge = await page.locator('.gjs-resizer-h-bc').boundingBox();
         await pull(page, { x: edge.x + edge.width / 2, y: edge.y + edge.height / 2 }, { x: 0, y: 40 });
         await expect.poll(async () => (await block.boundingBox()).height, 'the lower edge of the block takes its height').toBeGreaterThan(taken.height + 30);

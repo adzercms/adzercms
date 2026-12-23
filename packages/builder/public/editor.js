@@ -14,13 +14,15 @@ const BODY = 'free-body';
 const TEXT = 'free-text';
 const PICTURE = 'free-picture';
 const VIDEO = 'free-video';
+const ICON = 'free-icon';
 const BUTTON = 'free-button';
 const LINE = 'free-line';
 const RECTANGLE = 'free-rectangle';
 const CIRCLE = 'free-circle';
 const BOX = 'free-box';
 const FIGURES = new Set([RECTANGLE, CIRCLE]);
-const ELEMENTS = new Set([TEXT, PICTURE, VIDEO, BUTTON, LINE, ...FIGURES, BOX]);
+const COMPACT = new Set([BUTTON, ICON, ...FIGURES]);
+const ELEMENTS = new Set([TEXT, PICTURE, VIDEO, LINE, ...COMPACT, BOX]);
 const HOLDERS = new Set([BODY, BOX]);
 const SKIPPED = 'script, template, noscript';
 const SHEETS = 'link[rel="stylesheet"]';
@@ -74,7 +76,8 @@ const CURSORS = ['ns-resize', 'nesw-resize', 'ew-resize', 'nwse-resize'];
 const TOOLS = 'canvas:tools:update';
 const STYLED = 'style:property:update';
 const CROPPED = new Set([PICTURE, VIDEO, RECTANGLE, BOX]);
-const ROUND = ['height', HEIGHT, 'border-radius'];
+const EVEN = ['height', HEIGHT];
+const SHAPED = {[CIRCLE]: [...EVEN, 'border-radius'], [ICON]: EVEN};
 const SPAN = 480;
 const ARROWS = {left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1]};
 const LEAP = 10;
@@ -102,6 +105,7 @@ const SAME = '_self';
 const OUTSIDE = 'http';
 const ZOOM = 'data-zoom';
 const CLIP = 'address';
+const EMBLEM = 'icon';
 const FLAG = 'flag';
 const PROSE = 'prose';
 const HEADING = 'site-heading';
@@ -109,7 +113,7 @@ const LEVEL = /^site-heading-(\d)$/;
 const NAMED = `h1.${HEADING}, h2.${HEADING}, .${HEADING}-1`;
 const TITLE = 'site-title';
 const AWAY = 'data-away';
-const HOVERED = {[TEXT]: LINK_HOVER, [PICTURE]: HOVER, [BUTTON]: HOVER, [RECTANGLE]: HOVER, [CIRCLE]: HOVER, [BOX]: HOVER};
+const HOVERED = {[TEXT]: LINK_HOVER, [PICTURE]: HOVER, [ICON]: HOVER, [BUTTON]: HOVER, [RECTANGLE]: HOVER, [CIRCLE]: HOVER, [BOX]: HOVER};
 
 const root = document.querySelector('[data-builder]');
 const blocks = JSON.parse(root.dataset.blocks);
@@ -131,6 +135,7 @@ const canvas = root.querySelector('[data-canvas]');
 const library = root.querySelector('[data-library]');
 const tiles = library.querySelector('[data-tiles]');
 const shelved = new Map();
+const emblems = root.querySelector('[data-emblems]');
 const keeping = root.querySelector('[data-keeping]');
 const naming = keeping.querySelector('[data-keep-form]');
 const unkept = keeping.querySelector('[data-keep-refusal]');
@@ -235,6 +240,19 @@ const player = given => {
     return own ? [Object.assign(document.createElement('iframe'), {src: given.replace(...own), loading: 'lazy'})] : [];
 };
 
+const emblem = name => [...emblems.querySelector(`[data-emblem="${name}"]`).children].map(node => node.cloneNode(true));
+
+const picked = {type: 'button', name: EMBLEM, label: false, text: traits.icon, full: true, command: () => emblems.showModal()};
+
+const drawing = (property, draw) => ({
+    init() {
+        this.listenTo(this.model, `change:${property}`, this.onRender);
+    },
+    onRender() {
+        this.el.replaceChildren(...draw(this.model.get(property)));
+    },
+});
+
 const markup = paragraphs => paragraphs.map(runs => {
     const line = document.createElement('p');
     for (const run of runs) {
@@ -275,6 +293,7 @@ const element = node => {
         text: () => ({type: TEXT, attributes: {...own, class: role(node.level)}, components: markup(node.paragraphs)}),
         picture: () => ({type: PICTURE, attributes: {...own, ...linking(node), ...(node.zoom ? {[ZOOM]: ''} : {}), class: 'site-picture', alt: node.alt ?? ''}, ...(source(node.name) ? {src: source(node.name)} : {})}),
         video: () => ({type: VIDEO, attributes: {...own, class: 'site-free-video'}, [CLIP]: node.address}),
+        icon: () => ({type: ICON, attributes: {...own, ...linking(node), class: 'site-free-icon'}, [EMBLEM]: node.icon}),
         button: () => ({type: BUTTON, attributes: {...own, ...linking(node), class: 'button'}, components: [{type: 'textnode', content: node.label}]}),
         line: () => ({type: LINE, attributes: own}),
         rectangle: () => figure(RECTANGLE),
@@ -596,15 +615,17 @@ const refuse = message => {
     unkept.hidden = !message;
 };
 
-const settle = component => {
-    if (component.get('type') === PICTURE) {
-        component.trigger('active');
-    }
-    if (component.get('type') === VIDEO) {
+const settle = component => ({
+    [PICTURE]: () => component.trigger('active'),
+    [VIDEO]: () => {
         editor.select(component);
         component.getTrait(CLIP).view.getInputElem().focus();
-    }
-};
+    },
+    [ICON]: () => {
+        editor.select(component);
+        emblems.showModal();
+    },
+})[component.get('type')]?.();
 
 const keyOf = component => component.getAttributes()[KEY];
 
@@ -752,6 +773,7 @@ const nodeOf = component => {
         [TEXT]: () => ({kind: 'text', key, paragraphs: runs(component.getEl()), ...(levelOf(component) ? {level: Number(levelOf(component))} : {})}),
         [PICTURE]: () => ({kind: 'picture', key, name: named(component.get('src')), alt: own.alt ?? '', ...linked(own), ...(!own[LINK] && ZOOM in own ? {zoom: true} : {})}),
         [VIDEO]: () => ({kind: 'video', key, address: component.get(CLIP)}),
+        [ICON]: () => ({kind: 'icon', key, icon: component.get(EMBLEM), ...linked(own)}),
         [BUTTON]: () => ({kind: 'button', key, label: component.getEl().textContent.trim(), link: '', ...linked(own)}),
         [LINE]: () => ({kind: 'line', key}),
         [RECTANGLE]: () => ({kind: 'rectangle', key, ...linked(own)}),
@@ -919,7 +941,7 @@ const land = component => {
     const body = component.parent();
     const {left, top, width: room} = box(body);
     const natural = component.get('type') === BUTTON;
-    const width = natural || FIGURES.has(component.get('type')) ? box(component).width : Math.min(room, SPAN);
+    const width = COMPACT.has(component.get('type')) ? box(component).width : Math.min(room, SPAN);
     const place = {left: Math.max(0, Math.min(pointer.left - left, room - width)), top: Math.max(0, pointer.top - top), ...(natural ? {} : {width})};
     const others = body.components().filter(one => one !== component);
     const widest = screens.find(screen => others.every(other => freed(other, screen)));
@@ -1040,14 +1062,8 @@ const setup = editor => {
     const titled = type => ({name: elements.find(({kind}) => type === `free-${kind}`).label});
     types.addType(TEXT, {extend: 'text', isComponent: never, model: {defaults: {...placing, ...titled(TEXT), tagName: 'div', droppable: false, traits: [levelled]}}});
     types.addType(PICTURE, {extend: 'image', isComponent: never, model: {defaults: {...placing, ...titled(PICTURE), traits: [{name: 'alt', label: traits.alt}, address, tabbed, zoomed]}}});
-    types.addType(VIDEO, {isComponent: never, model: {defaults: {...placing, ...titled(VIDEO), tagName: 'div', droppable: false, [CLIP]: '', traits: [played]}}, view: {
-        init() {
-            this.listenTo(this.model, `change:${CLIP}`, this.onRender);
-        },
-        onRender() {
-            this.el.replaceChildren(...player(this.model.get(CLIP)));
-        },
-    }});
+    types.addType(VIDEO, {isComponent: never, model: {defaults: {...placing, ...titled(VIDEO), tagName: 'div', droppable: false, [CLIP]: '', traits: [played]}}, view: drawing(CLIP, player)});
+    types.addType(ICON, {isComponent: never, model: {defaults: {...placing, ...titled(ICON), tagName: 'div', droppable: false, traits: [picked, address, tabbed]}}, view: drawing(EMBLEM, emblem)});
     types.addType(BUTTON, {extend: 'link', isComponent: never, model: {defaults: {...placing, ...titled(BUTTON), droppable: false, traits: [address, tabbed]}}});
     types.addType(LINE, {isComponent: never, model: {defaults: {...placing, ...titled(LINE), tagName: 'hr', void: true, droppable: false, traits: []}}});
     for (const type of FIGURES) {
@@ -1245,7 +1261,7 @@ const setup = editor => {
     editor.on('component:add', component => {
         if (ELEMENTS.has(component.get('type'))) {
             keyed(component);
-            const own = component.get('type') === CIRCLE ? ROUND : [];
+            const own = SHAPED[component.get('type')] ?? [];
             component.set(topmost(component) ? {dmode: FREE, unstylable: own} : {dmode: '', unstylable: [...placement.filter(one => one !== TURN), ...own]}, {noUndo: true});
         }
     });
@@ -1327,7 +1343,7 @@ const pieces = elements.map(({kind, label}) => ({
     media: glyphs[kind],
     attributes: {'data-element-kind': kind},
     category: root.dataset.elementsLabel,
-    content: element({kind, key: '', paragraphs: [[{text: label}]], name: '', address: '', label, link: kind === 'button' ? '/' : '', items: []}),
+    content: element({kind, key: '', paragraphs: [[{text: label}]], name: '', address: '', icon: emblems.querySelector('[data-emblem]').dataset.emblem, label, link: kind === 'button' ? '/' : '', items: []}),
 }));
 
 const editor = grapesjs.init({
@@ -1500,6 +1516,14 @@ library.addEventListener('click', event => {
     if (picked) {
         library.close();
         fill(null, shelved.get(picked.dataset.libraryOwn) ?? kinds.find(kind => kind.type === picked.dataset.libraryType), adding);
+    }
+});
+
+emblems.addEventListener('click', event => {
+    const own = event.target.closest('[data-emblem]');
+    if (own) {
+        editor.getSelected().set({[EMBLEM]: own.dataset.emblem});
+        emblems.close();
     }
 });
 

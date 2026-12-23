@@ -187,6 +187,12 @@
         <target>Круг</target>
       </segment>
     </unit>
+    <unit id="builder.element.icon">
+      <segment>
+        <source>builder.element.icon</source>
+        <target>Иконка</target>
+      </segment>
+    </unit>
     <unit id="builder.element.line">
       <segment>
         <source>builder.element.line</source>
@@ -257,6 +263,684 @@
       <segment>
         <source>builder.gradient.place</source>
         <target>Место цвета</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.apple">
+      <segment>
+        <source>builder.icon.apple</source>
+        <target>Яблоко</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.arrow-down">
+      <segment>
+        <source>builder.icon.arrow-down</source>
+        <target>Стрелка вниз</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.arrow-right">
+      <segment>
+        <source>builder.icon.arrow-right</source>
+        <target>Стрелка вправо</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.award">
+      <segment>
+        <source>builder.icon.award</source>
+        <target>Награда</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.baby">
+      <segment>
+        <source>builder.icon.baby</source>
+        <target>Малыш</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.badge-check">
+      <segment>
+        <source>builder.icon.badge-check</source>
+        <target>Знак качества</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.banknote">
+      <segment>
+        <source>builder.icon.banknote</source>
+        <target>Купюра</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.bath">
+      <segment>
+        <source>builder.icon.bath</source>
+        <target>Ванна</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.bed">
+      <segment>
+        <source>builder.icon.bed</source>
+        <target>Кровать</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.bell">
+      <segment>
+        <source>builder.icon.bell</source>
+        <target>Колокольчик</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.bike">
+      <segment>
+        <source>builder.icon.bike</source>
+        <target>Велосипед</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.book-open">
+      <segment>
+        <source>builder.icon.book-open</source>
+        <target>Книга</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.briefcase">
+      <segment>
+        <source>builder.icon.briefcase</source>
+        <target>Портфель</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.building">
+      <segment>
+        <source>builder.icon.building</source>
+        <target>Здание</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.bus">
+      <segment>
+        <source>builder.icon.bus</source>
+        <target>Автобус</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.cake">
+      <segment>
+        <source>builder.icon.cake</source>
+        <target>Торт</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.calendar">
+      <segment>
+        <source>builder.icon.calendar</source>
+        <target>Календарь</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.camera">
+      <segment>
+        <source>builder.icon.camera</source>
+        <target>Фотоаппарат</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.car">
+      <segment>
+        <source>builder.icon.car</source>
+        <target>Автомобиль</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.check">
+      <segment>
+        <source>builder.icon.check</source>
+        <target>Галочка</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.circle-check">
+      <segment>
+        <source>builder.icon.circle-check</source>
+        <target>Галочка в круге</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.circle-question-mark">
+      <segment>
+        <source>builder.icon.circle-question-mark</source>
+        <target>Вопрос</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.clock">
+      <segment>
+        <source>builder.icon.clock</source>
+        <target>Часы</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.cloud">
+      <segment>
+        <source>builder.icon.cloud</source>
+        <target>Облако</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.code">
+      <segment>
+        <source>builder.icon.code</source>
+        <target>Код</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.coffee">
+      <segment>
+        <source>builder.icon.coffee</source>
+        <target>Кофе</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.credit-card">
+      <segment>
+        <source>builder.icon.credit-card</source>
+        <target>Банковская карта</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.door-open">
+      <segment>
+        <source>builder.icon.door-open</source>
+        <target>Дверь</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.download">
+      <segment>
+        <source>builder.icon.download</source>
+        <target>Загрузка</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.droplet">
+      <segment>
+        <source>builder.icon.droplet</source>
+        <target>Капля</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.dumbbell">
+      <segment>
+        <source>builder.icon.dumbbell</source>
+        <target>Гантель</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.factory">
+      <segment>
+        <source>builder.icon.factory</source>
+        <target>Завод</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.file-text">
+      <segment>
+        <source>builder.icon.file-text</source>
+        <target>Документ</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.flag">
+      <segment>
+        <source>builder.icon.flag</source>
+        <target>Флаг</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.flame">
+      <segment>
+        <source>builder.icon.flame</source>
+        <target>Огонь</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.flower">
+      <segment>
+        <source>builder.icon.flower</source>
+        <target>Цветок</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.fuel">
+      <segment>
+        <source>builder.icon.fuel</source>
+        <target>Топливо</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.gem">
+      <segment>
+        <source>builder.icon.gem</source>
+        <target>Бриллиант</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.gift">
+      <segment>
+        <source>builder.icon.gift</source>
+        <target>Подарок</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.globe">
+      <segment>
+        <source>builder.icon.globe</source>
+        <target>Глобус</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.graduation-cap">
+      <segment>
+        <source>builder.icon.graduation-cap</source>
+        <target>Обучение</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.hammer">
+      <segment>
+        <source>builder.icon.hammer</source>
+        <target>Молоток</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.handshake">
+      <segment>
+        <source>builder.icon.handshake</source>
+        <target>Рукопожатие</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.hard-hat">
+      <segment>
+        <source>builder.icon.hard-hat</source>
+        <target>Каска</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.headphones">
+      <segment>
+        <source>builder.icon.headphones</source>
+        <target>Наушники</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.heart">
+      <segment>
+        <source>builder.icon.heart</source>
+        <target>Сердце</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.heart-pulse">
+      <segment>
+        <source>builder.icon.heart-pulse</source>
+        <target>Пульс</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.house">
+      <segment>
+        <source>builder.icon.house</source>
+        <target>Дом</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.image">
+      <segment>
+        <source>builder.icon.image</source>
+        <target>Картинка</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.info">
+      <segment>
+        <source>builder.icon.info</source>
+        <target>Информация</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.key">
+      <segment>
+        <source>builder.icon.key</source>
+        <target>Ключ</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.laptop">
+      <segment>
+        <source>builder.icon.laptop</source>
+        <target>Ноутбук</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.leaf">
+      <segment>
+        <source>builder.icon.leaf</source>
+        <target>Лист</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.lightbulb">
+      <segment>
+        <source>builder.icon.lightbulb</source>
+        <target>Лампочка</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.link">
+      <segment>
+        <source>builder.icon.link</source>
+        <target>Ссылка</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.lock">
+      <segment>
+        <source>builder.icon.lock</source>
+        <target>Замок</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.mail">
+      <segment>
+        <source>builder.icon.mail</source>
+        <target>Письмо</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.map-pin">
+      <segment>
+        <source>builder.icon.map-pin</source>
+        <target>Метка на карте</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.message-circle">
+      <segment>
+        <source>builder.icon.message-circle</source>
+        <target>Сообщение</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.mic">
+      <segment>
+        <source>builder.icon.mic</source>
+        <target>Микрофон</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.monitor">
+      <segment>
+        <source>builder.icon.monitor</source>
+        <target>Монитор</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.music">
+      <segment>
+        <source>builder.icon.music</source>
+        <target>Музыка</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.package">
+      <segment>
+        <source>builder.icon.package</source>
+        <target>Посылка</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.paintbrush">
+      <segment>
+        <source>builder.icon.paintbrush</source>
+        <target>Кисть</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.paw-print">
+      <segment>
+        <source>builder.icon.paw-print</source>
+        <target>Лапа</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.percent">
+      <segment>
+        <source>builder.icon.percent</source>
+        <target>Процент</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.phone">
+      <segment>
+        <source>builder.icon.phone</source>
+        <target>Телефон</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.pill">
+      <segment>
+        <source>builder.icon.pill</source>
+        <target>Таблетка</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.pizza">
+      <segment>
+        <source>builder.icon.pizza</source>
+        <target>Пицца</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.plane">
+      <segment>
+        <source>builder.icon.plane</source>
+        <target>Самолёт</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.play">
+      <segment>
+        <source>builder.icon.play</source>
+        <target>Воспроизведение</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.plug">
+      <segment>
+        <source>builder.icon.plug</source>
+        <target>Вилка</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.receipt">
+      <segment>
+        <source>builder.icon.receipt</source>
+        <target>Чек</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.rocket">
+      <segment>
+        <source>builder.icon.rocket</source>
+        <target>Ракета</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.ruler">
+      <segment>
+        <source>builder.icon.ruler</source>
+        <target>Линейка</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.russian-ruble">
+      <segment>
+        <source>builder.icon.russian-ruble</source>
+        <target>Рубль</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.scissors">
+      <segment>
+        <source>builder.icon.scissors</source>
+        <target>Ножницы</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.search">
+      <segment>
+        <source>builder.icon.search</source>
+        <target>Поиск</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.send">
+      <segment>
+        <source>builder.icon.send</source>
+        <target>Отправка</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.server">
+      <segment>
+        <source>builder.icon.server</source>
+        <target>Сервер</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.settings">
+      <segment>
+        <source>builder.icon.settings</source>
+        <target>Шестерёнка</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.shield-check">
+      <segment>
+        <source>builder.icon.shield-check</source>
+        <target>Защита</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.ship">
+      <segment>
+        <source>builder.icon.ship</source>
+        <target>Корабль</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.shopping-bag">
+      <segment>
+        <source>builder.icon.shopping-bag</source>
+        <target>Пакет с покупками</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.shopping-cart">
+      <segment>
+        <source>builder.icon.shopping-cart</source>
+        <target>Корзина</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.smartphone">
+      <segment>
+        <source>builder.icon.smartphone</source>
+        <target>Смартфон</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.smile">
+      <segment>
+        <source>builder.icon.smile</source>
+        <target>Улыбка</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.snowflake">
+      <segment>
+        <source>builder.icon.snowflake</source>
+        <target>Снежинка</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.sofa">
+      <segment>
+        <source>builder.icon.sofa</source>
+        <target>Диван</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.sparkles">
+      <segment>
+        <source>builder.icon.sparkles</source>
+        <target>Блеск</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.star">
+      <segment>
+        <source>builder.icon.star</source>
+        <target>Звезда</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.stethoscope">
+      <segment>
+        <source>builder.icon.stethoscope</source>
+        <target>Стетоскоп</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.store">
+      <segment>
+        <source>builder.icon.store</source>
+        <target>Магазин</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.sun">
+      <segment>
+        <source>builder.icon.sun</source>
+        <target>Солнце</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.tag">
+      <segment>
+        <source>builder.icon.tag</source>
+        <target>Ценник</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.target">
+      <segment>
+        <source>builder.icon.target</source>
+        <target>Цель</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.thermometer">
+      <segment>
+        <source>builder.icon.thermometer</source>
+        <target>Термометр</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.thumbs-up">
+      <segment>
+        <source>builder.icon.thumbs-up</source>
+        <target>Палец вверх</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.tree-pine">
+      <segment>
+        <source>builder.icon.tree-pine</source>
+        <target>Ёлка</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.trending-up">
+      <segment>
+        <source>builder.icon.trending-up</source>
+        <target>Рост</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.trophy">
+      <segment>
+        <source>builder.icon.trophy</source>
+        <target>Кубок</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.truck">
+      <segment>
+        <source>builder.icon.truck</source>
+        <target>Доставка</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.user">
+      <segment>
+        <source>builder.icon.user</source>
+        <target>Человек</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.users">
+      <segment>
+        <source>builder.icon.users</source>
+        <target>Люди</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.utensils">
+      <segment>
+        <source>builder.icon.utensils</source>
+        <target>Вилка и нож</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.video">
+      <segment>
+        <source>builder.icon.video</source>
+        <target>Видеокамера</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.wallet">
+      <segment>
+        <source>builder.icon.wallet</source>
+        <target>Кошелёк</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.warehouse">
+      <segment>
+        <source>builder.icon.warehouse</source>
+        <target>Склад</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.wifi">
+      <segment>
+        <source>builder.icon.wifi</source>
+        <target>Wi-Fi</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.wind">
+      <segment>
+        <source>builder.icon.wind</source>
+        <target>Ветер</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.wine">
+      <segment>
+        <source>builder.icon.wine</source>
+        <target>Бокал</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.wrench">
+      <segment>
+        <source>builder.icon.wrench</source>
+        <target>Гаечный ключ</target>
+      </segment>
+    </unit>
+    <unit id="builder.icon.zap">
+      <segment>
+        <source>builder.icon.zap</source>
+        <target>Молния</target>
       </segment>
     </unit>
     <unit id="builder.layers">
@@ -719,6 +1403,12 @@
       <segment>
         <source>builder.trait.alt</source>
         <target>Описание картинки</target>
+      </segment>
+    </unit>
+    <unit id="builder.trait.icon">
+      <segment>
+        <source>builder.trait.icon</source>
+        <target>Выбрать иконку</target>
       </segment>
     </unit>
     <unit id="builder.trait.level">
