@@ -1,4 +1,4 @@
-{% embed '@Theme/_section.html.twig' with {heading: 'shop.storefront.title'|trans, level: 1} %}
+{% embed '@Theme/_section.html.twig' %}
     {% block content %}
         {% if groups is empty %}
             <p class="empty-state">{{ 'shop.storefront.empty'|trans }}</p>
@@ -8,14 +8,14 @@
     {% endblock %}
 {% endembed %}
 {% for group in groups %}
-    {% embed '@Theme/_section.html.twig' with {heading: group.category.name, level: 2, id: 'category-' ~ group.category.id} %}
+    {% embed '@Theme/_section.html.twig' with {heading: group.category.name, level: level + 1, id: 'category-' ~ group.category.id} %}
         {% block content %}
             <div class="offer-grid fixed">
                 {% for product in group.products %}
                     {% set page = path('shop_product', {id: product.id}) %}
                     <article class="offer-card clickable-row" id="product-{{ product.id }}" data-href="{{ page }}">
                         {% if product.photo %}<img class="offer-cover" src="{{ path('shop_photo', {name: product.photo}) }}" alt="{{ product.name }}" loading="lazy">{% endif %}
-                        <h3 class="offer-title"><a href="{{ page }}">{{ product.name }}</a></h3>
+                        <h{{ level + 1 }} class="offer-title"><a href="{{ page }}">{{ product.name }}</a></h{{ level + 1 }}>
                         <div class="offer-price">{% include '@Shop/_price.html.twig' %}</div>
                         <div class="offer-actions">
                             {% if product.variants is empty %}

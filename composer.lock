@@ -1966,7 +1966,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/shop",
-                "reference": "efd21e4755536b85b1fe83c4446fab7730713956"
+                "reference": "8577c4e374070b6297e327b0482b7eff76511ea1"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1996,10 +1996,12 @@
                 "adzercms/admin": "^1.0",
                 "adzercms/balance": "^1.0",
                 "adzercms/cabinet": "^1.0",
+                "adzercms/pages": "^1.0",
                 "adzercms/payments": "^1.0"
             },
             "suggest": {
                 "adzercms/balance": "payment of orders from the balance of the user",
+                "adzercms/pages": "products as a block of site pages",
                 "adzercms/payments": "online payment of orders",
                 "adzercms/realtime": "orders as live entities"
             },

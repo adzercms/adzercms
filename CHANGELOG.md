@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- Products as a block of site pages in `adzercms/shop`: the cards of the shop page with a heading of the block, of all categories or of the chosen ones in the order of the owner
 - `ThemeRole` of `adzercms/contracts`: eleven color roles every theme declares as CSS variables — the background, the surface, the text, the muted text, the border, the accent with its text and link, the error, the success and the warning. The engine theme mixes its other colors from them, so a palette sets the roles alone; `--text-muted` takes the place of `--text-gray`. `adzercms-module-check` names the roles and the variables of the engine theme a theme lacks. The messages of an action are readable in the dark scheme
 - `MenuItem` of `adzercms/contracts` takes `parameters` of the route and a `fragment`: a module declares several sections of one route for the site menu, such as the categories of a catalog or the anchors of the home page
 - A group of sections in the site menu of `adzercms/pages`: one item holds all the sections a module declares for one route, a new category of a catalog comes to the menu by itself. A menu without items shows the sections of the modules by their weight until the owner arranges it. The breadcrumb of a page is its menu label

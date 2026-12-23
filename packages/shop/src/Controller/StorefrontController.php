@@ -40,15 +40,9 @@ final class StorefrontController extends AbstractController
     #[Route('', name: self::PAGE, methods: ['GET'])]
     public function shop(): Response
     {
-        $products = $this->products->active();
-        $groups = [];
-        foreach ($products as $product) {
-            $category = $product->getCategory();
-            $groups[(int) $category->getId()] ??= ['category' => $category, 'products' => []];
-            $groups[(int) $category->getId()]['products'][] = $product;
-        }
+        $groups = $this->products->groups();
 
-        return $this->render('@Shop/shop.html.twig', ['groups' => array_values($groups), 'products' => $products, 'trail' => $this->trail(null)]);
+        return $this->render('@Shop/shop.html.twig', ['groups' => $groups, 'products' => array_merge(...array_column($groups, 'products')), 'trail' => $this->trail(null)]);
     }
 
     #[Route('/{id}', name: self::PRODUCT, requirements: ['id' => '\d+'], methods: ['GET'])]

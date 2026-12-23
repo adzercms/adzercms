@@ -8,5 +8,5 @@
 {% endblock %}
 
 {% block page %}
-{% include '@Shop/_shop.html.twig' %}
+{% include '@Shop/_shop.html.twig' with {heading: 'shop.storefront.title'|trans, level: 1} %}
 {% endblock %}

@@ -1,6 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="ru">
   <file id="messages.ru">
+    <unit id="shop.block.categories">
+      <segment>
+        <source>shop.block.categories</source>
+        <target>Категории, без выбора — все</target>
+      </segment>
+    </unit>
+    <unit id="shop.block.category">
+      <segment>
+        <source>shop.block.category</source>
+        <target>Категория</target>
+      </segment>
+    </unit>
+    <unit id="shop.block.products">
+      <segment>
+        <source>shop.block.products</source>
+        <target>Товары</target>
+      </segment>
+    </unit>
+    <unit id="shop.block.title">
+      <segment>
+        <source>shop.block.title</source>
+        <target>Заголовок</target>
+      </segment>
+    </unit>
     <unit id="shop.cart.add">
       <segment>
         <source>shop.cart.add</source>

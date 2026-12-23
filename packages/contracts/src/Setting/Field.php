@@ -10,9 +10,9 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 final readonly class Field
 {
     /**
-     * @param array<string, TranslatableInterface>|\Closure(): array<string, TranslatableInterface> $choices
-     * @param list<Scheme>                                                                          $schemes
-     * @param list<Field>                                                                           $fields
+     * @param array<array-key, TranslatableInterface>|\Closure(): array<array-key, TranslatableInterface> $choices
+     * @param list<Scheme>                                                                                $schemes
+     * @param list<Field>                                                                                 $fields
      */
     public function __construct(
         public string $name,
@@ -31,7 +31,7 @@ final readonly class Field
         }
     }
 
-    /** @return array<string, TranslatableInterface> */
+    /** @return array<array-key, TranslatableInterface> */
     public function choices(): array
     {
         return $this->choices instanceof \Closure ? ($this->choices)() : $this->choices;

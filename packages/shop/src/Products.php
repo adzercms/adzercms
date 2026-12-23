@@ -53,11 +53,40 @@ final readonly class Products
     }
 
     /**
+     * @param list<int>|null $categories
+     *
+     * @return list<array{category: Category, products: non-empty-list<Product>}>
+     */
+    public function groups(?array $categories = null): array
+    {
+        $groups = [];
+        foreach ($this->active(categories: $categories) as $product) {
+            $category = $product->getCategory();
+            $groups[(int) $category->getId()] ??= ['category' => $category, 'products' => []];
+            $groups[(int) $category->getId()]['products'][] = $product;
+        }
+
+        if (null === $categories) {
+            return array_values($groups);
+        }
+
+        $ordered = [];
+        foreach (array_unique($categories) as $id) {
+            if (isset($groups[$id])) {
+                $ordered[] = $groups[$id];
+            }
+        }
+
+        return $ordered;
+    }
+
+    /**
      * @param list<int>|null $ids
+     * @param list<int>|null $categories
      *
      * @return list<Product>
      */
-    public function active(?array $ids = null): array
+    public function active(?array $ids = null, ?array $categories = null): array
     {
         $builder = $this->em->createQueryBuilder()
             ->select('p', 'c', 'v', 'f')
@@ -68,6 +97,9 @@ final readonly class Products
             ->where('p.active = true');
         if (null !== $ids) {
             $builder->andWhere('p.id IN (:ids)')->setParameter('ids', $ids);
+        }
+        if (null !== $categories) {
+            $builder->andWhere('c.id IN (:categories)')->setParameter('categories', $categories);
         }
 
         return $builder
