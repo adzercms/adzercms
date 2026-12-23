@@ -6,7 +6,14 @@ cd "$(dirname "$(readlink -f "$0")")" || exit 1
 : "${ADZERCMS_LOGIN:?operator login}"
 : "${ADZERCMS_PASSWORD:?operator password}"
 
-[ -d node_modules ] || npm install --no-audit --no-fund >/dev/null || exit 1
+flock . sh -c '[ -d node_modules ] || npm install --no-audit --no-fund >/dev/null' || exit 1
 npx playwright install chromium-headless-shell >/dev/null 2>&1
 
-exec flock . npx playwright test "$@"
+mkdir -p test-results
+find test-results -mindepth 1 -maxdepth 1 -mtime +7 -exec rm -r {} +
+ADZERCMS_RUN=$(mktemp -d "$PWD/test-results/run.XXXXXX") || exit 1
+export ADZERCMS_RUN
+npx playwright test "$@"
+outcome=$?
+[ "$outcome" -ne 0 ] || rm -r "$ADZERCMS_RUN"
+exit "$outcome"

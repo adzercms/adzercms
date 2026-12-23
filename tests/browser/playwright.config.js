@@ -1,6 +1,7 @@
 const dns = require('dns');
 const { isIP } = require('net');
 const { defineConfig, devices } = require('@playwright/test');
+const { results, session: storageState } = require('./session');
 
 const baseURL = process.env.ADZERCMS_URL;
 if (!baseURL) {
@@ -19,6 +20,7 @@ if (address) {
 
 module.exports = defineConfig({
     testDir: './specs',
+    outputDir: results,
     workers: 1,
     retries: 0,
     reporter: [['list']],
@@ -31,16 +33,16 @@ module.exports = defineConfig({
     },
     projects: [
         { name: 'login', testMatch: /login\.setup\.js/, teardown: 'logout' },
-        { name: 'logout', testMatch: /logout\.teardown\.js/, use: { storageState: '.auth/operator.json' } },
+        { name: 'logout', testMatch: /logout\.teardown\.js/, use: { storageState } },
         {
             name: 'phone',
             dependencies: ['login'],
-            use: { ...devices['Galaxy S24'], storageState: '.auth/operator.json' },
+            use: { ...devices['Galaxy S24'], storageState },
         },
         {
             name: 'desktop',
             dependencies: ['login'],
-            use: { ...devices['Desktop Chrome'], storageState: '.auth/operator.json' },
+            use: { ...devices['Desktop Chrome'], storageState },
         },
     ],
 });

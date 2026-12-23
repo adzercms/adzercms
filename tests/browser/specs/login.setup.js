@@ -1,4 +1,5 @@
 const { test: login, expect } = require('@playwright/test');
+const { session } = require('../session');
 
 login('operator signs in', async ({ page }) => {
     await page.goto('/login');
@@ -7,5 +8,5 @@ login('operator signs in', async ({ page }) => {
     await page.click('button[type="submit"]');
 
     await expect(page).not.toHaveURL(/\/login/);
-    await page.context().storageState({ path: '.auth/operator.json' });
+    await page.context().storageState({ path: session });
 });
