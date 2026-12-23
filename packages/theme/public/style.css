@@ -178,7 +178,7 @@ a:hover { text-decoration: underline; }
 .balance-label { color: var(--text-gray); font-size: 13px; }
 .balance-amount { font-weight: 600; }
 
-.menu-toggle { display: none; align-items: center; justify-content: center; padding: 6px; background: none; border: 0; border-radius: var(--radius); color: var(--text); cursor: pointer; }
+.menu-toggle { display: none; align-items: center; justify-content: center; margin: 0; padding: 6px; background: none; border: 0; border-radius: var(--radius); color: var(--text); cursor: pointer; }
 .menu-toggle svg { width: 26px; height: 26px; }
 
 .theme-switch button {
