@@ -1451,6 +1451,7 @@ a[data-zoom] { cursor: zoom-in; }
 .tip:hover { background: var(--border-light); color: var(--text); }
 .tip.mark, .tip.mark:hover { width: auto; height: auto; font-size: inherit; color: var(--warning); background: none; border: 0; }
 .tip.mark::before { content: "★"; }
+.tip > .tip-text { white-space: pre-line; }
 
 .tip-text {
     inset: 0 auto auto 0;
