@@ -1075,6 +1075,7 @@ test.describe('a page of the site', () => {
         await sector.locator('.gjs-sm-sector-title').click();
         await look.selectOption('none');
         await expect(delay).toBeHidden();
+        await expect(block, 'a block without an appearance plays nothing').not.toHaveAttribute('data-appearing');
         await played();
         await look.selectOption('appear-rise');
         await expect.poll(plays, 'the canvas plays the chosen appearance').toEqual(['appear-rise']);
@@ -1083,10 +1084,15 @@ test.describe('a page of the site', () => {
         await delay.fill('0.3');
         await delay.press('Enter');
         await expect.poll(plays).toEqual(['appear-rise', 'appear-rise']);
+        await canvas(page).locator(READY).nth(1).click();
+        await expect(look).not.toHaveValue('appear-rise');
+        await block.click();
+        await expect(look).toHaveValue('appear-rise');
 
         const sent = await saving(page);
         await page.click('[data-save-document]');
         await expect(page.locator('[data-status]')).toHaveText('saved');
+        expect(await plays(), 'selecting the block plays nothing').toHaveLength(2);
         expect(sent[0].blocks[0].style).toMatchObject({ '': { desktop: { '--appear': 'rise', 'animation-delay': '0.3s' } } });
     });
 
@@ -1669,6 +1675,8 @@ test.describe('a page of the site', () => {
         const moved = await elements.first().boundingBox();
         await elements.first().click();
         await expect(page.locator('.gjs-toolbar-item').first(), 'the element shows its panel').toBeVisible();
+        await still(elements.first());
+        await stands(elements.first(), moved, 'the canvas keeps its scroll');
         await expect(page.locator('.gjs-toolbar-item[data-action="front"]'), 'an element of the flow has no layers').toHaveCount(0);
         await pull(page, { x: moved.x + moved.width / 2, y: moved.y + moved.height / 2 }, { x: 30, y: 0 });
         await expect(elements.first()).toHaveCSS('position', 'absolute');

@@ -1009,11 +1009,14 @@ const spread = ({media: limit, width}) => (limit ? width : Math.max(width, canva
 const on = (screen, measure) => {
     const {style} = editor.Canvas.getFrameEl().closest(FRAME);
     const {width, transition} = style;
+    const view = editor.Canvas.getWindow();
+    const {scrollY: top} = view;
     style.transition = 'none';
     style.width = pixels(spread(screen));
     const measured = measure();
     style.width = width;
     box(editor.getWrapper());
+    view.scrollTo({top, behavior: 'instant'});
     style.transition = transition;
 
     return measured;
@@ -1445,17 +1448,26 @@ const setup = editor => {
             grow(body);
         }
     };
-    editor.on(STYLED, ({opts}) => opts.__up || opts.avoidStore || queueMicrotask(() => {
+    const edited = ({to, opts}) => !Object.hasOwn(to, 'visible') && !opts.__up && !opts.avoidStore;
+    editor.on(STYLED, change => edited(change) && queueMicrotask(() => {
         const component = editor.getSelected();
         outgrown(component);
         component?.getEl().ownerDocument.fonts.ready.then(() => outgrown(component));
     }));
-    editor.on(STYLED, ({property, opts}) => opts.__up || opts.avoidStore || ![APPEAR, DELAY].includes(property.getName()) || requestAnimationFrame(() => {
-        const el = editor.getSelected()?.getEl();
-        el?.removeAttribute(APPEARING);
-        el?.getBoundingClientRect();
-        el?.setAttribute(APPEARING, '');
-        el?.addEventListener('animationend', () => el.removeAttribute(APPEARING), {once: true});
+    editor.on(STYLED, change => edited(change) && [APPEAR, DELAY].includes(change.property.getName()) && requestAnimationFrame(() => {
+        const component = editor.getSelected();
+        const el = component?.getEl();
+        if (!el) {
+            return;
+        }
+        el.removeAttribute(APPEARING);
+        el.getBoundingClientRect();
+        el.setAttribute(APPEARING, '');
+        if (computed(component).animationName === 'none') {
+            el.removeAttribute(APPEARING);
+        } else {
+            el.addEventListener('animationend', () => el.removeAttribute(APPEARING), {once: true});
+        }
     }));
     editor.on('component:resize:end', ({component}) => outgrown(component));
     editor.on('rte:disable', ({model}) => outgrown(model));
