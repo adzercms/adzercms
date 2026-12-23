@@ -42,15 +42,25 @@ final class ModulesCommand
         #[Option('Operation the process goes on with after its Composer command')] int $resume = 0,
         #[Option('Tree of HEAD the copy of the operation was made from')] string $committed = '',
         #[Option('Exit code of the Composer command')] int $code = 0,
+        #[Option('Operation the process records the outcome of')] int $finished = 0,
+        #[Option('File with the refusal of the finished operation, none for a done one')] string $refusal = '',
     ): int {
-        if (0 !== $resume) {
-            $operation = $this->queue->find($resume);
+        if (0 !== $resume || 0 !== $finished) {
+            $operation = $this->queue->find($resume ?: $finished);
             if (OperationState::Running !== $operation?->getState()) {
-                $output->writeln(\sprintf('operation %d is not running', $resume));
+                $output->writeln(\sprintf('operation %d is not running', $resume ?: $finished));
 
                 return Command::FAILURE;
             }
-            $this->finish($operation, $this->execution->resume($operation, $committed, $code));
+            if (0 !== $resume) {
+                $this->handover->report($resume, $this->execution->resume($operation, $committed, $code));
+
+                return Command::SUCCESS;
+            }
+            $this->finish($operation, '' === $refusal ? null : (string) file_get_contents($refusal));
+            if ('' !== $refusal) {
+                unlink($refusal);
+            }
 
             return $this->snapshot($output);
         }

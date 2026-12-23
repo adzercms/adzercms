@@ -30,4 +30,14 @@ final readonly class Relayed implements Handover
 
         ($this->console)($options);
     }
+
+    public function report(int $operation, ?string $refusal): void
+    {
+        $file = null === $refusal ? '' : (new Filesystem())->tempnam(sys_get_temp_dir(), 'adzercms-refusal-');
+        if ('' !== $file) {
+            file_put_contents($file, $refusal);
+        }
+
+        ($this->console)(['--finished' => (string) $operation, '--refusal' => $file]);
+    }
 }
