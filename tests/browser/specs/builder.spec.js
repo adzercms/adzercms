@@ -1109,11 +1109,24 @@ test.describe('a page of the site', () => {
     });
 
     test('[ACMS-PAGE-0054][ACMS-BLD-0071][ACMS-FLOW-0022] a block takes its edge and the scroll before its show from the panel, the canvas keeps it at its place, a window and an element take none', async ({ page }) => {
-        const block = canvas(page).locator(READY).first();
+        const root = page.locator('[data-builder]');
+        const free = await root.getAttribute('data-free');
+        test.skip(!JSON.parse(await root.getAttribute('data-types')).some((one) => one.type === free), 'the instance has no free block');
+        const ready = canvas(page).locator(READY);
+        const count = JSON.parse(await root.getAttribute('data-blocks')).length;
+        const body = ready.first().locator('.site-free-body');
+        const block = ready.nth(1);
         const sector = page.locator('[data-style-panel] .gjs-sm-sector__pin');
         const edge = sector.locator('.gjs-sm-property__--pin select');
         const after = sector.locator('.gjs-sm-property__--pin-after input');
         const framed = page.locator('[data-traits-panel] .gjs-trt-trait__wrp-data-framed input');
+
+        const head = await still(ready.first());
+        await drop(page, `[data-type="${free}"]`, { x: head.x + head.width / 2, y: head.y + head.height / 4 });
+        await expect(ready).toHaveCount(count + 1);
+        const room = await still(body);
+        await drop(page, '[data-element-kind="rectangle"]', { x: room.x + room.width / 2, y: room.y + room.height / 2 });
+        await still(body.locator('> [data-element]'));
 
         await block.click();
         const place = await still(block);
@@ -1129,13 +1142,13 @@ test.describe('a page of the site', () => {
         await expect(sector, 'a window is not pinned').toBeHidden();
         await framed.uncheck();
         await expect(edge).toHaveValue('bottom');
-        await canvas(page).locator('[data-element]').first().click();
+        await body.locator('> [data-element]').click();
         await expect(sector, 'an element is not pinned').toBeHidden();
 
         const sent = await saving(page);
         await page.click('[data-save-document]');
         await expect(page.locator('[data-status]')).toHaveText('saved');
-        expect(sent[0].blocks[0].style).toMatchObject({ '': { desktop: { '--pin': 'bottom', '--pin-after': '400px' } } });
+        expect(sent[0].blocks[1].style).toMatchObject({ '': { desktop: { '--pin': 'bottom', '--pin-after': '400px' } } });
     });
 
     test('[ACMS-BLD-0070][ACMS-PAGE-0049][ACMS-PAGE-0051][ACMS-PAGE-0053][ACMS-FLOW-0022] a block takes a name and becomes a window with its shade, a link offers the names of the page, a copy takes a name of its own', async ({ page }) => {
