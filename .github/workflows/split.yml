@@ -121,6 +121,7 @@ jobs:
           jq -r --arg monorepo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             '"# \(.name)\n\n\(.description)\n\nRead-only package repository: changes go to the monorepository \($monorepo)."' \
             composer.json > README.md
+          if [ -f docs/guide.md ]; then printf '\n%s\n' 'How to use the module: [the guide for the owner of a site](docs/guide.md).' >> README.md; fi
           if [ ! -f LICENSE ] && [ -f ../../LICENSE ]; then cp ../../LICENSE LICENSE; fi
       - if: *current
         working-directory: packages/${{ matrix.package }}
