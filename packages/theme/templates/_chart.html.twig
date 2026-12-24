@@ -36,9 +36,12 @@
                           x2="{{ (tick.share * w)|round(1) }}" y2="{{ h }}"/>
                 {% endfor %}
                 {% for line in chart.lines %}
-                    <path id="{{ id }}-{{ line.key }}" class="chart-line"
-                        data-values="{{ line.values|map(value => value is null ? '' : value|round(3))|join(',') }}"
-                        d="{% for segment in line.segments %}M{% for point in segment %}{{ ((point.0 - chart.from) / chart.span * w)|round(2) }},{{ (h - min(point.1, chart.ceiling) / chart.ceiling * h)|round(2) }} {% endfor %}{{ segment|length == 1 ? 'h0 ' }}{% endfor %}"/>
+                    <g id="{{ id }}-{{ line.key }}" class="chart-line"
+                       data-values="{{ line.values|map(value => value is null ? '' : value|round(3))|join(',') }}">
+                        {% for segment in line.segments %}
+                            <path {% if segment|length == 1 %}class="chart-point" {% endif %}d="M{% for point in segment %}{{ ((point.0 - chart.from) / chart.span * w)|round(2) }},{{ (h - min(point.1, chart.ceiling) / chart.ceiling * h)|round(2) }} {% endfor %}{{ segment|length == 1 ? 'h0' }}"/>
+                        {% endfor %}
+                    </g>
                 {% endfor %}
             </svg>
 

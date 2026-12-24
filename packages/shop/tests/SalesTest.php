@@ -62,7 +62,9 @@ final class SalesTest extends ShopTestCase
         self::assertSame(self::sum('1800'), self::tile($sales, self::phrase('shop.sales.revenue')));
         self::assertSame([...array_fill(0, 19, '0'), '900', '0', '900'], self::values($sales));
 
-        self::assertSame(['900'], self::values($this->fragment(self::SALES.'&scale=month&year=2026&month=9')), 'the chart starts with the first sale of the shop');
+        $first = $this->fragment(self::SALES.'&scale=month&year=2026&month=9');
+        self::assertSame(['900'], self::values($first), 'the chart starts with the first sale of the shop');
+        self::assertCount(1, $first->filter('.chart-line .chart-point'), 'the only day of the chart is a visible mark');
         self::assertCount(0, $this->fragment(self::SALES.'&scale=month&year=2026&month=8')->filter('.chart, tbody'));
     }
 

@@ -1726,9 +1726,11 @@ form[data-steps] [data-step]:not(.current) { display: none; }
 }
 
 .chart-field { position: relative; touch-action: pan-y; }
-.chart-plot { display: block; width: 100%; height: var(--chart-height); background: var(--bg-gray); border-radius: var(--radius); }
+.chart-plot { display: block; width: 100%; height: var(--chart-height); overflow: visible; background: var(--bg-gray); border-radius: var(--radius); }
 .chart-grid { stroke: var(--border-light); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.chart-line { fill: none; stroke: var(--tone); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.chart-line { fill: none; stroke: var(--tone); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.chart-line path { vector-effect: non-scaling-stroke; }
+.chart-line .chart-point { stroke-width: 6; }
 .chart-line.is-off { display: none; }
 
 .chart-probe { position: absolute; top: 0; height: var(--chart-height); border-left: 1px solid var(--text-muted); pointer-events: none; }
