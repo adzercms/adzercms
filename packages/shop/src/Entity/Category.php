@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop\Entity;
 
+use AdzerCMS\Contracts\Journal\Journaled;
+use AdzerCMS\Contracts\Journal\Observed;
+use AdzerCMS\Contracts\Journal\Recorded;
 use AdzerCMS\Core\Site\TranslatedRecord;
 use AdzerCMS\Core\Site\TranslatedTexts;
 use AdzerCMS\Core\Ui\Placed;
@@ -13,7 +16,8 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'shop_category')]
 #[ORM\Index(name: 'idx_shop_category_position', columns: ['position'])]
 #[ORM\Index(name: 'idx_shop_category_parent', columns: ['parent_id'])]
-class Category implements Placed, TranslatedRecord
+#[Journaled('shop.journal.category', labels: ['name' => 'shop.column.name', 'shortName' => 'shop.field.short_name', 'parent' => 'shop.field.parent'])]
+class Category implements Placed, Recorded, TranslatedRecord
 {
     use TranslatedTexts;
 
@@ -34,6 +38,7 @@ class Category implements Placed, TranslatedRecord
         #[ORM\Column(length: self::NAME)]
         private string $name,
         #[ORM\Column]
+        #[Observed]
         private int $position = 0,
         #[ORM\ManyToOne(targetEntity: self::class)]
         private ?self $parent = null,
@@ -84,6 +89,11 @@ class Category implements Placed, TranslatedRecord
     public function title(): string
     {
         return implode(self::STEP, array_map(static fn (self $step): string => $step->getName(), $this->path()));
+    }
+
+    public function journalName(): string
+    {
+        return implode(self::STEP, array_map(static fn (self $step): string => $step->name, $this->path()));
     }
 
     public function within(self $branch): bool

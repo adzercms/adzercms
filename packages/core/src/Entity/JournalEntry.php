@@ -20,6 +20,7 @@ class JournalEntry
     public const PRESENT = '1';
     private const NAME = 254;
     private const VALUE = 255;
+    private const LEAD = 40;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -59,8 +60,9 @@ class JournalEntry
         $this->createdAt = now();
         $this->actor = self::cut($actor, self::NAME);
         $this->record = (string) self::cut($record, self::NAME);
-        $this->was = self::cut($was, self::VALUE);
-        $this->became = self::cut($became, self::VALUE);
+        $same = self::same($was, $became);
+        $this->was = self::cut($was, self::VALUE, $same);
+        $this->became = self::cut($became, self::VALUE, $same);
     }
 
     public function getId(): ?int
@@ -113,8 +115,20 @@ class JournalEntry
         return $this->concealed;
     }
 
-    private static function cut(?string $value, int $length): ?string
+    // ACMS-CORE-1347
+    private static function same(?string $was, ?string $became): int
     {
+        if (max(mb_strlen((string) $was), mb_strlen((string) $became)) <= self::VALUE) {
+            return 0;
+        }
+
+        return max(0, mb_strlen(mb_strcut((string) $was, 0, strspn((string) $was ^ (string) $became, "\0"))) - self::LEAD);
+    }
+
+    private static function cut(?string $value, int $length, int $from = 0): ?string
+    {
+        $value = null === $value || 0 === $from ? $value : '…'.mb_substr($value, $from);
+
         return null === $value || mb_strlen($value) <= $length ? $value : mb_substr($value, 0, $length - 1).'…';
     }
 }

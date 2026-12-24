@@ -14,6 +14,7 @@ use AdzerCMS\Core\Repository\JournalEntryRepository;
 use AdzerCMS\Core\Repository\UserRepository;
 use AdzerCMS\Core\Setting\Catalog;
 use AdzerCMS\Core\Setting\Toggle;
+use AdzerCMS\Core\Site\RecordLanguages;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Core\Ui\Period;
@@ -109,15 +110,19 @@ final readonly class JournalRows
         return new JournalRow(
             $entry,
             $setting->label ?? $entry->getRecord(),
-            null === $field || null === $subject ? $field : $this->label($subject->label($field)) ?? $field,
+            null === $field || null === $subject ? $field : $this->label($subject, $field),
             $shown($entry->getWas(), 'core.journal.removed'),
             $shown($entry->getBecame(), 'core.journal.created'),
         );
     }
 
-    private function label(string $key): ?TranslatableInterface
+    private function label(Subject $subject, string $field): string|TranslatableInterface
     {
-        return $this->texts->getCatalogue()->has($key) ? t($key) : null;
+        [$language, $name] = RecordLanguages::named($field);
+        $key = $subject->label($name);
+        $label = $this->texts->getCatalogue()->has($key) ? t($key) : $name;
+
+        return null === $language ? $label : t('core.journal.translation', ['field' => $label, 'language' => $language]);
     }
 
     /** @param ClassMetadata<object> $metadata */

@@ -655,6 +655,12 @@
         <target>Value</target>
       </segment>
     </unit>
+    <unit id="core.journal.translation">
+      <segment>
+        <source>core.journal.translation</source>
+        <target>{field}, {language}</target>
+      </segment>
+    </unit>
     <unit id="core.journal.user">
       <segment>
         <source>core.journal.user</source>

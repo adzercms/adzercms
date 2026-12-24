@@ -43,6 +43,33 @@ final readonly class RecordLanguages
         }
     }
 
+    /**
+     * @param array<string, mixed> $changes
+     *
+     * @return array<string, mixed>
+     */
+    public static function changed(TranslatedRecord $record, array $changes): array
+    {
+        /** @var array{Translations|null, Translations|null}|null $change */
+        $change = $changes[self::FIELD] ?? null;
+        unset($changes[self::FIELD]);
+        foreach (null === $change ? [] : array_keys(($change[0] ?? []) + ($change[1] ?? [])) as $language) {
+            foreach (array_keys($record::translated()) as $field) {
+                $changes[self::FIELD.'.'.$language.'.'.$field] = [$change[0][$language][$field] ?? null, $change[1][$language][$field] ?? null];
+            }
+        }
+
+        return $changes;
+    }
+
+    /** @return array{?LanguageName, string} */
+    public static function named(string $field): array
+    {
+        [$place, $language, $name] = explode('.', $field, 3) + [1 => null, 2 => null];
+
+        return self::FIELD === $place && null !== $language && null !== $name ? [new LanguageName($language), $name] : [null, $field];
+    }
+
     public function current(): ?string
     {
         return null === $this->zones->current() ? null : $this->language->instance();

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Shop\Tests;
 
 use AdzerCMS\Contracts\Setting\Field;
+use AdzerCMS\Core\Account\LanguageName;
 use AdzerCMS\Core\Setting\Language;
 use AdzerCMS\Core\Site\Zones;
 use AdzerCMS\Core\Tests\Configuration;
@@ -25,6 +26,7 @@ final class TranslationTest extends ShopTestCase
 
     #[Group('ACMS-CORE-1314')]
     #[Group('ACMS-CORE-1320')]
+    #[Group('ACMS-CORE-1349')]
     #[Group('ACMS-US-0107')]
     public function testOwnerTranslatesTheCatalogNextToItsTexts(): void
     {
@@ -49,6 +51,16 @@ final class TranslationTest extends ShopTestCase
             static fn (string $name): ?string => $form->filter('input[name="'.$name.'"]')->attr('value'),
             ['name', 'translations[en][name]', 'variants[0][name]', 'variants[0][translations][en][name]'],
         ));
+
+        $field = self::phrase('core.journal.translation', ['field' => self::phrase('shop.column.name'), 'language' => self::phrase(new LanguageName('en'))]);
+        self::assertEqualsCanonicalizing(
+            [['Кружки', $field, '—', 'Mugs'], ['Кружка', $field, '—', 'Mug'], ['Кружка, 250 мл', $field, '—', '250 ml']],
+            array_filter(
+                $this->arrive('/admin/journal')->filter('tbody tr')->each(static fn (Crawler $row): array => \array_slice($row->filter('td')->each(static fn (Crawler $cell): string => trim($cell->text())), 3)),
+                static fn (array $row): bool => '—' !== $row[1],
+            ),
+            'the journal names the language of the edited text',
+        );
 
         self::assertSame(['Кружки', 'Кружка', '250 мл', 'Керамика ручной работы'], $this->shown(self::SITE, $product));
         self::assertSame(['Mugs', 'Mug', '250 ml', 'Керамика ручной работы'], $this->shown(self::ZONE, $product), 'a text without a translation stays as it is');

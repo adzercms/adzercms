@@ -499,6 +499,66 @@
         <target>Заказ №{number}: статус сохранён</target>
       </segment>
     </unit>
+    <unit id="shop.journal.category">
+      <segment>
+        <source>shop.journal.category</source>
+        <target>Категории</target>
+      </segment>
+    </unit>
+    <unit id="shop.journal.order">
+      <segment>
+        <source>shop.journal.order</source>
+        <target>Заказы</target>
+      </segment>
+    </unit>
+    <unit id="shop.journal.order.paid">
+      <segment>
+        <source>shop.journal.order.paid</source>
+        <target>Оплачен</target>
+      </segment>
+    </unit>
+    <unit id="shop.journal.order.refunded">
+      <segment>
+        <source>shop.journal.order.refunded</source>
+        <target>Деньги возвращены</target>
+      </segment>
+    </unit>
+    <unit id="shop.journal.parcel.height">
+      <segment>
+        <source>shop.journal.parcel.height</source>
+        <target>Высота, мм</target>
+      </segment>
+    </unit>
+    <unit id="shop.journal.parcel.length">
+      <segment>
+        <source>shop.journal.parcel.length</source>
+        <target>Длина, мм</target>
+      </segment>
+    </unit>
+    <unit id="shop.journal.parcel.weight">
+      <segment>
+        <source>shop.journal.parcel.weight</source>
+        <target>Вес, г</target>
+      </segment>
+    </unit>
+    <unit id="shop.journal.parcel.width">
+      <segment>
+        <source>shop.journal.parcel.width</source>
+        <target>Ширина, мм</target>
+      </segment>
+    </unit>
+    <unit id="shop.journal.product">
+      <segment>
+        <source>shop.journal.product</source>
+        <target>Товары</target>
+      </segment>
+    </unit>
+    <unit id="shop.journal.variant">
+      <segment>
+        <source>shop.journal.variant</source>
+        <target>Варианты товаров</target>
+      </segment>
+    </unit>
     <unit id="shop.ledger.late">
       <segment>
         <source>shop.ledger.late</source>

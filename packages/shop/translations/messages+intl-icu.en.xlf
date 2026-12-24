@@ -499,6 +499,66 @@
         <target>Order #{number}: the status is saved</target>
       </segment>
     </unit>
+    <unit id="shop.journal.category">
+      <segment>
+        <source>shop.journal.category</source>
+        <target>Categories</target>
+      </segment>
+    </unit>
+    <unit id="shop.journal.order">
+      <segment>
+        <source>shop.journal.order</source>
+        <target>Orders</target>
+      </segment>
+    </unit>
+    <unit id="shop.journal.order.paid">
+      <segment>
+        <source>shop.journal.order.paid</source>
+        <target>Paid</target>
+      </segment>
+    </unit>
+    <unit id="shop.journal.order.refunded">
+      <segment>
+        <source>shop.journal.order.refunded</source>
+        <target>Money returned</target>
+      </segment>
+    </unit>
+    <unit id="shop.journal.parcel.height">
+      <segment>
+        <source>shop.journal.parcel.height</source>
+        <target>Height, mm</target>
+      </segment>
+    </unit>
+    <unit id="shop.journal.parcel.length">
+      <segment>
+        <source>shop.journal.parcel.length</source>
+        <target>Length, mm</target>
+      </segment>
+    </unit>
+    <unit id="shop.journal.parcel.weight">
+      <segment>
+        <source>shop.journal.parcel.weight</source>
+        <target>Weight, g</target>
+      </segment>
+    </unit>
+    <unit id="shop.journal.parcel.width">
+      <segment>
+        <source>shop.journal.parcel.width</source>
+        <target>Width, mm</target>
+      </segment>
+    </unit>
+    <unit id="shop.journal.product">
+      <segment>
+        <source>shop.journal.product</source>
+        <target>Products</target>
+      </segment>
+    </unit>
+    <unit id="shop.journal.variant">
+      <segment>
+        <source>shop.journal.variant</source>
+        <target>Product variants</target>
+      </segment>
+    </unit>
     <unit id="shop.ledger.late">
       <segment>
         <source>shop.ledger.late</source>

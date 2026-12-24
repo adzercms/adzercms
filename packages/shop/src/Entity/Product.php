@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop\Entity;
 
+use AdzerCMS\Contracts\Journal\Journaled;
+use AdzerCMS\Contracts\Journal\Observed;
+use AdzerCMS\Contracts\Journal\Recorded;
 use AdzerCMS\Core\Site\TranslatedRecord;
 use AdzerCMS\Core\Site\TranslatedTexts;
 use AdzerCMS\Core\Ui\Money;
@@ -19,7 +22,14 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(name: 'idx_shop_product_active_position', columns: ['active', 'position'])]
 #[ORM\Index(name: 'idx_shop_product_active_lowest', columns: ['active', 'lowest'])]
 #[ORM\Index(name: 'idx_shop_product_active_sold', columns: ['active', 'sold', 'id'])]
-class Product implements Placed, TranslatedRecord
+#[Journaled('shop.journal.product', labels: [
+    ...self::LABELS,
+    'category' => 'shop.column.category',
+    'description' => 'shop.field.description',
+    'brand' => 'shop.field.brand',
+    'active' => 'core.state.active',
+])]
+class Product implements Placed, Recorded, TranslatedRecord
 {
     use TradeItem;
     use TranslatedTexts;
@@ -42,18 +52,22 @@ class Product implements Placed, TranslatedRecord
     private ?string $price = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 12, scale: 2)]
+    #[Observed]
     private string $lowest = '0';
 
     #[ORM\Column(options: ['default' => 0])]
+    #[Observed]
     private int $sold = 0;
 
     #[ORM\Column(options: ['default' => false])]
+    #[Observed]
     private bool $popular = false;
 
     #[ORM\Column]
     private bool $active = true;
 
     #[ORM\Column]
+    #[Observed]
     private int $position = 0;
 
     /** @var Collection<int, Variant> */
@@ -95,6 +109,11 @@ class Product implements Placed, TranslatedRecord
     public function getName(): string
     {
         return $this->translation('name') ?? $this->name;
+    }
+
+    public function journalName(): string
+    {
+        return $this->name;
     }
 
     public function getDescription(): ?string

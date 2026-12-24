@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop\Entity;
 
+use AdzerCMS\Contracts\Journal\Journaled;
+use AdzerCMS\Contracts\Journal\Observed;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Site\Hosts;
 use AdzerCMS\Core\Site\TranslatedRecord;
@@ -27,6 +29,7 @@ use function Symfony\Component\Clock\now;
 #[ORM\Index(name: 'idx_shop_order_status_arrived', columns: ['status', 'arrived'])]
 #[ORM\Index(name: 'idx_shop_order_buyer', columns: ['buyer_id'])]
 #[ORM\Index(name: 'idx_shop_order_sold', columns: ['sold_at'])]
+#[Journaled('shop.journal.order', labels: ['status' => 'core.column.status'])]
 class Order implements ZonedRecord
 {
     public const KEY = 32;
@@ -54,6 +57,7 @@ class Order implements ZonedRecord
     private bool $refunded = false;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 12, scale: 2, options: ['default' => '0.00'])]
+    #[Observed]
     private string $fromBalance = '0.00';
 
     #[ORM\Column(length: 16, enumType: OrderStatus::class)]
@@ -63,12 +67,15 @@ class Order implements ZonedRecord
     private \DateTimeImmutable $arrived;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    #[Observed]
     private ?\DateTimeImmutable $deadline = null;
 
     #[ORM\Column(options: ['default' => false])]
+    #[Observed]
     private bool $lapsed = false;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    #[Observed]
     private ?\DateTimeImmutable $soldAt = null;
 
     /** @var Collection<int, OrderItem> */

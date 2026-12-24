@@ -10,21 +10,29 @@ use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Entity\JournalEntry;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Setting\Settings;
+use AdzerCMS\Core\Site\RecordLanguages;
+use AdzerCMS\Core\Site\TranslatedRecord;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\OnFlushEventArgs;
+use Doctrine\ORM\Event\PostPersistEventArgs;
 use Doctrine\ORM\Events;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
 
 #[AsDoctrineListener(event: Events::onFlush)]
+#[AsDoctrineListener(event: Events::postPersist)]
 final class Journal
 {
     /** @var array<class-string, ?Subject> */
     private array $subjects = [];
 
+    /** @var \WeakMap<object, JournalEntry> */
+    private readonly \WeakMap $unnamed;
+
     public function __construct(private readonly Security $security, private readonly LoginNames $names)
     {
+        $this->unnamed = new \WeakMap();
     }
 
     public function onFlush(OnFlushEventArgs $args): void
@@ -33,14 +41,18 @@ final class Journal
         $unit = $em->getUnitOfWork();
         $changes = [];
 
-        foreach ($unit->getScheduledEntityInsertions() as $entity) {
-            array_push($changes, ...$this->existence($em, $entity, true));
-        }
-        foreach ($unit->getScheduledEntityUpdates() as $entity) {
-            array_push($changes, ...$this->edits($em, $entity, $unit->getEntityChangeSet($entity)));
-        }
-        foreach ($unit->getScheduledEntityDeletions() as $entity) {
-            array_push($changes, ...$this->existence($em, $entity, false));
+        foreach ([[$unit->getScheduledEntityInsertions(), true], [$unit->getScheduledEntityUpdates(), null], [$unit->getScheduledEntityDeletions(), false]] as [$entities, $created]) {
+            foreach ($entities as $entity) {
+                $subject = $this->subject($em, $entity);
+                $edits = match (true) {
+                    null === $subject => [],
+                    null === $created => $this->edits($em, $subject, $entity, $unit->getEntityChangeSet($entity)),
+                    default => $this->existence($em, $subject, $entity, $created),
+                };
+                if (null !== $subject && [] !== $edits) {
+                    $changes[] = [$entity, $subject, $edits];
+                }
+            }
         }
         if ([] === $changes) {
             return;
@@ -50,45 +62,53 @@ final class Journal
         $admin = Role::Admin === $user?->getRole();
         $actor = null === $user ? null : $this->names->of($user);
         $metadata = $em->getClassMetadata(JournalEntry::class);
-        foreach ($changes as [$subject, $record, $field, $was, $became, $concealed]) {
-            if ($admin || $subject->declared->everyone) {
+        foreach ($changes as [$entity, $subject, $edits]) {
+            if (!$admin && !$subject->declared->everyone) {
+                continue;
+            }
+            $record = $this->name($em, $entity);
+            foreach ($edits as [$field, $was, $became, $concealed]) {
                 $entry = new JournalEntry($user, $actor, $subject->declared->kind, $record, $field, $was, $became, $concealed);
                 $em->persist($entry);
                 $unit->computeChangeSet($metadata, $entry);
+                if ('' === $record) {
+                    $this->unnamed[$entity] = $entry;
+                }
             }
         }
     }
 
-    /** @return list<array{Subject, string, ?string, ?string, ?string, bool}> */
-    private function existence(EntityManagerInterface $em, object $entity, bool $created): array
+    public function postPersist(PostPersistEventArgs $args): void
     {
-        $subject = $this->subject($em, $entity);
-        if (null === $subject) {
-            return [];
+        $entity = $args->getObject();
+        $entry = $this->unnamed[$entity] ?? null;
+        if (null !== $entry) {
+            unset($this->unnamed[$entity]);
+            $em = $args->getObjectManager();
+            $em->getUnitOfWork()->scheduleExtraUpdate($entry, ['record' => [$entry->getRecord(), $this->name($em, $entity)]]);
         }
+    }
 
+    /** @return list<array{?string, ?string, ?string, bool}> */
+    private function existence(EntityManagerInterface $em, Subject $subject, object $entity, bool $created): array
+    {
         $field = $subject->declared->value;
         $value = null === $field ? null : $em->getClassMetadata($entity::class)->getFieldValue($entity, $field);
         $concealed = null !== $field && self::secret($subject, $field, $value);
         $shown = null === $field || $concealed ? JournalEntry::PRESENT : $this->text($em, $value);
 
-        return [[$subject, $this->name($em, $entity), $field, $created ? null : $shown, $created ? $shown : null, $concealed]];
+        return [[$field, $created ? null : $shown, $created ? $shown : null, $concealed]];
     }
 
     /**
      * @param array<string, mixed> $changes
      *
-     * @return list<array{Subject, string, ?string, ?string, ?string, bool}>
+     * @return list<array{?string, ?string, ?string, bool}>
      */
-    private function edits(EntityManagerInterface $em, object $entity, array $changes): array
+    private function edits(EntityManagerInterface $em, Subject $subject, object $entity, array $changes): array
     {
-        $subject = $this->subject($em, $entity);
-        if (null === $subject) {
-            return [];
-        }
-
         $edits = [];
-        foreach ($changes as $field => $change) {
+        foreach ($entity instanceof TranslatedRecord ? RecordLanguages::changed($entity, $changes) : $changes as $field => $change) {
             if (!\is_array($change) || $subject->observes($field)) {
                 continue;
             }
@@ -98,7 +118,7 @@ final class Journal
                 ? array_map(static fn (mixed $value): ?string => null === $value ? null : JournalEntry::PRESENT, [$former, $current])
                 : [$this->text($em, $former), $this->text($em, $current)];
             if ($concealed || $was !== $became) {
-                $edits[] = [$subject, $this->name($em, $entity), $field, $was, $became, $concealed];
+                $edits[] = [$field, $was, $became, $concealed];
             }
         }
 

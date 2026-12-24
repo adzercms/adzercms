@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop\Entity;
 
+use AdzerCMS\Contracts\Journal\Journaled;
+use AdzerCMS\Contracts\Journal\Observed;
+use AdzerCMS\Contracts\Journal\Recorded;
 use AdzerCMS\Core\Site\TranslatedRecord;
 use AdzerCMS\Core\Site\TranslatedTexts;
 use AdzerCMS\Core\Ui\Money;
@@ -13,7 +16,8 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity]
 #[ORM\Table(name: 'shop_variant')]
 #[ORM\Index(name: 'idx_shop_variant_product', columns: ['product_id'])]
-class Variant implements TranslatedRecord
+#[Journaled('shop.journal.variant', labels: self::LABELS)]
+class Variant implements Recorded, TranslatedRecord
 {
     use TradeItem;
     use TranslatedTexts;
@@ -26,6 +30,7 @@ class Variant implements TranslatedRecord
     private ?int $id = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 12, scale: 2, nullable: true)]
+    #[Observed]
     private ?string $discounted = null;
 
     public function __construct(
@@ -37,6 +42,7 @@ class Variant implements TranslatedRecord
         #[ORM\Column(type: Types::DECIMAL, precision: 12, scale: 2)]
         private string $price,
         #[ORM\Column]
+        #[Observed]
         private int $position,
     ) {
     }
@@ -59,6 +65,11 @@ class Variant implements TranslatedRecord
     public function getName(): string
     {
         return $this->translation('name') ?? $this->name;
+    }
+
+    public function journalName(): string
+    {
+        return $this->product->journalName().', '.$this->name;
     }
 
     public function getPrice(): string

@@ -10,6 +10,17 @@ use Doctrine\ORM\Mapping as ORM;
 // ACMS-SHOP-0317
 trait TradeItem
 {
+    /** @var array<string, string> */
+    private const array LABELS = [
+        'name' => 'shop.column.name',
+        'price' => 'shop.column.price',
+        'barcode' => 'shop.field.barcode',
+        'parcel.weight' => 'shop.journal.parcel.weight',
+        'parcel.length' => 'shop.journal.parcel.length',
+        'parcel.width' => 'shop.journal.parcel.width',
+        'parcel.height' => 'shop.journal.parcel.height',
+    ];
+
     #[ORM\Column(length: Gtin::LENGTH, nullable: true)]
     private ?string $barcode = null;
 
