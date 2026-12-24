@@ -43,13 +43,14 @@ final readonly class Closings
         return null;
     }
 
-    public function reopen(string $series, string $number, bool $returned): void
+    /** @param list<int> $besides */
+    public function reopen(string $series, string $number, bool $returned, array $besides = []): void
     {
-        $this->em->wrapInTransaction(function () use ($series, $number, $returned): void {
+        $this->em->wrapInTransaction(function () use ($series, $number, $returned, $besides): void {
             foreach ($this->closings->numbered($series, $number) as $closing) {
                 if (!$closing->isSent()) {
                     $this->em->remove($closing);
-                } elseif ($returned) {
+                } elseif ($returned && !\in_array($closing->getPayment()->getId(), $besides, true)) {
                     $closing->return();
                 }
             }

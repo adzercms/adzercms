@@ -1,0 +1,5 @@
+{% set name = constant('AdzerCMS\\Shop\\Payment\\OnlineWay::KEY') ~ '[' ~ constant('AdzerCMS\\Shop\\Payment\\OnlineWay::FROM_BALANCE') ~ ']' %}
+<fieldset class="choices">
+    <input type="hidden" name="{{ name }}" value="">
+    <label><input type="checkbox" name="{{ name }}" value="{{ part }}" {{ on ? 'checked' }}> <span>{{ 'shop.payment.part'|trans({part: part|precise, due: due|precise}) }}</span></label>
+</fieldset>

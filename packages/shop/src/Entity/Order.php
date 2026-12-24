@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Shop\Entity;
 
 use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Payments\ItemSubject;
 use AdzerCMS\Shop\OrderStatus;
 use AdzerCMS\Shop\Receipt;
@@ -44,6 +45,9 @@ class Order
 
     #[ORM\Column]
     private bool $refunded = false;
+
+    #[ORM\Column(type: Types::DECIMAL, precision: 12, scale: 2, options: ['default' => '0.00'])]
+    private string $fromBalance = '0.00';
 
     #[ORM\Column(length: 16, enumType: OrderStatus::class)]
     private OrderStatus $status;
@@ -169,6 +173,21 @@ class Order
         return $this->total;
     }
 
+    public function getFromBalance(): string
+    {
+        return $this->fromBalance;
+    }
+
+    public function getDue(): string
+    {
+        return Money::sub($this->total, $this->fromBalance);
+    }
+
+    public function isSplit(): bool
+    {
+        return Money::isPositive($this->fromBalance) && Money::isPositive($this->getDue());
+    }
+
     /** @return list<int> */
     public function getPaymentIds(): array
     {
@@ -226,6 +245,11 @@ class Order
         $this->payments->add(new OrderPayment($this, $payment));
     }
 
+    public function takeFromBalance(string $sum): void
+    {
+        $this->fromBalance = Money::normalize($sum);
+    }
+
     public function waitUntil(\DateTimeImmutable $deadline): void
     {
         $this->deadline = $deadline;
@@ -235,7 +259,7 @@ class Order
     {
         $this->paid = true;
         $this->refunded = false;
-        if (OrderStatus::AwaitingPayment === $this->status || ($resume && OrderStatus::Cancelled === $this->status)) {
+        if (OrderStatus::AwaitingPayment === $this->status || ($resume && OrderStatus::Cancelled === $this->status && !$this->isSplit())) {
             $this->status = OrderStatus::New;
         }
     }

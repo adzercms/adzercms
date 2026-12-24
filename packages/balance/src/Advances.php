@@ -11,6 +11,7 @@ use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Payments\Closings;
 use AdzerCMS\Payments\Entity\Payment;
+use AdzerCMS\Payments\PaymentService;
 use AdzerCMS\Payments\Repository\ClosingRepository;
 use AdzerCMS\Payments\Repository\PaymentRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -53,7 +54,7 @@ final readonly class Advances
 
             foreach ($sums as $id => $sum) {
                 $payment = $payments[$id] ?? null;
-                $part = self::cut($items, null === $payment ? $sum : Money::least($sum, self::open($payment, $closed[$id] ?? [])));
+                $part = PaymentService::cut($items, null === $payment ? $sum : Money::least($sum, self::open($payment, $closed[$id] ?? [])));
                 if (null === $payment || [] === $part) {
                     continue;
                 }
@@ -120,36 +121,5 @@ final readonly class Advances
     private static function open(Payment $payment, array $closed): string
     {
         return array_reduce($closed, Money::sub(...), $payment->getAmount());
-    }
-
-    /**
-     * @param list<Item> $items
-     *
-     * @return list<Item>
-     */
-    private static function cut(array &$items, string $sum): array
-    {
-        $left = Money::toMinorUnits($sum);
-        $part = [];
-        while ($left > 0 && null !== $item = array_shift($items)) {
-            $price = Money::toMinorUnits($item['price']);
-            if ($price <= 0) {
-                continue;
-            }
-
-            $whole = min($item['quantity'], intdiv($left, $price));
-            if ($whole > 0) {
-                $part[] = ['quantity' => $whole] + $item;
-                $left -= $whole * $price;
-                $rest = [['quantity' => $item['quantity'] - $whole] + $item];
-            } else {
-                $part[] = ['quantity' => 1, 'price' => Money::fromMinorUnits($left)] + $item;
-                $rest = [['quantity' => 1, 'price' => Money::fromMinorUnits($price - $left)] + $item, ['quantity' => $item['quantity'] - 1] + $item];
-                $left = 0;
-            }
-            array_unshift($items, ...array_filter($rest, static fn (array $line): bool => $line['quantity'] > 0));
-        }
-
-        return $part;
     }
 }

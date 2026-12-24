@@ -16,6 +16,9 @@
 {% if order.pointAddress %}{{ order.receipt.label|trans }}: {{ order.pointAddress }}
 {% endif %}
 {{ 'shop.field.payment'|trans }}: {{ order_payment(order)|trans }}
+{% if order.split %}{{ 'shop.payment.balance'|trans }}: {{ order.fromBalance|precise }}
+{{ 'shop.payment.online'|trans }}: {{ order.due|precise }}
+{% endif %}
 {% endblock %}
 
 {% block text %}

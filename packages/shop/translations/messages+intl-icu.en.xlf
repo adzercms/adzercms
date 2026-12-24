@@ -421,6 +421,12 @@
         <target>Order #{number} is cancelled: {sum} returns to the buyer the way it was paid</target>
       </segment>
     </unit>
+    <unit id="shop.flash.refunding_parts">
+      <segment>
+        <source>shop.flash.refunding_parts</source>
+        <target>Order #{number} is cancelled: {part} has been returned to the balance of the buyer, {sum} goes back the way the buyer paid</target>
+      </segment>
+    </unit>
     <unit id="shop.flash.removed">
       <segment>
         <source>shop.flash.removed</source>
@@ -443,6 +449,12 @@
       <segment>
         <source>shop.flash.staged</source>
         <target>Order #{number}: the status is saved</target>
+      </segment>
+    </unit>
+    <unit id="shop.ledger.late">
+      <segment>
+        <source>shop.ledger.late</source>
+        <target>Payment for cancelled order #{number}</target>
       </segment>
     </unit>
     <unit id="shop.ledger.purchase">
@@ -497,6 +509,12 @@
       <segment>
         <source>shop.notice.refund</source>
         <target>You get {sum} back the way you paid</target>
+      </segment>
+    </unit>
+    <unit id="shop.notice.refund_parts">
+      <segment>
+        <source>shop.notice.refund_parts</source>
+        <target>{part} is back on your balance. If you have already paid the rest, the money comes back the way you paid</target>
       </segment>
     </unit>
     <unit id="shop.notice.subject">
@@ -611,6 +629,12 @@
       <segment>
         <source>shop.payment.online</source>
         <target>Online prepayment</target>
+      </segment>
+    </unit>
+    <unit id="shop.payment.part">
+      <segment>
+        <source>shop.payment.part</source>
+        <target>Pay {part} from the balance and {due} online</target>
       </segment>
     </unit>
     <unit id="shop.payment.receipt">
@@ -817,6 +841,12 @@
         <target>Online payment is unavailable now</target>
       </segment>
     </unit>
+    <unit id="shop.refusal.part">
+      <segment>
+        <source>shop.refusal.part</source>
+        <target>The order or the balance has changed: check how much the balance pays</target>
+      </segment>
+    </unit>
     <unit id="shop.refusal.payment">
       <segment>
         <source>shop.refusal.payment</source>
@@ -875,6 +905,12 @@
       <segment>
         <source>shop.refusal.total</source>
         <target>The prices changed while you were placing the order: the products now cost {total}. Check the order and send it again.</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.unpaid_part">
+      <segment>
+        <source>shop.refusal.unpaid_part</source>
+        <target>Order #{number} awaits the rest of the money, a part of it has been paid from the balance: pay for the order or ask the shop to cancel it</target>
       </segment>
     </unit>
     <unit id="shop.refusal.unpriced">

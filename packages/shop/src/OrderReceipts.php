@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop;
 
+use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Payments\Closings;
 use AdzerCMS\Payments\Entity\Payment;
 use AdzerCMS\Payments\ItemSubject;
+use AdzerCMS\Payments\PaymentService;
 use AdzerCMS\Shop\Entity\Order;
 use AdzerCMS\Shop\Entity\OrderItem;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -37,9 +39,33 @@ final readonly class OrderReceipts
         return $items;
     }
 
+    /** @return list<Item> */
+    public function due(Order $order): array
+    {
+        return $this->parts($order)[0];
+    }
+
+    /** @return list<Item> */
+    public function covered(Order $order): array
+    {
+        return $this->parts($order)[1];
+    }
+
     public function reopen(Order $order, bool $returned): void
     {
-        $this->closings?->reopen(self::SERIES, (string) $order->getId(), $returned);
+        $this->closings?->reopen(self::SERIES, (string) $order->getId(), $returned, $order->getPaymentIds());
+    }
+
+    /** @return array{list<Item>, list<Item>} */
+    private function parts(Order $order): array
+    {
+        $items = $this->items($order);
+        if (!$order->isSplit()) {
+            return Money::isPositive($order->getFromBalance()) ? [[], $items] : [$items, []];
+        }
+        $due = PaymentService::cut($items, $order->getDue());
+
+        return [$due, $items];
     }
 
     public function returned(Order $order): bool

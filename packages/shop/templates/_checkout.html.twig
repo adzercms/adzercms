@@ -2,14 +2,15 @@
     {% block content %}
         {% import '@Theme/_refusal.html.twig' as refusal %}
         {% set action = action ?? path('shop_order_take') %}
-        {% if closed and not discounts %}
+        {% set recount %}hx-post="{{ action }}" hx-vals="{{ {(constant('AdzerCMS\\Shop\\Checkout::RECOUNT')): 1}|json_encode }}" hx-trigger="change" hx-sync="closest form:replace" hx-target="#order-discounts" hx-swap="outerHTML" hx-select="#order-discounts" hx-select-oob="#order-totals,#order-payments"{% endset %}
+        {% if closed and not recounted %}
             {% for reason in closed %}<p class="flash flash-warning">{{ refusal.linked(reason) }}</p>{% endfor %}
         {% else %}
             <form method="post" action="{{ action }}">
                 {{ csrf_field() }}
                 {{ back_field() }}
                 <input type="hidden" name="key" value="{{ key }}">
-                <div id="order-discounts"{% if discounts %} hx-post="{{ action }}" hx-vals="{{ {(constant('AdzerCMS\\Shop\\Checkout::RECOUNT')): 1}|json_encode }}" hx-trigger="change" hx-sync="this:replace" hx-target="this" hx-swap="outerHTML" hx-select="#order-discounts" hx-select-oob="#order-totals,#order-payments"{% endif %}>
+                <div id="order-discounts" {{ discounts ? recount }}>
                     {% if refusals.form is defined %}<p class="flash flash-error">{{ refusals.form.reason|trans }}</p>{% endif %}
                     {% for discount in discounts %}{% include discount.template with discount.context only %}{% endfor %}
                     <input type="hidden" name="total" value="{{ total }}">
@@ -29,7 +30,7 @@
                     </label>
                 </div>
                 {% if receipts|length > 1 %}
-                    <fieldset class="choices">
+                    <fieldset class="choices" {{ priced ? recount }}>
                         <legend>{{ 'shop.field.receipt'|trans }}</legend>
                         {% for receipt in receipts %}
                             <label><input type="radio" name="receipt" value="{{ receipt.value }}" {{ (input.receipt ?? receipts|first.value) == receipt.value ? 'checked' }}> <span>{{ receipt.label|trans }}</span></label>
@@ -81,7 +82,7 @@
                                 {% include payment.choice.template with payment.choice.context|merge({refusals: refusals.fields ?? {}}) only %}
                             </div>
                         {% endfor %}
-                        {% for reason in unavailable %}<p class="muted">{{ refusal.linked(reason) }}</p>{% endfor %}
+                        {% for reason in unavailable|filter(reason => reason != (refusals.payment ?? null)) %}<p class="muted">{{ refusal.linked(reason) }}</p>{% endfor %}
                     {% endfor %}
                 </div>
                 <div class="fields">

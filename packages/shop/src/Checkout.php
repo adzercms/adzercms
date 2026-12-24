@@ -70,13 +70,17 @@ final readonly class Checkout
     public function form(array $lines, ?User $user, ?InputBag $input = null, array $refusals = []): array
     {
         $receipts = $this->receipts($lines);
-        $discounted = $this->discounts->apply($this->purchase($user, $lines, $input));
+        $receipt = self::chosen($receipts, $input?->getString(self::RECEIPT) ?? '', static fn (Receipt $receipt): string => $receipt->value);
+        $discounted = $this->discounts->apply($this->purchase($user, $lines, $input, $receipt));
         $offers = $this->ways->offer($discounted->purchase);
+        $priced = \count($receipts) > 1 && null !== $this->settings->deliveryPrice();
 
         return [
             'lines' => $lines,
             'totals' => $this->totals($lines, $discounted, $receipts),
             'closed' => $this->closed($lines, $offers),
+            'recounted' => [] !== $discounted->offers || ($priced && Receipt::Delivery === $receipt),
+            'priced' => $priced,
             'discounts' => $discounted->offers,
             'receipts' => $receipts,
             'payments' => $offers->payments,
@@ -259,9 +263,9 @@ final readonly class Checkout
      * @param list<CartLine>                       $lines
      * @param InputBag<bool|float|int|string>|null $input
      */
-    private function purchase(?User $user, array $lines, ?InputBag $input): Purchase
+    private function purchase(?User $user, array $lines, ?InputBag $input, ?Receipt $receipt = null): Purchase
     {
-        $delivery = [Receipt::Delivery] === $this->receipts($lines) ? $this->settings->deliveryPrice() : null;
+        $delivery = Receipt::Delivery === ($receipt ?? $this->receipts($lines)[0] ?? null) ? $this->settings->deliveryPrice() : null;
 
         return new Purchase($user, $lines, Money::add(Cart::total($lines), $delivery ?? '0'), $input);
     }

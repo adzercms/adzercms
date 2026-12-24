@@ -36,6 +36,7 @@ use AdzerCMS\Shop\Place\Places;
 use AdzerCMS\Shop\Receipt;
 use AdzerCMS\Shop\SaleChanged;
 use AdzerCMS\Shop\Settlement;
+use AdzerCMS\Shop\ShopSettings;
 use AdzerCMS\Shop\Tests\Fixture\Weights;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -164,6 +165,7 @@ final class OrderAdminTest extends ShopTestCase
     {
         $buyer = $this->record('79990000021');
         $order = $this->order('Анна', BalanceWay::KEY, buyer: $buyer);
+        $order->takeFromBalance('450.00');
         $order->settle();
         $this->em->flush();
         $page = '/admin/shop/orders/'.$order->getId();
@@ -399,6 +401,8 @@ final class OrderAdminTest extends ShopTestCase
 
     private function spend(Order $order, User $buyer): ?Refusal
     {
+        $this->configure([ShopSettings::BALANCE => '1']);
+
         return self::service(Settlement::class)->take($order, self::service(BalanceWay::class)->pledge(new Purchase($buyer, [], $order->getTotal()), null));
     }
 

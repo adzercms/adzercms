@@ -421,6 +421,12 @@
         <target>Заказ №{number} отменён: {sum} вернутся покупателю тем же способом, каким он платил</target>
       </segment>
     </unit>
+    <unit id="shop.flash.refunding_parts">
+      <segment>
+        <source>shop.flash.refunding_parts</source>
+        <target>Заказ №{number} отменён: {part} возвращены на баланс покупателя, {sum} вернутся ему тем же способом, каким он платил</target>
+      </segment>
+    </unit>
     <unit id="shop.flash.removed">
       <segment>
         <source>shop.flash.removed</source>
@@ -443,6 +449,12 @@
       <segment>
         <source>shop.flash.staged</source>
         <target>Заказ №{number}: статус сохранён</target>
+      </segment>
+    </unit>
+    <unit id="shop.ledger.late">
+      <segment>
+        <source>shop.ledger.late</source>
+        <target>Оплата отменённого заказа №{number}</target>
       </segment>
     </unit>
     <unit id="shop.ledger.purchase">
@@ -497,6 +509,12 @@
       <segment>
         <source>shop.notice.refund</source>
         <target>{sum} вернутся тем же способом, каким вы платили</target>
+      </segment>
+    </unit>
+    <unit id="shop.notice.refund_parts">
+      <segment>
+        <source>shop.notice.refund_parts</source>
+        <target>{part} снова на вашем балансе. Если вы уже оплатили остальное, деньги вернутся тем же способом, каким вы платили</target>
       </segment>
     </unit>
     <unit id="shop.notice.subject">
@@ -611,6 +629,12 @@
       <segment>
         <source>shop.payment.online</source>
         <target>Онлайн</target>
+      </segment>
+    </unit>
+    <unit id="shop.payment.part">
+      <segment>
+        <source>shop.payment.part</source>
+        <target>Списать {part} с баланса, доплатить онлайн {due}</target>
       </segment>
     </unit>
     <unit id="shop.payment.receipt">
@@ -817,6 +841,12 @@
         <target>Онлайн-оплата сейчас недоступна</target>
       </segment>
     </unit>
+    <unit id="shop.refusal.part">
+      <segment>
+        <source>shop.refusal.part</source>
+        <target>Сумма заказа или баланс изменились: проверьте, сколько спишется с баланса</target>
+      </segment>
+    </unit>
     <unit id="shop.refusal.payment">
       <segment>
         <source>shop.refusal.payment</source>
@@ -875,6 +905,12 @@
       <segment>
         <source>shop.refusal.total</source>
         <target>Пока вы оформляли заказ, цены изменились: товары теперь стоят {total}. Проверьте заказ и отправьте его ещё раз.</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.unpaid_part">
+      <segment>
+        <source>shop.refusal.unpaid_part</source>
+        <target>Заказ №{number} ждёт доплаты, часть денег за него уже списана с баланса: оплатите его или попросите магазин отменить</target>
       </segment>
     </unit>
     <unit id="shop.refusal.unpriced">

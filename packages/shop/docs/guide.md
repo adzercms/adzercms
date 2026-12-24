@@ -31,7 +31,7 @@ How the buyer pays:
 
 - "Payment on receipt": the buyer gives the money to you or to the courier. This way needs no other settings
 - "Online payment": the buyer pays on the site. First install the "Online payments" module and one of the modules that take money: "YooKassa", "T-Bank" or "Payment by transfer". Enter the keys of YooKassa or T-Bank in "Settings", in the "Integrations" group. The same page tells you step by step where to get the keys. With "Payment by transfer" the buyer sends the money to your card or phone number, and you check that the money has come and press "Credit" in the "Transfer payments" section
-- "Payment from the balance": the buyer tops up an account on the site beforehand and spends this money. This way needs the "User balance" module. Only a buyer who has signed in can pay from the balance, so turn on "Buyers register themselves" too
+- "Payment from the balance": the buyer tops up an account on the site beforehand and spends this money. This way needs the "User balance" module. Only a buyer who has signed in can pay from the balance, so turn on "Buyers register themselves" too. If online payment is on as well and the balance is less than the total of the order, the buyer can pay a part from the balance and the rest online. The part leaves the balance as soon as the order is placed
 
 "Order payment term, days" is how long the site waits for the money of an order with online payment. If the field is empty, the site waits for 3 days and then cancels the order.
 
@@ -111,6 +111,7 @@ Open the order, choose "Cancelled" and save. What happens to the money depends o
 - Through YooKassa or T-Bank: the site returns the whole sum the same way the buyer paid
 - By transfer: the site can't send money from your card. The site shows the sum, and you transfer it to the buyer
 - From the balance: the money returns to the balance of the buyer at once. If the buyer has already got a receipt for the products, the site reminds you to issue a return receipt on your cash register
+- Partly from the balance and partly online: each part returns its own way. If the buyer doesn't pay the rest in time, the site cancels the order and returns the part to the balance itself
 
 When the order is cancelled, the site adds its products back to the stock and sends the buyer a letter.
 

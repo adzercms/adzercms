@@ -23,6 +23,10 @@
                 <tr><th colspan="3">{{ 'shop.cart.delivery'|trans }}</th><th>{{ order.deliveryPrice|precise }}</th></tr>
             {% endif %}
             <tr><th colspan="3">{{ 'shop.cart.total'|trans }}</th><th>{{ order.total|precise }}</th></tr>
+            {% if order.split %}
+                <tr><th colspan="3">{{ 'shop.payment.balance'|trans }}</th><th>{{ order.fromBalance|precise }}</th></tr>
+                <tr><th colspan="3">{{ 'shop.payment.online'|trans }}</th><th>{{ order.due|precise }}</th></tr>
+            {% endif %}
         </tfoot>
     </table>
 </div>

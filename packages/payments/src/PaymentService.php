@@ -470,6 +470,37 @@ final class PaymentService
         return $amount;
     }
 
+    /**
+     * @param list<Item> $items
+     *
+     * @return list<Item>
+     */
+    public static function cut(array &$items, string $sum): array
+    {
+        $left = Money::toMinorUnits($sum);
+        $part = [];
+        while ($left > 0 && null !== $item = array_shift($items)) {
+            $price = Money::toMinorUnits($item['price']);
+            if ($price <= 0) {
+                continue;
+            }
+
+            $whole = min($item['quantity'], intdiv($left, $price));
+            if ($whole > 0) {
+                $part[] = ['quantity' => $whole] + $item;
+                $left -= $whole * $price;
+                $rest = [['quantity' => $item['quantity'] - $whole] + $item];
+            } else {
+                $part[] = ['quantity' => 1, 'price' => Money::fromMinorUnits($left)] + $item;
+                $rest = [['quantity' => 1, 'price' => Money::fromMinorUnits($price - $left)] + $item, ['quantity' => $item['quantity'] - 1] + $item];
+                $left = 0;
+            }
+            array_unshift($items, ...array_filter($rest, static fn (array $line): bool => $line['quantity'] > 0));
+        }
+
+        return $part;
+    }
+
     private static function failed(PaymentFailed $failure): Refusal
     {
         return new Refusal(t('payments.refusal.provider', ['reason' => $failure->getMessage()]));

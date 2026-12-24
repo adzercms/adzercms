@@ -2,4 +2,4 @@
 
 {% block title %}{{ 'shop.notice.cancelled'|trans({number: order.id}) }}{% endblock %}
 
-{% block lead %}{% if order.refunded %}{{ 'shop.notice.refund'|trans({sum: order.total|precise}) }}{% endif %}{% endblock %}
+{% block lead %}{% if order.refunded %}{{ order.split ? 'shop.notice.refund_parts'|trans({part: order.fromBalance|precise}) : 'shop.notice.refund'|trans({sum: order.total|precise}) }}{% endif %}{% endblock %}
