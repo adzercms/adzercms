@@ -56,6 +56,7 @@ final class HostsTest extends SchemaTestCase
     {
         yield 'host of the default address' => [self::CABINET, 200];
         yield 'host of the site address' => [self::SITE, 200];
+        yield 'host of a zone' => [self::ZONE, 200];
         yield 'other name of the instance' => [self::ALIAS, 200];
         yield 'host of another site' => [self::SITE.'.stranger.test', 400];
     }

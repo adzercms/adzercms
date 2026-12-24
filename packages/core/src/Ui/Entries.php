@@ -49,7 +49,7 @@ final readonly class Entries
 
     public function shared(): bool
     {
-        return \in_array(CoreKind::Cabinet, $this->selected, true) && null === $this->hosts->other($this->urls->getContext());
+        return \in_array(CoreKind::Cabinet, $this->selected, true) && $this->hosts->joined($this->urls->getContext()->getHost());
     }
 
     /** @param array<string, string|int> $parameters */

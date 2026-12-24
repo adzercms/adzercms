@@ -11,6 +11,7 @@ use AdzerCMS\Core\Entity\Notice;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Repository\NoticeRepository;
 use AdzerCMS\Core\Setting\Language;
+use AdzerCMS\Core\Site\Zones;
 use AdzerCMS\Core\Text\TextPlaces;
 use Doctrine\ORM\EntityManagerInterface;
 use Twig\Environment;
@@ -30,6 +31,7 @@ final class Notifier
         private readonly Language $language,
         private readonly TextPlaces $places,
         private readonly AdvertisingConsent $advertising,
+        private readonly Zones $zones,
     ) {
     }
 
@@ -65,7 +67,7 @@ final class Notifier
     public function each(array $users, Event $event, array $context, ?string $item = null, ?Channel $only = null, ?\DateTimeImmutable $window = null, ?ContactKind $besides = null): array
     {
         $notices = [];
-        $unsubscribes = $this->advertising->unsubscribes($event, $users);
+        $unsubscribes = $this->unsubscribes($event, $users);
         foreach ($this->channels->reachingEach($users, $only) as $at => $reaching) {
             $notice = $this->reach($users[$at], $this->past($besides, $reaching), $event, $context, self::idempotency($event, (string) $users[$at]->getId(), $item, $window), $event->awaited(), unsubscribes: $unsubscribes);
             if (null !== $notice) {
@@ -167,7 +169,7 @@ final class Notifier
             return null;
         }
 
-        $unsubscribes ??= $this->advertising->unsubscribes($event, [$user]);
+        $unsubscribes ??= $this->unsubscribes($event, [$user]);
         $unsubscribe = $unsubscribes[(int) $user?->getId()] ?? null;
         if (null !== $unsubscribes && null === $unsubscribe) {
             return null;
@@ -177,11 +179,11 @@ final class Notifier
         $quiet = !$awaited && [] === $secrets && $this->quiet->holds();
         $last = null;
         foreach ($reaching as [$channel, $recipient]) {
-            $letter = $this->language->speak($user, fn (): Letter => $this->places->notice(
+            $letter = $this->zones->within(null === $user ? $this->zones->current() : $user->getZone(), fn (): Letter => $this->language->speak($user, fn (): Letter => $this->places->notice(
                 $event->key(),
                 $channel->markup(),
                 fn (): Letter => $this->letter($channel, $event, $secrets + $context + ['user' => $user], $attachments, $unsubscribe),
-            ));
+            )));
             $last = new Notice($user, $event->key(), $channel->key(), $recipient, strtr($letter->text, array_fill_keys($secrets, self::HIDDEN)));
             $this->em->persist($last);
             if ($quiet) {
@@ -198,6 +200,30 @@ final class Notifier
         $this->em->flush();
 
         return $last;
+    }
+
+    /**
+     * @param list<User|null> $users
+     *
+     * @return array<int, string>|null
+     */
+    private function unsubscribes(Event $event, array $users): ?array
+    {
+        $zones = [];
+        foreach ($users as $user) {
+            $zones[$user?->getZone() ?? ''][] = $user;
+        }
+
+        $urls = null;
+        foreach ($zones as $zone => $own) {
+            $links = $this->zones->within('' === $zone ? null : $zone, fn (): ?array => $this->advertising->unsubscribes($event, $own));
+            if (null === $links) {
+                return null;
+            }
+            $urls = ($urls ?? []) + $links;
+        }
+
+        return $urls;
     }
 
     private function send(Channel $channel, Notice $notice, Letter $letter): void

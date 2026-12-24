@@ -23,6 +23,7 @@ final readonly class GuideController
     #[Route('/shelf/{name}.pdf', name: 'fixture_shelf_file', defaults: [Hosts::ROLE => Hosts::SITE], methods: ['GET'])]
     #[Route('/shelf/{name}', name: 'fixture_shelf', defaults: [Hosts::ROLE => Hosts::SITE], methods: ['GET'])]
     #[Route('/vault/{id}', name: 'fixture_vault', methods: ['GET'])]
+    #[Route('/admin/vault/{id}', name: 'fixture_admin_vault', methods: ['GET'])]
     public function show(): Response
     {
         $head = $this->indexing->head();

@@ -12,6 +12,7 @@ use AdzerCMS\Core\Account\Theme;
 use AdzerCMS\Core\Photo\PhotoRecord;
 use AdzerCMS\Core\Repository\UserRepository;
 use AdzerCMS\Core\Security\Mark;
+use AdzerCMS\Core\Site\Hosts;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\EquatableInterface;
@@ -70,6 +71,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
 
     #[ORM\Column(length: 16, nullable: true)]
     private ?string $language = null;
+
+    #[ORM\Column(length: Hosts::ZONE, nullable: true)]
+    private ?string $zone = null;
 
     #[ORM\Column(length: 64, nullable: true)]
     private ?string $avatar = null;
@@ -194,6 +198,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     public function setLanguage(?string $language): self
     {
         $this->language = $language;
+
+        return $this;
+    }
+
+    public function getZone(): ?string
+    {
+        return $this->zone;
+    }
+
+    public function setZone(?string $zone): self
+    {
+        $this->zone = $zone;
 
         return $this;
     }

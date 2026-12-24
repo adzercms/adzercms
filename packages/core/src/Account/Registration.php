@@ -6,6 +6,7 @@ namespace AdzerCMS\Core\Account;
 
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Repository\UserRepository;
+use AdzerCMS\Core\Site\Zones;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
@@ -19,6 +20,7 @@ final readonly class Registration
         private iterable $policies,
         private EntityManagerInterface $em,
         private AdvertisingConsent $advertising,
+        private Zones $zones,
     ) {
     }
 
@@ -35,7 +37,7 @@ final readonly class Registration
 
     public function open(?string $phone = null, ?string $email = null): User
     {
-        $user = (new User())->setStatus(Status::Active);
+        $user = (new User())->setStatus(Status::Active)->setZone($this->zones->current());
 
         if (null !== $phone && null === $this->users->findOneBy(['phone' => $phone])) {
             $user->setPhone($phone);

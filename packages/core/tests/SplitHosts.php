@@ -9,8 +9,10 @@ trait SplitHosts
     private const SITE = 'http://site.localhost';
     private const CABINET = 'http://localhost';
     protected const ALIAS = 'http://alias.localhost';
+    protected const ZONE = 'http://en.localhost';
     private const HOSTS = [
         'SITE_URI' => self::SITE,
+        'SITE_ZONES' => 'en='.self::ZONE,
         'SYMFONY_TRUSTED_HOSTS' => '^former\.localhost$, ^alias\.localhost$',
     ];
 

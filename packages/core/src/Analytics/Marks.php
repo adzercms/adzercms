@@ -88,7 +88,7 @@ final readonly class Marks implements Owner
             json_encode($marks, \JSON_THROW_ON_ERROR),
             now()->getTimestamp() + Logins::LIFETIME,
             '/',
-            $this->hosts->cookieDomain(),
+            $this->hosts->cookieDomain($request->getHost()),
             $request->isSecure(),
         ));
     }

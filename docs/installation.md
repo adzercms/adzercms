@@ -69,7 +69,8 @@ Three settings in `.env.local` are required:
 Add the others if you need them:
 
 - `SITE_URI` — the address of the public site when the customer account area opens on another domain. For example, the site is `SITE_URI=https://example.com` and the account area is `DEFAULT_URI=https://my.example.com`. If `SITE_URI` isn't set, the site and the account area open on one domain
-- `SYMFONY_TRUSTED_HOSTS` — other domains the site should open on, as regular expressions separated by commas: `'^old\.example\.com$'`. The domains of `DEFAULT_URI` and `SITE_URI` are already allowed, on any other a visitor gets error 400. A domain the web server itself redirects from doesn't need to be listed
+- `SITE_ZONES` — more addresses of the same site, each with a key, separated by commas: `SITE_ZONES=en=https://en.example.com`. Visitors get the site and the account area there, the admin panel opens only on `DEFAULT_URI`. Someone who has signed up on such an address gets emails with its links
+- `SYMFONY_TRUSTED_HOSTS` — other domains the site should open on, as regular expressions separated by commas: `'^old\.example\.com$'`. The domains of `DEFAULT_URI`, `SITE_URI` and `SITE_ZONES` are already allowed, on any other a visitor gets error 400. A domain the web server itself redirects from doesn't need to be listed
 - `SESSION_DSN` — the address of Valkey or Redis for sessions, such as `redis://127.0.0.1:6379`. Without it sessions are stored in files
 - `GEOIP_CITY_DB` — the path to the GeoLite2-City database, such as `/usr/share/GeoIP/GeoLite2-City.mmdb`. Without it the sign-in city isn't shown
 - `FILES_DIR` — the directory for the files the site creates. The default is `var/files/<environment>`
