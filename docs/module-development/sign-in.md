@@ -378,7 +378,7 @@ If the visitor changes their mind and presses "Cancel" at the service, `entered(
 
 ## Open the account area in a messenger
 
-Suppose customers write to the bot of your company in the MAX messenger. They will press a button in the chat, and the account area will open right there, without a password. For Telegram the [`telegram-app`](../modules.md#open-the-account-in-telegram) module does this. For MAX you will write the `acme/max-app` module, named `Account in MAX`.
+Suppose customers write to the bot of your company in the MAX messenger. They will press a button in the chat, and the account area will open right there, without a password. For Telegram the [`telegram-app`](../../packages/telegram-app/docs/guide.md) module does this. For MAX you will write the `acme/max-app` module, named `Account in MAX`.
 
 When a customer presses the button, the messenger opens a page of your site and passes a line with the ID and the name of the customer. The line is signed with the token of the bot. Your module checks the signature and signs the customer in.
 
@@ -720,7 +720,7 @@ final class EntryTest extends SchemaTestCase
 
 Suppose a company has a separate site in every city and one Telegram bot. A bot opens only one address, so it belongs to the main site. The customer follows the link `https://t.me/acme_bot?startapp=kazan`, Telegram opens the main site, and the main site passes the customer on to the site in Kazan.
 
-Install [`telegram-app`](../modules.md#open-the-account-in-telegram) on all these sites, and put the same class on each of them, for example `modules/hours/src/SharedBot.php`:
+Install [`telegram-app`](../../packages/telegram-app/docs/guide.md) on all these sites, and put the same class on each of them, for example `modules/hours/src/SharedBot.php`:
 
 ```php
 <?php

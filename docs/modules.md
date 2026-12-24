@@ -17,6 +17,9 @@ Some modules have their own guides:
 - [Answering clients](../packages/support/docs/manage.md)
 - [Pages that update without reloading](../packages/realtime/docs/guide.md)
 - [Mobile app of the site](../packages/mobile/docs/guide.md)
+- [The account area in Telegram](../packages/telegram-app/docs/guide.md)
+- [Selling products on OPOTOPO](../packages/opotopo/docs/guide.md)
+- [Running sales on OPOTOPO](../packages/opotopo/docs/manage.md)
 
 ## Install a module
 
@@ -142,95 +145,6 @@ printf '%s' "$PIGEON_TOKEN" | bin/console adzercms:setting sms.pigeon.token --st
 ```
 
 The first command lists all settings. Secrets are accepted only through stdin. Of the SMS and captcha modules, the one that comes first in its list works.
-
-## Open the account in Telegram
-
-The `telegram-app` module opens the customer account inside Telegram, in the mini app of your bot.
-
-1. Set the bot ID and switch the module on. The ID is the digits of the bot token before the colon:
-
-   ```sh
-   bin/console adzercms:setting telegramapp.bot 1234567890
-   bin/console adzercms:setting telegramapp.enabled 1
-   ```
-
-2. In @BotFather open `/mybots`, choose the bot, then Bot Settings and Configure Mini App. Paste the address `https://<site domain>/telegram-app`, you can copy it on the settings page of the module.
-
-If a customer has already connected Telegram to their account, the account area opens at once. If not, the customer signs in or signs up once, and after that the account area opens at once too. The colors of the account area match the theme the customer has chosen in Telegram.
-
-Don't connect one bot to two sites. Telegram confirms a sign-in for the bot, not for the site, so the owner of one site could sign in to the accounts of their customers on the other.
-
-## Invoice organizations
-
-The `organizations` module keeps the details of your organization and of your customers' organizations. The `invoices` module issues invoices and acts to them as PDF files, reconciliation acts included.
-
-The rest is optional: `dadata` fills in the details by INN and BIC, `sber` or `tbank-business` reads the bank statement and marks invoices as paid.
-
-```sh
-composer require --no-install adzercms/organizations adzercms/invoices adzercms/dompdf adzercms/dadata adzercms/tbank-business
-```
-
-```dotenv
-MODULES=Organizations,Invoices
-PDF_MODULE=Dompdf
-DIRECTORY_MODULES=DaData
-BANK_MODULE=TBankBusiness
-```
-
-- Start with your own organization: on the settings page of the Organizations module fill in the bank details and upload the signature and the stamp. Until you fill in the details, the invoice and organization sections are hidden
-- `invoices.vat_percent` is the VAT rate, `invoices.due_days` the term of payment in days, `invoices.basis` the contract the documents refer to
-- The settings pages of DaData and of the bank module explain step by step how to get the keys
-- Every 10 minutes the [scheduler](maintenance.md#scheduler) reads the bank statement and marks the paid invoices, and once a day it cancels the overdue ones. If a payment doesn't make it clear which invoice was paid, an administrator chooses the invoice in the invoices section
-
-## Sell on OPOTOPO
-
-The `opotopo` module puts the goods of the site on the [OPOTOPO](https://opotopo.com/en) marketplace as listings: the products of the `shop` module, the modules and themes of the `extensions` catalog and the goods of [modules you've written yourself](module-development/opotopo.md). Buyers order and pay on OPOTOPO. The orders for products of the shop also appear [on your site](#orders-of-the-shop), the other orders stay in your OPOTOPO account.
-
-The module creates a listing for every new item. If you change the item on the site, the listing changes too. If you delete the item or turn off its module, the listing goes to the archive.
-
-```sh
-printf '%s' "$OPOTOPO_KEY" | bin/console adzercms:setting opotopo.key --stdin
-bin/console adzercms:setting opotopo.organization "$OPOTOPO_ORGANIZATION_ID"
-bin/console adzercms:setting opotopo.publish 1
-```
-
-- `opotopo.key` is a key from the ["API and MCP"](https://opotopo.com/en/profile/developers) section of your OPOTOPO account with the "Edit listings" permission. If the site has a shop, also tick "Orders and sales" and "Event webhooks"
-- `opotopo.organization` is the organization you sell on behalf of. If you don't set one, the seller is the organization that owns the key, or the owner of a personal key
-- `opotopo.publish` publishes the listings at once. While this setting is off, new listings stay drafts. If you turn it on later, the site publishes the drafts too
-
-OPOTOPO publishes goods only with a photo and an address. Add the address to your OPOTOPO account on the ["Addresses" tab](https://opotopo.com/en/profile/settings?tab=addresses).
-
-When you edit a product of the shop, start a sale or sell the last piece, the listing changes within a minute. Other changes, such as a new name of a category or an item of the extension catalog, go to the marketplace once an hour. The [scheduler](maintenance.md#scheduler) does both. If you change the key or the organization, the site sends all items again. If OPOTOPO doesn't accept an item, the item and the reason stand in "Settings" → "OPOTOPO", in the "Refused by OPOTOPO" table, and with the `support` module also in the daily to-do list of the operators.
-
-### Products of the shop
-
-You don't need to mark products for OPOTOPO: the site sends every active product that can be bought.
-
-At first OPOTOPO doesn't know the categories of your shop and refuses the products: `"category":"SHOP_CATEGORY_UNMAPPED:Kitchen > Cups"`. In your OPOTOPO account open the ["Sources" tab](https://opotopo.com/en/profile/ads?tab=feeds) and choose an OPOTOPO category for each category of yours. The next hour the site sends the products again. You do this once for each category.
-
-What gets into the listing:
-
-- The price is the same as on the site, with the sale discount
-- Of the photos, the first 10. If the site puts a watermark on photos, OPOTOPO gets them without it: the marketplace doesn't publish photos with somebody else's watermark
-- Each variant gets a listing of its own. A T-shirt in the sizes S and M becomes two: "T-shirt, S" and "T-shirt, M". The variants of a digital product stay in one listing
-- The quantity from the `stock` module. When the product is sold out, the listing stays and shows that the product is out of stock. If you don't track the stock of a product, the site sends the quantity 9999
-- The brand, the barcode, and the weight and dimensions of the package, if you [have filled them in](../packages/shop/docs/manage.md#sell-on-opotopo)
-- The files of a digital product and the characteristics, if the shop has modules for them. OPOTOPO gives the files to the buyer after payment. It finds a characteristic by its name and skips the ones the category doesn't have
-
-### Orders of the shop
-
-When a buyer pays for your product on OPOTOPO, the order appears in the "Orders" section of the admin panel, and the administrators get a message about it. In the "Payment" column such an order has "OPOTOPO". The site starts to get orders within an hour after you save the key. If the orders can't come, the settings page of the module tells why.
-
-- The `stock` module takes the sold pieces off, as with an order placed on the site. Say one cup is left, and two people buy it at the same time, one on the site and one on OPOTOPO. Both have paid, so both orders stay, and the quantity in the product card becomes −1: you're one cup short
-- The status changes after the one on OPOTOPO, so the page of such an order has no list of statuses. It has buttons instead:
-  - "Hand over for delivery" — if you deliver the goods yourself, enter the tracking number. If the buyer has chosen a carrier, pick the point you will take the parcel to or call a courier. OPOTOPO takes the weight and the dimensions from the listings, enter your own if the parcel is packed another way. After that the order page gets "Label" and "Waybill" to print
-  - "Ready for pickup" — if the buyer collects the goods. OPOTOPO sends the buyer a code
-  - "Hand over by code" — enter the code the buyer tells you. Give the goods only after the code is accepted: that is when the bank charges the payment
-  - "Cancel the order" — write the reason, and OPOTOPO returns the money to the buyer
-- When a buyer returns the goods, the pieces go back to the stock. If the buyer has returned everything, the order becomes cancelled
-- OPOTOPO takes the money, returns it, issues the receipt and writes to the buyer. The site does none of this for such an order
-
-If the site was down when somebody bought your product, the order appears within an hour after the site is up again.
 
 ## A module for one site
 

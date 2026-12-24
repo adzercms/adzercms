@@ -85,7 +85,7 @@ If you don't want a post about a product, uncheck "Publish in channels" on its p
 
 ## Sell on OPOTOPO
 
-[Connect the marketplace](../../../docs/modules.md#sell-on-opotopo) and fill in the page of the product:
+[Connect the marketplace](../../opotopo/docs/guide.md) and fill in the page of the product:
 
 - "Brand"
 - "Barcode": the digits under the bars. With a mistake in them the site doesn't save the product

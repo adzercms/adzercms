@@ -529,7 +529,7 @@ Don't take the quantity to return from the order. The owner may have started tra
 
 ## Listings on OPOTOPO
 
-The `adzercms/opotopo` module puts the products of the shop on the OPOTOPO marketplace, the owner turns it on as described in ["Sell on OPOTOPO"](../../../docs/modules.md#sell-on-opotopo). The shop itself sends the name, the price and the photos, each variant as a listing of its own. If your module keeps the characteristics of products or files for sale, add them to the listing: implement `ListingDetails`.
+The `adzercms/opotopo` module puts the products of the shop on the OPOTOPO marketplace, the owner turns it on as described in ["Selling products on OPOTOPO"](../../opotopo/docs/guide.md). The shop itself sends the name, the price and the photos, each variant as a listing of its own. If your module keeps the characteristics of products or files for sale, add them to the listing: implement `ListingDetails`.
 
 For example, a module knows the volume of a mug and keeps the PDF of an embroidery pattern:
 

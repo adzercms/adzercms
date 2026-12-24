@@ -1,3 +1,4 @@
+const path = require('path');
 const { expect } = require('@playwright/test');
 
 const opened = async (page, path) => {
@@ -23,4 +24,11 @@ const created = async (page, { category, name, price }, seen = async () => {}) =
     return page.locator('form:has(textarea[name="description"])');
 };
 
-module.exports = { created };
+const described = async (page, form, description) => {
+    await form.locator('textarea[name="description"]').fill(description);
+    await form.locator('input[type="file"]').setInputFiles(path.join(__dirname, 'mug.jpg'));
+    await page.locator('#crop button[value="done"]').click();
+    await expect(form.locator('input[name="_uploads[]"]')).toHaveCount(1);
+};
+
+module.exports = { created, described };

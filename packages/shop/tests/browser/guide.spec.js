@@ -1,7 +1,6 @@
-const path = require('path');
 const { test, expect } = require('@playwright/test');
 const { language, card, section, configured, opened, saved, installed, guest, shot } = require('../../../../tests/browser/guide');
-const { created } = require('./goods');
+const { created, described } = require('./goods');
 
 const sample = {
     en: {
@@ -36,10 +35,7 @@ test('[ACMS-US-0004] the owner installs the shop', async ({ page }) => {
 
 test('[ACMS-US-0043] the owner adds a product', async ({ page, browser }) => {
     const form = await created(page, { ...sample, price: '900' }, (record, create) => shot(page, 'new-product', [record], [create]));
-    await form.locator('textarea[name="description"]').fill(sample.description);
-    await form.locator('input[type="file"]').setInputFiles(path.join(__dirname, 'mug.jpg'));
-    await page.locator('#crop button[value="done"]').click();
-    await expect(form.locator('input[name="_uploads[]"]')).toHaveCount(1);
+    await described(page, form, sample.description);
     const active = form.locator('input[name="active"]');
     await active.check();
     await shot(page, 'product', [page.locator('.card-head'), section(page, 'input[name="active"]')], [active]);

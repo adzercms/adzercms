@@ -136,7 +136,7 @@ Jobs of modules:
 | `adzercms:pages` | `pages` | daily at 4:40 | removes pictures no page uses |
 | `adzercms:builder-projects` | `builder-projects` | daily at 4:50 | removes unneeded pictures of projects, cancels transfers of projects not accepted in time |
 | `adzercms:extensions` | `extensions` | daily at 3:20 | refreshes package descriptions in the extension catalog |
-| `adzercms:opotopo` | `opotopo` | hourly at minute 30 | exports products to [OPOTOPO](modules.md#sell-on-opotopo). By hand: `--full` sends all products, `--catalog <name>` the products of one catalog |
+| `adzercms:opotopo` | `opotopo` | hourly at minute 30 | exports products to [OPOTOPO](../packages/opotopo/docs/guide.md). By hand: `--full` sends all products, `--catalog <name>` the products of one catalog |
 | `adzercms:opotopo-changes` | `opotopo` | every minute | sends the products of the shop that have changed |
 | `adzercms:opotopo-events` | `opotopo` | hourly at minute 25 | picks up orders that didn't reach the site while it was down |
 

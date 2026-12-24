@@ -70,7 +70,8 @@ const steadied = (page) => page.evaluate((locale) => {
         const text = texts.currentNode;
         const steady = text.data
             .replace(/^\s*\d{1,2}:\d{2}(\s[AP]M)?\s*$/, time)
-            .replace(/\d{2}[./]\d{2}[./]\d{4}(?:(,\s)\d{1,2}:\d{2}(?:\s[AP]M)?)?/g, (_, separator) => day + (separator ? separator + time : ''));
+            .replace(/\d{2}[./]\d{2}[./]\d{4}(?:(,\s)\d{1,2}:\d{2}(?:\s[AP]M)?)?/g, (_, separator) => day + (separator ? separator + time : ''))
+            .replaceAll(window.origin, 'https://example.com');
         if (steady !== text.data) {
             text.data = steady;
         }
