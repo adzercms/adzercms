@@ -22,6 +22,8 @@ use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Lock\LockFactory;
 
+use function Symfony\Component\Translation\t;
+
 final class EventsTest extends SchemaTestCase
 {
     use Accounts;
@@ -139,8 +141,8 @@ final class EventsTest extends SchemaTestCase
         $job = self::command('adzercms:opotopo-events');
         self::assertSame(Command::FAILURE, $job->execute([]));
 
-        $said = self::phrase($message, $reason);
-        self::assertSame($said, trim($this->client->request('GET', '/admin/settings/modules/opotopo')->filter('.flash-error')->text()));
+        $said = t($message, $reason);
+        self::assertSame(self::phrase($said), trim($this->client->request('GET', '/admin/settings/modules/opotopo')->filter('.flash-error')->text()));
         self::assertEquals([new DigestLine($said, 'http://localhost/admin/settings/modules/opotopo')], self::service(EventDigest::class)->lines());
 
         $this->denied = [];

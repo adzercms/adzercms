@@ -79,8 +79,8 @@ final readonly class Entries
 
     /** @param array<string, mixed> $parameters */
     #[AsTwigFunction('admin')]
-    public function admin(string $entry, array $parameters = []): ?string
+    public function admin(string $entry, array $parameters = [], bool $absolute = false): ?string
     {
-        return $this->url(AdminEntry::from($entry), $parameters);
+        return $this->url(AdminEntry::from($entry), $parameters, $absolute);
     }
 }

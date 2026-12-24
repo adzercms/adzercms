@@ -1,0 +1,2 @@
+{{ 'support.notice.digest.title'|trans }}: {{ summary|map(part => part|trans)|join('; ') }}{% if admin('dashboard', absolute: true) %} {{ admin('dashboard', absolute: true) }}{% endif %}
+

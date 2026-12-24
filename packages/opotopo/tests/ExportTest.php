@@ -21,6 +21,8 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Filesystem\Filesystem;
 
+use function Symfony\Component\Translation\t;
+
 final class ExportTest extends SchemaTestCase
 {
     use Accounts;
@@ -194,8 +196,8 @@ final class ExportTest extends SchemaTestCase
         $refusals = self::service(GitDigest::class)->lines();
         $page = 'http://localhost'.self::SETTINGS.'#sources';
         self::assertEquals([
-            new DigestLine(self::phrase('opotopo.digest.git.fetch', ['catalog' => ShelfCatalog::NAME, 'sku' => 'P-1', 'repository' => self::REPOSITORY, 'error' => 'GIT_UNAVAILABLE', 'details' => '{"reason":"Permission denied (publickey)"}']), $page),
-            new DigestLine(self::phrase('opotopo.digest.git.tag', ['catalog' => ShelfCatalog::NAME, 'sku' => 'P-1', 'tag' => 'v1.0.0', 'commit' => 'abc1234', 'error' => 'VERSION_TAKEN', 'details' => '[]']), $page),
+            new DigestLine(t('opotopo.digest.git.fetch', ['catalog' => ShelfCatalog::NAME, 'sku' => 'P-1', 'repository' => self::REPOSITORY, 'tag' => null, 'commit' => null, 'error' => 'GIT_UNAVAILABLE', 'details' => '{"reason":"Permission denied (publickey)"}']), $page),
+            new DigestLine(t('opotopo.digest.git.tag', ['catalog' => ShelfCatalog::NAME, 'sku' => 'P-1', 'repository' => self::REPOSITORY, 'tag' => 'v1.0.0', 'commit' => 'abc1234', 'error' => 'VERSION_TAKEN', 'details' => '[]']), $page),
         ], $refusals);
 
         self::assertSame(Command::SUCCESS, self::command('adzercms:opotopo')->execute([]));
@@ -244,6 +246,6 @@ final class ExportTest extends SchemaTestCase
     /** @return list<string> */
     private static function digest(): array
     {
-        return array_map(static fn (DigestLine $line): string => $line->text, self::service(ItemDigest::class)->lines());
+        return array_map(static fn (DigestLine $line): string => self::phrase($line->text), self::service(ItemDigest::class)->lines());
     }
 }

@@ -58,13 +58,19 @@
     <unit id="support.digest.waiting">
       <segment>
         <source>support.digest.waiting</source>
-        <target>#{number} {user}, waiting {hours} h, {subject}{overdue, select, yes { — overdue} other {}}</target>
+        <target>ticket No. {number}, user No. {user}, waiting {hours} h, {subject}{overdue, select, yes { — overdue} other {}}</target>
       </segment>
     </unit>
     <unit id="support.empty">
       <segment>
         <source>support.empty</source>
         <target>No tickets</target>
+      </segment>
+    </unit>
+    <unit id="support.event.staff_digest">
+      <segment>
+        <source>support.event.staff_digest</source>
+        <target>To do today</target>
       </segment>
     </unit>
     <unit id="support.event.ticket_closed">
@@ -77,6 +83,12 @@
       <segment>
         <source>support.event.ticket_reply</source>
         <target>Support answer</target>
+      </segment>
+    </unit>
+    <unit id="support.event.ticket_waiting">
+      <segment>
+        <source>support.event.ticket_waiting</source>
+        <target>Ticket awaiting an answer</target>
       </segment>
     </unit>
     <unit id="support.flash.closed">
@@ -505,6 +517,18 @@
         <target>{count, plural, one {Ticket closed} other {Tickets closed}}</target>
       </segment>
     </unit>
+    <unit id="support.notice.digest.subject">
+      <segment>
+        <source>support.notice.digest.subject</source>
+        <target>{brand}: to do today</target>
+      </segment>
+    </unit>
+    <unit id="support.notice.digest.title">
+      <segment>
+        <source>support.notice.digest.title</source>
+        <target>To do today</target>
+      </segment>
+    </unit>
     <unit id="support.notice.reply.action">
       <segment>
         <source>support.notice.reply.action</source>
@@ -539,6 +563,18 @@
       <segment>
         <source>support.notice.reply.where</source>
         <target>The answer is in the cabinet:</target>
+      </segment>
+    </unit>
+    <unit id="support.notice.waiting.subject">
+      <segment>
+        <source>support.notice.waiting.subject</source>
+        <target>{brand}: ticket No. {id} awaits an answer</target>
+      </segment>
+    </unit>
+    <unit id="support.notice.waiting.title">
+      <segment>
+        <source>support.notice.waiting.title</source>
+        <target>Ticket No. {id} awaits an answer</target>
       </segment>
     </unit>
     <unit id="support.refusal.body">

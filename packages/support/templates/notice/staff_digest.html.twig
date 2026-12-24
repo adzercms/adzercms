@@ -1,0 +1,24 @@
+{% extends '@Core/notice/_layout.html.twig' %}
+
+{% block subject %}{{ 'support.notice.digest.subject'|trans({brand: brand.title}) }}{% endblock %}
+
+{% block summary %}{{ summary|map(part => part|trans)|join('; ') }}{% endblock %}
+
+{% block text %}
+{{ block('summary') }}
+{% for line in lines %}
+{{ line.text|trans }}{% if line.url %} {{ line.url }}{% endif %}
+
+{% endfor %}
+{% endblock %}
+
+{% block title %}{{ 'support.notice.digest.title'|trans }}{% endblock %}
+
+{% block content %}
+<p>{{ block('summary') }}</p>
+<ul>
+{% for line in lines %}
+    <li>{% if line.url %}<a href="{{ line.url }}">{{ line.text|trans }}</a>{% else %}{{ line.text|trans }}{% endif %}</li>
+{% endfor %}
+</ul>
+{% endblock %}

@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace AdzerCMS\Leads\Tests;
 
 use AdzerCMS\Leads\StageGroup;
+use AdzerCMS\Support\DigestLine;
 use AdzerCMS\Support\StaffDigest;
 use PHPUnit\Framework\Attributes\Group;
 
 use function Symfony\Component\Clock\now;
+use function Symfony\Component\Translation\t;
 
 final class DigestTest extends LeadsTestCase
 {
@@ -24,7 +26,7 @@ final class DigestTest extends LeadsTestCase
 
         $digest = self::service(StaffDigest::class)->collect(false);
 
-        self::assertSame(self::phrase('leads.digest.summary', ['count' => 1]), $digest['summary']);
-        self::assertSame([\sprintf('%s http://localhost/admin/leads/%d', self::phrase('leads.digest.line', ['number' => $overdue->getId(), 'name' => 'Вера', 'due' => $due, 'topic' => 'Кран']), $overdue->getId())], $digest['lines']);
+        self::assertEquals([t('leads.digest.summary', ['count' => 1])], $digest['summary']);
+        self::assertEquals([new DigestLine(t('leads.digest.line', ['number' => $overdue->getId(), 'name' => 'Вера', 'due' => $due, 'topic' => 'Кран']), 'http://localhost/admin/leads/'.$overdue->getId())], $digest['lines']);
     }
 }

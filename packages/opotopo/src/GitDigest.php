@@ -7,7 +7,6 @@ namespace AdzerCMS\Opotopo;
 use AdzerCMS\Support\DigestLine;
 use AdzerCMS\Support\DigestSection;
 use Symfony\Contracts\Translation\TranslatableInterface;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function Symfony\Component\Translation\t;
 
@@ -15,7 +14,6 @@ final readonly class GitDigest implements DigestSection
 {
     public function __construct(
         private ItemRegistry $items,
-        private TranslatorInterface $translator,
         private SettingsPage $page,
     ) {
     }
@@ -26,7 +24,7 @@ final readonly class GitDigest implements DigestSection
         $lines = [];
         foreach ($this->items->sourced() as $source) {
             foreach ($source->getFailures() as $failure) {
-                $lines[] = new DigestLine($this->translator->trans(null === $failure['tag'] ? 'opotopo.digest.git.fetch' : 'opotopo.digest.git.tag', [
+                $lines[] = new DigestLine(t(null === $failure['tag'] ? 'opotopo.digest.git.fetch' : 'opotopo.digest.git.tag', [
                     'catalog' => $source->getItem()->getCatalog(),
                     'sku' => $source->getItem()->getSku(),
                     'repository' => $source->getRepositoryUrl(),

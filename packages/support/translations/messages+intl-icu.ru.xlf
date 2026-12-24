@@ -58,13 +58,19 @@
     <unit id="support.digest.waiting">
       <segment>
         <source>support.digest.waiting</source>
-        <target>#{number} {user}, ждёт {hours} ч, {subject}{overdue, select, yes { — просрочено} other {}}</target>
+        <target>обращение №{number}, пользователь №{user}, ждёт {hours} ч, {subject}{overdue, select, yes { — просрочено} other {}}</target>
       </segment>
     </unit>
     <unit id="support.empty">
       <segment>
         <source>support.empty</source>
         <target>Нет обращений</target>
+      </segment>
+    </unit>
+    <unit id="support.event.staff_digest">
+      <segment>
+        <source>support.event.staff_digest</source>
+        <target>Дела на сегодня</target>
       </segment>
     </unit>
     <unit id="support.event.ticket_closed">
@@ -77,6 +83,12 @@
       <segment>
         <source>support.event.ticket_reply</source>
         <target>Ответ поддержки</target>
+      </segment>
+    </unit>
+    <unit id="support.event.ticket_waiting">
+      <segment>
+        <source>support.event.ticket_waiting</source>
+        <target>Обращение ждёт ответа</target>
       </segment>
     </unit>
     <unit id="support.flash.closed">
@@ -505,6 +517,18 @@
         <target>{count, plural, one {Обращение закрыто} other {Обращения закрыты}}</target>
       </segment>
     </unit>
+    <unit id="support.notice.digest.subject">
+      <segment>
+        <source>support.notice.digest.subject</source>
+        <target>{brand}: дела на сегодня</target>
+      </segment>
+    </unit>
+    <unit id="support.notice.digest.title">
+      <segment>
+        <source>support.notice.digest.title</source>
+        <target>Дела на сегодня</target>
+      </segment>
+    </unit>
     <unit id="support.notice.reply.action">
       <segment>
         <source>support.notice.reply.action</source>
@@ -539,6 +563,18 @@
       <segment>
         <source>support.notice.reply.where</source>
         <target>Ответ виден в кабинете:</target>
+      </segment>
+    </unit>
+    <unit id="support.notice.waiting.subject">
+      <segment>
+        <source>support.notice.waiting.subject</source>
+        <target>{brand}: обращение №{id} ждёт ответа</target>
+      </segment>
+    </unit>
+    <unit id="support.notice.waiting.title">
+      <segment>
+        <source>support.notice.waiting.title</source>
+        <target>Обращение №{id} ждёт ответа</target>
       </segment>
     </unit>
     <unit id="support.refusal.body">

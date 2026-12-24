@@ -1,0 +1,23 @@
+{% extends '@Core/notice/_layout.html.twig' %}
+{% import '@Core/notice/_macros.html.twig' as mail %}
+
+{% block subject %}{{ 'support.notice.waiting.subject'|trans({brand: brand.title, id: ticket.id}) }}{% endblock %}
+
+{% block fields %}
+{{ 'support.ticket.user'|trans }}: {{ login(ticket.user) }}
+{{ 'support.ticket.department'|trans }}: {{ ticket.department }}
+{{ 'support.ticket.subject'|trans }}: {{ ticket.subject }}
+{% endblock %}
+
+{% block text %}
+{{ 'support.notice.waiting.title'|trans({id: ticket.id}) }}
+{{ block('fields') }}
+{{ url('support_ticket', {id: ticket.id}) }}
+{% endblock %}
+
+{% block title %}{{ 'support.notice.waiting.title'|trans({id: ticket.id}) }}{% endblock %}
+
+{% block content %}
+<p class="message">{{ block('fields')|trim }}</p>
+{{ mail.button(url('support_ticket', {id: ticket.id}), 'support.notice.reply.action'|trans) }}
+{% endblock %}

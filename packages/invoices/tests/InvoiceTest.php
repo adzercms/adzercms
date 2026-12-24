@@ -39,7 +39,6 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Translation\LocaleSwitcher;
-use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 
@@ -512,21 +511,20 @@ final class InvoiceTest extends SchemaTestCase
     #[Group('ACMS-US-0007')]
     public function testDigestNamesInflowsWaitingForTheOperator(): void
     {
-        self::service(LocaleAwareInterface::class, 'translator')->setLocale('ru');
         $later = $this->inflow('later', '2026-09-23', '700.00', '7712345678', null, 'For invoice 2026-00002');
         $earlier = $this->inflow('earlier', '2026-09-22', '1500.00', '7712345678', 'Payer LLC', 'For invoice 2026-00001');
         $anonymous = $this->inflow('anonymous', '2026-09-24', '300.00', null, null, 'Gift');
         $this->inflow('resolved', '2026-09-21', '900.00', null, 'Other LLC', 'Rent')->resolve();
         $this->em->flush();
 
-        $digest = new InflowDigest(self::service(InflowRepository::class), self::service(TranslatorInterface::class, 'translator'), self::service(UrlGeneratorInterface::class));
-        $line = static fn (Inflow $inflow, string $text): DigestLine => new DigestLine($text, 'http://localhost/admin/bank?record='.$inflow->getId());
+        $digest = new InflowDigest(self::service(InflowRepository::class), self::service(UrlGeneratorInterface::class));
+        $line = static fn (Inflow $inflow, string $text): array => [$text, 'http://localhost/admin/bank?record='.$inflow->getId()];
 
-        self::assertEquals([
+        self::assertSame([
             $line($earlier, "поступление 22.09.2026, 1\u{a0}500\u{a0}₽ от Payer LLC: For invoice 2026-00001"),
             $line($later, "поступление 23.09.2026, 700\u{a0}₽ от 7712345678: For invoice 2026-00002"),
             $line($anonymous, "поступление 24.09.2026, 300\u{a0}₽ от -: Gift"),
-        ], $digest->lines(), 'only waiting inflows go by day, the payer is named by name, else by INN');
+        ], array_map(static fn (DigestLine $line): array => [self::phrase($line->text, [], 'ru'), $line->url], $digest->lines()), 'only waiting inflows go by day, the payer is named by name, else by INN');
         self::assertSame('Поступлений ждут оператора: 3', self::phrase($digest->summary(3), [], 'ru'));
     }
 

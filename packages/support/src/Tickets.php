@@ -28,6 +28,7 @@ final readonly class Tickets
         private SupportSettings $support,
         private Attachments $attachments,
         private Notifier $notifier,
+        private StaffNotices $staff,
         private EntityManagerInterface $em,
     ) {
     }
@@ -57,8 +58,10 @@ final readonly class Tickets
         $ticket = new Ticket($user, mb_substr($subject, 0, self::SUBJECT_MAX), $department, $moment);
         $this->em->persist($ticket);
 
-        $this->attach($this->say($ticket, $user, false, $body, $moment), $kept);
+        $message = $this->say($ticket, $user, false, $body, $moment);
+        $this->attach($message, $kept);
         $this->em->flush();
+        $this->staff->waiting($ticket, $message);
 
         return $ticket;
     }
@@ -81,10 +84,15 @@ final readonly class Tickets
         }
 
         $moment = now();
-        $this->attach($this->say($ticket, $author, $fromStaff, $body, $moment), $kept);
+        $answered = TicketStatus::WaitingUser === $ticket->getStatus();
+        $message = $this->say($ticket, $author, $fromStaff, $body, $moment);
+        $this->attach($message, $kept);
         $ticket->setStatus($fromStaff ? TicketStatus::WaitingUser : TicketStatus::WaitingStaff);
         $this->em->flush();
 
+        if (!$fromStaff && $answered) {
+            $this->staff->waiting($ticket, $message);
+        }
         if ($fromStaff) {
             $this->notifier->notify($ticket->getUser(), SupportEvent::TicketReply, [
                 'number' => $ticket->getId(),
