@@ -72,6 +72,7 @@ For common actions, take the ready-made texts of the site, then the same button 
 
 - `<button>`: the main button. Add the `secondary` class for a button of less importance and the `danger` class for an action that can't be undone
 - `<a class="button">`: a link that looks like a button
+- On a page of the public site add the `button` class to `<button>` too: `<button class="button">`. A [site design](site-design.md) styles this class, and a button without it may stay unstyled
 - `data-confirm="question"` on a form or a button asks the question before the form is sent
 - `data-record="address"` opens the address in a window. How to make a window is described in [Draw the page and the window](admin-and-account.md#4-draw-the-page-and-the-window)
 
@@ -205,6 +206,38 @@ Every theme has these variables:
 Each variable already holds two colors, for the light and the dark theme, so you don't need separate styles for the dark one. Mix other shades from these variables with `color-mix()`, as in the example. Another theme may not have the other variables, so give them a fallback value: `var(--radius, 10px)`.
 
 If the styles are needed on every page of the site, connect the file with a block in the [`HEAD`](admin-and-account.md#show-a-block-on-a-page-of-the-site) place.
+
+## Photos
+
+A ready-made gallery shows photos one at a time: visitors turn them with arrows, with dots or with a finger on a phone. Put two photos of the office into `modules/hours/public/` and add the gallery to the `content` block of a page:
+
+```twig
+<div class="hours-photos" data-gallery>
+    {% embed '@Theme/_gallery.html.twig' with {slides: [{photo: 'front.jpg'}, {photo: 'hall.jpg'}]} only %}
+        {% block slide %}<a href="{{ asset('bundles/hours/' ~ slide.photo) }}" data-zoom><img src="{{ asset('bundles/hours/' ~ slide.photo) }}" alt="{{ 'hours.photo'|trans }}" loading="lazy"></a>{% endblock %}
+    {% endembed %}
+</div>
+```
+
+Add the `hours.photo` key with the text `Our office` and the styles in `modules/hours/public/hours.css`:
+
+```css
+.hours-photos {
+    display: grid;
+    grid-template: "stage" "marks";
+    max-width: 640px;
+}
+
+.hours-photos img {
+    display: block;
+    width: 100%;
+}
+```
+
+- The outer tag needs the `data-gallery` attribute and a grid with two areas: `stage` for the photo and `marks` for the dots. To put the dots beside the photo, change the grid: `grid-template: "marks stage"`
+- `slides` is a list of anything you like, one item per photo. The `slide` block draws an item. Add `label`, a text to translate, to an item, and a screen reader reads it on the button of the photo
+- To show small pictures instead of the dots, draw them in the `mark` block and pass `marks`, the name of the class for your styles
+- `data-zoom` on a link to a photo opens the photo over the whole window. It works without a gallery as well, and inside a gallery the visitor turns the enlarged photos too
 
 ## Scripts and content from other sites
 

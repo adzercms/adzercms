@@ -236,10 +236,11 @@ If your module needs products outside the catalog page, for example for a letter
 You can show the same cards and buttons on your page as in the catalog:
 
 - `@Shop/_cards.html.twig` shows product cards. Pass the list of products as `products` and the heading level as `level`, for example `2` for `<h2>`. If a site design changes this template, the cards change on your page too
-- `@Shop/_buy.html.twig` shows the "Add to cart" button. If the product has variants, there is a link to choose one instead of the button, and if the product can't be bought, there is the reason. On a page with a list of products also pass `offers` from the `shop_offers()` function, otherwise each product takes separate database queries
+- `@Shop/_buy.html.twig` shows the "Add to cart" button. If the product has variants, there is a link to choose one instead of the button, and if the product can't be bought, there is the reason. On a page with a list of products also pass `offers` from the `shop_offers()` function, otherwise each product takes separate database queries. `class` sets the class of the button. If your page has a list of products, give each of them `id="product-5"` with the ID of the product and pass `card: true`: after a click the buyer comes back to the same product and not to the top of the page
 
 Functions for templates:
 
+- `shop_products(8)` returns the first eight products of the shop page, in the order the owner has set
 - `shop_offers(products)` returns positions with prices and refusal reasons, grouped by product ID
 - `cart_holds(offer.key)` tells whether the position is in the buyer's cart. If it is, you can show a link to the cart instead of the "Add to cart" button
 - `shop_item_products(items)` returns the products of order items, with photos. If the owner has deleted or hidden a product, the product isn't in the answer

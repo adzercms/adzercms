@@ -306,7 +306,7 @@ final class HoursPageTest extends SchemaTestCase
 ## Другие задачи
 
 - [Добавить страницу, вкладку или блок в админку и личный кабинет](module-development/admin-and-account.ru.md)
-- [Вывести дату и сумму, принять файл, подключить стили и карту](module-development/page-elements.ru.md)
+- [Вывести дату и сумму, принять файл, показать фотографии, подключить стили и карту](module-development/page-elements.ru.md)
 - [Добавить настройки любого типа, хранить записи в базе данных, выполнять код по расписанию](module-development/data.ru.md)
 - [Отправлять SMS через свою компанию, добавить капчу, счётчик посещений или другой конвертер в PDF](module-development/services.ru.md)
 - [Пускать на сайт через другой сервис, открыть личный кабинет в мессенджере](module-development/sign-in.ru.md)
@@ -317,10 +317,8 @@ final class HoursPageTest extends SchemaTestCase
 - [Показывать новые данные на открытых страницах без перезагрузки](module-development/realtime.ru.md)
 - [Показывать данные в мобильном приложении, отправлять push-уведомления на телефоны](module-development/mobile-app.ru.md)
 - [Продавать товары и услуги модуля на площадке OPOTOPO](module-development/opotopo.ru.md)
-
-Остальные задачи пока описаны на одной странице, в [справочнике по модулям](module-development/reference.ru.md):
-
-- [Изменить внешний вид сайта](module-development/reference.ru.md#дизайн-сайта)
+- [Помочь поисковикам найти страницу, дать ей заголовок и описание](module-development/search-engines.ru.md)
+- [Изменить вид сайта: шапку, шрифты, страницы других модулей, добавить свои блоки](module-development/site-design.ru.md)
 
 ## Что лежит в модуле
 

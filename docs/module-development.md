@@ -306,7 +306,7 @@ If you want to share or sell the module, run the [module check](#module-check), 
 ## Other tasks
 
 - [Add a page, a tab or a block to the admin panel and the customer account area](module-development/admin-and-account.md)
-- [Show dates and prices, accept a file, connect styles and a map](module-development/page-elements.md)
+- [Show dates and prices, accept a file, show photos, connect styles and a map](module-development/page-elements.md)
 - [Add settings of any type, keep records in the database, run code on a schedule](module-development/data.md)
 - [Send SMS through your company, add a captcha, an analytics counter or another PDF converter](module-development/services.md)
 - [Let people sign in through another service, open the account area in a messenger](module-development/sign-in.md)
@@ -317,10 +317,8 @@ If you want to share or sell the module, run the [module check](#module-check), 
 - [Show new data on open pages without reloading](module-development/realtime.md)
 - [Show data in a mobile app, send push notifications to phones](module-development/mobile-app.md)
 - [Sell the goods and services of the module on the OPOTOPO marketplace](module-development/opotopo.md)
-
-The other tasks are described on one page for now, [Module reference](module-development/reference.md):
-
-- [Change the look of the site](module-development/reference.md#site-design)
+- [Help search engines find the page, give it a title and a description](module-development/search-engines.md)
+- [Change the look of the site: the header, the fonts, the pages of other modules, blocks of your own](module-development/site-design.md)
 
 ## What's in a module
 
