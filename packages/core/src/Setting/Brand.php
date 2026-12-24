@@ -163,6 +163,16 @@ final class Brand implements Owner
         return $this->image(self::iconField());
     }
 
+    public function iconFile(): ?string
+    {
+        return \extension_loaded('imagick') ? $this->images->path(self::iconField()) : null;
+    }
+
+    public function iconVersion(): ?string
+    {
+        return \extension_loaded('imagick') ? $this->images->version(self::iconField()) : null;
+    }
+
     public function theme(): Theme
     {
         $request = $this->requests->getMainRequest();

@@ -1486,7 +1486,7 @@
     <unit id="core.setting.icon">
       <segment>
         <source>core.setting.icon</source>
-        <target>Значок вкладки браузера</target>
+        <target>Значок вкладки браузера и приложения</target>
       </segment>
     </unit>
     <unit id="core.setting.indexing">

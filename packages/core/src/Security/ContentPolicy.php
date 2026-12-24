@@ -48,6 +48,7 @@ final readonly class ContentPolicy
             $line(ContentSource::IMG, "'self' data:"),
             "font-src 'self'",
             "media-src 'self'",
+            "manifest-src 'self'",
             $line(ContentSource::STYLE, "'self' 'unsafe-inline'"),
             $line(ContentSource::SCRIPT, "'self'"),
             $line(ContentSource::CONNECT, "'self'"),

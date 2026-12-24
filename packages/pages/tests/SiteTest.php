@@ -17,6 +17,7 @@ use AdzerCMS\Pages\Tests\Fixture\Lounge;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Filesystem\Filesystem;
 
 use function Symfony\Component\Clock\now;
 
@@ -242,6 +243,42 @@ final class SiteTest extends SchemaTestCase
 
         $this->client->request('GET', '/login');
         self::assertCount(0, $this->client->getCrawler()->filter('script[data-worker]'), 'a page off the site registers no worker');
+    }
+
+    #[Group('ACMS-CORE-1293')]
+    #[Group('ACMS-UI-0222')]
+    #[Group('ACMS-US-0070')]
+    public function testSiteInstallsAsAnAppUnderItsBrand(): void
+    {
+        $this->configure([Brand::TITLE => self::BRAND, Brand::COLOR => '#0b5cd5']);
+        $this->page('Home', Page::ROOT, published: true);
+        $manifest = function (Crawler $home): array {
+            $this->client->request('GET', (string) $home->filter('link[rel="manifest"]')->attr('href'));
+            self::assertResponseHeaderSame('Content-Type', 'application/manifest+json');
+
+            return (array) json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        };
+
+        $home = $this->client->request('GET', '/');
+        $members = ['id' => '/', 'name' => self::BRAND, 'lang' => $home->filter('html')->attr('lang'), 'start_url' => '/', 'scope' => '/', 'display' => 'standalone', 'theme_color' => '#0b5cd5'];
+        self::assertSame($members, $manifest($home), 'without the brand icon the app has no icons');
+        self::assertCount(0, $home->filter('link[rel="apple-touch-icon"]'));
+
+        $file = self::parameter('adzercms.files_dir').'/upload/icon.png';
+        (new Filesystem())->dumpFile($file, self::dot());
+        self::command('adzercms:setting')->execute(['name' => Brand::ICON, 'value' => $file]);
+        $home = $this->client->request('GET', '/');
+        $installed = $manifest($home);
+        $icons = $installed['icons'] ?? null;
+        self::assertIsArray($icons);
+        self::assertSame(['192x192 any', '512x512 any', '512x512 maskable'], array_map(static fn (array $icon): string => $icon['sizes'].' '.$icon['purpose'], $icons));
+        foreach ([...array_column($icons, 'src'), $home->filter('link[rel="apple-touch-icon"]')->attr('href')] as $address) {
+            $this->client->request('GET', $address);
+            self::assertResponseHeaderSame('Content-Type', 'image/png');
+            self::assertStringContainsString('immutable', (string) $this->client->getResponse()->headers->get('Cache-Control'));
+        }
+
+        self::assertCount(0, $this->client->request('GET', '/login')->filter('link[rel="manifest"]'), 'a page off the site is no part of the app');
     }
 
     #[Group('ACMS-UI-0152')]

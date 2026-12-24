@@ -6,7 +6,7 @@ namespace AdzerCMS\Core\Controller;
 
 use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Core\Setting\Brand;
-use AdzerCMS\Core\Setting\Images;
+use AdzerCMS\Core\Setting\Raster;
 use AdzerCMS\Core\Site\Hosts;
 use Intervention\Image\Drivers\Imagick\Driver;
 use Intervention\Image\Encoders\PngEncoder;
@@ -22,9 +22,6 @@ final readonly class BrandCardController
 {
     public const LOGO_WIDTH = 960;
     public const LOGO_HEIGHT = 420;
-    private const LIGHT = 'ffffff';
-    private const SAMPLE = 200;
-    private const NEAR = 0.15;
 
     public function __construct(
         private Brand $brand,
@@ -42,52 +39,13 @@ final readonly class BrandCardController
             return $response;
         }
 
-        $picture = self::picture($logo);
-        $background = self::background($picture);
+        $picture = Raster::of($logo, self::LOGO_WIDTH, self::LOGO_HEIGHT);
+        $background = Raster::contrast($picture);
 
         return $response->setContent((string) ImageManager::usingDriver(Driver::class)->decode($picture)
             ->scaleDown(self::LOGO_WIDTH, self::LOGO_HEIGHT)
             ->fillTransparentAreas($background)
             ->containDown(Photos::CARD_WIDTH, Photos::CARD_HEIGHT, $background)
             ->encode(new PngEncoder()));
-    }
-
-    private static function background(\Imagick $picture): string
-    {
-        $sample = clone $picture;
-        $sample->scaleImage(self::SAMPLE, 0);
-        $pixels = $sample->exportImagePixels(0, 0, $sample->getImageWidth(), $sample->getImageHeight(), 'RGBA', \Imagick::PIXEL_CHAR);
-        $light = $dark = 0;
-        for ($i = 0, $count = \count($pixels); $i < $count; $i += 4) {
-            if ($pixels[$i + 3] >= 128) {
-                $luminance = (0.2126 * $pixels[$i] + 0.7152 * $pixels[$i + 1] + 0.0722 * $pixels[$i + 2]) / 255;
-                $light += (int) ($luminance > 1 - self::NEAR);
-                $dark += (int) ($luminance < self::NEAR);
-            }
-        }
-
-        return $light > $dark ? Images::INK : self::LIGHT;
-    }
-
-    private static function picture(string $path): \Imagick
-    {
-        $picture = new \Imagick();
-        if ('svg' !== pathinfo($path, \PATHINFO_EXTENSION)) {
-            $picture->readImage($path);
-
-            return $picture;
-        }
-
-        $source = Images::fixed((string) file_get_contents($path));
-        $picture->setFormat('svg');
-        $picture->pingImageBlob($source);
-        $density = $picture->getImageResolution()['x'] * min(self::LOGO_WIDTH / $picture->getImageWidth(), self::LOGO_HEIGHT / $picture->getImageHeight());
-        $picture = new \Imagick();
-        $picture->setBackgroundColor('transparent');
-        $picture->setResolution($density, $density);
-        $picture->setFormat('svg');
-        $picture->readImageBlob($source);
-
-        return $picture;
     }
 }

@@ -13,6 +13,7 @@ use AdzerCMS\Contracts\Setting\Type;
 use AdzerCMS\Core\Entity\SourceChange;
 use AdzerCMS\Core\Setting\Brand;
 use AdzerCMS\Core\Setting\Settings;
+use AdzerCMS\Core\Site\AppIcons;
 use AdzerCMS\Core\Site\Hosts;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
@@ -31,7 +32,7 @@ final readonly class Indexing implements Owner
     public const ROBOTS = 'robots';
     public const SITEMAP = 'sitemap';
 
-    private const OPEN = ['setting_image', Brand::CARD, self::ROBOTS, self::SITEMAP, IndexNow::KEY];
+    private const OPEN = ['setting_image', Brand::CARD, AppIcons::ROUTE, self::ROBOTS, self::SITEMAP, IndexNow::KEY];
     private const TRACKING = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid', 'gclid', 'fbclid'];
     private const NAMESPACE = 'http://www.sitemaps.org/schemas/sitemap/0.9';
     private const HEAD = '_page_head';

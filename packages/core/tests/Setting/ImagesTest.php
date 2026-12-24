@@ -6,6 +6,7 @@ namespace AdzerCMS\Core\Tests\Setting;
 
 use AdzerCMS\Core\Setting\Brand;
 use AdzerCMS\Core\Setting\Settings;
+use AdzerCMS\Core\Site\AppIcon;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Core\Tests\Setting\Fixture\Shop;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -70,6 +71,40 @@ final class ImagesTest extends SchemaTestCase
         yield 'scheme color of a logo' => ['var(--primary, #0b5cd5)', 'srgb(11,92,213)', 'srgb(255,255,255)'];
     }
 
+    /**
+     * @param list<int> $sign
+     * @param list<int> $field
+     */
+    #[Group('ACMS-UI-0222')]
+    #[DataProvider('icons')]
+    public function testAppIconKeepsItsSignInTheSafeZoneOfAMask(string $icon, array $sign, array $field, float $corner): void
+    {
+        $this->client->request('GET', '/icon/'.AppIcon::Masked->value.'.png');
+        self::assertResponseStatusCodeSame(404);
+        self::assertSame(Command::SUCCESS, self::command('adzercms:setting')->execute(['name' => Brand::ICON, 'value' => $this->upload($icon)]));
+
+        $masked = $this->appIcon(AppIcon::Masked);
+        $color = static fn (int $x, int $y): array => \array_slice(array_values($masked->getImagePixelColor($x, $y)->getColor()), 0, 3);
+        self::assertSame([$field, $field, $sign, $sign, $sign], [$color(0, 0), $color(44, 256), $color(60, 256), $color(256, 256), $color(451, 256)]);
+        self::assertSame($corner, $this->appIcon(AppIcon::Large)->getImagePixelColor(0, 0)->getColorValue(\Imagick::COLOR_ALPHA), 'the plain icon fills its side and stays transparent');
+    }
+
+    /** @return iterable<string, array{string, list<int>, list<int>, float}> */
+    public static function icons(): iterable
+    {
+        $svg = static fn (string $sign): string => '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">'.$sign.'</svg>';
+        $frames = new \Imagick();
+        foreach ([[16, 'red'], [48, 'blue'], [32, 'red']] as [$side, $fill]) {
+            $frames->newImage($side, $side, $fill, 'ico');
+        }
+
+        yield 'dark sign on transparent' => [$svg('<circle cx="50" cy="50" r="50"/>'), [0, 0, 0], [255, 255, 255], 0.0];
+        yield 'white sign on transparent' => [$svg('<circle cx="50" cy="50" r="50" fill="#fff"/>'), [255, 255, 255], [26, 26, 26], 0.0];
+        yield 'sign up to the edges of its own field' => [$svg('<rect width="100" height="100" fill="#0b5cd5"/><circle cx="50" cy="50" r="50" fill="#fff"/>'), [255, 255, 255], [11, 92, 213], 1.0];
+        yield 'sign already in the safe zone' => [$svg('<rect width="100" height="100" fill="#0b5cd5"/><circle cx="50" cy="50" r="40" fill="#fff"/>'), [255, 255, 255], [11, 92, 213], 1.0];
+        yield 'widest frame of an ico' => [$frames->getImagesBlob(), [0, 0, 255], [0, 0, 255], 1.0];
+    }
+
     #[Group('ACMS-CORE-0061')]
     public function testFileOfOtherTypeIsRefused(): void
     {
@@ -105,6 +140,17 @@ final class ImagesTest extends SchemaTestCase
 
         $set->execute(['name' => Shop::PORTRAIT, 'value' => '']);
         self::assertFileDoesNotExist(self::parameter('adzercms.files_dir').'/settings/'.$name);
+    }
+
+    private function appIcon(AppIcon $icon): \Imagick
+    {
+        $this->client->followRedirects();
+        $this->client->request('GET', '/icon/'.$icon->value.'.png');
+        $picture = new \Imagick();
+        $picture->readImageBlob($this->client->getInternalResponse()->getContent());
+        self::assertSame(['PNG', $icon->side(), $icon->side()], [$picture->getImageFormat(), $picture->getImageWidth(), $picture->getImageHeight()]);
+
+        return $picture;
     }
 
     private function upload(string $body): string

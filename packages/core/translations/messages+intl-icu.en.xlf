@@ -1486,7 +1486,7 @@
     <unit id="core.setting.icon">
       <segment>
         <source>core.setting.icon</source>
-        <target>Browser tab icon</target>
+        <target>Browser tab and app icon</target>
       </segment>
     </unit>
     <unit id="core.setting.indexing">
