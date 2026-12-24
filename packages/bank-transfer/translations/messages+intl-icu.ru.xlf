@@ -118,7 +118,7 @@
     <unit id="bank_transfer.page.payment_only">
       <segment>
         <source>bank_transfer.page.payment_only</source>
-        <target>Переводите только по платежу из кабинета: так перевод зачислится вам. Перевод напрямую, без платежа, не найти и не понять, от кого он.</target>
+        <target>Переводите только с этой страницы и с указанным комментарием: перевод без созданного платежа не найти и не понять, от кого он.</target>
       </segment>
     </unit>
     <unit id="bank_transfer.page.phone">
