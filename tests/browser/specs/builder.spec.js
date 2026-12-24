@@ -118,9 +118,14 @@ test.describe('a page of the site', () => {
             const { position, fontFamily, color } = node.ownerDocument.defaultView.getComputedStyle(node);
             return { position, fontFamily, color };
         };
+        const ground = (node) => {
+            node.removeAttribute('class');
+            return node.ownerDocument.defaultView.getComputedStyle(node).backgroundColor;
+        };
         await expect(header(canvas(page)), 'the canvas carries the site frame').toBeVisible();
         expect(await canvas(page).locator('html').evaluate(theme), 'the canvas takes the theme of the site').toEqual(await visitor.locator('html').evaluate(theme));
         expect(await header(canvas(page)).evaluate(look), 'the canvas carries the styles of the site').toEqual(await header(visitor).evaluate(look));
+        expect(await canvas(page).locator('body').evaluate(ground), 'the canvas lies on the background of the site').toBe(await visitor.locator('body').evaluate(ground));
         await visitor.close();
         await page.locator('[data-layers] .gjs-layer-caret').first().click();
         await expect(page.locator('[data-layers] .gjs-layer-name:visible'), 'the layers are the page and its blocks').toHaveText([/./, ...blocks.map((block) => block.label)]);

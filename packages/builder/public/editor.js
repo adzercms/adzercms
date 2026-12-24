@@ -1583,7 +1583,7 @@ const editor = grapesjs.init({
     cssIcons: '',
     panels: {defaults: []},
     protectedCss: '',
-    canvas: {styles: [...page.head.querySelectorAll(SHEETS)].map(link => link.href), notTextable: ['a:not([contenteditable="true"])', 'button', 'input:is([type="checkbox"], [type="radio"])']},
+    canvas: {frameStyle: 'html{scrollbar-gutter:auto}', styles: [...page.head.querySelectorAll(SHEETS)].map(link => link.href), notTextable: ['a:not([contenteditable="true"])', 'button', 'input:is([type="checkbox"], [type="radio"])']},
     canvasCss: `${root.dataset.base}@property ${VEIL}{syntax:"*";inherits:false;initial-value:none}[data-gjs-type="${BLOCK}"],[${KEY}]{mask-image:var(${VEIL})}[${KEY}].${HEADING}>p{margin:0}[${AWAY}] .${HEADING}{display:none}[${AWAY}]:not(.${TITLE}){padding-block:0}.${UNAVAILABLE}{padding:1rem;border:1px dashed;opacity:.6}.${FREE_BODY}:empty,[data-gjs-type="${BOX}"]:empty,[data-gjs-type="${VIDEO}"]:empty,[data-gjs-type="${GALLERY}"]:empty,[data-gjs-type="${LEAD}"]:empty{min-height:3rem;outline:1px dashed}[data-gjs-type="${VIDEO}"]>iframe{pointer-events:none}.${FREE_BODY}:empty{min-height:20rem}[${PATH}]{cursor:text}[${PATH}]:hover{outline:1px dashed;outline-offset:4px}[${PATH}][contenteditable]{outline:1px solid;outline-offset:4px;white-space:pre-wrap}[data-gjs-type="${BLOCK}"][${WINDOW}]{width:calc(100% - 2rem);margin-block:4rem;box-shadow:0 0 0 2rem var(--backdrop)}`,
     deviceManager: {default: screens[0].id, devices: screens.map(({id, media, width}) => ({id, name: id, width: `${width}px`, widthMedia: media ? `${media}px` : ''}))},
     mediaCondition: 'max-width',
