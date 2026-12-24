@@ -15,6 +15,7 @@ final readonly class Offer
     public function __construct(
         public Product $product,
         public ?Variant $variant,
+        public ?Price $listed = null,
         public Terms $terms = new Terms(),
     ) {
     }
@@ -54,18 +55,28 @@ final readonly class Offer
         return $this->variant?->getParcel() ?? $this->product->getParcel();
     }
 
+    public function shown(): ?Price
+    {
+        return null === $this->terms->price ? $this->listed : new Price($this->terms->price, $this->terms->was);
+    }
+
     public function price(): string
     {
-        return $this->terms->price ?? $this->variant?->current() ?? $this->product->lowest();
+        return $this->shown()->current ?? throw new \LogicException(\sprintf('The price list has no price of the position %s', $this->key()));
     }
 
     public function was(): ?string
     {
-        return null === $this->terms->price ? ($this->variant ?? $this->product)->was() : $this->terms->was;
+        return $this->shown()?->was;
     }
 
     public function at(string $price): self
     {
-        return new self($this->product, $this->variant, $this->terms->at($price, $this->was() ?? $this->price()));
+        return $this->on($this->terms->at($price, $this->was() ?? $this->price()));
+    }
+
+    public function on(Terms $terms): self
+    {
+        return new self($this->product, $this->variant, $this->listed, $terms);
     }
 }

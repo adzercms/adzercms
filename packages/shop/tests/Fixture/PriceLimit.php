@@ -12,6 +12,7 @@ use AdzerCMS\Shop\Catalog\CatalogPanel;
 use AdzerCMS\Shop\Catalog\DefaultOrder;
 use AdzerCMS\Shop\Entity\Category;
 use AdzerCMS\Shop\Entity\Variant;
+use AdzerCMS\Shop\Sale\ShownPrices;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Component\Translation\StaticMessage;
 
@@ -30,7 +31,7 @@ final class PriceLimit implements CatalogFilter, DefaultOrder
     /** @var list<int> */
     public array $closed = [];
 
-    public function __construct(private readonly string $key)
+    public function __construct(private readonly string $key, private readonly ShownPrices $prices)
     {
     }
 
@@ -53,11 +54,11 @@ final class PriceLimit implements CatalogFilter, DefaultOrder
     public function narrow(QueryBuilder $products, string|array $value): ?CatalogOrder
     {
         if (isset($value['upto'])) {
-            $products->andWhere(\sprintf('%s.lowest <= :%s_upto', self::PRODUCT, $this->key))->setParameter($this->key.'_upto', $value['upto']);
+            $products->andWhere(\sprintf('%s <= :%s_upto', $this->prices->expression($products), $this->key))->setParameter($this->key.'_upto', $value['upto']);
         }
 
         return match ($value['sort'] ?? null) {
-            self::CHEAP => new CatalogOrder(self::PRODUCT.'.lowest'),
+            self::CHEAP => new CatalogOrder(CatalogOrder::PRICE),
             self::VARIED => new CatalogOrder(
                 \sprintf('(SELECT COUNT(%1$s_v.id) FROM %2$s %1$s_v WHERE %1$s_v.product = %3$s AND %1$s_v.price > :%1$s_floor)', $this->key, Variant::class, self::PRODUCT),
                 \SortDirection::Descending,

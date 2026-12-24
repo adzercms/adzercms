@@ -2,7 +2,7 @@
     {% for total in totals %}
         <tr>
             <th colspan="3">{{ total.label|trans }}</th>
-            <th>{{ total.sum|precise }}</th>
+            <th>{{ total.sum|precise(shop_currency()) }}</th>
             {% if actions ?? false %}<th></th>{% endif %}
         </tr>
     {% endfor %}

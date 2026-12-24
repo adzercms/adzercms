@@ -11,6 +11,7 @@ You can write a module of your own for the `adzercms/shop` shop: add a filter to
 | Task | Interface or class |
 |---|---|
 | Add a filter or a sort order to the catalog | [`Catalog\CatalogFilter`](#catalog-filters) |
+| Show prices of your own instead of the prices of the shop, such as prices in dollars | [`Sale\PriceList`](#price-lists) |
 | Lower the prices of products for everyone, as in a sale | [`Sale\ProductDiscount`](#product-discounts) |
 | Give a discount that depends on the whole cart, such as "10% off from 3 pieces" | [`Sale\CartDiscount`](#cart-discounts) |
 | Give a discount the buyer turns on in the order form, such as a promo code | [`Sale\OrderDiscount`](#order-discounts) |
@@ -51,6 +52,7 @@ In the `narrow()` method:
 - Start the names of your aliases and parameters with the name of the filter, so that they don't clash with names from another filter
 - For a condition on your own table use an `EXISTS` subquery. If you attach the table with a `JOIN`, one product can appear on the page several times
 - To make the filter sort products as well, return a `CatalogOrder`, and without sorting return `null`. When two filters set a sort order, the shop uses the one whose service has the lower priority
+- For a condition on the price call `expression($products)` of the `Sale\ShownPrices` class and put the answer into the condition. To sort by the price, return `new CatalogOrder(CatalogOrder::PRICE)`. The filter then counts by the prices the buyer sees, even if a module has replaced them
 
 To choose the order the catalog opens in, implement `Catalog\DefaultOrder`. The `order($values)` method gets the filter values of the page and returns a `CatalogOrder`, or `null` to keep the order set by the shop owner. This order works until a filter sorts the products.
 
@@ -61,6 +63,27 @@ In `CatalogPanel` set:
 - `title` — the title of the page with this filter, if you need one
 - `order` — a separate template for the sort field. A site design can show sorting apart from the filters, for example above the products
 - `ranking` — the name of the order your filter sorts by on its own, such as "Best match first" of a search. The template of the sort field gets it as `ranking` and shows it as the chosen order until the buyer picks another
+
+## Price lists
+
+`PriceList` replaces the prices of the shop with the prices of your module. For example, the site has a second address for buyers from abroad, and a mug that costs ₽3,000 on the main address is sold there for $30. The buyer sees $30 in the catalog, on the product page and in the cart, a catalog filter "under $35" finds this mug, and the sort order by price uses $30 too.
+
+The interface has three methods:
+
+- `currency()` returns the code of the currency, such as `USD`. If the open page doesn't need your prices, like a page of the main address in the example, return `null`: the shop shows its own prices. When two modules return a currency, the shop takes the prices of the module whose service has the higher priority
+- `prices($products)` gets the products the page shows. Return an array of `Price` objects. In a `Price`, `current` is the price and `was` is the old price, which the buyer sees crossed out. Give each variant a price under the key `Offer::join($product->getId(), $variant->getId())`, and each product under the key `$product->getId()`: for a product with variants it is the lowest of their prices, and `from: true` adds the word "from" to it
+- `expression($products)` returns the price for the query that selects products of the catalog. Attach the table with your prices to the query in this method. The table must have one row per product, otherwise the product appears in the catalog several times
+
+```php
+public function expression(QueryBuilder $products): string
+{
+    $products->leftJoin(LowestPrice::class, 'my_module', 'WITH', 'my_module.product = '.CatalogFilter::PRODUCT);
+
+    return 'my_module.amount';
+}
+```
+
+If you leave a product or a variant out of the answer of `prices()`, the buyer can't add it to the cart and reads that it has no price yet.
 
 ## Product discounts
 
@@ -251,6 +274,8 @@ Functions for templates:
 
 - `shop_products(8)` returns the first eight products of the shop page, in the order the owner has set
 - `shop_offers(products)` returns positions with prices and refusal reasons, grouped by product ID
+- `shop_prices(products)` returns the price of each product by its ID. To show it, include `@Shop/_price.html.twig` and pass it as `price`. The price of a position is `offer.shown`
+- `shop_currency()` returns the code of the currency of these prices. Pass it to the `precise` filter when you show a sum: `{{ sum|precise(shop_currency()) }}`
 - `cart_holds(offer.key)` tells whether the position is in the buyer's cart. If it is, you can show a link to the cart instead of the "Add to cart" button
 - `shop_item_products(items)` returns the products of order items, with photos. If the owner has deleted or hidden a product, the product isn't in the answer
 

@@ -17,7 +17,7 @@
             <input type="hidden" name="product" value="{{ product.id }}">
             {% if product.variants is empty %}
                 {% set offer = offers|first %}
-                <div class="offer-price">{% include '@Shop/_sum.html.twig' with {price: offer.price, was: offer.was} only %}</div>
+                <div class="offer-price">{% include '@Shop/_price.html.twig' with {price: offer.shown} only %}</div>
                 {% if offer.terms.refusal %}<p>{{ refusal.linked(offer.terms.refusal) }}</p>{% endif %}
             {% else %}
                 <fieldset class="choices">
@@ -26,7 +26,7 @@
                         <label>
                             <input type="radio" name="variant" value="{{ offer.variant.id }}" {{ offer is same as(sold|first) ? 'checked' }} {{ offer.terms.refusal ? 'disabled' }} required>
                             <span>{{ offer.variant.name }}</span>
-                            <span class="muted">{% if offer.terms.refusal %}{{ refusal.linked(offer.terms.refusal) }}{% else %}{% include '@Shop/_sum.html.twig' with {price: offer.price, was: offer.was} only %}{% endif %}</span>
+                            <span class="muted">{% if offer.terms.refusal %}{{ refusal.linked(offer.terms.refusal) }}{% else %}{% include '@Shop/_price.html.twig' with {price: offer.shown} only %}{% endif %}</span>
                         </label>
                     {% endfor %}
                 </fieldset>

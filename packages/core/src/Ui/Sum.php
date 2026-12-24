@@ -16,12 +16,13 @@ final readonly class Sum implements TranslatableInterface
     public function __construct(
         private string|float|int $value,
         private bool $kopecks = false,
+        private string $currency = Money::CURRENCY,
     ) {
     }
 
     public function trans(TranslatorInterface $translator, ?string $locale = null): string
     {
-        $pattern = \sprintf(self::PATTERN, Money::CURRENCY, $this->kopecks ? self::KOPECKS : self::WHOLE);
+        $pattern = \sprintf(self::PATTERN, $this->currency, $this->kopecks ? self::KOPECKS : self::WHOLE);
 
         return \MessageFormatter::formatMessage($locale ?? $translator->getLocale(), $pattern, [(float) $this->value])
             ?: throw new \LogicException(\sprintf('ICU refused the sum pattern %s', $pattern));

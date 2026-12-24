@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Shop\Catalog;
 
 use AdzerCMS\Shop\Entity\Category;
+use AdzerCMS\Shop\Sale\ShownPrices;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
@@ -22,6 +23,7 @@ final readonly class CatalogFilters
         private iterable $filters,
         #[AutowireIterator(DefaultOrder::class)]
         private iterable $defaults,
+        private ShownPrices $prices,
     ) {
     }
 
@@ -56,7 +58,7 @@ final readonly class CatalogFilters
             }
         }
 
-        return self::arrange($products, $order);
+        return $this->arrange($products, $order);
     }
 
     /** @param array<string, Value> $values */
@@ -67,7 +69,7 @@ final readonly class CatalogFilters
             $order ??= $default->order($values);
         }
 
-        return self::arrange($products, $order);
+        return $this->arrange($products, $order);
     }
 
     /**
@@ -90,13 +92,14 @@ final readonly class CatalogFilters
         return null === $ranking ? $panels : array_map(static fn (CatalogPanel $panel): CatalogPanel => $panel->ranked($ranking), $panels);
     }
 
-    private static function arrange(QueryBuilder $products, ?CatalogOrder $order): bool
+    private function arrange(QueryBuilder $products, ?CatalogOrder $order): bool
     {
         if (null === $order) {
             return false;
         }
 
-        $products->addSelect($order->expression.' AS HIDDEN '.self::ORDER)->addOrderBy(self::ORDER, $order->direction);
+        $expression = CatalogOrder::PRICE === $order->expression ? $this->prices->expression($products) : $order->expression;
+        $products->addSelect($expression.' AS HIDDEN '.self::ORDER)->addOrderBy(self::ORDER, $order->direction);
         foreach ($order->parameters as $name => $value) {
             $products->setParameter($name, $value);
         }

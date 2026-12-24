@@ -991,6 +991,12 @@
         <target>The prices changed while you were placing the order: the products now cost {total}. Check the order and send it again.</target>
       </segment>
     </unit>
+    <unit id="shop.refusal.unlisted">
+      <segment>
+        <source>shop.refusal.unlisted</source>
+        <target>The product can't be bought yet: it has no price</target>
+      </segment>
+    </unit>
     <unit id="shop.refusal.unpaid_part">
       <segment>
         <source>shop.refusal.unpaid_part</source>

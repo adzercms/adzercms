@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop\Sale;
 
+use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Entity\Variant;
@@ -11,12 +12,15 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Twig\Attribute\AsTwigFunction;
 
+use function Symfony\Component\Translation\t;
+
 final readonly class Offers
 {
     /** @param iterable<SaleRule> $rules */
     public function __construct(
         #[AutowireIterator(SaleRule::class)]
         private iterable $rules,
+        private ShownPrices $prices,
         private Security $security,
     ) {
     }
@@ -55,10 +59,24 @@ final readonly class Offers
      */
     public function settle(array $offers): array
     {
-        if ([] === $offers) {
-            return [];
-        }
+        $offers = $this->prices->listed($offers);
+        $priced = array_values(array_filter($offers, static fn (Offer $offer): bool => null !== $offer->listed));
+        $terms = [] === $priced ? [] : $this->terms($priced);
 
+        return array_map(static fn (Offer $offer): Offer => match (true) {
+            null === $offer->listed => $offer->on(new Terms(refusal: new Refusal(t('shop.refusal.unlisted')))),
+            isset($terms[$offer->key()]) => $offer->on($terms[$offer->key()]),
+            default => $offer,
+        }, $offers);
+    }
+
+    /**
+     * @param non-empty-list<Offer> $offers
+     *
+     * @return array<int|string, Terms>
+     */
+    private function terms(array $offers): array
+    {
         $user = $this->security->getUser();
         $terms = [];
         foreach ($this->rules as $rule) {
@@ -67,7 +85,7 @@ final readonly class Offers
             }
         }
 
-        return array_map(static fn (Offer $offer): Offer => isset($terms[$offer->key()]) ? new Offer($offer->product, $offer->variant, $terms[$offer->key()]) : $offer, $offers);
+        return $terms;
     }
 
     /** @return non-empty-list<Offer> */

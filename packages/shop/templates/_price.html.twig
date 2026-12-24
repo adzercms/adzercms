@@ -1,1 +1,1 @@
-{% include '@Shop/_sum.html.twig' with {price: product.lowest, was: product.was, from: product.priceFrom} only %}
+{% set price = price is defined ? price : shop_prices([product])[product.id] ?? null %}{% if price %}{% include '@Shop/_sum.html.twig' with {price: price.current, was: price.was, from: price.from} only %}{% endif %}

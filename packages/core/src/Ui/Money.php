@@ -102,9 +102,9 @@ final class Money
         return new Sum($value);
     }
 
-    public static function precise(string|float|int $value): Sum
+    public static function precise(string|float|int $value, string $currency = self::CURRENCY): Sum
     {
-        return new Sum($value, kopecks: true);
+        return new Sum($value, true, $currency);
     }
 
     #[AsTwigFilter('exact')]

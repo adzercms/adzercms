@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace AdzerCMS\Shop\Tests;
 
 use AdzerCMS\Core\Ui\Table;
-use AdzerCMS\Shop\Catalog\CatalogFilter;
 use AdzerCMS\Shop\Catalog\CatalogOrder;
 use AdzerCMS\Shop\Controller\StorefrontController;
 use AdzerCMS\Shop\Entity\Category;
@@ -129,9 +128,8 @@ final class CatalogFilterTest extends ShopTestCase
         $this->product($this->mugs, 'Кружка', '700');
         $this->product($this->mugs, 'Термокружка', '200', position: 2);
         $this->product($this->category('Тарелки', 2), 'Тарелка', '500');
-        $price = CatalogFilter::PRODUCT.'.lowest';
-        $this->filter(PriceLimit::FIRST)->default = new CatalogOrder($price, \SortDirection::Descending);
-        $this->filter(PriceLimit::SECOND)->default = new CatalogOrder($price);
+        $this->filter(PriceLimit::FIRST)->default = new CatalogOrder(CatalogOrder::PRICE, \SortDirection::Descending);
+        $this->filter(PriceLimit::SECOND)->default = new CatalogOrder(CatalogOrder::PRICE);
         $this->filter(PriceLimit::SECOND)->ready = true;
 
         $page = $this->arrive(self::SHOP);

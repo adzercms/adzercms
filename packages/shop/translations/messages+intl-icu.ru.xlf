@@ -991,6 +991,12 @@
         <target>Пока вы оформляли заказ, цены изменились: товары теперь стоят {total}. Проверьте заказ и отправьте его ещё раз.</target>
       </segment>
     </unit>
+    <unit id="shop.refusal.unlisted">
+      <segment>
+        <source>shop.refusal.unlisted</source>
+        <target>Товар пока нельзя купить: его цена ещё не указана</target>
+      </segment>
+    </unit>
     <unit id="shop.refusal.unpaid_part">
       <segment>
         <source>shop.refusal.unpaid_part</source>

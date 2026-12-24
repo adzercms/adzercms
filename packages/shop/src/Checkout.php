@@ -17,6 +17,7 @@ use AdzerCMS\Shop\Payment\PaymentWays;
 use AdzerCMS\Shop\Payment\Pledge;
 use AdzerCMS\Shop\Payment\Purchase;
 use AdzerCMS\Shop\Sale\OrderDiscounts;
+use AdzerCMS\Shop\Sale\ShownPrices;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpFoundation\InputBag;
@@ -49,6 +50,7 @@ final readonly class Checkout
         private Settlement $settlement,
         private ManagerRegistry $managers,
         private AdvertisingConsent $advertising,
+        private ShownPrices $prices,
     ) {
     }
 
@@ -148,7 +150,7 @@ final readonly class Checkout
         $pledge = null === $payment ? Pledge::refused(new Refusal(t('shop.refusal.payment'))) : $payment->way->pledge($purchase, $payment->choice->option);
 
         $refusals = array_filter([
-            self::FORM => null !== $shown && 1 === Money::compare($goods, $shown) ? new Refusal(t('shop.refusal.total', ['total' => Money::precise($goods)])) : $discounted->refusal(),
+            self::FORM => null !== $shown && 1 === Money::compare($goods, $shown) ? new Refusal(t('shop.refusal.total', ['total' => Money::precise($goods, $this->prices->currency())])) : $discounted->refusal(),
             self::NAME => '' === $name || mb_strlen($name) > Order::NAME ? new Refusal(t('shop.refusal.buyer', ['limit' => Order::NAME])) : null,
             self::PHONE => null === $phone ? new Refusal(t('shop.refusal.phone')) : null,
             self::EMAIL => match (true) {

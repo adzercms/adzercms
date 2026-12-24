@@ -26,12 +26,13 @@ If the date stands inside a phrase, describe it right in the text of the phrase,
 
 ## Prices
 
-The `money` filter adds the ruble sign and rounds to whole rubles, `precise` shows kopecks if there are any:
+The `money` filter adds the ruble sign and rounds to whole rubles, `precise` shows kopecks if there are any and takes the code of another currency:
 
 ```twig
 {{ '1500.50'|money }}    {# ₽1,501, in Russian 1 501 ₽ #}
 {{ '1500.50'|precise }}  {# ₽1,500.50, in Russian 1 500,50 ₽ #}
 {{ '1500.00'|precise }}  {# ₽1,500, in Russian 1 500 ₽ #}
+{{ '20.00'|precise('USD') }}  {# $20, in Russian 20 $ #}
 ```
 
 Let's tell visitors the price of a visit on a day off. The text of the `hours.call` key is `A visit to you on a day off costs {price}`:

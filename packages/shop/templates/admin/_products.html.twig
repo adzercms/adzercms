@@ -1,11 +1,11 @@
-{% embed '@Theme/_table.html.twig' with {notes: shop_row_notes(rows)} %}
+{% embed '@Theme/_table.html.twig' with {notes: shop_row_notes(rows), prices: shop_prices(rows)} %}
     {% block row %}
         <tr class="clickable-row" data-href="{{ path('admin_shop_product', {id: row.id}) }}">
             {% include '@Theme/_row_handle.html.twig' with {id: row.id, group: row.category.id} %}
             <td class="{{ table.aside('photo') }}">{% if row.photo %}<img src="{{ shop_photo_thumbnail(row.photo) }}" alt="" width="48" loading="lazy">{% else %}{{ blank() }}{% endif %}</td>
             <td class="{{ table.aside('name') }}"><strong>{{ row.name }}</strong>{{ caption(row.variants|map(variant => variant.name)|join(', ')) }}{% for note in notes[row.id]|default([]) %}{{ caption(note) }}{% endfor %}</td>
             <td class="{{ table.aside('category') }}">{{ row.category.name }}</td>
-            <td class="{{ table.aside('price') }}">{% include '@Shop/_price.html.twig' with {product: row} only %}</td>
+            <td class="{{ table.aside('price') }}">{% include '@Shop/_price.html.twig' with {price: prices[row.id] ?? null} only %}</td>
             <td class="{{ table.aside('active') }}">{{ flag(row.active) }}</td>
             {% include '@Theme/_row_actions.html.twig' with {
                 drop: path('admin_shop_product_drop', {id: row.id}),

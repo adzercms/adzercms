@@ -11,7 +11,7 @@
     {% endblock %}
 {% endembed %}
 {% set listed = groups|reduce((all, group) => [...all, ...group.products], []) %}
-{% set shared = {parts: shop_card_parts(listed), actions: shop_product_actions(listed), offers: shop_offers(listed)} %}
+{% set shared = {parts: shop_card_parts(listed), actions: shop_product_actions(listed), offers: shop_offers(listed), prices: shop_prices(listed)} %}
 {% for group in groups %}
     {% embed '@Theme/_section.html.twig' with {heading: group.category is same as(category) ? null : group.category.name, level: level + 1, id: group.category ? 'category-' ~ group.category.id : 'products'} %}
         {% block content %}{% include '@Shop/_cards.html.twig' with shared|merge({products: group.products, level: level + 1}) only %}{% endblock %}

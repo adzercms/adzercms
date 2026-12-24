@@ -1,11 +1,11 @@
 {% set page = url('shop_product', {id: product.id}) %}
-{% set currency = constant('AdzerCMS\\Core\\Ui\\Money::CURRENCY') %}
+{% set currency = shop_currency() %}
 {% set sold = offers|map(offer => {
     '@type': 'Offer',
     name: offer.variant ? offer.variant.name : null,
     gtin: offer.variant ? offer.variant.barcode : null,
-    price: offer.price,
-    priceCurrency: currency,
+    price: offer.shown.current ?? null,
+    priceCurrency: offer.shown ? currency : null,
     priceSpecification: offer.was ? {'@type': 'UnitPriceSpecification', priceType: 'https://schema.org/StrikethroughPrice', price: offer.was, priceCurrency: currency} : null,
     availability: 'https://schema.org/' ~ (offer.terms.refusal ? 'OutOfStock' : 'InStock'),
     url: page,

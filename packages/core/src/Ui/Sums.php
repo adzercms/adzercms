@@ -20,8 +20,8 @@ final readonly class Sums
     }
 
     #[AsTwigFilter('precise')]
-    public function precise(string|float|int $value): string
+    public function precise(string|float|int $value, string $currency = Money::CURRENCY): string
     {
-        return Money::precise($value)->trans($this->translator);
+        return Money::precise($value, $currency)->trans($this->translator);
     }
 }
