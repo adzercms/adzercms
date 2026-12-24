@@ -7,9 +7,11 @@ namespace AdzerCMS\Core\Tests\Site;
 use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Repository\LoginRepository;
+use AdzerCMS\Core\Security\LoginTarget;
 use AdzerCMS\Core\Security\ZoneArrival;
 use AdzerCMS\Core\Setting\Language;
 use AdzerCMS\Core\Site\ZoneLinks;
+use AdzerCMS\Core\Site\Zones;
 use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Browser;
 use AdzerCMS\Core\Tests\Configuration;
@@ -19,8 +21,7 @@ use AdzerCMS\Core\Tests\SplitHosts;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\HttpFoundation\RequestStack;
-
-use function Symfony\Component\Clock\now;
+use Symfony\Component\Security\Http\LoginLink\LoginLinkHandlerInterface;
 
 final class ZoneLinksTest extends SchemaTestCase
 {
@@ -88,7 +89,7 @@ final class ZoneLinksTest extends SchemaTestCase
     public function testKeyLivesForAMinuteAndLeadsOnlyToTheHostsOfTheSite(): void
     {
         $this->translate();
-        $this->record('+7 900 111-22-33');
+        $user = $this->record('+7 900 111-22-33');
         $this->signIn('89001112233', self::PASSWORD);
 
         foreach (['https://evil.example/', self::ZONE.'@evil.example/', '//evil.example/', ''] as $foreign) {
@@ -101,13 +102,20 @@ final class ZoneLinksTest extends SchemaTestCase
         $abroad->request('GET', (string) preg_replace('/&'.ZoneArrival::TARGET.'=.*$/', '&'.ZoneArrival::TARGET.'='.rawurlencode('https://evil.example/'), $key));
         self::assertTrue($abroad->getResponse()->isRedirect('/'));
 
-        $late = $this->browser('Late', '203.0.113.8');
-        $key = $this->key(self::CABINET.self::PAGE, 'en');
-        self::mockTime(now()->modify('+'.(ZoneArrival::LIFETIME + 1).' seconds'));
-        $late->request('GET', $key);
-        self::assertTrue($late->getResponse()->isRedirect(self::ZONE.self::PAGE));
-        $late->request('GET', self::ZONE.self::ACCOUNT);
-        self::assertTrue($late->getResponse()->isRedirect(self::ZONE.'/login'));
+        parse_str((string) parse_url($key, \PHP_URL_QUERY), $issued);
+        self::assertEqualsWithDelta(time() + ZoneArrival::LIFETIME, (int) $issued['expires'], ZoneArrival::LIFETIME / 2);
+
+        $keys = self::service(LoginLinkHandlerInterface::class, 'security.authenticator.login_link_handler.'.LoginTarget::FIREWALL);
+        $entered = [];
+        foreach ([intdiv(ZoneArrival::LIFETIME, 2), -1] as $left) {
+            $browser = $this->browser('Browser '.$left, '203.0.113.8');
+            $key = self::service(Zones::class)->within('en', static fn (): string => $keys->createLoginLink($user, lifetime: $left)->getUrl());
+            $browser->request('GET', $key.'&'.http_build_query([ZoneArrival::TARGET => self::ZONE.self::PAGE]));
+            self::assertTrue($browser->getResponse()->isRedirect(self::ZONE.self::PAGE));
+            $browser->request('GET', self::ZONE.self::ACCOUNT);
+            $entered[] = !$browser->getResponse()->isRedirect(self::ZONE.'/login');
+        }
+        self::assertSame([true, false], $entered, 'an expired key opens the page to a guest');
     }
 
     #[Group('ACMS-CORE-1318')]
