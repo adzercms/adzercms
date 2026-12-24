@@ -844,7 +844,7 @@
     <unit id="invoices.refusal.documents">
       <segment>
         <source>invoices.refusal.documents</source>
-        <target>The organization has issued documents: deletion is closed, uncheck «Active»</target>
+        <target>The organization has invoices and can't be deleted: uncheck «Active»</target>
       </segment>
     </unit>
     <unit id="invoices.refusal.inflow_settled">

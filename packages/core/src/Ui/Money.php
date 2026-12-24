@@ -86,7 +86,7 @@ final class Money
 
     public static function withoutPercent(string $value, int $percent): string
     {
-        return self::normalize(bcdiv(bcmul(self::numeric($value), '100', self::SCALE + 2), (string) (100 + $percent), self::SCALE));
+        return self::normalize((string) new \BcMath\Number(self::numeric($value))->mul(100)->div(100 + $percent)->round(self::SCALE));
     }
 
     public static function normalize(string $value): string

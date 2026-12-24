@@ -132,6 +132,9 @@ final class InvoiceTest extends SchemaTestCase
         self::assertSame('10000.00', $taxed->getNet());
         self::assertSame('12200.00', $taxed->getAmount(), 'the tax does not raise the amount of the invoice');
 
+        $this->configure([InvoiceSettings::VAT_PERCENT => '5']);
+        self::assertSame('1428.57', $invoices->issue($this->user, $this->payer, $this->seller, '30000')->getVat(), 'the tax is rounded to the nearest kopeck');
+
         $this->configure([InvoiceSettings::VAT_PERCENT => '0']);
         $free = $invoices->issue($this->user, $this->payer, $this->seller, '500');
 

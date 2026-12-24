@@ -844,7 +844,7 @@
     <unit id="invoices.refusal.documents">
       <segment>
         <source>invoices.refusal.documents</source>
-        <target>По организации выставлены документы: удаление закрыто, снимите отметку «Действует»</target>
+        <target>По организации есть счета, удалить её нельзя: снимите отметку «Активен»</target>
       </segment>
     </unit>
     <unit id="invoices.refusal.inflow_settled">
