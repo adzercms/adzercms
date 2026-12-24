@@ -835,6 +835,12 @@
         <target>No products</target>
       </segment>
     </unit>
+    <unit id="shop.product.inactive">
+      <segment>
+        <source>shop.product.inactive</source>
+        <target>Inactive</target>
+      </segment>
+    </unit>
     <unit id="shop.product.new">
       <segment>
         <source>shop.product.new</source>

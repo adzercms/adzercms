@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Shop\Tests;
 
 use AdzerCMS\Core\Tests\Configuration;
+use AdzerCMS\Shop\Entity\Category;
 use AdzerCMS\Shop\Entity\Order;
 use AdzerCMS\Shop\OrderStatus;
 use AdzerCMS\Shop\ShopSettings;
@@ -47,6 +48,21 @@ final class JournalTest extends ShopTestCase
         self::assertSame(['—', '350'], \array_slice($edits[self::phrase('shop.journal.parcel.weight')], 2));
         self::assertStringEndsWith('Синяя', $edits[self::phrase('shop.field.description')][2]);
         self::assertStringEndsWith('Белая', $edits[self::phrase('shop.field.description')][3], 'a long text goes from its first difference');
+    }
+
+    #[Group('ACMS-CORE-1340')]
+    #[Group('ACMS-US-0111')]
+    public function testRecordAddedAndDroppedStandsByTheWordInTheColumnOfTheNewValue(): void
+    {
+        $this->signInOwner();
+        $this->post('/admin/shop/categories/new', ['name' => 'Кружки']);
+        $category = $this->em->getRepository(Category::class)->findOneBy(['name' => 'Кружки']) ?? self::fail('the category is added');
+        $this->post('/admin/shop/categories/'.$category->getId().'/drop');
+
+        self::assertEqualsCanonicalizing([
+            ['Кружки', '—', '—', self::phrase('core.journal.created')],
+            ['Кружки', '—', '—', self::phrase('core.journal.removed')],
+        ], $this->rows('shop.journal.category'));
     }
 
     #[Group('ACMS-CORE-1338')]

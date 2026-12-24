@@ -97,9 +97,8 @@ final readonly class JournalRows
         [$subject, $metadata] = $kind ?? [null, null];
         $field = $entry->getField();
         $setting = Setting::class === $metadata?->getName() ? $settings[$entry->getRecord()] ?? null : null;
-        $shown = fn (?string $value, string $presence): string|TranslatableInterface|\DateTimeImmutable|null => match (true) {
-            null === $value => null,
-            null === $field => t($presence),
+        $shown = fn (?string $value): string|TranslatableInterface|\DateTimeImmutable|null => match (true) {
+            null === $value, null === $field => null,
             $entry->isConcealed() => t('core.journal.concealed'),
             Type::Toggle === $setting?->type => Toggle::from($value)->label(),
             null !== $setting => $setting->choices()[$value] ?? $value,
@@ -111,8 +110,8 @@ final readonly class JournalRows
             $entry,
             $setting->label ?? $entry->getRecord(),
             null === $field || null === $subject ? $field : $this->label($subject, $field),
-            $shown($entry->getWas(), 'core.journal.removed'),
-            $shown($entry->getBecame(), 'core.journal.created'),
+            $shown($entry->getWas()),
+            null === $field ? t(null === $entry->getBecame() ? 'core.journal.removed' : 'core.journal.created') : $shown($entry->getBecame()),
         );
     }
 

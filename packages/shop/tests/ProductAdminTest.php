@@ -245,6 +245,8 @@ final class ProductAdminTest extends ShopTestCase
         self::assertSame(['Снята'], $named('inactive'));
         self::assertSame(['На сайте'], $named('active'));
         self::assertCount(2, $named(''));
+        self::assertStringContainsString(self::phrase('shop.product.inactive'), self::cell($this->arrive(self::LIST), 'Снята', self::phrase('shop.column.name'))->text());
+        self::assertStringNotContainsString(self::phrase('shop.product.inactive'), self::cell($this->arrive(self::LIST), 'На сайте', self::phrase('shop.column.name'))->text());
     }
 
     #[Group('ACMS-SHOP-0109')]

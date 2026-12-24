@@ -835,6 +835,12 @@
         <target>Товаров нет</target>
       </segment>
     </unit>
+    <unit id="shop.product.inactive">
+      <segment>
+        <source>shop.product.inactive</source>
+        <target>Неактивен</target>
+      </segment>
+    </unit>
     <unit id="shop.product.new">
       <segment>
         <source>shop.product.new</source>

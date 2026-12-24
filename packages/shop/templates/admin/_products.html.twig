@@ -3,7 +3,7 @@
         <tr{% if not row.removed %} class="clickable-row" data-href="{{ path('admin_shop_product', {id: row.id}) }}"{% endif %}>
             {% include '@Theme/_row_handle.html.twig' with {id: row.id, group: row.category.id} %}
             <td class="{{ table.aside('photo') }}">{% if row.photo %}<img src="{{ shop_photo_thumbnail(row.photo) }}" alt="" width="48" loading="lazy">{% else %}{{ blank() }}{% endif %}</td>
-            <td class="{{ table.aside('name') }}"><strong>{{ row.name }}</strong>{{ caption(row.variants|map(variant => variant.name)|join(', ')) }}{% for note in notes[row.id]|default([]) %}{{ caption(note) }}{% endfor %}</td>
+            <td class="{{ table.aside('name') }}"><strong>{{ row.name }}</strong>{% if not row.active and not row.removed %} <span class="badge badge-secondary">{{ 'shop.product.inactive'|trans }}</span>{% endif %}{{ caption(row.variants|map(variant => variant.name)|join(', ')) }}{% for note in notes[row.id]|default([]) %}{{ caption(note) }}{% endfor %}</td>
             <td class="{{ table.aside('category') }}">{{ row.category.name }}</td>
             <td class="{{ table.aside('price') }}">{% include '@Shop/_price.html.twig' with {price: prices[row.id] ?? null} only %}</td>
             {% if row.removed %}
@@ -21,7 +21,6 @@
                     {% endblock %}
                 {% endembed %}
             {% else %}
-                <td class="{{ table.aside('active') }}">{{ flag(row.active) }}</td>
                 {% include '@Theme/_row_actions.html.twig' with {
                     drop: path('admin_shop_product_drop', {id: row.id}),
                     confirm: 'shop.product.confirm_drop'|trans({name: row.name}),

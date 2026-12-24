@@ -64,7 +64,6 @@ final class ProductController extends AbstractController
             Column::of('name', t('shop.column.name'), 'p.name'),
             Column::of('category', t('shop.column.category'), 'c.name')->aside(),
             Column::of('price', t('shop.column.price'), 'p.lowest'),
-            Column::of('active', t('core.state.active'), 'p.active'),
             Column::plain('actions'),
         ], 'name', t('shop.product.empty'), order: Order::of('admin_shop_products_order', 'c.position', 'c.id', 'p.position'), filters: [
             Filter::search(),
