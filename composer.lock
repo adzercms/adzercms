@@ -1620,7 +1620,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/opotopo",
-                "reference": "c37b1e86c7ee5ed09b302a852616ed46b2592b5f"
+                "reference": "fff1f5c2db880e28b994a940132975f88ac6b8b5"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1662,14 +1662,14 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Opotopo\\OpotopoBundle",
                     "description": {
-                        "ru": "Размещает каталоги сайта объявлениями на OPOTOPO и обновляет их"
+                        "ru": "Размещает каталоги сайта объявлениями на Опотопо и обновляет их"
                     },
                     "categories": [
                         "commerce"
                     ],
                     "title": {
                         "en": "OPOTOPO",
-                        "ru": "OPOTOPO"
+                        "ru": "Опотопо"
                     }
                 },
                 "branch-alias": {

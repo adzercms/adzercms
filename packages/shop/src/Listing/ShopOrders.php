@@ -28,8 +28,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 final readonly class ShopOrders implements OrderListener
 {
-    public const string PAYMENT = 'OPOTOPO';
-
     public function __construct(
         private EntityManagerInterface $em,
         private Settlement $settlement,
@@ -124,7 +122,7 @@ final readonly class ShopOrders implements OrderListener
             Receipt::Pickup === $receipt ? $place : null,
             Receipt::Delivery === $receipt ? $place : null,
             null === $fulfillment->deliveryComment ? null : mb_substr($fulfillment->deliveryComment, 0, Order::COMMENT),
-            self::PAYMENT,
+            $this->translator->trans('core.opotopo.name'),
             $delivery,
             array_reduce($lines, static fn (string $total, FulfillmentItemDto $line): string => Money::add($total, Money::fromFloat($line->amount)), Money::add($delivery ?? '0', $installation)),
             fulfillmentId: $fulfillment->id,

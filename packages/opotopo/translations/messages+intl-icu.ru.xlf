@@ -28,31 +28,31 @@
     <unit id="opotopo.digest.git.fetch">
       <segment>
         <source>opotopo.digest.git.fetch</source>
-        <target>ОПОТОПО не забрало репозиторий {repository} позиции {catalog} {sku}: {error} {details}</target>
+        <target>Опотопо не забрало репозиторий {repository} позиции {catalog} {sku}: {error} {details}</target>
       </segment>
     </unit>
     <unit id="opotopo.digest.git.summary">
       <segment>
         <source>opotopo.digest.git.summary</source>
-        <target>Отказов репозиториев на ОПОТОПО: {count}</target>
+        <target>Отказов репозиториев на Опотопо: {count}</target>
       </segment>
     </unit>
     <unit id="opotopo.digest.git.tag">
       <segment>
         <source>opotopo.digest.git.tag</source>
-        <target>ОПОТОПО отклонило тег {tag} на {commit} позиции {catalog} {sku}: {error} {details}</target>
+        <target>Опотопо отклонило тег {tag} на {commit} позиции {catalog} {sku}: {error} {details}</target>
       </segment>
     </unit>
     <unit id="opotopo.digest.line">
       <segment>
         <source>opotopo.digest.line</source>
-        <target>ОПОТОПО отклонило {catalog} {sku}: {error} {details}</target>
+        <target>Опотопо отклонило {catalog} {sku}: {error} {details}</target>
       </segment>
     </unit>
     <unit id="opotopo.digest.summary">
       <segment>
         <source>opotopo.digest.summary</source>
-        <target>Позиций отклонено ОПОТОПО: {count}</target>
+        <target>Позиций отклонено Опотопо: {count}</target>
       </segment>
     </unit>
     <unit id="opotopo.dispatch.add">
@@ -154,25 +154,25 @@
     <unit id="opotopo.events.denied">
       <segment>
         <source>opotopo.events.denied</source>
-        <target>Заказы с ОПОТОПО не приходят на сайт: ключу не хватает разрешений «Заказы и продажи» и «Уведомления о событиях»</target>
+        <target>Заказы с Опотопо не приходят на сайт: ключу не хватает разрешений «Заказы и продажи» и «Уведомления о событиях»</target>
       </segment>
     </unit>
     <unit id="opotopo.events.failure">
       <segment>
         <source>opotopo.events.failure</source>
-        <target>Заказы с ОПОТОПО не приходят на сайт: {reason}</target>
+        <target>Заказы с Опотопо не приходят на сайт: {reason}</target>
       </segment>
     </unit>
     <unit id="opotopo.events.summary">
       <segment>
         <source>opotopo.events.summary</source>
-        <target>Заказы с ОПОТОПО не приходят на сайт</target>
+        <target>Заказы с Опотопо не приходят на сайт</target>
       </segment>
     </unit>
     <unit id="opotopo.events.title">
       <segment>
         <source>opotopo.events.title</source>
-        <target>Приём заказов с ОПОТОПО</target>
+        <target>Приём заказов с Опотопо</target>
       </segment>
     </unit>
     <unit id="opotopo.fulfillment.address">
@@ -184,7 +184,7 @@
     <unit id="opotopo.fulfillment.changed">
       <segment>
         <source>opotopo.fulfillment.changed</source>
-        <target>Заказ на ОПОТОПО уже изменился</target>
+        <target>Заказ на Опотопо уже изменился</target>
       </segment>
     </unit>
     <unit id="opotopo.fulfillment.document">
@@ -202,31 +202,31 @@
     <unit id="opotopo.fulfillment.keyless">
       <segment>
         <source>opotopo.fulfillment.keyless</source>
-        <target>В настройках модуля OPOTOPO нет ключа Seller API</target>
+        <target>В настройках модуля Опотопо нет ключа Seller API</target>
       </segment>
     </unit>
     <unit id="opotopo.fulfillment.missing">
       <segment>
         <source>opotopo.fulfillment.missing</source>
-        <target>Ключ не открывает этот заказ: он принадлежит другому продавцу ОПОТОПО</target>
+        <target>Ключ не открывает этот заказ: он принадлежит другому продавцу Опотопо</target>
       </segment>
     </unit>
     <unit id="opotopo.fulfillment.open">
       <segment>
         <source>opotopo.fulfillment.open</source>
-        <target>Открыть на ОПОТОПО</target>
+        <target>Открыть на Опотопо</target>
       </segment>
     </unit>
     <unit id="opotopo.fulfillment.refused">
       <segment>
         <source>opotopo.fulfillment.refused</source>
-        <target>ОПОТОПО отвечает: {reason}</target>
+        <target>Опотопо отвечает: {reason}</target>
       </segment>
     </unit>
     <unit id="opotopo.fulfillment.title">
       <segment>
         <source>opotopo.fulfillment.title</source>
-        <target>Заказ на ОПОТОПО</target>
+        <target>Заказ на Опотопо</target>
       </segment>
     </unit>
     <unit id="opotopo.guide.key">

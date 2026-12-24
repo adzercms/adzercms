@@ -514,7 +514,7 @@
     <unit id="shop.listing.buyer">
       <segment>
         <source>shop.listing.buyer</source>
-        <target>Покупатель OPOTOPO</target>
+        <target>Покупатель Опотопо</target>
       </segment>
     </unit>
     <unit id="shop.listing.files">
@@ -916,7 +916,7 @@
     <unit id="shop.refusal.opotopo">
       <segment>
         <source>shop.refusal.opotopo</source>
-        <target>Статус этого заказа ведёт OPOTOPO: поменяйте его там</target>
+        <target>Статус этого заказа ведёт Опотопо: поменяйте его там</target>
       </segment>
     </unit>
     <unit id="shop.refusal.parcel">

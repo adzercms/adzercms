@@ -54,12 +54,12 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Opotopo\\OpotopoBundle",
             "description": {
-                "ru": "Размещает каталоги сайта объявлениями на OPOTOPO и обновляет их"
+                "ru": "Размещает каталоги сайта объявлениями на Опотопо и обновляет их"
             },
             "categories": ["commerce"],
             "title": {
                 "en": "OPOTOPO",
-                "ru": "OPOTOPO"
+                "ru": "Опотопо"
             }
         },
         "branch-alias": {

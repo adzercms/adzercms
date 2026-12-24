@@ -58,7 +58,7 @@
     <unit id="admin.modules.buy">
       <segment>
         <source>admin.modules.buy</source>
-        <target>Купить на OPOTOPO</target>
+        <target>Купить на Опотопо</target>
       </segment>
     </unit>
     <unit id="admin.modules.category">
@@ -202,13 +202,13 @@
     <unit id="admin.opotopo.disconnect_confirm">
       <segment>
         <source>admin.opotopo.disconnect_confirm</source>
-        <target>Отключить аккаунт OPOTOPO?</target>
+        <target>Отключить аккаунт Опотопо?</target>
       </segment>
     </unit>
     <unit id="admin.opotopo.disconnected">
       <segment>
         <source>admin.opotopo.disconnected</source>
-        <target>OPOTOPO отключён</target>
+        <target>Опотопо отключено</target>
       </segment>
     </unit>
     <unit id="admin.setting.change">

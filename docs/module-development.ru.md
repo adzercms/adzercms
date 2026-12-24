@@ -316,7 +316,7 @@ final class HoursPageTest extends SchemaTestCase
 - [Делать счета, билеты и другие документы PDF, печатать их и отправлять по почте](module-development/pdf.ru.md)
 - [Показывать новые данные на открытых страницах без перезагрузки](module-development/realtime.ru.md)
 - [Показывать данные в мобильном приложении, отправлять push-уведомления на телефоны](module-development/mobile-app.ru.md)
-- [Продавать товары и услуги модуля на площадке OPOTOPO](module-development/opotopo.ru.md)
+- [Продавать товары и услуги модуля на площадке Опотопо](module-development/opotopo.ru.md)
 - [Помочь поисковикам найти страницу, дать ей заголовок и описание](module-development/search-engines.ru.md)
 - [Изменить вид сайта: шапку, шрифты, страницы других модулей, добавить свои блоки](module-development/site-design.ru.md)
 
