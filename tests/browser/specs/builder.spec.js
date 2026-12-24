@@ -110,9 +110,18 @@ test.describe('a page of the site', () => {
 
         await expect(canvas(page).locator(READY)).toHaveCount(blocks.length);
         expect(await canvas(page).locator(READY).evaluateAll((nodes) => nodes.map((node) => node.id))).toEqual(blocks.map((block) => block.anchor));
-        await expect(canvas(page).locator('html[data-theme]'), 'the canvas takes the theme of the site').toHaveCount(1);
-        await expect(canvas(page).locator('.site-header'), 'the canvas carries the site frame').toBeVisible();
-        await expect(canvas(page).locator('.site-header'), 'the canvas carries the styles of the site').toHaveCSS('position', 'sticky');
+        const visitor = await page.context().newPage();
+        await visitor.goto((await entered(page)).path);
+        const header = (shown) => shown.locator('header').first();
+        const theme = (node) => ({ ...node.dataset });
+        const look = (node) => {
+            const { position, fontFamily, color } = node.ownerDocument.defaultView.getComputedStyle(node);
+            return { position, fontFamily, color };
+        };
+        await expect(header(canvas(page)), 'the canvas carries the site frame').toBeVisible();
+        expect(await canvas(page).locator('html').evaluate(theme), 'the canvas takes the theme of the site').toEqual(await visitor.locator('html').evaluate(theme));
+        expect(await header(canvas(page)).evaluate(look), 'the canvas carries the styles of the site').toEqual(await header(visitor).evaluate(look));
+        await visitor.close();
         await page.locator('[data-layers] .gjs-layer-caret').first().click();
         await expect(page.locator('[data-layers] .gjs-layer-name:visible'), 'the layers are the page and its blocks').toHaveText([/./, ...blocks.map((block) => block.label)]);
     });
@@ -265,7 +274,7 @@ test.describe('a page of the site', () => {
         await expect.poll(shown).toEqual(listed(kinds));
         const drawn = kinds.find(({ type }) => type === 'text') ?? kinds.find(({ type }) => type !== free);
         const preview = library.locator(`[data-library-type="${drawn.type}"]`).frameLocator('iframe');
-        await expect(preview.locator('.site-main .site-heading'), 'the block stands on the site frame').toBeVisible();
+        await expect(preview.locator('main .site-heading'), 'the block stands on the site frame').toBeVisible();
         const look = (node) => {
             const { fontFamily } = node.ownerDocument.defaultView.getComputedStyle(node);
             return [fontFamily, node.ownerDocument.defaultView.getComputedStyle(node.ownerDocument.documentElement).getPropertyValue('--primary')];

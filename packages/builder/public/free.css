@@ -1,4 +1,4 @@
-.site-free { overflow-x: clip; }
+.site-free { display: flex; justify-content: center; overflow-x: clip; }
 .site-free .site-section-inner { display: grid; grid-template-columns: minmax(0, 1fr); }
 .site-free-body { position: relative; isolation: isolate; }
 .site-free .site-picture { max-height: none; }

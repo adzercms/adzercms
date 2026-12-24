@@ -126,7 +126,7 @@ const PICKED = 'picked';
 const PROSE = 'prose';
 const HEADING = 'site-heading';
 const LEVEL = /^site-heading-(\d)$/;
-const NAMED = `h1.${HEADING}, h2.${HEADING}, .${HEADING}-1`;
+const NAMED = `h1.${HEADING}, h2.${HEADING}:not([${KEY}]), .${HEADING}-1`;
 const TITLE = 'site-title';
 const AWAY = 'data-away';
 const NAME = 'data-name';
@@ -261,6 +261,8 @@ const zoomed = {
 
 const role = level => (level ? `${HEADING} ${HEADING}-${level}` : PROSE);
 
+const tagOf = level => (level ? `h${level}` : 'div');
+
 const levelOf = component => component.getClasses().map(name => LEVEL.exec(name)?.[1]).find(Boolean) ?? '';
 
 const levelled = {
@@ -269,7 +271,10 @@ const levelled = {
     label: traits.level,
     options: levels,
     getValue: ({component}) => levelOf(component),
-    setValue: ({component, value}) => component.setClass(role(value)),
+    setValue: ({component, value}) => {
+        component.setClass(role(value));
+        component.set('tagName', tagOf(value));
+    },
 };
 
 const played = {
@@ -439,7 +444,7 @@ const element = node => {
     const figure = type => ({type, attributes: {...own, ...linking(node), class: `site-free-figure site-${type}`}});
 
     return {
-        text: () => ({type: TEXT, attributes: {...own, class: role(node.level)}, components: markup(node.paragraphs)}),
+        text: () => ({type: TEXT, tagName: tagOf(node.level), attributes: {...own, class: role(node.level)}, components: markup(node.paragraphs)}),
         picture: () => ({type: PICTURE, attributes: {...own, ...linking(node), ...(node.zoom ? {[ZOOM]: ''} : {}), class: 'site-picture', alt: node.alt ?? ''}, ...(source(node.name) ? {src: source(node.name)} : {})}),
         video: () => ({type: VIDEO, attributes: {...own, class: 'site-free-video'}, [CLIP]: node.address}),
         gallery: () => ({type: GALLERY, attributes: {...own, class: 'site-free-gallery'}, [SLIDES]: node.pictures, [INTERVAL]: String(node.interval ?? ''), [ENLARGED]: Boolean(node.zoom)}),
@@ -1604,11 +1609,13 @@ const leading = () => placed().find(component => !windowed(component));
 const places = () => [...elements.filter(({kind, offered}) => kind === 'lead' && offered).map(({kind, label}) => [kind, label]), ...placed().filter(nameOf).map(component => [nameOf(component), component.get('block').label])];
 const entitle = () => {
     const title = container().components().find(one => one.getClasses().includes(TITLE))?.getEl();
+    const main = placed().find(one => !windowed(one) && kinds.some(({type}) => type === one.get('block').type))?.getEl()?.querySelector(NAMED) ?? null;
     if (title) {
-        const first = placed().find(one => !windowed(one) && kinds.some(({type}) => type === one.get('block').type))?.getEl();
-        const named = Boolean(first?.querySelector(NAMED));
-        title.classList.toggle(TITLE, !named || Boolean(title.querySelector('nav')));
-        title.toggleAttribute(AWAY, named);
+        title.classList.toggle(TITLE, !main || Boolean(title.querySelector('nav')));
+        title.toggleAttribute(AWAY, Boolean(main));
+    }
+    for (const heading of placed().flatMap(within).filter(one => levelOf(one) === '1')) {
+        heading.set('tagName', tagOf(heading.getEl() === main ? 1 : 2), {avoidStore: true});
     }
 };
 const targets = component => within(component).flatMap(one => [STILL, HOVERED[one.get('type')] ?? []].flat().map(state => [one, state, state ? `${keyOf(one)}:${state}` : keyOf(one)]));
