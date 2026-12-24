@@ -11,3 +11,11 @@ export const showToasts = () => {
         setTimeout(() => toast.remove(), FADE);
     }, LIFE));
 };
+
+export const toast = (text, label = 'success') => {
+    const message = document.createElement('p');
+    message.className = `toast toast-${label}`;
+    message.textContent = text;
+    document.querySelector('.toasts').replaceChildren(message);
+    showToasts();
+};

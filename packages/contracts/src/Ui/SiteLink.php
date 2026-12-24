@@ -11,6 +11,8 @@ final readonly class SiteLink
         public string $url,
         public bool $current = false,
         public bool $external = false,
+        public ?string $icon = null,
+        public ?int $count = null,
     ) {
     }
 }

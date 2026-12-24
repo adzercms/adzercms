@@ -1,0 +1,3 @@
+{% if actions %}
+    <div class="product-actions">{% for action in actions %}{% include action.template with action.context only %}{% endfor %}</div>
+{% endif %}

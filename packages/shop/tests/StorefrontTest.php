@@ -15,6 +15,7 @@ use AdzerCMS\Shop\Entity\Category;
 use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Place\Places;
 use AdzerCMS\Shop\Products;
+use AdzerCMS\Shop\Tests\Fixture\Buttons;
 use AdzerCMS\Shop\Tests\Fixture\Weights;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -123,6 +124,43 @@ final class StorefrontTest extends ShopTestCase
 
         $this->product($this->category('Чашки', 5), 'Чашка', '200');
         self::assertSame(['Кружки', 'Чашки'], $links(self::SHOP));
+    }
+
+    #[Group('ACMS-SHOP-0211')]
+    #[Group('ACMS-US-0042')]
+    public function testShortNameOfACategoryIsTheLabelOfItsLinkAlone(): void
+    {
+        $this->mugs->change('Кружки походные', null, 'походные');
+        $this->product($this->mugs, 'Кружка', '300');
+        $this->product($this->category('Чашки', 2), 'Чашка', '200');
+
+        $page = $this->arrive(self::SHOP);
+        self::assertSame(['походные', 'Чашки'], $page->filter('nav.tabs a')->each(static fn (Crawler $link): string => $link->text()));
+
+        $page = $this->arrive(self::SHOP.'/category/'.$this->mugs->getId());
+        self::assertSame('Кружки походные', $page->filter('h1')->text());
+        self::assertStringContainsString('Кружки походные', $page->filter('.site-crumbs')->text());
+    }
+
+    #[Group('ACMS-SHOP-0210')]
+    public function testButtonsOfModulesStandInOneContainerByPriority(): void
+    {
+        $low = $this->product($this->mugs, 'Низкая', '300', position: 1);
+        $this->product($this->mugs, 'Высокая', '500', position: 2);
+        $this->product($this->category('Чашки', 2), 'Чашка', '200');
+        $buttons = array_map(static fn (string $name): object => self::service(Buttons::class, $name), [Buttons::SENIOR, Buttons::JUNIOR]);
+
+        self::assertCount(0, $this->arrive(self::SHOP)->filter('.product-actions'), 'no buttons, no container');
+
+        foreach ($buttons as $button) {
+            [$button->ready, $button->asked] = [true, []];
+        }
+        $page = $this->arrive(self::SHOP);
+        self::assertSame([[3], [3]], array_column($buttons, 'asked'), 'a module gives the buttons of all the cards of a page by one call');
+        $names = static fn (Crawler $page): array => $page->filter('.product-actions')->each(static fn (Crawler $place): array => $place->filter('input[name="part"]')->each(static fn (Crawler $part): ?string => $part->attr('value')));
+        self::assertSame([[Buttons::SENIOR, Buttons::JUNIOR]], $names($page));
+        self::assertCount(1, $page->filter('#product-'.$low->getId().' .product-actions'));
+        self::assertSame([[Buttons::SENIOR, Buttons::JUNIOR]], $names($this->arrive(self::SHOP.'/'.$low->getId())));
     }
 
     #[Group('ACMS-SEO-0031')]
@@ -264,7 +302,7 @@ final class StorefrontTest extends ShopTestCase
         self::assertResponseRedirects(self::SHOP.'#product-'.$low->getId(), 303);
         $page = $this->client->followRedirect();
         self::assertSame(self::phrase('shop.flash.added', ['name' => 'Низкая']), self::toast($page, 'success'));
-        self::assertSame(self::phrase('shop.cart.link', ['count' => 1]), $page->filter(self::CART_LINK)->text());
+        self::assertSame(self::phrase('shop.cart.title').' (1)', $page->filter(self::CART_LINK)->text());
 
         $this->post(self::CART, ['product' => (string) $low->getId(), 'quantity' => '2', 'back' => '/shop/'.$low->getId()]);
         self::assertResponseRedirects('/shop/'.$low->getId(), 303);
@@ -276,7 +314,7 @@ final class StorefrontTest extends ShopTestCase
 
         $this->post(self::CART, ['product' => (string) $low->getId(), 'quantity' => (string) Cart::LIMIT]);
         self::assertSame((string) Cart::LIMIT, $this->lines()[0][3]);
-        self::assertSame(self::phrase('shop.cart.link', ['count' => Cart::LIMIT + 3]), $this->arrive(self::SHOP)->filter(self::CART_LINK)->text());
+        self::assertSame(self::phrase('shop.cart.title').' ('.(Cart::LIMIT + 3).')', $this->arrive(self::SHOP)->filter(self::CART_LINK)->text());
     }
 
     #[Group('ACMS-SHOP-0009')]
@@ -346,7 +384,7 @@ final class StorefrontTest extends ShopTestCase
         $this->em->flush();
 
         self::assertSame([['Высокая', '250 мл', self::sum('450'), '2', self::sum('900')]], $this->lines());
-        self::assertSame(self::phrase('shop.cart.link', ['count' => 2]), $this->arrive(self::SHOP)->filter(self::CART_LINK)->text());
+        self::assertSame(self::phrase('shop.cart.title').' (2)', $this->arrive(self::SHOP)->filter(self::CART_LINK)->text());
     }
 
     #[Group('ACMS-SHOP-0007')]

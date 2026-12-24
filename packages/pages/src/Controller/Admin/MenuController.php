@@ -96,6 +96,7 @@ final class MenuController extends AbstractController
             'target' => $posted ? $request->request->getString(MenuForm::TARGET) : MenuForm::target($entry),
             'label' => $posted ? $request->request->getString(MenuForm::LABEL) : $entry?->getLabel(),
             'address' => $posted ? $request->request->getString(MenuForm::ADDRESS) : $entry?->getAddress(),
+            'icon' => $posted ? $request->request->getString(MenuForm::ICON) : $entry?->getIcon()?->value,
             'refusals' => $refusals,
         ]);
     }

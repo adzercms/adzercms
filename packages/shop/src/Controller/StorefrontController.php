@@ -102,7 +102,8 @@ final class StorefrontController extends AbstractController
         $shown = $this->categories->showcase();
         $category = null === $id ? null : $shown[$id] ?? throw $this->createNotFoundException();
         $nested = $this->categories->nested($shown, $category);
-        $kept = $this->filters->accept($request->query->all(), [(int) $id => $category] + $nested);
+        $tops = null === $category ? $nested : $this->categories->nested($shown, null);
+        $kept = $this->filters->accept($request->query->all(), [(int) $id => $category] + $nested + $tops);
         $values = $kept[(int) $id];
 
         $table = Table::of($request, $route, [], '', sticky: ['id' => $id] + $values, size: self::SIZE);
@@ -123,6 +124,7 @@ final class StorefrontController extends AbstractController
             'title' => array_find($panels, static fn (CatalogPanel $panel): bool => null !== $panel->title)?->title,
             'category' => $category,
             'categories' => array_values($nested),
+            'tops' => array_values($tops),
             'kept' => $kept,
             'panels' => $panels,
             'conditions' => $conditions,

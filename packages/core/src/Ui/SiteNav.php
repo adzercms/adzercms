@@ -71,7 +71,7 @@ final readonly class SiteNav
 
         $links = [];
         foreach ($items as $item) {
-            $links[RouteKey::of($item->route, $item->parameters, $item->fragment)] = new SiteLink($item->label->trans($this->translator), $this->address($item, $opened), $item === $current);
+            $links[RouteKey::of($item->route, $item->parameters, $item->fragment)] = new SiteLink($item->label->trans($this->translator), $this->address($item, $opened), $item === $current, icon: $item->icon, count: $item->count);
         }
 
         return $links;

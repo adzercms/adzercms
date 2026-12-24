@@ -1,4 +1,5 @@
 {% set parts = parts ?? shop_card_parts(products) %}
+{% set actions = actions ?? shop_product_actions(products) %}
 {% set offers = offers ?? shop_offers(products) %}
 <div class="offer-grid fixed">
     {% for product in products %}
@@ -6,6 +7,7 @@
         <article class="offer-card clickable-row {{ product.popular ? 'popular' }}" id="product-{{ product.id }}" data-href="{{ page }}">
             {% if product.popular %}<div class="offer-badge">{{ 'shop.product.popular'|trans }}</div>{% endif %}
             {% if product.photo %}{% include '@Shop/_photo.html.twig' with {file: product.photo, alt: product.name, class: 'offer-cover', sizes: '(min-width: 700px) 400px, 100vw'} only %}{% endif %}
+            {% include '@Shop/_actions.html.twig' with {actions: actions[product.id] ?? []} only %}
             <h{{ level }} class="offer-title"><a href="{{ page }}">{{ product.name }}</a></h{{ level }}>
             {% for part in parts[product.id] ?? [] %}{% include part.template with part.context only %}{% endfor %}
             <div class="offer-price">{% include '@Shop/_price.html.twig' %}</div>

@@ -1,6 +1,7 @@
 {% embed '@Theme/_section.html.twig' with {heading: product.name, level: 1} %}
     {% block eyebrow %}{% include '@Theme/_crumbs.html.twig' with {trail: trail} only %}{% endblock %}
     {% block content %}
+        {% include '@Shop/_actions.html.twig' with {actions: shop_product_actions([product])[product.id] ?? []} only %}
         {% if product.photos is not empty %}
             <div class="photos">
                 {% for photo in product.photos %}{% include '@Shop/_photo.html.twig' with {file: photo.file, alt: product.name, sizes: '14rem', lazy: not loop.first} only %}{% endfor %}

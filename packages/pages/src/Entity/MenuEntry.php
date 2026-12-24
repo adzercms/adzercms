@@ -6,6 +6,7 @@ namespace AdzerCMS\Pages\Entity;
 
 use AdzerCMS\Core\Http\RouteKey;
 use AdzerCMS\Core\Ui\Placed;
+use AdzerCMS\Pages\MenuIcon;
 use AdzerCMS\Pages\Repository\MenuEntryRepository;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -38,6 +39,9 @@ class MenuEntry implements Placed
     #[ORM\Column(length: self::ADDRESS, nullable: true)]
     private ?string $address = null;
 
+    #[ORM\Column(length: MenuIcon::LENGTH, nullable: true, enumType: MenuIcon::class)]
+    private ?MenuIcon $icon = null;
+
     private function __construct()
     {
     }
@@ -47,9 +51,9 @@ class MenuEntry implements Placed
         return (new self())->toPage($page);
     }
 
-    public static function ofSection(string $route): self
+    public static function ofSection(string $route, ?string $label = null): self
     {
-        return (new self())->toSection($route);
+        return (new self())->toSection($route, $label);
     }
 
     public static function ofLink(string $label, string $address): self
@@ -64,9 +68,9 @@ class MenuEntry implements Placed
         return $this;
     }
 
-    public function toSection(string $route): self
+    public function toSection(string $route, ?string $label = null): self
     {
-        [$this->page, $this->section, $this->label, $this->address] = [null, $route, null, null];
+        [$this->page, $this->section, $this->label, $this->address] = [null, $route, $label, null];
 
         return $this;
     }
@@ -76,6 +80,18 @@ class MenuEntry implements Placed
         [$this->page, $this->section, $this->label, $this->address] = [null, null, $label, $address];
 
         return $this;
+    }
+
+    public function mark(?MenuIcon $icon): self
+    {
+        $this->icon = $icon;
+
+        return $this;
+    }
+
+    public function getIcon(): ?MenuIcon
+    {
+        return $this->icon;
     }
 
     public function getId(): ?int

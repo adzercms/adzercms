@@ -14,6 +14,7 @@ use Doctrine\ORM\Mapping as ORM;
 class Category implements Placed
 {
     public const int NAME = 190;
+    public const int SHORT = 60;
 
     private const string STEP = ' / ';
 
@@ -21,6 +22,9 @@ class Category implements Placed
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
+
+    #[ORM\Column(length: self::SHORT, nullable: true)]
+    private ?string $shortName = null;
 
     public function __construct(
         #[ORM\Column(length: self::NAME)]
@@ -40,6 +44,16 @@ class Category implements Placed
     public function getName(): string
     {
         return $this->name;
+    }
+
+    public function getShortName(): ?string
+    {
+        return $this->shortName;
+    }
+
+    public function label(): string
+    {
+        return $this->shortName ?? $this->name;
     }
 
     public function getParent(): ?self
@@ -68,10 +82,11 @@ class Category implements Placed
         return \in_array($branch, $this->path(), true);
     }
 
-    public function change(string $name, ?self $parent): void
+    public function change(string $name, ?self $parent, ?string $shortName): void
     {
         $this->name = $name;
         $this->parent = $parent;
+        $this->shortName = $shortName;
     }
 
     public function place(int $position): void

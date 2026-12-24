@@ -22,8 +22,8 @@ final readonly class ShopNav implements SiteSections
     public function sections(): array
     {
         return [
-            new MenuItem(StorefrontController::PAGE, t('shop.storefront.title'), self::WEIGHT, [StorefrontController::PRODUCT]),
-            new MenuItem(CheckoutController::CART, t('shop.cart.link', ['count' => $this->cart->count()]), self::WEIGHT + 1),
+            new MenuItem(StorefrontController::PAGE, t('shop.storefront.title'), self::WEIGHT, [StorefrontController::CATEGORY, StorefrontController::PRODUCT], icon: 'home'),
+            new MenuItem(CheckoutController::CART, t('shop.cart.title'), self::WEIGHT + 1, count: $this->cart->count(), icon: 'cart'),
         ];
     }
 }

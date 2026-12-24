@@ -27,6 +27,7 @@ final readonly class MenuForm
     public const TARGET = 'target';
     public const LABEL = 'label';
     public const ADDRESS = 'address';
+    public const ICON = 'icon';
     public const LINK = 'link';
 
     private const PAGE = 'page:';
@@ -90,7 +91,7 @@ final readonly class MenuForm
 
     public static function stored(MenuEntry $entry): Stored
     {
-        return new Stored('page_menu/'.$entry->getId(), [self::target($entry), $entry->getLabel(), $entry->getAddress()]);
+        return new Stored('page_menu/'.$entry->getId(), [self::target($entry), $entry->getLabel(), $entry->getAddress(), $entry->getIcon()?->value]);
     }
 
     /**
@@ -102,11 +103,12 @@ final readonly class MenuForm
     {
         $target = $input->getString(self::TARGET);
         $choices = $this->choices($entry);
+        $label = trim($input->getString(self::LABEL));
+        $long = mb_strlen($label) > Page::MENU ? new Refusal(t('pages.refusal.menu_link_label', ['limit' => Page::MENU])) : null;
         if (self::LINK === $target) {
-            $label = trim($input->getString(self::LABEL));
             $address = trim($input->getString(self::ADDRESS));
             $refusals = array_filter([
-                self::LABEL => '' === $label || mb_strlen($label) > Page::MENU ? new Refusal(t('pages.refusal.menu_link_label', ['limit' => Page::MENU])) : null,
+                self::LABEL => '' === $label ? new Refusal(t('pages.refusal.menu_link_label', ['limit' => Page::MENU])) : $long,
                 self::ADDRESS => !Button::valid($address) || (Anchor::linked($address) && Anchor::LEAD !== $address) || mb_strlen($address) > MenuEntry::ADDRESS ? new Refusal(t('pages.refusal.menu_link')) : null,
             ]);
             if ([] !== $refusals) {
@@ -117,10 +119,15 @@ final readonly class MenuForm
             $kept = $entry?->toPage($page) ?? MenuEntry::ofPage($page);
         } elseif (isset($choices['sections'][$target]) || isset($choices['groups'][$target])) {
             $section = substr($target, \strlen(self::SECTION));
-            $kept = $entry?->toSection($section) ?? MenuEntry::ofSection($section);
+            $own = isset($choices['sections'][$target]) && '' !== $label ? $label : null;
+            if (null !== $own && null !== $long) {
+                return [self::LABEL => $long];
+            }
+            $kept = $entry?->toSection($section, $own) ?? MenuEntry::ofSection($section, $own);
         } else {
             return [self::TARGET => new Refusal(t('pages.refusal.menu_target'))];
         }
+        $kept->mark(isset($choices['groups'][$target]) ? null : MenuIcon::tryFrom($input->getString(self::ICON)));
 
         if (null === $entry) {
             $this->placed([$kept]);

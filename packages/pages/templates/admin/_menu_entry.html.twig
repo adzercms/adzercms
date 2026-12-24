@@ -19,13 +19,21 @@
                 </select>
                 {{ refusal.of(refusals, 'target') }}
             </label>
-            <label data-when="target=link">{{ 'pages.menu.label'|trans }}
-                <input type="text" name="label" maxlength="{{ constant('AdzerCMS\\Pages\\Entity\\Page::MENU') }}" value="{{ label }}" required>
+            {% set grouped = choices.groups|keys|map(group => group|replace({'section:': ''})) %}
+            {% set single = 'section:' ~ (grouped ? '(?!(' ~ grouped|join('|') ~ ')$)') %}
+            <label data-when="target~^(link$|{{ single }})">{{ 'pages.menu.label'|trans }} {{ hint('pages.menu.label_hint'|trans) }}
+                <input type="text" name="label" maxlength="{{ constant('AdzerCMS\\Pages\\Entity\\Page::MENU') }}" value="{{ label }}">
                 {{ refusal.of(refusals, 'label') }}
             </label>
             <label data-when="target=link">{{ 'pages.menu.address'|trans }}
                 <input type="text" name="address" maxlength="{{ constant('AdzerCMS\\Pages\\Entity\\MenuEntry::ADDRESS') }}" value="{{ address }}" placeholder="/" required>
                 {{ refusal.of(refusals, 'address') }}
+            </label>
+            <label data-when="target~^(link$|page:|{{ single }})">{{ 'pages.menu.icon'|trans }}
+                <select name="icon">
+                    <option value="">{{ 'pages.menu.icon_default'|trans }}</option>
+                    {% for case in enum('AdzerCMS\\Pages\\MenuIcon').cases %}<option value="{{ case.value }}" {{ case.value == icon ? 'selected' }}>{{ case.label|trans }}</option>{% endfor %}
+                </select>
             </label>
         </div>
         <button type="submit">{{ 'core.action.save'|trans }}</button>

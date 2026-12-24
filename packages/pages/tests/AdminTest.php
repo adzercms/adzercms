@@ -17,6 +17,7 @@ use AdzerCMS\Pages\Entity\MenuEntry;
 use AdzerCMS\Pages\Entity\Page;
 use AdzerCMS\Pages\Entity\PageBlock;
 use AdzerCMS\Pages\MenuForm;
+use AdzerCMS\Pages\MenuIcon;
 use AdzerCMS\Pages\Pictures;
 use AdzerCMS\Pages\Repository\MenuEntryRepository;
 use AdzerCMS\Pages\Repository\PageBlockRepository;
@@ -462,7 +463,7 @@ final class AdminTest extends SchemaTestCase
         );
         $visited = fn (): array => $this->client->request('GET', '/tariffs')->filter('.site-nav a')->each(static fn (Crawler $item): string => trim($item->text()));
         $targets = array_column($options(), 1, 0);
-        $shop = [self::phrase(t('shop.storefront.title')), self::phrase(t('shop.cart.link', ['count' => 0]))];
+        $shop = [self::phrase(t('shop.storefront.title')), self::phrase(t('shop.cart.title'))];
         $halls = implode(', ', Lounge::HALLS);
         self::assertSame(['Tariffs', 'Draft', ...Lounge::HALLS, $link], array_keys($targets), 'the dialog offers every page, a section of the group and a link: the other sections are in the menu until the owner arranges it');
 
@@ -499,6 +500,39 @@ final class AdminTest extends SchemaTestCase
         self::assertContains($halls, array_column($options(), 0), 'the sections of one route are offered as a group');
     }
 
+    #[Group('ACMS-PAGE-0062')]
+    #[Group('ACMS-UI-0226')]
+    #[Group('ACMS-US-0071')]
+    public function testOwnerNamesASectionAndMarksItemsWithIcons(): void
+    {
+        $page = new Page('Contacts', '/contacts');
+        $page->edit('Contacts', '/contacts', null, true, null);
+        $store = MenuEntry::ofSection(StorefrontController::PAGE);
+        $contacts = MenuEntry::ofPage($page);
+        $halls = MenuEntry::ofSection(Lounge::HALL);
+        foreach ([$page, $store, $contacts, $halls] as $record) {
+            $this->em->persist($record);
+        }
+        $this->em->flush();
+        $menu = self::LIST.'/menu/';
+        $shown = fn (): array => $this->client->request('GET', '/contacts')->filter('.site-nav a')->each(static fn (Crawler $item): string => trim($item->text()).' '.$item->filter('svg')->count());
+        $title = self::phrase(t('shop.storefront.title'));
+        self::assertEqualsCanonicalizing([$title.' 1', 'Contacts 0', 'Hall 1 0', 'Hall 2 0'], $shown(), 'a section comes with the icon of its module');
+
+        $section = [MenuForm::TARGET => MenuForm::target($store)];
+        $refused = $this->edit($menu.$store->getId(), $section + [MenuForm::LABEL => str_repeat('a', Page::MENU + 1)]);
+        self::assertSame(self::phrase(t('pages.refusal.menu_link_label', ['limit' => Page::MENU])), trim($refused->filter('.field-refusal')->text()));
+
+        $this->edit($menu.$store->getId(), $section + [MenuForm::LABEL => 'Catalog']);
+        $this->edit($menu.$contacts->getId(), [MenuForm::TARGET => MenuForm::target($contacts), MenuForm::ICON => MenuIcon::Phone->value]);
+        $this->edit($menu.$halls->getId(), [MenuForm::TARGET => MenuForm::target($halls), MenuForm::LABEL => 'Halls', MenuForm::ICON => MenuIcon::Place->value]);
+
+        self::assertEqualsCanonicalizing(['Catalog 1', 'Contacts 1', 'Hall 1 0', 'Hall 2 0'], $shown(), 'a group has neither a label nor an icon');
+        self::assertSame(MenuIcon::Phone->value, $this->arrive($menu.$contacts->getId())->filter('select[name="icon"] option[selected]')->attr('value'));
+        $this->edit($menu.$store->getId(), $section + [MenuForm::LABEL => '']);
+        self::assertContains($title.' 1', $shown(), 'without its own label a section has the label of its module');
+    }
+
     #[Group('ACMS-PAGE-0022')]
     #[Group('ACMS-PAGE-0059')]
     #[Group('ACMS-US-0071')]
@@ -509,7 +543,7 @@ final class AdminTest extends SchemaTestCase
         $this->em->persist($page);
         $this->em->flush();
         $menu = self::LIST.'/menu';
-        $labels = [Lounge::LABEL, ...Lounge::HALLS, self::phrase(t('shop.storefront.title')), self::phrase(t('shop.cart.link', ['count' => 0]))];
+        $labels = [Lounge::LABEL, ...Lounge::HALLS, self::phrase(t('shop.storefront.title')), self::phrase(t('shop.cart.title'))];
         $listed = static fn (Crawler $list): array => $list->filter('tbody td strong')->each(static fn (Crawler $label): string => trim($label->text()));
 
         self::assertSame($labels, $this->client->request('GET', '/')->filter('.site-nav a')->each(static fn (Crawler $item): string => trim($item->text())));

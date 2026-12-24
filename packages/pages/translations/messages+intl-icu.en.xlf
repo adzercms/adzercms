@@ -277,6 +277,66 @@
         <target>Page «{title}» saved</target>
       </segment>
     </unit>
+    <unit id="pages.icon.cart">
+      <segment>
+        <source>pages.icon.cart</source>
+        <target>Cart</target>
+      </segment>
+    </unit>
+    <unit id="pages.icon.catalog">
+      <segment>
+        <source>pages.icon.catalog</source>
+        <target>Catalog</target>
+      </segment>
+    </unit>
+    <unit id="pages.icon.chat">
+      <segment>
+        <source>pages.icon.chat</source>
+        <target>Message</target>
+      </segment>
+    </unit>
+    <unit id="pages.icon.news">
+      <segment>
+        <source>pages.icon.news</source>
+        <target>Megaphone</target>
+      </segment>
+    </unit>
+    <unit id="pages.icon.person">
+      <segment>
+        <source>pages.icon.person</source>
+        <target>Person</target>
+      </segment>
+    </unit>
+    <unit id="pages.icon.phone">
+      <segment>
+        <source>pages.icon.phone</source>
+        <target>Phone</target>
+      </segment>
+    </unit>
+    <unit id="pages.icon.photo">
+      <segment>
+        <source>pages.icon.photo</source>
+        <target>Photo</target>
+      </segment>
+    </unit>
+    <unit id="pages.icon.place">
+      <segment>
+        <source>pages.icon.place</source>
+        <target>Address</target>
+      </segment>
+    </unit>
+    <unit id="pages.icon.price">
+      <segment>
+        <source>pages.icon.price</source>
+        <target>Price tag</target>
+      </segment>
+    </unit>
+    <unit id="pages.icon.question">
+      <segment>
+        <source>pages.icon.question</source>
+        <target>Question</target>
+      </segment>
+    </unit>
     <unit id="pages.menu">
       <segment>
         <source>pages.menu</source>
@@ -319,10 +379,28 @@
         <target>Groups of sections</target>
       </segment>
     </unit>
+    <unit id="pages.menu.icon">
+      <segment>
+        <source>pages.menu.icon</source>
+        <target>Icon</target>
+      </segment>
+    </unit>
+    <unit id="pages.menu.icon_default">
+      <segment>
+        <source>pages.menu.icon_default</source>
+        <target>By default</target>
+      </segment>
+    </unit>
     <unit id="pages.menu.label">
       <segment>
         <source>pages.menu.label</source>
         <target>Label</target>
+      </segment>
+    </unit>
+    <unit id="pages.menu.label_hint">
+      <segment>
+        <source>pages.menu.label_hint</source>
+        <target>Empty for a section — the label of the module</target>
       </segment>
     </unit>
     <unit id="pages.menu.link">

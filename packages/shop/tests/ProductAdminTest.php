@@ -346,6 +346,22 @@ final class ProductAdminTest extends ShopTestCase
         self::assertSame(['Кружки', 'Кружки / Походные'], $this->titles());
     }
 
+    #[Group('ACMS-SHOP-0211')]
+    #[Group('ACMS-US-0043')]
+    public function testCategoryKeepsItsShortNameWithinTheLimit(): void
+    {
+        $address = self::CATEGORIES.'/'.$this->mugs->getId();
+
+        $dialog = $this->edit($address, ['name' => 'Кружки походные', 'short' => str_repeat('п', Category::SHORT + 1)]);
+        self::assertSame(self::phrase('shop.refusal.category_short', ['limit' => Category::SHORT]), trim($dialog->filter('.field-refusal')->text()));
+
+        $this->edit($address, ['name' => 'Кружки походные', 'short' => ' походные ']);
+        self::assertSame('походные', $this->arrive($address)->filter('input[name="short"]')->attr('value'));
+
+        $this->edit($address, ['name' => 'Кружки походные', 'short' => '']);
+        self::assertSame('Кружки походные', $this->em->find(Category::class, $this->mugs->getId())?->label());
+    }
+
     #[Group('ACMS-SHOP-0166')]
     public function testModuleSectionIsPartOfCategoryForm(): void
     {

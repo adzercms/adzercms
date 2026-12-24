@@ -48,7 +48,7 @@ To take a product off the site for a while, uncheck "Active". The description, t
 
 Products go on the site in the same order as in your list. To change the order, drag a row within its category. The site does not delete a category that has products or subcategories: move or delete them first.
 
-The site shows links to the categories above the products. If all the products are inside one category, for example "Clothes", the buyer sees the links to its subcategories instead: "T-shirts", "Trousers".
+The site shows links to the categories above the products. If all the products are inside one category, for example "Clothes", the buyer sees the links to its subcategories instead: "T-shirts", "Trousers". If the name of a category is long, fill in its "Short name": the link shows it, and the page of the category keeps the full name.
 
 Once a day the site counts the sales of the last year and marks the best-selling products as "Popular".
 

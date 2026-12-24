@@ -66,7 +66,7 @@ final readonly class CategoryEditor
     /** @return Category|array<string, array<string, Refusal>> */
     private function apply(CategoryForm $form): Category|array
     {
-        $refusals = [self::OWN => $this->categories->check($form->category, $form->name, $form->parent)];
+        $refusals = [self::OWN => $this->categories->check($form->category, $form->name, $form->parent, $form->shortName)];
         foreach ($this->sections as $section) {
             $refusals[$section->key()] = $section->check($form);
         }
@@ -75,7 +75,7 @@ final readonly class CategoryEditor
             return $refusals;
         }
 
-        $category = $this->categories->store($form->category, $form->name, $form->parent);
+        $category = $this->categories->store($form->category, $form->name, $form->parent, $form->shortName);
         foreach ($this->sections as $section) {
             $section->save($form, $category);
         }

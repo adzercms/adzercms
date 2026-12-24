@@ -277,6 +277,18 @@
         <target>Receipt</target>
       </segment>
     </unit>
+    <unit id="shop.field.short_name">
+      <segment>
+        <source>shop.field.short_name</source>
+        <target>Short name</target>
+      </segment>
+    </unit>
+    <unit id="shop.field.short_name_hint">
+      <segment>
+        <source>shop.field.short_name_hint</source>
+        <target>The label of the category button in the catalog; empty — the name</target>
+      </segment>
+    </unit>
     <unit id="shop.field.variant">
       <segment>
         <source>shop.field.variant</source>
@@ -713,6 +725,12 @@
       <segment>
         <source>shop.refusal.category_parent</source>
         <target>Category {name} does not go inside its own nested one</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.category_short">
+      <segment>
+        <source>shop.refusal.category_short</source>
+        <target>Keep the short name of the category within {limit} characters</target>
       </segment>
     </unit>
     <unit id="shop.refusal.choose">

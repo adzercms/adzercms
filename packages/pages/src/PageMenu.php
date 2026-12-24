@@ -73,15 +73,20 @@ final readonly class PageMenu implements SiteMenu
     {
         $page = $entry->getPage();
         $section = $entry->getSection();
+        $icon = $entry->getIcon()?->value;
         if (null !== $section) {
-            return isset($sections[$section]) ? [$sections[$section]] : array_values(array_diff_key(self::groups($sections)[$section] ?? [], $single));
+            $link = $sections[$section] ?? null;
+
+            return null === $link
+                ? array_values(array_diff_key(self::groups($sections)[$section] ?? [], $single))
+                : [new SiteLink($entry->getLabel() ?? $link->label, $link->url, $link->current, $link->external, $icon ?? $link->icon, $link->count)];
         }
         $address = $this->address($entry);
         if (null === $address) {
             return [];
         }
 
-        return [new SiteLink(null === $page ? (string) $entry->getLabel() : $this->site->label($page), $address, $current, Button::external($address))];
+        return [new SiteLink(null === $page ? (string) $entry->getLabel() : $this->site->label($page), $address, $current, Button::external($address), $icon)];
     }
 
     /** @param list<MenuEntry> $entries */

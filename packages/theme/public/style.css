@@ -892,6 +892,9 @@ tbody tr:hover { background: var(--tint-faint); }
     white-space: nowrap;
     box-shadow: var(--shadow-sm);
 }
+.product-actions { display: flex; gap: 0.25rem; }
+.offer-card > .product-actions { position: absolute; top: 0.6rem; right: 0.6rem; }
+.offer-card > .product-actions .icon-act { background: var(--surface); box-shadow: var(--shadow-sm); }
 .offer-head { padding-bottom: 1.35rem; margin-bottom: 0.6rem; border-bottom: 2px solid var(--border-light); }
 .offer-title { margin: 0 0 0.7rem; font-size: 1.25rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
 .offer-price { display: flex; align-items: baseline; flex-wrap: wrap; font-size: 1.7rem; font-weight: 700; letter-spacing: -0.02em; }
@@ -1765,6 +1768,7 @@ form[data-steps] [data-step]:not(.current) { display: none; }
 .site-header-inner { display: flex; align-items: center; gap: 2rem; width: 100%; max-width: var(--page-width); padding: 0 20px; }
 .site-nav { position: static; display: flex; flex: 1; flex-wrap: wrap; gap: 0.25rem 1.5rem; width: auto; height: auto; margin: 0; padding: 0; overflow: visible; border: 0; background: none; }
 .site-nav a { color: var(--text); font-weight: 500; }
+.site-nav a > svg { width: 1.15em; height: 1.15em; margin-right: 0.4em; vertical-align: -0.2em; }
 .site-nav a:hover, .site-nav a[aria-current] { color: var(--primary-text); text-decoration: none; }
 .site-entry { margin-left: auto; }
 .site-section { display: flex; justify-content: center; padding: 2.5rem 20px; }

@@ -15,13 +15,14 @@ final readonly class CategoryForm
         public ?Category $category,
         public string $name,
         public ?Category $parent,
+        public ?string $shortName,
         private ?Request $request = null,
     ) {
     }
 
     public static function stored(?Category $category): self
     {
-        return new self($category, (string) $category?->getName(), $category?->getParent());
+        return new self($category, (string) $category?->getName(), $category?->getParent(), $category?->getShortName());
     }
 
     /** @param list<Category> $parents */
@@ -33,6 +34,7 @@ final readonly class CategoryForm
             $category,
             trim($request->request->getString('name')),
             array_find($parents, static fn (Category $own): bool => (string) $own->getId() === $parent),
+            trim($request->request->getString('short')) ?: null,
             $request,
         );
     }
@@ -40,6 +42,6 @@ final readonly class CategoryForm
     /** @return list<mixed> */
     public function values(): array
     {
-        return [$this->name, $this->parent?->getId()];
+        return [$this->name, $this->parent?->getId(), $this->shortName];
     }
 }

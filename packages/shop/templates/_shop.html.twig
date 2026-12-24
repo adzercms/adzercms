@@ -2,7 +2,7 @@
     {% block eyebrow %}{% if category %}{% include '@Theme/_crumbs.html.twig' with {trail: trail} only %}{% endif %}{% endblock %}
     {% block content %}
         {% if categories is not empty %}
-            {% include '@Theme/_tabs.html.twig' with {tabs: categories|map(nested => {label: nested.name, href: path('shop_category', {id: nested.id}|merge(kept[nested.id] ?? {})), active: false})} only %}
+            {% include '@Theme/_tabs.html.twig' with {tabs: categories|map(nested => {label: nested.label, href: path('shop_category', {id: nested.id}|merge(kept[nested.id] ?? {})), active: false})} only %}
         {% endif %}
         {% include '@Shop/_filters.html.twig' %}
         {% if groups is empty %}
@@ -10,9 +10,10 @@
         {% endif %}
     {% endblock %}
 {% endembed %}
-{% set parts = shop_card_parts(groups|reduce((all, group) => [...all, ...group.products], [])) %}
+{% set listed = groups|reduce((all, group) => [...all, ...group.products], []) %}
+{% set shared = {parts: shop_card_parts(listed), actions: shop_product_actions(listed), offers: shop_offers(listed)} %}
 {% for group in groups %}
     {% embed '@Theme/_section.html.twig' with {heading: group.category is same as(category) ? null : group.category.name, level: level + 1, id: group.category ? 'category-' ~ group.category.id : 'products'} %}
-        {% block content %}{% include '@Shop/_cards.html.twig' with {products: group.products, parts: parts, level: level + 1} only %}{% endblock %}
+        {% block content %}{% include '@Shop/_cards.html.twig' with shared|merge({products: group.products, level: level + 1}) only %}{% endblock %}
     {% endembed %}
 {% endfor %}

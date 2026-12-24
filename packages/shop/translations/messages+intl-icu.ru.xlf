@@ -277,6 +277,18 @@
         <target>Получение</target>
       </segment>
     </unit>
+    <unit id="shop.field.short_name">
+      <segment>
+        <source>shop.field.short_name</source>
+        <target>Короткое название</target>
+      </segment>
+    </unit>
+    <unit id="shop.field.short_name_hint">
+      <segment>
+        <source>shop.field.short_name_hint</source>
+        <target>Подпись кнопки категории в каталоге; пусто — название</target>
+      </segment>
+    </unit>
     <unit id="shop.field.variant">
       <segment>
         <source>shop.field.variant</source>
@@ -713,6 +725,12 @@
       <segment>
         <source>shop.refusal.category_parent</source>
         <target>Категория {name} не вкладывается в свою вложенную</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.category_short">
+      <segment>
+        <source>shop.refusal.category_short</source>
+        <target>Короткое название категории — до {limit} знаков</target>
       </segment>
     </unit>
     <unit id="shop.refusal.choose">

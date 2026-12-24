@@ -6,6 +6,10 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- `ProductActions` of `adzercms/shop`: a module gives its button to the product cards and to the product page, the buttons of all modules stand in one container of `@Shop/_actions.html.twig`. A design that replaces `@Shop/_cards.html.twig` or `@Shop/_product.html.twig` draws them with `shop_product_actions()`
+- Icons and counts of the site menu: `SiteLink` carries the `icon` and the `count` of the section, the number of products in the cart is a count and no longer a part of the label. The owner picks an icon for a menu item and gives a section of a module a label of its own
+- Short name of a shop category: the label of its link above the products, the page of the category keeps the full name
+- `toast()` of the `adzercms/toasts` importmap module shows a message of a script
 - The home page of the site is a choice of the owner in the general settings: the page at `/`, or a page of a module such as the shop, the help center or the extension catalog. The chosen page opens at `/`, its former address redirects there, and the list of pages marks the page at `/` that gives way to it
 - `adzercms/stock`: the stock of the shop. The owner turns the quantity on in the product card, for a product or for each of its variants; the product page and the cart sell no more than is left, the last piece goes to one order, a cancelled order returns what it took, the catalog gets the "In stock" filter. An edit of the quantity keeps the orders taken while the product card was open
 - Payment of a request in `adzercms/leads`: the operator agrees on the sum and requests the payment on the page of the lead, the client opens the link without signing in, picks a method and pays. The administrators get a notice of the paid lead, the feed keeps the request, the payment and the refund. A new sum keeps the link; a lead refused or without a sum closes it, and the money already paid returns to the client. The page is `@Leads/payment.html.twig` in the site design; the feature needs `adzercms/payments` with a payment module

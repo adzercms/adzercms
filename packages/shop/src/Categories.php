@@ -17,6 +17,7 @@ final readonly class Categories
 {
     public const NAME = 'name';
     public const PARENT = 'parent';
+    public const SHORT = 'short';
 
     public function __construct(private EntityManagerInterface $em)
     {
@@ -108,28 +109,29 @@ final readonly class Categories
         return [] === $deeper ? $nested : $deeper;
     }
 
-    public function save(?Category $category, string $name, ?Category $parent = null): Category|Refusal
+    public function save(?Category $category, string $name, ?Category $parent = null, ?string $shortName = null): Category|Refusal
     {
         $name = trim($name);
-        $refusals = $this->check($category, $name, $parent);
+        $refusals = $this->check($category, $name, $parent, $shortName);
 
-        return [] === $refusals ? $this->store($category, $name, $parent) : $refusals[array_key_first($refusals)];
+        return [] === $refusals ? $this->store($category, $name, $parent, $shortName) : $refusals[array_key_first($refusals)];
     }
 
     /** @return array<string, Refusal> */
-    public function check(?Category $category, string $name, ?Category $parent): array
+    public function check(?Category $category, string $name, ?Category $parent, ?string $shortName): array
     {
         return array_filter([
+            self::SHORT => mb_strlen((string) $shortName) > Category::SHORT ? new Refusal(t('shop.refusal.category_short', ['limit' => Category::SHORT])) : null,
             self::NAME => '' === $name || mb_strlen($name) > Category::NAME ? new Refusal(t('shop.refusal.category_name', ['limit' => Category::NAME])) : null,
             self::PARENT => null !== $category && true === $parent?->within($category) ? new Refusal(t('shop.refusal.category_parent', ['name' => $category->getName()])) : null,
         ]);
     }
 
-    public function store(?Category $category, string $name, ?Category $parent): Category
+    public function store(?Category $category, string $name, ?Category $parent, ?string $shortName): Category
     {
         $moved = null === $category || $category->getParent() !== $parent;
         $category ??= new Category($name);
-        $category->change($name, $parent);
+        $category->change($name, $parent, $shortName);
 
         $this->em->wrapInTransaction(function () use ($category, $moved): void {
             if ($moved) {

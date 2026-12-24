@@ -109,10 +109,11 @@ A module can show a block of its own on a page of the shop. How to do it is desc
 ### Add to product lists
 
 - `ProductCards` adds your data to the product cards of the catalog, such as a rating
+- `ProductActions` puts your button in the corner of a product card and on the product page, such as "Add to favorites". The buttons go by the priority of the services: the higher one is first. Give the button the `icon-act` class, a design of the site places it
 - `ProductRows` adds a note under the product name in the list of the admin panel, such as "No weight set"
 - `ProductSchema` adds properties to the JSON-LD markup that search engines use to show the product. Properties the shop has already filled in can't be changed
 
-`ProductCards` and `ProductRows` get all the products of the page at once. Load the data for all of them with one query, not with a separate query for each product.
+`ProductCards`, `ProductActions` and `ProductRows` get all the products of the page at once. Load the data for all of them with one query, not with a separate query for each product.
 
 ### Use the templates of the shop
 
