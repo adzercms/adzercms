@@ -385,6 +385,12 @@
         <target>Удалить страницу «{title}» вместе с блоками?</target>
       </segment>
     </unit>
+    <unit id="pages.page.replaced">
+      <segment>
+        <source>pages.page.replaced</source>
+        <target>Главная сайта — {page}</target>
+      </segment>
+    </unit>
     <unit id="pages.page.title">
       <segment>
         <source>pages.page.title</source>

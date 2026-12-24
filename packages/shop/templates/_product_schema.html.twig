@@ -18,4 +18,4 @@
     image: product.photos|map(photo => shop_photo(photo.file, true)),
     offers: product.variants is empty ? sold|first : sold,
 }|filter(value => value is not empty) %}
-{% include '@Theme/_schema.html.twig' with {schema: [schema, breadcrumb_list(trail)]} only %}
+{% include '@Theme/_schema.html.twig' with {schema: [schema, ...trail_schema(trail)]} only %}

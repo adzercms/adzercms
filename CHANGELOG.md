@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- The home page of the site is a choice of the owner in the general settings: the page at `/`, or a page of a module such as the shop, the help center or the extension catalog. The chosen page opens at `/`, its former address redirects there, and the list of pages marks the page at `/` that gives way to it
 - `adzercms/stock`: the stock of the shop. The owner turns the quantity on in the product card, for a product or for each of its variants; the product page and the cart sell no more than is left, the last piece goes to one order, a cancelled order returns what it took, the catalog gets the "In stock" filter. An edit of the quantity keeps the orders taken while the product card was open
 - Payment of a request in `adzercms/leads`: the operator agrees on the sum and requests the payment on the page of the lead, the client opens the link without signing in, picks a method and pays. The administrators get a notice of the paid lead, the feed keeps the request, the payment and the refund. A new sum keeps the link; a lead refused or without a sum closes it, and the money already paid returns to the client. The page is `@Leads/payment.html.twig` in the site design; the feature needs `adzercms/payments` with a payment module
 - `OwnerPayments` of `adzercms/payments`: several payments of one record. Any of them pays the record and cancels the other pending ones, an extra payment and a payment of a withdrawn record return to the payer, the withdrawal of a record returns the money in one transaction with it. The shop and the requests go through it
@@ -80,7 +81,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 - The page builder shows the settings of the page beside the canvas while nothing is selected and saves them with the page; the title and the path of a page of a project change there too. `PageForm::settings()` and `PageForm::change()` of `adzercms/pages` give and take the settings of a page
 - An update by the module operation enables the modules that new versions of the enabled ones require
 - The letter about a new lead carries the details of its subject; the lead window loads htmx at its first opening, not with the page
-- The shop, the extension catalog and the template catalog give their pages breadcrumbs: `BreadcrumbList` data, links on a product and on the publishing guide; `breadcrumb_list()` of the core makes the data from the links in a template. The extension catalog is a page of the site design with an item in the site menu
+- The shop, the extension catalog and the template catalog give their pages breadcrumbs: `BreadcrumbList` data, links on a product and on the publishing guide; `trail_schema()` of the core makes the data from the links in a template, on the home page the `WebSite` and `Organization` of the brand. The extension catalog is a page of the site design with an item in the site menu
 
 - An update, a module operation and a refresh ask the pages of the site before the switch to the new build: a page that starts to answer with a server error returns the site to the previous version
 

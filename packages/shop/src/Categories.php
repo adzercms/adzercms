@@ -91,6 +91,23 @@ final readonly class Categories
         return array_intersect_key($all, $shown);
     }
 
+    /**
+     * @param array<int, Category> $shown
+     *
+     * @return array<int, Category>
+     */
+    public function nested(array $shown, ?Category $category): array
+    {
+        $nested = array_filter($shown, static fn (Category $one): bool => $one->getParent() === $category);
+        $only = 1 === \count($nested) ? $nested[array_key_first($nested)] : null;
+        if (null === $only || (null !== $category && $this->em->getRepository(Product::class)->count(['category' => $category, 'active' => true]) > 0)) {
+            return $nested;
+        }
+        $deeper = $this->nested($shown, $only);
+
+        return [] === $deeper ? $nested : $deeper;
+    }
+
     public function save(?Category $category, string $name, ?Category $parent = null): Category|Refusal
     {
         $name = trim($name);

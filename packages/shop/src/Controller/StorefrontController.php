@@ -101,7 +101,7 @@ final class StorefrontController extends AbstractController
         $route = null === $id ? self::PAGE : self::CATEGORY;
         $shown = $this->categories->showcase();
         $category = null === $id ? null : $shown[$id] ?? throw $this->createNotFoundException();
-        $nested = array_filter($shown, static fn (Category $nested): bool => $nested->getParent() === $category);
+        $nested = $this->categories->nested($shown, $category);
         $kept = $this->filters->accept($request->query->all(), [(int) $id => $category] + $nested);
         $values = $kept[(int) $id];
 

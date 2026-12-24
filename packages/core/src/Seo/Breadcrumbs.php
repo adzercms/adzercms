@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Core\Seo;
 
 use AdzerCMS\Core\Setting\Brand;
+use AdzerCMS\Core\Site\Home;
 use AdzerCMS\Core\Site\Hosts;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Attribute\AsTwigFunction;
@@ -29,25 +30,36 @@ final readonly class Breadcrumbs
     public function trail(array $links): array
     {
         $current = $this->urls->getContext();
+        $home = ['name' => $this->brand->title(), 'url' => Hosts::url($this->hosts->target(Hosts::SITE, $current) ?? $current, Home::PATH)];
 
-        return [['name' => $this->brand->title(), 'url' => Hosts::url($this->hosts->target(Hosts::SITE, $current) ?? $current, '/')], ...$links];
+        return [$home, ...array_values(array_filter($links, static fn (array $link): bool => $link['url'] !== $home['url']))];
     }
 
     /**
-     * @param list<Link> $trail
+     * @param non-empty-list<Link> $trail
      *
-     * @return array<string, mixed>
+     * @return non-empty-list<array<string, mixed>>
      */
-    #[AsTwigFunction('breadcrumb_list')]
-    public static function schema(array $trail): array
+    #[AsTwigFunction('trail_schema')]
+    public function schema(array $trail): array
     {
+        if (\count($trail) > 1) {
+            return [[
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => array_map(
+                    static fn (array $link, int $index): array => ['@type' => 'ListItem', 'position' => $index + 1, 'name' => $link['name'], 'item' => $link['url']],
+                    $trail,
+                    array_keys($trail),
+                ),
+            ]];
+        }
+
+        [['name' => $name, 'url' => $url]] = $trail;
+        $organization = ['@id' => $url.'#organization'];
+
         return [
-            '@type' => 'BreadcrumbList',
-            'itemListElement' => array_map(
-                static fn (array $link, int $index): array => ['@type' => 'ListItem', 'position' => $index + 1, 'name' => $link['name'], 'item' => $link['url']],
-                $trail,
-                array_keys($trail),
-            ),
+            ['@type' => 'WebSite', '@id' => $url.'#website', 'name' => $name, 'url' => $url, 'publisher' => $organization],
+            array_filter(['@type' => 'Organization', ...$organization, 'name' => $name, 'url' => $url, 'logo' => $this->brand->logo()]),
         ];
     }
 }

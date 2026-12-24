@@ -1483,6 +1483,18 @@
         <target>Подвал сайта</target>
       </segment>
     </unit>
+    <unit id="core.setting.home">
+      <segment>
+        <source>core.setting.home</source>
+        <target>Главная страница сайта</target>
+      </segment>
+    </unit>
+    <unit id="core.setting.home_path">
+      <segment>
+        <source>core.setting.home_path</source>
+        <target>Страница с адресом «/»</target>
+      </segment>
+    </unit>
     <unit id="core.setting.icon">
       <segment>
         <source>core.setting.icon</source>

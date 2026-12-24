@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace AdzerCMS\Pages\Controller\Admin;
 
 use AdzerCMS\Contracts\Refusal;
+use AdzerCMS\Contracts\Ui\Badge;
 use AdzerCMS\Core\Account\Role;
+use AdzerCMS\Core\Seo\PageMap;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\Fragment;
 use AdzerCMS\Core\Ui\Order;
@@ -42,6 +44,7 @@ final class SiteController extends AbstractController
         private readonly PageForm $form,
         private readonly BlockRows $blocks,
         private readonly Site $site,
+        private readonly PageMap $map,
     ) {
     }
 
@@ -114,7 +117,14 @@ final class SiteController extends AbstractController
             Column::plain(PageForm::PUBLISHED, t('pages.field.published')),
         ], PageForm::TITLE, t('pages.empty'), order: Order::of(self::ORDER, 'p.position', 'p.id'));
 
-        $rows = array_map(fn (Page $page): array => ['id' => $page->getId(), 'title' => $this->site->title($page), 'path' => $page->getPath(), 'published' => $page->isPublished()], $this->pages->ordered());
+        $home = $this->map->home();
+        $rows = array_map(fn (Page $page): array => [
+            'id' => $page->getId(),
+            'title' => $this->site->title($page),
+            'path' => $page->getPath(),
+            'published' => $page->isPublished(),
+            'replaced' => null === $home || Page::ROOT !== $page->getPath() ? null : Badge::idle(t('pages.page.replaced', ['page' => $home->label])),
+        ], $this->pages->ordered());
 
         return ['table' => $table, 'rows' => $table->rows($rows)];
     }

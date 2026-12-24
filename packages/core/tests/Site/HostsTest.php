@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Core\Tests\Site;
 
 use AdzerCMS\Core\Seo\Indexing;
+use AdzerCMS\Core\Site\Home;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Core\Tests\SplitHosts;
@@ -36,6 +37,18 @@ final class HostsTest extends SchemaTestCase
         self::assertSame(self::SITE.'/guide', $urls->generate('fixture_guide'));
         self::assertSame('/vault/7', $urls->generate('fixture_vault', ['id' => 7]));
         self::assertSame('/robots.txt', $urls->generate(Indexing::ROBOTS));
+    }
+
+    #[Group('ACMS-UI-0225')]
+    public function testChosenHomeAnswersAtTheRootOfTheSiteHostOnly(): void
+    {
+        $this->configure([Home::NAME => 'fixture_guide']);
+
+        $this->client->request('GET', self::SITE.'/');
+        self::assertResponseIsSuccessful();
+        $this->client->request('GET', self::CABINET.'/');
+        self::assertResponseRedirects(self::SITE.'/', 301);
+        self::assertSame(self::SITE.'/', self::service(UrlGeneratorInterface::class)->generate('fixture_guide'));
     }
 
     /** @return iterable<string, array{string, int}> */

@@ -48,8 +48,10 @@ use AdzerCMS\Core\Security\UserChecker;
 use AdzerCMS\Core\Security\UserProvider;
 use AdzerCMS\Core\Session\Logins;
 use AdzerCMS\Core\Setting\Brand;
+use AdzerCMS\Core\Site\Home;
 use AdzerCMS\Core\Site\Hosts;
-use AdzerCMS\Core\Site\HostUrls;
+use AdzerCMS\Core\Site\SiteMatcher;
+use AdzerCMS\Core\Site\SiteUrls;
 use AdzerCMS\Core\Site\TrustedHosts;
 use AdzerCMS\Core\Text\Texts;
 use AdzerCMS\Core\Ui\Column;
@@ -251,8 +253,10 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
 
         if ($container->hasDefinition(self::ROUTER)) {
             $router = $container->getDefinition(self::ROUTER);
-            $router->replaceArgument(2, ['generator_class' => HostUrls::class] + $router->getArgument(2));
-            $container->getDefinition(self::REQUEST_CONTEXT)->addMethodCall('setParameter', [Hosts::PARAMETER, new Reference(Hosts::class)]);
+            $router->replaceArgument(2, ['generator_class' => SiteUrls::class, 'matcher_class' => SiteMatcher::class] + $router->getArgument(2));
+            $container->getDefinition(self::REQUEST_CONTEXT)
+                ->addMethodCall('setParameter', [Hosts::PARAMETER, new Reference(Hosts::class)])
+                ->addMethodCall('setParameter', [Home::PARAMETER, new Reference(Home::class)]);
         }
 
         if (!$container->hasDefinition(self::IMPORTMAP_READER)) {

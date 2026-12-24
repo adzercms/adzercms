@@ -7,6 +7,7 @@ namespace AdzerCMS\Core\Seo;
 use AdzerCMS\Contracts\Seo\Page;
 use AdzerCMS\Contracts\Seo\Pages;
 use AdzerCMS\Contracts\Seo\PageSet;
+use AdzerCMS\Core\Site\Home;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -18,13 +19,30 @@ final readonly class PageMap
         #[AutowireIterator(Pages::class)]
         private iterable $declarations,
         private UrlGeneratorInterface $urls,
+        private Home $home,
     ) {
     }
 
     /** @return list<Page> */
     public function all(): array
     {
-        return array_merge(...array_map(static fn (Page|PageSet $declared): array => $declared instanceof PageSet ? ($declared->all)() : [$declared], $this->declared()));
+        $pages = array_merge(...array_map(static fn (Page|PageSet $declared): array => $declared instanceof PageSet ? ($declared->all)() : [$declared], $this->declared()));
+        $home = $this->home();
+
+        return null === $home ? $pages : array_values(array_filter($pages, fn (Page $page): bool => $page->route === $home->route || [] !== $page->parameters || $this->path($page) !== $this->path($home)));
+    }
+
+    public function home(): ?Page
+    {
+        $route = $this->home->route();
+
+        return null === $route ? null : array_find($this->single(), static fn (Page $page): bool => $page->route === $route);
+    }
+
+    /** @return list<Page> */
+    public function single(): array
+    {
+        return array_values(array_filter($this->declared(), static fn (Page|PageSet $declared): bool => $declared instanceof Page && [] === $declared->parameters));
     }
 
     /** @param array<string, mixed> $parameters */

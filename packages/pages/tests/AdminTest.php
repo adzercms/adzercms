@@ -6,6 +6,7 @@ namespace AdzerCMS\Pages\Tests;
 
 use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Core\Seo\Indexing;
+use AdzerCMS\Core\Site\Home;
 use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Browser;
 use AdzerCMS\Core\Tests\Configuration;
@@ -22,6 +23,7 @@ use AdzerCMS\Pages\Repository\PageBlockRepository;
 use AdzerCMS\Pages\Repository\PageHeadRepository;
 use AdzerCMS\Pages\Repository\PageRepository;
 use AdzerCMS\Pages\Tests\Fixture\Lounge;
+use AdzerCMS\Shop\Controller\StorefrontController;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\DomCrawler\Crawler;
@@ -41,6 +43,33 @@ final class AdminTest extends SchemaTestCase
     {
         parent::setUp();
         $this->admin();
+    }
+
+    #[Group('ACMS-PAGE-0003')]
+    #[Group('ACMS-PAGE-0017')]
+    #[Group('ACMS-UI-0225')]
+    #[Group('ACMS-US-0071')]
+    public function testPageOfAnotherModuleChosenAsHomeReplacesThePageAtTheRoot(): void
+    {
+        $root = new Page('Welcome', Page::ROOT);
+        $root->edit('Welcome', Page::ROOT, null, true, null);
+        $this->em->persist($root);
+        $this->em->flush();
+        $this->configure([Indexing::NAME => '1']);
+        self::assertSame(['Welcome', '/', '✓'], self::cells($this->fragment(self::LIST), 0));
+
+        $this->configure([Home::NAME => StorefrontController::PAGE]);
+        self::assertSame(
+            ['Welcome', '/ '.self::phrase(t('pages.page.replaced', ['page' => t('shop.storefront.title')])), '✓'],
+            self::cells($this->fragment(self::LIST), 0),
+        );
+        $home = $this->client->request('GET', '/');
+        self::assertSame(self::phrase('shop.storefront.title'), $home->filter('h1')->text());
+        $this->client->request('GET', '/sitemap.xml');
+        self::assertSame(1, substr_count((string) $this->client->getResponse()->getContent(), '<loc>http://localhost/</loc>'));
+
+        $this->configure([Home::NAME => Home::PATH]);
+        self::assertSame('Welcome', $this->client->request('GET', '/')->filter('h1')->text());
     }
 
     #[Group('ACMS-CORE-1096')]

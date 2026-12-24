@@ -8,7 +8,6 @@ use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Type;
 use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Core\Seo\Breadcrumbs;
-use AdzerCMS\Core\Setting\Brand;
 use AdzerCMS\Core\Setting\Values;
 use AdzerCMS\Core\Text\FieldText;
 use AdzerCMS\Core\Text\TextValues;
@@ -29,7 +28,6 @@ final readonly class Site
         private Blocks $blocks,
         private PageBlockRepository $repository,
         private PageRepository $pages,
-        private Brand $brand,
         private UrlGeneratorInterface $urls,
         private Pictures $pictures,
         private Breadcrumbs $breadcrumbs,
@@ -48,7 +46,7 @@ final readonly class Site
             'header' => !$page->isHeaderHidden(),
             'footer' => !$page->isFooterHidden(),
             'tabs' => $this->tabs($page),
-            'schema' => array_values(array_filter([...$this->page($page), ...$view['schema']])),
+            'schema' => [...$this->breadcrumbs->schema($this->breadcrumbs->trail([['name' => $this->label($page), 'url' => $this->url($page)]])), ...$view['schema']],
         ] + $view;
     }
 
@@ -129,22 +127,6 @@ final readonly class Site
         $card = $page->getCard();
 
         return null === $card ? null : $this->urls->generate(PageController::CARD, ['name' => basename($card, Photos::EXTENSION)], UrlGeneratorInterface::ABSOLUTE_URL);
-    }
-
-    /** @return list<array<string, mixed>> */
-    private function page(Page $page): array
-    {
-        if (Page::ROOT !== $page->getPath()) {
-            return [Breadcrumbs::schema($this->breadcrumbs->trail([['name' => $this->label($page), 'url' => $this->url($page)]]))];
-        }
-        $root = $this->urls->generate(PageController::ROOT, [], UrlGeneratorInterface::ABSOLUTE_URL);
-
-        $organization = ['@id' => $root.'#organization'];
-
-        return [
-            ['@type' => 'WebSite', '@id' => $root.'#website', 'name' => $this->brand->title(), 'url' => $root, 'publisher' => $organization],
-            array_filter(['@type' => 'Organization', ...$organization, 'name' => $this->brand->title(), 'url' => $root, 'logo' => $this->brand->logo()]),
-        ];
     }
 
     /**

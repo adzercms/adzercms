@@ -385,6 +385,12 @@
         <target>Delete the page «{title}» with its blocks?</target>
       </segment>
     </unit>
+    <unit id="pages.page.replaced">
+      <segment>
+        <source>pages.page.replaced</source>
+        <target>The home page is {page}</target>
+      </segment>
+    </unit>
     <unit id="pages.page.title">
       <segment>
         <source>pages.page.title</source>

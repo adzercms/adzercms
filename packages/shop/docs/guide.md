@@ -14,6 +14,8 @@ You can also install the modules [from the console](../../../docs/modules.md#ena
 
 "Products" and "Orders" appear in the menu of the admin area, and the links "Shop" and "Cart" appear at the top of the site.
 
+If your whole site is a shop, make the catalog its home page. Open "Settings", then "General", choose "Shop" in the "Home page of the site" field and save. Now a buyer sees the products as soon as the site opens. The old links to the shop keep working: the site opens the home page for them.
+
 ## Start taking orders
 
 Right after the installation nobody can place an order: the buyer sees "The shop takes no orders now" in the cart. The site does not know yet how you hand products over and how you take money. Turn on at least one way to receive an order and at least one way to pay.
@@ -45,6 +47,8 @@ A product always belongs to a category, so begin with the category.
 To take a product off the site for a while, uncheck "Active". The description, the photos and the price are kept. The "Delete" button erases the product for good, but its name and price stay in the old orders.
 
 Products go on the site in the same order as in your list. To change the order, drag a row within its category. The site does not delete a category that has products or subcategories: move or delete them first.
+
+The site shows links to the categories above the products. If all the products are inside one category, for example "Clothes", the buyer sees the links to its subcategories instead: "T-shirts", "Trousers".
 
 Once a day the site counts the sales of the last year and marks the best-selling products as "Popular".
 

@@ -81,7 +81,7 @@ final readonly class KnowledgeBase
     }
 
     /**
-     * @param list<Link> $trail
+     * @param non-empty-list<Link> $trail
      *
      * @return list<array<string, mixed>>
      */
@@ -99,6 +99,6 @@ final readonly class KnowledgeBase
                 'publisher' => array_filter(['@type' => 'Organization', 'name' => $this->brand->title(), 'logo' => $this->brand->logo()]),
             ], static fn (mixed $value): bool => null !== $value && '' !== $value);
 
-        return [$page, Breadcrumbs::schema($trail)];
+        return [$page, ...$this->breadcrumbs->schema($trail)];
     }
 }

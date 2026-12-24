@@ -1,2 +1,2 @@
-{% include '@Theme/_schema.html.twig' with {schema: [breadcrumb_list(trail)]} only %}
+{% include '@Theme/_schema.html.twig' with {schema: trail_schema(trail)} only %}
 <div class="prose">{{ guide.html|raw }}</div>

@@ -6,8 +6,10 @@ namespace AdzerCMS\Core\Site;
 
 use Symfony\Component\Routing\Generator\CompiledUrlGenerator;
 
-final class HostUrls extends CompiledUrlGenerator
+final class SiteUrls extends CompiledUrlGenerator
 {
+    private const HOME = [['text', Home::PATH]];
+
     /**
      * @param array<mixed> $variables
      * @param array<mixed> $defaults
@@ -21,6 +23,9 @@ final class HostUrls extends CompiledUrlGenerator
     {
         $hosts = $this->context->getParameter(Hosts::PARAMETER);
         $role = $defaults[Hosts::ROLE] ?? null;
+        if (Hosts::SITE === $role && [] === $variables && $this->home($name)) {
+            $tokens = self::HOME;
+        }
         $target = $hosts instanceof Hosts ? $hosts->target(\is_string($role) ? $role : null, $this->context) : null;
         if (null === $target) {
             return parent::doGenerate($variables, $defaults, $requirements, $tokens, $parameters, $name, $referenceType, $hostTokens, $requiredSchemes);
@@ -33,5 +38,12 @@ final class HostUrls extends CompiledUrlGenerator
         } finally {
             $this->context = $own;
         }
+    }
+
+    private function home(string $name): bool
+    {
+        $home = $this->context->getParameter(Home::PARAMETER);
+
+        return $home instanceof Home && $home->route() === $name;
     }
 }

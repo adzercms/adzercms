@@ -11,6 +11,7 @@ use AdzerCMS\Core\Entity\Text;
 use AdzerCMS\Core\Seo\Indexing;
 use AdzerCMS\Core\Seo\IndexNow;
 use AdzerCMS\Core\Seo\PageMap;
+use AdzerCMS\Core\Site\Home;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\HttpAnswers;
 use AdzerCMS\Core\Tests\SchemaTestCase;
@@ -89,7 +90,7 @@ final class IndexingTest extends SchemaTestCase
         };
         $declaration = $this->createStub(Pages::class);
         $declaration->method('pages')->willReturn([new PageSet('fixture_shelf', static fn (): array => self::fail('the set is listed'), $find, ['fixture_shelf_file'], [Text::class])]);
-        $pages = new PageMap([$declaration], self::service(UrlGeneratorInterface::class));
+        $pages = new PageMap([$declaration], self::service(UrlGeneratorInterface::class), self::service(Home::class));
 
         self::assertNull($pages->of('fixture_guide'));
         self::assertNull($pages->of('fixture_shelf', ['name' => 'other']));

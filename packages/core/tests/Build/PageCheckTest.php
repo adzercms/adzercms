@@ -10,6 +10,7 @@ use AdzerCMS\Core\Build\Builds;
 use AdzerCMS\Core\Kernel;
 use AdzerCMS\Core\Module\Registry;
 use AdzerCMS\Core\Seo\PageMap;
+use AdzerCMS\Core\Site\Home;
 use AdzerCMS\Core\Site\Hosts;
 use AdzerCMS\Core\Site\PageCheck;
 use AdzerCMS\Core\Tests\ModuleSuite;
@@ -99,7 +100,7 @@ final class PageCheckTest extends SchemaTestCase
         });
         $urls = self::service(UrlGeneratorInterface::class);
 
-        $check = new PageCheck(self::service(HttpKernelInterface::class, 'kernel'), new PageMap([$pages], $urls), self::service(Entries::class), self::service(Hosts::class), $urls);
+        $check = new PageCheck(self::service(HttpKernelInterface::class, 'kernel'), new PageMap([$pages], $urls, self::service(Home::class)), self::service(Entries::class), self::service(Hosts::class), $urls);
 
         self::assertSame([self::BROKEN => 'http://localhost/shelf/tales'], $check->failing());
     }

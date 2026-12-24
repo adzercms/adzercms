@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Shop\Tests;
 
 use AdzerCMS\Core\Seo\Indexing;
+use AdzerCMS\Core\Site\Home;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\Queries;
 use AdzerCMS\Core\Ui\Money;
@@ -101,6 +102,47 @@ final class StorefrontTest extends ShopTestCase
             $this->client->request('GET', self::SHOP.'/category/'.$id);
             self::assertResponseStatusCodeSame(404);
         }
+    }
+
+    #[Group('ACMS-SHOP-0203')]
+    #[Group('ACMS-US-0042')]
+    public function testOnlyCategoryOfALevelGivesWayToNestedOnes(): void
+    {
+        $travel = $this->category('Походные', 2, $this->mugs);
+        $steel = $this->category('Стальные', 3, $travel);
+        $glass = $this->category('Стеклянные', 4, $travel);
+        $this->product($steel, 'Термокружка', '900');
+        $this->product($glass, 'Бокал', '400');
+        $links = fn (string $address): array => $this->arrive($address)->filter('nav.tabs a')->each(static fn (Crawler $link): string => $link->text());
+
+        self::assertSame(['Стальные', 'Стеклянные'], $links(self::SHOP));
+        self::assertSame(['Стальные', 'Стеклянные'], $links(self::SHOP.'/category/'.$this->mugs->getId()));
+
+        $this->product($this->em->find(Category::class, $this->mugs->getId()) ?? self::fail('the category is gone'), 'Кружка', '300');
+        self::assertSame(['Походные'], $links(self::SHOP), 'a category with products beside its only nested one links to it');
+
+        $this->product($this->category('Чашки', 5), 'Чашка', '200');
+        self::assertSame(['Кружки', 'Чашки'], $links(self::SHOP));
+    }
+
+    #[Group('ACMS-SEO-0031')]
+    #[Group('ACMS-SEO-0038')]
+    #[Group('ACMS-UI-0225')]
+    #[Group('ACMS-US-0071')]
+    public function testShopChosenAsHomeIsDescribedAsHomeAndLeavesTheCrumbs(): void
+    {
+        $this->configure([Home::NAME => StorefrontController::PAGE]);
+        $mug = $this->product($this->mugs, 'Кружка', '300');
+        foreach (range(1, StorefrontController::SIZE) as $number) {
+            $this->product($this->mugs, 'Кружка '.$number, '100', position: $number + 1);
+        }
+
+        $page = $this->arrive('/');
+        self::assertSame(['CollectionPage', 'WebSite', 'Organization'], array_column(self::graph($page), '@type'));
+        self::assertSame('/?page=2', $page->filter('.pager a')->last()->attr('href'));
+
+        [, $trail] = self::graph($this->arrive('/shop/'.$mug->getId()));
+        self::assertSame([[2, self::absolute('shop_category', ['id' => $this->mugs->getId()])], [3, self::absolute('shop_product', ['id' => $mug->getId()])]], self::links($trail));
     }
 
     #[Group('ACMS-SHOP-0007')]
