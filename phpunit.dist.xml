@@ -125,6 +125,10 @@
         <testsuite name="Realtime">
             <directory>packages/realtime/tests</directory>
         </testsuite>
+        <testsuite name="Referrals">
+            <directory>packages/referrals/tests</directory>
+            <file>packages/core/tests/Schema/MigrationsTest.php</file>
+        </testsuite>
         <testsuite name="Sber">
             <directory>packages/sber/tests</directory>
         </testsuite>

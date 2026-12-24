@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "53cd720a661c32815fccdb55b8015caa",
+    "content-hash": "30af8b7a3cd5895b569921f9ff7bc3de",
     "packages": [
         {
             "name": "adzercms/admin",
@@ -2046,6 +2046,79 @@
                 "realtime",
                 "symfony",
                 "websocket"
+            ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "adzercms/referrals",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/referrals",
+                "reference": "cfe9051e902bc605797886b53e36f35ca01df493"
+            },
+            "require": {
+                "adzercms/contracts": "^1.0",
+                "adzercms/core": "^1.0",
+                "adzercms/theme-implementation": "^1.0",
+                "doctrine/dbal": "^4.5",
+                "doctrine/migrations": "^3.9",
+                "doctrine/orm": "^3.7",
+                "php": ">=8.4",
+                "symfony/dependency-injection": "7.4.*",
+                "symfony/event-dispatcher": "7.4.*",
+                "symfony/framework-bundle": "7.4.*",
+                "symfony/http-foundation": "7.4.*",
+                "symfony/http-kernel": "7.4.*",
+                "symfony/routing": "7.4.*",
+                "symfony/security-http": "7.4.*",
+                "symfony/translation": "7.4.*",
+                "symfony/translation-contracts": "^3.7"
+            },
+            "require-dev": {
+                "adzercms/admin": "^1.0",
+                "adzercms/cabinet": "^1.0"
+            },
+            "suggest": {
+                "adzercms/cabinet": "the account the link is given in and the sign-up it leads to"
+            },
+            "type": "adzercms-module",
+            "extra": {
+                "adzercms": {
+                    "bundle": "AdzerCMS\\Referrals\\ReferralsBundle",
+                    "description": {
+                        "ru": "Пользователь приглашает друзей своей ссылкой и видит, кто по ней пришёл и сколько принесли вознаграждения сайта"
+                    },
+                    "categories": [
+                        "marketing"
+                    ],
+                    "title": {
+                        "en": "Referral program",
+                        "ru": "Реферальная программа"
+                    }
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "AdzerCMS\\Referrals\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Users invite friends by a link of their own and see who has come by it and what the rewards of the site have brought",
+            "keywords": [
+                "adzercms",
+                "invite",
+                "loyalty",
+                "referral",
+                "symfony"
             ],
             "transport-options": {
                 "symlink": true,
@@ -19288,6 +19361,7 @@
         "adzercms/payments": 20,
         "adzercms/posts": 20,
         "adzercms/realtime": 20,
+        "adzercms/referrals": 20,
         "adzercms/sber": 20,
         "adzercms/sber-id": 20,
         "adzercms/shop": 20,

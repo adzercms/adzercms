@@ -10,6 +10,7 @@ use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Account\ContactOutcome;
 use AdzerCMS\Core\Account\Password;
 use AdzerCMS\Core\Account\Registration;
+use AdzerCMS\Core\Account\RegistrationLink;
 use AdzerCMS\Core\Account\Status;
 use AdzerCMS\Core\Entity\Confirmation;
 use AdzerCMS\Core\Entity\MailChange;
@@ -24,12 +25,14 @@ use AdzerCMS\Core\Repository\UserRepository;
 use AdzerCMS\Core\Ui\Entries;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 use function Symfony\Component\Clock\now;
 
 final readonly class ConfirmationService
 {
+    /** @param iterable<RegistrationLink> $registrationLinks */
     public function __construct(
         private UserRepository $users,
         private ConfirmationRepository $confirmations,
@@ -37,6 +40,8 @@ final readonly class ConfirmationService
         private Confirmations $secrets,
         private Notifier $notifier,
         private Registration $registration,
+        #[AutowireIterator(RegistrationLink::class)]
+        private iterable $registrationLinks,
         private UserPasswordHasherInterface $hasher,
         private Entries $entries,
         private EntityManagerInterface $em,
@@ -96,7 +101,7 @@ final readonly class ConfirmationService
 
         return self::outcome(null === $known
             ? $this->notifier->contact($contact, CoreEvent::Registration, [
-                'url' => $this->link(CabinetEntry::RegisterConfirm, $token),
+                'url' => $this->link(CabinetEntry::RegisterConfirm, $token, array_merge(...array_map(static fn (RegistrationLink $link): array => $link->parameters(), [...$this->registrationLinks]))),
                 'minutes' => Kind::Link->minutes(),
             ])
             : $this->notifier->contact($contact, CoreEvent::RegistrationKnown, [
@@ -448,9 +453,10 @@ final readonly class ConfirmationService
         return $this->users->findOneBy([ContactKind::Phone === $kind ? 'phone' : 'email' => $contact]);
     }
 
-    private function link(CabinetEntry $entry, string $token): Secret
+    /** @param array<string, string> $params */
+    private function link(CabinetEntry $entry, string $token, array $params = []): Secret
     {
-        return new Secret($this->url($entry, ['token' => $token]));
+        return new Secret($this->url($entry, ['token' => $token] + $params));
     }
 
     /** @param array<string, string> $params */

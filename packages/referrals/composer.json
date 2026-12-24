@@ -1,0 +1,59 @@
+{
+    "name": "adzercms/referrals",
+    "type": "adzercms-module",
+    "description": "Users invite friends by a link of their own and see who has come by it and what the rewards of the site have brought",
+    "keywords": [
+        "adzercms",
+        "symfony",
+        "referral",
+        "invite",
+        "loyalty"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4",
+        "adzercms/contracts": "^1.0",
+        "adzercms/core": "^1.0",
+        "adzercms/theme-implementation": "^1.0",
+        "doctrine/dbal": "^4.5",
+        "doctrine/migrations": "^3.9",
+        "doctrine/orm": "^3.7",
+        "symfony/dependency-injection": "7.4.*",
+        "symfony/event-dispatcher": "7.4.*",
+        "symfony/framework-bundle": "7.4.*",
+        "symfony/http-foundation": "7.4.*",
+        "symfony/http-kernel": "7.4.*",
+        "symfony/routing": "7.4.*",
+        "symfony/security-http": "7.4.*",
+        "symfony/translation": "7.4.*",
+        "symfony/translation-contracts": "^3.7"
+    },
+    "require-dev": {
+        "adzercms/admin": "^1.0",
+        "adzercms/cabinet": "^1.0"
+    },
+    "suggest": {
+        "adzercms/cabinet": "the account the link is given in and the sign-up it leads to"
+    },
+    "autoload": {
+        "psr-4": {
+            "AdzerCMS\\Referrals\\": "src/"
+        }
+    },
+    "extra": {
+        "adzercms": {
+            "bundle": "AdzerCMS\\Referrals\\ReferralsBundle",
+            "description": {
+                "ru": "Пользователь приглашает друзей своей ссылкой и видит, кто по ней пришёл и сколько принесли вознаграждения сайта"
+            },
+            "categories": ["marketing"],
+            "title": {
+                "en": "Referral program",
+                "ru": "Реферальная программа"
+            }
+        },
+        "branch-alias": {
+            "dev-main": "1.0.x-dev"
+        }
+    }
+}

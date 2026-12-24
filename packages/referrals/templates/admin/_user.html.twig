@@ -1,0 +1,12 @@
+{% if inviter %}
+    <div class="info-item">
+        <span class="info-label">{{ 'referrals.inviter'|trans }}</span>
+        <span class="info-value"><a href="{{ admin('user', {id: inviter.id}) }}">{{ login(inviter) }}</a></span>
+    </div>
+{% endif %}
+{% if invited %}
+    <div class="info-item">
+        <span class="info-label">{{ 'referrals.count'|trans }}</span>
+        <span class="info-value">{{ invited }}</span>
+    </div>
+{% endif %}

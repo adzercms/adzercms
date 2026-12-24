@@ -62,6 +62,7 @@ You can use your own admin panel, account area and theme instead of the default 
 | Customer account in a Telegram mini app | `telegram-app` |
 | Support requests with files and a knowledge base | `support` |
 | Mailing to chosen users by email, SMS and bots | `mailing` |
+| Users invite friends by a link of their own, and a shop module or your own one rewards them for it | `referrals` |
 | Notifications from a bot in Telegram and MAX | `telegram-bot`, `max-bot` |
 | Posts about new records of the site in your Telegram and MAX channels and in your VK community | `posts`, `telegram-channel`, `max-channel`, `vk-community` |
 | Sending SMS through SMSPilot and MTS Marketolog | `sms-pilot`, `mts-marketolog` |

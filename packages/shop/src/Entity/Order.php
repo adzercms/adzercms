@@ -195,6 +195,11 @@ class Order
         return $this->status;
     }
 
+    public function isSold(): bool
+    {
+        return OrderStatus::Cancelled !== $this->status && ($this->paid || OrderStatus::Done === $this->status);
+    }
+
     public function getArrived(): \DateTimeImmutable
     {
         return $this->arrived;

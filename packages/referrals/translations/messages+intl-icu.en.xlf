@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="en">
+  <file id="messages.en">
+    <unit id="referrals.column.name">
+      <segment>
+        <source>referrals.column.name</source>
+        <target>Name</target>
+      </segment>
+    </unit>
+    <unit id="referrals.column.since">
+      <segment>
+        <source>referrals.column.since</source>
+        <target>Signed up</target>
+      </segment>
+    </unit>
+    <unit id="referrals.copy">
+      <segment>
+        <source>referrals.copy</source>
+        <target>Copy the link</target>
+      </segment>
+    </unit>
+    <unit id="referrals.count">
+      <segment>
+        <source>referrals.count</source>
+        <target>Invited</target>
+      </segment>
+    </unit>
+    <unit id="referrals.earned">
+      <segment>
+        <source>referrals.earned</source>
+        <target>Earned</target>
+      </segment>
+    </unit>
+    <unit id="referrals.empty">
+      <segment>
+        <source>referrals.empty</source>
+        <target>Nobody has signed up by your link yet</target>
+      </segment>
+    </unit>
+    <unit id="referrals.invited">
+      <segment>
+        <source>referrals.invited</source>
+        <target>Invited users</target>
+      </segment>
+    </unit>
+    <unit id="referrals.inviter">
+      <segment>
+        <source>referrals.inviter</source>
+        <target>Invited by</target>
+      </segment>
+    </unit>
+    <unit id="referrals.link">
+      <segment>
+        <source>referrals.link</source>
+        <target>Your link</target>
+      </segment>
+    </unit>
+    <unit id="referrals.title">
+      <segment>
+        <source>referrals.title</source>
+        <target>Invites</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

@@ -422,6 +422,7 @@ To run your code when something has happened to an order, listen to an event:
 - `OrderPaid` — the order is paid
 - `OrderCancelled` — the order is cancelled
 - `OrderResumed` — a cancelled order is back in work. This happens if the owner has changed the order status, or if the buyer has paid after the cancellation. In the second case `OrderPaid` comes next
+- `SaleChanged` — the order has become sold or is no longer sold, `$event->order->isSold()` tells which. An order is sold once it is paid, and with payment on receipt once it is handed over. Give a reward for a purchase on this event and take it back if the order is no longer sold: a cancellation, a payment taken back or a handed over order returned to work all come here
 
 A listener works in the same transaction as the order. If an error happens in the listener, the change of the order isn't saved either.
 

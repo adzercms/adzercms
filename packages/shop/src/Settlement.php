@@ -49,6 +49,7 @@ final readonly class Settlement
                 return false;
             }
             $cancelled = OrderStatus::Cancelled === $order->getStatus();
+            $sold = $order->isSold();
             $order->settle($resume);
             if (OrderStatus::Cancelled === $order->getStatus()) {
                 return false;
@@ -60,6 +61,7 @@ final readonly class Settlement
                 $order->stage(OrderStatus::Done);
             }
             $this->events->dispatch(new OrderPaid($order));
+            $this->tell($order, $sold);
 
             return true;
         });
@@ -68,18 +70,22 @@ final readonly class Settlement
     public function stage(Order $order, OrderStatus $status): void
     {
         $cancelled = OrderStatus::Cancelled === $order->getStatus();
+        $sold = $order->isSold();
         $order->stage($status);
         if ($cancelled) {
             $this->events->dispatch(new OrderResumed($order));
         }
+        $this->tell($order, $sold);
     }
 
     public function revoke(Order $order): void
     {
         $this->em->wrapInTransaction(function () use ($order): void {
             $this->em->refresh($order, LockMode::PESSIMISTIC_WRITE);
+            $sold = $order->isSold();
             $order->unsettle();
             $this->wait($order);
+            $this->tell($order, $sold);
         });
     }
 
@@ -114,10 +120,12 @@ final readonly class Settlement
                     return false;
                 }
                 $repeated = OrderStatus::Cancelled === $order->getStatus();
+                $sold = $order->isSold();
                 $order->cancel($returned);
                 if (!$repeated) {
                     $this->events->dispatch(new OrderCancelled($order));
                 }
+                $this->tell($order, $sold);
 
                 return true;
             });
@@ -131,6 +139,13 @@ final readonly class Settlement
         }
 
         return $written || $outcome instanceof Refusal ? $outcome : null;
+    }
+
+    private function tell(Order $order, bool $sold): void
+    {
+        if ($order->isSold() !== $sold) {
+            $this->events->dispatch(new SaleChanged($order));
+        }
     }
 
     private function wait(Order $order): void

@@ -1,0 +1,18 @@
+{% extends '@Theme/panel.html.twig' %}
+
+{% block title %}{{ 'referrals.title'|trans }}{% endblock %}
+
+{% block page %}
+<div class="section">
+    <div class="section-head">
+        <h3>{{ 'referrals.link'|trans }}</h3>
+        <div class="card-actions">
+            {% include '@Theme/_copy.html.twig' with {target: '.onboard', label: 'referrals.copy'|trans} only %}
+        </div>
+    </div>
+    {% for term in terms %}<p class="muted">{{ term|trans }}</p>{% endfor %}
+    <textarea class="onboard" rows="2" readonly aria-label="{{ 'referrals.link'|trans }}">{{ link }}</textarea>
+</div>
+
+{% include '@Referrals/cabinet/_invited.html.twig' %}
+{% endblock %}

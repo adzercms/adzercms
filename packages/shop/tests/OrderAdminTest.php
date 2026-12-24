@@ -34,6 +34,7 @@ use AdzerCMS\Shop\Payment\OnReceiptWay;
 use AdzerCMS\Shop\Payment\Purchase;
 use AdzerCMS\Shop\Place\Places;
 use AdzerCMS\Shop\Receipt;
+use AdzerCMS\Shop\SaleChanged;
 use AdzerCMS\Shop\Settlement;
 use AdzerCMS\Shop\Tests\Fixture\Weights;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -336,6 +337,28 @@ final class OrderAdminTest extends ShopTestCase
         }
 
         self::assertSame([[OrderCancelled::class, OrderStatus::Cancelled, true], [OrderResumed::class, OrderStatus::New, true]], $told);
+    }
+
+    #[Group('ACMS-SHOP-0266')]
+    public function testSaleIsToldToModulesOnceAtEachTurn(): void
+    {
+        $told = [];
+        self::service(EventDispatcherInterface::class, 'event_dispatcher')->addListener(SaleChanged::class, static function (SaleChanged $changed) use (&$told): void {
+            $told[] = $changed->order->isSold();
+        });
+
+        $received = $this->order('Анна', OnReceiptWay::KEY);
+        foreach ([OrderStatus::InProgress, OrderStatus::Done, OrderStatus::Done, OrderStatus::InProgress, OrderStatus::Done, OrderStatus::Cancelled, OrderStatus::Cancelled, OrderStatus::New] as $status) {
+            self::assertNotInstanceOf(Refusal::class, self::service(Orders::class)->stage($received, $status));
+        }
+        self::assertSame([true, false, true, false], $told, 'an order with payment on receipt is sold once handed over');
+
+        $told = [];
+        $online = $this->order('Борис', OnlineWay::KEY, OrderStatus::AwaitingPayment);
+        self::service(Settlement::class)->pay($online);
+        self::service(Settlement::class)->stage($online, OrderStatus::InProgress);
+        self::service(Settlement::class)->revoke($online);
+        self::assertSame([true, false], $told, 'a payment taken back undoes the sale');
     }
 
     #[Group('ACMS-SHOP-0148')]

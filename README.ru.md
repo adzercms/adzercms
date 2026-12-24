@@ -62,6 +62,7 @@ composer create-project adzercms/skeleton my-site --stability=dev
 | Личный кабинет в мини-приложении Telegram | `telegram-app` |
 | Обращения в поддержку с файлами и база знаний | `support` |
 | Рассылка выбранным пользователям по почте, SMS и через ботов | `mailing` |
+| Пользователь приглашает друзей своей ссылкой, а модуль магазина или ваш собственный начисляет ему за это вознаграждение | `referrals` |
 | Уведомления от бота в Telegram и MAX | `telegram-bot`, `max-bot` |
 | Посты о новых записях сайта в ваших каналах Telegram и MAX и в сообществе ВКонтакте | `posts`, `telegram-channel`, `max-channel`, `vk-community` |
 | Отправка SMS через SMSPilot и МТС Маркетолог | `sms-pilot`, `mts-marketolog` |

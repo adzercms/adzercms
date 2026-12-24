@@ -6,6 +6,9 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- `adzercms/referrals`: a user invites friends by a link of the account area. Whoever signs up after following it, also by the letter opened on another device, stays with the inviter for good. The Invites section shows the link, the terms, the people who have signed up and what each of them has brought; the page of a user in the admin panel names the inviter. The rewards are of the modules that implement `Reward`, the section appears with the first of them
+- `SaleChanged` event of `adzercms/shop`: an order has become sold or is no longer sold, `Order::isSold()` tells which. An order with payment on receipt is sold once it is handed over, a cancellation or a payment taken back undoes the sale
+- `RegistrationLink` of the core: a module adds its parameters to the sign-up link of the letter, so that what the visitor has come with reaches the browser the letter is opened in
 - `Decided` event of the core moderation: a module hears of the operator's decision on a record of another module in the transaction of the decision, an exception of the listener takes the decision back
 - `Places::CATALOG_HEAD` of `adzercms/shop`: a place of modules above the catalog on the shop page and on the pages of categories, as for a banner. A change of the filters leaves it as it is
 - Files of a record in the core: a record that implements `PhotoRecord` names its columns with photos, and `StaleFiles` deletes a photo or an attachment once the edit that took it off the record is committed; a rolled back edit keeps the file. The `FileGone` event lets a module delete what it has made of the file. `SentPhotos` reads the photo field of a form: the kept photos in their order, the new ones after them, the limit

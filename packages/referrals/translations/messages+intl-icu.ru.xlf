@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="ru">
+  <file id="messages.ru">
+    <unit id="referrals.column.name">
+      <segment>
+        <source>referrals.column.name</source>
+        <target>Имя</target>
+      </segment>
+    </unit>
+    <unit id="referrals.column.since">
+      <segment>
+        <source>referrals.column.since</source>
+        <target>Дата регистрации</target>
+      </segment>
+    </unit>
+    <unit id="referrals.copy">
+      <segment>
+        <source>referrals.copy</source>
+        <target>Скопировать ссылку</target>
+      </segment>
+    </unit>
+    <unit id="referrals.count">
+      <segment>
+        <source>referrals.count</source>
+        <target>Приглашено</target>
+      </segment>
+    </unit>
+    <unit id="referrals.earned">
+      <segment>
+        <source>referrals.earned</source>
+        <target>Заработано</target>
+      </segment>
+    </unit>
+    <unit id="referrals.empty">
+      <segment>
+        <source>referrals.empty</source>
+        <target>По вашей ссылке пока никто не зарегистрировался</target>
+      </segment>
+    </unit>
+    <unit id="referrals.invited">
+      <segment>
+        <source>referrals.invited</source>
+        <target>Приглашённые</target>
+      </segment>
+    </unit>
+    <unit id="referrals.inviter">
+      <segment>
+        <source>referrals.inviter</source>
+        <target>Кто пригласил</target>
+      </segment>
+    </unit>
+    <unit id="referrals.link">
+      <segment>
+        <source>referrals.link</source>
+        <target>Ваша ссылка</target>
+      </segment>
+    </unit>
+    <unit id="referrals.title">
+      <segment>
+        <source>referrals.title</source>
+        <target>Приглашения</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>
