@@ -34,7 +34,7 @@
     <unit id="opotopo.guide.key">
       <segment>
         <source>opotopo.guide.key</source>
-        <target>Open https://opotopo.com/profile/developers, create a key with the permissions to write and remove listings and upload files, and copy it into the “Seller API key” field</target>
+        <target>Open https://opotopo.com/en/profile/developers, press “+ API key”, tick the “Edit listings” permission and copy the key into the “Seller API key” field</target>
       </segment>
     </unit>
     <unit id="opotopo.setting.key">

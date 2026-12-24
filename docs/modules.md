@@ -161,7 +161,9 @@ BANK_MODULE=TBankBusiness
 
 ## Sell on OPOTOPO
 
-The `opotopo` module publishes the products of the site as listings on the [OPOTOPO](https://opotopo.com) marketplace. The module creates a listing for every new product. If you change a product on the site, the listing changes too, and if you delete the product, the listing is archived.
+The `opotopo` module puts the goods of the site on the [OPOTOPO](https://opotopo.com/en) marketplace as listings: the modules and themes of the `extensions` catalog and the goods of [modules you've written yourself](module-development/opotopo.md). It doesn't send the products of the `shop` module.
+
+The module creates a listing for every new item. If you change the item on the site, the listing changes too. If you delete the item or turn off its module, the listing goes to the archive.
 
 ```sh
 printf '%s' "$OPOTOPO_KEY" | bin/console adzercms:setting opotopo.key --stdin
@@ -169,11 +171,13 @@ bin/console adzercms:setting opotopo.organization "$OPOTOPO_ORGANIZATION_ID"
 bin/console adzercms:setting opotopo.publish 1
 ```
 
-- `opotopo.key` is a key from the "For developers" section of your OPOTOPO account. The permissions the key needs are listed on the settings page of the module and in the [PHP client guide](https://opotopo.com/en/knowledge/developers/klient-na-php)
+- `opotopo.key` is a key from the ["API and MCP"](https://opotopo.com/en/profile/developers) section of your OPOTOPO account with the "Edit listings" permission
 - `opotopo.organization` is the organization you sell on behalf of. If you don't set one, the seller is the organization that owns the key, or the owner of a personal key
-- `opotopo.publish` publishes the listings at once. If you switch this setting off, new listings stay drafts, and you have to publish them on OPOTOPO
+- `opotopo.publish` publishes the listings at once. While this setting is off, new listings stay drafts. If you turn it on later, the site publishes the drafts too
 
-The [scheduler](installation.md#scheduler) sends the products to the marketplace once an hour. If OPOTOPO doesn't accept a product, the output of the job shows the reason, and with the `support` module the reason also gets into the daily to-do list of the operators.
+OPOTOPO publishes goods only with a photo and an address. Add the address to your OPOTOPO account on the ["Addresses" tab](https://opotopo.com/en/profile/settings?tab=addresses).
+
+The [scheduler](installation.md#scheduler) sends the changes to the marketplace once an hour. If you change the key or the organization, the site sends all items again. If OPOTOPO doesn't accept an item, the output of the job shows the reason, and with the `support` module the reason also gets into the daily to-do list of the operators.
 
 ## A module for one site
 

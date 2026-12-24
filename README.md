@@ -73,7 +73,7 @@ You can use your own admin panel, account area and theme instead of the default 
 | PDF documents | `dompdf` |
 | A builder where users make sites of their own | `builder-projects` |
 | A catalog of modules and themes like the one on adzercms.com | `extensions` |
-| Publishing the products of the site as listings on OPOTOPO | `opotopo` |
+| Listings on OPOTOPO for the goods of your own modules and of the catalog of modules | `opotopo` |
 
 The package `adzercms/<name>` is in the directory `packages/<name>`. Besides the modules of the table, there are:
 

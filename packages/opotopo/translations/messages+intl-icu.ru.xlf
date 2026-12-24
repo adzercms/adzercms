@@ -34,7 +34,7 @@
     <unit id="opotopo.guide.key">
       <segment>
         <source>opotopo.guide.key</source>
-        <target>Откройте https://opotopo.com/profile/developers, создайте ключ с разрешениями записи и снятия объявлений и загрузки файлов и скопируйте его в поле «Ключ Seller API»</target>
+        <target>Откройте https://opotopo.com/profile/developers, нажмите «+ API-ключ», отметьте разрешение «Правка объявлений» и скопируйте ключ в поле «Ключ Seller API»</target>
       </segment>
     </unit>
     <unit id="opotopo.setting.key">

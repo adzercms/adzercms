@@ -8,11 +8,14 @@ use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Opotopo\GitDigest;
 use AdzerCMS\Opotopo\ItemDigest;
+use AdzerCMS\Opotopo\ItemRegistry;
 use AdzerCMS\Opotopo\OpotopoSettings;
 use AdzerCMS\Opotopo\Tests\Fixture\ShelfCatalog;
 use AdzerCMS\Support\DigestLine;
+use Opotopo\SellerApi\Sync\ItemState;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Filesystem\Filesystem;
@@ -23,6 +26,8 @@ final class ExportTest extends SchemaTestCase
     use Marketplace;
 
     private const CATEGORY = '0199a000-0000-7000-8000-00000000c001';
+    private const DROPPED = '0199a000-0000-7000-8000-00000000d004';
+    private const TAKEN = '0199a000-0000-7000-8000-00000000d002';
     private const REPOSITORY = 'https://git.example.test/acme/shop.git';
     private const SETTINGS = '/admin/settings/modules/opotopo';
 
@@ -64,6 +69,42 @@ final class ExportTest extends SchemaTestCase
         self::assertSame('created 0, updated 1, unchanged 1, archived 1', trim($job->getDisplay()));
         self::assertSame(['B-2'], array_column(self::items($this->synced[1]['body']), 'sku'));
         self::assertSame([$this->ads['A-1']], $this->archived);
+    }
+
+    #[Group('ACMS-US-0038')]
+    #[Group('ACMS-OTO-0011')]
+    public function testListingsOfGoneCatalogAreArchivedExceptItemsTakenByAnotherCatalog(): void
+    {
+        $this->ads['B-2'] = self::TAKEN;
+        self::shelf()->rows = ['b' => ['sku' => 'B-2', 'title' => 'Blog module', 'price' => '900.00', 'category' => self::CATEGORY]];
+        $items = self::service(ItemRegistry::class);
+        $items->load('gone');
+        $items->save('gone', new ItemState('b', 'B-2', self::TAKEN, 'sent', null, null, null));
+        $items->save('gone', new ItemState('d', 'D-4', self::DROPPED, 'sent', null, null, null));
+
+        $job = self::command('adzercms:opotopo');
+
+        self::assertSame(Command::SUCCESS, $job->execute([]), $job->getDisplay());
+        self::assertSame('created 0, updated 1, unchanged 0, archived 2', trim($job->getDisplay()));
+        self::assertSame([self::DROPPED], $this->archived);
+        self::assertSame([ShelfCatalog::NAME], $items->catalogs());
+    }
+
+    #[Group('ACMS-US-0038')]
+    #[Group('ACMS-OTO-0012')]
+    #[TestWith([OpotopoSettings::KEY, 'other-key'])]
+    #[TestWith([OpotopoSettings::ORGANIZATION, '0199a000-0000-7000-8000-00000000a002'])]
+    #[TestWith([OpotopoSettings::PUBLISH, '0'])]
+    public function testUnchangedItemsGoAgainOnceSellerOrPublicationChanges(string $setting, string $value): void
+    {
+        self::shelf()->rows = ['b' => ['sku' => 'B-2', 'title' => 'Blog module', 'price' => '900.00', 'category' => self::CATEGORY]];
+        self::assertSame(Command::SUCCESS, self::command('adzercms:opotopo')->execute([]));
+
+        $this->configure([$setting => $value]);
+        $job = self::command('adzercms:opotopo');
+
+        self::assertSame(Command::SUCCESS, $job->execute([]), $job->getDisplay());
+        self::assertSame('created 0, updated 1, unchanged 0, archived 0', trim($job->getDisplay()));
     }
 
     #[Group('ACMS-US-0038')]

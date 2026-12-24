@@ -47,8 +47,14 @@ final readonly class Export
             static fn (int $millis) => Clock::get()->sleep($millis / self::MILLIS),
         );
 
+        $catalogs = $this->named();
+        // ACMS-OTO-0011
+        if (null === $catalog) {
+            $catalogs = array_fill_keys(array_diff($this->items->catalogs(), array_keys($catalogs)), new WithdrawnCatalog()) + $catalogs;
+        }
+
         $report = (new Synchronizer($client, new FileUploader($client, $this->files, $factory), $this->items, self::BATCH))
-            ->run($this->named(), $catalog, $full);
+            ->run($catalogs, $catalog, $full);
         $this->items->sources($report->gitSources);
         foreach ($this->followers as $follower) {
             $follower->synced($client);

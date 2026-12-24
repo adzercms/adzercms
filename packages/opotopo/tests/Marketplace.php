@@ -102,6 +102,7 @@ trait Marketplace
             $sku = \is_string($item['sku'] ?? null) ? $item['sku'] : self::fail('an item without sku');
             $created = !isset($this->ads[$sku]);
             $this->ads[$sku] ??= $this->id();
+            $this->archived = array_values(array_diff($this->archived, [$this->ads[$sku]]));
             $results[] = ['sku' => $sku, 'advertisementId' => $this->ads[$sku], 'created' => $created] + ($this->refusals[$sku] ?? [])
                 + (isset($item['packageGitSource'], $this->gitSources[$sku]) ? ['packageGitSource' => $this->gitSources[$sku]] : []);
         }

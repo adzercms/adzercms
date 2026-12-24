@@ -1619,7 +1619,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/opotopo",
-                "reference": "508e4d985361efddfca832393470a2a6a16a74a8"
+                "reference": "f143ec1ba3155b97a297c6c1e4bf065ea8a8e622"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1634,6 +1634,7 @@
                 "symfony/clock": "7.4.*",
                 "symfony/console": "7.4.*",
                 "symfony/dependency-injection": "7.4.*",
+                "symfony/event-dispatcher": "7.4.*",
                 "symfony/filesystem": "7.4.*",
                 "symfony/http-client": "7.4.*",
                 "symfony/http-client-contracts": "^3.7",

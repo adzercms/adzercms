@@ -25,6 +25,17 @@ final class ItemRegistry implements ItemStore, ResetInterface
     {
     }
 
+    /** @return list<string> */
+    public function catalogs(): array
+    {
+        return array_values(array_filter($this->em->createQuery(\sprintf('SELECT DISTINCT i.catalog FROM %s i', Item::class))->getSingleColumnResult(), is_string(...)));
+    }
+
+    public function resend(): void
+    {
+        $this->em->createQuery(\sprintf('UPDATE %s i SET i.fingerprint = NULL', Item::class))->execute();
+    }
+
     /** @return array<string, ItemState> */
     public function load(string $catalog): array
     {
