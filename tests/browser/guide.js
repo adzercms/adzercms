@@ -132,7 +132,7 @@ const steadied = (page) => Promise.all(page.frames().map((frame) => frame.evalua
             .replace(/(?<!\d)\d{4}(?=-\d{5}(?!\d))/g, String(moment.getFullYear()))
             .replace(/(?<=©.*)\d{4}(?!\d|–)/, String(moment.getFullYear()))
             .replace(/^\s*\d{1,2}:\d{2}(\s[AP]M)?\s*$/, time)
-            .replace(/(?<!\d)\d{1,2}:\d{2}:\d{2}(\s[AP]M)?(?!\d)/g, (_, half) => moment.toLocaleTimeString(locale, half ? {} : { hourCycle: 'h23' }))
+            .replace(/(?<![\dA-F:])\d{1,2}:\d{2}:\d{2}(\s[AP]M)?(?![\d:])/g, (_, half) => moment.toLocaleTimeString(locale, half ? {} : { hourCycle: 'h23' }))
             .replace(/\d{2}[./]\d{2}[./]\d{4}(?:(,\s)\d{1,2}:\d{2}(?:\s[AP]M)?)?/g, (_, separator) => day + (separator ? separator + time : ''))
             .replaceAll(window.origin, 'https://example.com')
             .replaceAll(host, 'example.com');
