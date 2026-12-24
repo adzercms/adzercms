@@ -16,6 +16,7 @@ use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Place\Places;
 use AdzerCMS\Shop\Products;
 use AdzerCMS\Shop\Tests\Fixture\Buttons;
+use AdzerCMS\Shop\Tests\Fixture\PriceLimit;
 use AdzerCMS\Shop\Tests\Fixture\Weights;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -259,6 +260,11 @@ final class StorefrontTest extends ShopTestCase
         self::assertCount(1, $page->filter('input[name="part"]'));
 
         $parts = static fn (Crawler $page): array => $page->filter('input[name="part"]')->each(static fn (Crawler $part): ?string => $part->attr('value'));
+        self::service(PriceLimit::class, PriceLimit::FIRST)->ready = true;
+        $weights->place = Places::CATALOG;
+        self::assertSame(['card'], $parts($this->arrive(self::SHOP.'?limit[sort]=cheap')), 'an order alone is not a condition');
+        $category = (int) $this->mugs->getId();
+        self::assertSame([Places::CATALOG.' '.$category, 'card'], $parts($this->arrive(self::SHOP.'/category/'.$category.'?limit[upto]=400')));
         $weights->place = Places::CART;
         self::assertSame([Places::CART.' '], $parts($this->arrive(self::SHOP.'/cart')));
         $weights->place = Places::CART_HEAD;

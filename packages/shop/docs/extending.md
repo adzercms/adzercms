@@ -99,6 +99,7 @@ Return simple values from `stored()`: numbers, strings and arrays. Get them with
 
 A module can show a block of its own on a page of the shop. How to do it is described in [Show a block on a page of the site](../../../docs/module-development/admin-and-account.md#show-a-block-on-a-page-of-the-site) of the module guide. A constant of the `Places` class sets the place of the block:
 
+- `CATALOG` — next to the conditions the buyer has chosen in the catalog filters. While no conditions are chosen, the block isn't shown
 - `PRODUCT` — on the product page between the description and the price, `PRODUCT_AFTER` — at the bottom of the product page
 - `PRODUCT_GALLERY` — in the gallery, after the product photos. For example, you can show a video or a 3D model here. Pass `label`, the name of the frame, and `thumbnail`, the address of a small picture, to the template: a site design needs them for the button that opens the frame. If there is no picture, pass `null`
 - `PRODUCT_BUY` — next to the "Add to cart" button
@@ -114,6 +115,13 @@ A module can show a block of its own on a page of the shop. How to do it is desc
 - `ProductSchema` adds properties to the JSON-LD markup that search engines use to show the product. Properties the shop has already filled in can't be changed
 
 `ProductCards`, `ProductActions` and `ProductRows` get all the products of the page at once. Load the data for all of them with one query, not with a separate query for each product.
+
+### Pick products of the catalog
+
+If your module needs products outside the catalog page, for example for a letter about new products, take them from the `Products` service:
+
+- `selection($categories, $values)` returns a query for the products on sale. `$categories` is a list of category IDs, `null` means the whole shop. `$values` are the filter conditions, get them from `CatalogFilters::accept()`. You can add your own conditions to the query by the same rules as in the `narrow()` method
+- `ranked($ids)` returns the products on sale in the same order as their IDs in the list
 
 ### Use the templates of the shop
 

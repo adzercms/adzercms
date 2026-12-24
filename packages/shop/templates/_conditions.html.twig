@@ -1,1 +1,2 @@
 {% include '@Theme/_tabs.html.twig' with {tabs: conditions|map(condition => {label: condition.label|trans ~ ' ×', href: condition.url, active: true, select: table.id})|merge([{label: 'shop.filter.reset', href: action, active: false, select: table.id}])} only %}
+{% if conditions %}{% for part in fragments(constant('AdzerCMS\\Shop\\Place\\Places::CATALOG'), category.id|default(null)) %}{% include part.template with part.context only %}{% endfor %}{% endif %}

@@ -114,6 +114,18 @@ final readonly class Products
     }
 
     /**
+     * @param list<int>|null       $categories
+     * @param array<string, Value> $values
+     */
+    public function selection(?array $categories = null, array $values = []): QueryBuilder
+    {
+        $builder = $this->shown(categories: $categories);
+        $this->filters->narrow($builder, $values);
+
+        return $builder;
+    }
+
+    /**
      * @param list<int>|null $ids
      * @param list<int>|null $categories
      *
@@ -122,6 +134,20 @@ final readonly class Products
     public function active(?array $ids = null, ?array $categories = null): array
     {
         return self::filled(self::placed($this->shown($ids, $categories)))->getResult();
+    }
+
+    /**
+     * @param list<int> $ids
+     *
+     * @return list<Product>
+     */
+    public function ranked(array $ids): array
+    {
+        $ranks = array_flip($ids);
+        $products = [] === $ids ? [] : $this->active($ids);
+        usort($products, static fn (Product $left, Product $right): int => $ranks[(int) $left->getId()] <=> $ranks[(int) $right->getId()]);
+
+        return $products;
     }
 
     /**
