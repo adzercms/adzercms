@@ -146,25 +146,9 @@ class Product implements Placed, TranslatedRecord
         return $this->lowest;
     }
 
-    public function was(): ?string
-    {
-        $regular = array_map(
-            static fn (Variant $variant): string => $variant->getPrice(),
-            array_values(array_filter($this->getVariants(), fn (Variant $variant): bool => 0 === Money::compare($variant->current(), $this->lowest))),
-        );
-        $price = [] === $regular ? $this->price ?? $this->lowest : array_reduce($regular, Money::least(...), $regular[0]);
-
-        return 1 === Money::compare($price, $this->lowest) ? $price : null;
-    }
-
     public function isPopular(): bool
     {
         return $this->popular;
-    }
-
-    public function isPriceFrom(): bool
-    {
-        return null !== $this->variants->findFirst(fn (int $key, Variant $variant): bool => 0 !== Money::compare($variant->current(), $this->lowest));
     }
 
     public function change(Category $category, string $name, ?string $description, bool $active): void

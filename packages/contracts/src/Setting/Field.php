@@ -9,10 +9,13 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 
 final readonly class Field
 {
+    public bool $zoned;
+
     /**
      * @param array<array-key, TranslatableInterface>|\Closure(): array<array-key, TranslatableInterface> $choices
      * @param list<Scheme>                                                                                $schemes
      * @param list<Field>                                                                                 $fields
+     * @param (\Closure(string): string)|null                                                             $inherited
      */
     public function __construct(
         public string $name,
@@ -25,13 +28,16 @@ final readonly class Field
         public ?Page $page = null,
         public array $schemes = [],
         public array $fields = [],
-        public bool $zoned = false,
+        bool $zoned = false,
         public ?self $main = null,
+        public bool $zoneOnly = false,
+        private ?\Closure $inherited = null,
     ) {
+        $this->zoned = $zoned || $zoneOnly;
         if ((Type::Rows === $type) === ([] === $fields) || [] !== array_filter($fields, static fn (Field $field): bool => !$field->type->cell())) {
             throw new \LogicException(\sprintf('setting key %s: only a group of rows declares fields, each of a single value type', $name));
         }
-        if ($zoned && (null !== $group || Type::Secret === $type || Type::Container === $type)) {
+        if ($this->zoned && (null !== $group || Type::Secret === $type || Type::Container === $type)) {
             throw new \LogicException(\sprintf('setting key %s: credentials are the same in every zone of the site', $name));
         }
     }
@@ -45,6 +51,12 @@ final readonly class Field
     public function choices(): array
     {
         return $this->choices instanceof \Closure ? ($this->choices)() : $this->choices;
+    }
+
+    // ACMS-CORE-1345
+    public function inherited(string $value): string
+    {
+        return null === $this->inherited ? $value : ($this->inherited)($value);
     }
 
     public function prefixed(string $prefix): self
@@ -61,6 +73,8 @@ final readonly class Field
             $this->schemes,
             $this->fields,
             $this->zoned,
+            zoneOnly: $this->zoneOnly,
+            inherited: $this->inherited,
         );
     }
 
@@ -76,6 +90,7 @@ final readonly class Field
             schemes: $this->schemes,
             fields: $this->fields,
             main: $this,
+            inherited: $this->inherited,
         );
     }
 

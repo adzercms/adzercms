@@ -25,7 +25,7 @@ final readonly class OwnPoints implements PickupPoints
         return new Field(self::NAME, t('shop.setting.points'), Type::Rows, fields: [
             new Field(self::ADDRESS, t('shop.setting.point_address')),
             new Field(self::HOURS, t('shop.setting.point_hours')),
-        ]);
+        ], zoned: true);
     }
 
     public function points(): array

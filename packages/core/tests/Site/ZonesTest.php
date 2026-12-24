@@ -14,6 +14,7 @@ use AdzerCMS\Core\Notice\Notifier;
 use AdzerCMS\Core\Notice\QuietHours;
 use AdzerCMS\Core\Seo\Indexing;
 use AdzerCMS\Core\Setting\Brand;
+use AdzerCMS\Core\Setting\Catalog;
 use AdzerCMS\Core\Setting\Language;
 use AdzerCMS\Core\Site\Hosts;
 use AdzerCMS\Core\Site\Zones;
@@ -130,6 +131,15 @@ final class ZonesTest extends SchemaTestCase
         self::assertSame(['Мост', 'Мост'], $titles());
 
         self::assertSame(Command::INVALID, $save->execute(['name' => Field::key(Brand::THEME, 'en'), 'value' => 'dark']), 'a field without the mark has one value for the site');
+    }
+
+    #[Group('ACMS-CORE-1344')]
+    public function testFieldOfZonesAloneIsNoSettingOfTheMainSite(): void
+    {
+        $field = new Field('fixture.currency', t('Currency'), zoneOnly: true);
+
+        self::assertSame([], Catalog::main([$field]));
+        self::assertSame(['fixture.currency@en'], array_column(Catalog::at([$field], 'en'), 'name'));
     }
 
     #[Group('ACMS-CORE-1319')]

@@ -12,6 +12,7 @@ You can write a module of your own for the `adzercms/shop` shop: add a filter to
 |---|---|
 | Add a filter or a sort order to the catalog | [`Catalog\CatalogFilter`](#catalog-filters) |
 | Show prices of your own instead of the prices of the shop, such as prices in dollars | [`Sale\PriceList`](#price-lists) |
+| Tell the shop the rate of a currency | [`Sale\CurrencyRates`](#the-rate-of-a-currency) |
 | Lower the prices of products for everyone, as in a sale | [`Sale\ProductDiscount`](#product-discounts) |
 | Give a discount that depends on the whole cart, such as "10% off from 3 pieces" | [`Sale\CartDiscount`](#cart-discounts) |
 | Give a discount the buyer turns on in the order form, such as a promo code | [`Sale\OrderDiscount`](#order-discounts) |
@@ -85,11 +86,28 @@ public function expression(QueryBuilder $products): string
 
 If you leave a product or a variant out of the answer of `prices()`, the buyer can't add it to the cart and reads that it has no price yet.
 
+### Keep the prices in a table
+
+Suppose your module keeps the dollar prices in its own table, and the owner has raised the price of a mug from ₽3,000 to ₽3,300. The price in dollars has to change too. Implement `Sale\StoredPriceList` instead of `PriceList`: it has a fourth method, `recount($tags, $product)`. The shop calls it each time it recounts its own prices — a product is saved, a sale starts or ends, and once a night. Save your new prices in this method and return the number of products whose price has changed.
+
+- `$tags` holds the [price tags](#product-discounts) with the regular prices in rubles
+- `$product` is the product the administrator has saved. When it is `null`, the shop recounts all the products
+- To apply the sales to your prices, put your price into each tag by `$tag->at('30', 'USD')` and pass the tags to `of()` of the `Sale\Discounts` class. It returns the prices with a discount under the keys of the tags
+- To get the price of a product from the prices of its variants, call `Price::lowest()`
+
+When your prices change for a reason of your own, such as a new rate, call `recount()` of the `Sale\Prices` class.
+
+### The rate of a currency
+
+The shop itself also has sums in rubles, such as the price of delivery. If the owner hasn't set the price of delivery for the address with dollars, the shop converts the one in rubles. For that your module implements `Sale\CurrencyRates`: its `rate('USD')` method returns how many rubles one dollar costs, or `null` if you don't know the rate. Without a rate the shop doesn't offer paid delivery at this address.
+
+In your own module call `into('USD', '3000')` of the `Sale\Exchange` class: it converts rubles by this rate and rounds the sum up to a whole dollar.
+
 ## Product discounts
 
 `ProductDiscount` lowers the prices of products for all visitors. For example, the owner of a shop gives 20% off all mugs until Sunday, and a mug for $30 costs $24. The buyer sees the new price, the old one crossed out next to it and "−20%". A catalog filter "under $25" finds this mug, and the sort order by price uses $24 too.
 
-The `prices()` method gets a list of price tags. A price tag is a product or, if the product has variants, one of its variants: a T-shirt of sizes S and M has two tags. A tag gives the IDs of the product, the variant and the category — `$tag->product`, `$tag->variant`, `$tag->category` — and the regular price, `$tag->price`. Return an array: the key is `$tag->key()`, the value is the new price. Leave out the tags without a discount.
+The `prices()` method gets a list of price tags. A price tag is a product or, if the product has variants, one of its variants: a T-shirt of sizes S and M has two tags. A tag gives the IDs of the product, the variant and the category — `$tag->product`, `$tag->variant`, `$tag->category` — and the regular price, `$tag->price`, with its currency, `$tag->currency`. The currency is not always the ruble: a module with [prices of its own](#price-lists) asks for discounts on them too, so take a percent of the price, not a fixed sum. Return an array: the key is `$tag->key()`, the value is the new price. Leave out the tags without a discount.
 
 ```php
 return [$tag->key() => Money::percent($tag->price, '80')];
@@ -168,7 +186,7 @@ Several modules can change the same position. The shop then takes the lowest `li
 `ProductSection` adds a section with fields to the product page in the admin panel. You can also add fields to each variant of the product.
 
 - `key()` returns the name of the section. Field names in the template start with it: `stock[quantity]`
-- `panel($form)` returns the title of the section, the template with fields and the variables for the template. Put the fields for variants into a separate template and set it in `row`
+- `panel($form)` returns the title of the section, the template with fields and the variables for the template. Put the fields for variants into a separate template and set it in `row`. A field that belongs next to the price of the product goes into one more template, set it in `price`. If the module has only such fields, leave out the title and the template of the section
 - `check($form)` checks what the administrator has entered. Return an array of errors where the key is the field name. If there are no errors, return an empty array
 - `save($form, $variants)` saves the data of the section. The product and your data are saved in one transaction: if `save()` fails, the product stays as it was too
 - `stored($product)` returns the data of the section that is in the database now

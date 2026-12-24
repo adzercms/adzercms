@@ -73,7 +73,7 @@ final class ProductAdminTest extends ShopTestCase
         $product = $this->only();
         self::assertSame('500.00', $product->getPrice());
         self::assertSame([], self::variants($product));
-        self::assertFalse($product->isPriceFrom());
+        self::assertSame(self::phrase(Money::rubles('500')), trim(self::cell($this->arrive(self::LIST), 'Кружка', self::phrase('shop.column.price'))->text()));
     }
 
     #[Group('ACMS-SHOP-0317')]

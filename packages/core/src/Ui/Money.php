@@ -50,9 +50,9 @@ final class Money
         return 1 === self::compare($value, '0');
     }
 
-    public static function divide(string $amount, int $parts): string
+    public static function divide(string $amount, int|string $divisor): string
     {
-        return bcdiv(self::numeric($amount), (string) $parts, self::SCALE);
+        return bcdiv(self::numeric($amount), self::numeric((string) $divisor), self::SCALE);
     }
 
     public static function divideToWhole(string $amount, string $divisor): int

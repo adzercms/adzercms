@@ -15,6 +15,7 @@ use AdzerCMS\Shop\Sale\SaleRule;
 use AdzerCMS\Shop\Tests\Fixture\Buttons;
 use AdzerCMS\Shop\Tests\Fixture\Counters;
 use AdzerCMS\Shop\Tests\Fixture\Coupon;
+use AdzerCMS\Shop\Tests\Fixture\Ledger;
 use AdzerCMS\Shop\Tests\Fixture\Passports;
 use AdzerCMS\Shop\Tests\Fixture\PriceLimit;
 use AdzerCMS\Shop\Tests\Fixture\Ration;
@@ -35,6 +36,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $container->services()->set(Board::class)->autoconfigure()->public();
     }
     $container->services()->set(Counters::class)->autoconfigure()->public();
+    $container->services()->set(Ledger::class)->autowire()->autoconfigure()->public();
     $container->services()->set(Passports::class)->autoconfigure()->public();
     $container->services()->set(Shelves::class)->autoconfigure()->public();
     $container->services()->set(Till::class)->autoconfigure()->public();

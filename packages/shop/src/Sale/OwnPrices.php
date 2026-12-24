@@ -20,10 +20,11 @@ final readonly class OwnPrices implements PriceList
         $prices = [];
         foreach ($products as $product) {
             $id = (int) $product->getId();
-            $prices[$id] = new Price($product->lowest(), $product->was(), $product->isPriceFrom());
+            $variants = [];
             foreach ($product->getVariants() as $variant) {
-                $prices[Offer::join($id, $variant->getId())] = new Price($variant->current(), $variant->was());
+                $variants[] = $prices[Offer::join($id, $variant->getId())] = new Price($variant->current(), $variant->was());
             }
+            $prices[$id] = [] === $variants ? Price::under($product->getPrice() ?? $product->lowest(), $product->lowest()) : Price::lowest($variants);
         }
 
         return $prices;

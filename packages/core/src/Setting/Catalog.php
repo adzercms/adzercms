@@ -38,11 +38,19 @@ final readonly class Catalog
             $fields[$field->name] = $field;
         }
 
-        foreach ($this->hosts->zones() as $zone) {
-            $fields += array_column(self::at($fields, $zone), null, 'name');
-        }
+        $zoned = array_merge(...array_map(static fn (string $zone): array => self::at($fields, $zone), $this->hosts->zones()));
 
-        return $fields;
+        return array_column([...self::main($fields), ...$zoned], null, 'name');
+    }
+
+    /**
+     * @param array<array-key, Field> $fields
+     *
+     * @return list<Field>
+     */
+    public static function main(array $fields): array
+    {
+        return array_values(array_filter($fields, static fn (Field $field): bool => !$field->zoneOnly));
     }
 
     /**

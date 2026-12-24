@@ -7,22 +7,29 @@ namespace AdzerCMS\Shop\Tests\Stand;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Shop\Catalog\CatalogFilter;
 use AdzerCMS\Shop\Entity\Variant;
+use AdzerCMS\Shop\Sale\CurrencyRates;
 use AdzerCMS\Shop\Sale\Offer;
 use AdzerCMS\Shop\Sale\Price;
 use AdzerCMS\Shop\Sale\PriceList;
 use Doctrine\ORM\QueryBuilder;
 
-final class Dollars implements PriceList
+final class Dollars implements PriceList, CurrencyRates
 {
     public const string CURRENCY = 'USD';
     private const int RATE = 10;
     private const string VARIANT = 'dollars';
 
     public bool $open = false;
+    public bool $quoted = true;
 
     public function currency(): ?string
     {
         return $this->open ? self::CURRENCY : null;
+    }
+
+    public function rate(string $currency): ?string
+    {
+        return $this->open && $this->quoted && self::CURRENCY === $currency ? (string) self::RATE : null;
     }
 
     public function prices(array $products): array

@@ -129,7 +129,9 @@ final class SettingsController extends AbstractController
         $zone = $this->zones->chosen();
         $zones = array_any($fields, static fn (Field $field): bool => $field->zoned) ? $this->zones->tabs($route, $params) : [];
         $record = $place;
-        if (null !== $zone) {
+        if (null === $zone) {
+            $fields = Catalog::main($fields);
+        } else {
             if ([] === $zones) {
                 throw $this->createNotFoundException();
             }
@@ -159,7 +161,7 @@ final class SettingsController extends AbstractController
             'stored' => $this->form->stored($record, SettingForm::own($fields)),
             'refusals' => null === $saved ? [] : StaleGuard::fields($saved),
             'values' => $this->form->values($fields, $request->request->all('value')),
-            'inherited' => $this->form->inherited($fields),
+            'inherited' => $this->form->inherited($fields, $zone),
             'sections' => $this->form->sections($fields),
             'place' => null === $zone ? $place : null,
         ], new Response(status: null === $saved ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY));

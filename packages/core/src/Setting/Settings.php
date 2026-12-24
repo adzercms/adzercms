@@ -43,6 +43,13 @@ final class Settings implements ResetInterface
         return str_starts_with($value, self::SECRET) ? $this->secrets->decrypt(substr($value, \strlen(self::SECRET))) : $value;
     }
 
+    public function inherited(string $name): bool
+    {
+        $zone = $this->zones->current();
+
+        return null !== $zone && !isset($this->stored()[Field::key($name, $zone)]);
+    }
+
     public function int(string $name, int $default): int
     {
         $value = $this->get($name);

@@ -14,6 +14,7 @@ use AdzerCMS\Core\Setting\Keychain;
 use AdzerCMS\Core\Setting\Settings;
 use AdzerCMS\Core\Setting\Toggle;
 use AdzerCMS\Core\Setting\Values;
+use AdzerCMS\Core\Site\Zones;
 use AdzerCMS\Core\Ui\GuardedSave;
 use AdzerCMS\Core\Ui\Stored;
 use Doctrine\ORM\EntityManagerInterface;
@@ -36,6 +37,7 @@ final class SettingForm
         private readonly Keychain $keychain,
         private readonly EntityManagerInterface $em,
         private readonly GuardedSave $saves,
+        private readonly Zones $zones,
     ) {
     }
 
@@ -206,17 +208,19 @@ final class SettingForm
     /**
      * @param list<Field> $fields
      *
-     * @return array<string, string|TranslatableInterface>
+     * @return array<string, string|TranslatableInterface|list<array<string, string>>>
      */
-    public function inherited(array $fields): array
+    public function inherited(array $fields, ?string $zone): array
     {
         $inherited = [];
         foreach ($fields as $field) {
             if (null !== $field->main) {
-                $value = $this->settings->get($field->main->name);
+                $main = $this->settings->get($field->main->name);
+                $value = $this->zones->within($zone, static fn (): string => $field->inherited($main));
                 $inherited[$field->name] = match ($field->type) {
                     Type::Toggle => (Toggle::tryFrom($value) ?? Toggle::Off)->label(),
                     Type::Choice => $field->choices()[$value] ?? '',
+                    Type::Rows => Values::entries($field, $value),
                     default => $value,
                 };
             }

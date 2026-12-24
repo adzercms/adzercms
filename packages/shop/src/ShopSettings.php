@@ -11,6 +11,8 @@ use AdzerCMS\Contracts\Setting\Type;
 use AdzerCMS\Core\Setting\Settings;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Payments\PaymentService;
+use AdzerCMS\Shop\Sale\Exchange;
+use AdzerCMS\Shop\Sale\ShownPrices;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
 use function Symfony\Component\Clock\now;
@@ -33,6 +35,8 @@ final readonly class ShopSettings implements Owner
         private Settings $settings,
         #[AutowireIterator(PickupPoints::class)]
         private iterable $sources,
+        private ShownPrices $prices,
+        private Exchange $exchange,
         private ?PaymentService $acquiring = null,
         private ?Spending $spending = null,
     ) {
@@ -41,14 +45,14 @@ final readonly class ShopSettings implements Owner
     public function settingFields(): array
     {
         return array_values(array_filter([
-            new Field(self::PICKUP, t('shop.setting.pickup'), Type::Toggle),
+            new Field(self::PICKUP, t('shop.setting.pickup'), Type::Toggle, zoned: true),
             OwnPoints::field(),
-            new Field(self::DELIVERY, t('shop.setting.delivery'), Type::Toggle),
-            new Field(self::DELIVERY_PRICE, t('shop.setting.delivery_price'), Type::Decimal),
-            null === $this->acquiring ? null : new Field(self::ONLINE, t('shop.setting.online'), Type::Toggle),
-            null === $this->spending ? null : new Field(self::BALANCE, t('shop.setting.balance'), Type::Toggle),
-            new Field(self::ON_RECEIPT, t('shop.setting.on_receipt'), Type::Toggle),
-            new Field(self::PAYMENT_DAYS, t('shop.setting.payment_days')),
+            new Field(self::DELIVERY, t('shop.setting.delivery'), Type::Toggle, zoned: true),
+            new Field(self::DELIVERY_PRICE, t('shop.setting.delivery_price'), Type::Decimal, zoned: true, inherited: fn (string $price): string => '' === $price ? '' : Money::plain((string) $this->exchanged($price))),
+            null === $this->acquiring ? null : new Field(self::ONLINE, t('shop.setting.online'), Type::Toggle, zoned: true),
+            null === $this->spending ? null : new Field(self::BALANCE, t('shop.setting.balance'), Type::Toggle, zoned: true),
+            new Field(self::ON_RECEIPT, t('shop.setting.on_receipt'), Type::Toggle, zoned: true),
+            new Field(self::PAYMENT_DAYS, t('shop.setting.payment_days'), zoned: true),
             new Field(self::REGISTRATION, t('shop.setting.registration'), Type::Toggle),
         ]));
     }
@@ -74,7 +78,7 @@ final readonly class ShopSettings implements Owner
     {
         return array_values(array_filter([
             $this->settings->on(self::PICKUP) && [] !== $this->points() ? Receipt::Pickup : null,
-            $this->settings->on(self::DELIVERY) ? Receipt::Delivery : null,
+            $this->settings->on(self::DELIVERY) && null !== $this->delivery() ? Receipt::Delivery : null,
         ]));
     }
 
@@ -85,8 +89,20 @@ final readonly class ShopSettings implements Owner
 
     public function deliveryPrice(): ?string
     {
-        $price = Money::parse($this->settings->get(self::DELIVERY_PRICE));
+        $price = $this->delivery();
 
         return null !== $price && Money::isPositive($price) ? $price : null;
+    }
+
+    private function delivery(): ?string
+    {
+        $price = Money::parse($this->settings->get(self::DELIVERY_PRICE)) ?? '0';
+
+        return $this->settings->inherited(self::DELIVERY_PRICE) ? $this->exchanged($price) : $price;
+    }
+
+    private function exchanged(string $rubles): ?string
+    {
+        return $this->exchange->into($this->prices->currency(), $rubles);
     }
 }

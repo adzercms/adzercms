@@ -15,10 +15,11 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
 final readonly class Prices
 {
-    /** @param iterable<ProductDiscount> $discounts */
+    /** @param iterable<StoredPriceList> $lists */
     public function __construct(
-        #[AutowireIterator(ProductDiscount::class)]
-        private iterable $discounts,
+        private Discounts $discounts,
+        #[AutowireIterator(StoredPriceList::class)]
+        private iterable $lists,
         private EntityManagerInterface $em,
         private EventDispatcherInterface $events,
     ) {
@@ -34,7 +35,8 @@ final readonly class Prices
                 $variants[(int) $row['product_id']][] = $row;
             }
 
-            $prices = $this->discounted(self::tags($products, $variants));
+            $tags = self::tags($products, $variants);
+            $prices = $this->discounts->of($tags);
             $changed = 0;
             $keys = [];
             foreach ($products as $row) {
@@ -45,8 +47,13 @@ final readonly class Prices
                 }
             }
             if ([] !== $keys) {
-                SourceChanges::touch($this->em, Product::class);
                 $this->events->dispatch(new OffersChanged($keys));
+            }
+            foreach ($this->lists as $list) {
+                $changed += $list->recount($tags, $product);
+            }
+            if ($changed > 0) {
+                SourceChanges::touch($this->em, Product::class);
             }
 
             return $changed;
@@ -100,30 +107,6 @@ final readonly class Prices
         }
 
         return $tags;
-    }
-
-    /**
-     * @param array<int|string, PriceTag> $tags
-     *
-     * @return array<int|string, string>
-     */
-    private function discounted(array $tags): array
-    {
-        $listed = array_values($tags);
-        if ([] === $listed) {
-            return [];
-        }
-
-        $prices = [];
-        foreach ($this->discounts as $discount) {
-            foreach ($discount->prices($listed) as $key => $price) {
-                if (Money::isPositive($price) && -1 === Money::compare($price, $prices[$key] ?? $tags[$key]->price)) {
-                    $prices[$key] = Money::normalize($price);
-                }
-            }
-        }
-
-        return $prices;
     }
 
     /**

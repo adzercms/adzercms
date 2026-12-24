@@ -9,8 +9,11 @@ use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Shop\Entity\Category;
 use AdzerCMS\Shop\Entity\Product;
+use AdzerCMS\Shop\Sale\Offer;
 use AdzerCMS\Shop\Sale\Prices;
 use AdzerCMS\Shop\Sale\PriceTag;
+use AdzerCMS\Shop\Sale\ShownPrices;
+use AdzerCMS\Shop\Tests\Fixture\Ledger;
 use AdzerCMS\Shop\Tests\Fixture\PriceLimit;
 use AdzerCMS\Shop\Tests\Stand\Markdown;
 use PHPUnit\Framework\Attributes\Group;
@@ -99,11 +102,11 @@ final class PricesTest extends ShopTestCase
             ['200', '150'],
         )] + $fields);
         self::assertSame([['200.00', '180.00'], ['150.00', '135.00']], $this->listed());
-        self::assertSame(['135.00', '150.00'], [$this->only()->lowest(), $this->only()->was()]);
+        self::assertSame(['135.00', '150.00'], self::shown($this->only()));
 
         $this->edit('/admin/shop/categories/'.$this->goods->getId(), ['name' => 'Товары', 'parent' => '']);
         self::assertSame([['200.00', '200.00'], ['150.00', '150.00']], $this->listed());
-        self::assertSame(['150.00', null], [$this->only()->lowest(), $this->only()->was()]);
+        self::assertSame(['150.00', null], self::shown($this->only()));
     }
 
     #[Group('ACMS-SHOP-0242')]
@@ -127,7 +130,7 @@ final class PricesTest extends ShopTestCase
 
         self::markdown(Markdown::FIRST)->price = null;
         $this->runDailyJob();
-        self::assertSame(['300.00', null], [$this->reread($mug)->lowest(), $this->reread($mug)->was()]);
+        self::assertSame(['300.00', null], self::shown($this->reread($mug)));
         self::assertStringContainsString('<lastmod>2026-08-21', $this->sitemap());
     }
 
@@ -141,6 +144,23 @@ final class PricesTest extends ShopTestCase
         self::markdown(Markdown::FIRST)->price = static fn (PriceTag $tag): string => $price;
 
         self::assertSame(0, self::prices()->recount());
+    }
+
+    #[Group('ACMS-SHOP-0332')]
+    public function testPriceListWithStoredPricesIsRecountedWithThoseOfTheShop(): void
+    {
+        $mug = $this->product($this->goods, 'Кружка', '300');
+        $model = $this->product($this->goods, 'Модель', null, ['STL' => '1000'], position: 2);
+        self::markdown(Markdown::FIRST)->price = static fn (PriceTag $tag): ?string => Ledger::CURRENCY === $tag->currency && null === $tag->variant ? Money::percent($tag->price, '90') : null;
+        $ledger = self::service(Ledger::class);
+        $ledger->changed = 2;
+
+        self::assertSame([2, 2], [self::prices()->recount(), self::prices()->recount($model)]);
+        $variant = Offer::join((int) $model->getId(), $model->getVariants()[0]->getId());
+        self::assertSame([
+            [null, [$mug->getId() => '300.00', $variant => '1000.00'], [$mug->getId() => '45.00']],
+            [$model->getId(), [$variant => '1000.00'], []],
+        ], $ledger->recounted);
     }
 
     /** @return list<array{?string, string}> */
@@ -183,6 +203,14 @@ final class PricesTest extends ShopTestCase
     private static function prices(): Prices
     {
         return self::service(Prices::class);
+    }
+
+    /** @return array{?string, ?string} */
+    private static function shown(Product $product): array
+    {
+        $price = self::service(ShownPrices::class)->of([$product])[(int) $product->getId()] ?? null;
+
+        return [$price?->current, $price?->was];
     }
 
     private static function sum(string $amount): string

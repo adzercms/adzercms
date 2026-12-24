@@ -10,10 +10,11 @@ final readonly class SectionPanel
 {
     /** @param array<string, mixed> $context */
     public function __construct(
-        public TranslatableInterface $title,
-        public string $template,
+        public ?TranslatableInterface $title = null,
+        public ?string $template = null,
         public array $context = [],
         public ?string $row = null,
+        public ?string $price = null,
     ) {
     }
 }

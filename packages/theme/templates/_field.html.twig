@@ -4,20 +4,21 @@
 {% set main = inherited|default('') %}
 {% if zone and field.type in [constant(type ~ 'Toggle'), constant(type ~ 'Choice')] %}
     {% set blank = main ? 'theme.field.inherited'|trans({value: main|trans}) : 'theme.field.unset'|trans %}
-{% else %}
+{% elseif main is not iterable %}
     {% set typed %}{{ named }}{% if main %} placeholder="{{ main }}"{% endif %}{% endset %}
 {% endif %}
 {% if field.type == constant(type ~ 'Rows') %}
+    {% set common = main and value|filter(row => row|join) is empty ? main : [] %}
     <div class="field-rows" style="--columns: {{ field.fields|length }}">
         {% for column in field.fields %}<span class="field-rows-head">{{ column.label|trans }}</span>{% endfor %}
-        {% for row in value %}
-            {% set at = loop.index0 %}
+        {% for at in 0..(max(value|length, common|length) - 1) %}
             {% for column in field.fields %}
                 {% set cell = '[' ~ at ~ '][' ~ column.name ~ ']' %}
+                {% set entered = value[at][column.name] ?? '' %}
                 {% if column.type.picture %}
-                    {% include '@Theme/_picture.html.twig' with {field: column, id: id ~ '-' ~ at ~ '-' ~ column.name, name: name ~ cell, value: row[column.name]|default(''), route: pictures.route, params: pictures.params|default({}), pick: pictures.pick|default(false)} only %}
+                    {% include '@Theme/_picture.html.twig' with {field: column, id: id ~ '-' ~ at ~ '-' ~ column.name, name: name ~ cell, value: entered, route: pictures.route, params: pictures.params|default({}), pick: pictures.pick|default(false)} only %}
                 {% else %}
-                    {% include '@Theme/_field.html.twig' with {field: column, id: id ~ '-' ~ at ~ '-' ~ column.name, name: name ~ cell, value: row[column.name], label: column.label, grouped: true} only %}
+                    {% include '@Theme/_field.html.twig' with {field: column, id: id ~ '-' ~ at ~ '-' ~ column.name, name: name ~ cell, value: entered, inherited: common[at][column.name] ?? '', label: column.label, grouped: true} only %}
                 {% endif %}
             {% endfor %}
         {% endfor %}
