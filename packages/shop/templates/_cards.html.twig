@@ -3,7 +3,7 @@
     {% for product in products %}
         {% set page = path('shop_product', {id: product.id}) %}
         <article class="offer-card clickable-row" id="product-{{ product.id }}" data-href="{{ page }}">
-            {% if product.photo %}<img class="offer-cover" src="{{ shop_photo(product.photo) }}" alt="{{ product.name }}" loading="lazy">{% endif %}
+            {% if product.photo %}{% include '@Shop/_photo.html.twig' with {file: product.photo, alt: product.name, class: 'offer-cover', sizes: '(min-width: 700px) 400px, 100vw'} only %}{% endif %}
             <h{{ level }} class="offer-title"><a href="{{ page }}">{{ product.name }}</a></h{{ level }}>
             {% for part in parts[product.id] ?? [] %}{% include part.template with part.context only %}{% endfor %}
             <div class="offer-price">{% include '@Shop/_price.html.twig' %}</div>

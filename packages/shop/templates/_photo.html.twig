@@ -1,0 +1,2 @@
+{% set lazy = lazy ?? true %}
+<img{% if class is defined %} class="{{ class }}"{% endif %} src="{{ shop_photo(file) }}" srcset="{{ shop_photo_set(file) }}" sizes="{{ lazy ? 'auto, ' }}{{ sizes }}" alt="{{ alt }}"{{ lazy ? ' loading="lazy"' }}>

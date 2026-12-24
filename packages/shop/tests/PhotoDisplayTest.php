@@ -6,6 +6,8 @@ namespace AdzerCMS\Shop\Tests;
 
 use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Shop\Entity\Photo;
+use AdzerCMS\Shop\Entity\Product;
+use AdzerCMS\Shop\Form\ProductEditor;
 use AdzerCMS\Shop\Tests\Fixture\Stamp;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\HttpFoundation\Request;
@@ -44,6 +46,42 @@ final class PhotoDisplayTest extends ShopTestCase
 
         $senior->version = null;
         $this->assertLeads($shown, $original.'?v=junior');
+    }
+
+    #[Group('ACMS-CORE-1287')]
+    #[Group('ACMS-SHOP-0174')]
+    #[Group('ACMS-SHOP-0175')]
+    public function testPhotoComesInTheWidthsOfItsPlacesAndTakesThemAway(): void
+    {
+        $canvas = new \Imagick();
+        $canvas->newImage(1200, 600, 'gray');
+        $canvas->setImageFormat('png');
+        $product = $this->product($this->category('Кружки'), 'Кружка', '300');
+        $file = self::service(Photos::class)->store($this->scratchFile('wide.png', $canvas->getImageBlob()), Photo::PLACE, Photo::SIDE);
+        $product->show($file);
+        $this->em->flush();
+        $whole = '/shop/photo/'.$file;
+
+        $photo = $this->arrive('/shop/'.$product->getId())->filter('.photos img');
+        self::assertSame($whole, $photo->attr('src'));
+        self::assertSame(implode(', ', [$whole.'?w=160 160w', $whole.'?w=320 320w', $whole.'?w=640 640w', $whole.'?w=960 960w', $whole.' 1600w']), $photo->attr('srcset'));
+
+        $this->client->request('GET', $whole.'?w=320');
+        self::assertResponseHeaderSame('Cache-Control', 'immutable, max-age=31536000, public');
+        $sized = new \Imagick();
+        $sized->readImageBlob($this->client->getInternalResponse()->getContent());
+        self::assertSame(['WEBP', 320, 160], [$sized->getImageFormat(), $sized->getImageWidth(), $sized->getImageHeight()]);
+        self::assertCount(1, self::sized());
+        $this->assertLeads($whole.'?w=321', $whole);
+
+        self::service(ProductEditor::class)->remove($this->em->find(Product::class, $product->getId()) ?? self::fail('the product is gone'));
+        self::assertSame([], self::sized());
+    }
+
+    /** @return list<string> */
+    private static function sized(): array
+    {
+        return glob(self::parameter('adzercms.files_dir').'/shop-sized/*/*/*') ?: [];
     }
 
     private function assertLeads(string $address, string $target): void

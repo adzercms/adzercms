@@ -45,7 +45,9 @@ Decisions of several rules add up: the lowest limit, no delivery if any rule say
 
 While a module shows the photos, the shop doesn't give out the originals: an address with another version or without it leads to the current one. Of several modules with a version the one with the highest service priority acts.
 
-A template takes the address of a photo from `shop_photo(product.photo)`, `shop_photo(product.photo, true)` gives it with the host of the site.
+A template draws a photo with `@Shop/_photo.html.twig`: `file` is the photo, `alt` is its caption, `sizes` is the width of its place in the page for the `sizes` attribute, `class` is optional. The browser takes the file of the nearest width, the shop makes it from the shown photo by the first request. A photo loads as the page is scrolled to it, `lazy: false` loads the one on the first screen at once.
+
+The address of a whole photo comes from `shop_photo(product.photo)`, `shop_photo(product.photo, true)` gives it with the host of the site, `shop_photo_thumbnail(product.photo)` is the address of a thumbnail.
 
 ## Checkout past the cart
 

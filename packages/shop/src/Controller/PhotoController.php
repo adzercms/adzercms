@@ -23,10 +23,12 @@ final class PhotoController extends AbstractController
     #[Route('/shop/photo/{name}', name: self::ROUTE, requirements: ['name' => '[^/]+'], defaults: [Hosts::ROLE => Hosts::SHARED], methods: ['GET'])]
     public function photo(string $name, Request $request): Response
     {
-        if ($request->query->get(ProductPhotos::VERSION) !== $this->photos->version()) {
-            return $this->redirect($this->photos->url($name));
+        $asked = $request->query->getString(ProductPhotos::WIDTH);
+        $width = ProductPhotos::width($asked);
+        if ($request->query->get(ProductPhotos::VERSION) !== $this->photos->version() || (string) $width !== $asked) {
+            return $this->redirect($this->photos->address($name, $width));
         }
 
-        return new ImmutableFileResponse($this->photos->path($name) ?? throw $this->createNotFoundException(), $request);
+        return new ImmutableFileResponse($this->photos->path($name, $width) ?? throw $this->createNotFoundException(), $request);
     }
 }

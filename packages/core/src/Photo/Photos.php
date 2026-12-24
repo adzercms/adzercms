@@ -113,6 +113,11 @@ final readonly class Photos
         return null === $path ? null : (string) self::decode(new File($path))->cover(self::CARD_WIDTH, self::CARD_HEIGHT)->encode(new JpegEncoder(strip: true));
     }
 
+    public static function narrowed(string $path, int $width): string
+    {
+        return (string) self::decode(new File($path))->scaleDown($width)->encode(new WebpEncoder(strip: true));
+    }
+
     public function dataUri(string $place, string $name): ?string
     {
         $path = $this->path($place, $name);

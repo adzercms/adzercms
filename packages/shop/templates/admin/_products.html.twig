@@ -2,7 +2,7 @@
     {% block row %}
         <tr class="clickable-row" data-href="{{ path('admin_shop_product', {id: row.id}) }}">
             {% include '@Theme/_row_handle.html.twig' with {id: row.id, group: row.category.id} %}
-            <td class="{{ table.aside('photo') }}">{% if row.photo %}<img src="{{ shop_photo(row.photo) }}" alt="" width="48" loading="lazy">{% else %}{{ blank() }}{% endif %}</td>
+            <td class="{{ table.aside('photo') }}">{% if row.photo %}<img src="{{ shop_photo_thumbnail(row.photo) }}" alt="" width="48" loading="lazy">{% else %}{{ blank() }}{% endif %}</td>
             <td class="{{ table.aside('name') }}"><strong>{{ row.name }}</strong>{{ caption(row.variants|map(variant => variant.name)|join(', ')) }}</td>
             <td class="{{ table.aside('category') }}">{{ row.category.name }}</td>
             <td class="{{ table.aside('price') }}">{% include '@Shop/_price.html.twig' with {product: row} only %}</td>

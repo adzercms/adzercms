@@ -3,7 +3,7 @@
     {% block content %}
         {% if product.photos is not empty %}
             <div class="photos">
-                {% for photo in product.photos %}<img src="{{ shop_photo(photo.file) }}" alt="{{ product.name }}" {% if not loop.first %}loading="lazy"{% endif %}>{% endfor %}
+                {% for photo in product.photos %}{% include '@Shop/_photo.html.twig' with {file: photo.file, alt: product.name, sizes: '14rem', lazy: not loop.first} only %}{% endfor %}
             </div>
         {% endif %}
         {% for part in fragments(constant('AdzerCMS\\Shop\\Place\\Places::PRODUCT_GALLERY'), product.id) %}{% include part.template with part.context only %}{% endfor %}
