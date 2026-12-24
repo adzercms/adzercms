@@ -19,6 +19,8 @@ use Twig\Token;
 
 final readonly class KindRoutes
 {
+    private const CONTRACTS = 'adzercms/contracts';
+
     public function __construct(private Registry $registry)
     {
     }
@@ -41,10 +43,11 @@ final readonly class KindRoutes
             }
         }
 
-        $entries = array_map(static fn (string $class): string|false => realpath((string) (new \ReflectionClass($class))->getFileName()), [AdminEntry::class, CabinetEntry::class]);
+        $contracts = (string) realpath(Registry::path(self::CONTRACTS));
+        $entries = self::CONTRACTS === $own ? array_map(static fn (string $class): string => $directory.substr((string) (new \ReflectionClass($class))->getFileName(), \strlen($contracts)), [AdminEntry::class, CabinetEntry::class]) : [];
         $crossed = [];
         foreach (self::literals($directory) as [$file, $line, $literal]) {
-            if (isset($owners[$literal]) && !\in_array(realpath($file), $entries, true)) {
+            if (isset($owners[$literal]) && !\in_array($file, $entries, true)) {
                 $crossed[] = \sprintf('%s:%d: route %s of kind module %s goes through an entry of the interface contract', $file, $line, $literal, $owners[$literal]);
             }
         }

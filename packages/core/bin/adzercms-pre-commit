@@ -20,8 +20,16 @@ within() {
     done
 }
 
+snapshots=$(mktemp -d)
+trap 'rm -rf "$snapshots"' EXIT
+index=$snapshots/$(git rev-parse --show-prefix)
+
+snapshot() {
+    [ -d "$index$1" ] || git ls-files -z -- "$1" | git checkout-index -z --stdin --prefix="$snapshots/"
+}
+
 run() {
-    out=$(bin/php "$@" 2>&1) || { printf '%s\n' "$out"; exit 1; }
+    out=$(bin/php "$@" 2>&1) || { printf '%s\n' "$out" | sed "s#$index##g"; exit 1; }
 }
 
 console() {
@@ -49,15 +57,15 @@ for package in $(printf '%s\n%s\n' "$catalogs" "$templates" | while read -r file
 done
 
 for package in $(staged -- '*.php' '*.twig' '*.xlf' | while read -r file; do home "$file"; done | sort -u); do
-    [ "$package" = . ] || console "$package" adzercms:catalogs "$package"
+    [ "$package" = . ] || { snapshot "$package"; console "$package" adzercms:catalogs "$index$package"; }
 done
 
 for package in $(staged -- '*.php' '*.twig' | while read -r file; do home "$file"; done | sort -u); do
-    [ "$package" = . ] || run vendor/bin/adzercms-package-routes "$package"
+    [ "$package" = . ] || { snapshot "$package"; run vendor/bin/adzercms-package-routes "$index$package"; }
 done
 
 for package in $(staged -- '*.php' '*/composer.json' | while read -r file; do home "$file"; done | sort -u); do
-    [ "$package" = . ] || run vendor/bin/adzercms-package-dependencies "$package"
+    [ "$package" = . ] || { snapshot "$package"; run vendor/bin/adzercms-package-dependencies "$index$package"; }
 done
 
 manifests=$(staged -- '*/composer.json')

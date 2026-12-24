@@ -151,6 +151,19 @@ final class PreCommitTest extends TestCase
         yield 'a native moment' => ["\$this->addSql('UPDATE banners SET at = ?', [new \\DateTimeImmutable()]);", false];
     }
 
+    #[Group('ACMS-TEST-0180')]
+    public function testPackageIsCheckedAsTheCommitHasIt(): void
+    {
+        $files = new Filesystem();
+        $files->dumpFile($this->root.'/modules/design/src/Banner.php', "<?php\n\nfinal class Banner\n{\n}\n");
+        $this->git('add', 'modules/design/src');
+        $files->dumpFile($this->root.'/modules/design/src/Unfinished.php', "<?php\n");
+
+        (new Process(['sh', self::SCRIPT], $this->root))->run();
+
+        self::assertEqualsCanonicalizing(['./composer.json', './src/Banner.php'], array_values((array) preg_grep('#^\./#', explode("\n", $files->readFile($this->root.'/calls')))), 'a file outside the commit does not get into the check');
+    }
+
     private function migration(string $statement): void
     {
         $files = new Filesystem();

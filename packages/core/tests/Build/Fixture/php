@@ -5,6 +5,7 @@ root=${here%/var/next}
 root=${root%/var/stage}
 if [ "$root" = "$here" ]; then call=$*; else call="copy $*"; fi
 printf '%s%s\n' "$call" "${PROBE:+ PROBE=$PROBE}" >> "$root/calls"
+case ${1:-} in */adzercms-package-dependencies) (cd "$2" && find . -type f) >> "$root/calls" ;; esac
 case $* in
     'bin/console cache:warmup') mkdir -p "var/build/prod_set/$APP_BUILD" ;;
     'bin/console importmap:install --no-interaction') mkdir -p assets/vendor && touch assets/vendor/library.js ;;
