@@ -10,6 +10,8 @@ Some modules have their own guides:
 - [Running the shop](../packages/shop/docs/manage.md)
 - [Taking payments on the site](../packages/payments/docs/guide.md)
 - [Working with payments and balances](../packages/payments/docs/manage.md)
+- [Invoices and acts for companies](../packages/invoices/docs/guide.md)
+- [Working with invoices](../packages/invoices/docs/manage.md)
 - [Posting products in Telegram, MAX and VK](../packages/posts/docs/guide.md)
 - [Taking requests from your site](../packages/leads/docs/guide.md)
 - [Working with leads](../packages/leads/docs/manage.md)

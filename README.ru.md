@@ -89,6 +89,7 @@ composer create-project adzercms/skeleton my-site --stability=dev
 - [Модули: подключение и настройки](docs/modules.ru.md)
 - [Как вести интернет-магазин](packages/shop/docs/guide.ru.md)
 - [Как принимать оплату на сайте](packages/payments/docs/guide.ru.md)
+- [Как выставлять счета и акты организациям](packages/invoices/docs/guide.ru.md)
 - [Как публиковать посты в своих каналах](packages/posts/docs/guide.ru.md)
 - [Как принимать заявки с сайта](packages/leads/docs/guide.ru.md)
 - [Как запустить поддержку клиентов](packages/support/docs/guide.ru.md)

@@ -46,7 +46,7 @@ const installed = async (page, name, seen = async () => {}) => {
     await button.click();
     const agreed = page.locator('#confirm button[value="yes"]');
     const filed = page.locator('.toast-success').first();
-    await expect(agreed.or(filed)).toBeVisible();
+    await expect(agreed.or(filed).filter({ visible: true }).first()).toBeVisible();
     if (await agreed.isVisible()) {
         await agreed.click();
     }
@@ -61,7 +61,7 @@ const marked = (marks, outline) => Promise.all(marks.map((mark) => mark.evaluate
     element.style.outlineOffset = '3px';
 }, outline)));
 
-const steadied = (page) => page.evaluate((locale) => {
+const steadied = (page) => Promise.all(page.frames().map((frame) => frame.evaluate((locale) => {
     const moment = new Date(2027, 0, 15, 12, 0);
     const day = moment.toLocaleDateString(locale, { year: 'numeric', month: '2-digit', day: '2-digit' });
     const time = moment.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
@@ -69,6 +69,7 @@ const steadied = (page) => page.evaluate((locale) => {
     while (texts.nextNode()) {
         const text = texts.currentNode;
         const steady = text.data
+            .replace(/(?<!\d)\d{4}(?=-\d{5}(?!\d))/g, String(moment.getFullYear()))
             .replace(/^\s*\d{1,2}:\d{2}(\s[AP]M)?\s*$/, time)
             .replace(/\d{2}[./]\d{2}[./]\d{4}(?:(,\s)\d{1,2}:\d{2}(?:\s[AP]M)?)?/g, (_, separator) => day + (separator ? separator + time : ''))
             .replaceAll(window.origin, 'https://example.com');
@@ -78,7 +79,7 @@ const steadied = (page) => page.evaluate((locale) => {
     }
     document.activeElement?.blur();
     window.scrollTo(0, 0);
-}, language);
+}, language)));
 
 const shot = async (page, name, parts, marks = []) => {
     await expect(page.locator('.toast')).toHaveCount(0, { timeout: 15000 });

@@ -10,6 +10,8 @@
 - [Работа с магазином](../packages/shop/docs/manage.ru.md)
 - [Приём оплаты на сайте](../packages/payments/docs/guide.ru.md)
 - [Работа с платежами и балансом](../packages/payments/docs/manage.ru.md)
+- [Счета и акты для организаций](../packages/invoices/docs/guide.ru.md)
+- [Работа со счетами](../packages/invoices/docs/manage.ru.md)
 - [Публикация товаров в Telegram, MAX и ВКонтакте](../packages/posts/docs/guide.ru.md)
 - [Приём заявок с сайта](../packages/leads/docs/guide.ru.md)
 - [Работа с заявками](../packages/leads/docs/manage.ru.md)
