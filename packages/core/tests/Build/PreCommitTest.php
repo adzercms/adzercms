@@ -151,6 +151,23 @@ final class PreCommitTest extends TestCase
         yield 'a native moment' => ["\$this->addSql('UPDATE banners SET at = ?', [new \\DateTimeImmutable()]);", false];
     }
 
+    #[Group('ACMS-TEST-0184')]
+    #[DataProvider('scripts')]
+    public function testScriptOfThePagesCommitsOnlyWhenItParses(string $script, bool $passes): void
+    {
+        (new Filesystem())->dumpFile($this->root.'/modules/design/public/banner.js', $script);
+        $this->git('add', 'modules/design/public');
+
+        $this->assertGate($passes, 'modules/design/public/banner.js');
+    }
+
+    /** @return iterable<string, array{string, bool}> */
+    public static function scripts(): iterable
+    {
+        yield 'a module' => ["import {wide} from 'acme/kinds';\n\nexport const kind = await wide;\n", true];
+        yield 'a name declared twice' => ["let kind = null;\nlet kind = 'wide';\n", false];
+    }
+
     #[Group('ACMS-TEST-0180')]
     public function testPackageIsCheckedAsTheCommitHasIt(): void
     {

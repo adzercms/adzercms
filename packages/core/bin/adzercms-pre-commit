@@ -94,6 +94,14 @@ if [ -n "$manifests" ] && git cat-file -e :composer.lock 2>/dev/null; then
     ' $manifests)"
 fi
 
+# ACMS-TEST-0184
+if command -v node >/dev/null; then
+    for script in $(staged --diff-filter=ACMR -- '*/public/*.js'); do
+        git show ":./$script" > "$snapshots/script.mjs"
+        out=$(node --check "$snapshots/script.mjs" 2>&1) || refuse 'script does not parse, the browser drops the whole file' "$(printf '%s\n' "$out" | sed "s#$snapshots/script.mjs#$script#g")"
+    done
+fi
+
 php=$(staged --diff-filter=ACM -- '*.php' bin/console public/index.php)
 [ -n "$php" ] || exit 0
 
