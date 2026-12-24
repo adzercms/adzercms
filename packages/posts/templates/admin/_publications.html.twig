@@ -3,7 +3,7 @@
         {% set channel = channels[row.channel] ?? null %}
         <tr>
             <td class="{{ table.aside('at') }}">{{ moment(row.createdAt) }}</td>
-            <td class="{{ table.aside('title') }}"><strong>{{ row.title }}</strong></td>
+            <td class="{{ table.aside('title') }}"><strong>{{ row.title ?: blank() }}</strong></td>
             <td class="{{ table.aside('channel') }}">{{ channel ? channel|trans : row.channel }}</td>
             <td class="{{ table.aside('state') }}">
                 {%- if row.address -%}
