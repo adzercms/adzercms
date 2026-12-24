@@ -53,7 +53,7 @@ final readonly class MaxBotGateway implements BotEvents, BotPosts, Guided
 
     public function guide(): array
     {
-        return [t('maxbot.guide.bot'), t('maxbot.guide.moderation'), t('maxbot.guide.token')];
+        return [t('maxbot.guide.profile'), t('maxbot.guide.bot'), t('maxbot.guide.moderation'), t('maxbot.guide.token')];
     }
 
     public function service(): string

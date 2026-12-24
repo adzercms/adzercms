@@ -467,7 +467,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/centrifugo",
-                "reference": "a49c5e3f64666a8c47a5e22326e2abf94995ce86"
+                "reference": "aaeabcb2a5e164467b504c3b1484be7e11b8b7c9"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -488,7 +488,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Centrifugo\\CentrifugoBundle",
                     "description": {
-                        "ru": "Подключает сервер Centrifugo, который доставляет обновления страниц без перезагрузки"
+                        "ru": "Обновляет открытые страницы без перезагрузки через Centrifugo на вашем сервере"
                     },
                     "title": {
                         "en": "Centrifugo",
@@ -508,7 +508,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Connects a Centrifugo server that delivers page updates without reloading",
+            "description": "Updates open pages without reloading through Centrifugo on your server",
             "keywords": [
                 "adzercms",
                 "centrifugo",
@@ -758,7 +758,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/dompdf",
-                "reference": "09cb1021eaca75c4254e2d3fea3bce3ee8713c04"
+                "reference": "a2b85a7e2a8a41f52867abf8557dc8aa479efbdd"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -776,7 +776,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Dompdf\\DompdfBundle",
                     "description": {
-                        "ru": "Создаёт файлы PDF для документов, например счетов, с помощью библиотеки Dompdf"
+                        "ru": "Создаёт PDF-файлы счетов, актов и других документов сайта"
                     },
                     "title": {
                         "en": "Dompdf",
@@ -795,7 +795,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Creates PDF files of documents, such as invoices, with the Dompdf library",
+            "description": "Creates PDF files of invoices, acts and other documents of the site",
             "keywords": [
                 "adzercms",
                 "dompdf",
@@ -949,7 +949,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/google-analytics",
-                "reference": "f2896e5cd645297be39dc0d08f6b9688f99ac513"
+                "reference": "6cc3262bb804352e8a16d3da4dcfdbe543a5070d"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -966,7 +966,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\GoogleAnalytics\\GoogleAnalyticsBundle",
                     "description": {
-                        "ru": "Добавляет на страницы счётчик Google Analytics после согласия посетителя на cookie"
+                        "ru": "Считает посещения сайта через Google Analytics и показывает посетителям плашку о cookie"
                     },
                     "categories": [
                         "marketing"
@@ -988,7 +988,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Adds the Google Analytics counter to pages after the visitor accepts cookies",
+            "description": "Counts visits of the site with Google Analytics and shows visitors a cookie notice",
             "keywords": [
                 "adzercms",
                 "analytics",
@@ -1368,7 +1368,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/max-channel",
-                "reference": "7a42b625892a8d43d954c08322ca27b2042da91f"
+                "reference": "35432dc3745b397350281f8a1611e428e6bc9d97"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1388,7 +1388,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\MaxChannel\\MaxChannelBundle",
                     "description": {
-                        "ru": "Публикует новые записи сайта в канале мессенджера MAX через бота сайта"
+                        "ru": "Публикует товары магазина в вашем канале MAX через бота сайта"
                     },
                     "categories": [
                         "messaging",
@@ -1412,7 +1412,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Publishes new records of the site in a channel of the MAX messenger through the bot of the site",
+            "description": "Publishes products of the shop in your MAX channel through the bot of the site",
             "keywords": [
                 "adzercms",
                 "autoposting",
@@ -1431,7 +1431,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/mobile",
-                "reference": "847306a835908e58e8290d3fbf08599a6d66ab45"
+                "reference": "4c557fe5f70de3582028eaa35a19c71983b1ec86"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1459,7 +1459,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Mobile\\MobileBundle",
                     "description": {
-                        "ru": "Отдаёт содержимое сайта его мобильному приложению и запоминает устройства для push-уведомлений"
+                        "ru": "Передаёт мобильному приложению сайта данные и отправляет в него push-уведомления"
                     },
                     "title": {
                         "en": "Mobile app",
@@ -1478,7 +1478,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Gives the content of the site to its mobile app and remembers devices for push notifications",
+            "description": "Gives the mobile app of the site its data and sends push notifications to it",
             "keywords": [
                 "adzercms",
                 "api",
@@ -1662,7 +1662,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/opotopo",
-                "reference": "2e0ed4a50cb259190b07fd09e20a488075979322"
+                "reference": "be2a24f94a3481fadc01a91c837db7f778ed6daa"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1704,7 +1704,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Opotopo\\OpotopoBundle",
                     "description": {
-                        "ru": "Размещает каталоги сайта объявлениями на Опотопо и обновляет их"
+                        "ru": "Продаёт товары сайта на Опотопо: создаёт объявления, обновляет цены и количество, получает заказы"
                     },
                     "categories": [
                         "commerce"
@@ -1726,7 +1726,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Publishes the catalogs of the site as listings on OPOTOPO and updates them",
+            "description": "Sells products of the site on OPOTOPO: creates listings, updates prices and quantities, receives orders",
             "keywords": [
                 "adzercms",
                 "marketplace",
@@ -1968,7 +1968,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/posts",
-                "reference": "218bad77bf0638899650a1e917376c444f880547"
+                "reference": "8c79a72edb242b9313c0924ed62e2ce2d5c85ab8"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2001,7 +2001,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Posts\\PostsBundle",
                     "description": {
-                        "ru": "Публикует новые записи сайта в каналах владельца в мессенджерах и соцсетях"
+                        "ru": "Публикует товары магазина в ваших каналах Telegram и MAX и в сообществе ВКонтакте"
                     },
                     "categories": [
                         "messaging",
@@ -2024,7 +2024,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Publishes new records of the site in the channels of its owner in messengers and social networks",
+            "description": "Publishes products of the shop in your Telegram and MAX channels and in your VK community",
             "keywords": [
                 "adzercms",
                 "autoposting",
@@ -2253,7 +2253,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/sber-id",
-                "reference": "28b2d404117657bbc6f1010816a737fdc32f6341"
+                "reference": "a84ef8dac6320b6f61490d5b0b399dbc4aad9946"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2270,7 +2270,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\SberId\\SberIdBundle",
                     "description": {
-                        "ru": "Вход через Сбер ID и его привязка к уже созданному аккаунту"
+                        "ru": "Посетители регистрируются и входят через Сбер ID, без пароля"
                     },
                     "categories": [
                         "security"
@@ -2292,7 +2292,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Sign-in with Sber ID and linking it to an existing account",
+            "description": "Visitors sign up and sign in with Sber ID, without a password",
             "keywords": [
                 "adzercms",
                 "openid-connect",
@@ -2673,12 +2673,14 @@
             "dist": {
                 "type": "path",
                 "url": "packages/tbank",
-                "reference": "678fa91a3eb9b1d5351a595cef0d463228b7db59"
+                "reference": "9a9f81f9c2f7e4657869c8ba4c3da2f21f35e55e"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
                 "adzercms/core": "^1.0",
                 "adzercms/payments": "^1.0",
+                "doctrine/dbal": "^4.5",
+                "doctrine/migrations": "^3.9",
                 "ext-mbstring": "*",
                 "php": ">=8.4",
                 "symfony/dependency-injection": "7.4.*",
@@ -2694,7 +2696,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\TBank\\TBankBundle",
                     "description": {
-                        "ru": "Принимает онлайн-оплату через Т-Банк"
+                        "ru": "Клиенты платят на сайте картой или по QR-коду через Т-Банк"
                     },
                     "categories": [
                         "payments"
@@ -2717,7 +2719,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Accepts online payments through T-Bank",
+            "description": "Customers pay on the site by card or by QR code through T-Bank",
             "keywords": [
                 "acquiring",
                 "adzercms",
@@ -2803,7 +2805,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/telegram",
-                "reference": "92c854cd331466cd91dd3b22949fff7959f82927"
+                "reference": "7d351010d792ea9927e3f0b48854c44d709aa36d"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2820,7 +2822,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Telegram\\TelegramBundle",
                     "description": {
-                        "ru": "Вход через Telegram и его привязка к уже созданному аккаунту"
+                        "ru": "Посетители регистрируются и входят через Telegram, без пароля"
                     },
                     "categories": [
                         "security"
@@ -2842,7 +2844,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Sign-in with Telegram and linking it to an existing account",
+            "description": "Visitors sign up and sign in with Telegram, without a password",
             "keywords": [
                 "adzercms",
                 "openid-connect",
@@ -2861,7 +2863,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/telegram-app",
-                "reference": "961bcae39bb29fc55754f48faa86c5e5c93cea76"
+                "reference": "e4a7bed8ba0de08d4e9fa8bf18bd3d7ee2e75750"
             },
             "require": {
                 "adzercms/cabinet-implementation": "^1.0",
@@ -2892,7 +2894,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\TelegramApp\\TelegramAppBundle",
                     "description": {
-                        "ru": "Открывает кабинет клиента внутри Telegram мини-приложением бота сайта и входит профилем Telegram"
+                        "ru": "Открывает личный кабинет внутри Telegram кнопкой бота сайта, без пароля"
                     },
                     "categories": [
                         "messaging"
@@ -2914,7 +2916,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Opens the customer account inside Telegram as a mini app of the site bot and signs in with the Telegram profile",
+            "description": "Opens the customer account inside Telegram by the button of the site bot, without a password",
             "keywords": [
                 "adzercms",
                 "customer-account",
@@ -2995,7 +2997,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/telegram-channel",
-                "reference": "fc13e84c5ad71f52713178035db039245a45abc1"
+                "reference": "dbc59bfee61af7a418e3bb572b78b7b78001f46e"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -3015,7 +3017,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\TelegramChannel\\TelegramChannelBundle",
                     "description": {
-                        "ru": "Публикует новые записи сайта в канале Telegram через бота сайта"
+                        "ru": "Публикует товары магазина в вашем канале Telegram через бота сайта"
                     },
                     "categories": [
                         "messaging",
@@ -3039,7 +3041,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Publishes new records of the site in a Telegram channel through the bot of the site",
+            "description": "Publishes products of the shop in your Telegram channel through the bot of the site",
             "keywords": [
                 "adzercms",
                 "autoposting",
@@ -3058,7 +3060,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/theme",
-                "reference": "407e7f132594a52f960f8efe4f0536660992243d"
+                "reference": "8d36b9e864405c599afe28d6f66148b33288c168"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -3080,7 +3082,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\Theme\\ThemeBundle",
                     "description": {
-                        "ru": "Раскладка, компоненты и стили сайта, админки и личного кабинета"
+                        "ru": "Внешний вид сайта, админки и личного кабинета"
                     },
                     "title": {
                         "en": "Default theme",
@@ -3099,7 +3101,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Layout, components and styles of the site, the admin panel and the customer account",
+            "description": "The look of the site, the admin panel and the customer account",
             "keywords": [
                 "adzercms",
                 "symfony",
@@ -3175,7 +3177,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/vk-community",
-                "reference": "069b561d4d6e0bc33b4704dd5c24138b01183b07"
+                "reference": "e5ed34c0d0d3d5c7de70acd194b336bcff4de51e"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -3194,7 +3196,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\VkCommunity\\VkCommunityBundle",
                     "description": {
-                        "ru": "Публикует новые записи сайта на стене сообщества ВКонтакте"
+                        "ru": "Публикует товары магазина на стене вашего сообщества ВКонтакте"
                     },
                     "categories": [
                         "messaging",
@@ -3218,7 +3220,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Publishes new records of the site on the wall of a VK community",
+            "description": "Publishes products of the shop on the wall of your VK community",
             "keywords": [
                 "adzercms",
                 "autoposting",
@@ -3237,7 +3239,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/vk-id",
-                "reference": "24059176ad269622d664a8d74292c85a1598a0e0"
+                "reference": "bf4e5c3411af695d6b48e3a648c07227fa15fa54"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -3254,7 +3256,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\VkId\\VkIdBundle",
                     "description": {
-                        "ru": "Вход через VK ID и его привязка к уже созданному аккаунту"
+                        "ru": "Посетители регистрируются и входят через VK ID, без пароля"
                     },
                     "categories": [
                         "security"
@@ -3276,7 +3278,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Sign-in with VK ID and linking it to an existing account",
+            "description": "Visitors sign up and sign in with VK ID, without a password",
             "keywords": [
                 "adzercms",
                 "oauth2",
@@ -3295,7 +3297,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/yandex-id",
-                "reference": "5139d0d6a015b75dd2471f9e1ea537ad876e4eba"
+                "reference": "b8478522b83808e95a23f325f533f6cf03f7e4c4"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -3312,7 +3314,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\YandexId\\YandexIdBundle",
                     "description": {
-                        "ru": "Вход через Яндекс ID и его привязка к уже созданному аккаунту"
+                        "ru": "Посетители регистрируются и входят через Яндекс ID, без пароля"
                     },
                     "categories": [
                         "security"
@@ -3334,7 +3336,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Sign-in with Yandex ID and linking it to an existing account",
+            "description": "Visitors sign up and sign in with Yandex ID, without a password",
             "keywords": [
                 "adzercms",
                 "oauth2",
@@ -3353,7 +3355,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/yandex-metrika",
-                "reference": "ad67292a154cc6ade73ca0dffa38a3870af0d18e"
+                "reference": "e125c66c98b0817fffb97ec8b315781ad78d929b"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -3373,7 +3375,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\YandexMetrika\\YandexMetrikaBundle",
                     "description": {
-                        "ru": "Добавляет счётчик Яндекс Метрики после согласия посетителя на cookie, передаёт в неё офлайн-конверсии и показывает посещаемость в админке"
+                        "ru": "Считает посещения сайта через Яндекс Метрику, показывает их в админке, а посетителям — плашку о cookie"
                     },
                     "categories": [
                         "marketing"
@@ -3395,7 +3397,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Adds the Yandex Metrica counter after the visitor accepts cookies, sends offline conversions to it and shows the traffic in the admin panel",
+            "description": "Counts visits of the site with Yandex Metrica, shows them in the admin panel and shows visitors a cookie notice",
             "keywords": [
                 "adzercms",
                 "analytics",
@@ -3414,7 +3416,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/yookassa",
-                "reference": "2999c0f2039adb603fdeb01306fccb65b3090a41"
+                "reference": "5c97bfba53373e3bbe20dcf5710d44eadd96c6a9"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -3438,7 +3440,7 @@
                 "adzercms": {
                     "bundle": "AdzerCMS\\YooKassa\\YooKassaBundle",
                     "description": {
-                        "ru": "Принимает онлайн-оплату через ЮKassa"
+                        "ru": "Клиенты платят на сайте картой, по QR-коду или другим способом ЮKassa"
                     },
                     "categories": [
                         "payments"
@@ -3461,7 +3463,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Accepts online payments through YooKassa",
+            "description": "Customers pay on the site by card, by QR code or by another method of YooKassa",
             "keywords": [
                 "acquiring",
                 "adzercms",

@@ -1,7 +1,7 @@
 {
     "name": "adzercms/yandex-metrika",
     "type": "adzercms-module",
-    "description": "Adds the Yandex Metrica counter after the visitor accepts cookies, sends offline conversions to it and shows the traffic in the admin panel",
+    "description": "Counts visits of the site with Yandex Metrica, shows them in the admin panel and shows visitors a cookie notice",
     "keywords": [
         "adzercms",
         "symfony",
@@ -32,7 +32,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\YandexMetrika\\YandexMetrikaBundle",
             "description": {
-                "ru": "Добавляет счётчик Яндекс Метрики после согласия посетителя на cookie, передаёт в неё офлайн-конверсии и показывает посещаемость в админке"
+                "ru": "Считает посещения сайта через Яндекс Метрику, показывает их в админке, а посетителям — плашку о cookie"
             },
             "categories": ["marketing"],
             "title": {

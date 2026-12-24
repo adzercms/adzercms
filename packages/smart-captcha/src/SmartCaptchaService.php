@@ -21,7 +21,7 @@ final readonly class SmartCaptchaService implements CaptchaService, Guided
 
     public function guide(): array
     {
-        return [t('smartcaptcha.guide.create'), t('smartcaptcha.guide.keys')];
+        return [t('smartcaptcha.guide.create'), t('smartcaptcha.guide.keys'), t('smartcaptcha.guide.payment')];
     }
 
     public function script(string $onload): string

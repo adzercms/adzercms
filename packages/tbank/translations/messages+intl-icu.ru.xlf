@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="ru">
   <file id="messages.ru">
-    <unit id="tbank.api_url">
-      <segment>
-        <source>tbank.api_url</source>
-        <target>Адрес API</target>
-      </segment>
-    </unit>
     <unit id="tbank.closing_object">
       <segment>
         <source>tbank.closing_object</source>
@@ -25,28 +19,22 @@
         <target>Комиссия оплаты по СБП, %</target>
       </segment>
     </unit>
-    <unit id="tbank.guide.api">
-      <segment>
-        <source>tbank.guide.api</source>
-        <target>Впишите в поле «Адрес API» https://securepay.tinkoff.ru/v2/</target>
-      </segment>
-    </unit>
     <unit id="tbank.guide.receipt">
       <segment>
         <source>tbank.guide.receipt</source>
-        <target>Чеки уходят в формате ФФД 1.2: у «Чеков от Т-Банк Бизнеса» он такой сразу, другой кассе выберите его на вкладке «Онлайн-касса» магазина</target>
+        <target>Если чеки выдаёт ваша касса, выберите для неё формат ФФД 1.2 на вкладке «Онлайн-касса» магазина: сайт передаёт чеки в этом формате. В сервисе «Чеки» от Т-Банк Бизнеса он уже стоит</target>
       </segment>
     </unit>
     <unit id="tbank.guide.terminal">
       <segment>
         <source>tbank.guide.terminal</source>
-        <target>Из блока рабочего терминала скопируйте «Терминал» в поле «Терминал», «Пароль» — в поле «Пароль терминала» кнопкой «Сменить» учётных данных</target>
+        <target>Ниже, под надписью «Учётные данные», нажмите «Сменить» и скопируйте номер терминала в поле «Терминал», пароль — в поле «Пароль терминала»</target>
       </segment>
     </unit>
     <unit id="tbank.guide.terminals">
       <segment>
         <source>tbank.guide.terminals</source>
-        <target>В личном кабинете Т-Бизнеса https://business.tbank.ru откройте «Интернет-эквайринг» → «Магазины» → магазин сайта → «Терминалы»</target>
+        <target>Откройте https://business.tbank.ru, затем «Интернет-эквайринг» → «Магазины» → ваш магазин → «Терминалы» → «Рабочий»</target>
       </segment>
     </unit>
     <unit id="tbank.method.page">

@@ -22,7 +22,7 @@ final readonly class TurnstileService implements CaptchaService, Guided
 
     public function guide(): array
     {
-        return [t('turnstile.guide.widget'), t('turnstile.guide.keys')];
+        return [t('turnstile.guide.widget'), t('turnstile.guide.form'), t('turnstile.guide.keys')];
     }
 
     public function script(string $onload): string

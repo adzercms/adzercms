@@ -1,7 +1,7 @@
 {
     "name": "adzercms/theme",
     "type": "adzercms-module",
-    "description": "Layout, components and styles of the site, the admin panel and the customer account",
+    "description": "The look of the site, the admin panel and the customer account",
     "keywords": [
         "adzercms",
         "symfony",
@@ -34,7 +34,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Theme\\ThemeBundle",
             "description": {
-                "ru": "Раскладка, компоненты и стили сайта, админки и личного кабинета"
+                "ru": "Внешний вид сайта, админки и личного кабинета"
             },
             "title": {
                 "en": "Default theme",

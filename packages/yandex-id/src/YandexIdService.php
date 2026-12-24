@@ -49,7 +49,13 @@ final class YandexIdService implements LoginService, Guided
 
     public function guide(): array
     {
-        return [t('yandexid.guide.app'), t('yandexid.guide.redirect', ['url' => $this->redirects->uri($this)]), t('yandexid.guide.access'), t('yandexid.guide.client')];
+        return [
+            t('yandexid.guide.account'),
+            t('yandexid.guide.app'),
+            t('yandexid.guide.redirect', ['url' => $this->redirects->uri($this)]),
+            t('yandexid.guide.access'),
+            t('yandexid.guide.client'),
+        ];
     }
 
     public function authorization(Credentials $credentials): Authorization

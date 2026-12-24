@@ -55,7 +55,6 @@ final class TBankTest extends SchemaTestCase
     {
         parent::setUp();
         $this->configure([
-            TBankService::API_URL => 'https://securepay.tinkoff.ru/v2',
             TBankService::TERMINAL_KEY => self::TERMINAL,
             TBankService::TERMINAL_PASSWORD => self::SECRET,
             TBankService::TAXATION => 'usn_income',

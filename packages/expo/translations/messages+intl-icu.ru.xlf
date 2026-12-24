@@ -10,13 +10,13 @@
     <unit id="expo.guide.security">
       <segment>
         <source>expo.guide.security</source>
-        <target>Там же включите Enhanced security for push notifications: Expo будет доставлять только уведомления, отправленные с этим токеном.</target>
+        <target>В том же разделе включите «Enhanced security for push notifications». После этого отправить уведомление в приложение сможет только тот, у кого есть токен</target>
       </segment>
     </unit>
     <unit id="expo.guide.token">
       <segment>
         <source>expo.guide.token</source>
-        <target>Создайте токен доступа на expo.dev в настройках аккаунта, которому принадлежит проект приложения, раздел Access tokens.</target>
+        <target>Откройте на https://expo.dev настройки аккаунта, которому принадлежит приложение, создайте токен в разделе «Access tokens» и скопируйте его в поле «Токен доступа»</target>
       </segment>
     </unit>
   </file>

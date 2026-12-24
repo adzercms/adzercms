@@ -4,19 +4,25 @@
     <unit id="maxbot.guide.bot">
       <segment>
         <source>maxbot.guide.bot</source>
-        <target>On the MAX partner platform https://business.max.ru/self with a verified profile of an organization, sole trader or self-employed open the chat bots, create a bot with a logo, a name and a description</target>
+        <target>Open "Чат-боты" (chat bots), press "Создать" (create), upload a logo, enter a name and a description and press "Создать" again</target>
       </segment>
     </unit>
     <unit id="maxbot.guide.moderation">
       <segment>
         <source>maxbot.guide.moderation</source>
-        <target>Wait for the bot to get published after the moderation</target>
+        <target>Wait until MAX checks the bot and its status changes to "Опубликован" (published). The bot "MAX для бизнеса" writes to you about the result</target>
+      </segment>
+    </unit>
+    <unit id="maxbot.guide.profile">
+      <segment>
+        <source>maxbot.guide.profile</source>
+        <target>Sign in to the MAX partner platform https://business.max.ru/self and confirm the profile of a company, a sole trader or a self-employed person</target>
       </segment>
     </unit>
     <unit id="maxbot.guide.token">
       <segment>
         <source>maxbot.guide.token</source>
-        <target>In the chat bots open the settings of the bot through its menu and copy the token into "Bot token"</target>
+        <target>In "Чат-боты" press ⋮ → "Настройки" (settings) of the bot and copy the token into "Bot token"</target>
       </segment>
     </unit>
     <unit id="maxbot.name">

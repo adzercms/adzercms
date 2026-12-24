@@ -4,13 +4,19 @@
     <unit id="hcaptcha.guide.secret">
       <segment>
         <source>hcaptcha.guide.secret</source>
-        <target>Open https://dashboard.hcaptcha.com/settings, press "Generate New Secret" and copy the secret into "Secret key" at once: it shows only once, and the previous secret of the account stops working</target>
+        <target>Open https://dashboard.hcaptcha.com/settings, press "Generate New Secret" and copy the secret into "Secret key" at once: hCaptcha shows it only once</target>
+      </segment>
+    </unit>
+    <unit id="hcaptcha.guide.shared">
+      <segment>
+        <source>hcaptcha.guide.shared</source>
+        <target>If this hCaptcha account protects other sites of yours, enter the new secret there too: the previous one no longer works</target>
       </segment>
     </unit>
     <unit id="hcaptcha.guide.site">
       <segment>
         <source>hcaptcha.guide.site</source>
-        <target>Open https://dashboard.hcaptcha.com/sites, add a site with the domain of the site and copy its sitekey into "Site key"</target>
+        <target>Open https://dashboard.hcaptcha.com/sites, create a sitekey for the domain of your site and copy it into "Site key"</target>
       </segment>
     </unit>
   </file>

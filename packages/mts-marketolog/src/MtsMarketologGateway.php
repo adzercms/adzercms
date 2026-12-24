@@ -40,7 +40,7 @@ final readonly class MtsMarketologGateway implements SmsGateway, Guided
 
     public function guide(): array
     {
-        return [t('mtsmarketolog.guide.sender'), t('mtsmarketolog.guide.api'), t('mtsmarketolog.guide.name')];
+        return [t('mtsmarketolog.guide.sender'), t('mtsmarketolog.guide.plan'), t('mtsmarketolog.guide.api'), t('mtsmarketolog.guide.name')];
     }
 
     public function send(Credentials $credentials, string $phone, string $text): void

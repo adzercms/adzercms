@@ -4,19 +4,19 @@
     <unit id="googleanalytics.guide.measurement">
       <segment>
         <source>googleanalytics.guide.measurement</source>
-        <target>Copy the "Measurement ID" from the stream details, G- and the characters after it, into "Measurement ID"</target>
+        <target>Copy the ID that starts with G- into "Measurement ID"</target>
       </segment>
     </unit>
     <unit id="googleanalytics.guide.stream">
       <segment>
         <source>googleanalytics.guide.stream</source>
-        <target>Open the web stream of the site; without one — "Add stream" → "Web" with the site address</target>
+        <target>Open the stream of your site. If there is none, press "Add stream" → "Web" and enter the site address</target>
       </segment>
     </unit>
     <unit id="googleanalytics.guide.streams">
       <segment>
         <source>googleanalytics.guide.streams</source>
-        <target>Open https://analytics.google.com, the property of the site, "Admin" → "Data collection and modification" → "Data streams" → the "Web" tab</target>
+        <target>Open https://analytics.google.com, choose the property of your site, then "Admin" → "Data collection and modification" → "Data streams" → the "Web" tab</target>
       </segment>
     </unit>
     <unit id="googleanalytics.measurement">

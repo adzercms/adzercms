@@ -10,19 +10,19 @@
     <unit id="yookassa.guide.key">
       <segment>
         <source>yookassa.guide.key</source>
-        <target>Open https://yookassa.ru/my/merchant/integration/api-keys, issue a secret key, confirm it with the password from the SMS and copy the key into "Secret key" of the same window</target>
+        <target>Open https://yookassa.ru/my/merchant/integration/api-keys, press "Выпустить ключ" (issue a key), confirm it with the code from the SMS and copy the key into "Secret key" at once: YooKassa shows it only once</target>
       </segment>
     </unit>
     <unit id="yookassa.guide.notifications">
       <segment>
         <source>yookassa.guide.notifications</source>
-        <target>Open https://yookassa.ru/my/http-notifications-settings, enter {url} as the notification URL, tick the events payment.succeeded, payment.canceled and payment_method.active and save</target>
+        <target>Open https://yookassa.ru/my/http-notifications-settings, enter {url} into "URL для уведомлений" (notification URL), tick the events payment.succeeded, payment.canceled and payment_method.active and save. Without it the site learns about a payment a few minutes later</target>
       </segment>
     </unit>
     <unit id="yookassa.guide.shop">
       <segment>
         <source>yookassa.guide.shop</source>
-        <target>Copy shopId from https://yookassa.ru/my/shop-settings into "Shop ID" through "Change" of the credentials</target>
+        <target>Below, under "Credentials", press "Change" and copy "shopId" from the page https://yookassa.ru/my/shop-settings into "Shop ID"</target>
       </segment>
     </unit>
     <unit id="yookassa.method.page">

@@ -1,7 +1,7 @@
 {
     "name": "adzercms/vk-id",
     "type": "adzercms-module",
-    "description": "Sign-in with VK ID and linking it to an existing account",
+    "description": "Visitors sign up and sign in with VK ID, without a password",
     "keywords": [
         "adzercms",
         "symfony",
@@ -29,7 +29,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\VkId\\VkIdBundle",
             "description": {
-                "ru": "Вход через VK ID и его привязка к уже созданному аккаунту"
+                "ru": "Посетители регистрируются и входят через VK ID, без пароля"
             },
             "categories": ["security"],
             "title": {

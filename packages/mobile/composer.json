@@ -1,7 +1,7 @@
 {
     "name": "adzercms/mobile",
     "type": "adzercms-module",
-    "description": "Gives the content of the site to its mobile app and remembers devices for push notifications",
+    "description": "Gives the mobile app of the site its data and sends push notifications to it",
     "keywords": [
         "adzercms",
         "symfony",
@@ -39,7 +39,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Mobile\\MobileBundle",
             "description": {
-                "ru": "Отдаёт содержимое сайта его мобильному приложению и запоминает устройства для push-уведомлений"
+                "ru": "Передаёт мобильному приложению сайта данные и отправляет в него push-уведомления"
             },
             "title": {
                 "en": "Mobile app",

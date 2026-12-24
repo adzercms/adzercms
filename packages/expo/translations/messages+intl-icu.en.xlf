@@ -10,13 +10,13 @@
     <unit id="expo.guide.security">
       <segment>
         <source>expo.guide.security</source>
-        <target>Turn on enhanced security for push notifications on the same page: Expo then delivers only notifications sent with this token.</target>
+        <target>On the same page turn on "Enhanced security for push notifications". After that only those who have a token can send a notification to the app</target>
       </segment>
     </unit>
     <unit id="expo.guide.token">
       <segment>
         <source>expo.guide.token</source>
-        <target>Create an access token on expo.dev in the settings of the account that owns the app project, under Access tokens.</target>
+        <target>At https://expo.dev open the settings of the account that owns the app, create a token under "Access tokens" and copy it into "Access token"</target>
       </segment>
     </unit>
   </file>

@@ -1,7 +1,7 @@
 {
     "name": "adzercms/sber-id",
     "type": "adzercms-module",
-    "description": "Sign-in with Sber ID and linking it to an existing account",
+    "description": "Visitors sign up and sign in with Sber ID, without a password",
     "keywords": [
         "adzercms",
         "symfony",
@@ -29,7 +29,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\SberId\\SberIdBundle",
             "description": {
-                "ru": "Вход через Сбер ID и его привязка к уже созданному аккаунту"
+                "ru": "Посетители регистрируются и входят через Сбер ID, без пароля"
             },
             "categories": ["security"],
             "title": {

@@ -21,7 +21,7 @@ final readonly class HCaptchaService implements CaptchaService, Guided
 
     public function guide(): array
     {
-        return [t('hcaptcha.guide.site'), t('hcaptcha.guide.secret')];
+        return [t('hcaptcha.guide.site'), t('hcaptcha.guide.secret'), t('hcaptcha.guide.shared')];
     }
 
     public function script(string $onload): string

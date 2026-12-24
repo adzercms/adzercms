@@ -1,7 +1,7 @@
 {
     "name": "adzercms/posts",
     "type": "adzercms-module",
-    "description": "Publishes new records of the site in the channels of its owner in messengers and social networks",
+    "description": "Publishes products of the shop in your Telegram and MAX channels and in your VK community",
     "keywords": [
         "adzercms",
         "symfony",
@@ -45,7 +45,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Posts\\PostsBundle",
             "description": {
-                "ru": "Публикует новые записи сайта в каналах владельца в мессенджерах и соцсетях"
+                "ru": "Публикует товары магазина в ваших каналах Telegram и MAX и в сообществе ВКонтакте"
             },
             "categories": ["messaging", "marketing"],
             "title": {

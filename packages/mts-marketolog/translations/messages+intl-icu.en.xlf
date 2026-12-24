@@ -4,19 +4,25 @@
     <unit id="mtsmarketolog.guide.api">
       <segment>
         <source>mtsmarketolog.guide.api</source>
-        <target>Open https://marketolog.mts.ru/cabinet/integrations/rest-api, create a connection and copy its login into "Login" and its password into "Password"</target>
+        <target>Open https://marketolog.mts.ru/cabinet/integrations/rest-api, press "Создать подключение" (create a connection) and copy the login into "Login" and the password into "Password"</target>
       </segment>
     </unit>
     <unit id="mtsmarketolog.guide.name">
       <segment>
         <source>mtsmarketolog.guide.name</source>
-        <target>Enter the connected name from the sender names of the account into "Sender name"</target>
+        <target>Enter the approved name into "Sender name"</target>
+      </segment>
+    </unit>
+    <unit id="mtsmarketolog.guide.plan">
+      <segment>
+        <source>mtsmarketolog.guide.plan</source>
+        <target>Connect a plan in "Тарифы" (plans): without it SMS are not sent</target>
       </segment>
     </unit>
     <unit id="mtsmarketolog.guide.sender">
       <segment>
         <source>mtsmarketolog.guide.sender</source>
-        <target>Connect a sender name at https://l.mts.ru/0m_imyao and a plan at https://l.mts.ru/0m_ppaket</target>
+        <target>Open https://marketolog.mts.ru, choose "Имена отправителя" (sender names) → "Создать имя" (create a name) → "SMS по своей базе PRO", fill in the request and wait for the approval. SMS reach only the numbers of the operators you choose in the request</target>
       </segment>
     </unit>
     <unit id="mtsmarketolog.login">

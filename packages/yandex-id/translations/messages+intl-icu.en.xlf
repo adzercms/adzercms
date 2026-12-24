@@ -4,7 +4,13 @@
     <unit id="yandexid.guide.access">
       <segment>
         <source>yandexid.guide.access</source>
-        <target>In the data access tick the login with the name, the email address, the phone number and the user portrait, press "Continue", then confirm</target>
+        <target>Tick the login with the name, the email address, the phone number and the user portrait, press "Continue", then confirm</target>
+      </segment>
+    </unit>
+    <unit id="yandexid.guide.account">
+      <segment>
+        <source>yandexid.guide.account</source>
+        <target>Sign in at https://oauth.yandex.ru and confirm the account through Gosuslugi. If the site belongs to a company, confirm the company at https://id.yandex.ru/org. Without the confirmation Yandex shows visitors a warning when they sign in to the site</target>
       </segment>
     </unit>
     <unit id="yandexid.guide.app">
@@ -16,13 +22,13 @@
     <unit id="yandexid.guide.client">
       <segment>
         <source>yandexid.guide.client</source>
-        <target>Copy ClientID from the app page into "Application ID" and Client secret into "Application secret"</target>
+        <target>Copy "ClientID" from the app page into "Application ID" and "Client secret" into "Application secret"</target>
       </segment>
     </unit>
     <unit id="yandexid.guide.redirect">
       <segment>
         <source>yandexid.guide.redirect</source>
-        <target>In the platforms tick web services, enter {url} into "Redirect URI" and press "Continue"</target>
+        <target>Tick web services, enter {url} into "Redirect URI" and press "Continue"</target>
       </segment>
     </unit>
     <unit id="yandexid.name">

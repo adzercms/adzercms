@@ -232,13 +232,19 @@
     <unit id="opotopo.guide.key">
       <segment>
         <source>opotopo.guide.key</source>
-        <target>Откройте https://opotopo.com/profile/developers, нажмите «+ API-ключ», отметьте разрешение «Правка объявлений» и скопируйте ключ в поле «Ключ Seller API»</target>
+        <target>Откройте https://opotopo.com/profile/developers, нажмите «+ API-ключ», отметьте разрешение «Правка объявлений» и создайте ключ. Сразу скопируйте его: Опотопо показывает ключ один раз</target>
       </segment>
     </unit>
     <unit id="opotopo.guide.orders">
       <segment>
         <source>opotopo.guide.orders</source>
-        <target>Откройте https://opotopo.com/profile/developers, нажмите «+ API-ключ», отметьте разрешения «Правка объявлений», «Заказы и продажи» и «Уведомления о событиях» и скопируйте ключ в поле «Ключ Seller API»</target>
+        <target>Откройте https://opotopo.com/profile/developers, нажмите «+ API-ключ», отметьте разрешения «Правка объявлений», «Заказы и продажи» и «Уведомления о событиях» и создайте ключ. Сразу скопируйте его: Опотопо показывает ключ один раз</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.guide.paste">
+      <segment>
+        <source>opotopo.guide.paste</source>
+        <target>Ниже, под надписью «Учётные данные», нажмите «Сменить» и вставьте ключ в поле «Ключ Seller API»</target>
       </segment>
     </unit>
     <unit id="opotopo.hand_over.code">

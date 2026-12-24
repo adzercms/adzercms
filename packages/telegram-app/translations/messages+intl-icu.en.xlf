@@ -34,25 +34,25 @@
     <unit id="telegramapp.guide.app">
       <segment>
         <source>telegramapp.guide.app</source>
-        <target>In "Bot Settings" → "Configure Mini App" press "Enable Mini App" and send the address {url}</target>
+        <target>Press "Bot Settings" → "Configure Mini App" → "Enable Mini App" and send the address {url}</target>
       </segment>
     </unit>
     <unit id="telegramapp.guide.bot">
       <segment>
         <source>telegramapp.guide.bot</source>
-        <target>Open https://t.me/BotFather, send /mybots and pick the bot of the site; without a bot create one with /newbot. The bot serves this site alone: sites with a shared bot accept the sign-ins of each other</target>
+        <target>Send /mybots to https://t.me/BotFather and choose the bot of your site. If there is no bot, create it with /newbot. Do not take a bot that opens the account of another site: a sign-in to one site would then open the other as well</target>
       </segment>
     </unit>
     <unit id="telegramapp.guide.id">
       <segment>
         <source>telegramapp.guide.id</source>
-        <target>In "API Token" copy the digits of the token before the colon into "Bot ID"</target>
+        <target>Go back to the bot, press "API Token" and copy the digits of the token before the colon into "Bot ID"</target>
       </segment>
     </unit>
     <unit id="telegramapp.guide.link">
       <segment>
         <source>telegramapp.guide.link</source>
-        <target>The shared bot already opens the account by the link {url}: put it on the site and in social networks. The next steps are only for a bot of your own</target>
+        <target>The account already opens in the shared bot by the link {url}: put it on the site and in social networks. The next steps are only for those who want a bot of their own</target>
       </segment>
     </unit>
     <unit id="telegramapp.leave.back">

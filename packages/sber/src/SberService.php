@@ -86,10 +86,13 @@ final readonly class SberService implements ConsentBank, Guided
     {
         return [
             t('sber.guide.connect'),
+            t('sber.guide.claim'),
             t('sber.guide.activate'),
             t('sber.guide.redirect', ['url' => $this->urls->generate(BankController::CALLBACK, [], UrlGeneratorInterface::ABSOLUTE_URL)]),
             t('sber.guide.client'),
+            t('sber.guide.secret'),
             t('sber.guide.certificate'),
+            t('sber.guide.container'),
             t('sber.guide.consent', ['url' => $this->urls->generate(BankController::ROUTE, ['tab' => BankController::LINK], UrlGeneratorInterface::ABSOLUTE_URL)]),
         ];
     }

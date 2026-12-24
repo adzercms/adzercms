@@ -53,7 +53,14 @@ final readonly class YandexMetrikaCounter implements Counter, Guided
 
     public function guide(): array
     {
-        return [t('yandexmetrika.guide.counter'), t('yandexmetrika.guide.app'), t('yandexmetrika.guide.allow'), t('yandexmetrika.guide.token')];
+        return [
+            t('yandexmetrika.guide.counter'),
+            t('yandexmetrika.guide.purpose'),
+            t('yandexmetrika.guide.app'),
+            t('yandexmetrika.guide.create'),
+            t('yandexmetrika.guide.allow'),
+            t('yandexmetrika.guide.token'),
+        ];
     }
 
     public function entry(): string

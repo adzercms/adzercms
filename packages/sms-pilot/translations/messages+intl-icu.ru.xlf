@@ -10,13 +10,13 @@
     <unit id="smspilot.guide.key">
       <segment>
         <source>smspilot.guide.key</source>
-        <target>Откройте https://smspilot.ru/my-settings.php#api и скопируйте ключ API в поле «Ключ API»</target>
+        <target>Откройте https://smspilot.ru/my-settings.php#api, войдите или зарегистрируйтесь и скопируйте ключ в поле «Ключ API»</target>
       </segment>
     </unit>
     <unit id="smspilot.guide.sender">
       <segment>
         <source>smspilot.guide.sender</source>
-        <target>Скопируйте имя из перечня https://smspilot.ru/my-sender.php в поле «Имя отправителя»; поле пустое — сообщения идут общим именем SMSPilot</target>
+        <target>Скопируйте имя из списка https://smspilot.ru/my-sender.php в поле «Имя отправителя». Если оставить поле пустым, SMS придут от общего имени SMSPilot</target>
       </segment>
     </unit>
     <unit id="smspilot.sender">

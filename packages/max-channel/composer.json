@@ -1,7 +1,7 @@
 {
     "name": "adzercms/max-channel",
     "type": "adzercms-module",
-    "description": "Publishes new records of the site in a channel of the MAX messenger through the bot of the site",
+    "description": "Publishes products of the shop in your MAX channel through the bot of the site",
     "keywords": [
         "adzercms",
         "symfony",
@@ -32,7 +32,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\MaxChannel\\MaxChannelBundle",
             "description": {
-                "ru": "Публикует новые записи сайта в канале мессенджера MAX через бота сайта"
+                "ru": "Публикует товары магазина в вашем канале MAX через бота сайта"
             },
             "categories": ["messaging", "marketing"],
             "title": {

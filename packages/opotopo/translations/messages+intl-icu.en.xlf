@@ -232,13 +232,19 @@
     <unit id="opotopo.guide.key">
       <segment>
         <source>opotopo.guide.key</source>
-        <target>Open https://opotopo.com/en/profile/developers, press “+ API key”, tick the “Edit listings” permission and copy the key into the “Seller API key” field</target>
+        <target>Open https://opotopo.com/en/profile/developers, press "+ API key", tick the "Edit listings" permission and create the key. Copy it at once: OPOTOPO shows the key only once</target>
       </segment>
     </unit>
     <unit id="opotopo.guide.orders">
       <segment>
         <source>opotopo.guide.orders</source>
-        <target>Open https://opotopo.com/en/profile/developers, press “+ API key”, tick the “Edit listings”, “Orders and sales” and “Event webhooks” permissions and copy the key into the “Seller API key” field</target>
+        <target>Open https://opotopo.com/en/profile/developers, press "+ API key", tick the "Edit listings", "Orders and sales" and "Event webhooks" permissions and create the key. Copy it at once: OPOTOPO shows the key only once</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.guide.paste">
+      <segment>
+        <source>opotopo.guide.paste</source>
+        <target>Below, under "Credentials", press "Change" and paste the key into "Seller API key"</target>
       </segment>
     </unit>
     <unit id="opotopo.hand_over.code">

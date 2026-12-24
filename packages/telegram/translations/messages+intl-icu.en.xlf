@@ -4,7 +4,7 @@
     <unit id="telegram.guide.bot">
       <segment>
         <source>telegram.guide.bot</source>
-        <target>Open the BotFather mini app https://t.me/botfather?startapp and pick the bot of the site; without a bot create one there</target>
+        <target>Open the BotFather mini app https://t.me/botfather?startapp and choose the bot of your site. If there is no bot, create it there</target>
       </segment>
     </unit>
     <unit id="telegram.guide.client">
@@ -16,7 +16,7 @@
     <unit id="telegram.guide.urls">
       <segment>
         <source>telegram.guide.urls</source>
-        <target>In "Login Widget" add {origin} and {url} to "Allowed URLs"</target>
+        <target>Open "Login Widget" and add two addresses to "Allowed URLs": {origin} and {url}</target>
       </segment>
     </unit>
     <unit id="telegram.name">

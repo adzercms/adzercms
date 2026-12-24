@@ -255,6 +255,9 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- Steps of "Getting access" on the settings pages of the modules follow the present documentation of the services, a step is one action. New steps: the public level of the app in `adzercms/vk-id`, the confirmation of the account in `adzercms/yandex-id`, the plan in `adzercms/mts-marketolog`
+- `adzercms/tbank` knows the address of the bank API itself: the `payment.tbank.api_url` setting is gone, its value is deleted by the migration
+- Descriptions of modules in the list of extensions say what the owner of the site gets. The counters no longer promise to wait for the consent to cookies: they count from the first page
 - "Enable" in the row of a module turns on the modules it needs as the installation does: before, the operation stopped with the name of the first module that was off
 - The label of a button in `adzercms/builder` takes a typed space when the page is shown smaller than its size: before, the space moved the page
 - The quantity of a product of `adzercms/shop` goes to OPOTOPO with the moment the stock was counted: before, an order paid on OPOTOPO while the listings were on their way was left out of the stock OPOTOPO shows. A catalog of a module gives its own moment by `quantityAt` in the `fields` of `mapping()`

@@ -50,7 +50,15 @@ final class VkIdService implements LoginService, Guided
     {
         $url = $this->redirects->uri($this);
 
-        return [t('vkid.guide.app'), t('vkid.guide.redirect', ['host' => parse_url($url, \PHP_URL_HOST), 'url' => $url]), t('vkid.guide.profile'), t('vkid.guide.access'), t('vkid.guide.client')];
+        return [
+            t('vkid.guide.app'),
+            t('vkid.guide.form'),
+            t('vkid.guide.redirect', ['host' => parse_url($url, \PHP_URL_HOST), 'url' => $url]),
+            t('vkid.guide.profile'),
+            t('vkid.guide.access'),
+            t('vkid.guide.level'),
+            t('vkid.guide.client'),
+        ];
     }
 
     public function authorization(Credentials $credentials): Authorization

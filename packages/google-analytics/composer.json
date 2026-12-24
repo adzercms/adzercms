@@ -1,7 +1,7 @@
 {
     "name": "adzercms/google-analytics",
     "type": "adzercms-module",
-    "description": "Adds the Google Analytics counter to pages after the visitor accepts cookies",
+    "description": "Counts visits of the site with Google Analytics and shows visitors a cookie notice",
     "keywords": [
         "adzercms",
         "symfony",
@@ -29,7 +29,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\GoogleAnalytics\\GoogleAnalyticsBundle",
             "description": {
-                "ru": "Добавляет на страницы счётчик Google Analytics после согласия посетителя на cookie"
+                "ru": "Считает посещения сайта через Google Analytics и показывает посетителям плашку о cookie"
             },
             "categories": ["marketing"],
             "title": {

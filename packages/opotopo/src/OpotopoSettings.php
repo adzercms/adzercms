@@ -40,7 +40,7 @@ final readonly class OpotopoSettings implements Owner, Guided
 
     public function guide(): array
     {
-        return [t($this->events->followed() ? 'opotopo.guide.orders' : 'opotopo.guide.key')];
+        return [t($this->events->followed() ? 'opotopo.guide.orders' : 'opotopo.guide.key'), t('opotopo.guide.paste')];
     }
 
     public function config(): ?ClientConfig

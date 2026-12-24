@@ -4,13 +4,13 @@
     <unit id="dadata.guide.key">
       <segment>
         <source>dadata.guide.key</source>
-        <target>Open the profile https://dadata.ru/profile/#info and copy the API key into "API key"</target>
+        <target>Open https://dadata.ru/profile/#info and copy "API-ключ" (the API key) into "API key". The site does not need the secret key</target>
       </segment>
     </unit>
     <unit id="dadata.guide.signup">
       <segment>
         <source>dadata.guide.signup</source>
-        <target>Sign up at https://dadata.ru/ and confirm the email</target>
+        <target>Sign up at https://dadata.ru/ and confirm your email. Until the email is confirmed, DaData does not answer the site</target>
       </segment>
     </unit>
     <unit id="dadata.token">

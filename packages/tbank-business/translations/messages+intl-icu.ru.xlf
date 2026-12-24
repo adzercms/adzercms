@@ -4,13 +4,13 @@
     <unit id="tbankbusiness.guide.ip">
       <segment>
         <source>tbankbusiness.guide.ip</source>
-        <target>Впишите статический внешний IP-адрес сервера сайта, выданный хостингом</target>
+        <target>Впишите IP-адрес сервера, на котором работает сайт. Его показывает панель хостинга. Адрес должен быть постоянным: запросы с другого адреса банк не примет</target>
       </segment>
     </unit>
     <unit id="tbankbusiness.guide.issue">
       <segment>
         <source>tbankbusiness.guide.issue</source>
-        <target>В Т-Бизнесе откройте выпуск токена https://business.tbank.ru/integrations/openapi/new-token</target>
+        <target>Войдите в Т-Бизнес и откройте выпуск токена https://business.tbank.ru/integrations/openapi/new-token</target>
       </segment>
     </unit>
     <unit id="tbankbusiness.guide.scope">

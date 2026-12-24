@@ -34,25 +34,25 @@
     <unit id="telegramapp.guide.app">
       <segment>
         <source>telegramapp.guide.app</source>
-        <target>В «Bot Settings» → «Configure Mini App» нажмите «Enable Mini App» и отправьте адрес {url}</target>
+        <target>Нажмите «Bot Settings» → «Configure Mini App» → «Enable Mini App» и отправьте адрес {url}</target>
       </segment>
     </unit>
     <unit id="telegramapp.guide.bot">
       <segment>
         <source>telegramapp.guide.bot</source>
-        <target>Откройте https://t.me/BotFather, отправьте /mybots и выберите бота сайта; бота нет — создайте его командой /newbot. Бот — только этого сайта: сайты с общим ботом принимают вход друг друга</target>
+        <target>Отправьте https://t.me/BotFather команду /mybots и выберите бота вашего сайта. Если бота нет, создайте его командой /newbot. Не берите бота, который открывает кабинет другого сайта: тогда вход на один сайт откроет и второй</target>
       </segment>
     </unit>
     <unit id="telegramapp.guide.id">
       <segment>
         <source>telegramapp.guide.id</source>
-        <target>В «API Token» скопируйте цифры токена до двоеточия в поле «Id бота»</target>
+        <target>Вернитесь к боту, нажмите «API Token» и скопируйте цифры токена до двоеточия в поле «Id бота»</target>
       </segment>
     </unit>
     <unit id="telegramapp.guide.link">
       <segment>
         <source>telegramapp.guide.link</source>
-        <target>Кабинет уже открывает общий бот по ссылке {url}: поставьте её на сайт и в соцсети. Следующие шаги — только для своего бота</target>
+        <target>Кабинет уже открывается в общем боте по ссылке {url}: поставьте её на сайт и в соцсети. Следующие шаги нужны, только если вы хотите своего бота</target>
       </segment>
     </unit>
     <unit id="telegramapp.leave.back">

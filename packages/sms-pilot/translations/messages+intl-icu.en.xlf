@@ -10,13 +10,13 @@
     <unit id="smspilot.guide.key">
       <segment>
         <source>smspilot.guide.key</source>
-        <target>Open https://smspilot.ru/my-settings.php#api and copy the API key into "API key"</target>
+        <target>Open https://smspilot.ru/my-settings.php#api, sign in or sign up and copy the key into "API key"</target>
       </segment>
     </unit>
     <unit id="smspilot.guide.sender">
       <segment>
         <source>smspilot.guide.sender</source>
-        <target>Copy a name from the list https://smspilot.ru/my-sender.php into "Sender name"; with the field empty messages go under the shared name of SMSPilot</target>
+        <target>Copy a name from the list https://smspilot.ru/my-sender.php into "Sender name". If you leave the field empty, messages come from the shared name of SMSPilot</target>
       </segment>
     </unit>
     <unit id="smspilot.sender">

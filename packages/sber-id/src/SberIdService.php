@@ -54,7 +54,13 @@ final readonly class SberIdService implements Attesting, Guided
 
     public function guide(): array
     {
-        return [t('sberid.guide.offer'), t('sberid.guide.app', ['url' => $this->redirects->uri($this)]), t('sberid.guide.client'), t('sberid.guide.certificate')];
+        return [
+            t('sberid.guide.offer'),
+            t('sberid.guide.app', ['url' => $this->redirects->uri($this)]),
+            t('sberid.guide.client'),
+            t('sberid.guide.certificate'),
+            t('sberid.guide.container'),
+        ];
     }
 
     public function authorization(Credentials $credentials): Authorization

@@ -10,13 +10,19 @@
     <unit id="mtsmarketolog.guide.name">
       <segment>
         <source>mtsmarketolog.guide.name</source>
-        <target>Впишите подключённое имя из раздела «Имена отправителя» кабинета в поле «Имя отправителя»</target>
+        <target>Впишите согласованное имя в поле «Имя отправителя»</target>
+      </segment>
+    </unit>
+    <unit id="mtsmarketolog.guide.plan">
+      <segment>
+        <source>mtsmarketolog.guide.plan</source>
+        <target>Подключите тариф в разделе «Тарифы»: без него SMS не отправляются</target>
       </segment>
     </unit>
     <unit id="mtsmarketolog.guide.sender">
       <segment>
         <source>mtsmarketolog.guide.sender</source>
-        <target>Подключите имя отправителя https://l.mts.ru/0m_imyao и тариф https://l.mts.ru/0m_ppaket</target>
+        <target>Откройте https://marketolog.mts.ru, выберите «Имена отправителя» → «Создать имя» → «SMS по своей базе PRO», заполните заявку и дождитесь согласования. SMS придут только на номера операторов, которых вы выберете в заявке</target>
       </segment>
     </unit>
     <unit id="mtsmarketolog.login">

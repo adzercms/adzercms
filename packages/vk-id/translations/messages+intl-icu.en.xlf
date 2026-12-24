@@ -4,31 +4,43 @@
     <unit id="vkid.guide.access">
       <segment>
         <source>vkid.guide.access</source>
-        <target>In the accesses turn on the email among the basic ones and the phone number among the extended ones and save</target>
+        <target>In "Доступы" (accesses) turn on the email among the basic ones and the phone number among the extended ones and press "Сохранить" (save)</target>
       </segment>
     </unit>
     <unit id="vkid.guide.app">
       <segment>
         <source>vkid.guide.app</source>
-        <target>Signed in with VK Business ID, open https://id.vk.ru/about/business/go, add an app in your apps, enter its name, pick the Web platform and upload an image</target>
+        <target>Open https://id.vk.ru/about/business/go, sign in with VK Business ID and press "Добавить приложение" (add an app) in "Мои приложения" (my apps)</target>
       </segment>
     </unit>
     <unit id="vkid.guide.client">
       <segment>
         <source>vkid.guide.client</source>
-        <target>Copy the app ID from the app information into "Application ID"</target>
+        <target>In "Приложение" (app) copy "ID приложения" (app ID) into "Application ID"</target>
+      </segment>
+    </unit>
+    <unit id="vkid.guide.form">
+      <segment>
+        <source>vkid.guide.form</source>
+        <target>Enter a name, pick the "Web" platform and upload a picture. Visitors see the name and the picture in the sign-in window</target>
+      </segment>
+    </unit>
+    <unit id="vkid.guide.level">
+      <segment>
+        <source>vkid.guide.level</source>
+        <target>In "Ключи доступа" (access keys) set the confidentiality level to "Публичное" (public). With "Конфиденциальное" (confidential) nobody can sign in to the site with VK ID</target>
       </segment>
     </unit>
     <unit id="vkid.guide.profile">
       <segment>
         <source>vkid.guide.profile</source>
-        <target>Confirm the business profile from the confirmation notice</target>
+        <target>Press "Подтвердить" (confirm) in the notice about the profile and confirm the business profile. Until then VK does not let you save the settings of the app</target>
       </segment>
     </unit>
     <unit id="vkid.guide.redirect">
       <segment>
         <source>vkid.guide.redirect</source>
-        <target>Enter {host} as the base domain and {url} as the trusted redirect URL and create the app</target>
+        <target>Enter {host} into "Базовый домен" (base domain) and {url} into "Доверенный redirect URL" (trusted redirect URL) and press "Создать приложение" (create the app)</target>
       </segment>
     </unit>
     <unit id="vkid.name">

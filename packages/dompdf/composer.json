@@ -1,7 +1,7 @@
 {
     "name": "adzercms/dompdf",
     "type": "adzercms-module",
-    "description": "Creates PDF files of documents, such as invoices, with the Dompdf library",
+    "description": "Creates PDF files of invoices, acts and other documents of the site",
     "keywords": [
         "adzercms",
         "symfony",
@@ -30,7 +30,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Dompdf\\DompdfBundle",
             "description": {
-                "ru": "Создаёт файлы PDF для документов, например счетов, с помощью библиотеки Dompdf"
+                "ru": "Создаёт PDF-файлы счетов, актов и других документов сайта"
             },
             "title": {
                 "en": "Dompdf",

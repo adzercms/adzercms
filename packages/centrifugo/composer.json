@@ -1,7 +1,7 @@
 {
     "name": "adzercms/centrifugo",
     "type": "adzercms-module",
-    "description": "Connects a Centrifugo server that delivers page updates without reloading",
+    "description": "Updates open pages without reloading through Centrifugo on your server",
     "keywords": [
         "adzercms",
         "symfony",
@@ -33,7 +33,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Centrifugo\\CentrifugoBundle",
             "description": {
-                "ru": "Подключает сервер Centrifugo, который доставляет обновления страниц без перезагрузки"
+                "ru": "Обновляет открытые страницы без перезагрузки через Centrifugo на вашем сервере"
             },
             "title": {
                 "en": "Centrifugo",

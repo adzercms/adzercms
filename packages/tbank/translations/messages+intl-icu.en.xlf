@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="en">
   <file id="messages.en">
-    <unit id="tbank.api_url">
-      <segment>
-        <source>tbank.api_url</source>
-        <target>API address</target>
-      </segment>
-    </unit>
     <unit id="tbank.closing_object">
       <segment>
         <source>tbank.closing_object</source>
@@ -25,28 +19,22 @@
         <target>SBP payment fee, %</target>
       </segment>
     </unit>
-    <unit id="tbank.guide.api">
-      <segment>
-        <source>tbank.guide.api</source>
-        <target>Enter https://securepay.tinkoff.ru/v2/ into "API address"</target>
-      </segment>
-    </unit>
     <unit id="tbank.guide.receipt">
       <segment>
         <source>tbank.guide.receipt</source>
-        <target>Receipts go in the FFD 1.2 format: the cash register of the bank itself has it from the start, for another one choose it on the online cash register tab of the shop</target>
+        <target>If your own cash register issues receipts, choose the FFD 1.2 format for it on the "Онлайн-касса" (online cash register) tab of the shop: the site sends receipts in this format. The receipt service of T-Bank Business has it already</target>
       </segment>
     </unit>
     <unit id="tbank.guide.terminal">
       <segment>
         <source>tbank.guide.terminal</source>
-        <target>From the working terminal copy the terminal into "Terminal" and the password into "Terminal password" through "Change" of the credentials</target>
+        <target>Below, under "Credentials", press "Change" and copy the terminal number into "Terminal" and the password into "Terminal password"</target>
       </segment>
     </unit>
     <unit id="tbank.guide.terminals">
       <segment>
         <source>tbank.guide.terminals</source>
-        <target>In the T-Business account https://business.tbank.ru open the internet acquiring, the shops, the shop of the site and its terminals</target>
+        <target>Open https://business.tbank.ru, then "Интернет-эквайринг" (internet acquiring) → "Магазины" (shops) → your shop → "Терминалы" (terminals) → "Рабочий" (working)</target>
       </segment>
     </unit>
     <unit id="tbank.method.page">

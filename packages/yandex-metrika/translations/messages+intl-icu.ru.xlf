@@ -16,25 +16,37 @@
     <unit id="yandexmetrika.guide.allow">
       <segment>
         <source>yandexmetrika.guide.allow</source>
-        <target>Под той же учёткой откройте https://oauth.yandex.ru/authorize?response_type=token&amp;client_id= с ClientID в конце адреса и нажмите «Разрешить»</target>
+        <target>Вставьте ClientID в конец адреса https://oauth.yandex.ru/authorize?response_type=token&amp;client_id=, откройте этот адрес в том же браузере и нажмите «Разрешить». Яндекс покажет токен</target>
       </segment>
     </unit>
     <unit id="yandexmetrika.guide.app">
       <segment>
         <source>yandexmetrika.guide.app</source>
-        <target>Под учёткой владельца счётчика либо представителя с правом редактирования откройте https://oauth.yandex.ru/client/new, выберите «Для доступа к API или отладки», в «Доступ к данным» отметьте metrika:offline_data и metrika:read, нажмите «Создать приложение» и скопируйте его ClientID</target>
+        <target>Войдите в Яндекс под аккаунтом, который создал счётчик или может его редактировать, и откройте https://oauth.yandex.ru/client/new</target>
       </segment>
     </unit>
     <unit id="yandexmetrika.guide.counter">
       <segment>
         <source>yandexmetrika.guide.counter</source>
-        <target>Откройте перечень счётчиков https://metrika.yandex.ru/list и скопируйте номер счётчика сайта в поле «Номер счётчика»</target>
+        <target>Скопируйте номер счётчика вашего сайта из списка https://metrika.yandex.ru/list в поле «Номер счётчика». Если счётчика нет, создайте его там же</target>
+      </segment>
+    </unit>
+    <unit id="yandexmetrika.guide.create">
+      <segment>
+        <source>yandexmetrika.guide.create</source>
+        <target>Если Яндекс спросит тип приложения, выберите «Для доступа к API или отладки». Впишите название и почту, в «Доступ к данным» отметьте metrika:offline_data и metrika:read, нажмите «Создать приложение» и скопируйте ClientID</target>
+      </segment>
+    </unit>
+    <unit id="yandexmetrika.guide.purpose">
+      <segment>
+        <source>yandexmetrika.guide.purpose</source>
+        <target>Счётчик уже может работать. Чтобы видеть посещаемость в админке, получите ещё и токен, для этого выполните следующие шаги</target>
       </segment>
     </unit>
     <unit id="yandexmetrika.guide.token">
       <segment>
         <source>yandexmetrika.guide.token</source>
-        <target>Скопируйте токен со страницы в поле «Токен» кнопкой «Сменить» учётных данных</target>
+        <target>Ниже, под надписью «Учётные данные», нажмите «Сменить» и вставьте токен в поле «Токен»</target>
       </segment>
     </unit>
     <unit id="yandexmetrika.name">

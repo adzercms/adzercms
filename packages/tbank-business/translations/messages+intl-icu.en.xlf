@@ -4,19 +4,19 @@
     <unit id="tbankbusiness.guide.ip">
       <segment>
         <source>tbankbusiness.guide.ip</source>
-        <target>Enter the static external IP address of the site server given by the hosting</target>
+        <target>Enter the IP address of the server the site runs on. The hosting panel shows it. The address must be static: the bank refuses requests from another one</target>
       </segment>
     </unit>
     <unit id="tbankbusiness.guide.issue">
       <segment>
         <source>tbankbusiness.guide.issue</source>
-        <target>In T-Business open the token issue https://business.tbank.ru/integrations/openapi/new-token</target>
+        <target>Sign in to T-Business and open the token issue https://business.tbank.ru/integrations/openapi/new-token</target>
       </segment>
     </unit>
     <unit id="tbankbusiness.guide.scope">
       <segment>
         <source>tbankbusiness.guide.scope</source>
-        <target>Tick the company operations information in the API access block and issue the token</target>
+        <target>In the API access block tick "Информация об операциях компании" (company operations) and press "Выпустить токен" (issue the token)</target>
       </segment>
     </unit>
     <unit id="tbankbusiness.guide.token">

@@ -4,19 +4,19 @@
     <unit id="googleanalytics.guide.measurement">
       <segment>
         <source>googleanalytics.guide.measurement</source>
-        <target>Скопируйте «Идентификатор потока данных» из первой строки сведений о потоке, G- и знаки после него, в поле «Идентификатор потока данных»</target>
+        <target>Скопируйте идентификатор, который начинается с G-, в поле «Идентификатор потока данных»</target>
       </segment>
     </unit>
     <unit id="googleanalytics.guide.stream">
       <segment>
         <source>googleanalytics.guide.stream</source>
-        <target>Откройте поток данных сайта; потока нет — «Добавить поток» → «Веб» с адресом сайта</target>
+        <target>Откройте поток вашего сайта. Если потока нет, нажмите «Добавить поток» → «Веб» и введите адрес сайта</target>
       </segment>
     </unit>
     <unit id="googleanalytics.guide.streams">
       <segment>
         <source>googleanalytics.guide.streams</source>
-        <target>Откройте https://analytics.google.com, ресурс сайта, «Администратор» → «Сбор и редактирование данных» → «Потоки данных» → вкладка «Веб»</target>
+        <target>Откройте https://analytics.google.com, выберите ресурс вашего сайта, затем «Администратор» → «Сбор и редактирование данных» → «Потоки данных» → вкладка «Веб»</target>
       </segment>
     </unit>
     <unit id="googleanalytics.measurement">

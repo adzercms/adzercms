@@ -4,13 +4,19 @@
     <unit id="smartcaptcha.guide.create">
       <segment>
         <source>smartcaptcha.guide.create</source>
-        <target>Откройте https://console.yandex.cloud/link/smartcaptcha, нажмите «Создать капчу», впишите имя и домен сайта и нажмите «Создать». Капча проверяет посетителей, пока в Yandex Cloud подключена оплата: без неё пропускает всех</target>
+        <target>Откройте https://console.yandex.cloud/link/smartcaptcha, нажмите «Создать капчу», впишите имя и домен сайта и нажмите «Создать»</target>
       </segment>
     </unit>
     <unit id="smartcaptcha.guide.keys">
       <segment>
         <source>smartcaptcha.guide.keys</source>
         <target>Откройте капчу в списке и скопируйте «Ключ клиента» в поле «Ключ страницы», «Ключ сервера» — в поле «Ключ проверки»</target>
+      </segment>
+    </unit>
+    <unit id="smartcaptcha.guide.payment">
+      <segment>
+        <source>smartcaptcha.guide.payment</source>
+        <target>Проверьте, что в Yandex Cloud подключена оплата. Без неё капча пропускает всех, в том числе роботов</target>
       </segment>
     </unit>
   </file>

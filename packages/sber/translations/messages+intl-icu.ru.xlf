@@ -34,37 +34,55 @@
     <unit id="sber.guide.activate">
       <segment>
         <source>sber.guide.activate</source>
-        <target>В личном кабинете Sber API («Все продукты и услуги» → «Сбербанк API» → «Sber API») откройте карточку сервиса и нажмите «Активировать»</target>
+        <target>Откройте личный кабинет Sber API: «Все продукты и услуги» → «Сбербанк API» → «Sber API». Откройте карточку сервиса и нажмите «Активировать»</target>
       </segment>
     </unit>
     <unit id="sber.guide.certificate">
       <segment>
         <source>sber.guide.certificate</source>
-        <target>В блоке «Сертификаты шифрования» нажмите «Сгенерировать сертификат», задайте пароль, нажмите «Создать сертификат» и «Скачать файл сертификата»; загрузите файл в поле «Сертификат шифрования», пароль — в поле «Пароль контейнера»</target>
+        <target>В блоке «Сертификаты шифрования» нажмите «Сгенерировать сертификат», задайте пароль, нажмите «Создать сертификат», затем «Скачать файл сертификата»</target>
+      </segment>
+    </unit>
+    <unit id="sber.guide.claim">
+      <segment>
+        <source>sber.guide.claim</source>
+        <target>Отметьте набор «Компаниям», укажите телефон, почту и ответственного, нажмите «Создать» и подпишите заявление кодом из SMS или токеном</target>
       </segment>
     </unit>
     <unit id="sber.guide.client">
       <segment>
         <source>sber.guide.client</source>
-        <target>Кнопкой «Сменить» учётных данных скопируйте Client_id в поле «Идентификатор приложения» и Client_secret — в поле «Секрет приложения»; секрет показывается один раз после «Обновить» и «Сгенерировать» у поля Client_secret</target>
+        <target>Ниже, под надписью «Учётные данные», нажмите «Сменить» и скопируйте «Client_id» в поле «Идентификатор приложения»</target>
       </segment>
     </unit>
     <unit id="sber.guide.connect">
       <segment>
         <source>sber.guide.connect</source>
-        <target>Руководителем либо сотрудником с доверенностью в СберБизнесе откройте https://sbi.sberbank.ru:9443/ic/dcb/index.html#/shop/all-products?product_code=api, нажмите «Подключить Sber API», отметьте набор «Компаниям», укажите телефон, почту и ответственного, нажмите «Создать» и подпишите заявление кодом из SMS либо токеном</target>
+        <target>Войдите в СберБизнес как руководитель или как сотрудник с доверенностью, откройте https://sbi.sberbank.ru:9443/ic/dcb/index.html#/shop/all-products?product_code=api и нажмите «Подключить Sber API»</target>
       </segment>
     </unit>
     <unit id="sber.guide.consent">
       <segment>
         <source>sber.guide.consent</source>
-        <target>Откройте {url} и нажмите «Дать согласие»: СберБизнес запросит у владельца счёта доступ к выписке</target>
+        <target>Откройте {url} и нажмите «Дать согласие». СберБизнес спросит владельца счёта, можно ли сайту читать выписку</target>
+      </segment>
+    </unit>
+    <unit id="sber.guide.container">
+      <segment>
+        <source>sber.guide.container</source>
+        <target>Загрузите файл в поле «Сертификат шифрования», впишите его пароль в «Пароль контейнера» и сохраните настройки</target>
       </segment>
     </unit>
     <unit id="sber.guide.redirect">
       <segment>
         <source>sber.guide.redirect</source>
-        <target>В блоке «Параметры промышленного сервиса» нажмите карандаш у Redirect URI, впишите {url} и нажмите «Сохранить»</target>
+        <target>В блоке «Параметры промышленного сервиса» нажмите карандаш у «Redirect URI», впишите {url} и нажмите «Сохранить»</target>
+      </segment>
+    </unit>
+    <unit id="sber.guide.secret">
+      <segment>
+        <source>sber.guide.secret</source>
+        <target>У поля «Client_secret» нажмите «Обновить», затем «Сгенерировать» и скопируйте секрет в поле «Секрет приложения». Сбер показывает его один раз</target>
       </segment>
     </unit>
     <unit id="sber.issued">

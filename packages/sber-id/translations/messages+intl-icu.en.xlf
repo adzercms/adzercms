@@ -16,25 +16,31 @@
     <unit id="sberid.guide.app">
       <segment>
         <source>sberid.guide.app</source>
-        <target>Register an app on the portal with the redirect_uri {url} and the name, email and phone data and wait for the moderation of the bank</target>
+        <target>Register an app on the portal. Enter {url} into "redirect_uri" and tick the user data: the name, the email and the phone. Wait until the bank checks the app</target>
       </segment>
     </unit>
     <unit id="sberid.guide.certificate">
       <segment>
         <source>sberid.guide.certificate</source>
-        <target>Issue a TLS certificate of the app with a password on the portal, upload the downloaded file into "PKCS#12 certificate container" and enter the password into "Container password"</target>
+        <target>Issue a TLS certificate of the app on the portal, set a password for it and download the file</target>
       </segment>
     </unit>
     <unit id="sberid.guide.client">
       <segment>
         <source>sberid.guide.client</source>
-        <target>Copy Client ID into "Application ID" and Client Secret into "Application secret"</target>
+        <target>Copy "Client ID" into "Application ID" and "Client Secret" into "Application secret"</target>
+      </segment>
+    </unit>
+    <unit id="sberid.guide.container">
+      <segment>
+        <source>sberid.guide.container</source>
+        <target>Upload the file into "PKCS#12 certificate container" and enter its password into "Container password"</target>
       </segment>
     </unit>
     <unit id="sberid.guide.offer">
       <segment>
         <source>sberid.guide.offer</source>
-        <target>Register the organization on the Sber ID portal https://id.sber.ru/profile/b2b and sign the offer of the bank through electronic document exchange as the portal instructs</target>
+        <target>Register your company on the Sber ID portal https://id.sber.ru/profile/b2b and sign the offer of the bank through electronic document exchange as the portal describes</target>
       </segment>
     </unit>
     <unit id="sberid.name">

@@ -10,19 +10,19 @@
     <unit id="yookassa.guide.key">
       <segment>
         <source>yookassa.guide.key</source>
-        <target>Откройте https://yookassa.ru/my/merchant/integration/api-keys, выпустите секретный ключ, подтвердите паролем из SMS и скопируйте ключ в поле «Секретный ключ» того же окна</target>
+        <target>Откройте https://yookassa.ru/my/merchant/integration/api-keys, нажмите «Выпустить ключ», подтвердите выпуск кодом из SMS и сразу скопируйте ключ в поле «Секретный ключ»: ЮKassa показывает его один раз</target>
       </segment>
     </unit>
     <unit id="yookassa.guide.notifications">
       <segment>
         <source>yookassa.guide.notifications</source>
-        <target>Откройте https://yookassa.ru/my/http-notifications-settings, впишите {url} в URL для уведомлений, отметьте события payment.succeeded, payment.canceled и payment_method.active и сохраните</target>
+        <target>Откройте https://yookassa.ru/my/http-notifications-settings, впишите {url} в «URL для уведомлений», отметьте события payment.succeeded, payment.canceled и payment_method.active и сохраните. Без этого сайт узнаёт об оплате на несколько минут позже</target>
       </segment>
     </unit>
     <unit id="yookassa.guide.shop">
       <segment>
         <source>yookassa.guide.shop</source>
-        <target>Скопируйте shopId со страницы https://yookassa.ru/my/shop-settings в поле «Идентификатор магазина» кнопкой «Сменить» учётных данных</target>
+        <target>Ниже, под надписью «Учётные данные», нажмите «Сменить» и скопируйте в поле «Идентификатор магазина» значение «shopId» со страницы https://yookassa.ru/my/shop-settings</target>
       </segment>
     </unit>
     <unit id="yookassa.method.page">

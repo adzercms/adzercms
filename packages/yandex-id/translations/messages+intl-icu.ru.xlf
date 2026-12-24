@@ -4,25 +4,31 @@
     <unit id="yandexid.guide.access">
       <segment>
         <source>yandexid.guide.access</source>
-        <target>В доступе к данным отметьте «Логин, имя и фамилия, пол», «Адрес электронной почты», «Номер телефона» и «Портрет пользователя», нажмите «Продолжить», затем «Всё верно»</target>
+        <target>Отметьте «Логин, имя и фамилия, пол», «Адрес электронной почты», «Номер телефона» и «Портрет пользователя», нажмите «Продолжить», затем «Всё верно»</target>
+      </segment>
+    </unit>
+    <unit id="yandexid.guide.account">
+      <segment>
+        <source>yandexid.guide.account</source>
+        <target>Войдите на https://oauth.yandex.ru и подтвердите аккаунт через Госуслуги. Если сайт принадлежит организации, подтвердите её на https://id.yandex.ru/org. Без подтверждения Яндекс показывает посетителям предупреждение, когда они входят на сайт</target>
       </segment>
     </unit>
     <unit id="yandexid.guide.app">
       <segment>
         <source>yandexid.guide.app</source>
-        <target>Откройте https://oauth.yandex.ru/client/new/id/, впишите «Название вашего сервиса» и «Контактная почта» и нажмите «Продолжить»</target>
+        <target>Откройте https://oauth.yandex.ru/client/new/id/, заполните «Название вашего сервиса» и «Контактная почта» и нажмите «Продолжить»</target>
       </segment>
     </unit>
     <unit id="yandexid.guide.client">
       <segment>
         <source>yandexid.guide.client</source>
-        <target>Скопируйте со страницы приложения ClientID в поле «Идентификатор приложения», Client secret — в поле «Секрет приложения»</target>
+        <target>Скопируйте со страницы приложения «ClientID» в поле «Идентификатор приложения», «Client secret» — в поле «Секрет приложения»</target>
       </segment>
     </unit>
     <unit id="yandexid.guide.redirect">
       <segment>
         <source>yandexid.guide.redirect</source>
-        <target>В платформах отметьте «Веб-сервисы», в «Redirect URI» впишите {url} и нажмите «Продолжить»</target>
+        <target>Отметьте «Веб-сервисы», впишите {url} в «Redirect URI» и нажмите «Продолжить»</target>
       </segment>
     </unit>
     <unit id="yandexid.name">

@@ -1,7 +1,7 @@
 {
     "name": "adzercms/telegram-app",
     "type": "adzercms-module",
-    "description": "Opens the customer account inside Telegram as a mini app of the site bot and signs in with the Telegram profile",
+    "description": "Opens the customer account inside Telegram by the button of the site bot, without a password",
     "keywords": [
         "adzercms",
         "symfony",
@@ -43,7 +43,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\TelegramApp\\TelegramAppBundle",
             "description": {
-                "ru": "Открывает кабинет клиента внутри Telegram мини-приложением бота сайта и входит профилем Telegram"
+                "ru": "Открывает личный кабинет внутри Telegram кнопкой бота сайта, без пароля"
             },
             "categories": ["messaging"],
             "title": {

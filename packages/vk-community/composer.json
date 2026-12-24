@@ -1,7 +1,7 @@
 {
     "name": "adzercms/vk-community",
     "type": "adzercms-module",
-    "description": "Publishes new records of the site on the wall of a VK community",
+    "description": "Publishes products of the shop on the wall of your VK community",
     "keywords": [
         "adzercms",
         "symfony",
@@ -31,7 +31,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\VkCommunity\\VkCommunityBundle",
             "description": {
-                "ru": "Публикует новые записи сайта на стене сообщества ВКонтакте"
+                "ru": "Публикует товары магазина на стене вашего сообщества ВКонтакте"
             },
             "categories": ["messaging", "marketing"],
             "title": {

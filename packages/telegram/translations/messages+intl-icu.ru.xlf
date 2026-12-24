@@ -4,7 +4,7 @@
     <unit id="telegram.guide.bot">
       <segment>
         <source>telegram.guide.bot</source>
-        <target>Откройте мини-приложение BotFather https://t.me/botfather?startapp и выберите бота сайта; бота нет — создайте его там же</target>
+        <target>Откройте мини-приложение BotFather https://t.me/botfather?startapp и выберите бота вашего сайта. Если бота нет, создайте его там же</target>
       </segment>
     </unit>
     <unit id="telegram.guide.client">
@@ -16,7 +16,7 @@
     <unit id="telegram.guide.urls">
       <segment>
         <source>telegram.guide.urls</source>
-        <target>В «Login Widget» добавьте в «Allowed URLs» {origin} и {url}</target>
+        <target>Откройте «Login Widget» и добавьте в «Allowed URLs» два адреса: {origin} и {url}</target>
       </segment>
     </unit>
     <unit id="telegram.name">

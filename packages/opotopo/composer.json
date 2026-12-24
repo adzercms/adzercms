@@ -1,7 +1,7 @@
 {
     "name": "adzercms/opotopo",
     "type": "adzercms-module",
-    "description": "Publishes the catalogs of the site as listings on OPOTOPO and updates them",
+    "description": "Sells products of the site on OPOTOPO: creates listings, updates prices and quantities, receives orders",
     "keywords": [
         "adzercms",
         "symfony",
@@ -54,7 +54,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\Opotopo\\OpotopoBundle",
             "description": {
-                "ru": "Размещает каталоги сайта объявлениями на Опотопо и обновляет их"
+                "ru": "Продаёт товары сайта на Опотопо: создаёт объявления, обновляет цены и количество, получает заказы"
             },
             "categories": ["commerce"],
             "title": {

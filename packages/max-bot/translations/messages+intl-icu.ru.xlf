@@ -4,19 +4,25 @@
     <unit id="maxbot.guide.bot">
       <segment>
         <source>maxbot.guide.bot</source>
-        <target>На платформе MAX для партнёров https://business.max.ru/self с подтверждённым профилем организации, ИП либо самозанятого откройте «Чат-боты», нажмите «Создать», заполните «Логотип», «Название чат-бота» и «Описание» и нажмите «Создать»</target>
+        <target>Откройте «Чат-боты», нажмите «Создать», загрузите логотип, впишите название и описание и снова нажмите «Создать»</target>
       </segment>
     </unit>
     <unit id="maxbot.guide.moderation">
       <segment>
         <source>maxbot.guide.moderation</source>
-        <target>Дождитесь статуса бота «Опубликован» после модерации</target>
+        <target>Дождитесь, пока MAX проверит бота и его статус сменится на «Опубликован». О результате напишет бот «MAX для бизнеса»</target>
+      </segment>
+    </unit>
+    <unit id="maxbot.guide.profile">
+      <segment>
+        <source>maxbot.guide.profile</source>
+        <target>Войдите на платформу MAX для партнёров https://business.max.ru/self и подтвердите профиль организации, ИП или самозанятого</target>
       </segment>
     </unit>
     <unit id="maxbot.guide.token">
       <segment>
         <source>maxbot.guide.token</source>
-        <target>В «Чат-боты» у бота нажмите ⋮ → «Настройки» и скопируйте токен в поле «Токен бота»</target>
+        <target>В «Чат-боты» нажмите у бота ⋮ → «Настройки» и скопируйте токен в поле «Токен бота»</target>
       </segment>
     </unit>
     <unit id="maxbot.name">

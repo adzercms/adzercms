@@ -31,7 +31,7 @@ use function Symfony\Component\Translation\t;
 /** @phpstan-import-type Item from Payment */
 final readonly class TBankService implements AcquiringService, Guided
 {
-    public const API_URL = 'payment.tbank.api_url';
+    public const API = 'https://securepay.tinkoff.ru/v2/';
     public const TERMINAL_KEY = 'payment.tbank.terminal_key';
     public const TERMINAL_PASSWORD = 'payment.tbank.terminal_password';
     public const TAXATION = 'payment.tbank.taxation';
@@ -81,7 +81,6 @@ final readonly class TBankService implements AcquiringService, Guided
     public function settingFields(): array
     {
         return [
-            new Field(self::API_URL, t('tbank.api_url'), required: true),
             new Field(self::TERMINAL_KEY, t('tbank.terminal_key'), required: true, group: self::TERMINAL),
             new Field(self::TERMINAL_PASSWORD, t('tbank.terminal_password'), Type::Secret, true, group: self::TERMINAL),
             new Field(self::TAXATION, t('tbank.taxation'), Type::Choice, choices: self::choices('tbank.taxation', [self::NO_RECEIPT, ...self::TAXATIONS])),
@@ -96,18 +95,12 @@ final readonly class TBankService implements AcquiringService, Guided
 
     public function guide(): array
     {
-        return [t('tbank.guide.terminals'), t('tbank.guide.terminal'), t('tbank.guide.api'), t('tbank.guide.receipt')];
+        return [t('tbank.guide.terminals'), t('tbank.guide.terminal'), t('tbank.guide.receipt')];
     }
 
     public function ready(): bool
     {
-        foreach ([self::API_URL, self::TERMINAL_KEY, self::TERMINAL_PASSWORD] as $name) {
-            if ('' === $this->settings->get($name)) {
-                return false;
-            }
-        }
-
-        return true;
+        return '' !== $this->settings->get(self::TERMINAL_KEY) && '' !== $this->settings->get(self::TERMINAL_PASSWORD);
     }
 
     public function floor(): string
@@ -400,7 +393,7 @@ final readonly class TBankService implements AcquiringService, Guided
 
         try {
             return $this->http->request('POST', $method, [
-                'base_uri' => rtrim($this->settings->get(self::API_URL), '/').'/',
+                'base_uri' => self::API,
                 'json' => $request,
                 'timeout' => self::TIMEOUT,
             ])->toArray(false);

@@ -1,7 +1,7 @@
 {
     "name": "adzercms/telegram-channel",
     "type": "adzercms-module",
-    "description": "Publishes new records of the site in a Telegram channel through the bot of the site",
+    "description": "Publishes products of the shop in your Telegram channel through the bot of the site",
     "keywords": [
         "adzercms",
         "symfony",
@@ -32,7 +32,7 @@
         "adzercms": {
             "bundle": "AdzerCMS\\TelegramChannel\\TelegramChannelBundle",
             "description": {
-                "ru": "Публикует новые записи сайта в канале Telegram через бота сайта"
+                "ru": "Публикует товары магазина в вашем канале Telegram через бота сайта"
             },
             "categories": ["messaging", "marketing"],
             "title": {
