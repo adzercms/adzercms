@@ -49,6 +49,7 @@ abstract class Kernel extends BaseKernel
     private const DOTENV = 'SYMFONY_DOTENV_VARS';
     private const PACKAGES = '/composer/installed.json';
     private const PACKAGES_MARK = '/.packages';
+    private const LOCK = '.lock';
 
     private static ?string $packages = null;
 
@@ -99,20 +100,29 @@ abstract class Kernel extends BaseKernel
 
     private static function dropStale(string $dir): void
     {
-        if (null === self::$packages) {
-            $vendor = array_key_first(ClassLoader::getRegisteredLoaders());
-            $file = $vendor.self::PACKAGES;
-            self::$packages = null !== $vendor && is_file($file) ? (string) hash_file('xxh128', $file) : '';
-        }
-
+        $vendor = array_key_first(ClassLoader::getRegisteredLoaders());
+        $packages = self::$packages ??= null !== $vendor && is_file($vendor.self::PACKAGES) ? (string) hash_file('xxh128', $vendor.self::PACKAGES) : '';
         $mark = $dir.self::PACKAGES_MARK;
-        if (is_file($mark) && file_get_contents($mark) === self::$packages) {
+        $fresh = static fn (): bool => @file_get_contents($mark) === $packages;
+        if ($fresh()) {
             return;
         }
 
         $files = new Filesystem();
-        $files->remove($dir);
-        $files->dumpFile($mark, self::$packages);
+        $files->mkdir(\dirname($dir));
+        $lock = fopen($dir.self::LOCK, 'c');
+        if (false === $lock || !flock($lock, \LOCK_EX)) {
+            throw new \RuntimeException(\sprintf('lock of the cache %s is not taken', $dir));
+        }
+
+        try {
+            if (!$fresh()) {
+                $files->remove($dir);
+                $files->dumpFile($mark, $packages);
+            }
+        } finally {
+            fclose($lock);
+        }
     }
 
     public function cacheBuild(): ?string

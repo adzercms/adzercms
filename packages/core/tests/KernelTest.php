@@ -24,6 +24,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\HttpClient\Response\MockResponse;
+use Symfony\Component\Process\PhpProcess;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -214,6 +215,37 @@ final class KernelTest extends KernelTestCase
         (new Builds($dir, $runtime.'/'.basename($dir)))->switchTo('b1');
         $boot();
         self::assertFileExists($dir.'/stale', 'a cache under a build pointer stays');
+    }
+
+    #[Group('ACMS-CORE-1175')]
+    public function testCacheDroppedByOneProcessIsKeptByAnotherThatWaitedForIt(): void
+    {
+        $this->apart();
+        $files = new Filesystem();
+        $dir = self::bootKernel()->getBuildDir();
+        self::ensureKernelShutdown();
+        $mark = (string) file_get_contents($dir.'/.packages');
+        $files->dumpFile($dir.'/.packages', 'other');
+        $lock = fopen($dir.'.lock', 'c');
+        self::assertIsResource($lock);
+        flock($lock, \LOCK_EX);
+
+        $other = new PhpProcess(\sprintf(
+            '<?php require %s; %s::environment("test"); echo "up"; (new App\Kernel("test", true))->getBuildDir();',
+            var_export(ModuleSuite::root().'/vendor/autoload.php', true),
+            ModuleSuite::class,
+        ), ModuleSuite::root(), ['APP_BUILD_DIR' => $_SERVER['APP_BUILD_DIR']]);
+        $other->start();
+        $other->waitUntil(static fn (string $type, string $output): bool => str_contains($output, 'up'));
+        usleep(300_000);
+        self::assertTrue($other->isRunning(), 'the other process waits for the one that drops the cache');
+
+        $files->dumpFile($dir.'/built', '');
+        $files->dumpFile($dir.'/.packages', $mark);
+        flock($lock, \LOCK_UN);
+
+        self::assertSame(0, $other->wait(), $other->getErrorOutput());
+        self::assertFileExists($dir.'/built');
     }
 
     #[Group('ACMS-CORE-0045')]
