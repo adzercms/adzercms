@@ -1370,7 +1370,7 @@ html:has(dialog[open]:modal) { overflow: hidden; }
 .chat-meta { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0 0.3rem; margin: 0.3rem -0.3rem -0.2rem 0; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
 .chat-state { display: inline-flex; }
 .chat-state svg { width: 16px; height: 16px; }
-.chat-state.read { color: var(--primary); }
+.chat-state.read { color: var(--primary-text); }
 .chat-redacted { padding: 0.1rem 0.4rem; background: var(--bg-gray); border-radius: var(--radius); color: var(--text-muted); font-size: 12px; font-style: italic; }
 
 .chat-files { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
@@ -1832,7 +1832,7 @@ h2.site-heading, .site-free .site-heading-2 { font-size: clamp(22px, 2.6vw, 28px
 .site-facts dt { color: var(--text-muted); }
 .site-facts dd { margin: 0; overflow-wrap: anywhere; }
 .site-crumbs { margin: 0 0 1rem; font-size: 14px; color: var(--text-muted); text-align: center; }
-.site-crumbs a { color: var(--primary); }
+.site-crumbs a { color: var(--primary-text); }
 .site-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
 .site-tags li { padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--bg-light); font-size: 13px; color: var(--text-muted); }
 .site-footer { display: flex; justify-content: center; padding: 2.5rem 20px; background: var(--deep); font-size: 14px; color: var(--on-fill-muted); }
