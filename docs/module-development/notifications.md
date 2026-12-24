@@ -268,7 +268,7 @@ final readonly class ReviewGift
 
 On short days the company gives everyone 20% off. Let the site tell the customers about it the day before.
 
-News of a discount is advertising, and in many countries it goes only to people who have agreed to it. The site asks for the consent itself: in the sign-up form, in the order form of the shop and in "Profile", on the "Notices" tab. Your module only says what it's going to send and which messages are advertising.
+News of a discount is advertising, and in many countries emails and messages with it go only to people who have agreed to them. The others see the discount only in the account area, in the "Notifications" section. The site asks for the consent itself: in the sign-up form, in the order form of the shop and in "Profile", on the "Notices" tab. Your module only says what it's going to send and which messages are advertising.
 
 ### 1. Say what you are going to send
 
@@ -328,11 +328,11 @@ public function advertising(): bool
 }
 ```
 
-The method returns `true` for the events that go only to people who have agreed. The reminder to the administrators isn't advertising, so everyone still gets it.
+The method returns `true` for the events the site sends only to people who have agreed. The reminder to the administrators isn't advertising, so everyone still gets it.
 
 Add the text of `hours.event.discount`, `20% off tomorrow`, and write two templates, `discount.txt.twig` and `discount.html.twig`, in the same way as [for the reminder](#2-write-the-templates). Don't put a link for refusing into them: the site adds "Unsubscribe from advertising" to every such message itself, and the mail program shows its own button next to the email.
 
-### 3. Send it to everyone who has agreed
+### 3. Tell all the customers
 
 Create `modules/hours/src/Command/AdvertiseCommand.php`:
 
@@ -396,14 +396,14 @@ final class AdvertiseCommand
 }
 ```
 
-- `addressees()` returns the numbers of the customers who have agreed to advertising and haven't refused it since
+- `addressees()` returns the numbers of all the customers who can sign in. `each()` puts the notification into the account area of each of them and writes only to those who have agreed to advertising and haven't refused it since
 - `Rounds` takes these customers in groups of 50 and calls `tell()` for each group, so the command doesn't run out of memory when there are thousands of them
 - Load the short day inside `tell()` and not before the round. After each group `Rounds` clears everything loaded from the database, and a record loaded earlier no longer works
 - When `tell()` returns `null`, the round stops. Here it means that tomorrow isn't a short day, or that the administrator has deleted it while the messages were going out
 - During quiet hours the round doesn't start, and if they begin in the middle, it stops. That's why the command runs every hour from noon to 8 p.m.: the next run writes to the customers who are left. The others don't get a second message, because `each()` receives the subject, the word `hours` and the number of the day
-- `besides: ContactKind::Phone` leaves SMS out, so the company doesn't pay for each message. A customer who has given only a phone number and hasn't connected a bot learns nothing. Remove this argument if you want to send SMS too
+- `besides: ContactKind::Phone` leaves SMS out, so the company doesn't pay for each message. A customer who has given only a phone number and hasn't connected a bot sees the discount only in the account area. Remove this argument if you want to send SMS too
 
-Turn on "Receive advertising messages" in your profile, add tomorrow to the short days and run `APP_ENV=dev bin/console hours:advertise`. The command answers `sent: 1, failed: 0`. Run it again, and it answers `sent: 0, failed: 0`.
+Turn on "Receive advertising messages" in your profile, add tomorrow to the short days and run `APP_ENV=dev bin/console hours:advertise`. The command answers `sent: 1, failed: 0`. Run it again, and it answers `sent: 0, failed: 0`. The number on your avatar has grown by one: the discount is in the "Notifications" section.
 
 ### 4. Test the advertising
 
@@ -461,7 +461,7 @@ final class AdvertiseTest extends SchemaTestCase
 }
 ```
 
-`record()` creates a customer with a phone number and an email address, and `accept()` does what the mark in the form does. Anna hasn't agreed and gets nothing. Boris gets one email, even though the command has run twice.
+`record()` creates a customer with a phone number and an email address, and `accept()` does what the mark in the form does. Anna hasn't agreed and gets no email. Boris gets one, even though the command has run twice.
 
 ## Deliver notifications through another service
 

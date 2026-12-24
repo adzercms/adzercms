@@ -14,6 +14,8 @@ use Doctrine\Persistence\ManagerRegistry;
 /** @extends ServiceEntityRepository<CabinetNotice> */
 final class CabinetNoticeRepository extends ServiceEntityRepository
 {
+    use Idempotent;
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, CabinetNotice::class);

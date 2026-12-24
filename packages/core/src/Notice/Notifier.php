@@ -63,10 +63,19 @@ final class Notifier
      */
     public function each(array $users, Event $event, array $context, ?string $item = null, ?Channel $only = null, ?\DateTimeImmutable $window = null, ?ContactKind $besides = null): array
     {
+        $keys = array_map(static fn (User $user): ?string => self::idempotency($event, (string) $user->getId(), $item, $window), $users);
+        $settled = $this->notices->known(self::named($keys));
+        $due = array_filter($keys, static fn (?string $key): bool => !\in_array($key, $settled, true));
+        $users = array_values(array_intersect_key($users, $due));
+        $keys = array_values($due);
+        if (null === $only) {
+            $this->keep($users, $event, $context, $keys);
+        }
+
         $notices = [];
         $unsubscribes = $this->unsubscribes($event, $users);
         foreach ($this->channels->reachingEach($users, $only) as $at => $reaching) {
-            $notice = $this->reach($users[$at], $this->past($besides, $reaching), $event, $context, self::idempotency($event, (string) $users[$at]->getId(), $item, $window), $event->awaited(), unsubscribes: $unsubscribes, recorded: null === $only);
+            $notice = $this->deliver($users[$at], $this->past($besides, $reaching), $event, $context, $keys[$at], $event->awaited(), unsubscribes: $unsubscribes);
             if (null !== $notice) {
                 $notices[] = $notice;
             }
@@ -159,20 +168,48 @@ final class Notifier
      * @param list<array{Channel, string}> $reaching
      * @param array<string, mixed>         $context
      * @param list<Attachment>             $attachments
-     * @param array<int, string>|null      $unsubscribes
      */
-    private function reach(?User $user, array $reaching, Event $event, array $context, ?string $idempotency, bool $awaited, array $attachments = [], ?array $unsubscribes = null, bool $recorded = true): ?Notice
+    private function reach(?User $user, array $reaching, Event $event, array $context, ?string $idempotency, bool $awaited, array $attachments = [], bool $recorded = true): ?Notice
     {
-        if (null !== $idempotency && $this->notices->settled($idempotency)) {
+        if ([] !== $this->notices->known(self::named([$idempotency]))) {
             return null;
         }
-
-        $secrets = array_map(static fn (Secret $secret): string => $secret->value, array_filter($context, static fn (mixed $value): bool => $value instanceof Secret));
-        $zone = null === $user ? $this->zones->current() : $user->getZone();
-        $context += ['user' => $user];
-        if ($recorded && null !== $user && [] === $secrets && (null === $idempotency || !$this->inbox->holds($idempotency))) {
-            $this->inbox->put($this->spoken($user, $zone, $event, true, fn (): CabinetNotice => $this->record($user, $event, $context, $idempotency)));
+        if ($recorded && null !== $user) {
+            $this->keep([$user], $event, $context, [$idempotency]);
         }
+
+        return $this->deliver($user, $reaching, $event, $context, $idempotency, $awaited, $attachments);
+    }
+
+    /**
+     * @param list<User>           $users
+     * @param array<string, mixed> $context
+     * @param list<string|null>    $keys
+     */
+    private function keep(array $users, Event $event, array $context, array $keys): void
+    {
+        if ([] !== self::secrets($context)) {
+            return;
+        }
+
+        $held = $this->inbox->held(self::named($keys));
+        $records = [];
+        foreach ($users as $at => $user) {
+            if (!\in_array($keys[$at], $held, true)) {
+                $records[] = $this->spoken($user, $user->getZone(), $event, true, fn (): CabinetNotice => $this->record($user, $event, $context + ['user' => $user], $keys[$at]));
+            }
+        }
+        $this->inbox->put($records);
+    }
+
+    /**
+     * @param list<array{Channel, string}> $reaching
+     * @param array<string, mixed>         $context
+     * @param list<Attachment>             $attachments
+     * @param array<int, string>|null      $unsubscribes
+     */
+    private function deliver(?User $user, array $reaching, Event $event, array $context, ?string $idempotency, bool $awaited, array $attachments = [], ?array $unsubscribes = null): ?Notice
+    {
         if ([] === $reaching) {
             return null;
         }
@@ -183,6 +220,9 @@ final class Notifier
             return null;
         }
 
+        $secrets = self::secrets($context);
+        $zone = null === $user ? $this->zones->current() : $user->getZone();
+        $context += ['user' => $user];
         $quiet = !$awaited && [] === $secrets && $this->quiet->holds();
         $last = null;
         foreach ($reaching as [$channel, $recipient]) {
@@ -286,6 +326,26 @@ final class Notifier
     private static function plain(string $html): string
     {
         return trim(html_entity_decode($html, \ENT_QUOTES | \ENT_HTML5, 'UTF-8'));
+    }
+
+    /**
+     * @param array<string, mixed> $context
+     *
+     * @return array<string, string>
+     */
+    private static function secrets(array $context): array
+    {
+        return array_map(static fn (Secret $secret): string => $secret->value, array_filter($context, static fn (mixed $value): bool => $value instanceof Secret));
+    }
+
+    /**
+     * @param list<string|null> $keys
+     *
+     * @return list<string>
+     */
+    private static function named(array $keys): array
+    {
+        return array_values(array_filter($keys, is_string(...)));
     }
 
     private static function idempotency(Event $event, string $addressee, ?string $item, ?\DateTimeImmutable $window): ?string

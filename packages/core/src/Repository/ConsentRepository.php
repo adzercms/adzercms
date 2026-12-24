@@ -29,18 +29,16 @@ class ConsentRepository extends ServiceEntityRepository
         return [] === $users ? [] : $this->findBy(['user' => $users, 'kind' => $kind, 'withdrawnAt' => null]);
     }
 
-    /** @return list<int> */
-    public function agreed(ConsentKind $kind): array
+    public function agreed(ConsentKind $kind): int
     {
-        return array_values(array_map(intval(...), $this->createQueryBuilder('c')
-            ->select('DISTINCT u.id')
+        return (int) $this->createQueryBuilder('c')
+            ->select('COUNT(DISTINCT u.id)')
             ->join('c.user', 'u')
             ->where('c.kind = :kind', 'c.withdrawnAt IS NULL', 'u.status = :active')
             ->setParameter('kind', $kind)
             ->setParameter('active', Status::Active)
-            ->orderBy('u.id', \SortDirection::Ascending)
             ->getQuery()
-            ->getSingleColumnResult()));
+            ->getSingleScalarResult();
     }
 
     public function latest(ConsentKind $kind, User $user): ?Consent

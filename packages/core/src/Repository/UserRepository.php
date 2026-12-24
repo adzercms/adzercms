@@ -39,6 +39,18 @@ final class UserRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    /** @return list<int> */
+    public function served(): array
+    {
+        return array_values(array_map(intval(...), $this->createQueryBuilder('u')
+            ->select('u.id')
+            ->where('u.status = :active')
+            ->setParameter('active', Status::Active)
+            ->orderBy('u.id', \SortDirection::Ascending)
+            ->getQuery()
+            ->getSingleColumnResult()));
+    }
+
     /** @return list<User> */
     public function admins(): array
     {

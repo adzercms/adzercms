@@ -28,14 +28,22 @@ final class Inbox implements ResetInterface
         return $this->unread[(int) $user->getId()] ??= $this->notices->count(['user' => $user, 'readAt' => null]);
     }
 
-    public function holds(string $idempotency): bool
+    /**
+     * @param list<string> $keys
+     *
+     * @return list<string>
+     */
+    public function held(array $keys): array
     {
-        return 0 !== $this->notices->count(['idempotency' => $idempotency]);
+        return $this->notices->known($keys);
     }
 
-    public function put(CabinetNotice $notice): void
+    /** @param list<CabinetNotice> $notices */
+    public function put(array $notices): void
     {
-        $this->em->persist($notice);
+        foreach ($notices as $notice) {
+            $this->em->persist($notice);
+        }
         $this->em->flush();
         $this->reset();
     }

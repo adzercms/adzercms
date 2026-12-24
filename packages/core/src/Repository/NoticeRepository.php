@@ -14,19 +14,11 @@ use Doctrine\Persistence\ManagerRegistry;
 /** @extends ServiceEntityRepository<Notice> */
 final class NoticeRepository extends ServiceEntityRepository
 {
+    use Idempotent;
+
     public function __construct(ManagerRegistry $registry, private readonly UserRepository $users)
     {
         parent::__construct($registry, Notice::class);
-    }
-
-    public function settled(string $idempotency): bool
-    {
-        return null !== $this->createQueryBuilder('n')
-            ->select('1')
-            ->where('n.idempotency = :idempotency')
-            ->setParameter('idempotency', $idempotency)
-            ->getQuery()
-            ->getOneOrNullResult();
     }
 
     /** @return list<Notice> */

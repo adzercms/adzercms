@@ -11,6 +11,7 @@ use AdzerCMS\Contracts\Ui\CabinetEntry;
 use AdzerCMS\Core\Entity\Consent;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Repository\ConsentRepository;
+use AdzerCMS\Core\Repository\UserRepository;
 use AdzerCMS\Core\Setting\Secrets;
 use AdzerCMS\Core\Ui\Entries;
 use Doctrine\ORM\EntityManagerInterface;
@@ -37,6 +38,7 @@ final readonly class AdvertisingConsent implements RegistrationLink
         private iterable $advertisers,
         private Consents $consents,
         private ConsentRepository $given,
+        private UserRepository $users,
         private RequestStack $requests,
         private Entries $entries,
         private Secrets $secrets,
@@ -95,6 +97,11 @@ final readonly class AdvertisingConsent implements RegistrationLink
 
     /** @return list<int> */
     public function addressees(): array
+    {
+        return $this->users->served();
+    }
+
+    public function agreed(): int
     {
         return $this->given->agreed(ConsentKind::Advertising);
     }
