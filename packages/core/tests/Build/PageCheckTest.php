@@ -15,6 +15,7 @@ use AdzerCMS\Core\Site\PageCheck;
 use AdzerCMS\Core\Tests\ModuleSuite;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Core\Ui\Entries;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Command\Command;
@@ -51,21 +52,36 @@ final class PageCheckTest extends SchemaTestCase
         parent::tearDown();
     }
 
+    /** @param list<string> $pages */
     #[Group('ACMS-CORE-1254')]
     #[Group('ACMS-CORE-1255')]
-    public function testHomeAndPageOfEachRouteAreAskedAndFailingRoutesWritten(): void
+    #[DataProvider('currentBuilds')]
+    public function testCurrentBuildOfSetIsAskedForHomeAndPageOfEachRoute(?string $build, array $pages, ?string $failing): void
     {
+        $kernel = $this->instance();
+        if (null !== $build) {
+            $kernel->builds()->switchTo($build);
+        }
+        $command = new CommandTester((new Application($kernel))->find('adzercms:failing'));
         $asked = [];
-        $dispatcher = self::service(EventDispatcherInterface::class, 'event_dispatcher');
+        $dispatcher = self::dispatcher($kernel);
         $dispatcher->addListener(KernelEvents::REQUEST, static function (RequestEvent $event) use (&$asked): void {
             $asked = [...$asked, ...$event->isMainRequest() ? [$event->getRequest()->getUri()] : []];
         }, 1024);
         self::break($dispatcher);
+        $file = $this->base.'/failing/1';
 
-        self::assertSame(Command::SUCCESS, self::command('adzercms:failing')->execute(['file' => $this->base.'/failing/1']));
+        self::assertSame(Command::SUCCESS, $command->execute(['file' => $file]));
 
-        self::assertSame(['http://localhost/', 'http://localhost/guide', 'http://localhost/shelf/tales'], $asked);
-        self::assertSame(self::BROKEN, file_get_contents($this->base.'/failing/1'));
+        self::assertSame([$pages, $failing], [$asked, is_file($file) ? file_get_contents($file) : null]);
+        $kernel->shutdown();
+    }
+
+    /** @return iterable<string, array{?string, list<string>, ?string}> */
+    public static function currentBuilds(): iterable
+    {
+        yield 'set with a build' => ['b1', ['http://localhost/', 'http://localhost/guide', 'http://localhost/shelf/tales'], self::BROKEN];
+        yield 'set without a build' => [null, [], null];
     }
 
     #[Group('ACMS-CORE-1274')]
@@ -92,18 +108,10 @@ final class PageCheckTest extends SchemaTestCase
     #[Group('ACMS-CORE-1255')]
     public function testSwitchIsRefusedOnPageFailingOnlyOnItsBuild(): void
     {
-        $registry = Registry::installed();
-        ModuleSuite::select($registry, array_filter([$registry->find('Theme')]));
-        $_SERVER['APP_BUILD_DIR'] = $_SERVER['APP_CACHE_DIR'] = $this->base;
         $_SERVER[Builds::ENV] = 'b1';
-        $kernel = self::createKernel(['debug' => false]);
-        self::assertInstanceOf(Kernel::class, $kernel);
+        $kernel = $this->instance();
         $switch = new CommandTester((new Application($kernel))->find('adzercms:cache'));
-        $container = $kernel->getContainer()->get('test.service_container');
-        self::assertInstanceOf(ContainerInterface::class, $container);
-        $dispatcher = $container->get('event_dispatcher');
-        self::assertInstanceOf(EventDispatcherInterface::class, $dispatcher);
-        self::break($dispatcher);
+        self::break(self::dispatcher($kernel));
         $failing = $this->base.'/failing/1';
         (new Filesystem())->dumpFile($failing, '');
 
@@ -115,6 +123,27 @@ final class PageCheckTest extends SchemaTestCase
 
         self::assertSame(Command::SUCCESS, $switch->execute(['--failing' => $this->base.'/failing/2']), 'without the routes of the previous build no page is asked');
         $kernel->shutdown();
+    }
+
+    private function instance(): Kernel
+    {
+        $registry = Registry::installed();
+        ModuleSuite::select($registry, array_filter([$registry->find('Theme')]));
+        $_SERVER['APP_BUILD_DIR'] = $_SERVER['APP_CACHE_DIR'] = $this->base;
+        $kernel = self::createKernel(['debug' => false]);
+        self::assertInstanceOf(Kernel::class, $kernel);
+
+        return $kernel;
+    }
+
+    private static function dispatcher(Kernel $kernel): EventDispatcherInterface
+    {
+        $container = $kernel->getContainer()->get('test.service_container');
+        self::assertInstanceOf(ContainerInterface::class, $container);
+        $dispatcher = $container->get('event_dispatcher');
+        self::assertInstanceOf(EventDispatcherInterface::class, $dispatcher);
+
+        return $dispatcher;
     }
 
     private static function break(EventDispatcherInterface $dispatcher): void
