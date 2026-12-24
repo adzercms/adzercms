@@ -1,0 +1,14 @@
+{% if operator and not invoice.paid %}
+    <form method="post" action="{{ path('admin_invoice_pay', {id: invoice.id}) }}"
+          data-confirm="{{ 'invoices.confirm.pay'|trans({number: invoice.number, amount: invoice.amount|money}) }}">
+        {{ csrf_field() }}{{ back_field() }}
+        <button type="submit">{{ 'invoices.action.pay'|trans }}</button>
+    </form>
+{% endif %}
+{% if invoice.pending %}
+    <form method="post" action="{{ path(operator ? 'admin_invoice_cancel' : 'cabinet_invoice_cancel', {id: invoice.id}) }}"
+          data-confirm="{{ 'invoices.confirm.cancel'|trans({number: invoice.number}) }}">
+        {{ csrf_field() }}{{ back_field() }}
+        <button type="submit" class="danger">{{ 'invoices.action.cancel'|trans }}</button>
+    </form>
+{% endif %}

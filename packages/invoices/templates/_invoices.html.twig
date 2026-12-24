@@ -34,20 +34,7 @@
                 {% if row.actNumber %}<br>{{ clip('invoices.act_number'|trans({number: row.actNumber}), 20, 'muted') }}{% endif %}
             </td>
             <td class="row-actions">
-                {% if operator and not row.paid %}
-                    <form method="post" action="{{ path('admin_invoice_pay', {id: row.id}) }}"
-                          data-confirm="{{ 'invoices.confirm.pay'|trans({number: row.number, amount: row.amount|money}) }}">
-                        {{ csrf_field() }}{{ back_field() }}
-                        <button type="submit">{{ 'invoices.action.pay'|trans }}</button>
-                    </form>
-                {% endif %}
-                {% if row.pending %}
-                    <form method="post" action="{{ path(operator ? 'admin_invoice_cancel' : 'cabinet_invoice_cancel', {id: row.id}) }}"
-                          data-confirm="{{ 'invoices.confirm.cancel'|trans({number: row.number}) }}">
-                        {{ csrf_field() }}{{ back_field() }}
-                        <button type="submit" class="danger">{{ 'invoices.action.cancel'|trans }}</button>
-                    </form>
-                {% endif %}
+                {% include '@Invoices/_actions.html.twig' with {invoice: row, operator: operator} only %}
             </td>
         </tr>
     {% endblock %}

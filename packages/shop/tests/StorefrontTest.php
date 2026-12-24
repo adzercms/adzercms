@@ -332,6 +332,7 @@ final class StorefrontTest extends ShopTestCase
             \array_slice($page->filter('.site-crumbs > *:not([aria-hidden])')->each(static fn (Crawler $link): array => [$link->text(), $link->attr('href')]), 1),
         );
         self::assertSame(['Product', 'Высокая', 'Кружки', [self::absolute('shop_photo', ['name' => self::file('a')])]], [$product['@type'], $product['name'], $product['category'], $product['image']]);
+        self::assertSame($product['image'], $page->filter('meta[property="og:image"]')->extract(['content']), 'the link card shows the first photo');
         self::assertSame(
             [['250 мл', '450.00', Money::CURRENCY], ['400 мл', '590.50', Money::CURRENCY]],
             array_map(static fn (array $offer): array => [$offer['name'], $offer['price'], $offer['priceCurrency']], $product['offers']),

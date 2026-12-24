@@ -6,6 +6,7 @@ namespace AdzerCMS\Core\Security;
 
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Session\Logins;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
@@ -24,9 +25,11 @@ final class LoginListener
     {
         $user = $event->getUser();
         if ($user instanceof User) {
-            $user->enter();
-            $this->logins->open($event->getRequest(), $user);
-            $this->em->flush();
+            $this->em->wrapInTransaction(function () use ($event, $user): void {
+                $this->em->lock($user, LockMode::PESSIMISTIC_WRITE);
+                $user->enter();
+                $this->logins->open($event->getRequest(), $user);
+            });
         }
     }
 

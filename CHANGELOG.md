@@ -22,6 +22,8 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 - Product photos in the width of their place in `adzercms/shop`: the cards of the catalog, the thumbnails and the page of a product take narrow files instead of the whole photo. `@Shop/_photo.html.twig` draws a photo with its widths, `shop_photo_thumbnail()` gives the address of a thumbnail. `Renditions` of the core keeps files made from a photo by the version of their look
 - The cart and the order in a site design: the checkout form of `adzercms/shop` gives its templates the rows of the total as `totals`, `shop_item_products()` gives the products of order items with their photos
 - Letters to the buyer in `adzercms/shop`: the order is received, paid or cancelled, each once and with a link to the page of the order, in the language of the buyer. A signed-in buyer has a section "Orders" in the account and finds own contacts in the checkout form
+- Buyers of `adzercms/shop` register and delete their records themselves by a setting of the shop, off until the owner turns it on
+- The page of an invoice in `adzercms/invoices` shows its state and takes the actions of its row: the operator marks the payment, both sides cancel an unpaid invoice
 - Products as a block of site pages in `adzercms/shop`: the cards of the shop page with a heading of the block, of all categories or of the chosen ones in the order of the owner
 - A site design on the frame of the theme: the `styles` block of `@Theme/site/layout.html.twig` takes its styles after the ones of the theme, `scheme` of `@Theme/_brand.html.twig` picks the logo for a header of its own color scheme, the blocks of `@Theme/_entry.html.twig` change the look of the sign-in link. The `--docked` variable holds the height of a panel at the bottom of the window: a block pinned to the bottom stands above it
 - A site design draws product cards of its own: `shop_products()` of `adzercms/shop` gives the first products of the shop page, `@Shop/_buy.html.twig` is the purchase of a card. The buttons of the public pages carry the `button` class, a design styles them by it
@@ -172,6 +174,10 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- Simultaneous sign-ins to one record go one after another: before, on MySQL one of them could end with a server error
+- The message of an action stands above the bottom panel of a phone: before, it covered the panel
+- The link card of a product in `adzercms/shop` carries its first photo as `og:image`
+- An organization added on the way out of a refusal leads back to the interrupted action: `/organizations` of `adzercms/organizations` takes its address as `back`
 - A change of the session is no longer lost to a request beside it when the sessions are stored in Valkey or Redis: a page that changed nothing used to write back the session it had read, so a variant chosen in the cart while the page was still loading could return to the former one
 - The site menu of a phone closes by a tap past it, by Escape and by its link to a place of the same page: before, it stayed open over that place
 - A file uploaded by a form field with a number in its name reaches the controller under this number: before, the files of several numbered fields came in the order of their uploads

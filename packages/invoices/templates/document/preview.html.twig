@@ -2,7 +2,10 @@
 
 {% block title %}{{ title|trans }}{% endblock %}
 
+{% block heading %}<span class="record-title">{{ title|trans }} {% if document == constant('AdzerCMS\\Invoices\\Documents::INVOICE') %}{{ badge(invoice.status) }}{% endif %}</span>{% endblock %}
+
 {% block actions %}
+    {% if document == constant('AdzerCMS\\Invoices\\Documents::INVOICE') %}{% include '@Invoices/_actions.html.twig' with {invoice: invoice, operator: is_granted('ROLE_ADMIN')} only %}{% endif %}
     <button type="button" class="secondary" data-print="#document">{{ 'invoices.document.print'|trans }}</button>
     <a class="button" href="{{ path(file, params) }}">{{ 'invoices.document.download'|trans }}</a>
     {% if invoice is defined and invoice.actNumber and document != constant('AdzerCMS\\Invoices\\Documents::ACT') %}

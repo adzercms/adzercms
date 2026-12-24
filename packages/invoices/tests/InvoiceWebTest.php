@@ -114,7 +114,7 @@ final class InvoiceWebTest extends SchemaTestCase
 
         self::assertSame('3000.00', $invoice->getAmount());
         self::assertSame($payer->getId(), $invoice->getPayer()?->getId());
-        self::assertSame(self::phrase('invoices.invoice_number', ['number' => $invoice->getNumber()]), trim($preview->filter('.card-head h1')->text()));
+        self::assertSame(self::phrase('invoices.invoice_number', ['number' => $invoice->getNumber()]).' '.self::phrase(InvoiceStatus::Pending->label()), trim($preview->filter('.card-head h1')->text()));
         self::assertSame(self::phrase('invoices.document.invoice_title', ['number' => $invoice->getNumber(), 'date' => $invoice->getIssuedAt()]), trim(self::sheet($preview)->filter('.doc-title')->text()));
         self::assertCount(1, self::sheet($preview)->filter('.doc-qr-code'));
         self::assertCount(1, $preview->filter(\sprintf('a[href="/invoices/%d/file"]', $invoice->getId())));
@@ -293,13 +293,18 @@ final class InvoiceWebTest extends SchemaTestCase
 
         $listing = $this->fragment('/admin/invoices');
         self::assertCount(1, $listing->filter(\sprintf('form[action="/admin/invoices/%d/pay"][data-confirm]', $invoice->getId())), 'the mark asks first');
+        $page = \sprintf('/invoices/%d', $invoice->getId());
+        $actions = fn (): array => $this->client->request('GET', $page)->filter('.card-actions form')->each(static fn (Crawler $form): string => (string) $form->attr('action'));
+        self::assertSame([\sprintf('/admin/invoices/%d/pay', $invoice->getId()), \sprintf('/admin/invoices/%d/cancel', $invoice->getId())], $actions(), 'the page of the invoice acts as its row');
 
-        $this->post(\sprintf('/admin/invoices/%d/pay', $invoice->getId()));
+        $this->post(\sprintf('/admin/invoices/%d/pay', $invoice->getId()), ['back' => $page]);
+        self::assertResponseRedirects($page);
         $paid = $this->reread($invoice);
 
         self::assertSame(InvoiceStatus::Paid, $paid->getStatus());
         self::assertSame(now()->format('Y-m-d'), $paid->getPaidAt()?->format('Y-m-d'), 'the mark pays by its day');
         self::assertNotSame('', self::toast($this->client->followRedirect(), 'success'));
+        self::assertSame([], $actions());
 
         $act = $this->client->request('GET', \sprintf('/invoices/%d/act', $invoice->getId()));
         self::assertResponseIsSuccessful();

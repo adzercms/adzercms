@@ -12,6 +12,7 @@ use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Browser;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use PHPUnit\Framework\Attributes\Group;
+use Symfony\Bridge\Doctrine\Middleware\Debug\DebugDataHolder;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\HttpFoundation\Cookie;
@@ -49,6 +50,19 @@ final class LoginsTest extends SchemaTestCase
         $laptop->request('GET', '/logout');
 
         self::assertSame([Logins::current($this->client->getRequest())], array_map(static fn (Login $login): string => $login->getHandle(), $this->logins($user)));
+    }
+
+    #[Group('ACMS-CORE-1289')]
+    public function testLoginLocksItsRecordBeforeTheRegistry(): void
+    {
+        $this->record('+7 900 111-22-33');
+        $holder = self::service(DebugDataHolder::class, 'doctrine.debug_data_holder');
+        $holder->reset();
+        $this->signIn(self::LOGIN, self::PASSWORD);
+
+        $statements = array_column(array_merge(...array_values($holder->getData())), 'sql');
+        $at = static fn (string $part): int => array_find_key($statements, static fn (string $sql): bool => str_contains($sql, $part)) ?? self::fail(\sprintf('no statement with %s', $part));
+        self::assertLessThan($at('INSERT INTO login'), $at('FOR UPDATE'));
     }
 
     #[Group('ACMS-CORE-0079')]

@@ -11,6 +11,7 @@ use AdzerCMS\Core\Repository\UserRepository;
 use AdzerCMS\Core\Ui\Back;
 use AdzerCMS\Core\Ui\Entries;
 use AdzerCMS\Core\Ui\Fragment;
+use AdzerCMS\Core\Ui\Intent;
 use AdzerCMS\Organizations\Directory;
 use AdzerCMS\Organizations\Entity\Organization;
 use AdzerCMS\Organizations\Entity\Requisites;
@@ -45,6 +46,7 @@ final class OrganizationController extends AbstractController
         private readonly UserRepository $users,
         private readonly Directory $directory,
         private readonly Entries $entries,
+        private readonly Intent $intent,
         #[AutowireIterator(OrganizationLink::class)]
         private readonly iterable $links,
     ) {
@@ -63,13 +65,15 @@ final class OrganizationController extends AbstractController
                 : $this->render('@Organizations/organization.html.twig', $context + ['listing' => $this->listing($scope)]);
         }
 
+        $added = null === $organization->getId();
         $values = Organizations::input($request);
         $error = $this->organizations->save($organization, $values, $request);
 
         if (null === $error) {
             $this->addFlash('success', t('organizations.flash.saved'));
+            $interrupted = $added && Organizations::MINE === $scope ? $this->intent->take() : null;
 
-            return Fragment::go(Back::of($request, $this->page($scope, $organization)));
+            return Fragment::go($interrupted ?? Back::of($request, $this->page($scope, $organization)));
         }
 
         return $this->render(self::FORM, $this->context($organization, $scope, $id, $values, $error->reason, $request));

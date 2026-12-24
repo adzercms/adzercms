@@ -14,34 +14,32 @@ const shoot = async (page, info, path) => {
     await page.setViewportSize(window);
 };
 
+test.skip(!shots || paths.length === 0, 'ADZERCMS_SHOTS and ADZERCMS_PATHS name the shots');
+
 test.describe('site', () => {
     test.use({ storageState: { cookies: [], origins: [] } });
 
-    test('[ACMS-TEST-0133] site pages are shot as a guest', async ({ page }, info) => {
-        const pages = paths.filter(site);
-        test.skip(!shots || pages.length === 0, 'ADZERCMS_SHOTS and full addresses of ADZERCMS_PATHS name the site shots');
-
-        for (const path of pages) {
+    for (const path of paths.filter(site)) {
+        test(`[ACMS-TEST-0133] ${path} is shot as a guest`, async ({ page }, info) => {
             await shoot(page, info, path);
-        }
-    });
+        });
+    }
 });
 
-test('[ACMS-TEST-0133] cabinet pages are shot as the operator and under the impersonated record', async ({ page }, info) => {
-    const pages = paths.filter((path) => !site(path));
-    test.skip(!shots || pages.length === 0, 'ADZERCMS_SHOTS and paths of ADZERCMS_PATHS name the cabinet shots');
+for (const path of paths.filter((named) => !site(named) && operator(named))) {
+    test(`[ACMS-TEST-0133] ${path} is shot as the operator`, async ({ page }, info) => {
+        await shoot(page, info, path);
+    });
+}
 
-    for (const path of pages.filter(operator)) {
+test('[ACMS-TEST-0133] cabinet pages are shot under the impersonated record', async ({ page }, info) => {
+    const cabinet = paths.filter((path) => !site(path) && !operator(path));
+    test.skip(cabinet.length === 0, 'ADZERCMS_PATHS names no cabinet page');
+
+    const home = await impersonate(page);
+    for (const path of cabinet) {
         await shoot(page, info, path);
     }
-
-    const cabinet = pages.filter((path) => !operator(path));
-    if (cabinet.length > 0) {
-        const home = await impersonate(page);
-        for (const path of cabinet) {
-            await shoot(page, info, path);
-        }
-        await page.goto(home, { waitUntil: 'domcontentloaded' });
-        await page.locator('.impersonate-exit').click();
-    }
+    await page.goto(home, { waitUntil: 'domcontentloaded' });
+    await page.locator('.impersonate-exit').click();
 });

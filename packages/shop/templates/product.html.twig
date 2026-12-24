@@ -6,6 +6,7 @@
     {% include '@Theme/_seo.html.twig' with {
         title: product.name,
         description: product.description ? product.description|slice(0, 160) : 'shop.product.description'|trans({name: product.name, site: brand.title}),
+        card: product.photo ? shop_photo(product.photo, true) : null,
     } only %}
     {% include '@Shop/_product_schema.html.twig' %}
 {% endblock %}

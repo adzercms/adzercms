@@ -276,6 +276,20 @@ final class OrganizationTest extends SchemaTestCase
         self::assertFileDoesNotExist($stamp, 'the facsimile leaves with its organization');
     }
 
+    #[Group('ACMS-UI-0025')]
+    #[Group('ACMS-US-0085')]
+    public function testAddedOrganizationLeadsBackToTheInterruptedAction(): void
+    {
+        $this->organization(null, 'Operator LLC', '7701234567');
+        $this->client->loginUser($this->user);
+
+        $this->client->request('GET', '/organizations?back=/shop/cart');
+        foreach (['7712345678' => '/shop/cart', '7712345699' => '/organizations'] as $inn => $page) {
+            $this->post('/organizations/mine/new', ['name' => 'Payer LLC', 'inn' => (string) $inn, 'back' => '/organizations']);
+            self::assertSame($page, $this->client->getResponse()->headers->get('HX-Redirect'));
+        }
+    }
+
     #[Group('ACMS-CORE-0116')]
     #[Group('ACMS-US-0006')]
     public function testRequisitesAreTypedByHandWithoutDirectory(): void
