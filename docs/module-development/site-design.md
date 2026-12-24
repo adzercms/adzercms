@@ -2,7 +2,7 @@
 
 English | [Русский](site-design.ru.md)
 
-This guide is for web designers and developers who know HTML, CSS and Twig. You will write a module that changes the look of the public site: the header, the footer, the fonts, the pages of other modules and the blocks the owner builds pages from. The admin panel and the customer account area keep their look, it's described [at the end](#change-the-look-of-the-admin-panel-too).
+This guide is for web designers and developers who know HTML, CSS and Twig. You will write a module that changes the look of the public site: the header, the footer, the fonts, the pages of other modules and the blocks the owner builds pages from. In the customer account area you will replace [the header](#keep-the-header-in-the-account-area). The rest of the account area and the admin panel keep their look, it's described [at the end](#change-the-look-of-the-admin-panel-too).
 
 Some things need no module. The owner changes the name, the logo, the main color and the text of the footer in "Settings", "Branding", and builds pages from ready-made blocks in the "Site" section. If this is enough, stop here.
 
@@ -139,6 +139,49 @@ The styles of a page follow a few variables, and the design sets them:
 To use a font of your own, put its files into `modules/coral/public/` and describe it with `@font-face`. The browser doesn't load fonts from other sites: the site forbids it for safety.
 
 Style buttons by the `button` class and less important ones by `button secondary`. Pages of all modules put these classes on links and on form buttons alike. A bare `button` tag is, for example, an arrow of a photo gallery, and a style for the tag breaks it.
+
+## Keep the header in the account area
+
+A customer opens the account area and sees the header of the theme there, without the menu of the site. To keep your header, create `modules/coral/templates/cabinet.html.twig`. It takes the page of the account area and replaces its header:
+
+```twig
+{% extends '@Theme/base.html.twig' %}
+
+{% block styles %}{{ parent() }}<link rel="stylesheet" href="{{ asset('bundles/coral/coral.css') }}">{% endblock %}
+
+{% block bodyclass %}coral-cabinet{% endblock %}
+
+{% block header %}
+{% import '@Theme/_icons.html.twig' as icon %}
+<!--noindex--><header class="coral-header" data-nosnippet>
+    <label class="menu-toggle" for="sidebar-toggle" aria-label="{{ 'theme.menu'|trans }}">{{ icon.glyph('menu') }}</label>
+    <a class="coral-logo" href="{{ site_root() }}">{% include '@Theme/_brand.html.twig' with {scheme: constant('AdzerCMS\\Core\\Account\\Theme::Dark')} %}</a>
+    <nav class="coral-menu">
+        {% for link in site_menu() %}<a href="{{ link.url }}">{{ link.label }}</a>{% endfor %}
+    </nav>
+    {% include '@Theme/_theme.html.twig' %}
+    {{ block('header_side') }}
+</header><!--/noindex-->
+{% endblock %}
+```
+
+Add two lines to `modules/coral/public/coral.css`:
+
+```css
+.coral-cabinet { --font-display: Georgia, 'Times New Roman', serif; --pinned: 72px; }
+.coral-cabinet .coral-header { top: var(--impersonate-height); color-scheme: dark; }
+```
+
+- The `label` with `for="sidebar-toggle"` is the menu button of a phone: it opens the sections of the account area. Without it a customer with a phone can't get to them. On a wide screen the button is hidden, and the sections stand on the left
+- `@Theme/_theme.html.twig` is the button that switches between the light and the dark theme
+- `block('header_side')` draws the avatar with its menu and what modules add to the header, such as the balance
+- `--pinned` tells the sections where to stop when the page scrolls. If your header scrolls away, set `--pinned: 0px`
+- `--impersonate-height` is the height of the strip an administrator sees at the top after signing in as a customer. The rest of the time it is zero
+- `color-scheme: dark` makes the balance and the buttons in the header take their dark colors, so that they can be read on the coral background
+
+Two more blocks are there if you need them: `nav_end` adds links of your own below the sections, `bottom` replaces the panel at the bottom of a phone.
+
+The admin panel keeps the header of the theme. So does the account area when [`SITE_URI`](../installation.md#environment) gives the site an address of its own.
 
 ## Change a page of another module
 

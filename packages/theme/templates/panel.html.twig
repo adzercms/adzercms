@@ -1,11 +1,11 @@
-{% extends '@Theme/base.html.twig' %}
+{% extends cabinet_on_site() ? ['@Design/cabinet.html.twig', '@Theme/base.html.twig'] : '@Theme/base.html.twig' %}
 
 {% block header_side %}
     {% for part in fragments('header', app.user.id) %}{% include part.template with part.context only %}{% endfor %}
     {% include '@Theme/_account.html.twig' with {user: app.user} only %}
 {% endblock %}
 
-{% block home %}{{ is_granted('ROLE_ADMIN') and menu('admin')|filter(group => group.items|filter(entry => entry.active)|length > 0)|length > 0 ? admin('dashboard') : home() }}{% endblock %}
+{% block home %}{{ admin_page() ? admin('dashboard') : home() }}{% endblock %}
 
 {% block submenu %}{% endblock %}
 

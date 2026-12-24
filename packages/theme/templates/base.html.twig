@@ -29,6 +29,7 @@
 <div class="panel-layout">
     {% for part in top %}{% include part.template with part.context only %}{% endfor %}
     {% if top is empty %}
+    {% block header %}
     <!--noindex--><header class="panel-header" data-nosnippet>
         <div class="header-inner">
             {% if app.user %}
@@ -45,12 +46,13 @@
             {% endif %}
         </div>
     </header><!--/noindex-->
+    {% endblock %}
     {% endif %}
 
     <div class="panel-main">
         {% if app.user and top is empty %}
             <aside class="panel-sidebar">
-                <nav class="sidebar-nav">{% block nav %}{% endblock %}</nav>
+                <nav class="sidebar-nav">{% block nav %}{% endblock %}{% block nav_end %}{% endblock %}</nav>
             </aside>
         {% endif %}
 
@@ -58,7 +60,7 @@
             {% block body %}{% endblock %}
         </main>
     </div>
-    {% if bottom|length > 1 %}{% include '@Theme/_bottom_nav.html.twig' with {entries: bottom} only %}{% endif %}
+    {% if top is empty %}{% block bottom %}{% if bottom|length > 1 %}{% include '@Theme/_bottom_nav.html.twig' with {entries: bottom} only %}{% endif %}{% endblock %}{% endif %}
 </div>
 {% endblock %}
 {% include '@Theme/_toasts.html.twig' %}
