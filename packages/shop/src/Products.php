@@ -11,6 +11,7 @@ use AdzerCMS\Shop\Catalog\CatalogFilters;
 use AdzerCMS\Shop\Entity\Category;
 use AdzerCMS\Shop\Entity\OrderItem;
 use AdzerCMS\Shop\Entity\Product;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Query;
@@ -21,6 +22,9 @@ use Twig\Attribute\AsTwigFunction;
 final readonly class Products
 {
     public const CATEGORY = 'category';
+    public const STATE = 'state';
+    public const ACTIVE = 'active';
+    public const INACTIVE = 'inactive';
 
     public function __construct(private EntityManagerInterface $em, private Categories $categories, private CatalogFilters $filters)
     {
@@ -41,6 +45,10 @@ final readonly class Products
         $category = $table->value(self::CATEGORY);
         if ('' !== $category) {
             $builder->andWhere('c.id IN (:categories)')->setParameter('categories', $this->categories->branches([(int) $category]));
+        }
+        $state = $table->value(self::STATE);
+        if ('' !== $state) {
+            $builder->andWhere('p.active = :active')->setParameter('active', self::ACTIVE === $state, Types::BOOLEAN);
         }
 
         $table->apply($builder);

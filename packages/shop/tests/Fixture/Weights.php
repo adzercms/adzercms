@@ -13,11 +13,13 @@ use AdzerCMS\Shop\Form\ProductSection;
 use AdzerCMS\Shop\Form\SectionPanel;
 use AdzerCMS\Shop\Place\Places;
 use AdzerCMS\Shop\Place\ProductCards;
+use AdzerCMS\Shop\Place\ProductRows;
 use AdzerCMS\Shop\Place\ProductSchema;
 use Symfony\Component\Translation\StaticMessage;
 
-final class Weights implements ProductSection, ProductCards, ProductSchema, Fragment
+final class Weights implements ProductSection, ProductCards, ProductRows, ProductSchema, Fragment
 {
+    public const NOTE = 'Weigh it';
     public const KEY = 'weights';
     public const REFUSAL = 'An active product has a weight';
     public const TITLE = 'Weight';
@@ -66,6 +68,13 @@ final class Weights implements ProductSection, ProductCards, ProductSchema, Frag
         $this->asked[] = \count($products);
 
         return $this->ready ? [(int) $products[0]->getId() => self::part('card')] : [];
+    }
+
+    public function notes(array $products): array
+    {
+        $this->asked[] = \count($products);
+
+        return $this->ready ? [(int) $products[0]->getId() => new StaticMessage(self::NOTE)] : [];
     }
 
     public function properties(Product $product): array

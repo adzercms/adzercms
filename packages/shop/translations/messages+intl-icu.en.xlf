@@ -295,6 +295,12 @@
         <target>Variants</target>
       </segment>
     </unit>
+    <unit id="shop.filter.active">
+      <segment>
+        <source>shop.filter.active</source>
+        <target>Active products</target>
+      </segment>
+    </unit>
     <unit id="shop.filter.apply">
       <segment>
         <source>shop.filter.apply</source>
@@ -313,10 +319,22 @@
         <target>{count, plural, one {# product found} other {# products found}}</target>
       </segment>
     </unit>
+    <unit id="shop.filter.inactive">
+      <segment>
+        <source>shop.filter.inactive</source>
+        <target>Inactive products</target>
+      </segment>
+    </unit>
     <unit id="shop.filter.reset">
       <segment>
         <source>shop.filter.reset</source>
         <target>Reset</target>
+      </segment>
+    </unit>
+    <unit id="shop.filter.state">
+      <segment>
+        <source>shop.filter.state</source>
+        <target>Active and inactive</target>
       </segment>
     </unit>
     <unit id="shop.flash.added">

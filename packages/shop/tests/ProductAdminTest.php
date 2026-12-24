@@ -152,6 +152,33 @@ final class ProductAdminTest extends ShopTestCase
         self::assertSame([$large->getId().' L' => 'light', $new->getId().' XL' => 'heavy'], $weights->saved);
     }
 
+    #[Group('ACMS-US-0043')]
+    public function testListingIsNarrowedByActivity(): void
+    {
+        $this->product($this->mugs, 'На сайте', '100');
+        $this->product($this->mugs, 'Снята', '100', active: false);
+        $named = fn (string $state): array => $this->arrive(self::LIST.'?state='.$state)->filter('tbody td strong')->each(static fn (Crawler $name): string => $name->text());
+
+        self::assertSame(['Снята'], $named('inactive'));
+        self::assertSame(['На сайте'], $named('active'));
+        self::assertCount(2, $named(''));
+    }
+
+    #[Group('ACMS-SHOP-0109')]
+    public function testModuleNotesRowsOfListingByOneCall(): void
+    {
+        $this->product($this->mugs, 'Кружка', '100', position: 1);
+        $this->product($this->mugs, 'Чашка', '100', position: 2);
+        $weights = self::service(Weights::class);
+        $weights->ready = true;
+
+        $listing = $this->arrive(self::LIST);
+
+        self::assertSame([2], $weights->asked);
+        self::assertStringContainsString(Weights::NOTE, self::cell($listing, 'Кружка', self::phrase('shop.column.name'))->text());
+        self::assertStringNotContainsString(Weights::NOTE, self::cell($listing, 'Чашка', self::phrase('shop.column.name'))->text());
+    }
+
     #[Group('ACMS-SHOP-0111')]
     public function testModuleTabStandsInProductSection(): void
     {

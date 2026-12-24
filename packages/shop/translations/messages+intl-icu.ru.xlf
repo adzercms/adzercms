@@ -295,6 +295,12 @@
         <target>Варианты</target>
       </segment>
     </unit>
+    <unit id="shop.filter.active">
+      <segment>
+        <source>shop.filter.active</source>
+        <target>Активные</target>
+      </segment>
+    </unit>
     <unit id="shop.filter.apply">
       <segment>
         <source>shop.filter.apply</source>
@@ -313,10 +319,22 @@
         <target>{count, plural, one {Найден # товар} few {Найдено # товара} many {Найдено # товаров} other {Найдено # товара}}</target>
       </segment>
     </unit>
+    <unit id="shop.filter.inactive">
+      <segment>
+        <source>shop.filter.inactive</source>
+        <target>Неактивные</target>
+      </segment>
+    </unit>
     <unit id="shop.filter.reset">
       <segment>
         <source>shop.filter.reset</source>
         <target>Сбросить</target>
+      </segment>
+    </unit>
+    <unit id="shop.filter.state">
+      <segment>
+        <source>shop.filter.state</source>
+        <target>Активные и неактивные</target>
       </segment>
     </unit>
     <unit id="shop.flash.added">

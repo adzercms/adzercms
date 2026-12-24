@@ -71,7 +71,7 @@ final readonly class Offers
     }
 
     /** @return non-empty-list<Offer> */
-    private static function positions(Product $product): array
+    public static function positions(Product $product): array
     {
         $variants = $product->getVariants();
 
