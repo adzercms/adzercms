@@ -311,10 +311,11 @@ final class HoursPageTest extends SchemaTestCase
 - [Отправлять SMS через свою компанию, добавить капчу, счётчик посещений или другой конвертер в PDF](module-development/services.ru.md)
 - [Пускать на сайт через другой сервис, открыть личный кабинет в мессенджере](module-development/sign-in.ru.md)
 - [Открыть регистрацию, создавать пользователей из кода, ограничить администратора](module-development/users.ru.md)
+- [Отправлять уведомления клиентам и администраторам, доставлять их своим способом, отвечать на сообщения боту](module-development/notifications.ru.md)
+- [Публиковать присланное клиентами, например отзывы, только после проверки](module-development/moderation.ru.md)
 
 Остальные задачи пока описаны на одной странице, в [справочнике по модулям](module-development/reference.ru.md):
 
-- [Доставлять уведомления своим способом](module-development/reference.ru.md#канал-уведомлений) и [отвечать на сообщения боту](module-development/reference.ru.md#сообщения-ботам)
 - [Создавать документы PDF](module-development/reference.ru.md#документы-pdf)
 - [Изменить внешний вид сайта](module-development/reference.ru.md#дизайн-сайта)
 

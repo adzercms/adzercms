@@ -17,7 +17,7 @@ The site talks to all services of one kind in the same way. When the owner repla
 | counts visits | [`Counter`](../../packages/contracts/src/Analytics/Counter.php) | `CoreKind::Analytics` | `ANALYTICS_MODULES` | [`google-analytics`](../../packages/google-analytics/src) |
 | turns HTML into PDF | [`Pdf`](../../packages/contracts/src/Ui/Pdf.php) | `CoreKind::Pdf` | `PDF_MODULE` | [`dompdf`](../../packages/dompdf/src) |
 | [signs people in](sign-in.md) | [`LoginService`](../../packages/contracts/src/Login/LoginService.php) | `CoreKind::Login` | `LOGIN_MODULES` | [`yandex-id`](../../packages/yandex-id/src) |
-| sends messages from a bot | [`BotGateway`](../../packages/contracts/src/Notice/BotGateway.php) | `CoreKind::Bot` | `BOT_MODULES` | [`telegram-bot`](../../packages/telegram-bot/src) |
+| [sends messages from a bot](notifications.md#connect-the-bot-of-another-messenger) | [`BotGateway`](../../packages/contracts/src/Notice/BotGateway.php) | `CoreKind::Bot` | `BOT_MODULES` | [`telegram-bot`](../../packages/telegram-bot/src) |
 | accepts payments | [`AcquiringService`](../../packages/payments/src/Acquiring/AcquiringService.php) | `PaymentKind::Acquiring` | `PAYMENT_MODULE` | [`yookassa`](../../packages/yookassa/src) |
 | reports money received on the bank account | [`BankService`](../../packages/invoices/src/BankService.php) | `BankKind::Bank` | `BANK_MODULE` | [`tbank-business`](../../packages/tbank-business/src) |
 | finds a company by its tax number | [`DirectoryService`](../../packages/organizations/src/DirectoryService.php) | `DirectoryKind::Directory` | `DIRECTORY_MODULES` | [`dadata`](../../packages/dadata/src) |

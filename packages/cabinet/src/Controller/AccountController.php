@@ -446,7 +446,7 @@ final class AccountController extends AbstractController
             return $this->redirectToRoute('login_service', ['service' => $channel->gateway->service()]);
         }
 
-        $code = $links->request($user, $bot);
+        $code = $links->request($user, $channel->gateway->service());
         $request->getSession()->set('bot_code', ['bot' => $bot, 'code' => $code]);
         $start = $channel->startLink($code);
 

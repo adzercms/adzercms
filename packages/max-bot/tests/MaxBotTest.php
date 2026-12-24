@@ -69,10 +69,11 @@ final class MaxBotTest extends SchemaTestCase
     #[Group('ACMS-CORE-0123')]
     #[Group('ACMS-CORE-0125')]
     #[Group('ACMS-CORE-0126')]
+    #[Group('ACMS-CORE-1301')]
     #[Group('ACMS-US-0002')]
     public function testCodeSentToTheBotLinksTheDialogOfItsSender(): void
     {
-        $user = $this->record('79991234567');
+        $user = $this->record('79991234567')->setLanguage('ru');
         $update = [
             'update_type' => 'message_created',
             'message' => [
@@ -93,6 +94,7 @@ final class MaxBotTest extends SchemaTestCase
         self::assertSame(self::SENDER, $linked->getProfile(), 'the sender of the code becomes the address of notices');
         self::assertSame('@tester', $linked->getAccount(), 'the link holds the visible name of the account');
         self::assertSame('POST '.MaxBotGateway::API.'/messages?user_id='.self::SENDER, end($this->calls), 'a personal dialog is addressed by the interlocutor, not by the chat');
+        self::assertSame(self::phrase('core.bot.linked', locale: 'ru'), json_decode((string) end($this->bodies), true)['text'] ?? null, 'the bot speaks the language of the user');
     }
 
     public function testModuleListenerAnswersMessageTheCoreDoesNotTake(): void

@@ -1,0 +1,612 @@
+# Notifications and bots
+
+English | [Русский](notifications.ru.md)
+
+This guide is for module developers. You will send customers and administrators a notification from your module, deliver notifications through a service of your choice, answer messages that people write to the bot of the company and learn what a module for another messenger consists of.
+
+The examples continue the `Hours` module from [Writing a module](../module-development.md) and use the short days from [Keep records in your own table](data.md#keep-records-in-your-own-table).
+
+## Send a notification
+
+The administrator adds short days to the list long before they come and then forgets about them. Let the site remind the administrators the day before, at noon.
+
+You write one notification, and the site chooses the way for each person: a bot in a messenger, SMS or email. So first set up at least one of them, for example [mail](../installation.md#first-settings).
+
+### 1. Name the event
+
+Create `modules/hours/src/HoursEvent.php`, a list of all the occasions on which your module writes to people. For now there is one:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Acme\Hours;
+
+use AdzerCMS\Contracts\Notice\Event;
+
+enum HoursEvent: string implements Event
+{
+    case ShortDay = 'hours.event.short_day';
+
+    public function key(): string
+    {
+        return $this->value;
+    }
+
+    public function template(): string
+    {
+        return match ($this) {
+            self::ShortDay => '@Hours/notice/short_day',
+        };
+    }
+
+    public function awaited(): bool
+    {
+        return false;
+    }
+}
+```
+
+- `key()` returns the name of the event. It is also the key of a translation: the administrator sees this text in the journal of notifications
+- `template()` returns the path to the templates without the end of the file name
+- `awaited()` returns `true` if the person is waiting for the message right now, for example has just paid and expects a receipt. The administrator can set quiet hours in "Settings", "Mail and notices". The site puts notifications aside until these hours end, and an awaited one goes at once
+
+### 2. Write the templates
+
+There are two of them. The short text for messengers and SMS is `modules/hours/templates/notice/short_day.txt.twig`:
+
+```twig
+{{ 'hours.event.short_day'|trans }}. {{ 'hours.short_day.notice'|trans({day: day.day, hours: day.hours}) }}
+```
+
+The email is `modules/hours/templates/notice/short_day.html.twig`:
+
+```twig
+{% extends '@Core/notice/_layout.html.twig' %}
+{% import '@Core/notice/_macros.html.twig' as mail %}
+
+{% block subject %}{{ brand.title }}: {{ 'hours.event.short_day'|trans }}{% endblock %}
+
+{% block text %}
+{{ 'hours.short_day.notice'|trans({day: day.day, hours: day.hours}) }}
+{{ url('hours_admin_short_days') }}
+{% endblock %}
+
+{% block content %}
+<h2>{{ 'hours.event.short_day'|trans }}</h2>
+<p>{{ 'hours.short_day.notice'|trans({day: day.day, hours: day.hours}) }}</p>
+{{ mail.button(url('hours_admin_short_days'), 'hours.short_day.title'|trans) }}
+{% endblock %}
+```
+
+- `subject` is the subject of the email, `content` is its body with the logo and the colors of the site around it, `text` is the same email without markup for mail programs that don't show HTML
+- `mail.button()` draws a button. Make links with `url()` and not with `path()`: a link in an email needs the domain
+- Both templates also get the `user` variable, the person the notification goes to
+- The site translates the texts into the language this person has chosen in the profile
+
+Add the text of `hours.event.short_day` to the translation files: `Tomorrow is a short day`.
+
+### 3. Send it
+
+Write a command that runs [on a schedule](data.md#run-code-on-a-schedule), `modules/hours/src/Command/RemindCommand.php`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Acme\Hours\Command;
+
+use Acme\Hours\HoursEvent;
+use Acme\Hours\Repository\ShortDayRepository;
+use AdzerCMS\Contracts\Schedule\Scheduled;
+use AdzerCMS\Core\Notice\Notifier;
+use AdzerCMS\Core\Repository\UserRepository;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Output\OutputInterface;
+
+use function Symfony\Component\Clock\now;
+
+#[AsCommand(name: 'hours:remind', description: 'Reminds the administrators that tomorrow is a short day')]
+#[Scheduled('0 12 * * *')]
+final class RemindCommand
+{
+    public function __construct(
+        private readonly ShortDayRepository $days,
+        private readonly UserRepository $users,
+        private readonly Notifier $notifier,
+    ) {
+    }
+
+    public function __invoke(OutputInterface $output): int
+    {
+        $day = $this->days->findOneBy(['day' => now()->modify('tomorrow')]);
+        if (null !== $day) {
+            $notices = $this->notifier->each($this->users->admins(), HoursEvent::ShortDay, ['day' => $day], 'hours '.$day->getId());
+            $output->writeln(\sprintf('reminders: %d', \count($notices)));
+        }
+
+        return Command::SUCCESS;
+    }
+}
+```
+
+`each()` takes the people, the event, the variables for the templates and the subject of the notification, here the word `hours` and the number of the day. The same event about the same subject reaches a person once a day, even if the command runs twice. Start the subject with the name of your module.
+
+Add tomorrow to the short days in the admin panel and run `APP_ENV=dev bin/console hours:remind`. The command answers `reminders: 1`, and the administrator gets an email with the subject "Tomorrow is a short day" after the name of the site. Run the command again, and it answers `reminders: 0`.
+
+If the `mailing` module is on, everything the site has sent is in the "Notices" section, on the "Journal" tab: who the message went to, its text and the reason if it hasn't been delivered.
+
+### 4. Test it
+
+The `Delivery` class of the core turns mail on in a test and catches the emails, `modules/hours/tests/RemindTest.php`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Acme\Hours\Tests;
+
+use Acme\Hours\Entity\ShortDay;
+use AdzerCMS\Core\Tests\Accounts;
+use AdzerCMS\Core\Tests\Configuration;
+use AdzerCMS\Core\Tests\Delivery;
+use AdzerCMS\Core\Tests\SchemaTestCase;
+
+final class RemindTest extends SchemaTestCase
+{
+    use Accounts;
+    use Configuration;
+    use Delivery;
+
+    public function testAdministratorIsRemindedOnceTheDayBefore(): void
+    {
+        self::mockTime('2026-12-30 12:00');
+        $this->configure(self::MAIL);
+        $this->admin()->setEmail('admin@company.example');
+        $this->em->persist(new ShortDay(new \DateTimeImmutable('2026-12-31'), '10:00–15:00'));
+        $this->em->flush();
+
+        self::command('hours:remind')->execute([]);
+        self::command('hours:remind')->execute([]);
+
+        self::assertEmailCount(1);
+        self::assertStringContainsString('December 31: 10:00–15:00', $this->letterText());
+    }
+}
+```
+
+## Choose who gets the notification
+
+All the methods below belong to `AdzerCMS\Core\Notice\Notifier`:
+
+- `notify($user, $event, $context)` writes to one person, for example to the customer whose order is ready
+- `each($users, $event, $context)` writes to several people. `UserRepository::admins()` returns all the administrators
+- `message($user, $subject, $text)` sends a text that a person has typed, such as a message of the administrator to a customer. It needs neither an event nor templates
+- `notifyMail($user, $event, $context, [new Attachment('act.pdf', 'application/pdf', $pdf)])` always sends an email, here with a file: SMS and messengers don't take files. This method doesn't need the `.txt.twig` template
+- `mail($address, $event, $context)` writes to an email address if the person has no account on the site, as a guest who has placed an order
+- `contact($contact, $event, $context)` sends SMS to a phone number or an email to an email address, whatever the person has entered. It suits confirmation codes: it works during quiet hours and even if the person has turned SMS or email off in the profile
+
+What to remember when you send a notification:
+
+- Send it after you have saved the record. If the saving fails, a sent message can't be taken back
+- The site sends the message at once, and the page waits for the mail server or the messenger. If there are hundreds of recipients, write to them from a scheduled command and not from a page
+- The last arguments of `notify()`, `each()`, `notifyMail()` and `mail()` are `item`, the subject of the notification, and `window`, a date. With `item` alone the notification goes once a day. To send it only once ever, pass a date that doesn't change as `window`, for example the date of the order. Without `item` it goes every time
+- Wrap a code, a password or a link that opens something without signing in: `['code' => new Secret($code)]`, the class is `AdzerCMS\Core\Notice\Secret`. The person gets the code, the journal shows dots instead of it, and quiet hours don't hold the message back
+- The methods return a `Notice`, and `getStatus()` tells whether the message has been sent. `null` means that nobody has been written to: the person has no suitable contact or has already got this notification. `each()` returns a list of such objects
+
+The site tries the ways in this order: bots, the ways added by modules, SMS, email. It takes the first one that is set up on the site and connected by the person. If the service refuses, the message goes the next way. The person turns off unwanted ways in "Profile", on the "Notices" tab.
+
+## Deliver notifications through another service
+
+Which interface to implement depends on the service:
+
+- a company that sends SMS: [`SmsGateway`](services.md#send-sms-through-another-company)
+- a messenger where a bot writes to people: [`BotGateway`](#connect-the-bot-of-another-messenger)
+- anything else, such as an app for push messages or the company chat: `Channel`, described here
+
+Suppose the customers want to get notifications in [ntfy](https://ntfy.sh). It's a free app for a phone, and you can run its server yourself. A person subscribes to an address in the app, and everything sent to this address appears on the phone.
+
+### 1. Create a module
+
+Create the `acme/ntfy` module from the template, as in [the first module](../module-development.md#1-create-a-module-from-the-template), and name it `ntfy notifications`. Such a module doesn't differ from a usual one: `kind()` stays as it is, the name of the module goes to `MODULES`.
+
+### 2. Write the class that delivers the messages
+
+Create `modules/ntfy/src/NtfyChannel.php`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Acme\Ntfy;
+
+use AdzerCMS\Contracts\Setting\Field;
+use AdzerCMS\Contracts\Setting\Owner;
+use AdzerCMS\Contracts\Setting\Type;
+use AdzerCMS\Core\Notice\Channel;
+use AdzerCMS\Core\Notice\Letter;
+use AdzerCMS\Core\Notice\Undelivered;
+use AdzerCMS\Core\Repository\ConnectedServiceRepository;
+use AdzerCMS\Core\Setting\Settings;
+use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Symfony\Contracts\Translation\TranslatableInterface;
+
+use function Symfony\Component\Translation\t;
+
+final readonly class NtfyChannel implements Channel, Owner
+{
+    public const KEY = 'ntfy';
+    private const SERVER = 'ntfy.server';
+
+    public function __construct(
+        private Settings $settings,
+        private HttpClientInterface $http,
+        private ConnectedServiceRepository $connected,
+    ) {
+    }
+
+    public function settingFields(): array
+    {
+        return [new Field(self::SERVER, t('ntfy.setting.server'), Type::Url)];
+    }
+
+    public function server(): string
+    {
+        return rtrim($this->settings->get(self::SERVER), '/');
+    }
+
+    public function key(): string
+    {
+        return self::KEY;
+    }
+
+    public function label(): TranslatableInterface
+    {
+        return t('ntfy.name');
+    }
+
+    public function ready(): bool
+    {
+        return '' !== $this->server();
+    }
+
+    public function missing(): TranslatableInterface
+    {
+        return t('ntfy.missing');
+    }
+
+    public function markup(): bool
+    {
+        return false;
+    }
+
+    public function recipients(array $users): array
+    {
+        $topics = $this->ready() ? $this->connected->profiles(self::KEY, $users) : [];
+        $recipients = [];
+        foreach ($users as $at => $user) {
+            $topic = $topics[(int) $user->getId()] ?? null;
+            if (null !== $topic) {
+                $recipients[$at] = $topic;
+            }
+        }
+
+        return $recipients;
+    }
+
+    public function send(string $recipient, Letter $letter, ?int $notice = null): void
+    {
+        try {
+            $status = $this->http->request('POST', $this->server(), [
+                'json' => ['topic' => $recipient, 'message' => $letter->text],
+                'max_duration' => 15,
+            ])->getStatusCode();
+        } catch (TransportExceptionInterface $failure) {
+            throw new Undelivered($failure->getMessage(), previous: $failure);
+        }
+
+        if (200 !== $status) {
+            throw new Undelivered(\sprintf('ntfy answered with code %d', $status));
+        }
+    }
+}
+```
+
+- `key()` returns the name under which the site remembers that a person has turned these notifications off. Don't change it later
+- `label()` is the name on the "Notices" tab of the profile and in the journal
+- `ready()` returns `false` while the administrator hasn't filled in the settings. Then the "Notices" tab doesn't offer this way
+- `missing()` tells a person who hasn't connected the app what to do. The text is a link to the "Contacts" tab, where you'll put the button
+- `markup()` returns `true` if the service shows HTML. Then `Letter` gets the subject, the HTML and the files of the email, and with `false` only the short text from the `.txt.twig` template
+- `recipients()` gets a list of people and returns the addresses of those who can be reached, under the same numbers as in the list. The site calls it even when `ready()` returns `false`, so check the settings here too. A mailing passes hundreds of people at a time: read the addresses with one query, as `profiles()` does here
+- `send()` sends one message. If the service hasn't accepted it, throw `Undelivered` with the reason: the reason gets to the journal, and the message goes the next way. `$notice` is the number of the message in the journal, if the service needs it
+
+You don't need a table of your own for the addresses: the core keeps connected services in `ConnectedService`, one address of each service per person.
+
+### 3. Let a person connect the app
+
+Put a button into the profile, on the "Contacts" tab, `modules/ntfy/src/NtfyConnection.php`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Acme\Ntfy;
+
+use AdzerCMS\Contracts\Ui\Fragment;
+use AdzerCMS\Core\Repository\ConnectedServiceRepository;
+
+final readonly class NtfyConnection implements Fragment
+{
+    public function __construct(private NtfyChannel $channel, private ConnectedServiceRepository $connected)
+    {
+    }
+
+    public function place(): string
+    {
+        return self::CABINET_PROFILE;
+    }
+
+    public function fragment(?int $subject): ?array
+    {
+        if (!$this->channel->ready()) {
+            return null;
+        }
+
+        $connection = $this->connected->findOneBy(['service' => NtfyChannel::KEY, 'user' => $subject]);
+
+        return ['template' => '@Ntfy/_connection.html.twig', 'context' => [
+            'address' => null === $connection ? null : $this->channel->server().'/'.$connection->getProfile(),
+        ]];
+    }
+}
+```
+
+The template is `modules/ntfy/templates/_connection.html.twig`:
+
+```twig
+<div class="section">
+    <div class="section-head">
+        <h3>{{ 'ntfy.name'|trans }}</h3>
+    </div>
+    {% if address %}
+        <p>{{ 'ntfy.subscribe'|trans }} <a href="{{ address }}">{{ address }}</a></p>
+    {% endif %}
+    <form method="post" action="{{ path(address ? 'ntfy_disconnect' : 'ntfy_connect') }}">
+        {{ csrf_field() }}{{ back_field() }}
+        <button type="submit" class="secondary">{{ (address ? 'core.action.disconnect' : 'core.action.connect')|trans }}</button>
+    </form>
+</div>
+```
+
+The button calls the controller, `modules/ntfy/src/Controller/ConnectionController.php`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Acme\Ntfy\Controller;
+
+use Acme\Ntfy\NtfyChannel;
+use AdzerCMS\Core\Account\Role;
+use AdzerCMS\Core\Entity\ConnectedService;
+use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Repository\ConnectedServiceRepository;
+use AdzerCMS\Core\Ui\Back;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+#[Route('/ntfy')]
+#[IsGranted(Role::USER)]
+final class ConnectionController extends AbstractController
+{
+    public function __construct(
+        private readonly ConnectedServiceRepository $connected,
+        private readonly EntityManagerInterface $em,
+    ) {
+    }
+
+    #[Route('/connect', name: 'ntfy_connect', methods: ['POST'])]
+    public function connect(#[CurrentUser] User $user, Request $request): Response
+    {
+        if (!isset($this->connected->of($user)[NtfyChannel::KEY])) {
+            $this->em->persist(new ConnectedService($user, NtfyChannel::KEY, bin2hex(random_bytes(16)), null));
+            $this->em->flush();
+        }
+
+        return $this->redirect(Back::of($request, '/'));
+    }
+
+    #[Route('/disconnect', name: 'ntfy_disconnect', methods: ['POST'])]
+    public function disconnect(#[CurrentUser] User $user, Request $request): Response
+    {
+        $connection = $this->connected->of($user)[NtfyChannel::KEY] ?? null;
+        if (null !== $connection) {
+            $this->em->remove($connection);
+            $this->em->flush();
+        }
+
+        return $this->redirect(Back::of($request, '/'));
+    }
+}
+```
+
+Anyone who knows an ntfy address can read the messages sent to it. That's why the address is random and not made of the phone number or the ID of the customer. `Back::of()` returns the person to the page where the button was pressed.
+
+### 4. Try it
+
+Add the texts: `ntfy.name` is `ntfy app`, `ntfy.missing` is `connect the ntfy app`, `ntfy.setting.server` is `Address of the ntfy server`, `ntfy.subscribe` is `Subscribe to this address in the ntfy app:`. Run `vendor/bin/adzercms-check`, and it names the packages to add to `require`.
+
+1. In the settings of the site open "ntfy notifications" and enter `https://ntfy.sh` or the address of your own server.
+2. Open "Profile", the "Contacts" tab, and press "Connect" under "ntfy app". The address for the subscription appears.
+3. Subscribe to it in the app.
+4. Delete tomorrow from the short days, add it again and run `hours:remind`. The reminder comes to the phone, and there is no email.
+
+In a test, `HttpAnswers` answers instead of the server, `modules/ntfy/tests/NtfyChannelTest.php`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Acme\Ntfy\Tests;
+
+use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Notice\Notifier;
+use AdzerCMS\Core\Tests\Accounts;
+use AdzerCMS\Core\Tests\Browser;
+use AdzerCMS\Core\Tests\Configuration;
+use AdzerCMS\Core\Tests\Delivery;
+use AdzerCMS\Core\Tests\HttpAnswers;
+use AdzerCMS\Core\Tests\SchemaTestCase;
+use Symfony\Component\HttpClient\Response\JsonMockResponse;
+
+final class NtfyChannelTest extends SchemaTestCase
+{
+    use Accounts;
+    use Browser;
+    use Configuration;
+    use Delivery;
+
+    private User $customer;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->configure(['ntfy.server' => 'https://ntfy.example'] + self::MAIL);
+        $this->customer = $this->record('79991112233', 'anna@company.example');
+        $this->client->loginUser($this->customer);
+        $this->post('/ntfy/connect');
+    }
+
+    public function testNotificationGoesToTheApp(): void
+    {
+        $answer = new JsonMockResponse(['id' => 'message']);
+
+        $this->notify($answer);
+
+        self::assertSame('https://ntfy.example/', $answer->getRequestUrl());
+        self::assertStringContainsString('"message":"Your order is ready"', $answer->getRequestOptions()['body']);
+        self::assertEmailCount(0);
+    }
+
+    public function testNotificationTheServerRefusedGoesByEmail(): void
+    {
+        $this->notify(new JsonMockResponse([], ['http_code' => 429]));
+
+        self::assertSame('Your order is ready', $this->letterText());
+    }
+
+    private function notify(JsonMockResponse $answer): void
+    {
+        self::service(HttpAnswers::class)->respond($answer);
+        self::service(Notifier::class)->message($this->customer, 'Order', 'Your order is ready');
+    }
+}
+```
+
+## Answer messages sent to the bot
+
+Suppose the company has a bot in MAX. It sends notifications, but people also write to it themselves. Let the bot answer the word "hours" with the opening hours, `modules/hours/src/HoursBot.php`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Acme\Hours;
+
+use AdzerCMS\Contracts\Notice\BotListener;
+use AdzerCMS\Contracts\Notice\Incoming;
+use Symfony\Contracts\Translation\TranslatableInterface;
+
+use function Symfony\Component\Translation\t;
+
+final readonly class HoursBot implements BotListener
+{
+    private const WORDS = ['hours', 'часы'];
+
+    public function __construct(private HoursSettings $settings)
+    {
+    }
+
+    public function heard(string $bot, string $service, Incoming $message): ?TranslatableInterface
+    {
+        return \in_array(mb_strtolower(trim($message->text)), self::WORDS, true)
+            ? t('hours.bot.answer', ['lines' => implode("\n", $this->settings->lines())])
+            : null;
+    }
+}
+```
+
+Add the `hours.bot.answer` key with the text `We are open:` and `{lines}` on the next line.
+
+The site calls `heard()` for every message to the bot. Return the answer, or `null` if the message isn't for your module: then the site asks the next module. The first answer goes to the person, and nobody else is asked. So don't answer messages you don't understand, otherwise other modules never get them.
+
+- `$bot` is the name of the bot module in lowercase, such as `maxbot`
+- `$message->text` is the text, `$message->sender` is the ID of the person in the messenger, `$message->account` is their name there, if it's known
+- To find the customer who is writing, call `ConnectedServiceRepository::profile($service, $message->sender)?->getUser()`. It returns `null` if the person hasn't connected the bot in the profile yet. Don't show orders and other personal data to such a person
+- The customer gets the answer in the language chosen in the profile, a person without an account gets it in the language of the site
+
+Messages come only from bots that pass them to the site. `max-bot` does: when the administrator saves the token of the bot in the settings, the site asks MAX to send the messages to its address, and the address must have HTTPS. `telegram-bot` only sends notifications, so your module gets nothing from it.
+
+You can check the answers without a messenger, `modules/hours/tests/HoursBotTest.php`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Acme\Hours\Tests;
+
+use Acme\Hours\HoursBot;
+use AdzerCMS\Contracts\Notice\Incoming;
+use AdzerCMS\Core\Tests\Configuration;
+use AdzerCMS\Core\Tests\SchemaTestCase;
+
+final class HoursBotTest extends SchemaTestCase
+{
+    use Configuration;
+
+    public function testBotTellsHoursAndLeavesOtherMessagesToOtherModules(): void
+    {
+        $this->configure(['hours.lines' => 'Mon–Fri 10:00–20:00']);
+        $bot = self::service(HoursBot::class);
+
+        $answer = $bot->heard('maxbot', 'maxbot', new Incoming(' Hours ', '42', null));
+
+        self::assertSame("We are open:\nMon–Fri 10:00–20:00", self::phrase($answer ?? self::fail('the bot is silent')));
+        self::assertNull($bot->heard('maxbot', 'maxbot', new Incoming('Hello', '42', null)));
+    }
+}
+```
+
+## Connect the bot of another messenger
+
+If the site has no module for your messenger, write one the way [the SMS module](services.md#send-sms-through-another-company) is written, with these differences: `kind()` returns `CoreKind::Bot`, `provide` names `adzercms/bot-implementation`, and the name of the module goes to `BOT_MODULES`. The name of the messenger is the text of the key made of the module name and `name`, such as `maxbot.name`.
+
+The class implements `AdzerCMS\Contracts\Notice\BotGateway`:
+
+- `credentials()` lists the fields for the keys of the bot. The constant `TOKEN` is the name of the field for the token
+- `service()` returns the name under which the site remembers who has connected the messenger. If the site also has [a sign-in module](sign-in.md#add-a-sign-in-button) for this messenger, return the name of that module in lowercase: everyone who has signed in through the messenger then gets notifications without connecting the bot
+- `send()` sends a text to a person by their ID in the messenger. If the messenger refuses, throw `BotFailed` with the reason
+
+That is enough if people sign in through the messenger: this is how [`telegram-bot`](../../packages/telegram-bot/src) works. Without such a sign-in the site has to learn who is writing. For this, implement `AdzerCMS\Contracts\Notice\BotEvents` instead of `BotGateway`, as [`max-bot`](../../packages/max-bot/src) does. A customer presses "Connect" in the profile, the messenger opens the bot, the bot gets a code, and the site finds the customer by it. The interface adds these methods:
+
+- `startLink()` returns the link that opens the bot and passes it the code. If there is no such link, throw `BotFailed`: the site shows the code, and the customer sends it to the bot by hand
+- `origin()` returns the address of the site the link leads to, such as `https://max.ru`. Without it the browser doesn't let the button open the link
+- `subscribe()` asks the messenger to send messages to the address `$url` together with `$secret`. The site calls it when the administrator saves the settings and then every 15 minutes, so first check whether the messenger already does it
+- `authentic()` checks that the request has come from the messenger, that is, carries the same `$secret`. The site answers other requests with code 403
+- `incoming()` takes the text and the sender out of the request and returns `Incoming`, or `null` if it isn't a message

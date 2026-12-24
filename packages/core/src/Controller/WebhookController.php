@@ -9,7 +9,9 @@ use AdzerCMS\Contracts\Notice\BotListener;
 use AdzerCMS\Core\Notice\Channels;
 use AdzerCMS\Core\Notice\Letter;
 use AdzerCMS\Core\Notice\Undelivered;
+use AdzerCMS\Core\Repository\ConnectedServiceRepository;
 use AdzerCMS\Core\Security\CsrfGuard;
+use AdzerCMS\Core\Setting\Language;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -24,6 +26,8 @@ final readonly class WebhookController
         #[AutowireIterator(BotListener::class)]
         private iterable $listeners,
         private TranslatorInterface $translator,
+        private ConnectedServiceRepository $services,
+        private Language $language,
     ) {
     }
 
@@ -48,8 +52,10 @@ final readonly class WebhookController
         foreach ($this->listeners as $listener) {
             $answer = $listener->heard($bot, $gateway->service(), $message);
             if (null !== $answer) {
+                $user = $this->services->profile($gateway->service(), $message->sender)?->getUser();
+                $text = $this->language->speak($user, fn (): string => $answer->trans($this->translator));
                 try {
-                    $channel->send($message->sender, new Letter('', $answer->trans($this->translator), ''));
+                    $channel->send($message->sender, new Letter('', $text, ''));
                 } catch (Undelivered) {
                     return new Response('');
                 }

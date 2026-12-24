@@ -19,6 +19,7 @@ use AdzerCMS\Core\Tests\Browser;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\Delivery;
 use AdzerCMS\Core\Tests\Login\Fixture\Latch\LatchService;
+use AdzerCMS\Core\Tests\Notice\Fixture\Buzzer\BuzzerGateway;
 use AdzerCMS\Core\Tests\Notice\Fixture\Relay\RelayGateway;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Core\Tests\ServiceLogin;
@@ -708,6 +709,23 @@ final class CabinetWebTest extends SchemaTestCase
 
         $this->post('/profile/notices', ['channels' => [$mail]]);
         self::assertTrue($this->reread($user)->hears($mail));
+    }
+
+    #[Group('ACMS-CORE-0123')]
+    #[Group('ACMS-CORE-0124')]
+    #[Group('ACMS-US-0002')]
+    public function testCodeOfTheProfileConnectsTheBotWhoseServiceHasAnotherName(): void
+    {
+        $this->configure([BuzzerGateway::SETTINGS.Switches::ENABLED => '1', BuzzerGateway::SETTINGS.BuzzerGateway::TOKEN => 'buzzer-token']);
+        $user = $this->record('79990000010');
+        $this->client->loginUser($user);
+
+        $this->post('/profile/bot/buzzer');
+        $code = basename((string) $this->client->getResponse()->headers->get('Location'));
+        $this->client->request('POST', '/webhook/bot/buzzer', content: json_encode(['text' => $code, 'sender' => '42'], \JSON_THROW_ON_ERROR));
+
+        $linked = self::service(ConnectedServiceRepository::class)->of($user)[BuzzerGateway::SERVICE] ?? self::fail('the bot is not connected');
+        self::assertSame('42', $linked->getProfile());
     }
 
     private function contactForm(ContactKind $kind, string $contact): Form

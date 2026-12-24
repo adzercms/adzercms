@@ -197,6 +197,8 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- The code of the profile connects a bot whose `service()` differs from the name of its module, such as a bot that shares the name with a login module: before, the site didn't recognize the code
+- A bot answers a message in the language the connected user has chosen in the profile
 - The captcha of a form waits until its service can draw: a service such as reCAPTCHA creates its object first and the drawing method later, and a form that opened in between stayed without a captcha
 - `TranslationScope` of `adzercms/admin` works as soon as a module implements it: before, the Translations tab ignored the class until the module registered it under the name of the interface. A module that did so adds `autoconfigure()` to that service
 - The Extensions section of a new site lists the modules of Packagist again: a Composer repository without packages, such as an empty collection on OPOTOPO, was taken for an unavailable one and stopped the search in the repositories after it

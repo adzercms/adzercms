@@ -311,10 +311,11 @@ If you want to share or sell the module, run the [module check](#module-check), 
 - [Send SMS through your company, add a captcha, an analytics counter or another PDF converter](module-development/services.md)
 - [Let people sign in through another service, open the account area in a messenger](module-development/sign-in.md)
 - [Open sign-up, create users from code, restrict the administrator](module-development/users.md)
+- [Send notifications to customers and administrators, deliver them your own way, answer messages sent to a bot](module-development/notifications.md)
+- [Publish what customers send, such as reviews, only after a check](module-development/moderation.md)
 
 The other tasks are described on one page for now, [Module reference](module-development/reference.md):
 
-- [Deliver notifications your own way](module-development/reference.md#notification-channel) and [answer messages sent to a bot](module-development/reference.md#bot-messages)
 - [Create PDF documents](module-development/reference.md#pdf-documents)
 - [Change the look of the site](module-development/reference.md#site-design)
 
