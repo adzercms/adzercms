@@ -338,7 +338,7 @@ final readonly class Tree
     private function top(): ?string
     {
         for ($directory = $this->real();; $directory = \dirname($directory)) {
-            if (file_exists($directory.'/.git')) {
+            if (is_file($directory.'/.git') || is_file($directory.'/.git/HEAD')) {
                 return $directory;
             }
             if (\dirname($directory) === $directory) {

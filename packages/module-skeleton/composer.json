@@ -6,7 +6,8 @@
     "license": "MIT",
     "require": {
         "php": ">=8.4",
-        "adzercms/contracts": "^1.0"
+        "adzercms/contracts": "^1.0",
+        "symfony/dependency-injection": "7.4.*"
     },
     "autoload": {
         "psr-4": {

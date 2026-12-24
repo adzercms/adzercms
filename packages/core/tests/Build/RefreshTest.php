@@ -30,7 +30,7 @@ final class RefreshTest extends TestCase
     {
         $base = sys_get_temp_dir().'/adzercms-refresh-'.bin2hex(random_bytes(4));
         $files = new Filesystem();
-        $files->mkdir($base.'/site/var');
+        $files->mkdir([$base.'/.git', $base.'/site/var']);
         $this->base = realpath($base) ?: self::fail('the repository root is not made');
         $this->root = $this->base.'/site';
         $files->symlink(self::FIXTURE.'php', $this->root.'/bin/php');

@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Core\Tests\Module;
 
+use AdzerCMS\Contracts\Module\Module;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Definition;
+use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Finder\SplFileInfo;
@@ -35,6 +39,7 @@ final class ModuleSkeletonTest extends TestCase
     /** @param list<string> $answers */
     #[Group('ACMS-US-0039')]
     #[Group('ACMS-CORE-0959')]
+    #[Group('ACMS-CORE-1297')]
     #[DataProvider('answers')]
     public function testCreatedProjectIsModulePackageOfAuthorAnswers(array $answers, string $namespace, string $bundle, string $key): void
     {
@@ -60,6 +65,16 @@ final class ModuleSkeletonTest extends TestCase
                 self::assertStringContainsString($fragment, (string) file_get_contents($this->directory.'/'.$file));
             }
         }
+
+        file_put_contents($this->directory.'/src/Probe.php', "<?php\n\nnamespace {$namespace};\n\nfinal class Probe\n{\n}\n");
+        require $this->directory.'/src/Probe.php';
+        require $this->directory."/src/{$bundle}.php";
+        $module = new ($namespace.'\\'.$bundle)();
+        self::assertInstanceOf(Module::class, $module);
+        $container = new ContainerBuilder(new ParameterBag(['kernel.environment' => 'test', 'kernel.build_dir' => $this->directory]));
+        $module->getContainerExtension()?->load([], $container);
+        $services = array_filter($container->getDefinitions(), static fn (Definition $definition): bool => !$definition->hasTag('container.excluded'));
+        self::assertSame(['service_container', $namespace.'\Probe'], array_keys($services), 'a class of the module is a service without a registration of its own');
     }
 
     /** @return iterable<string, array{list<string>, string, string, string}> */

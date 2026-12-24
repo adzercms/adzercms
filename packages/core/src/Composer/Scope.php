@@ -15,6 +15,9 @@ final readonly class Scope
     public static function of(array $root): self
     {
         $declared = array_filter([$root['available-packages'] ?? null, $root['available-package-patterns'] ?? null], \is_array(...));
+        if ([] === $declared && !isset($root['metadata-url']) && [] === ($root['packages'] ?? null)) {
+            return new self([]);
+        }
 
         return new self([] === $declared ? null : array_values(array_unique(array_filter(array_merge(...array_map(array_values(...), array_values($declared))), \is_string(...)))));
     }

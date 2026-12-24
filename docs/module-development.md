@@ -13,7 +13,7 @@ composer create-project adzercms/module-skeleton modules/pigeon --stability=dev 
 composer require acme/pigeon:@dev
 ```
 
-`create-project` asks for the package name, the namespace, the bundle class and what the module does, in English and in Russian. The new package is a feature module with its bundle, a test and CI that runs the [module check](#module-check). [Enable it](modules.md#enable-a-module) to see it on the site. Here is the `composer.json` of a module that sends SMS:
+`create-project` asks for the package name, the namespace, the bundle class and what the module does, in English and in Russian. The new package is a feature module with its bundle, a test and CI that runs the [module check](#module-check). The bundle registers the classes of `src/`, except for `src/Entity/`, as services, so a new class works without a line of configuration. [Enable it](modules.md#enable-a-module) to see it on the site. Here is the `composer.json` of a module that sends SMS:
 
 ```json
 {

@@ -33,8 +33,8 @@ trait CatalogAnswers
     /** @var array<string, array<string, list<array<string, mixed>>>> */
     private array $hosted = [];
 
-    /** @var array<string, mixed> */
-    private array $collection = ['metadata-url' => Opotopo::REPOSITORY.'/p2/%package%.json', 'available-packages' => []];
+    /** @var array<string, list<string>> */
+    private array $collection = [];
 
     /** @var array<string, list<array<string, mixed>>> */
     private array $sold = [];
@@ -89,7 +89,7 @@ trait CatalogAnswers
                 \array_key_exists($url, $this->pictures) => $this->pictureAnswer($url),
                 Marks::REGISTRY === $url => null === $this->registry ? new MockResponse('', ['http_code' => 503]) : new JsonMockResponse($this->registry),
                 \array_key_exists($url, $this->stores) => $this->store($url, $options['normalized_headers']['if-none-match'][0] ?? null),
-                Opotopo::COLLECTION.'/packages.json' === $url => new JsonMockResponse($this->collection),
+                Opotopo::COLLECTION.'/packages.json' === $url => new JsonMockResponse([] === $this->collection ? ['packages' => []] : ['metadata-url' => Opotopo::REPOSITORY.'/p2/%package%.json', ...$this->collection]),
                 str_starts_with($url, Opotopo::REPOSITORY.'/archives/') => $this->archiveAnswer($url, $options['normalized_headers']['authorization'][0] ?? null),
                 str_starts_with($url, Opotopo::REPOSITORY.'/p2/') => self::minified($this->sold, substr($url, \strlen(Opotopo::REPOSITORY.'/p2/'), -5)),
                 Repositories::PACKAGIST.'/packages.json' === $url => null === $this->root ? new MockResponse('', ['http_code' => 503]) : new JsonMockResponse($this->root),

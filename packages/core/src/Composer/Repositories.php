@@ -86,14 +86,17 @@ final readonly class Repositories
 
             $repository = $source->url;
             $root = $this->root($source);
+            $scope = null === $root ? null : Scope::of($root);
+            if ([] === $scope?->only) {
+                continue;
+            }
             $template = self::template($repository, $root);
-            if (null === $root || null === $template) {
+            if (null === $scope || null === $template) {
                 $down[] = $repository;
                 $pending = [];
                 break;
             }
 
-            $scope = Scope::of($root);
             $responses = [];
             foreach (array_keys($pending) as $name) {
                 if (!$scope->holds((string) $name)) {
@@ -163,7 +166,11 @@ final readonly class Repositories
      */
     public function answers(Source $source, array $names): ?array
     {
-        $template = self::template($source->url, $this->root($source));
+        $root = $this->root($source);
+        if (null !== $root && [] === Scope::of($root)->only) {
+            return array_fill_keys($names, [[], []]);
+        }
+        $template = self::template($source->url, $root);
         if (null === $template) {
             return null;
         }

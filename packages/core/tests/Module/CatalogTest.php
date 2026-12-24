@@ -115,6 +115,7 @@ final class CatalogTest extends SchemaTestCase
     }
 
     #[Group('ACMS-CORE-1282')]
+    #[Group('ACMS-CORE-1296')]
     public function testComposerAsksSourceOnlyForPackagesOfItsList(): void
     {
         $this->root = ['metadata-url' => '/p2/%package%.json'];
@@ -433,7 +434,7 @@ final class CatalogTest extends SchemaTestCase
     public function testCollectionGoesBeforePackagistDecidingOnlyPackagesOfItsListing(array $listing): void
     {
         $this->listed(['acme/till', 'acme/shop']);
-        $this->collection = ['metadata-url' => Opotopo::REPOSITORY.'/p2/%package%.json', ...$listing];
+        $this->collection = $listing;
         $this->sell('acme/till', '2.0.0');
         $this->sell('acme/shop', '9.0.0');
 
