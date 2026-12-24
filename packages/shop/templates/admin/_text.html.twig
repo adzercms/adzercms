@@ -1,0 +1,14 @@
+{% import '@Theme/_refusal.html.twig' as refusal %}
+{% set shape = text.limit is null ? {rows: 6} : {limit: text.limit} %}
+<div class="field-group">
+    <div class="field{{ shape.rows is defined ? ' field-wide' }}">
+        <label>{{ text.label|trans }}
+            {% if shape.rows is defined %}<textarea name="{{ text.value }}" rows="{{ shape.rows }}">{{ value }}</textarea>{% else %}<input type="text" name="{{ text.value }}" value="{{ value }}" maxlength="{{ shape.limit }}" required>{% endif %}
+            {{ refusal.of(refusals, text.value) }}
+        </label>
+        {% if composed %}{% include '@Shop/admin/_compose.html.twig' with {product: product, text: text, language: null} only %}{% endif %}
+    </div>
+    {% embed '@Theme/_translations.html.twig' with {field: text.value, label: text.label, translations: translations, refusals: refusals, product: product, text: text, composed: composed}|merge(shape) only %}
+        {% block action %}{% if composed %}{% include '@Shop/admin/_compose.html.twig' with {product: product, text: text, language: language} only %}{% endif %}{% endblock %}
+    {% endembed %}
+</div>

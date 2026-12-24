@@ -1,0 +1,1 @@
+<button type="button" class="secondary small" id="compose-{{ text.value }}{{ language ? '-' ~ language }}" hx-post="{{ path('admin_shop_product_text', {id: product.id, text: text.value, language: language}) }}" hx-target="closest .field-group" hx-swap="outerHTML" hx-params="not {{ constant('AdzerCMS\\Core\\Upload\\Uploads::FIELD') }}[]">{{ 'shop.product.compose'|trans }}</button>

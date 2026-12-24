@@ -20,6 +20,11 @@ const FORM = `<form id="presets">
     <a data-from="provider_name" data-url="https://search.test/?text={} support" href="https://search.test/?text= support">search</a>
     <input name="port">
     <div data-when="port~^[0-9]*$"><input name="target"></div>
+    <div data-places>
+        <input type="text" name="title" value="Crane ">
+        <textarea name="text">Lifts  and more</textarea>
+        <select data-inserts><option value="">-</option><option value="{Load}">Load</option></select>
+    </div>
 </form>`;
 
 const field = (page, selector) => page.locator(`#presets ${selector}`);
@@ -61,7 +66,19 @@ test('[ACMS-UI-0027] a field shows while a value of the list or a pattern holds,
     await expect(field(page, 'p'), 'a hidden choice counts as empty for its dependants').toBeVisible();
     expect(await page.locator('#presets').evaluate((form) => form.checkValidity()), 'a hidden required field does not hold the form').toBe(true);
     expect(await page.locator('#presets').evaluate((form) => [...new FormData(form).keys()]), 'a hidden field is not sent')
-        .toEqual(['provider', 'type', 'either', 'provider_name', 'port']);
+        .toEqual(['provider', 'type', 'either', 'provider_name', 'port', 'title', 'text']);
+});
+
+test('[ACMS-UI-0237] a choice inserts a place of a template where the cursor was', async ({ page }) => {
+    await field(page, 'textarea[name="text"]').evaluate((area) => { area.focus(); area.setSelectionRange(6, 6); });
+    await field(page, 'select[data-inserts]').selectOption('{Load}');
+    await expect(field(page, 'textarea[name="text"]')).toHaveValue('Lifts {Load} and more');
+    await expect(field(page, 'textarea[name="text"]'), 'typing goes on after the place').toBeFocused();
+    await expect(field(page, 'select[data-inserts]'), 'the next choice of the same place is a change again').toHaveValue('');
+
+    await field(page, 'input[name="title"]').press('End');
+    await field(page, 'select[data-inserts]').selectOption('{Load}');
+    await expect(field(page, 'input[name="title"]')).toHaveValue('Crane {Load}');
 });
 
 test('[ACMS-UI-0111] a link carries the value of the field it names', async ({ page }) => {

@@ -811,6 +811,12 @@
         <target>+ Product</target>
       </segment>
     </unit>
+    <unit id="shop.product.compose">
+      <segment>
+        <source>shop.product.compose</source>
+        <target>Compose</target>
+      </segment>
+    </unit>
     <unit id="shop.product.confirm_drop">
       <segment>
         <source>shop.product.confirm_drop</source>

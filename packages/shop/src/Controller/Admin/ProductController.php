@@ -19,6 +19,8 @@ use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Form\ProductEditor;
 use AdzerCMS\Shop\Form\ProductForm;
 use AdzerCMS\Shop\Form\ProductSections;
+use AdzerCMS\Shop\Form\ProductText;
+use AdzerCMS\Shop\Form\ProductTexts;
 use AdzerCMS\Shop\Place\ProductTabs;
 use AdzerCMS\Shop\Place\RemovedTab;
 use AdzerCMS\Shop\Products;
@@ -26,6 +28,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\EnumRequirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 use function Symfony\Component\Translation\t;
@@ -45,6 +48,7 @@ final class ProductController extends AbstractController
         private readonly ProductSections $sections,
         private readonly ProductTabs $tabs,
         private readonly RecordLanguages $languages,
+        private readonly ProductTexts $texts,
     ) {
     }
 
@@ -129,6 +133,31 @@ final class ProductController extends AbstractController
         return $this->render('@Shop/admin/_sections.html.twig', ['panels' => $this->sections->panels(ProductForm::sent($product, $this->chosen($request), $request, $this->languages)), 'refusals' => []]);
     }
 
+    #[Route('/{id}/text/{text}', name: 'admin_shop_product_text', requirements: ['id' => '\d+', 'text' => new EnumRequirement(ProductText::class)], methods: ['POST'])]
+    public function text(Product $product, ProductText $text, Request $request): Response
+    {
+        $language = $request->query->getString('language');
+        $composer = $this->texts->composer();
+        if (null === $composer || ('' !== $language && !isset($this->languages->offered()[$language]))) {
+            throw $this->createNotFoundException();
+        }
+
+        $form = ProductForm::sent($product, $this->chosen($request), $request, $this->languages);
+        $composed = $this->texts->compose($composer, $form, $text, $language ?: null);
+        $value = $text->of($form);
+        $translations = $form->translations;
+        $refusals = [];
+        if ($composed instanceof Refusal) {
+            $refusals[('' === $language ? '' : RecordLanguages::FIELD.'.'.$language.'.').$text->value] = $composed;
+        } elseif ('' === $language) {
+            $value = $composed;
+        } else {
+            $translations[$language][$text->value] = $composed;
+        }
+
+        return $this->render('@Shop/admin/_text.html.twig', ['product' => $product, 'text' => $text, 'value' => $value, 'translations' => $translations, 'refusals' => $refusals, 'composed' => true]);
+    }
+
     #[Route('/{id}/drop', name: 'admin_shop_product_drop', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function drop(Product $product, Request $request): Response
     {
@@ -167,6 +196,7 @@ final class ProductController extends AbstractController
             'form' => $form,
             'stored' => $this->editor->stored($form->product),
             'panels' => $this->sections->panels($form),
+            'composed' => null !== $this->texts->composer(),
             'refusals' => $refusals,
         ], new Response(status: [] === $refusals ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY));
     }

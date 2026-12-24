@@ -1,9 +1,13 @@
 {% import '@Theme/_refusal.html.twig' as refusal %}
 {% for language, title in record_languages() %}
-    <label{% if rows is defined %} class="field-wide"{% endif %}{% if when is defined %} data-when="{{ when }}"{% endif %}>{{ label|trans }}, {{ title|trans }}
-        {% set named %}name="{{ name|default(constant('AdzerCMS\\Core\\Site\\RecordLanguages::FIELD')) }}[{{ language }}][{{ field }}]" lang="{{ language }}"{% if limit is defined %} maxlength="{{ limit }}"{% endif %}{% endset %}
+    {% set action %}{% block action %}{% endblock %}{% endset %}
+    {% set outer %}{% if rows is defined %} class="field-wide"{% endif %}{% if when is defined %} data-when="{{ when }}"{% endif %}{% endset %}
+    {% if action|trim %}<div class="field{{ rows is defined ? ' field-wide' }}"{% if when is defined %} data-when="{{ when }}"{% endif %}>{% endif %}
+    <label{{ action|trim ? '' : outer }}>{{ label|trans }}, {{ title|trans }}
+        {% set named %}name="{{ name|default(constant('AdzerCMS\\Core\\Site\\RecordLanguages::FIELD')) }}[{{ language }}][{{ field }}]" lang="{{ language }}"{% if limit is defined %} maxlength="{{ limit }}"{% endif %}{% if placeholders[language] ?? '' %} placeholder="{{ placeholders[language] }}"{% endif %}{% endset %}
         {% set text = translations[language][field] ?? '' %}
         {% if rows is defined %}<textarea {{ named }} rows="{{ rows }}">{{ text }}</textarea>{% else %}<input type="text" {{ named }} value="{{ text }}">{% endif %}
         {{ refusal.of(refusals|default({}), place|default(constant('AdzerCMS\\Core\\Site\\RecordLanguages::FIELD')) ~ '.' ~ language ~ '.' ~ field) }}
     </label>
+    {% if action|trim %}{{ action }}</div>{% endif %}
 {% endfor %}

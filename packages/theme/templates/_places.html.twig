@@ -1,0 +1,6 @@
+<label class="field-wide">{{ label|trans }}
+    <select data-inserts>
+        <option value="">{{ blank() }}</option>
+        {% for name in names %}<option value="{{ '{' ~ name ~ '}' }}">{{ name }}</option>{% endfor %}
+    </select>
+</label>

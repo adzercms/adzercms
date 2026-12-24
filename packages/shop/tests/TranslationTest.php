@@ -13,6 +13,7 @@ use AdzerCMS\Core\Tests\SplitHosts;
 use AdzerCMS\Shop\Entity\Category;
 use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Entity\Variant;
+use AdzerCMS\Shop\Tests\Fixture\Clerk;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -109,6 +110,42 @@ final class TranslationTest extends ShopTestCase
 
         $dialog = $this->edit(self::CATEGORY.$category->getId(), ['name' => 'Кружки', 'translations' => ['en' => ['shortName' => $long]]]);
         self::assertSame(self::phrase('core.form.translation', ['limit' => Category::SHORT]), trim($dialog->filter('.field-refusal')->text()));
+    }
+
+    #[Group('ACMS-SHOP-0339')]
+    #[Group('ACMS-US-0084')]
+    public function testModuleComposesATextOfTheProductInTheLanguageOfItsField(): void
+    {
+        $this->bilingual();
+        $mugs = $this->category('Кружки');
+        $plates = $this->category('Тарелки', 2);
+        $plates->translate(['en' => ['name' => 'Plates']]);
+        $this->em->flush();
+        $product = $this->product($mugs, 'Кружка');
+        $address = self::PRODUCT.$product->getId();
+        $sent = ['category' => (string) $plates->getId(), 'name' => 'Набор', 'price' => '450', 'description' => 'Шесть штук', 'translations' => ['en' => ['name' => 'Set', 'description' => 'Six pieces']]];
+
+        self::assertSame(
+            ['compose-name' => $address.'/text/name', 'compose-name-en' => $address.'/text/name?language=en', 'compose-description' => $address.'/text/description', 'compose-description-en' => $address.'/text/description?language=en'],
+            array_column($this->arrive($address)->filter('button[id^="compose-"]')->each(static fn (Crawler $button): array => [$button->attr('id'), $button->attr('hx-post')]), 1, 0),
+        );
+
+        self::assertSame(['Тарелки 450 name '.Clerk::SENIOR, 'Set'], self::typed($this->post($address.'/text/name', $sent)), 'the category goes from the form');
+        self::assertSame(['Шесть штук', 'Plates 450 description '.Clerk::SENIOR], self::typed($this->post($address.'/text/description?language=en', $sent)));
+
+        $refused = $this->post($address.'/text/name?language=en', ['price' => ''] + $sent);
+        self::assertSame(['Набор', 'Set'], self::typed($refused), 'a refusal keeps what is typed');
+        self::assertSame(Clerk::REFUSAL, trim((string) $refused->filter('input[lang="en"]')->closest('label')?->filter('.field-refusal')->text()));
+
+        $this->post($address.'/text/name?language=de', $sent);
+        self::assertResponseStatusCodeSame(404);
+        self::assertSame('Кружка', $this->em->getRepository(Product::class)->findOneBy([])?->getName(), 'nothing is saved');
+    }
+
+    /** @return list<string> */
+    private static function typed(Crawler $fields): array
+    {
+        return $fields->filter('input, textarea')->each(static fn (Crawler $field): string => 'textarea' === $field->nodeName() ? $field->text() : (string) $field->attr('value'));
     }
 
     private function bilingual(): void

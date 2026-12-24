@@ -24,11 +24,8 @@
                 {% include '@Shop/admin/_category_choice.html.twig' with {categories: categories, chosen: form.category ? form.category.id, sections: path('admin_shop_product_sections', {id: product.id})} only %}
                 {{ refusal.of(own, constant('AdzerCMS\\Shop\\Form\\ProductEditor::CATEGORY')) }}
             </label>
-            <label>{{ 'shop.column.name'|trans }}
-                <input type="text" name="name" value="{{ form.name }}" maxlength="{{ constant('AdzerCMS\\Shop\\Entity\\Product::NAME') }}" required>
-                {{ refusal.of(own, constant('AdzerCMS\\Shop\\Form\\ProductEditor::NAME')) }}
-            </label>
-            {% include '@Theme/_translations.html.twig' with {field: 'name', label: 'shop.column.name', limit: constant('AdzerCMS\\Shop\\Entity\\Product::NAME'), translations: form.translations, refusals: own} only %}
+            {% set texts = enum('AdzerCMS\\Shop\\Form\\ProductText') %}
+            {% include '@Shop/admin/_text.html.twig' with {product: product, text: texts.Name, value: form.name, translations: form.translations, refusals: own, composed: composed} only %}
             <label>{{ 'shop.column.price'|trans }}
                 <input type="text" name="price" value="{{ form.price|plain }}" inputmode="decimal">
                 {{ refusal.of(own, constant('AdzerCMS\\Shop\\Form\\ProductEditor::PRICE')) }}
@@ -44,10 +41,7 @@
                 <input type="text" name="{{ barcode }}" value="{{ form.barcode }}" inputmode="numeric" autocomplete="off">
                 {{ refusal.of(own, barcode) }}
             </label>
-            <label class="field-wide">{{ 'shop.field.description'|trans }}
-                <textarea name="description" rows="6">{{ form.description }}</textarea>
-            </label>
-            {% include '@Theme/_translations.html.twig' with {field: 'description', label: 'shop.field.description', rows: 6, translations: form.translations, refusals: own} only %}
+            {% include '@Shop/admin/_text.html.twig' with {product: product, text: texts.Description, value: form.description, translations: form.translations, refusals: own, composed: composed} only %}
             <div class="field-wide">{% include '@Theme/_check.html.twig' with {name: 'active', on: form.active, label: 'core.state.active'|trans} only %}</div>
         </div>
         {% include '@Shop/admin/_parcel.html.twig' with {parcel: form.parcel, refusals: own} only %}

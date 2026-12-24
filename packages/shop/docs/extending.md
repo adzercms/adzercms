@@ -19,6 +19,7 @@ You can write a module of your own for the `adzercms/shop` shop: add a filter to
 | Set a price for one buyer, limit the quantity, forbid the purchase | [`Sale\SaleRule`](#sale-rules) |
 | Add fields to the product card in the admin panel | [`Form\ProductSection`](#product-card-in-the-admin-panel) |
 | Add fields to the category form | [`Form\CategorySection`](#category-form-in-the-admin-panel) |
+| Compose the name and the description of a product from its data | [`Form\TextComposer`](#name-and-description-of-a-product) |
 | Show a block of your own on the product, cart or order page | [`Place\Places`](#pages) |
 | Let a visitor mark products, as in favorites | [`Place\Marks`](#let-a-visitor-mark-products) |
 | Put a watermark on photos | [`Photo\PhotoDisplay`](#product-photos) |
@@ -200,6 +201,15 @@ Return simple values from `stored()`: numbers, strings and arrays. Get them with
 ## Category form in the admin panel
 
 `CategorySection` adds the same kind of section to the category form, and its methods are the same. The entered values and files come from the category form, `CategoryForm`. The `save($form, $category)` method gets the category itself, a new category already has its ID by then.
+
+## Name and description of a product
+
+`TextComposer` fills in the name and the description of a product for the administrator. For example, the administrator has entered a capacity of 5 t for a crane, clicks "Compose" under the name, and the field gets "Overhead crane, 5 t". The administrator can edit the text before saving the product.
+
+The shop shows the "Compose" button under the name, under the description and under each of their translations as soon as a module has such a class. When two modules have one, the shop calls the one whose service has the higher priority.
+
+- `compose($form, $text)` is called by a click on the button. `$form` is a `ProductForm` with everything entered on the page, saved or not. `$text` is the field to fill in: `ProductText::Name` or `ProductText::Description`. Return the text, or a `Refusal` with the reason: the reason appears under the field, and the text in it stays
+- The method is called in the language of the field: under the English translation `$form->category->getName()` returns the English name of the category
 
 ## Pages
 
