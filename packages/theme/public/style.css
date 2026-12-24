@@ -757,7 +757,7 @@ td select[form] { min-width: 10rem; }
 .info-value { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
 .info-item > :is(button, form) { align-self: flex-start; margin-top: 0.25rem; }
 
-.record-title { display: inline-flex; align-items: center; gap: 0.75rem; }
+.record-title { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
 
 .tabs {
     display: flex;
