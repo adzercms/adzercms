@@ -59,6 +59,18 @@ test('[ACMS-UI-0076][ACMS-UI-0130] going back closes the dialogs above its entry
     await leaves(page);
 });
 
+test('[ACMS-UI-0227] a dialog whose first field is below its edge opens from the top', async ({ page }) => {
+    const { pathname } = new URL(await page.locator('tr[data-record]').first().getAttribute('data-record'), page.url());
+    await page.route((url) => url.pathname === pathname, async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({ response, body: (await response.text()).replace(/<(div|form) class="modal-body"[^>]*>/, (body) => body + '<p>?</p>'.repeat(100)) });
+    });
+    await open(page);
+
+    await expect(record(page)).toBeFocused();
+    expect(await record(page).locator('.modal-body').evaluate((body) => [body.scrollTop, body.scrollHeight > body.clientHeight])).toEqual([0, true]);
+});
+
 test('[ACMS-UI-0131] a dialog closed otherwise takes its entry back', async ({ page }) => {
     await open(page);
 

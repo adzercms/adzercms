@@ -594,7 +594,7 @@ button:focus-visible, .button:focus-visible, .tab:focus-visible {
 textarea { min-height: 6rem; }
 textarea.note { min-height: 24rem; }
 textarea.code { min-height: 70vh; font-family: ui-monospace, monospace; font-size: 13px; tab-size: 4; white-space: pre; }
-textarea.onboard { margin: 0.5rem 0; font-family: ui-monospace, monospace; font-size: 12px; background: var(--bg-light); }
+textarea.onboard { min-height: var(--control-height); field-sizing: content; margin: 0.5rem 0; font-family: ui-monospace, monospace; font-size: 12px; background: var(--bg-light); }
 .onboard-copy { margin-top: 0.5rem; }
 select[multiple] { min-height: 7rem; }
 
@@ -1244,7 +1244,7 @@ html:has(dialog[open]:modal) { overflow: hidden; }
 .modal-body { flex: 1 1 auto; padding: 1.25rem; overflow-y: auto; overscroll-behavior: contain; }
 .modal-body .fields { grid-template-columns: 1fr; }
 .modal-body .fields label { max-width: none; }
-.modal-body > form + form { margin-top: 1.25rem; }
+.modal-body > * + form { margin-top: 1.25rem; }
 
 .countdown {
     margin: 0.75rem 0;
@@ -1619,7 +1619,6 @@ form[data-steps] [data-step]:not(.current) { display: none; }
 .guide > li div[data-when]:not([hidden]) { display: grid; gap: 0.75rem; }
 .guide > li div[data-when]:not(:has(> :not([hidden]))) { display: none; }
 .guide > li div[data-when] > * { margin-block: 0; }
-.guide textarea[readonly] { field-sizing: content; }
 .guide > li::before {
     content: counter(part);
     grid-column: 1;

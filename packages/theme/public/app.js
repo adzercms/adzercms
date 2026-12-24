@@ -498,16 +498,19 @@ document.querySelectorAll(FITTED).forEach(frame => {
 });
 
 document.addEventListener('htmx:afterSwap', event => {
-    if (event.target.id !== 'record') {
+    const dialog = event.target;
+    if (dialog.id !== 'record') {
         return;
     }
 
-    if (!event.target.open) {
-        event.target.showModal();
+    const opening = !dialog.open;
+    if (opening) {
+        dialog.showModal();
     }
 
-    const field = event.target.querySelector('input:not([type="hidden"]), select, textarea');
-    (field ?? event.target).focus();
+    const field = dialog.querySelector('input:not([type="hidden"]), select, textarea');
+    const sunk = opening && field?.getBoundingClientRect().bottom > dialog.getBoundingClientRect().bottom;
+    (sunk ? dialog : field ?? dialog).focus();
 });
 
 const UPLOAD_KEY = '_uploads[]';
