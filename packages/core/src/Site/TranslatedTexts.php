@@ -42,9 +42,7 @@ trait TranslatedTexts
 
     private function translation(string $field): ?string
     {
-        $language = null === $this->translations ? null : $this->languages?->current();
-
-        return null === $language ? null : $this->translations[$language][$field] ?? null;
+        return $this->languages?->translation($this->translations, $field);
     }
 
     /**

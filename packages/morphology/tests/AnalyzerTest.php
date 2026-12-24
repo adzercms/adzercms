@@ -6,6 +6,7 @@ namespace AdzerCMS\Morphology\Tests;
 
 use AdzerCMS\Morphology\Analyzer;
 use AdzerCMS\Morphology\Parse;
+use AdzerCMS\Morphology\Russian;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -56,6 +57,6 @@ final class AnalyzerTest extends TestCase
 
     private static function analyzer(): Analyzer
     {
-        return self::$analyzer ??= new Analyzer();
+        return self::$analyzer ??= new Analyzer(new Russian());
     }
 }

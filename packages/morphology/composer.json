@@ -1,11 +1,12 @@
 {
     "name": "adzercms/morphology",
     "type": "library",
-    "description": "Russian word forms in PHP: a port of the pymorphy3 analyzer and DAWG-Python",
+    "description": "Russian and English word forms in PHP: a port of the pymorphy3 analyzer and DAWG-Python",
     "keywords": [
         "adzercms",
         "morphology",
         "russian",
+        "english",
         "lemmatization",
         "pymorphy"
     ],
@@ -14,6 +15,7 @@
         "php": ">=8.4",
         "ext-intl": "*",
         "ext-mbstring": "*",
+        "adzercms/morphology-en": "^1.0",
         "adzercms/morphology-ru": "^1.0",
         "composer-runtime-api": "^2.2"
     },

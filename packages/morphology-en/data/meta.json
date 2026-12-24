@@ -1,0 +1,77 @@
+[
+  [
+    "language_code",
+    "en"
+  ],
+  [
+    "format_version",
+    "2.4"
+  ],
+  [
+    "pymorphy2_version",
+    "2.0.6"
+  ],
+  [
+    "source",
+    "SPECIALIST Lexicon"
+  ],
+  [
+    "source_version",
+    "2027"
+  ],
+  [
+    "source_revision",
+    "2027"
+  ],
+  [
+    "source_lexemes_count",
+    237171
+  ],
+  [
+    "source_links_count",
+    0
+  ],
+  [
+    "gramtab_length",
+    9
+  ],
+  [
+    "gramtab_formats",
+    {
+      "opencorpora-int": "gramtab-opencorpora-int.json"
+    }
+  ],
+  [
+    "paradigms_length",
+    401
+  ],
+  [
+    "suffixes_length",
+    581
+  ],
+  [
+    "words_dawg_length",
+    355162
+  ],
+  [
+    "compile_options",
+    {
+      "min_ending_freq": 2,
+      "min_paradigm_popularity": 3,
+      "max_suffix_length": 5,
+      "paradigm_prefixes": [
+        ""
+      ]
+    }
+  ],
+  [
+    "prediction_suffixes_dawg_lengths",
+    [
+      71115
+    ]
+  ],
+  [
+    "P(t|w)",
+    true
+  ]
+]

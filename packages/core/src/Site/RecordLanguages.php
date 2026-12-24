@@ -75,6 +75,14 @@ final readonly class RecordLanguages
         return null === $this->zones->current() ? null : $this->language->instance();
     }
 
+    /** @param Translations|null $translations */
+    public function translation(?array $translations, string $field): ?string
+    {
+        $language = null === $translations ? null : $this->current();
+
+        return null === $language ? null : $translations[$language][$field] ?? null;
+    }
+
     /** @return array<string, LanguageName> */
     #[AsTwigFunction('record_languages')]
     public function offered(): array

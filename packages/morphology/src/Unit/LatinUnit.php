@@ -10,14 +10,14 @@ final readonly class LatinUnit extends ShapeUnit
 {
     private Tag $tag;
 
-    public function __construct()
+    public function __construct(private bool $numbered = false)
     {
         $this->tag = new Tag('LATN');
     }
 
     protected function shape(string $word): ?Tag
     {
-        if (!preg_match_all('/\p{L}/u', $word, $letters)) {
+        if (!preg_match_all('/\p{L}/u', $word, $letters) || ($this->numbered && 1 !== preg_match('/\p{N}/u', $word))) {
             return null;
         }
         foreach ($letters[0] as $letter) {

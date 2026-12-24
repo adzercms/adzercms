@@ -80,7 +80,7 @@ The package `adzercms/<name>` is in the directory `packages/<name>`. Besides the
 - `core` and `contracts` — the core and the interfaces for modules
 - `admin`, `cabinet`, `theme` — the default admin panel, customer account area and theme
 - `skeleton` and `module-skeleton` — templates of a new site and a new module
-- `morphology` and `morphology-ru` — Russian word forms: pymorphy3 rewritten in PHP and the OpenCorpora dictionary
+- `morphology`, `morphology-ru` and `morphology-en` — word forms: pymorphy3 rewritten in PHP, the OpenCorpora dictionary for Russian and the SPECIALIST Lexicon for English
 
 ## Documentation
 
@@ -104,4 +104,4 @@ Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-[MIT](LICENSE). The [license](packages/morphology/LICENSE) of `morphology` includes the notices of pymorphy3 and DAWG-Python, the `morphology-ru` dictionary is under [CC BY-SA 3.0](packages/morphology-ru/LICENSE).
+[MIT](LICENSE). The [license](packages/morphology/LICENSE) of `morphology` includes the notices of pymorphy3 and DAWG-Python, the `morphology-ru` dictionary is under [CC BY-SA 3.0](packages/morphology-ru/LICENSE), the `morphology-en` dictionary is under [CC BY-SA 4.0 and the terms of the SPECIALIST NLP Tools](packages/morphology-en/LICENSE).

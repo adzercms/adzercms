@@ -80,7 +80,7 @@ composer create-project adzercms/skeleton my-site --stability=dev
 - `core` и `contracts` — ядро и интерфейсы для модулей
 - `admin`, `cabinet`, `theme` — стандартные админка, личный кабинет и тема
 - `skeleton` и `module-skeleton` — шаблоны нового сайта и нового модуля
-- `morphology` и `morphology-ru` — словоформы русского языка: pymorphy3, переписанный на PHP, и словарь OpenCorpora
+- `morphology`, `morphology-ru` и `morphology-en` — словоформы: pymorphy3, переписанный на PHP, словарь OpenCorpora для русского и SPECIALIST Lexicon для английского
 
 ## Документация
 
@@ -104,4 +104,4 @@ composer create-project adzercms/skeleton my-site --stability=dev
 
 ## Лицензия
 
-[MIT](LICENSE). У `morphology` в [лицензии](packages/morphology/LICENSE) есть уведомления pymorphy3 и DAWG-Python, словарь `morphology-ru` распространяется под [CC BY-SA 3.0](packages/morphology-ru/LICENSE).
+[MIT](LICENSE). У `morphology` в [лицензии](packages/morphology/LICENSE) есть уведомления pymorphy3 и DAWG-Python, словарь `morphology-ru` распространяется под [CC BY-SA 3.0](packages/morphology-ru/LICENSE), словарь `morphology-en` — под [CC BY-SA 4.0 и условиями SPECIALIST NLP Tools](packages/morphology-en/LICENSE).

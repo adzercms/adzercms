@@ -7,11 +7,17 @@ namespace AdzerCMS\Morphology;
 final readonly class Words
 {
     private const string WORD = '/[\p{L}\p{N}]+/u';
+    private const string POSSESSIVE = '/(?<=\p{Latin})[\'’]s(?![\p{L}\p{N}])/u';
     private const string NOUN = 'NOUN';
     private const array SERVICE = ['PREP', 'CONJ', 'PRCL', 'INTJ', 'NPRO', 'Apro'];
 
-    public function __construct(private Analyzer $analyzer)
+    private Analyzer $russian;
+    private Analyzer $english;
+
+    public function __construct()
     {
+        $this->russian = new Analyzer(new Russian());
+        $this->english = new Analyzer(new English());
     }
 
     public static function fold(string $text): string
@@ -22,14 +28,14 @@ final readonly class Words
     /** @return list<string> */
     public static function of(string $text): array
     {
-        preg_match_all(self::WORD, self::fold($text), $found);
+        preg_match_all(self::WORD, (string) preg_replace(self::POSSESSIVE, '', self::fold($text)), $found);
 
         return $found[0];
     }
 
     public function parse(string $word): Word
     {
-        $parses = $this->analyzer->parse($word);
+        $parses = (1 === preg_match('/\p{Cyrillic}/u', $word) ? $this->russian : $this->english)->parse($word);
         $best = $parses[0];
         foreach ($parses as $parse) {
             if ($parse->score > $best->score || ($parse->score === $best->score && !self::noun($best) && self::noun($parse))) {

@@ -1,0 +1,18 @@
+{
+    "name": "adzercms/morphology-en",
+    "type": "library",
+    "description": "English dictionary for adzercms/morphology: the SPECIALIST Lexicon of the National Library of Medicine compiled in the format of pymorphy3",
+    "keywords": [
+        "adzercms",
+        "morphology",
+        "english",
+        "dictionary",
+        "specialist-lexicon"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "extra": {
+        "branch-alias": {
+            "dev-main": "1.0.x-dev"
+        }
+    }
+}

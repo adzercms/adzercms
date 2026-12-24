@@ -4,25 +4,20 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Morphology;
 
-use AdzerCMS\Morphology\Unit\DictionaryUnit;
-use AdzerCMS\Morphology\Unit\InitialsUnit;
-use AdzerCMS\Morphology\Unit\KnownPrefixUnit;
-use AdzerCMS\Morphology\Unit\KnownSuffixUnit;
-use AdzerCMS\Morphology\Unit\LatinUnit;
-use AdzerCMS\Morphology\Unit\NumberUnit;
-use AdzerCMS\Morphology\Unit\RomanNumberUnit;
 use AdzerCMS\Morphology\Unit\Unit;
-use AdzerCMS\Morphology\Unit\UnknownPrefixUnit;
 use Composer\InstalledVersions;
 
 final class Analyzer
 {
-    private const string DICTIONARY = 'adzercms/morphology-ru';
     private const string UNKNOWN = 'UNKN';
 
     /** @var list<list<Unit>> */
     private array $groups = [];
     private ProbabilityEstimator $estimator;
+
+    public function __construct(private readonly Language $language)
+    {
+    }
 
     /**
      * @return non-empty-list<Parse>
@@ -64,15 +59,8 @@ final class Analyzer
 
     private function load(): void
     {
-        $dictionary = new Dictionary(InstalledVersions::getInstallPath(self::DICTIONARY).'/data');
-        $words = new DictionaryUnit($dictionary);
+        $dictionary = new Dictionary(InstalledVersions::getInstallPath($this->language->dictionary()).'/data');
         $this->estimator = new ProbabilityEstimator($dictionary->probabilities);
-        $this->groups = [
-            [$words, new InitialsUnit(InitialsUnit::FIRST_NAME), new InitialsUnit(InitialsUnit::PATRONYMIC)],
-            [new NumberUnit()],
-            [new RomanNumberUnit(), new LatinUnit()],
-            [new KnownPrefixUnit($this->analyze(...), Russian::KNOWN_PREFIXES)],
-            [new UnknownPrefixUnit($words), new KnownSuffixUnit($dictionary)],
-        ];
+        $this->groups = $this->language->units($dictionary, $this->analyze(...));
     }
 }

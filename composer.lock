@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "30af8b7a3cd5895b569921f9ff7bc3de",
+    "content-hash": "57f76fb58db4840ee04802113f7b7b71",
     "packages": [
         {
             "name": "adzercms/admin",
@@ -1488,9 +1488,10 @@
             "dist": {
                 "type": "path",
                 "url": "packages/morphology",
-                "reference": "4fa91a8be24b9077662824a3a900d26575cf1b2e"
+                "reference": "21aa6d117d5fa9fa7630f43e8456fa6820f2b4a8"
             },
             "require": {
+                "adzercms/morphology-en": "^1.0",
                 "adzercms/morphology-ru": "^1.0",
                 "composer-runtime-api": "^2.2",
                 "ext-intl": "*",
@@ -1511,13 +1512,44 @@
             "license": [
                 "MIT"
             ],
-            "description": "Russian word forms in PHP: a port of the pymorphy3 analyzer and DAWG-Python",
+            "description": "Russian and English word forms in PHP: a port of the pymorphy3 analyzer and DAWG-Python",
             "keywords": [
                 "adzercms",
+                "english",
                 "lemmatization",
                 "morphology",
                 "pymorphy",
                 "russian"
+            ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "adzercms/morphology-en",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/morphology-en",
+                "reference": "37a387d1fd8138be0d0768fddb0bf045ad954334"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "license": [
+                "CC-BY-SA-4.0"
+            ],
+            "description": "English dictionary for adzercms/morphology: the SPECIALIST Lexicon of the National Library of Medicine compiled in the format of pymorphy3",
+            "keywords": [
+                "adzercms",
+                "dictionary",
+                "english",
+                "morphology",
+                "specialist-lexicon"
             ],
             "transport-options": {
                 "symlink": true,
@@ -19370,6 +19402,7 @@
         "adzercms/max-channel": 20,
         "adzercms/mobile": 20,
         "adzercms/morphology": 20,
+        "adzercms/morphology-en": 20,
         "adzercms/morphology-ru": 20,
         "adzercms/mts-marketolog": 20,
         "adzercms/opotopo": 20,

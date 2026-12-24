@@ -51,7 +51,7 @@ Almost all packages are modules that can be connected to a site or disconnected 
 
 - `core` — the core, a site doesn't work without it
 - `contracts` — the interfaces the core uses to call modules
-- `morphology` and `morphology-ru` — a library that inflects Russian words, and its dictionary
+- `morphology`, `morphology-ru` and `morphology-en` — a library that finds the base form of Russian and English words, and its dictionaries
 - `skeleton` — the template of a new site
 
 If you change dependencies:

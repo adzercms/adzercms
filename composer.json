@@ -47,6 +47,7 @@
         "adzercms/max-channel": "^1.0@dev",
         "adzercms/mobile": "^1.0@dev",
         "adzercms/morphology": "^1.0@dev",
+        "adzercms/morphology-en": "^1.0@dev",
         "adzercms/morphology-ru": "^1.0@dev",
         "adzercms/mts-marketolog": "^1.0@dev",
         "adzercms/opotopo": "^1.0@dev",

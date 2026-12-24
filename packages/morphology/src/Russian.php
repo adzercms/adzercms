@@ -4,7 +4,16 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Morphology;
 
-final class Russian
+use AdzerCMS\Morphology\Unit\DictionaryUnit;
+use AdzerCMS\Morphology\Unit\InitialsUnit;
+use AdzerCMS\Morphology\Unit\KnownPrefixUnit;
+use AdzerCMS\Morphology\Unit\KnownSuffixUnit;
+use AdzerCMS\Morphology\Unit\LatinUnit;
+use AdzerCMS\Morphology\Unit\NumberUnit;
+use AdzerCMS\Morphology\Unit\RomanNumberUnit;
+use AdzerCMS\Morphology\Unit\UnknownPrefixUnit;
+
+final readonly class Russian implements Language
 {
     public const array SUBSTITUTES = ['е' => ['ё']];
 
@@ -21,4 +30,22 @@ final class Russian
         'санти', 'сверх', 'спец', 'суб', 'супер', 'супра', 'теле', 'тетра', 'транс', 'ультра', 'экзо', 'эко', 'эндо', 'экс',
         'экстра', 'электро', 'энерго', 'этно',
     ];
+
+    public function dictionary(): string
+    {
+        return 'adzercms/morphology-ru';
+    }
+
+    public function units(Dictionary $dictionary, \Closure $analyze): array
+    {
+        $words = new DictionaryUnit($dictionary);
+
+        return [
+            [$words, new InitialsUnit(InitialsUnit::FIRST_NAME), new InitialsUnit(InitialsUnit::PATRONYMIC)],
+            [new NumberUnit()],
+            [new RomanNumberUnit(), new LatinUnit()],
+            [new KnownPrefixUnit($analyze, self::KNOWN_PREFIXES)],
+            [new UnknownPrefixUnit($words), new KnownSuffixUnit($dictionary)],
+        ];
+    }
 }
