@@ -1,0 +1,11 @@
+{% import '@Theme/_icons.html.twig' as icon %}
+<ul class="gallery-strip" data-strip>
+    {% for slide in slides %}<li>{% block slide %}{% endblock %}</li>{% endfor %}
+</ul>
+{% if slides|length > 1 %}
+    <button type="button" class="gallery-arrow" data-step="-1" aria-label="{{ 'theme.gallery.previous'|trans }}">{{ icon.glyph('previous') }}</button>
+    <button type="button" class="gallery-arrow" data-step="1" aria-label="{{ 'theme.gallery.next'|trans }}">{{ icon.glyph('next') }}</button>
+    <div class="gallery-marks {{ marks ?? 'gallery-dots' }}">
+        {% for slide in slides %}<button type="button" data-dot aria-label="{{ slide.label ?? false ? slide.label|trans : 'theme.gallery.slide'|trans({number: loop.index}) }}" aria-current="{{ loop.first ? 'true' : 'false' }}">{% block mark %}{% endblock %}</button>{% endfor %}
+    </div>
+{% endif %}

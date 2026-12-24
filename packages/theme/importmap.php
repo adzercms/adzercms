@@ -4,6 +4,8 @@ return [
     'theme' => ['path' => 'bundles/theme/app.js', 'entrypoint' => true],
     'adzercms/toasts' => ['path' => 'bundles/theme/toasts.js'],
     'adzercms/sending' => ['path' => 'bundles/theme/sending.js'],
+    'adzercms/reveal' => ['path' => 'bundles/theme/reveal.js'],
+    'adzercms/gallery' => ['path' => 'bundles/theme/gallery.js'],
     'adzercms/editor' => ['path' => 'bundles/theme/editor.js'],
     'htmx.org' => ['version' => '2.0.11'],
     'sortablejs' => ['version' => '1.15.7'],

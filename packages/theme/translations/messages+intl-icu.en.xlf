@@ -133,6 +133,24 @@
         <target>The file didn't upload, pick it again</target>
       </segment>
     </unit>
+    <unit id="theme.gallery.next">
+      <segment>
+        <source>theme.gallery.next</source>
+        <target>Next picture</target>
+      </segment>
+    </unit>
+    <unit id="theme.gallery.previous">
+      <segment>
+        <source>theme.gallery.previous</source>
+        <target>Previous picture</target>
+      </segment>
+    </unit>
+    <unit id="theme.gallery.slide">
+      <segment>
+        <source>theme.gallery.slide</source>
+        <target>Picture {number}</target>
+      </segment>
+    </unit>
     <unit id="theme.impersonate_exit">
       <segment>
         <source>theme.impersonate_exit</source>
@@ -311,6 +329,12 @@
       <segment>
         <source>theme.text_values</source>
         <target>Values to insert into the text</target>
+      </segment>
+    </unit>
+    <unit id="theme.zoom">
+      <segment>
+        <source>theme.zoom</source>
+        <target>Enlarge the picture</target>
       </segment>
     </unit>
   </file>

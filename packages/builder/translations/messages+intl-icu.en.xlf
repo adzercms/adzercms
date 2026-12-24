@@ -289,24 +289,6 @@
         <target>Caption</target>
       </segment>
     </unit>
-    <unit id="builder.gallery.next">
-      <segment>
-        <source>builder.gallery.next</source>
-        <target>Next picture</target>
-      </segment>
-    </unit>
-    <unit id="builder.gallery.previous">
-      <segment>
-        <source>builder.gallery.previous</source>
-        <target>Previous picture</target>
-      </segment>
-    </unit>
-    <unit id="builder.gallery.slide">
-      <segment>
-        <source>builder.gallery.slide</source>
-        <target>Picture {number}</target>
-      </segment>
-    </unit>
     <unit id="builder.gradient.place">
       <segment>
         <source>builder.gradient.place</source>
@@ -1691,12 +1673,6 @@
       <segment>
         <source>builder.version.submitted</source>
         <target>The version «{name}» waits for approval</target>
-      </segment>
-    </unit>
-    <unit id="builder.zoom">
-      <segment>
-        <source>builder.zoom</source>
-        <target>Enlarge the picture</target>
       </segment>
     </unit>
   </file>

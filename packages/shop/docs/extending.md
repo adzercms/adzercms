@@ -30,7 +30,8 @@ Decisions of several rules add up: the lowest limit, no delivery if any rule say
 
 ## Pages
 
-- `AdzerCMS\Shop\Place\Places` names the places for the fragments of modules: the product page, the button of the cart in the product form, the cart page, the order page of the buyer and of the admin area, the tabs of the product list
+- `AdzerCMS\Shop\Place\Places` names the places for the fragments of modules: the product page, the frame after the product photos, the button of the cart in the product form, the cart page, the order page of the buyer and of the admin area, the tabs of the product list
+- The context of a fragment at `Places::PRODUCT_GALLERY` carries `label`, the translatable name of the frame, and `thumbnail`, the address of a small picture or `null`: a site design with a gallery names the button of the frame with them
 - `AdzerCMS\Shop\Place\ProductCards` gives parts of the catalog cards, one call for all the products of a page
 - `@Shop/_cards.html.twig` draws the cards of `products` in a block of your own, `level` is the level of their headings. A site design that overrides it changes the cards everywhere, `shop_offers(products)` gives it the positions of the products with their prices and refusals by the ID of a product
 - `AdzerCMS\Shop\Place\ProductSchema` adds properties to the JSON-LD of a product and doesn't replace those of the shop

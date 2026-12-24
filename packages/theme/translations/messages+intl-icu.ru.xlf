@@ -133,6 +133,24 @@
         <target>Файл не загрузился, выберите его снова</target>
       </segment>
     </unit>
+    <unit id="theme.gallery.next">
+      <segment>
+        <source>theme.gallery.next</source>
+        <target>Следующая картинка</target>
+      </segment>
+    </unit>
+    <unit id="theme.gallery.previous">
+      <segment>
+        <source>theme.gallery.previous</source>
+        <target>Предыдущая картинка</target>
+      </segment>
+    </unit>
+    <unit id="theme.gallery.slide">
+      <segment>
+        <source>theme.gallery.slide</source>
+        <target>Картинка {number}</target>
+      </segment>
+    </unit>
     <unit id="theme.impersonate_exit">
       <segment>
         <source>theme.impersonate_exit</source>
@@ -311,6 +329,12 @@
       <segment>
         <source>theme.text_values</source>
         <target>Значения для вставки в текст</target>
+      </segment>
+    </unit>
+    <unit id="theme.zoom">
+      <segment>
+        <source>theme.zoom</source>
+        <target>Увеличить картинку</target>
       </segment>
     </unit>
   </file>

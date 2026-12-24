@@ -10,7 +10,7 @@
             {%- if item.link is defined -%}
                 <a class="site-free-picture" href="{{ item.link }}"{{ free.away(item) }}{% if not item.alt %} aria-label="{{ item.link }}"{% endif %}>{{ free.picture(item) }}</a>
             {%- elseif item.zoom is defined -%}
-                <a class="site-free-picture" href="{{ item.picture.src }}" data-zoom{% if not item.alt %} aria-label="{{ 'builder.zoom'|trans }}"{% endif %}>{{ free.picture(item) }}</a>
+                <a class="site-free-picture" href="{{ item.picture.src }}" data-zoom{% if not item.alt %} aria-label="{{ 'theme.zoom'|trans }}"{% endif %}>{{ free.picture(item) }}</a>
             {%- else -%}
                 {{ free.picture(item) }}
             {%- endif -%}

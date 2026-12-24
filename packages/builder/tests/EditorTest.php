@@ -549,11 +549,11 @@ final class EditorTest extends SchemaTestCase
         $photos = $shown->filter('[data-element="photos"]');
         self::assertSame((string) FreeBlock::INTERVALS[0], $photos->attr('data-interval'));
         self::assertSame(
-            [[$sources[$front], $sources[$front], 'The "Front"', null, 'The "Front"'], [$sources[$yard], $sources[$yard], '', self::phrase(t('builder.zoom')), '']],
+            [[$sources[$front], $sources[$front], 'The "Front"', null, 'The "Front"'], [$sources[$yard], $sources[$yard], '', self::phrase(t('theme.zoom')), '']],
             $photos->filter('[data-strip] > li')->each(static fn (Crawler $slide): array => [$slide->filter('a[data-zoom]')->attr('href'), $slide->filter('img')->attr('src'), $slide->filter('img')->attr('alt'), $slide->filter('a')->attr('aria-label'), implode('', $slide->filter('p')->each(static fn (Crawler $caption): string => $caption->text()))]),
         );
-        self::assertSame([['-1', '1'], ['true', 'false'], 1], [$photos->filter('[data-step]')->extract(['data-step']), $photos->filter('[data-dot]')->extract(['aria-current']), $photos->filter('script[type="module"][src*="gallery"]')->count()]);
-        self::assertSame([1, 0, 0, null], [$shown->filter('[data-element="single"] img')->count(), $shown->filter('[data-element="single"] :is(a, button)')->count(), $shown->filter('[data-element="single"] script')->count(), $shown->filter('[data-element="single"]')->attr('data-interval')], 'one picture needs no leafing');
+        self::assertSame([['-1', '1'], ['true', 'false']], [$photos->filter('[data-step]')->extract(['data-step']), $photos->filter('[data-dot]')->extract(['aria-current'])]);
+        self::assertSame([1, 0, null], [$shown->filter('[data-element="single"] img')->count(), $shown->filter('[data-element="single"] :is(a, button)')->count(), $shown->filter('[data-element="single"]')->attr('data-interval')], 'one picture needs no leafing');
         self::assertSame(
             [['Within a day', 'Within a day', [$sources[$plan]]], [self::phrase(t('builder.element.hint')), '', [$sources[$plan]]]],
             $shown->filter('.site-free-hint')->each(static fn (Crawler $hint): array => [$hint->attr('aria-label'), trim($hint->filter('[popover]')->text()), $hint->filter('[popover] img')->extract(['src'])]),

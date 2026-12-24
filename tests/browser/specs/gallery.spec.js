@@ -43,6 +43,36 @@ test('[ACMS-BLD-0066][ACMS-BLD-0067][ACMS-US-0070] a visitor leafs a gallery by 
     expect(await page.evaluate(() => document.scrollingElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
+test('[ACMS-UI-0180][ACMS-UI-0215][ACMS-US-0070] an enlarged picture of a gallery is leafed over the page and takes its full size at the clicked point', async ({ page }) => {
+    const gallery = await opened(page);
+    const pictures = gallery.locator('a[data-zoom]');
+    test.skip(await pictures.count() < 2, 'the gallery enlarges no pictures');
+    const last = await pictures.count() - 1;
+
+    await gallery.locator('[data-step="1"]').click();
+    await stands(gallery, 1);
+    await pictures.nth(1).click();
+    const zoom = page.locator('dialog.zoom');
+    await stands(zoom, 1);
+    await page.keyboard.press('ArrowLeft');
+    await stands(zoom, 0);
+    await zoom.locator('[data-step="-1"]').click();
+    await stands(zoom, last);
+
+    const picture = zoom.locator('img').nth(last);
+    const [width, natural] = await picture.evaluate(async (img) => {
+        await img.decode();
+        return [img.clientWidth, img.naturalWidth];
+    });
+    await picture.click();
+    await expect.poll(() => picture.evaluate((img) => img.clientWidth)).toBe(natural);
+    await picture.click();
+    await expect.poll(() => picture.evaluate((img) => img.clientWidth)).toBe(width);
+
+    await page.keyboard.press('Escape');
+    await expect(zoom).toHaveCount(0);
+});
+
 test('[ACMS-BLD-0067][ACMS-US-0070] a gallery leafs itself until the visitor clicks in it, less motion keeps it still', async ({ page }) => {
     const gallery = await opened(page);
     const interval = Number(await gallery.getAttribute('data-interval')) * 1000;

@@ -3,13 +3,9 @@ import 'adzercms/dialogs';
 import {conditions} from 'adzercms/conditions';
 import htmx from 'htmx.org';
 import Sortable from 'sortablejs';
+import {reveal} from 'adzercms/reveal';
 import {finished, isSending, running, started} from 'adzercms/sending';
 import {showToasts} from 'adzercms/toasts';
-
-const revealTab = tab => {
-    const row = tab.parentElement;
-    row.scrollLeft += tab.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - tab.offsetWidth) / 2;
-};
 
 const openPane = tab => {
     const scope = tab.closest('[data-panes]');
@@ -17,7 +13,7 @@ const openPane = tab => {
     scope.querySelectorAll('[data-pane-body]').forEach(pane => {
         pane.hidden = !pane.dataset.paneBody.split(' ').includes(tab.dataset.pane);
     });
-    revealTab(tab);
+    reveal(tab);
 };
 
 document.addEventListener('click', event => {
@@ -63,24 +59,10 @@ document.addEventListener('click', event => {
         return;
     }
 
-    const zoom = event.target.closest('dialog.zoom');
-    if (zoom) {
-        if (event.target === zoom.firstElementChild) {
-            zoom.classList.toggle('full');
-        } else {
-            zoom.close();
-        }
-        return;
-    }
-
     const photo = event.target.closest('a[data-zoom]');
     if (photo && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
         event.preventDefault();
-        const dialog = document.querySelector('dialog.zoom')
-            ?? document.body.appendChild(Object.assign(document.createElement('dialog'), {className: 'zoom'}));
-        dialog.classList.remove('full');
-        dialog.replaceChildren(Object.assign(document.createElement('img'), {src: photo.href, alt: photo.querySelector('img')?.alt ?? ''}));
-        dialog.showModal();
+        import('adzercms/gallery').then(({enlarge}) => enlarge(photo));
         return;
     }
 
@@ -984,8 +966,11 @@ const hashed = location.hash.length > 1 && document.querySelector(`[data-pane="$
 if (hashed) {
     openPane(hashed);
 }
-document.querySelectorAll('.tabs > .tab.active').forEach(revealTab);
+document.querySelectorAll('.tabs > .tab.active').forEach(reveal);
 enhance(document);
+if (document.querySelector('[data-gallery] [data-dot]')) {
+    import('adzercms/gallery');
+}
 const addressed = document.querySelector('#record[data-open]');
 if (addressed) {
     const page = new URL(location.href);

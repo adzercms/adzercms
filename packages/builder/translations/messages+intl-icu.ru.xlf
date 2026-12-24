@@ -289,24 +289,6 @@
         <target>Подпись</target>
       </segment>
     </unit>
-    <unit id="builder.gallery.next">
-      <segment>
-        <source>builder.gallery.next</source>
-        <target>Следующая картинка</target>
-      </segment>
-    </unit>
-    <unit id="builder.gallery.previous">
-      <segment>
-        <source>builder.gallery.previous</source>
-        <target>Предыдущая картинка</target>
-      </segment>
-    </unit>
-    <unit id="builder.gallery.slide">
-      <segment>
-        <source>builder.gallery.slide</source>
-        <target>Картинка {number}</target>
-      </segment>
-    </unit>
     <unit id="builder.gradient.place">
       <segment>
         <source>builder.gradient.place</source>
@@ -1691,12 +1673,6 @@
       <segment>
         <source>builder.version.submitted</source>
         <target>Версия «{name}» ждёт одобрения</target>
-      </segment>
-    </unit>
-    <unit id="builder.zoom">
-      <segment>
-        <source>builder.zoom</source>
-        <target>Увеличить картинку</target>
       </segment>
     </unit>
   </file>

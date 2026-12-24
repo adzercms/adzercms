@@ -6,6 +6,7 @@
                 {% for photo in product.photos %}<img src="{{ shop_photo(photo.file) }}" alt="{{ product.name }}" {% if not loop.first %}loading="lazy"{% endif %}>{% endfor %}
             </div>
         {% endif %}
+        {% for part in fragments(constant('AdzerCMS\\Shop\\Place\\Places::PRODUCT_GALLERY'), product.id) %}{% include part.template with part.context only %}{% endfor %}
         {% if product.description %}<p class="page-lead">{{ product.description|nl2br }}</p>{% endif %}
         {% for part in fragments(constant('AdzerCMS\\Shop\\Place\\Places::PRODUCT'), product.id) %}{% include part.template with part.context only %}{% endfor %}
         {% import '@Theme/_refusal.html.twig' as refusal %}
