@@ -249,6 +249,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 ### Fixed
 
 - An invoice the administrator issues in `adzercms/invoices` has a field for the service it is for, the text becomes the line of the invoice and the act: before, both read "Payment by invoice, payer INN" on a site without a module of billing. The amount takes kopecks. `Invoices::issue()` gets the text as `purpose`, `Invoices::asksPurpose()` tells whether the site asks for it. A long text and a `|` in it no longer break the payment QR code
+- A module that needs a module of a kind the site has none of is installed together with it, such as `adzercms/invoices` with `adzercms/dompdf` for PDF files, when the catalog offers only one. When it offers several, the site names them at once: before, Composer refused with the name of a virtual package
 - When Centrifugo refuses an update of the open pages or doesn't answer, `adzercms/centrifugo` writes `Page updates not delivered` with the reason to the log of the site: before, the pages just stayed the same
 - The Extensions section goes by the title of a module, such as "Online shop", with the name of its package below, the search takes both: before, a row showed only the package
 - In development mode a page takes the styles and the scripts right from the packages: before, an edited file didn't show on a site built once with the same modules

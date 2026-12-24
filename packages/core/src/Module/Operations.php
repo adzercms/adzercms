@@ -71,9 +71,26 @@ final readonly class Operations
             return is_dir(Registry::path($package).Registry::MIGRATIONS) ? new Refusal(t('core.module.refusal.migrations')) : null;
         }
 
-        $selects = $row->selected ? $action->disables() : $action->enables();
+        $providers = ModuleAction::Install === $action ? $this->providers($package) : [];
+        if ($providers instanceof Refusal) {
+            return $providers;
+        }
+        $rows = ($row->selected ? $action->disables() : $action->enables()) ? [$row, ...$providers] : [];
+        $kinds = array_filter(array_column($rows, 'kind'), static fn (Kind|string $kind): bool => $kind instanceof Kind);
 
-        return $this->tree->refusal(...($selects && $row->kind instanceof Kind ? [$row->kind->environment()] : []));
+        return $this->tree->refusal(...array_unique(array_map(static fn (Kind $kind): string => $kind->environment(), array_values($kinds))));
+    }
+
+    /** @return list<CatalogRow>|Refusal */
+    public function providers(string $package): array|Refusal
+    {
+        $rows = array_column($this->catalog->rows()['rows'], null, 'name');
+        $ordered = Requirements::ordered($rows, [$package], array_keys(array_filter($rows, static fn (CatalogRow $row): bool => $row->selected)));
+
+        return $ordered instanceof Refusal ? $ordered : array_values(array_filter(
+            array_map(static fn (string $name): CatalogRow => $rows[$name], array_diff($ordered, [$package])),
+            static fn (CatalogRow $row): bool => CoreKind::Feature !== $row->kind && null === $row->installed,
+        ));
     }
 
     public function file(string $package, ModuleAction $action): ?Refusal

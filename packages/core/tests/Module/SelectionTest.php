@@ -182,6 +182,29 @@ final class SelectionTest extends TestCase
     }
 
     #[Group('ACMS-CORE-1268')]
+    public function testCompletionTakesTheOnlyInstalledModuleOfARequiredKind(): void
+    {
+        $registry = Registry::of([
+            'acme/shop' => Fixture\Manifest::of(Fixture\ShopBundle::class),
+            'acme/cash' => Fixture\Manifest::of(Fixture\CashBundle::class, 'acme/shop'),
+            'acme/till' => Fixture\Manifest::of(Fixture\TillBundle::class, 'adzercms/gateway-implementation'),
+        ]);
+
+        self::assertSame(
+            ['TEST_GATEWAY' => 'Cash', 'MODULES' => 'Till,Shop'],
+            Selection::completed($registry, static fn (string $name): string => ['MODULES' => 'Till'][$name] ?? ''),
+        );
+    }
+
+    #[Group('ACMS-CORE-1268')]
+    public function testCompletionLeavesTheChoiceOfSeveralInstalledModulesToTheOwner(): void
+    {
+        $this->expectExceptionObject(new \LogicException('module "Till" requires a module selected in TEST_GATEWAY'));
+
+        Selection::completed(self::registry(), static fn (string $name): string => ['MODULES' => 'Shop, Till'][$name] ?? '');
+    }
+
+    #[Group('ACMS-CORE-1268')]
     public function testCompletionKeepsChosenModuleOfSingleKind(): void
     {
         $this->expectExceptionObject(new \LogicException('module "Pigeon" requires module "Card" selected in TEST_GATEWAY'));

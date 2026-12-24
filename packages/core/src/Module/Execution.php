@@ -29,7 +29,7 @@ final readonly class Execution
 
         return $this->outcome($this->operations->refusal($package, $action) ?? match ($action) {
             ModuleAction::Enable, ModuleAction::Disable => $this->toggle($operation),
-            ModuleAction::Install => $this->compose(self::updated($package), [$package]),
+            ModuleAction::Install => $this->install($package),
             ModuleAction::Update => $this->compose(self::updated($package)),
             ModuleAction::Remove => \is_string($selection = Selection::switched($package, false)) ? $selection : $this->compose(['remove', $package], $this->staging->orphaned($package, Selection::packages())),
             ModuleAction::Preview => $this->preview($package),
@@ -90,10 +90,21 @@ final readonly class Execution
         return \is_string($selection) ? $selection : $this->tree->preview($selection);
     }
 
-    /** @return list<string> */
-    private static function updated(string $package): array
+    private function install(string $package): Composition|Refusal|string
     {
-        return ['update', $package, Registry::ENGINE.'*', '--with-dependencies'];
+        $providers = $this->operations->providers($package);
+        if ($providers instanceof Refusal) {
+            return $providers;
+        }
+        $packages = [$package, ...array_column($providers, 'name')];
+
+        return $this->compose(self::updated(...$packages), $packages);
+    }
+
+    /** @return list<string> */
+    private static function updated(string ...$packages): array
+    {
+        return ['update', ...array_values($packages), Registry::ENGINE.'*', '--with-dependencies'];
     }
 
     /**

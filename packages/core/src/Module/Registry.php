@@ -103,6 +103,13 @@ final class Registry
         return array_values(array_filter($this->modules, static fn (Installed $module): bool => $module->kind === $kind));
     }
 
+    public function only(Kind $kind): ?Installed
+    {
+        $modules = $this->ofKind($kind);
+
+        return 1 === \count($modules) ? $modules[0] : null;
+    }
+
     /** @return list<Kind> */
     public function required(Installed $module): array
     {

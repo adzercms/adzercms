@@ -140,6 +140,11 @@ trait CatalogAnswers
         $this->packages[$name] = [array_replace_recursive(self::manifest($name, $version, $type, $provide, $categories, $translations), ['extra' => ['opotopo' => $opotopo]])];
     }
 
+    private function needs(string $name, string ...$required): void
+    {
+        $this->packages[$name][0]['require'] = array_fill_keys($required, '*');
+    }
+
     private function branch(string $name, string $alias, ?string $reference = null, string $type = Registry::TYPE): void
     {
         $this->packages[$name] ??= [];

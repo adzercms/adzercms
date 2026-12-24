@@ -77,8 +77,11 @@ final readonly class Selection
         }
         $queue = array_merge(...array_values($keys));
         while (null !== $key = array_shift($queue)) {
-            foreach ($registry->find($key)->requires ?? [] as $package) {
-                $required = $registry->package($package);
+            $module = $registry->find($key);
+            if (null === $module) {
+                continue;
+            }
+            foreach ([...array_map($registry->package(...), $module->requires), ...array_map($registry->only(...), $registry->required($module))] as $required) {
                 if (null === $required) {
                     continue;
                 }

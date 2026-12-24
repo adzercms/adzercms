@@ -90,9 +90,4 @@ final class NewSiteTest extends SchemaTestCase
     {
         return new NewSite(self::service(Catalog::class));
     }
-
-    private function needs(string $name, string ...$required): void
-    {
-        $this->packages[$name][0]['require'] = array_fill_keys($required, '*');
-    }
 }

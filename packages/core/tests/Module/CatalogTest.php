@@ -371,6 +371,36 @@ final class CatalogTest extends SchemaTestCase
         yield 'source of the package is unavailable' => [ModuleAction::Install, 'acme/own', false, [self::OWN], false, 'The module source does not answer: '.self::OWN];
     }
 
+    /** @param list<string>|string $providers */
+    #[Group('ACMS-CORE-1353')]
+    #[DataProvider('presses')]
+    public function testInstallTakesTheOnlyOfferedModuleOfARequiredKind(int $offered, array|string $providers): void
+    {
+        self::getContainer()->set(Tree::class, new Tree('/'));
+        $presses = array_map(static fn (int $number): string => 'acme/press-'.$number, range(1, $offered));
+        foreach ($presses as $press) {
+            $this->offer($press, '1.0.0', provide: ['adzercms/press-implementation' => '1.0.0']);
+        }
+        $this->offer('acme/bill', '1.0.0');
+        $this->needs('acme/bill', 'acme/shop', 'adzercms/press-implementation');
+        $this->listed(['acme/bill', 'acme/shop', ...$presses]);
+        self::command('adzercms:modules')->execute([]);
+        $operations = self::service(Operations::class);
+
+        $found = $operations->providers('acme/bill');
+        $refusal = $operations->refusal('acme/bill', ModuleAction::Install);
+
+        self::assertSame($providers, $found instanceof Refusal ? self::phrase($found->reason) : array_column($found, 'name'));
+        self::assertSame(\is_string($providers) ? $providers : null, null === $refusal ? null : self::phrase($refusal->reason));
+    }
+
+    /** @return iterable<string, array{positive-int, list<string>|string}> */
+    public static function presses(): iterable
+    {
+        yield 'the only one goes with the package' => [1, ['acme/press-1']];
+        yield 'the owner chooses of several' => [2, 'The module acme/bill needs one of the modules: acme/press-1, acme/press-2'];
+    }
+
     #[Group('ACMS-CORE-0960')]
     #[Group('ACMS-CORE-1120')]
     public function testMarkGoesToVersionWhoseCommitPassedAndOutlivesUnavailableRegistry(): void
