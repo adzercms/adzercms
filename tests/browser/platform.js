@@ -17,16 +17,28 @@ const options = (proxy) => `framework:
             verify_host: false
 `;
 
+const started = async (answers) => {
+    const service = spawn(process.execPath, [__filename, answers], { stdio: ['ignore', 'pipe', 'inherit'] });
+    const [address] = await once(service.stdout, 'data');
+
+    return { service, address: new URL(String(address)) };
+};
+
 const platform = async (answers) => {
-    const proxy = spawn(process.execPath, [__filename, answers], { stdio: ['ignore', 'pipe', 'inherit'] });
-    const [address] = await once(proxy.stdout, 'data');
+    const { service, address } = await started(answers);
     const packages = join(process.env.ADZERCMS_TREE, 'config/packages');
     const config = join(packages, 'platform.yaml');
     const { uid, gid } = statSync(packages);
-    writeFileSync(config, options(String(address).trim()));
+    writeFileSync(config, options(address.origin));
     chownSync(config, uid, gid);
 
-    return proxy;
+    return service;
+};
+
+const device = async (answers) => {
+    const { service, address } = await started(answers);
+
+    return { host: address.hostname, port: address.port, kill: () => service.kill() };
 };
 
 const certified = () => {
@@ -41,18 +53,20 @@ const certified = () => {
     }
 };
 
-const serve = (hosts) => {
-    const service = createPlatform(certified(), async (request, response) => {
-        const parts = [];
-        for await (const part of request) {
-            parts.push(part);
-        }
-        const { status = 200, headers = {}, body } = hosts[request.headers.host]({
-            method: request.method, path: request.url, headers: request.headers, body: Buffer.concat(parts).toString(),
-        });
-        const text = typeof body === 'string' ? body : JSON.stringify(body);
-        response.writeHead(status, { 'content-type': typeof body === 'string' ? 'text/plain; charset=utf-8' : 'application/json', ...headers }).end(text);
+const answering = (answer) => createPlatform(certified(), async (request, response) => {
+    const parts = [];
+    for await (const part of request) {
+        parts.push(part);
+    }
+    const { status = 200, headers = {}, body } = answer({
+        method: request.method, path: request.url, headers: request.headers, body: Buffer.concat(parts).toString(),
     });
+    const text = typeof body === 'string' ? body : JSON.stringify(body);
+    response.writeHead(status, { 'content-type': typeof body === 'string' ? 'text/plain; charset=utf-8' : 'application/json', ...headers }).end(text);
+});
+
+const proxied = (hosts) => {
+    const service = answering((request) => hosts[request.headers.host](request));
     const proxy = createProxy();
     proxy.on('connect', ({ url }, socket, head) => {
         const [host, port] = url.split(':');
@@ -71,12 +85,22 @@ const serve = (hosts) => {
         });
         outside.on('error', () => socket.destroy());
     });
+
+    return proxy;
+};
+
+const serve = (scheme, service) => {
     const { hostname } = new URL(process.env.ADZERCMS_URL);
-    proxy.listen(0, hostname, () => process.stdout.write(`http://${hostname}:${proxy.address().port}\n`));
+    service.listen(0, hostname, () => process.stdout.write(`${scheme}://${hostname}:${service.address().port}\n`));
 };
 
 if (require.main === module) {
-    serve(require(process.argv[2]));
+    const answers = require(process.argv[2]);
+    if (typeof answers === 'function') {
+        serve('https', answering(answers));
+    } else {
+        serve('http', proxied(answers));
+    }
 }
 
-module.exports = { platform };
+module.exports = { platform, device };

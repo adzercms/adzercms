@@ -1,9 +1,10 @@
 const { execFileSync } = require('child_process');
-const { existsSync } = require('fs');
+const { appendFileSync, existsSync } = require('fs');
 const { join } = require('path');
 const { expect } = require('@playwright/test');
 
 const language = process.env.ADZERCMS_LANGUAGE;
+const site = new URL(process.env.ADZERCMS_SITE ?? process.env.ADZERCMS_URL);
 const FRAME = 12;
 const MARK = '3px solid #e5484d';
 
@@ -28,9 +29,9 @@ const dialog = async (page, button) => {
     return record;
 };
 
-const sent = async (page, record) => {
+const sent = async (page, record, button = record.locator('form button[type="submit"]').last()) => {
     const answered = page.waitForEvent('load');
-    await record.locator('form button[type="submit"]').last().click();
+    await button.click();
     await answered;
     await expect(page.locator('.toast-success').first()).toBeVisible();
     await expect(page.locator('.toast-error')).toHaveCount(0);
@@ -49,6 +50,15 @@ const configured = async (page, group, values) => {
     const form = page.locator('form').filter({ has: field(Object.keys(values)[0]) });
 
     return { form, field };
+};
+
+const zoned = (key) => {
+    const zone = `${key}.${site.hostname}`;
+    appendFileSync(join(process.env.ADZERCMS_TREE, '.env.local'), `SITE_ZONES=${key}=${site.protocol}//${zone}\n`);
+    const address = new URL(process.env.ADZERCMS_URL);
+    address.hostname = zone;
+
+    return address.origin;
 };
 
 const opened = async (page, name) => {
@@ -93,7 +103,7 @@ const registered = async (page, fields) => {
     return enter;
 };
 
-const guest = async (browser) => (await browser.newContext({ storageState: { cookies: [], origins: [] } })).newPage();
+const guest = async (browser, options = {}) => (await browser.newContext({ storageState: { cookies: [], origins: [] }, ...options })).newPage();
 
 const entered = async (browser, { email, password }) => {
     const page = await guest(browser);
@@ -111,7 +121,7 @@ const marked = (marks, outline) => Promise.all(marks.map((mark) => mark.evaluate
     element.style.outlineOffset = '3px';
 }, outline)));
 
-const steadied = (page) => Promise.all(page.frames().map((frame) => frame.evaluate((locale) => {
+const steadied = (page) => Promise.all(page.frames().map((frame) => frame.evaluate(([locale, host]) => {
     const moment = new Date(2027, 0, 15, 12, 0);
     const day = moment.toLocaleDateString(locale, { year: 'numeric', month: '2-digit', day: '2-digit' });
     const time = moment.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
@@ -122,8 +132,10 @@ const steadied = (page) => Promise.all(page.frames().map((frame) => frame.evalua
             .replace(/(?<!\d)\d{4}(?=-\d{5}(?!\d))/g, String(moment.getFullYear()))
             .replace(/(?<=©.*)\d{4}(?!\d|–)/, String(moment.getFullYear()))
             .replace(/^\s*\d{1,2}:\d{2}(\s[AP]M)?\s*$/, time)
+            .replace(/(?<!\d)\d{1,2}:\d{2}:\d{2}(\s[AP]M)?(?!\d)/g, (_, half) => moment.toLocaleTimeString(locale, half ? {} : { hourCycle: 'h23' }))
             .replace(/\d{2}[./]\d{2}[./]\d{4}(?:(,\s)\d{1,2}:\d{2}(?:\s[AP]M)?)?/g, (_, separator) => day + (separator ? separator + time : ''))
-            .replaceAll(window.origin, 'https://example.com');
+            .replaceAll(window.origin, 'https://example.com')
+            .replaceAll(host, 'example.com');
         if (steady !== text.data) {
             text.data = steady;
         }
@@ -132,24 +144,57 @@ const steadied = (page) => Promise.all(page.frames().map((frame) => frame.evalua
         document.activeElement?.blur();
     }
     window.scrollTo(0, 0);
-}, language)));
+}, [language, site.hostname])));
+
+const reworded = (part, words) => part.evaluate((element, pairs) => {
+    const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    while (texts.nextNode()) {
+        const text = texts.currentNode;
+        text.data = pairs.reduce((data, [found, word]) => data.replace(new RegExp(found, 'g'), word), text.data);
+    }
+}, words);
+
+const boxed = (parts) => Promise.all(parts.map((part) => part.boundingBox()));
+
+const aligned = async (parts) => {
+    const boxes = await boxed(parts);
+    const gap = (side) => {
+        const nearest = Math.min(...boxes.map((box) => box[side]));
+
+        return Math.ceil(nearest) - nearest;
+    };
+    await parts[0].evaluate((element, [x, y]) => {
+        const dialog = element.closest('dialog');
+        const { left, top } = dialog?.getBoundingClientRect() ?? { left: 0, top: 0 };
+        Object.assign((dialog ?? document.body).style, { left: `${left + x}px`, top: `${top + y}px` }, dialog ? { right: 'auto', bottom: 'auto', margin: '0' } : { position: 'relative' });
+    }, [gap('x'), gap('y')]);
+
+    return boxed(parts);
+};
+
+const released = (part) => part.evaluate((element) => {
+    for (const property of ['left', 'top', 'right', 'bottom', 'margin', 'position']) {
+        (element.closest('dialog') ?? document.body).style.removeProperty(property);
+    }
+});
 
 const shot = async (page, name, parts, marks = []) => {
     await expect(page.locator('.toast')).toHaveCount(0, { timeout: 15000 });
     await steadied(page);
     await marked(marks, MARK);
-    const boxes = await Promise.all(parts.map((part) => part.boundingBox()));
+    const boxes = await aligned(parts);
     const frame = await parts[0].evaluate((element) => element.closest('[data-builder]') !== null) ? 0 : FRAME;
     const dialog = parts[0].locator('xpath=ancestor-or-self::dialog');
-    const held = await dialog.count() ? await dialog.boundingBox() : { x: 0, y: 0, width: Infinity, height: Infinity };
-    const near = (side) => Math.max(held[side], Math.min(...boxes.map((box) => box[side])) - frame);
-    const far = (side, size) => Math.min(held[side] + held[size], Math.max(...boxes.map((box) => box[side] + box[size])) + frame);
+    const held = await dialog.count() ? await dialog.boundingBox() : { x: 0, y: 0, width: await page.evaluate(() => document.documentElement.getBoundingClientRect().width), height: Infinity };
+    const near = (side) => Math.round(Math.max(held[side], Math.min(...boxes.map((box) => box[side])) - frame));
+    const far = (side, size) => Math.round(Math.min(held[side] + held[size], Math.max(...boxes.map((box) => box[side] + box[size])) + frame));
     const [x, y] = [near('x'), near('y')];
     await expect(page).toHaveScreenshot([language, `${name}.png`], {
         fullPage: true,
         clip: { x, y, width: far('x', 'width') - x, height: far('y', 'height') - y },
     });
+    await released(parts[0]);
     await marked(marks, '');
 };
 
-module.exports = { language, card, section, dialog, sent, configured, opened, saved, installed, scheduled, registered, guest, entered, shot };
+module.exports = { language, card, section, dialog, sent, configured, zoned, opened, saved, installed, scheduled, registered, guest, entered, reworded, shot };

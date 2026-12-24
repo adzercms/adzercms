@@ -19,6 +19,7 @@ if (address) {
 }
 
 const guide = /guide\.spec\.js$/;
+const site = new URL(process.env.ADZERCMS_SITE ?? baseURL).hostname;
 
 module.exports = defineConfig({
     testDir: process.env.ADZERCMS_SPECS || './specs',
@@ -53,7 +54,10 @@ module.exports = defineConfig({
             testMatch: guide,
             dependencies: ['login'],
             snapshotPathTemplate: '{testDir}/../../docs/images/{arg}{ext}',
-            use: { ...devices['Desktop Chrome'], viewport: { width: 1100, height: 800 }, locale: process.env.ADZERCMS_LANGUAGE, storageState },
+            use: {
+                ...devices['Desktop Chrome'], viewport: { width: 1100, height: 800 }, locale: process.env.ADZERCMS_LANGUAGE, storageState,
+                launchOptions: { args: [`--host-resolver-rules=MAP *.${site} ${hostname}`] },
+            },
         },
     ],
 });
