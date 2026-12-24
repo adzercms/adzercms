@@ -16,7 +16,7 @@ final class MigrationOrder implements Comparator
         return self::moment($a) <=> self::moment($b);
     }
 
-    public static function moment(Version $version): string
+    private static function moment(Version $version): string
     {
         $name = (string) $version;
         $position = strrpos($name, self::PREFIX);

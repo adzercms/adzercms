@@ -106,6 +106,30 @@ final class PreCommitTest extends TestCase
         yield 'the code of a file the commit names' => ["\$this->addSql('UPDATE banners SET name = title');", 'modules/catalog/migrations/Version20260101000001.php '.self::MIGRATION, true];
     }
 
+    #[Group('ACMS-CORE-1334')]
+    #[DataProvider('bundles')]
+    public function testMigrationMovesToTheSetWhoseBundleNamesTheFormerOne(string $former, bool $passes): void
+    {
+        $this->migration("\$this->addSql('UPDATE banners SET name = name');");
+        $this->git('add', self::MIGRATION);
+        $this->commit();
+        $moved = 'modules/layout/migrations/'.basename(self::MIGRATION);
+        $files = new Filesystem();
+        $files->dumpFile($this->root.'/'.$moved, str_replace('Acme\Design', 'Acme\Layout', $files->readFile($this->root.'/'.self::MIGRATION)));
+        $files->dumpFile($this->root.'/modules/layout/src/LayoutBundle.php', "<?php\n\nnamespace Acme\\Layout;\n\nfinal class LayoutBundle\n{\n    public static function formerMigrations(): array\n    {\n        return [{$former}];\n    }\n}\n");
+        $this->git('rm', '--quiet', self::MIGRATION);
+        $this->git('add', 'modules/layout');
+
+        $this->assertGate($passes, $moved);
+    }
+
+    /** @return iterable<string, array{string, bool}> */
+    public static function bundles(): iterable
+    {
+        yield 'the bundle names the former set' => ["'Acme\\Design\\Migrations'", true];
+        yield 'the bundle does not name it' => ['', false];
+    }
+
     #[Group('ACMS-CORE-0014')]
     #[Group('ACMS-CORE-0031')]
     #[Group('ACMS-CORE-0156')]

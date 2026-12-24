@@ -6,7 +6,7 @@ namespace AdzerCMS\Core\Tests\Schema;
 
 use AdzerCMS\Core\Build\Builds;
 use AdzerCMS\Core\Kernel;
-use AdzerCMS\Core\Schema\MigrationOrder;
+use AdzerCMS\Core\Schema\MigrationMarks;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\DriverException;
@@ -112,14 +112,16 @@ final class MigrationsTest extends SchemaTestCase
     }
 
     #[Group('ACMS-CORE-0013')]
+    #[Group('ACMS-CORE-1334')]
     #[DataProvider('moves')]
-    public function testMarkOfMovedMigrationGoesToItsVersionInAnotherSet(bool $markedInNewSet): void
+    public function testMarkOfMigrationGoesToItsVersionInTheSetThatNamesTheFormerOne(bool $markedInNewSet, bool $named): void
     {
         $dependencies = self::service(DependencyFactory::class, 'doctrine.migrations.dependency_factory');
-        $storage = $dependencies->getMetadataStorage();
         $version = $dependencies->getMigrationRepository()->getMigrations()->getItems()[0]->getVersion();
+        [$set, $number] = explode('\Version', (string) $version);
+        $storage = MigrationMarks::factory($named ? ['Acme\Former\Migrations' => [$set]] : [])($dependencies);
         $applied = $storage->getExecutedMigrations()->getMigration($version);
-        $old = new Version('Acme\Renamed\Migrations\Version'.MigrationOrder::moment($version));
+        $old = new Version('Acme\Former\Migrations\Version'.$number);
         $storage->complete(new ExecutionResult($old, Direction::UP, $applied->getExecutedAt()));
         if (!$markedInNewSet) {
             $storage->complete(new ExecutionResult($version, Direction::DOWN));
@@ -128,15 +130,16 @@ final class MigrationsTest extends SchemaTestCase
         $storage->ensureInitialized();
 
         $marks = $storage->getExecutedMigrations();
-        self::assertFalse($marks->hasMigration($old), 'the mark of the old set is gone');
-        self::assertEquals($applied->getExecutedAt(), $marks->getMigration($version)->getExecutedAt(), 'the migration keeps its execution date');
+        self::assertSame([!$named, $named], [$marks->hasMigration($old), $marks->hasMigration($version)], 'the mark stays with its set until another one names it');
+        self::assertEquals($applied->getExecutedAt(), $marks->getMigration($named ? $version : $old)->getExecutedAt(), 'the migration keeps its execution date');
     }
 
-    /** @return iterable<string, array{bool}> */
+    /** @return iterable<string, array{bool, bool}> */
     public static function moves(): iterable
     {
-        yield 'mark of the old set only' => [false];
-        yield 'marks of both sets' => [true];
+        yield 'mark of the former set only' => [false, true];
+        yield 'marks of both sets' => [true, true];
+        yield 'the same number in a set that does not name the former one' => [false, false];
     }
 
     #[Group('ACMS-CORE-0034')]

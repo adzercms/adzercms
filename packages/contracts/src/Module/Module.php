@@ -15,4 +15,10 @@ abstract class Module extends AbstractBundle
     {
         return [];
     }
+
+    /** @return list<string> */
+    public static function formerMigrations(): array
+    {
+        return [];
+    }
 }

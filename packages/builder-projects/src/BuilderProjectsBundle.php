@@ -17,6 +17,11 @@ final class BuilderProjectsBundle extends Module
         return CoreKind::Feature;
     }
 
+    public static function formerMigrations(): array
+    {
+        return ['AdzerCMS\Builder\Migrations'];
+    }
+
     /** @param array<string, mixed> $config */
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {

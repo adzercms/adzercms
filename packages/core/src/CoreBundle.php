@@ -108,6 +108,7 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
     private const HTTP_MOCK = 'http_client.mock_client';
     private const HTTP_CLIENT = 'http_client';
     private const MIGRATION_MARKS = 'adzercms.migration_marks';
+    private const MIGRATION_RECEIVERS = 'adzercms.migration_receivers';
     private const ROUTER = 'router.default';
     private const REQUEST_CONTEXT = 'router.request_context';
     private const ERROR_TEMPLATES = '/templates/twig';
@@ -119,6 +120,7 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
     {
         $mappings = [];
         $migrations = [];
+        $receivers = [];
         $templates = [];
         $site = [];
         $overrides = [];
@@ -138,6 +140,9 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
             }
             if (is_dir($path.Registry::MIGRATIONS)) {
                 $migrations[$namespace.'\\Migrations'] = $path.Registry::MIGRATIONS;
+                foreach (is_subclass_of($class, Module::class) ? $class::formerMigrations() : [] as $former) {
+                    $receivers[$former][] = $namespace.'\\Migrations';
+                }
             }
             $kind = is_subclass_of($class, Module::class) ? $class::kind() : null;
             if (null !== $kind && $kind->single() && ucfirst($kind->key()).self::BUNDLE_SUFFIX !== $name && is_dir($path.'/templates')) {
@@ -176,6 +181,7 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
 
         $test = array_any($builder->getExtensionConfig('framework'), static fn (array $config): bool => true === ($config['test'] ?? null));
 
+        $builder->setParameter(self::MIGRATION_RECEIVERS, $receivers);
         $builder->setParameter(self::IMPORTMAPS, $importmaps);
         $builder->setParameter(self::IMPORTMAP_FILES, $files);
         $builder->setParameter('adzercms.files_default', '%kernel.project_dir%/var/files/%kernel.environment%');
@@ -240,8 +246,8 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
             ->replaceArgument(2, '%kernel.cache_dir%/pools/system')
             ->addTag('cache.pool', ['clearer' => 'cache.system_clearer', 'reset' => 'reset']);
         $builder->register(self::MIGRATION_MARKS, \Closure::class)
-            ->setFactory([\Closure::class, 'fromCallable'])
-            ->setArguments([[MigrationMarks::class, 'of']]);
+            ->setFactory([MigrationMarks::class, 'factory'])
+            ->setArguments(['%'.self::MIGRATION_RECEIVERS.'%']);
         foreach ([Owner::class, Rule::class, Guided::class, Identifier::class, UserPlaces::class, UserCreation::class, Traffic::class, Switchable::class, ModuleManagement::class, ContentSource::class, Fragment::class, Menu::class, SiteSections::class, SiteMenu::class, Tabs::class, Columns::class, Palette::class, BotListener::class, Advertiser::class, LoginListener::class, ProfileSender::class, ProfileReceiver::class, Channel::class, Pages::class, PageTexts::class, ValueSection::class] as $contract) {
             $builder->registerForAutoconfiguration($contract)->addTag($contract);
         }

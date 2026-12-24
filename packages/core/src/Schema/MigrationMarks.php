@@ -16,21 +16,28 @@ use Doctrine\Migrations\Version\Version;
 
 final readonly class MigrationMarks implements MetadataStorage
 {
+    /** @param array<string, list<string>> $receivers */
     public function __construct(
         private MetadataStorage $storage,
         private MigrationsRepository $migrations,
         private DatabaseCollation $collation,
+        private array $receivers,
     ) {
     }
 
-    public static function of(DependencyFactory $dependencies): self
+    /**
+     * @param array<string, list<string>> $receivers
+     *
+     * @return \Closure(DependencyFactory): self
+     */
+    public static function factory(array $receivers): \Closure
     {
-        return new self(new TableMetadataStorage(
+        return static fn (DependencyFactory $dependencies): self => new self(new TableMetadataStorage(
             $dependencies->getConnection(),
             $dependencies->getVersionComparator(),
             $dependencies->getConfiguration()->getMetadataStorageConfiguration(),
             $dependencies->getMigrationRepository(),
-        ), $dependencies->getMigrationRepository(), new DatabaseCollation($dependencies->getConnection()));
+        ), $dependencies->getMigrationRepository(), new DatabaseCollation($dependencies->getConnection()), $receivers);
     }
 
     public function ensureInitialized(): void
@@ -39,20 +46,20 @@ final readonly class MigrationMarks implements MetadataStorage
         $this->storage->ensureInitialized();
 
         $available = $this->migrations->getMigrations();
-        $versions = [];
-        foreach ($available->getItems() as $migration) {
-            $versions[MigrationOrder::moment($migration->getVersion())][] = $migration->getVersion();
-        }
-
         $executed = $this->storage->getExecutedMigrations();
         foreach ($executed->getItems() as $mark) {
-            $moved = $versions[MigrationOrder::moment($mark->getVersion())] ?? [];
-            if ($available->hasMigration($mark->getVersion()) || 1 !== \count($moved)) {
+            $migration = (string) $mark->getVersion();
+            $set = substr($migration, 0, (int) strrpos($migration, '\\'));
+            $moved = array_find(
+                array_map(static fn (string $receiver): Version => new Version($receiver.substr($migration, \strlen($set))), $this->receivers[$set] ?? []),
+                static fn (Version $version): bool => $available->hasMigration($version),
+            );
+            if (null === $moved || $available->hasMigration($mark->getVersion())) {
                 continue;
             }
 
-            if (!$executed->hasMigration($moved[0])) {
-                $this->storage->complete(self::moved($moved[0], $mark->getExecutedAt(), $mark->getExecutionTime()));
+            if (!$executed->hasMigration($moved)) {
+                $this->storage->complete(self::moved($moved, $mark->getExecutedAt(), $mark->getExecutionTime()));
             }
             $this->storage->complete(new ExecutionResult($mark->getVersion(), Direction::DOWN));
         }

@@ -98,6 +98,14 @@ for added in $(staged --diff-filter=AR -- '*/migrations/*.php'); do
         || refuse 'migration class is named by its file' "$added"
 done
 
+git diff --cached --relative -M --name-status --diff-filter=MR -- '*/migrations/*.php' | while read -r _ former moved; do
+    moved=${moved:-$former}
+    set=$(git show "HEAD:./$former" | sed -n 's/^namespace \(.*\);$/\1/p')
+    [ "$set" = "$(git show ":./$moved" | sed -n 's/^namespace \(.*\);$/\1/p')" ] \
+        || git grep --cached -h "Migrations'" -- "${moved%%/migrations/*}/src/*Bundle.php" | sed 's/\\\\/\\/g' | grep -qF "'$set'" \
+        || refuse 'migration of another set runs again on the sites that have it: the bundle of its module names the former set in formerMigrations()' "$moved: $set"
+done
+
 for changed in $(staged --diff-filter=M -- '*/migrations/*.php'); do
     case " ${ADZERCMS_MIGRATION_EDIT:-} " in *" $changed "*) continue ;; esac
     [ "$(git show "HEAD:./$changed" | bin/php -w)" = "$(git show ":./$changed" | bin/php -w)" ] \

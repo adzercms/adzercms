@@ -730,7 +730,14 @@ foreach ($this->platform->getAlterTableSQL($this->sm->createComparator()->compar
 - Don't edit a migration after the commit. A site that has already applied it won't run it again, and its table will differ from the entity. The `pre-commit` hook rejects such an edit
 - If only the code of the migration changes and its SQL stays the same, for example after an update of a library, name the file in the commit: `ADZERCMS_MIGRATION_EDIT='modules/hours/migrations/Version20261224105113.php' git commit`. Separate several files with spaces
 - Change only the tables of your own module, the hook checks this too. If you move a table to another module that yours requires, write the migration in your module and name the file in `ADZERCMS_MIGRATION_HANDOVER`
-- You may rename the namespace of a module or move a migration to another module. The site recognizes the migration by its number and doesn't run it twice, so keep the number
+- You may rename the namespace of a module or move a migration to another module. Keep the number of the migration and name the former namespace in the bundle of the module that has it now, otherwise the site runs the migration again. The hook checks this too
+
+  ```php
+  public static function formerMigrations(): array
+  {
+      return ['Acme\Timetable\Migrations'];
+  }
+  ```
 
 ## Translate the texts of a record
 
