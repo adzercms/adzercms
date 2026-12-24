@@ -7,8 +7,10 @@
             <td class="{{ table.aside('user') }}">
                 {%- if entry.user -%}
                     {% include '@Theme/_user.html.twig' with {user: entry.user, name: names[entry.user.id]} only %}
+                {%- elseif entry.actor -%}
+                    {{ clip(entry.actor) }}
                 {%- else -%}
-                    {{ clip(entry.actor ?? 'core.journal.run'|trans) }}
+                    {{ 'core.journal.run'|trans }}
                 {%- endif -%}
             </td>
             <td class="{{ table.aside('kind') }}">{{ entry.kind|trans }}</td>
