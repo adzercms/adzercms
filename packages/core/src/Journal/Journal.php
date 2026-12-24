@@ -108,6 +108,7 @@ final class Journal
     private function edits(EntityManagerInterface $em, Subject $subject, object $entity, array $changes): array
     {
         $edits = [];
+        $changes = array_diff_key($changes, $em->getClassMetadata($entity::class)->embeddedClasses);
         foreach ($entity instanceof TranslatedRecord ? RecordLanguages::changed($entity, $changes) : $changes as $field => $change) {
             if (!\is_array($change) || $subject->observes($field)) {
                 continue;
