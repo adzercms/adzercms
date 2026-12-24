@@ -22,11 +22,11 @@ Decisions of several rules add up: the lowest limit, no delivery if any rule say
 
 ## Product card of the admin area
 
-`AdzerCMS\Shop\Form\ProductSection` adds a section to the page of a product and fields to the rows of its variants. The fields are named under `key()` of the section, `ProductForm::input()` and `ProductForm::uploads()` read them. `check()` returns refusals by the names of the fields, `save()` runs in the transaction that saves the product and gets the variants by the numbers of their rows.
+`AdzerCMS\Shop\Form\ProductSection` adds a section to the page of a product and fields to the rows of its variants. The fields are named under `key()` of the section, `ProductForm::input()` and `ProductForm::uploads()` read them. `check()` returns refusals by the names of the fields, `save()` runs in the transaction that saves the product and gets the variants by the numbers of their rows. `stored()` returns the values the section keeps for the product as data for `json_encode()`: when they change after the form was opened, the shop refuses to save the form over them. It reads rows, not entities of its variants: the save that follows may remove a variant.
 
 ## Category form of the admin area
 
-`AdzerCMS\Shop\Form\CategorySection` adds a section to the form of a category in the same way: the fields under `key()`, `CategoryForm::input()` and `CategoryForm::uploads()`, refusals from `check()`. `save()` runs in the transaction that saves the category and gets it, a new one with its ID.
+`AdzerCMS\Shop\Form\CategorySection` adds a section to the form of a category in the same way: the fields under `key()`, `CategoryForm::input()` and `CategoryForm::uploads()`, refusals from `check()`, the kept values from `stored()`. `save()` runs in the transaction that saves the category and gets it, a new one with its ID.
 
 ## Pages
 

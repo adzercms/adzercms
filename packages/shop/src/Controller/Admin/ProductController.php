@@ -142,6 +142,7 @@ final class ProductController extends AbstractController
             'product' => $form->product,
             'categories' => $this->categories->all(),
             'form' => $form,
+            'stored' => $this->editor->stored($form->product),
             'panels' => $this->sections->panels($form),
             'refusals' => $refusals,
         ], new Response(status: [] === $refusals ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY));

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Shop\Form;
 
 use AdzerCMS\Contracts\Refusal;
+use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Entity\Variant;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
@@ -12,6 +13,9 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 interface ProductSection
 {
     public function key(): string;
+
+    /** @return array<array-key, mixed> */
+    public function stored(Product $product): array;
 
     public function panel(ProductForm $form): ?SectionPanel;
 

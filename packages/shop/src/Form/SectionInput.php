@@ -6,6 +6,11 @@ namespace AdzerCMS\Shop\Form;
 
 trait SectionInput
 {
+    public function isSent(): bool
+    {
+        return null !== $this->request;
+    }
+
     /** @return array<array-key, mixed>|null */
     public function input(string $key): ?array
     {

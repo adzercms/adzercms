@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Shop\Form;
 
 use AdzerCMS\Core\Setting\Toggle;
+use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Shop\Entity\Category;
 use AdzerCMS\Shop\Entity\Photo;
 use AdzerCMS\Shop\Entity\Product;
@@ -80,6 +81,14 @@ final readonly class ProductForm
             array_values(array_filter($request->files->all(self::ADDED), static fn (mixed $file): bool => $file instanceof UploadedFile)),
             $request,
         );
+    }
+
+    /** @return list<mixed> */
+    public function values(): array
+    {
+        $variants = array_map(static fn (array $row): array => [$row['id'], $row['name'], Money::parse($row['price'])], $this->variants);
+
+        return [$this->category?->getId(), $this->name, $this->description, Money::parse($this->price), $variants, $this->active, $this->photos];
     }
 
     /** @return list<string> */

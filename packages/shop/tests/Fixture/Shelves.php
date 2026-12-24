@@ -28,6 +28,11 @@ final class Shelves implements CategorySection
         return self::KEY;
     }
 
+    public function stored(Category $category): array
+    {
+        return [$this->saved[(int) $category->getId()] ?? ''];
+    }
+
     public function panel(CategoryForm $form): ?SectionPanel
     {
         return $this->ready ? new SectionPanel(

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Shop\Form;
 
 use AdzerCMS\Contracts\Refusal;
+use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Entity\Variant;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
@@ -15,6 +16,17 @@ final readonly class ProductSections
         #[AutowireIterator(ProductSection::class)]
         private iterable $sections,
     ) {
+    }
+
+    /** @return array<string, array<array-key, mixed>> */
+    public function stored(Product $product): array
+    {
+        $values = [];
+        foreach ($this->sections as $section) {
+            $values[$section->key()] = $section->stored($product);
+        }
+
+        return $values;
     }
 
     /** @return array<string, SectionPanel> */

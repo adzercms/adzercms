@@ -45,7 +45,7 @@ final class ProductAdminTest extends ShopTestCase
         self::assertResponseHeaderSame('HX-Redirect', self::LIST.'/'.$product->getId());
         self::assertSame(['300.00', false], [$product->getPrice(), $product->isActive()]);
 
-        $this->post(self::LIST.'/'.$product->getId(), $this->fields(['variants' => [
+        $this->edit(self::LIST.'/'.$product->getId(), $this->fields(['variants' => [
             ['name' => '250 мл', 'price' => '450'],
             ['name' => '', 'price' => ''],
             ['name' => '400 мл', 'price' => '590,50'],
@@ -60,7 +60,7 @@ final class ProductAdminTest extends ShopTestCase
         self::assertSame(self::phrase('shop.price.from')."\u{a0}".self::phrase(Money::rubles('450')), trim(self::cell($listing, 'Кружка', self::phrase('shop.column.price'))->text()));
 
         $kept = $product->getVariants()[1];
-        $this->post(self::LIST.'/'.$product->getId(), $this->fields(['variants' => [
+        $this->edit(self::LIST.'/'.$product->getId(), $this->fields(['variants' => [
             ['id' => (string) $kept->getId(), 'name' => '400 мл', 'price' => '600'],
         ]]));
         $product = $this->only();
@@ -68,7 +68,7 @@ final class ProductAdminTest extends ShopTestCase
         self::assertSame('600.00', $product->lowest());
         self::assertSame($kept->getId(), $product->getVariants()[0]->getId(), 'a kept variant keeps its id for the carts holding it');
 
-        $this->post(self::LIST.'/'.$product->getId(), $this->fields(['price' => '500', 'variants' => []]));
+        $this->edit(self::LIST.'/'.$product->getId(), $this->fields(['price' => '500', 'variants' => []]));
         $product = $this->only();
         self::assertSame('500.00', $product->getPrice());
         self::assertSame([], self::variants($product));
@@ -83,7 +83,7 @@ final class ProductAdminTest extends ShopTestCase
     {
         $product = $this->product($this->mugs, 'Прежняя', '100');
 
-        $page = $this->post(self::LIST.'/'.$product->getId(), $this->fields($override));
+        $page = $this->edit(self::LIST.'/'.$product->getId(), $this->fields($override));
 
         self::assertResponseStatusCodeSame(422);
         self::assertSame([self::phrase($reason, ['limit' => 64])], $page->filter('.field-refusal')->each(static fn (Crawler $refusal): string => trim($refusal->text())));
@@ -140,16 +140,61 @@ final class ProductAdminTest extends ShopTestCase
         $section = $this->post($address.'/sections', ['category' => (string) $plates->getId()] + $sent);
         self::assertSame(['Тарелки', '3'], [$section->filter('input')->attr('placeholder'), $section->filter('input')->attr('value')]);
 
-        $page = $this->post($address, ['weights' => ['all' => '']] + $sent);
+        $page = $this->edit($address, ['weights' => ['all' => '']] + $sent);
         self::assertResponseStatusCodeSame(422);
         self::assertSame([], $weights->saved);
         self::assertCount(2, $this->only()->getVariants(), 'a refusal of the module keeps the product as it was');
         self::assertSame(self::phrase('shop.product.refused'), trim($page->filter('.flash-error')->text()));
 
-        $this->post($address, $sent);
+        $this->edit($address, $sent);
         self::assertResponseRedirects($address, 303);
         $new = $this->only()->getVariants()[1];
         self::assertSame([$large->getId().' L' => 'light', $new->getId().' XL' => 'heavy'], $weights->saved);
+    }
+
+    #[Group('ACMS-UI-0221')]
+    #[Group('ACMS-SHOP-0083')]
+    #[Group('ACMS-US-0043')]
+    public function testFormOpenedBeforeAnotherEditIsRefused(): void
+    {
+        $product = $this->product($this->mugs, 'Кружка', '450');
+        $second = $this->product($this->mugs, 'Блюдце', '100', position: 2);
+        $address = self::LIST.'/'.$product->getId();
+        $named = fn (): ?string => $this->em->getRepository(Product::class)->findOneBy(['position' => 1])?->getName();
+        $stale = $this->openedAt($address);
+        $this->edit($address, $this->fields(['name' => 'Чашка']));
+
+        $page = $this->post($address, $this->fields(['name' => 'Кружка синяя']) + $stale);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame([self::phrase('core.form.stale'), $address], [trim($page->filter('.flash-error')->text()), $page->filter('.flash-error a')->attr('href')]);
+        self::assertSame('Кружка синяя', $page->filter('input[name="name"]')->attr('value'));
+        self::assertSame('Чашка', $named());
+
+        $stale = $this->openedAt($address);
+        self::service(Weights::class)->saved = ['all' => 'heavy'];
+        $this->post($address, $this->fields() + $stale);
+        self::assertResponseStatusCodeSame(422, 'the section of a module is changed');
+
+        $opened = $this->openedAt($address);
+        $this->post(self::LIST.'/order', [Order::FIELD => [(string) $second->getId(), (string) $product->getId()]]);
+        $this->post($address, $this->fields() + $opened);
+        self::assertResponseRedirects($address, 303, 'the order of the listing is not in the form');
+    }
+
+    #[Group('ACMS-UI-0221')]
+    #[Group('ACMS-US-0043')]
+    public function testCategoryFormOpenedBeforeAnotherEditIsRefused(): void
+    {
+        $address = self::CATEGORIES.'/'.$this->mugs->getId();
+        $stale = $this->openedAt($address);
+        $this->edit($address, ['name' => 'Чашки', 'parent' => '']);
+
+        $dialog = $this->post($address, ['name' => 'Стаканы', 'parent' => ''] + $stale);
+
+        self::assertSame(self::phrase('core.form.stale'), trim($dialog->filter('.flash-error')->text()));
+        self::assertSame('Стаканы', $dialog->filter('input[name="name"]')->attr('value'));
+        self::assertSame(['Чашки'], $this->titles());
     }
 
     #[Group('ACMS-US-0043')]
@@ -209,7 +254,7 @@ final class ProductAdminTest extends ShopTestCase
     public function testPhotosAreWebpInOrderOfOwnerAndLeaveWithProduct(): void
     {
         $address = self::LIST.'/'.$this->product($this->mugs, 'Кружка', '450')->getId();
-        $this->post($address, $this->fields(), ['added' => [$this->picture('front.png'), $this->picture('side.png')]]);
+        $this->edit($address, $this->fields(), ['added' => [$this->picture('front.png'), $this->picture('side.png')]]);
         $product = $this->only();
         $photos = $product->getPhotos();
         self::assertCount(2, $photos);
@@ -223,10 +268,10 @@ final class ProductAdminTest extends ShopTestCase
         $this->client->request('GET', '/shop/photo/'.$photos[0]->getFile(), server: ['HTTP_IF_NONE_MATCH' => (string) $this->client->getResponse()->headers->get('ETag')]);
         self::assertResponseStatusCodeSame(304);
 
-        $this->post($address, $this->fields(['photos' => [$photos[1]->getFile(), $photos[0]->getFile()]]));
+        $this->edit($address, $this->fields(['photos' => [$photos[1]->getFile(), $photos[0]->getFile()]]));
         self::assertSame($photos[1]->getFile(), $this->only()->photo());
 
-        $this->post($address, $this->fields(['photos' => [$photos[1]->getFile()]]));
+        $this->edit($address, $this->fields(['photos' => [$photos[1]->getFile()]]));
         self::assertFileDoesNotExist($paths[0]);
         self::assertSame($photos[1]->getFile(), $this->only()->photo());
 
@@ -244,7 +289,7 @@ final class ProductAdminTest extends ShopTestCase
         $this->product($plates, 'Тарелка плоская', '650', position: 2);
         $mug = $this->product($this->mugs, 'Кружка', '450');
 
-        $this->post(self::LIST.'/'.$mug->getId(), $this->fields(['category' => (string) $plates->getId()]));
+        $this->edit(self::LIST.'/'.$mug->getId(), $this->fields(['category' => (string) $plates->getId()]));
 
         $names = $this->client->request('GET', self::LIST)->filter('tbody td:nth-child(3) strong')->each(static fn ($name): string => $name->text());
         self::assertSame(['Тарелка глубокая', 'Тарелка плоская', 'Кружка'], $names);
@@ -279,10 +324,10 @@ final class ProductAdminTest extends ShopTestCase
         $this->post(self::CATEGORIES.'/order', [Order::FIELD => [(string) $plates->getId(), (string) $this->mugs->getId()]]);
         self::assertSame(['Тарелки', 'Тарелки / Плоские', 'Тарелки / Глубокие', 'Кружки', 'Кружки / Походные'], $this->titles());
 
-        $this->post(self::CATEGORIES.'/'.$plates->getId(), ['name' => 'Блюда', 'parent' => (string) $this->mugs->getId()]);
+        $this->edit(self::CATEGORIES.'/'.$plates->getId(), ['name' => 'Блюда', 'parent' => (string) $this->mugs->getId()]);
         self::assertSame(['Кружки', 'Кружки / Походные', 'Кружки / Блюда', 'Кружки / Блюда / Плоские', 'Кружки / Блюда / Глубокие'], $this->titles());
 
-        $this->post(self::CATEGORIES.'/'.$deep->getId(), ['name' => 'Супницы', 'parent' => '']);
+        $this->edit(self::CATEGORIES.'/'.$deep->getId(), ['name' => 'Супницы', 'parent' => '']);
         $this->post(self::CATEGORIES.'/new', ['name' => 'Ложки', 'parent' => '']);
         self::assertSame(['Кружки', 'Кружки / Походные', 'Кружки / Блюда', 'Кружки / Блюда / Плоские', 'Супницы', 'Ложки'], $this->titles());
     }
@@ -293,7 +338,7 @@ final class ProductAdminTest extends ShopTestCase
     {
         $travel = $this->category('Походные', 2, $this->mugs);
 
-        $dialog = $this->post(self::CATEGORIES.'/'.$this->mugs->getId(), ['name' => 'Кружки', 'parent' => (string) $travel->getId()]);
+        $dialog = $this->edit(self::CATEGORIES.'/'.$this->mugs->getId(), ['name' => 'Кружки', 'parent' => (string) $travel->getId()]);
         self::assertSame(self::phrase('shop.refusal.category_parent', ['name' => 'Кружки']), trim($dialog->filter('.field-refusal')->text()));
 
         $this->post(self::CATEGORIES.'/'.$this->mugs->getId().'/drop');

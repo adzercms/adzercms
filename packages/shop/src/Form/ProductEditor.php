@@ -8,10 +8,13 @@ use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Core\Ui\Order;
+use AdzerCMS\Core\Ui\StaleGuard;
+use AdzerCMS\Core\Ui\Stored;
 use AdzerCMS\Shop\Entity\Category;
 use AdzerCMS\Shop\Entity\Photo;
 use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Entity\Variant;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 
 use function Symfony\Component\Translation\t;
@@ -25,8 +28,13 @@ final readonly class ProductEditor
     public const PHOTOS = 'photos';
     public const VARIANT = 'variant.';
 
-    public function __construct(private EntityManagerInterface $em, private Photos $photos, private ProductSections $sections)
+    public function __construct(private EntityManagerInterface $em, private Photos $photos, private ProductSections $sections, private StaleGuard $guard)
     {
+    }
+
+    public function stored(Product $product): Stored
+    {
+        return new Stored('shop_product/'.$product->getId(), [self::OWN => ProductForm::stored($product)->values()] + $this->sections->stored($product));
     }
 
     /** @return Product|array<string, Refusal> */
@@ -55,6 +63,40 @@ final readonly class ProductEditor
     /** @return array<string, array<string, Refusal>> */
     public function save(ProductForm $form): array
     {
+        [$refusals, $gone] = $this->em->wrapInTransaction(fn (): array => $this->apply($form));
+        $this->photos->drop(Photo::PLACE, $gone);
+
+        return $refusals;
+    }
+
+    /** @param list<int> $moved */
+    public function arrange(array $moved): void
+    {
+        $first = [] === $moved ? null : $this->em->find(Product::class, $moved[0]);
+        if (null === $first) {
+            return;
+        }
+
+        Order::place($this->em->getRepository(Product::class)->findBy(['category' => $first->getCategory()], ['position' => 'ASC', 'id' => 'ASC']), $moved);
+        $this->em->flush();
+    }
+
+    public function remove(Product $product): void
+    {
+        $gone = array_map(static fn (Photo $photo): string => $photo->getFile(), $product->getPhotos());
+        $this->em->remove($product);
+        $this->em->flush();
+        $this->photos->drop(Photo::PLACE, $gone);
+    }
+
+    /** @return array{array<string, array<string, Refusal>>, list<string>} */
+    private function apply(ProductForm $form): array
+    {
+        $stale = $this->stale($form);
+        if (null !== $stale) {
+            return [[self::OWN => [StaleGuard::FIELD => $stale]], []];
+        }
+
         $price = self::amount($form->price);
         $rows = [];
         $broken = [];
@@ -78,36 +120,24 @@ final readonly class ProductEditor
             self::PHOTOS => Photos::refusal($form->added),
         ]) + $broken] + $this->sections->check($form));
         if ([] !== $refusals || null === $form->category) {
-            return $refusals;
+            return [$refusals, []];
         }
 
         $gone = $form->product->keep($form->photos);
-        $this->em->wrapInTransaction(function () use ($form, $price, $rows): void {
-            $this->sections->save($form, $this->write($form, $form->category, $price, $rows));
-        });
-        $this->photos->drop(Photo::PLACE, $gone);
+        $this->sections->save($form, $this->write($form, $form->category, $price, $rows));
 
-        return [];
+        return [[], $gone];
     }
 
-    /** @param list<int> $moved */
-    public function arrange(array $moved): void
+    private function stale(ProductForm $form): ?Refusal
     {
-        $first = [] === $moved ? null : $this->em->find(Product::class, $moved[0]);
-        if (null === $first) {
-            return;
+        $id = $form->product->getId();
+        if (null === $id) {
+            return null;
         }
+        $this->em->refresh($form->product, LockMode::PESSIMISTIC_WRITE);
 
-        Order::place($this->em->getRepository(Product::class)->findBy(['category' => $first->getCategory()], ['position' => 'ASC', 'id' => 'ASC']), $moved);
-        $this->em->flush();
-    }
-
-    public function remove(Product $product): void
-    {
-        $gone = array_map(static fn (Photo $photo): string => $photo->getFile(), $product->getPhotos());
-        $this->em->remove($product);
-        $this->em->flush();
-        $this->photos->drop(Photo::PLACE, $gone);
+        return $form->isSent() ? $this->guard->refusal($this->stored($form->product), 'admin_shop_product', ['id' => $id]) : null;
     }
 
     /**

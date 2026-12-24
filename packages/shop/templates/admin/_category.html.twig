@@ -3,9 +3,11 @@
 {% set own = refusals[constant('AdzerCMS\\Shop\\Form\\CategoryEditor::OWN')] ?? {} %}
 {% include '@Theme/_modal_header.html.twig' with {title: category ? category.name : 'shop.category.new'|trans} only %}
 
+{% set stale = own[constant('AdzerCMS\\Core\\Ui\\StaleGuard::FIELD')] ?? null %}
 <div class="modal-body">
+    {% if stale %}{{ refusal.reason(stale) }}{% endif %}
     <form hx-post="{{ category ? path('admin_shop_category', {id: category.id}) : path('admin_shop_category_new') }}" hx-target="#record">
-        {{ csrf_field() }}{{ back_field() }}
+        {{ csrf_field() }}{{ back_field() }}{% if stored %}{{ opened_field(stored) }}{% endif %}
         <div class="fields">
             <label class="field-wide">{{ 'shop.column.name'|trans }}
                 <input type="text" name="name" value="{{ form.name }}" maxlength="{{ constant('AdzerCMS\\Shop\\Entity\\Category::NAME') }}" required>

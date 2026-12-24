@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace AdzerCMS\Shop\Form;
 
 use AdzerCMS\Contracts\Refusal;
+use AdzerCMS\Core\Ui\StaleGuard;
+use AdzerCMS\Core\Ui\Stored;
 use AdzerCMS\Shop\Categories;
 use AdzerCMS\Shop\Entity\Category;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
@@ -20,7 +23,18 @@ final readonly class CategoryEditor
         private Categories $categories,
         #[AutowireIterator(CategorySection::class)]
         private iterable $sections,
+        private StaleGuard $guard,
     ) {
+    }
+
+    public function stored(Category $category): Stored
+    {
+        $values = [self::OWN => CategoryForm::stored($category)->values()];
+        foreach ($this->sections as $section) {
+            $values[$section->key()] = $section->stored($category);
+        }
+
+        return new Stored('shop_category/'.$category->getId(), $values);
     }
 
     /** @return array<string, SectionPanel> */
@@ -40,19 +54,41 @@ final readonly class CategoryEditor
     /** @return Category|array<string, array<string, Refusal>> */
     public function save(CategoryForm $form): Category|array
     {
+        return $this->em->wrapInTransaction(fn (): Category|array => $this->apply($form));
+    }
+
+    /** @return Category|array<string, array<string, Refusal>> */
+    private function apply(CategoryForm $form): Category|array
+    {
+        $stale = $this->stale($form);
+        if (null !== $stale) {
+            return [self::OWN => [StaleGuard::FIELD => $stale]];
+        }
+
         $refusals = [self::OWN => $this->categories->check($form->category, $form->name, $form->parent)];
         foreach ($this->sections as $section) {
             $refusals[$section->key()] = $section->check($form);
         }
         $refusals = array_filter($refusals);
+        if ([] !== $refusals) {
+            return $refusals;
+        }
 
-        return [] !== $refusals ? $refusals : $this->em->wrapInTransaction(function () use ($form): Category {
-            $category = $this->categories->store($form->category, $form->name, $form->parent);
-            foreach ($this->sections as $section) {
-                $section->save($form, $category);
-            }
+        $category = $this->categories->store($form->category, $form->name, $form->parent);
+        foreach ($this->sections as $section) {
+            $section->save($form, $category);
+        }
 
-            return $category;
-        });
+        return $category;
+    }
+
+    private function stale(CategoryForm $form): ?Refusal
+    {
+        if (null === $form->category) {
+            return null;
+        }
+        $this->em->refresh($form->category, LockMode::PESSIMISTIC_WRITE);
+
+        return $form->isSent() ? $this->guard->refusal($this->stored($form->category)) : null;
     }
 }

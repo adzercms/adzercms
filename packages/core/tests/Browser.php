@@ -8,6 +8,7 @@ use AdzerCMS\Core\Module\Snapshot;
 use AdzerCMS\Core\Security\CsrfGuard;
 use AdzerCMS\Core\Setting\Catalog;
 use AdzerCMS\Core\Setting\Keychain;
+use AdzerCMS\Core\Ui\StaleGuard;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\DomCrawler\Crawler;
@@ -92,6 +93,26 @@ trait Browser
     protected function post(string $url, array $fields = [], array $files = []): Crawler
     {
         return $this->client->request('POST', $url, $fields + [CsrfGuard::FIELD => $this->formToken(CsrfGuard::TOKEN_ID)], $files);
+    }
+
+    /**
+     * @param array<string, mixed> $fields
+     * @param array<string, mixed> $files
+     */
+    protected function edit(string $url, array $fields, array $files = []): Crawler
+    {
+        return $this->post($url, $fields + $this->openedAt($url), $files);
+    }
+
+    /** @return array<string, array<string, ?string>> */
+    protected function openedAt(string $url): array
+    {
+        $opened = [];
+        foreach ($this->arrive($url)->filter('input[name^="'.StaleGuard::FIELD.'["]')->extract(['name', 'value']) as [$name, $value]) {
+            $opened[substr($name, \strlen(StaleGuard::FIELD) + 1, -1)] = $value;
+        }
+
+        return [StaleGuard::FIELD => $opened];
     }
 
     /** @param array<string, mixed> $values */

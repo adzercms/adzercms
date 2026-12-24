@@ -36,4 +36,10 @@ final readonly class CategoryForm
             $request,
         );
     }
+
+    /** @return list<mixed> */
+    public function values(): array
+    {
+        return [$this->name, $this->parent?->getId()];
+    }
 }

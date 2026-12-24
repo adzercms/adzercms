@@ -39,6 +39,11 @@ final class Weights implements ProductSection, ProductCards, ProductRows, Produc
         return self::KEY;
     }
 
+    public function stored(Product $product): array
+    {
+        return $this->saved;
+    }
+
     public function panel(ProductForm $form): ?SectionPanel
     {
         $input = $form->input(self::KEY);

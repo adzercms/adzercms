@@ -93,6 +93,7 @@ final class CategoryController extends AbstractController
 
         return $this->render('@Shop/admin/_category.html.twig', [
             'form' => $form,
+            'stored' => null === $category ? null : $this->editor->stored($category),
             'parents' => $this->categories->parents($category),
             'panels' => $this->editor->panels($form),
             'refusals' => $refusals,

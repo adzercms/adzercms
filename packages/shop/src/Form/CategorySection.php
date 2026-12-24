@@ -13,6 +13,9 @@ interface CategorySection
 {
     public function key(): string;
 
+    /** @return array<array-key, mixed> */
+    public function stored(Category $category): array;
+
     public function panel(CategoryForm $form): ?SectionPanel;
 
     /** @return array<string, Refusal> */
