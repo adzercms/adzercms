@@ -1,9 +1,10 @@
 const { test, expect } = require('@playwright/test');
-const { language, card, configured, opened, saved, installed, shot } = require('../../../../tests/browser/guide');
+const { language, card, configured, opened, saved, installed, registered, shot } = require('../../../../tests/browser/guide');
+const { receiving, credited } = require('./transfers');
 
 const sample = {
-    en: { site: 'Clay House', bank: 'T-Bank', name: 'Anna', surname: 'Smith', comment: 'Discount for the second class', done: 'Transfer' },
-    ru: { site: 'Дом глины', bank: 'Т-Банк', name: 'Анна', surname: 'Смирнова', comment: 'Скидка за второе занятие', done: 'Перевод' },
+    en: { site: 'Clay House', bank: 'T-Bank', name: 'Anna', surname: 'Smith', comment: 'Discount for the second class' },
+    ru: { site: 'Дом глины', bank: 'Т-Банк', name: 'Анна', surname: 'Смирнова', comment: 'Скидка за второе занятие' },
 }[language];
 
 const email = 'anna@example.com';
@@ -42,10 +43,7 @@ test('[ACMS-US-0004] the owner connects YooKassa', async ({ page }) => {
 test('[ACMS-US-0004] the owner takes transfers', async ({ page }) => {
     test.setTimeout(600000);
     await installed(page, 'balance');
-    await installed(page, 'bank-transfer');
-    const { form } = await configured(page, 'modules/banktransfer', {
-        '[payment.banktransfer.phone]': '+7 900 000-00-00', '[payment.banktransfer.bank]': sample.bank,
-    });
+    const form = await receiving(page, sample.bank);
     await shot(page, 'transfer-settings', [form]);
     await saved(page, form);
 });
@@ -54,14 +52,8 @@ test('[ACMS-US-0081] the customer tops up the balance', async ({ page }) => {
     const settings = await configured(page, 'modules/balance', { '[balance.min_amount]': '100', '[balance.presets]': '500, 1000, 3000' });
     await saved(page, settings.form);
 
-    await page.goto('/admin/users');
-    await page.locator('.card-actions button').click();
-    const user = page.locator('#record');
-    for (const [name, value] of Object.entries({ first_name: sample.name, last_name: sample.surname, email })) {
-        await user.locator(`input[name="${name}"]`).fill(value);
-    }
-    await user.locator('button[type="submit"]').last().click();
-    await page.locator('a[href*="_switch_user"]').click();
+    const enter = await registered(page, { first_name: sample.name, last_name: sample.surname, email });
+    await enter.click();
 
     await page.goto('/payment', { waitUntil: 'networkidle' });
     await page.locator('[data-amount="1000"]').click();
@@ -74,13 +66,8 @@ test('[ACMS-US-0081] the customer tops up the balance', async ({ page }) => {
 });
 
 test('[ACMS-US-0082] the owner confirms the transfer', async ({ page }) => {
-    await page.goto('/admin/transfers', { waitUntil: 'networkidle' });
     const menu = page.locator('a.nav-item[href="/admin/transfers"]');
-    const credit = page.locator('.row-actions button');
-    await shot(page, 'transfers', [menu, card(page)], [menu.locator('.badge'), credit]);
-    await credit.click();
-    await page.locator('#confirm button[value="yes"]').click();
-    await expect(page.locator('.toast-success').first()).toContainText(sample.done);
+    await credited(page, (credit) => shot(page, 'transfers', [menu, card(page)], [menu.locator('.badge'), credit]));
 });
 
 test('[ACMS-US-0082] the owner changes the balance', async ({ page }) => {

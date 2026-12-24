@@ -2,7 +2,7 @@ const { spawn } = require('child_process');
 const { once } = require('events');
 const { join } = require('path');
 const { test, expect } = require('@playwright/test');
-const { language, card, section, configured, opened, saved, installed, scheduled, shot } = require('../../../../tests/browser/guide');
+const { language, card, section, configured, opened, saved, installed, scheduled, registered, shot } = require('../../../../tests/browser/guide');
 
 const sample = {
     en: { site: 'Clay House', name: 'Anna', surname: 'Smith', body: 'The studio is closed on Saturday. Your class moves to Sunday, January 17, at the same time.' },
@@ -52,14 +52,8 @@ test('[ACMS-US-0004] the owner connects Telegram', async ({ page }) => {
 });
 
 test('[ACMS-US-0002] the client chooses where the messages come', async ({ page }) => {
-    await page.goto('/admin/users');
-    await page.locator('.card-actions button').click();
-    const user = page.locator('#record');
-    for (const [name, value] of Object.entries({ first_name: sample.name, last_name: sample.surname, email: client })) {
-        await user.locator(`input[name="${name}"]`).fill(value);
-    }
-    await user.locator('button[type="submit"]').last().click();
-    await page.locator('a[href*="_switch_user"]').click();
+    const enter = await registered(page, { first_name: sample.name, last_name: sample.surname, email: client });
+    await enter.click();
 
     await page.goto('/profile?tab=contacts');
     const connect = page.locator('li', { hasText: 'Telegram' }).locator('a[href="/login/telegram"]').first();

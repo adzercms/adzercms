@@ -24,11 +24,27 @@ const created = async (page, { category, name, price }, seen = async () => {}) =
     return page.locator('form:has(textarea[name="description"])');
 };
 
-const described = async (page, form, description) => {
+const described = async (page, form, description, photo = path.join(__dirname, 'mug.jpg')) => {
     await form.locator('textarea[name="description"]').fill(description);
-    await form.locator('input[type="file"]').setInputFiles(path.join(__dirname, 'mug.jpg'));
+    await form.locator('[data-crop] input[type="file"]').setInputFiles(photo);
     await page.locator('#crop button[value="done"]').click();
     await expect(form.locator('input[name="_uploads[]"]')).toHaveCount(1);
 };
 
-module.exports = { created, described };
+const divided = async (form, variants) => {
+    for (const [at, [name, price]] of variants.entries()) {
+        await form.locator(`input[name="variants[${at}][name]"]`).fill(name);
+        await form.locator(`input[name="variants[${at}][price]"]`).fill(price);
+    }
+};
+
+const checkout = async (buyer, name) => {
+    await buyer.goto('/shop/cart', { waitUntil: 'networkidle' });
+    await buyer.locator('input[name="name"]').fill(name);
+    await buyer.locator('input[name="phone"]').fill('+7 900 000-00-00');
+    await buyer.locator('input[name="email"]').fill('anna@example.com');
+
+    return buyer.locator('form:has(input[name="phone"]) button[type="submit"]').last();
+};
+
+module.exports = { created, described, divided, checkout };

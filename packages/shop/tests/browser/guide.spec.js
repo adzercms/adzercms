@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { language, card, section, configured, opened, saved, installed, guest, shot } = require('../../../../tests/browser/guide');
-const { created, described } = require('./goods');
+const { created, described, divided, checkout } = require('./goods');
 
 const sample = {
     en: {
@@ -58,11 +58,7 @@ test('[ACMS-US-0042] the buyer places a test order', async ({ page, browser }) =
     const buyer = await guest(browser);
     await buyer.goto('/shop');
     await buyer.locator('.offer-card form button').click();
-    await buyer.goto('/shop/cart', { waitUntil: 'networkidle' });
-    await buyer.locator('input[name="name"]').fill(sample.buyer);
-    await buyer.locator('input[name="phone"]').fill('+7 900 000-00-00');
-    await buyer.locator('input[name="email"]').fill('anna@example.com');
-    const send = buyer.locator('form:has(input[name="phone"]) button[type="submit"]').last();
+    const send = await checkout(buyer, sample.buyer);
     await shot(buyer, 'checkout', [buyer.locator('.site-section-inner').filter({ has: send })], [send]);
     await send.click();
     await expect(buyer).toHaveURL(/\/order/);
@@ -89,10 +85,7 @@ test('[ACMS-US-0093] the owner counts the stock', async ({ page }) => {
 
 test('[ACMS-US-0043] the owner sells variants of a product', async ({ page, browser }) => {
     const form = await product(page);
-    for (const [at, name, price] of [[0, sample.small, '900'], [1, sample.large, '1200']]) {
-        await form.locator(`input[name="variants[${at}][name]"]`).fill(name);
-        await form.locator(`input[name="variants[${at}][price]"]`).fill(price);
-    }
+    await divided(form, [[sample.small, '900'], [sample.large, '1200']]);
     const variants = section(page, 'input[name="variants[0][name]"]');
     await shot(page, 'variants', [variants.locator('.section-head'), variants.locator('label:has(input[name="variants[1][name]"])')]);
     await saved(page, form);

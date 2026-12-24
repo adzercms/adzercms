@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { language, card, configured, opened, saved, installed, guest, shot } = require('../../../../tests/browser/guide');
+const { language, card, configured, opened, saved, installed, registered, guest, entered, shot } = require('../../../../tests/browser/guide');
 
 const sample = {
     en: {
@@ -67,20 +67,9 @@ test('[ACMS-US-0076] the owner writes an article', async ({ page, browser }) => 
 });
 
 test('[ACMS-US-0008] the client writes to the support', async ({ page, browser }) => {
-    const dialog = await record(page, '/admin/users');
-    await dialog.locator('input[name="last_name"]').fill(sample.surname);
-    await dialog.locator('input[name="first_name"]').fill(sample.name);
-    await dialog.locator('input[name="email"]').fill(client.email);
-    await dialog.locator('input[name="password"]').fill(client.password);
-    await dialog.locator('form[hx-post] button[type="submit"]').click();
-    await expect(page.locator('.toast-success').first()).toBeVisible();
+    await registered(page, { last_name: sample.surname, first_name: sample.name, ...client });
 
-    const writer = await guest(browser);
-    await writer.goto('/login');
-    await writer.locator('input[name="_username"]').fill(client.email);
-    await writer.locator('input[name="_password"]').fill(client.password);
-    await writer.locator('form:has(input[name="_password"]) button[type="submit"]').click();
-    await expect(writer).not.toHaveURL(/\/login/);
+    const writer = await entered(browser, client);
 
     await writer.goto('/support/new', { waitUntil: 'networkidle' });
     const form = writer.locator('form[enctype="multipart/form-data"]');

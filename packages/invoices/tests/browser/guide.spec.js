@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { language, card, configured, opened, saved, installed, scheduled, shot } = require('../../../../tests/browser/guide');
+const { language, card, configured, opened, saved, installed, scheduled, registered, shot } = require('../../../../tests/browser/guide');
 
 const sample = {
     en: {
@@ -98,11 +98,7 @@ test('[ACMS-US-0007] the owner fills in the requisites', async ({ page }) => {
 });
 
 test('[ACMS-US-0007] the owner issues an invoice', async ({ page }) => {
-    await page.goto('/admin/users');
-    await page.locator('.card-actions button').click();
-    const user = page.locator('#record');
-    await filled(user, { first_name: sample.name, last_name: sample.surname, email });
-    await user.locator('button[type="submit"]').last().click();
+    await registered(page, { first_name: sample.name, last_name: sample.surname, email });
     await page.locator('a[href$="tab=organizations"]').click();
     const organization = await added(page, { inn, kpp: '771201001', name: sample.client, address: sample.place });
     await organization.locator('button[type="submit"]').first().click();
