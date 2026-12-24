@@ -24,6 +24,7 @@ final readonly class Staging
     private const OPTIONS = ['--no-scripts', '--no-interaction', '--no-progress'];
     private const ENTRY_OPTIONS = ['--no-plugins', '--no-interaction'];
     private const MANIFEST = '/composer.json';
+    private const INSTALLED = '/vendor/composer/installed.json';
 
     public function __construct(
         private Tree $tree,
@@ -48,10 +49,38 @@ final readonly class Staging
     }
 
     /**
+     * @param list<string> $selected
+     *
+     * @return list<string>
+     */
+    public function orphaned(string $removed, array $selected): array
+    {
+        $manifest = self::decoded($this->tree->root.self::MANIFEST);
+        $requires = [];
+        foreach (self::section(self::decoded($this->tree->root.self::INSTALLED), 'packages') as $package) {
+            if (\is_array($package) && \is_string($package['name'] ?? null)) {
+                $requires[$package['name']] = array_keys(self::section($package, 'require'));
+            }
+        }
+
+        $held = [$removed => true];
+        $queue = [...array_keys(self::section($manifest, 'require')), ...array_keys(self::section($manifest, 'require-dev'))];
+        while (null !== $package = array_shift($queue)) {
+            if (!isset($held[$package])) {
+                $held[$package] = true;
+                array_push($queue, ...$requires[$package] ?? []);
+            }
+        }
+
+        return array_values(array_diff(array_intersect($selected, array_keys($requires)), array_keys($held)));
+    }
+
+    /**
      * @param list<string>          $command
      * @param array<string, string> $environment
+     * @param list<string>          $required
      */
-    public function compose(array $command, array $environment, ?string $required = null): Composition|string
+    public function compose(array $command, array $environment, array $required = []): Composition|string
     {
         $composer = $this->composer ?? (new ExecutableFinder())->find(self::COMPOSER);
         if (null === $composer) {
@@ -64,8 +93,8 @@ final readonly class Staging
         try {
             $this->copy();
             $this->enter($composer, $stage);
-            if (null !== $required) {
-                $this->execute([\PHP_BINARY, $composer, 'require', '--no-update', $required, ...self::OPTIONS], $stage, $environment);
+            if ([] !== $required) {
+                $this->execute([\PHP_BINARY, $composer, 'require', '--no-update', ...$required, ...self::OPTIONS], $stage, $environment);
             }
 
             return new Composition(
@@ -137,9 +166,8 @@ final readonly class Staging
 
     private function enter(string $composer, string $stage): void
     {
-        $manifest = json_decode((string) file_get_contents($stage.self::MANIFEST), true);
         $repositories = [];
-        foreach (\is_array($manifest) && \is_array($manifest['repositories'] ?? null) ? $manifest['repositories'] : [] as $key => $repository) {
+        foreach (self::section(self::decoded($stage.self::MANIFEST), 'repositories') as $key => $repository) {
             $repositories[\is_array($repository) && \is_string($repository['name'] ?? null) ? $repository['name'] : $key] = \is_array($repository) ? array_diff_key($repository, ['name' => true]) : $repository;
         }
         $entered = array_filter(array_keys($repositories), static fn (int|string $name): bool => Sources::entry((string) $name));
@@ -154,6 +182,24 @@ final readonly class Staging
         foreach ($entries as $name => $entry) {
             $this->execute([\PHP_BINARY, $composer, 'repo', 'add', $name, json_encode($entry, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES), '--append', ...self::ENTRY_OPTIONS], $stage);
         }
+    }
+
+    /** @return array<mixed> */
+    private static function decoded(string $file): array
+    {
+        $decoded = is_file($file) ? json_decode((string) file_get_contents($file), true) : [];
+
+        return \is_array($decoded) ? $decoded : [];
+    }
+
+    /**
+     * @param array<mixed> $document
+     *
+     * @return array<mixed>
+     */
+    private static function section(array $document, string $key): array
+    {
+        return \is_array($document[$key] ?? null) ? $document[$key] : [];
     }
 
     private function clean(): void

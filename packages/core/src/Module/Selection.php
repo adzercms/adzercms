@@ -126,6 +126,12 @@ final readonly class Selection
         return [$name => $value];
     }
 
+    /** @return list<string> */
+    public static function packages(): array
+    {
+        return array_map(static fn (Installed $module): string => $module->package, self::of(Registry::installed(), self::environment(...))->modules);
+    }
+
     public static function environment(string $name): string
     {
         return (string) ($_SERVER[$name] ?? $_ENV[$name] ?? '');

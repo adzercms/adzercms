@@ -29,9 +29,9 @@ final readonly class Execution
 
         return $this->outcome($this->operations->refusal($package, $action) ?? match ($action) {
             ModuleAction::Enable, ModuleAction::Disable => $this->toggle($operation),
-            ModuleAction::Install => $this->compose(self::updated($package), $package),
+            ModuleAction::Install => $this->compose(self::updated($package), [$package]),
             ModuleAction::Update => $this->compose(self::updated($package)),
-            ModuleAction::Remove => \is_string($selection = Selection::switched($package, false)) ? $selection : $this->compose(['remove', $package]),
+            ModuleAction::Remove => \is_string($selection = Selection::switched($package, false)) ? $selection : $this->compose(['remove', $package], $this->staging->orphaned($package, Selection::packages())),
             ModuleAction::Preview => $this->preview($package),
         });
     }
@@ -96,8 +96,11 @@ final readonly class Execution
         return ['update', $package, Registry::ENGINE.'*', '--with-dependencies'];
     }
 
-    /** @param list<string> $command */
-    private function compose(array $command, ?string $required = null): Composition|string
+    /**
+     * @param list<string> $command
+     * @param list<string> $required
+     */
+    private function compose(array $command, array $required = []): Composition|string
     {
         return $this->staging->compose($command, $this->sources->environment(), $required);
     }

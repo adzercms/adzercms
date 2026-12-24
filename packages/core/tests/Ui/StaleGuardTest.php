@@ -42,6 +42,12 @@ final class StaleGuardTest extends TestCase
         self::assertNull(self::guard(['mug/1' => self::opened($guard, $after)])->refusal($after));
     }
 
+    #[Group('ACMS-UI-0220')]
+    public function testSaveOutsideARequestHasNoFormToCheck(): void
+    {
+        self::assertNull((new StaleGuard(new RequestStack(), 'secret'))->refusal(new Stored('mug/1', ['name' => 'Mug'])));
+    }
+
     /** @param array<string, string> $sent */
     private static function guard(array $sent = []): StaleGuard
     {

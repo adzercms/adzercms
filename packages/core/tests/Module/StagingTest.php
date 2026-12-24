@@ -21,6 +21,17 @@ final class StagingTest extends KernelTestCase
 
     private const OWN = ['type' => 'path', 'url' => 'modules/*'];
 
+    private const REQUIRES = [
+        'acme/till' => ['acme/payments', 'acme/theme', 'acme/library'],
+        'acme/payments' => ['acme/ledger'],
+        'acme/ledger' => ['acme/payments'],
+        'acme/library' => [],
+        'acme/kit' => ['acme/theme'],
+        'acme/theme' => [],
+        'acme/probe' => ['acme/probed'],
+        'acme/probed' => [],
+    ];
+
     private string $tree;
 
     protected function setUp(): void
@@ -70,11 +81,24 @@ final class StagingTest extends KernelTestCase
         (new Filesystem())->dumpFile($this->tree.'/composer.json', $manifest);
         (new Filesystem())->dumpFile($this->tree.'/modules/widget/composer.json', json_encode(['name' => 'acme/widget', 'version' => '1.2.0'], \JSON_THROW_ON_ERROR));
 
-        $composition = (new Staging(new Tree($this->tree), $catalog, $this->tree.'/var/files'))->compose(['update', 'acme/widget'], [], 'acme/widget');
+        $composition = (new Staging(new Tree($this->tree), $catalog, $this->tree.'/var/files'))->compose(['update', 'acme/widget'], [], ['acme/widget']);
 
         self::assertInstanceOf(Composition::class, $composition);
         self::assertSame(['acme/widget' => '^1.2'], json_decode((string) file_get_contents($this->tree.'/var/stage/composer.json'), true, flags: \JSON_THROW_ON_ERROR)['require'] ?? null);
         self::assertSame($manifest, file_get_contents($this->tree.'/composer.json'));
+    }
+
+    #[Group('ACMS-CORE-1294')]
+    public function testSelectedModulesHeldOnlyByTheRemovedPackageAreNamed(): void
+    {
+        $files = new Filesystem();
+        $files->dumpFile($this->tree.'/composer.json', json_encode(['require' => ['acme/till' => '*', 'acme/kit' => '*'], 'require-dev' => ['acme/probe' => '*']], \JSON_THROW_ON_ERROR));
+        $files->dumpFile($this->tree.'/vendor/composer/installed.json', json_encode(['packages' => array_map(static fn (string $name, array $requires): array => ['name' => $name, 'require' => array_fill_keys($requires, '*')], array_keys(self::REQUIRES), self::REQUIRES)], \JSON_THROW_ON_ERROR));
+
+        self::assertSame(
+            ['acme/payments', 'acme/ledger'],
+            (new Staging(new Tree($this->tree), self::service(Catalog::class), $this->tree.'/var/files'))->orphaned('acme/till', ['acme/till', 'acme/payments', 'acme/ledger', 'acme/theme', 'acme/probed', 'acme/absent']),
+        );
     }
 
     /** @return iterable<string, array{\Closure(list<array<string, mixed>>): array<mixed>, bool}> */

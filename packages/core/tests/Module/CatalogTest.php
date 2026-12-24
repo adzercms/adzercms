@@ -341,6 +341,7 @@ final class CatalogTest extends SchemaTestCase
 
     /** @param list<string> $unavailable */
     #[Group('ACMS-CORE-1256')]
+    #[Group('ACMS-CORE-1295')]
     #[DataProvider('orders')]
     public function testJobOrdersOperationByCatalogTakenAnew(ModuleAction $action, string $package, bool $newer, array $unavailable, bool $filed, ?string $refusal): void
     {
@@ -365,6 +366,7 @@ final class CatalogTest extends SchemaTestCase
         yield 'nothing is newer' => [ModuleAction::Update, 'adzercms/admin', false, [], false, null];
         yield 'nothing is newer, a source is unavailable' => [ModuleAction::Update, 'adzercms/admin', false, [self::OWN], false, 'The module source does not answer: '.self::OWN];
         yield 'package is offered' => [ModuleAction::Install, 'acme/own', false, [], true, null];
+        yield 'package is installed, its module is not selected' => [ModuleAction::Install, 'adzercms/sms-pilot', false, [], true, null];
         yield 'source of the package is unavailable' => [ModuleAction::Install, 'acme/own', false, [self::OWN], false, 'The module source does not answer: '.self::OWN];
     }
 
