@@ -63,7 +63,7 @@ With the DaData service you enter the INN, and the site finds the name, the addr
 
 1. Install "DaData" in "Extensions".
 2. Open "Settings", choose "DaData" and get the key by the steps in "Getting access".
-3. Enter the key and save.
+3. Turn on "Active", enter the key and press "Save".
 
 ## Mark payments by the bank statement
 
