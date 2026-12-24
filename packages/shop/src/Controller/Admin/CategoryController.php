@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Shop\Controller\Admin;
 
 use AdzerCMS\Core\Account\Role;
+use AdzerCMS\Core\Site\RecordLanguages;
 use AdzerCMS\Core\Ui\Back;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\Fragment;
@@ -29,8 +30,11 @@ final class CategoryController extends AbstractController
 {
     private const LIST = ProductTabs::CATEGORIES;
 
-    public function __construct(private readonly Categories $categories, private readonly CategoryEditor $editor)
-    {
+    public function __construct(
+        private readonly Categories $categories,
+        private readonly CategoryEditor $editor,
+        private readonly RecordLanguages $languages,
+    ) {
     }
 
     #[Route('', name: self::LIST, methods: ['GET'])]
@@ -81,7 +85,7 @@ final class CategoryController extends AbstractController
         $refusals = [];
 
         if ($request->isMethod('POST')) {
-            $form = CategoryForm::sent($category, $this->categories->all(), $request);
+            $form = CategoryForm::sent($category, $this->categories->all(), $request, $this->languages);
             $saved = $this->editor->save($form);
             if ($saved instanceof Category) {
                 $this->addFlash('success', t('shop.flash.category_saved', ['name' => $saved->getName()]));

@@ -6,6 +6,8 @@ namespace AdzerCMS\Shop\Form;
 
 use AdzerCMS\Core\Photo\SentPhotos;
 use AdzerCMS\Core\Setting\Toggle;
+use AdzerCMS\Core\Site\RecordLanguages;
+use AdzerCMS\Core\Site\TranslatedRecord;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Shop\Entity\Category;
 use AdzerCMS\Shop\Entity\Photo;
@@ -13,7 +15,11 @@ use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Entity\Variant;
 use Symfony\Component\HttpFoundation\Request;
 
-/** @phpstan-type Row array{id: string, name: string, price: string} */
+/**
+ * @phpstan-import-type Translations from TranslatedRecord
+ *
+ * @phpstan-type Row array{id: string, name: string, price: string, translations?: Translations}
+ */
 final readonly class ProductForm
 {
     use SectionInput;
@@ -21,7 +27,10 @@ final readonly class ProductForm
     public const string PHOTOS = 'photos';
     private const int BLANK = 3;
 
-    /** @param array<int, Row> $variants */
+    /**
+     * @param array<int, Row> $variants
+     * @param Translations    $translations
+     */
     public function __construct(
         public Product $product,
         public ?Category $category,
@@ -31,6 +40,7 @@ final readonly class ProductForm
         public array $variants,
         public bool $active,
         public SentPhotos $photos = new SentPhotos(),
+        public array $translations = [],
         private ?Request $request = null,
     ) {
     }
@@ -43,13 +53,14 @@ final readonly class ProductForm
             $product->getName(),
             (string) $product->getDescription(),
             (string) $product->getPrice(),
-            array_map(static fn (Variant $variant): array => ['id' => (string) $variant->getId(), 'name' => $variant->getName(), 'price' => $variant->getPrice()], $product->getVariants()),
+            array_map(static fn (Variant $variant): array => ['id' => (string) $variant->getId(), 'name' => $variant->getName(), 'price' => $variant->getPrice(), 'translations' => $variant->getTranslations()], $product->getVariants()),
             $product->isActive(),
             new SentPhotos(self::files($product)),
+            $product->getTranslations(),
         );
     }
 
-    public static function sent(Product $product, ?Category $category, Request $request): self
+    public static function sent(Product $product, ?Category $category, Request $request, RecordLanguages $languages): self
     {
         $input = $request->request;
         $variants = [];
@@ -59,7 +70,7 @@ final readonly class ProductForm
                 $row[$name] = \is_string($value) ? trim($value) : '';
             }
             if ('' !== $row['name'].$row['price']) {
-                $variants[(int) $index] = $row;
+                $variants[(int) $index] = $row + ['translations' => $languages->sent(Variant::class, $sent[RecordLanguages::FIELD] ?? null)];
             }
         }
 
@@ -72,6 +83,7 @@ final readonly class ProductForm
             $variants,
             Toggle::On === Toggle::tryFrom($input->getString('active')),
             SentPhotos::of($request, self::PHOTOS, self::files($product)),
+            $languages->sent(Product::class, $input->all()[RecordLanguages::FIELD] ?? null),
             $request,
         );
     }
@@ -79,9 +91,9 @@ final readonly class ProductForm
     /** @return list<mixed> */
     public function values(): array
     {
-        $variants = array_map(static fn (array $row): array => [$row['id'], $row['name'], Money::parse($row['price'])], $this->variants);
+        $variants = array_map(static fn (array $row): array => [$row['id'], $row['name'], Money::parse($row['price']), $row['translations'] ?? []], $this->variants);
 
-        return [$this->category?->getId(), $this->name, $this->description, Money::parse($this->price), $variants, $this->active, $this->photos->kept];
+        return [$this->category?->getId(), $this->name, $this->description, Money::parse($this->price), $variants, $this->active, $this->photos->kept, $this->translations];
     }
 
     /** @return list<string> */

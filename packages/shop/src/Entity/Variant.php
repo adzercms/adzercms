@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop\Entity;
 
+use AdzerCMS\Core\Site\TranslatedRecord;
+use AdzerCMS\Core\Site\TranslatedTexts;
 use AdzerCMS\Core\Ui\Money;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -11,8 +13,10 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity]
 #[ORM\Table(name: 'shop_variant')]
 #[ORM\Index(name: 'idx_shop_variant_product', columns: ['product_id'])]
-class Variant
+class Variant implements TranslatedRecord
 {
+    use TranslatedTexts;
+
     public const int NAME = 64;
 
     #[ORM\Id]
@@ -36,6 +40,11 @@ class Variant
     ) {
     }
 
+    public static function translated(): array
+    {
+        return ['name' => self::NAME];
+    }
+
     public function getId(): ?int
     {
         return $this->id;
@@ -48,7 +57,7 @@ class Variant
 
     public function getName(): string
     {
-        return $this->name;
+        return $this->translation('name') ?? $this->name;
     }
 
     public function getPrice(): string

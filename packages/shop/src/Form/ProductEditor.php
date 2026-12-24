@@ -6,6 +6,7 @@ namespace AdzerCMS\Shop\Form;
 
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Photo\Photos;
+use AdzerCMS\Core\Site\RecordLanguages;
 use AdzerCMS\Core\Ui\GuardedSave;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Core\Ui\Order;
@@ -33,6 +34,7 @@ final readonly class ProductEditor
         private EntityManagerInterface $em,
         private Photos $photos,
         private ProductSections $sections,
+        private RecordLanguages $languages,
         private GuardedSave $saves,
         private Prices $prices,
     ) {
@@ -107,6 +109,7 @@ final readonly class ProductEditor
         $rows = [];
         $broken = [];
         foreach ($form->variants as $index => $row) {
+            $broken += $this->languages->refusals(Variant::class, $row['translations'] ?? [], self::VARIANT.$index);
             $amount = self::amount($row['price']);
             if ('' === $row['name'] || mb_strlen($row['name']) > Variant::NAME || null === $amount) {
                 $broken[self::VARIANT.$index] = new Refusal(t('shop.refusal.variant', ['limit' => Variant::NAME]));
@@ -124,7 +127,7 @@ final readonly class ProductEditor
                 default => null,
             },
             self::PHOTOS => Photos::refusal($form->photos->added),
-        ]) + $broken] + $this->sections->check($form));
+        ]) + $broken + $this->languages->refusals(Product::class, $form->translations)] + $this->sections->check($form));
         if ([] !== $refusals || null === $form->category) {
             return $refusals;
         }
@@ -149,7 +152,11 @@ final readonly class ProductEditor
         }
         $this->em->persist($product);
         $product->change($category, $form->name, '' === $form->description ? null : $form->description, $form->active);
+        $product->translate($form->translations);
         $variants = $product->vary($price, $rows);
+        foreach ($variants as $index => $variant) {
+            $variant->translate($form->variants[$index]['translations'] ?? []);
+        }
         foreach ($form->photos->added as $photo) {
             $product->show($this->photos->store($photo, Photo::PLACE, Photo::SIDE));
         }

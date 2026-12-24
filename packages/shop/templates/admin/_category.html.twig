@@ -12,10 +12,12 @@
                 <input type="text" name="name" value="{{ form.name }}" maxlength="{{ constant('AdzerCMS\\Shop\\Entity\\Category::NAME') }}" required>
                 {{ refusal.of(own, constant('AdzerCMS\\Shop\\Categories::NAME')) }}
             </label>
+            {% include '@Theme/_translations.html.twig' with {field: 'name', label: 'shop.column.name', limit: constant('AdzerCMS\\Shop\\Entity\\Category::NAME'), translations: form.translations, refusals: own} only %}
             <label class="field-wide">{{ 'shop.field.short_name'|trans }} {{ hint('shop.field.short_name_hint'|trans) }}
                 <input type="text" name="short" value="{{ form.shortName }}" maxlength="{{ constant('AdzerCMS\\Shop\\Entity\\Category::SHORT') }}">
                 {{ refusal.of(own, constant('AdzerCMS\\Shop\\Categories::SHORT')) }}
             </label>
+            {% include '@Theme/_translations.html.twig' with {field: 'shortName', label: 'shop.field.short_name', limit: constant('AdzerCMS\\Shop\\Entity\\Category::SHORT'), translations: form.translations, refusals: own} only %}
             <label class="field-wide">{{ 'shop.field.parent'|trans }}
                 <select name="parent">
                     <option value="">{{ 'shop.category.top'|trans }}</option>

@@ -6,6 +6,7 @@ namespace AdzerCMS\Shop\Controller\Admin;
 
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Account\Role;
+use AdzerCMS\Core\Site\RecordLanguages;
 use AdzerCMS\Core\Ui\Back;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\Filter;
@@ -41,6 +42,7 @@ final class ProductController extends AbstractController
         private readonly ProductEditor $editor,
         private readonly ProductSections $sections,
         private readonly ProductTabs $tabs,
+        private readonly RecordLanguages $languages,
     ) {
     }
 
@@ -109,7 +111,7 @@ final class ProductController extends AbstractController
             return $this->page(ProductForm::stored($product), []);
         }
 
-        $form = ProductForm::sent($product, $this->chosen($request), $request);
+        $form = ProductForm::sent($product, $this->chosen($request), $request, $this->languages);
         $refusals = $this->editor->save($form);
         if ([] !== $refusals) {
             return $this->page($form, $refusals);
@@ -122,7 +124,7 @@ final class ProductController extends AbstractController
     #[Route('/{id}/sections', name: 'admin_shop_product_sections', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function sections(Product $product, Request $request): Response
     {
-        return $this->render('@Shop/admin/_sections.html.twig', ['panels' => $this->sections->panels(ProductForm::sent($product, $this->chosen($request), $request)), 'refusals' => []]);
+        return $this->render('@Shop/admin/_sections.html.twig', ['panels' => $this->sections->panels(ProductForm::sent($product, $this->chosen($request), $request, $this->languages)), 'refusals' => []]);
     }
 
     #[Route('/{id}/drop', name: 'admin_shop_product_drop', requirements: ['id' => '\d+'], methods: ['POST'])]

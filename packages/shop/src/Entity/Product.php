@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop\Entity;
 
+use AdzerCMS\Core\Site\TranslatedRecord;
+use AdzerCMS\Core\Site\TranslatedTexts;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Core\Ui\Placed;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -16,8 +18,10 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(name: 'idx_shop_product_category', columns: ['category_id'])]
 #[ORM\Index(name: 'idx_shop_product_active_position', columns: ['active', 'position'])]
 #[ORM\Index(name: 'idx_shop_product_active_lowest', columns: ['active', 'lowest'])]
-class Product implements Placed
+class Product implements Placed, TranslatedRecord
 {
+    use TranslatedTexts;
+
     public const int NAME = 190;
 
     #[ORM\Id]
@@ -67,6 +71,11 @@ class Product implements Placed
         $this->photos = new ArrayCollection();
     }
 
+    public static function translated(): array
+    {
+        return ['name' => self::NAME, 'description' => null];
+    }
+
     public function getId(): ?int
     {
         return $this->id;
@@ -79,12 +88,12 @@ class Product implements Placed
 
     public function getName(): string
     {
-        return $this->name;
+        return $this->translation('name') ?? $this->name;
     }
 
     public function getDescription(): ?string
     {
-        return $this->description;
+        return $this->translation('description') ?? $this->description;
     }
 
     public function getPrice(): ?string

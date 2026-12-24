@@ -553,6 +553,12 @@
         <target>Не сохранено: запись изменили после открытия этой формы. Откройте её заново и повторите правку</target>
       </segment>
     </unit>
+    <unit id="core.form.translation">
+      <segment>
+        <source>core.form.translation</source>
+        <target>Перевод — до {limit} знаков</target>
+      </segment>
+    </unit>
     <unit id="core.image.size">
       <segment>
         <source>core.image.size</source>

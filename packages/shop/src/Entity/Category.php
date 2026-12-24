@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop\Entity;
 
+use AdzerCMS\Core\Site\TranslatedRecord;
+use AdzerCMS\Core\Site\TranslatedTexts;
 use AdzerCMS\Core\Ui\Placed;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -11,8 +13,10 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'shop_category')]
 #[ORM\Index(name: 'idx_shop_category_position', columns: ['position'])]
 #[ORM\Index(name: 'idx_shop_category_parent', columns: ['parent_id'])]
-class Category implements Placed
+class Category implements Placed, TranslatedRecord
 {
+    use TranslatedTexts;
+
     public const int NAME = 190;
     public const int SHORT = 60;
 
@@ -36,6 +40,11 @@ class Category implements Placed
     ) {
     }
 
+    public static function translated(): array
+    {
+        return ['name' => self::NAME, 'shortName' => self::SHORT];
+    }
+
     public function getId(): ?int
     {
         return $this->id;
@@ -43,17 +52,17 @@ class Category implements Placed
 
     public function getName(): string
     {
-        return $this->name;
+        return $this->translation('name') ?? $this->name;
     }
 
     public function getShortName(): ?string
     {
-        return $this->shortName;
+        return $this->translation('shortName') ?? $this->shortName;
     }
 
     public function label(): string
     {
-        return $this->shortName ?? $this->name;
+        return $this->translation('shortName') ?? $this->translation('name') ?? $this->shortName ?? $this->name;
     }
 
     public function getParent(): ?self
@@ -74,7 +83,7 @@ class Category implements Placed
 
     public function title(): string
     {
-        return implode(self::STEP, array_map(static fn (self $step): string => $step->name, $this->path()));
+        return implode(self::STEP, array_map(static fn (self $step): string => $step->getName(), $this->path()));
     }
 
     public function within(self $branch): bool

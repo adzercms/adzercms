@@ -27,6 +27,7 @@
                 <input type="text" name="name" value="{{ form.name }}" maxlength="{{ constant('AdzerCMS\\Shop\\Entity\\Product::NAME') }}" required>
                 {{ refusal.of(own, constant('AdzerCMS\\Shop\\Form\\ProductEditor::NAME')) }}
             </label>
+            {% include '@Theme/_translations.html.twig' with {field: 'name', label: 'shop.column.name', limit: constant('AdzerCMS\\Shop\\Entity\\Product::NAME'), translations: form.translations, refusals: own} only %}
             <label>{{ 'shop.column.price'|trans }}
                 <input type="text" name="price" value="{{ form.price|plain }}" inputmode="decimal">
                 {{ refusal.of(own, constant('AdzerCMS\\Shop\\Form\\ProductEditor::PRICE')) }}
@@ -34,6 +35,7 @@
             <label class="field-wide">{{ 'shop.field.description'|trans }}
                 <textarea name="description" rows="6">{{ form.description }}</textarea>
             </label>
+            {% include '@Theme/_translations.html.twig' with {field: 'description', label: 'shop.field.description', rows: 6, translations: form.translations, refusals: own} only %}
             <div class="field-wide">{% include '@Theme/_check.html.twig' with {name: 'active', on: form.active, label: 'core.state.active'|trans} only %}</div>
         </div>
     </div>
@@ -47,6 +49,15 @@
                     <input type="text" name="variants[{{ index }}][name]" value="{{ row.name }}" maxlength="{{ constant('AdzerCMS\\Shop\\Entity\\Variant::NAME') }}">
                     {{ refusal.of(own, constant('AdzerCMS\\Shop\\Form\\ProductEditor::VARIANT') ~ index) }}
                 </label>
+                {% include '@Theme/_translations.html.twig' with {
+                    field: 'name',
+                    label: 'shop.field.variant',
+                    limit: constant('AdzerCMS\\Shop\\Entity\\Variant::NAME'),
+                    name: 'variants[' ~ index ~ '][' ~ constant('AdzerCMS\\Core\\Site\\RecordLanguages::FIELD') ~ ']',
+                    place: constant('AdzerCMS\\Shop\\Form\\ProductEditor::VARIANT') ~ index,
+                    translations: row.translations ?? {},
+                    refusals: own,
+                } only %}
                 <label>{{ 'shop.field.variant_price'|trans }}
                     <input type="text" name="variants[{{ index }}][price]" value="{{ row.price|plain }}" inputmode="decimal">
                 </label>

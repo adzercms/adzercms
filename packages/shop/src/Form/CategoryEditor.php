@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Shop\Form;
 
 use AdzerCMS\Contracts\Refusal;
+use AdzerCMS\Core\Site\RecordLanguages;
 use AdzerCMS\Core\Ui\GuardedSave;
 use AdzerCMS\Core\Ui\StaleGuard;
 use AdzerCMS\Core\Ui\Stored;
@@ -26,6 +27,7 @@ final readonly class CategoryEditor
         private iterable $sections,
         private GuardedSave $saves,
         private Prices $prices,
+        private RecordLanguages $languages,
     ) {
     }
 
@@ -68,7 +70,7 @@ final readonly class CategoryEditor
     /** @return Category|array<string, array<string, Refusal>> */
     private function apply(CategoryForm $form): Category|array
     {
-        $refusals = [self::OWN => $this->categories->check($form->category, $form->name, $form->parent, $form->shortName)];
+        $refusals = [self::OWN => $this->categories->check($form->category, $form->name, $form->parent, $form->shortName) + $this->languages->refusals(Category::class, $form->translations)];
         foreach ($this->sections as $section) {
             $refusals[$section->key()] = $section->check($form);
         }
@@ -79,6 +81,7 @@ final readonly class CategoryEditor
 
         $moved = null !== $form->category && $form->category->getParent() !== $form->parent;
         $category = $this->categories->store($form->category, $form->name, $form->parent, $form->shortName);
+        $category->translate($form->translations);
         foreach ($this->sections as $section) {
             $section->save($form, $category);
         }

@@ -553,6 +553,12 @@
         <target>Not saved: the record was changed after this form was opened. Open it again and repeat your edit</target>
       </segment>
     </unit>
+    <unit id="core.form.translation">
+      <segment>
+        <source>core.form.translation</source>
+        <target>Keep the translation within {limit} characters</target>
+      </segment>
+    </unit>
     <unit id="core.image.size">
       <segment>
         <source>core.image.size</source>

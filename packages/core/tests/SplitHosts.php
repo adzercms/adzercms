@@ -7,7 +7,7 @@ namespace AdzerCMS\Core\Tests;
 trait SplitHosts
 {
     private const SITE = 'http://site.localhost';
-    private const CABINET = 'http://localhost';
+    protected const CABINET = 'http://localhost';
     protected const ALIAS = 'http://alias.localhost';
     protected const ZONE = 'http://en.localhost';
     private const HOSTS = [

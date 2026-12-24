@@ -732,6 +732,67 @@ foreach ($this->platform->getAlterTableSQL($this->sm->createComparator()->compar
 - Change only the tables of your own module, the hook checks this too. If you move a table to another module that yours requires, write the migration in your module and name the file in `ADZERCMS_MIGRATION_HANDOVER`
 - You may rename the namespace of a module or move a migration to another module. The site recognizes the migration by its number and doesn't run it twice, so keep the number
 
+## Translate the texts of a record
+
+Suppose the site also opens in English at an address of its own from [`SITE_ZONES`](../installation.md#environment). The administrator should be able to type the note of a short day in English, and visitors of the English address should see that text.
+
+Name the texts to translate in the entity. `TranslatedRecord` and `TranslatedTexts` are in `AdzerCMS\Core\Site`:
+
+```php
+class ShortDay implements TranslatedRecord
+{
+    use TranslatedTexts;
+
+    public const NOTE = 255;
+
+    public static function translated(): array
+    {
+        return ['note' => self::NOTE];
+    }
+
+    public function getNote(): ?string
+    {
+        return $this->translation('note') ?? $this->note;
+    }
+```
+
+`translated()` returns the names of the texts and the longest length of each, `null` if a text may be of any length. `translation()` returns the text in the language of the address the visitor is on, or `null` if nobody has translated it yet.
+
+The translations are kept in the `translations` column of the same table. Add it with a migration:
+
+```php
+->addColumn(Column::editor()->setUnquotedName('translations')->setTypeName(Types::JSON)->setNotNull(false)->create())
+```
+
+In the form, put the fields for the translations right after the note:
+
+```twig
+{% include '@Theme/_translations.html.twig' with {
+    field: 'note',
+    label: 'hours.short_day.note',
+    limit: constant('Acme\\Hours\\Entity\\ShortDay::NOTE'),
+    translations: record ? record.translations : {},
+} only %}
+```
+
+And save what the administrator has typed. `$languages` is the `AdzerCMS\Core\Site\RecordLanguages` service:
+
+```php
+$translations = $languages->sent(ShortDay::class, $request->request->all()['translations'] ?? null);
+$refusals = $languages->refusals(ShortDay::class, $translations);
+if ([] === $refusals) {
+    $record->translate($translations);
+}
+```
+
+Now the form asks for the note twice, in the language of the site and in English. The admin panel always shows the note itself, only the visitors of the English address see the translation.
+
+- The fields appear only if one of the addresses in `SITE_ZONES` has a language other than the site
+- `rows: 6` instead of `limit` draws a large field, for a long text
+- `refusals()` finds translations that are too long. Pass its answer to the template as `refusals`, and the administrator sees the reason under the field
+- Add `$record->getTranslations()` to the values of `Stored`. Otherwise two administrators who edit the same day can erase each other's translation
+- Read the texts with the methods of the entity. A query that selects the column itself, such as `SELECT d.note`, returns the note without a translation
+
 ## Run code on a schedule
 
 Days that have passed are of no use in the table. Delete them every night with a console command, `modules/hours/src/Command/ShortDaysCommand.php`:

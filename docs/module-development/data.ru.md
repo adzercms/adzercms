@@ -732,6 +732,67 @@ foreach ($this->platform->getAlterTableSQL($this->sm->createComparator()->compar
 - Меняйте только таблицы своего модуля, это хук тоже проверяет. Если вы передаёте таблицу другому модулю, без которого ваш не работает, напишите миграцию в своём модуле и назовите файл в `ADZERCMS_MIGRATION_HANDOVER`
 - Пространство имён модуля можно переименовать, а миграцию — перенести в другой модуль. Сайт узнает миграцию по номеру и не выполнит её второй раз, поэтому номер не меняйте
 
+## Переведите тексты записи
+
+Допустим, сайт открывается ещё и на английском, по своему адресу из [`SITE_ZONES`](../installation.ru.md#окружение). Администратору нужно вписать пояснение к сокращённому дню и по-английски, чтобы его увидели посетители английского адреса.
+
+Назовите в сущности тексты, которые нужно переводить. `TranslatedRecord` и `TranslatedTexts` лежат в `AdzerCMS\Core\Site`:
+
+```php
+class ShortDay implements TranslatedRecord
+{
+    use TranslatedTexts;
+
+    public const NOTE = 255;
+
+    public static function translated(): array
+    {
+        return ['note' => self::NOTE];
+    }
+
+    public function getNote(): ?string
+    {
+        return $this->translation('note') ?? $this->note;
+    }
+```
+
+`translated()` возвращает имена текстов и наибольшую длину каждого, `null` — если длина любая. `translation()` возвращает текст на языке того адреса, на котором находится посетитель, или `null`, если перевода ещё нет.
+
+Переводы хранятся в колонке `translations` той же таблицы. Добавьте её миграцией:
+
+```php
+->addColumn(Column::editor()->setUnquotedName('translations')->setTypeName(Types::JSON)->setNotNull(false)->create())
+```
+
+В форме поставьте поля перевода сразу после пояснения:
+
+```twig
+{% include '@Theme/_translations.html.twig' with {
+    field: 'note',
+    label: 'hours.short_day.note',
+    limit: constant('Acme\\Hours\\Entity\\ShortDay::NOTE'),
+    translations: record ? record.translations : {},
+} only %}
+```
+
+И сохраните то, что ввёл администратор. `$languages` — сервис `AdzerCMS\Core\Site\RecordLanguages`:
+
+```php
+$translations = $languages->sent(ShortDay::class, $request->request->all()['translations'] ?? null);
+$refusals = $languages->refusals(ShortDay::class, $translations);
+if ([] === $refusals) {
+    $record->translate($translations);
+}
+```
+
+Теперь форма спрашивает пояснение дважды: на языке сайта и на английском. Админка всегда показывает само пояснение, перевод видят только посетители английского адреса.
+
+- Поля появляются, только если у какого-то адреса из `SITE_ZONES` язык не такой, как у сайта
+- Аргумент `rows: 6` вместо `limit` рисует большое поле, для длинного текста
+- `refusals()` находит слишком длинные переводы. Передайте её ответ в шаблон как `refusals`, и администратор увидит причину под полем
+- Добавьте `$record->getTranslations()` в значения `Stored`. Иначе два администратора, которые правят один день, сотрут переводы друг друга
+- Читайте тексты методами сущности. Запрос, который выбирает саму колонку, например `SELECT d.note`, вернёт пояснение без перевода
+
 ## Выполняйте код по расписанию
 
 Прошедшие дни в таблице не нужны. Пусть их каждую ночь удаляет консольная команда, `modules/hours/src/Command/ShortDaysCommand.php`:
