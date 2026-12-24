@@ -1,0 +1,2 @@
+<input type="hidden" name="selected" value="0"{% if form is defined %} form="{{ form }}"{% endif %}>
+<input type="checkbox" name="selected" value="1"{% if form is defined %} form="{{ form }}"{% endif %}{% if label is defined %} aria-label="{{ label }}"{% endif %} {{ on ? 'checked' }}>

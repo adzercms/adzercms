@@ -13,6 +13,7 @@ use AdzerCMS\Shop\Cart;
 use AdzerCMS\Shop\Controller\StorefrontController;
 use AdzerCMS\Shop\Entity\Category;
 use AdzerCMS\Shop\Entity\Product;
+use AdzerCMS\Shop\Entity\Variant;
 use AdzerCMS\Shop\Place\Places;
 use AdzerCMS\Shop\Products;
 use AdzerCMS\Shop\Tests\Fixture\Buttons;
@@ -345,6 +346,33 @@ final class StorefrontTest extends ShopTestCase
         self::assertSame([['Низкая', '', self::sum('300'), '5', self::sum('1500')]], $this->lines());
     }
 
+    #[Group('ACMS-SHOP-0320')]
+    #[Group('ACMS-US-0042')]
+    public function testUnselectedLineStaysOutOfTheTotalsAndOfTheRemovalAtOnce(): void
+    {
+        $low = $this->product($this->mugs, 'Низкая', '300');
+        $tall = $this->product($this->mugs, 'Высокая', null, ['250 мл' => '450', '400 мл' => '590.50']);
+        [$small, $large] = array_map(static fn (Variant $variant): string => (string) $variant->getId(), $tall->getVariants());
+        $this->post(self::CART, ['product' => (string) $low->getId(), 'quantity' => '2']);
+        $this->post(self::CART, ['product' => (string) $tall->getId(), 'variant' => $small]);
+        $this->assertSelected(['Низкая', 'Высокая'], 3, '1050');
+
+        $this->post(self::CHANGE, ['line' => $tall->getId().'.'.$small, 'quantity' => '1', 'selected' => '0']);
+        $this->assertSelected(['Низкая'], 2, '600');
+        $this->post(self::CHANGE, ['line' => $tall->getId().'.'.$small, 'quantity' => '1', 'variant' => $large]);
+        $this->assertSelected(['Низкая'], 2, '600', 'another variant keeps the choice');
+        $this->post(self::CART, ['product' => (string) $tall->getId(), 'variant' => $large]);
+        $this->assertSelected(['Низкая', 'Высокая'], 4, '1781', 'the product added once more is wanted');
+
+        $this->post(self::CHANGE, ['selected' => '0']);
+        $this->assertSelected([], 0, '0');
+        $this->post(self::CHANGE, ['selected' => '1']);
+        $this->post(self::CHANGE, ['line' => (string) $low->getId(), 'quantity' => '2', 'selected' => '0']);
+        $this->post(self::CHANGE, ['quantity' => '0']);
+        self::assertSame(self::phrase('shop.flash.dropped', ['count' => 2]), self::toast($this->client->followRedirect(), 'success'));
+        self::assertSame([['Низкая', '', self::sum('300'), '2', self::sum('600')]], $this->lines());
+    }
+
     #[Group('ACMS-SHOP-0009')]
     #[Group('ACMS-US-0042')]
     #[DataProvider('refusedAdditions')]
@@ -489,6 +517,14 @@ final class StorefrontTest extends ShopTestCase
             (string) $line->filter('input[name="quantity"][type="number"]')->attr('value'),
             $line->filter('td')->eq(3)->text(),
         ]);
+    }
+
+    /** @param list<string> $names */
+    private function assertSelected(array $names, int $count, string $sum, string $message = ''): void
+    {
+        $page = $this->arrive(self::CART);
+        self::assertSame($names, $page->filter('tbody tr')->reduce(static fn (Crawler $line): bool => 1 === $line->filter('[name="selected"][checked]')->count())->each(static fn (Crawler $line): string => $line->filter('td a')->text()), $message);
+        self::assertSame([self::phrase('shop.cart.goods', ['count' => $count]), self::sum($sum)], $page->filter('tfoot tr')->first()->filter('th')->slice(0, 2)->each(static fn (Crawler $cell): string => $cell->text()), $message);
     }
 
     private static function sum(string $amount): string

@@ -65,24 +65,19 @@
                     {% for reason in closed %}
                         <p class="flash flash-warning">{{ refusal.linked(reason) }}</p>
                     {% else %}
-                        {% if payments|length > 1 %}
-                            <fieldset class="choices">
-                                <legend>{{ 'shop.field.payment'|trans }}</legend>
-                                {% for payment in payments %}
-                                    <label><input type="radio" name="payment" value="{{ payment.value }}" {{ (input.payment ?? payments|first.value) == payment.value ? 'checked' }}> <span>{{ payment.choice.label|trans }}</span></label>
-                                {% endfor %}
-                                {{ refusal.of(refusals, 'payment') }}
-                            </fieldset>
-                        {% else %}
-                            <p class="muted">{{ 'shop.order.payment_only'|trans({method: (payments|first).choice.label|trans}) }}</p>
+                        <fieldset class="choices">
+                            <legend>{{ 'shop.field.payment'|trans }}</legend>
+                            {% for payment in payments %}
+                                <label>{% if payments|length > 1 %}<input type="radio" name="payment" value="{{ payment.value }}" {{ (input.payment ?? payments|first.value) == payment.value ? 'checked' }}>{% endif %} <span>{{ payment.choice.label|trans }}</span></label>
+                            {% endfor %}
+                            {% for reason in unavailable|filter(reason => reason != (refusals.payment ?? null)) %}<p class="muted">{{ refusal.linked(reason) }}</p>{% endfor %}
                             {{ refusal.of(refusals, 'payment') }}
-                        {% endif %}
+                        </fieldset>
                         {% for payment in payments|filter(payment => payment.choice.template) %}
                             <div class="fields" {% if payments|length > 1 %}data-when="payment={{ payment.value }}"{% endif %}>
                                 {% include payment.choice.template with payment.choice.context|merge({refusals: refusals.fields ?? {}}) only %}
                             </div>
                         {% endfor %}
-                        {% for reason in unavailable|filter(reason => reason != (refusals.payment ?? null)) %}<p class="muted">{{ refusal.linked(reason) }}</p>{% endfor %}
                     {% endfor %}
                 </div>
                 <div class="fields">

@@ -90,7 +90,7 @@ Products without "Track the quantity" are sold without a limit. If you uncheck i
 ## What the buyer sees
 
 1. The buyer chooses a product and presses "Add to cart".
-2. In the cart the buyer changes the quantity and the variant, types a name and a phone number, and chooses how to receive the order and how to pay. The buyer doesn't have to sign in.
+2. In the cart the buyer changes the quantity and the variant, types a name and a phone number, and chooses how to receive the order and how to pay. The buyer doesn't have to sign in. A product can be unchecked: it stays in the cart and doesn't get into this order.
 3. The buyer presses "Place the order" and gets to the page of the order. With online payment, the payment opens first.
 
 If the buyer has given an email address, the site sends a letter with a link to the page of the order, and writes again when the order is paid or cancelled. For the letters to go out, set up the mail server in "Settings", "Mail and notices".

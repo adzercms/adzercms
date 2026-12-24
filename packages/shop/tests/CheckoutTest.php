@@ -88,6 +88,30 @@ final class CheckoutTest extends ShopTestCase
         self::assertSame(self::phrase('shop.cart.empty'), $this->arrive(self::CART)->filter('.empty-state')->text());
     }
 
+    #[Group('ACMS-SHOP-0015')]
+    #[Group('ACMS-SHOP-0320')]
+    #[Group('ACMS-US-0042')]
+    public function testOrderTakesTheSelectedLinesAndLeavesTheRestInTheCart(): void
+    {
+        $this->configure([ShopSettings::PICKUP => '1', ShopSettings::ON_RECEIPT => '1']);
+        $this->fill(1);
+        $plate = $this->product($this->category('Тарелки'), 'Тарелка', '300');
+        $this->post(self::CART, ['product' => (string) $plate->getId()]);
+        $this->post('/shop/cart/line', ['selected' => '0']);
+        $buyer = ['name' => 'Анна', 'phone' => '89991234567'];
+
+        $page = $this->post(self::ORDER, $buyer);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame([self::phrase('shop.refusal.unselected'), 'Анна'], [$page->filter('#order-payments .flash-warning')->text(), $page->filter('input[name="name"]')->attr('value')], 'the form keeps its input');
+
+        $this->post('/shop/cart/line', ['line' => (string) $plate->getId(), 'quantity' => '1', 'selected' => '1']);
+        $this->post(self::ORDER, $buyer);
+        $order = $this->em->getRepository(Order::class)->findOneBy([]) ?? self::fail('the order is taken');
+        self::assertSame(['300.00', ['Тарелка']], [$order->getTotal(), array_map(static fn (OrderItem $item): string => $item->getName(), $order->getItems())]);
+        $left = $this->arrive(self::CART)->filter('tbody tr');
+        self::assertSame(['Кружка', 0], [$left->filter('td a')->text(), $left->filter('[name="selected"][checked]')->count()]);
+    }
+
     #[Group('ACMS-SHOP-0133')]
     #[Group('ACMS-US-0042')]
     public function testRepeatedFormLeadsToThePaymentOfItsOrder(): void
@@ -129,7 +153,7 @@ final class CheckoutTest extends ShopTestCase
         self::assertInstanceOf(CartLine::class, $line);
 
         $form = $checkout->form([$line], null);
-        self::assertEquals([new Total(t('shop.cart.total'), '1351.50')], $form['totals']);
+        self::assertEquals([new Total(t('shop.cart.goods', ['count' => 3]), '1351.50'), new Total(t('shop.cart.total'), '1351.50')], $form['totals']);
         $request = Request::create('/', 'POST', ['name' => 'Анна', 'phone' => '89991234567', 'key' => $form['key']]);
         $order = $checkout->take($request, null, [$line]);
         self::assertInstanceOf(Order::class, $order);

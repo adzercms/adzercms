@@ -54,6 +54,7 @@
     --control-height-sm: 32px;
     --page-width: 1330px;
     --font: 'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+    accent-color: var(--primary);
 }
 
 :root[data-theme="light"] { color-scheme: light; }
@@ -572,7 +573,7 @@ input[type="color"] {
 .file-field:has(> input:focus-visible) > .button { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
 .file-names { min-width: 0; overflow: hidden; font-size: 13px; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap; }
 .file-names:empty { display: none; }
-.file-progress, .pending-row progress { flex: none; width: 6rem; height: 6px; accent-color: var(--primary); }
+.file-progress, .pending-row progress { flex: none; width: 6rem; height: 6px; }
 .file-picture { display: inline-flex; min-height: 0; margin: 0; border-radius: 50%; }
 .file-picture > input[type="file"] { border-radius: 50%; }
 .file-picture:hover > .avatar { filter: brightness(0.92); }
@@ -696,7 +697,7 @@ button:disabled { opacity: 0.5; pointer-events: none; }
 
 .fields > .field { display: flex; flex-direction: column; margin-bottom: 0.9rem; }
 .inline-change-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem; }
-.inline-change-form input { width: auto; flex: 1 1 12rem; }
+.inline-change-form > input { width: auto; flex: 1 1 12rem; }
 td select[form] { min-width: 10rem; }
 
 .checkbox-list { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; }
@@ -1479,6 +1480,7 @@ fieldset.choices:has(img) label:has(:checked) { border-color: var(--primary); ba
 fieldset:is(.choices, .group) legend { padding: 0 0.4rem; font-weight: 600; }
 fieldset:is(.choices, .group) > :nth-last-child(1 of :not([hidden])) { margin-bottom: 0; }
 fieldset.choices > :not(label) { grid-column: 1 / -1; }
+fieldset.choices > p { margin: 0.3rem 0; }
 
 .schedule { display: grid; grid-template-columns: max-content minmax(0, 9rem) minmax(0, 9rem); align-items: center; gap: 0.4rem 0.8rem; }
 .schedule input { margin: 0; }

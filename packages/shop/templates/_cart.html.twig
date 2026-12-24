@@ -4,6 +4,7 @@
             <p class="empty-state">{{ 'shop.cart.empty'|trans }}</p>
         {% else %}
             {% for part in fragments(constant('AdzerCMS\\Shop\\Place\\Places::CART_HEAD')) %}{% include part.template with part.context only %}{% endfor %}
+            {% if lines|length > 1 %}<div class="button-row">{% include '@Shop/_selection.html.twig' with {lines: lines} only %}</div>{% endif %}
             <div class="table-responsive">
                 <table>
                     <thead>
@@ -23,6 +24,7 @@
                             {% set varied = offer.product.variants|length > 1 %}
                             <tr>
                                 <td>
+                                    {% include '@Shop/_select.html.twig' with {on: line.selected, label: 'shop.cart.select'|trans({name: offer.name}), form: 'line-' ~ loop.index} only %}
                                     <a href="{{ path('shop_product', {id: offer.product.id}) }}">{{ offer.product.name }}</a>{% if offer.variant and not varied %}<br><span class="muted">{{ offer.variant.name }}</span>{% endif %}
                                     {% if varied %}
                                         <select name="variant" form="line-{{ loop.index }}" aria-label="{{ 'shop.field.variant'|trans }}">
@@ -34,14 +36,12 @@
                                 <td>{% include '@Shop/_sum.html.twig' with {price: offer.price, was: offer.was} only %}{% if line.condition %}<br><span class="muted">{{ line.condition|trans }}</span>{% endif %}</td>
                                 <td>
                                     {% if not counted %}{{ line.quantity }}{% endif %}
-                                    {% if counted or varied %}
-                                        <form class="inline-change-form" id="line-{{ loop.index }}" method="post" action="{{ path('shop_cart_change') }}">
-                                            {{ back_field() }}
-                                            <input type="hidden" name="line" value="{{ offer.key }}">
-                                            <input type="{{ counted ? 'number' : 'hidden' }}" name="quantity" value="{{ line.quantity }}" {% if counted %}min="0" max="{{ offer.terms.limit }}" aria-label="{{ 'shop.field.quantity'|trans }}" required{% endif %}>
-                                            <button class="button secondary" type="submit">{{ 'shop.cart.change'|trans }}</button>
-                                        </form>
-                                    {% endif %}
+                                    <form class="inline-change-form" id="line-{{ loop.index }}" method="post" action="{{ path('shop_cart_change') }}">
+                                        {{ back_field() }}
+                                        <input type="hidden" name="line" value="{{ offer.key }}">
+                                        <input type="{{ counted ? 'number' : 'hidden' }}" name="quantity" value="{{ line.quantity }}" {% if counted %}min="0" max="{{ offer.terms.limit }}" aria-label="{{ 'shop.field.quantity'|trans }}" required{% endif %}>
+                                        <button class="button secondary" type="submit">{{ 'shop.cart.change'|trans }}</button>
+                                    </form>
                                 </td>
                                 <td>{% if not offer.terms.refusal %}{{ line.sum|precise }}{% endif %}</td>
                                 <td class="row-actions">

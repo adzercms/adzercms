@@ -18,6 +18,7 @@ final readonly class Cart
 {
     public const LIMIT = 99;
     private const KEY = 'shop.cart';
+    private const UNSELECTED = 'shop.cart.unselected';
 
     public function __construct(
         private RequestStack $requests,
@@ -45,6 +46,16 @@ final readonly class Cart
         return isset($this->held()[$key]);
     }
 
+    /**
+     * @param list<CartLine> $lines
+     *
+     * @return list<CartLine>
+     */
+    public static function selected(array $lines): array
+    {
+        return array_values(array_filter($lines, static fn (CartLine $line): bool => $line->selected));
+    }
+
     /** @param list<CartLine> $lines */
     public static function total(array $lines): string
     {
@@ -57,19 +68,21 @@ final readonly class Cart
      *
      * @return non-empty-list<Total>
      */
-    public static function totals(array $lines, array $discounts = []): array
+    public static function totals(array $lines, array $discounts = [], ?string $delivery = null): array
     {
         $goods = self::total($lines);
         $regular = self::summed($lines, static fn (CartLine $line): string => $line->was() ?? $line->sum());
         if (0 !== Money::compare($regular, $goods)) {
             array_unshift($discounts, new Total(t('shop.cart.discount'), Money::sub($goods, $regular)));
         }
-
-        return [
-            ...([] === $discounts ? [] : [new Total(t('shop.cart.regular'), $regular)]),
+        $count = array_sum(array_map(static fn (CartLine $line): int => null === $line->offer->terms->refusal ? $line->quantity : 0, $lines));
+        $parts = [
+            new Total(t('shop.cart.goods', ['count' => $count]), $regular),
             ...$discounts,
-            new Total(t('shop.cart.total'), array_reduce($discounts, static fn (string $total, Total $discount): string => Money::add($total, $discount->sum), $regular)),
+            ...(null === $delivery ? [] : [new Total(t('shop.cart.delivery'), $delivery)]),
         ];
+
+        return [...$parts, new Total(t('shop.cart.total'), array_reduce($parts, static fn (string $total, Total $part): string => Money::add($total, $part->sum), '0'))];
     }
 
     public function pick(int $id, ?int $variant, string $quantity): CartLine|Refusal
@@ -82,8 +95,28 @@ final readonly class Cart
     public function add(int $id, ?int $variant, string $quantity): CartLine|Refusal
     {
         $line = $this->raise($this->held(), $id, $variant, $quantity);
+        if ($line instanceof Refusal) {
+            return $line;
+        }
+        $this->select($line->offer->key(), true);
 
-        return $line instanceof Refusal ? $line : $this->put($line->offer, $line->quantity);
+        return $this->put($line->offer, $line->quantity);
+    }
+
+    public function select(?string $key, bool $selected): void
+    {
+        $held = $this->held();
+        $lines = array_fill_keys(array_keys(null === $key ? $held : array_intersect_key($held, [$key => 0])), true);
+        $this->write(self::UNSELECTED, $selected ? array_diff_key($this->unselected(), $lines) : $this->unselected() + $lines);
+    }
+
+    public function drop(): int
+    {
+        $held = $this->held();
+        $kept = array_intersect_key($held, $this->unselected());
+        $this->keep($kept);
+
+        return array_sum($held) - array_sum($kept);
     }
 
     public function change(string $key, string $quantity, ?int $variant = null): CartLine|Refusal|null
@@ -98,7 +131,11 @@ final readonly class Cart
         }
         $amount = self::quantity($quantity, 0, $line->offer);
 
-        return $amount instanceof Refusal ? $amount : $this->put($line->offer, $amount);
+        return match (true) {
+            $amount instanceof Refusal => $amount,
+            $amount === $line->quantity => null,
+            default => $this->put($line->offer, $amount),
+        };
     }
 
     /** @param list<CartLine> $lines */
@@ -108,13 +145,9 @@ final readonly class Cart
         foreach ($lines as $line) {
             $key = $line->offer->key();
             $held[$key] = max($line->quantity, $held[$key] ?? 0);
+            $this->select($key, true);
         }
         $this->keep($held);
-    }
-
-    public function clear(): void
-    {
-        $this->keep([]);
     }
 
     private function replace(string $key, int $product, int $variant, string $quantity): CartLine|Refusal
@@ -125,6 +158,7 @@ final readonly class Cart
             return $line;
         }
 
+        $selected = !isset($this->unselected()[$key]);
         $kept = [];
         foreach ($held as $own => $amount) {
             if ($own === $key) {
@@ -134,6 +168,7 @@ final readonly class Cart
             }
         }
         $this->keep($kept);
+        $this->select($line->offer->key(), $selected);
 
         return $line;
     }
@@ -176,8 +211,9 @@ final readonly class Cart
         if ($kept !== $held) {
             $this->keep($kept);
         }
+        $unselected = $this->unselected();
 
-        return $lines;
+        return array_map(static fn (CartLine $line): CartLine => isset($unselected[$line->offer->key()]) ? $line->unselected() : $line, $lines);
     }
 
     /**
@@ -249,23 +285,42 @@ final readonly class Cart
     /** @return array<int|string, int> */
     public function held(): array
     {
-        $request = $this->requests->getCurrentRequest();
-        if (null === $request || !$request->hasPreviousSession()) {
-            return [];
-        }
-        $held = $request->getSession()->get(self::KEY);
-
-        return \is_array($held) ? $held : [];
+        return $this->stored(self::KEY);
     }
 
     /** @param array<int|string, int> $held */
     private function keep(array $held): void
     {
+        $this->write(self::KEY, $held);
+        $this->write(self::UNSELECTED, array_intersect_key($this->unselected(), $held));
+    }
+
+    /** @return array<int|string, true> */
+    private function unselected(): array
+    {
+        return $this->stored(self::UNSELECTED);
+    }
+
+    /** @return array<int|string, mixed> */
+    private function stored(string $name): array
+    {
+        $request = $this->requests->getCurrentRequest();
+        if (null === $request || !$request->hasPreviousSession()) {
+            return [];
+        }
+        $stored = $request->getSession()->get($name);
+
+        return \is_array($stored) ? $stored : [];
+    }
+
+    /** @param array<int|string, int|true> $values */
+    private function write(string $name, array $values): void
+    {
         $session = $this->requests->getCurrentRequest()?->getSession();
-        if ([] === $held) {
-            $session?->remove(self::KEY);
+        if ([] === $values) {
+            $session?->remove($name);
         } else {
-            $session?->set(self::KEY, $held);
+            $session?->set($name, $values);
         }
     }
 }

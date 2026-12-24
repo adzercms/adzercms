@@ -1,0 +1,11 @@
+{% set selected = lines|filter(line => line.selected) %}
+<form class="inline-change-form" method="post" action="{{ path('shop_cart_change') }}">
+    {{ back_field() }}
+    <label class="check">{% include '@Shop/_select.html.twig' with {on: selected|length == lines|length} only %} {{ 'shop.cart.select_all'|trans }}</label>
+    <button class="button secondary" type="submit">{{ 'shop.cart.change'|trans }}</button>
+</form>
+<form method="post" action="{{ path('shop_cart_change') }}">
+    {{ back_field() }}
+    <input type="hidden" name="quantity" value="0">
+    <button class="button secondary" type="submit"{{ selected ? '' : ' disabled' }}>{{ 'shop.cart.drop'|trans }}</button>
+</form>

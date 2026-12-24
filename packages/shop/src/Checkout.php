@@ -16,7 +16,6 @@ use AdzerCMS\Shop\Payment\PaymentOffers;
 use AdzerCMS\Shop\Payment\PaymentWays;
 use AdzerCMS\Shop\Payment\Pledge;
 use AdzerCMS\Shop\Payment\Purchase;
-use AdzerCMS\Shop\Sale\DiscountedPurchase;
 use AdzerCMS\Shop\Sale\OrderDiscounts;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\Persistence\ManagerRegistry;
@@ -77,9 +76,9 @@ final readonly class Checkout
 
         return [
             'lines' => $lines,
-            'totals' => self::totals($lines, $discounted, $this->delivery($lines, $receipt)),
+            'totals' => Cart::totals($lines, $discounted->cuts, $this->delivery($lines, $receipt)),
             'closed' => $this->closed($lines, $offers),
-            'recounted' => [] !== $discounted->offers || (null !== $delivery && Receipt::Delivery === $receipt),
+            'recounted' => [] === $lines || [] !== $discounted->offers || (null !== $delivery && Receipt::Delivery === $receipt),
             'delivery' => $delivery,
             'discounts' => $discounted->offers,
             'receipts' => $receipts,
@@ -128,7 +127,7 @@ final readonly class Checkout
         $discounted = $this->discounts->apply($this->purchase($user, $lines, $input));
         $sold = $discounted->purchase->lines;
         $offers = $this->ways->offer($discounted->purchase);
-        $closed = [] === $lines ? [new Refusal(t('shop.refusal.empty'))] : $this->closed($lines, $offers);
+        $closed = $this->closed($lines, $offers);
         if ([] !== $closed) {
             return [self::FORM => $closed[0]];
         }
@@ -223,6 +222,7 @@ final readonly class Checkout
     private function closed(array $lines, PaymentOffers $offers): array
     {
         return match (true) {
+            [] === $lines => [new Refusal(t('shop.refusal.unselected'))],
             array_any($lines, static fn (CartLine $line): bool => null !== $line->offer->terms->refusal) => [new Refusal(t('shop.refusal.unsold'))],
             [] === $this->receipts($lines) => [new Refusal(t('shop.refusal.no_receipt'))],
             [] !== $offers->payments => [],
@@ -245,22 +245,6 @@ final readonly class Checkout
     private function delivery(array $lines, ?Receipt $receipt): ?string
     {
         return Receipt::Delivery === ($receipt ?? $this->receipts($lines)[0] ?? null) ? $this->settings->deliveryPrice() : null;
-    }
-
-    /**
-     * @param list<CartLine> $lines
-     *
-     * @return list<Total>
-     */
-    private static function totals(array $lines, DiscountedPurchase $discounted, ?string $delivery): array
-    {
-        $totals = Cart::totals($lines, $discounted->cuts);
-
-        return null === $delivery ? $totals : [
-            ...$totals,
-            new Total(t('shop.cart.delivery'), $delivery),
-            new Total(t('shop.cart.with_delivery'), Money::add($totals[array_key_last($totals)]->sum, $delivery)),
-        ];
     }
 
     /**

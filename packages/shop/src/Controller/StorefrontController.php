@@ -79,7 +79,14 @@ final class StorefrontController extends AbstractController
     public function change(Request $request): Response
     {
         $input = $request->request;
-        $line = $this->cart->change($input->getString('line'), $input->getString('quantity'), $input->has('variant') ? $input->getInt('variant') : null);
+        $key = $input->has('line') ? $input->getString('line') : null;
+        if ($input->has('selected')) {
+            $this->cart->select($key, $input->getBoolean('selected'));
+        }
+        if (null === $key && '0' === $input->getString('quantity')) {
+            $this->addFlash('success', t('shop.flash.dropped', ['count' => $this->cart->drop()]));
+        }
+        $line = null === $key ? null : $this->cart->change($key, $input->getString('quantity'), $input->has('variant') ? $input->getInt('variant') : null);
         if (null !== $line) {
             $this->addFlash(...match (true) {
                 $line instanceof Refusal => ['error', $line->reason],

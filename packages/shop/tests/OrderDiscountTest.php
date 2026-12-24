@@ -56,12 +56,11 @@ final class OrderDiscountTest extends ShopTestCase
         $page = $this->order($this->arrive(self::CART), Coupon::CODE, '');
         self::assertSame(
             [
-                [self::phrase('shop.cart.regular'), self::sum('1600')],
+                [self::phrase('shop.cart.goods', ['count' => 3]), self::sum('1600')],
                 [Coupon::TITLE, self::sum('-800')],
                 [Coupon::TITLE, self::sum('-80')],
-                [self::phrase('shop.cart.total'), self::sum('720')],
                 [self::phrase('shop.cart.delivery'), self::sum('200')],
-                [self::phrase('shop.cart.with_delivery'), self::sum('920')],
+                [self::phrase('shop.cart.total'), self::sum('920')],
             ],
             self::totals($page),
         );

@@ -55,10 +55,22 @@
         <target>Скидка</target>
       </segment>
     </unit>
+    <unit id="shop.cart.drop">
+      <segment>
+        <source>shop.cart.drop</source>
+        <target>Удалить выбранные</target>
+      </segment>
+    </unit>
     <unit id="shop.cart.empty">
       <segment>
         <source>shop.cart.empty</source>
         <target>Корзина пуста</target>
+      </segment>
+    </unit>
+    <unit id="shop.cart.goods">
+      <segment>
+        <source>shop.cart.goods</source>
+        <target>{count, plural, one {# товар} few {# товара} many {# товаров} other {# товара}}</target>
       </segment>
     </unit>
     <unit id="shop.cart.link">
@@ -67,16 +79,22 @@
         <target>{count, plural, =0 {Корзина} other {Корзина (#)}}</target>
       </segment>
     </unit>
-    <unit id="shop.cart.regular">
-      <segment>
-        <source>shop.cart.regular</source>
-        <target>Без скидки</target>
-      </segment>
-    </unit>
     <unit id="shop.cart.remove">
       <segment>
         <source>shop.cart.remove</source>
         <target>Убрать</target>
+      </segment>
+    </unit>
+    <unit id="shop.cart.select">
+      <segment>
+        <source>shop.cart.select</source>
+        <target>{name}: в заказ</target>
+      </segment>
+    </unit>
+    <unit id="shop.cart.select_all">
+      <segment>
+        <source>shop.cart.select_all</source>
+        <target>Выбрать все</target>
       </segment>
     </unit>
     <unit id="shop.cart.title">
@@ -89,12 +107,6 @@
       <segment>
         <source>shop.cart.total</source>
         <target>Итого</target>
-      </segment>
-    </unit>
-    <unit id="shop.cart.with_delivery">
-      <segment>
-        <source>shop.cart.with_delivery</source>
-        <target>Итого с доставкой</target>
       </segment>
     </unit>
     <unit id="shop.category.add">
@@ -409,6 +421,12 @@
         <target>{name}: количество {quantity}</target>
       </segment>
     </unit>
+    <unit id="shop.flash.dropped">
+      <segment>
+        <source>shop.flash.dropped</source>
+        <target>Убрано из корзины: {count, plural, one {# товар} few {# товара} many {# товаров} other {# товара}}</target>
+      </segment>
+    </unit>
     <unit id="shop.flash.ordered">
       <segment>
         <source>shop.flash.ordered</source>
@@ -611,12 +629,6 @@
       <segment>
         <source>shop.order.pay</source>
         <target>Оплатить</target>
-      </segment>
-    </unit>
-    <unit id="shop.order.payment_only">
-      <segment>
-        <source>shop.order.payment_only</source>
-        <target>Оплата: {method}</target>
       </segment>
     </unit>
     <unit id="shop.order.refunded">
@@ -859,12 +871,6 @@
         <target>Укажите почту: на неё придёт ссылка на заказ</target>
       </segment>
     </unit>
-    <unit id="shop.refusal.empty">
-      <segment>
-        <source>shop.refusal.empty</source>
-        <target>Корзина пуста</target>
-      </segment>
-    </unit>
     <unit id="shop.refusal.floor">
       <segment>
         <source>shop.refusal.floor</source>
@@ -997,10 +1003,16 @@
         <target>Укажите цену либо варианты товара</target>
       </segment>
     </unit>
+    <unit id="shop.refusal.unselected">
+      <segment>
+        <source>shop.refusal.unselected</source>
+        <target>Отметьте товары, которые хотите заказать</target>
+      </segment>
+    </unit>
     <unit id="shop.refusal.unsold">
       <segment>
         <source>shop.refusal.unsold</source>
-        <target>Уберите из корзины отмеченные товары: они не продаются</target>
+        <target>Часть отмеченных товаров не продаётся: снимите с них отметку или уберите их из корзины</target>
       </segment>
     </unit>
     <unit id="shop.refusal.variant">

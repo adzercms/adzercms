@@ -24,7 +24,7 @@ final readonly class CartDiscounts
      */
     public function apply(array $lines): array
     {
-        $sold = array_values(array_filter($lines, static fn (CartLine $line): bool => null === $line->offer->terms->refusal));
+        $sold = array_values(array_filter($lines, static fn (CartLine $line): bool => $line->selected && null === $line->offer->terms->refusal));
         if ([] === $sold) {
             return $lines;
         }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop\Controller;
 
+use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Site\Hosts;
 use AdzerCMS\Shop\Cart;
@@ -12,6 +13,7 @@ use AdzerCMS\Shop\Entity\Order;
 use AdzerCMS\Shop\OrderPage;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -35,7 +37,7 @@ final class CheckoutController extends AbstractController
     #[Route('/cart', name: self::CART, methods: ['GET'])]
     public function cart(#[CurrentUser] ?User $user): Response
     {
-        return $this->render('@Shop/cart.html.twig', $this->checkout->form($this->cart->lines(), $user));
+        return $this->render('@Shop/cart.html.twig', $this->form($user));
     }
 
     #[Route('/order', name: self::TAKE, methods: ['POST'])]
@@ -46,12 +48,12 @@ final class CheckoutController extends AbstractController
             return $this->page->open($placed);
         }
 
-        $order = $this->checkout->take($request, $user, $this->cart->lines());
+        $order = $this->checkout->take($request, $user, Cart::selected($this->cart->lines()));
         if (\is_array($order)) {
-            return $this->render('@Shop/cart.html.twig', $this->checkout->form($this->cart->lines(), $user, $request->request, $order), new Response(status: Checkout::recounts($request) ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY));
+            return $this->render('@Shop/cart.html.twig', $this->form($user, $request->request, $order), new Response(status: Checkout::recounts($request) ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY));
         }
         if (null !== $order) {
-            $this->cart->clear();
+            $this->cart->drop();
         }
 
         return $this->page->taken($order);
@@ -69,6 +71,19 @@ final class CheckoutController extends AbstractController
     public function pay(string $key): Response
     {
         return $this->page->open($this->found($key));
+    }
+
+    /**
+     * @param InputBag<bool|float|int|string>|null          $input
+     * @param array<string, Refusal|array<string, Refusal>> $refusals
+     *
+     * @return array<string, mixed>
+     */
+    private function form(?User $user, ?InputBag $input = null, array $refusals = []): array
+    {
+        $lines = $this->cart->lines();
+
+        return ['lines' => $lines] + $this->checkout->form(Cart::selected($lines), $user, $input, $refusals);
     }
 
     private function found(string $key): Order

@@ -56,7 +56,7 @@ final class CartDiscountTest extends ShopTestCase
         $bulk = self::bulk(Bulk::FIRST);
         $bulk->from = 3;
         $this->add($this->mug, 2);
-        self::assertSame([[self::phrase('shop.cart.regular'), self::sum('600')], [self::phrase('shop.cart.discount'), self::sum('-120')], [self::phrase('shop.cart.total'), self::sum('480')]], $this->totals());
+        self::assertSame([[self::phrase('shop.cart.goods', ['count' => 2]), self::sum('600')], [self::phrase('shop.cart.discount'), self::sum('-120')], [self::phrase('shop.cart.total'), self::sum('480')]], $this->totals());
 
         $this->add($this->plate);
         $bulk->asked = [];
@@ -73,6 +73,11 @@ final class CartDiscountTest extends ShopTestCase
             ]),
         );
         self::assertSame([self::sum('1600'), self::sum('-268'), self::sum('1332')], array_column($this->totals(), 1));
+
+        $select = fn (string $selected): Crawler => $this->post('/shop/cart/line', ['line' => (string) $this->plate->getId(), 'quantity' => '1', 'selected' => $selected]);
+        $select('0');
+        self::assertSame([self::sum('600'), self::sum('-120'), self::sum('480')], array_column($this->totals(), 1), 'a line left out of the order counts for no discount');
+        $select('1');
 
         $this->submitWith($page->filter(self::FORM)->form(), self::BUYER);
         $order = $this->taken();
