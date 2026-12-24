@@ -10,6 +10,7 @@ use AdzerCMS\Contracts\Setting\Owner;
 use AdzerCMS\Contracts\Setting\Type;
 use AdzerCMS\Core\Module\Opotopo;
 use AdzerCMS\Core\Setting\Settings;
+use AdzerCMS\Opotopo\Order\Events;
 use Opotopo\SellerApi\ClientConfig;
 
 use function Symfony\Component\Translation\t;
@@ -24,7 +25,7 @@ final readonly class OpotopoSettings implements Owner, Guided
     private const RETRIES = 3;
     private const RETRY_PAUSE_MS = 2000;
 
-    public function __construct(private Settings $settings)
+    public function __construct(private Settings $settings, private Events $events)
     {
     }
 
@@ -39,7 +40,7 @@ final readonly class OpotopoSettings implements Owner, Guided
 
     public function guide(): array
     {
-        return [t('opotopo.guide.key')];
+        return [t($this->events->followed() ? 'opotopo.guide.orders' : 'opotopo.guide.key')];
     }
 
     public function config(): ?ClientConfig

@@ -1619,7 +1619,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/opotopo",
-                "reference": "f143ec1ba3155b97a297c6c1e4bf065ea8a8e622"
+                "reference": "5672f79ce741787fe455dfdf0adb6b99fc92e0e3"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1628,7 +1628,7 @@
                 "doctrine/migrations": "^3.9",
                 "doctrine/orm": "^3.7",
                 "nyholm/psr7": "^1.8",
-                "opotopo/seller-api": "^1.5",
+                "opotopo/seller-api": "^2.2",
                 "php": ">=8.4",
                 "psr/http-client": "^1.0",
                 "symfony/clock": "7.4.*",
@@ -1639,8 +1639,10 @@
                 "symfony/http-client": "7.4.*",
                 "symfony/http-client-contracts": "^3.7",
                 "symfony/http-foundation": "7.4.*",
+                "symfony/http-kernel": "7.4.*",
                 "symfony/lock": "7.4.*",
                 "symfony/mime": "7.4.*",
+                "symfony/routing": "7.4.*",
                 "symfony/service-contracts": "^3.7",
                 "symfony/translation": "7.4.*",
                 "symfony/translation-contracts": "^3.7"
@@ -7127,16 +7129,16 @@
         },
         {
             "name": "opotopo/seller-api",
-            "version": "v1.5.0",
+            "version": "v2.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/AdzerKI/seller-api-php.git",
-                "reference": "ddea076d5d58deccc2b70c08352a7dd1ab1d9960"
+                "reference": "416254b895cc470809a542efeb8ed4cd61516b0f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/AdzerKI/seller-api-php/zipball/ddea076d5d58deccc2b70c08352a7dd1ab1d9960",
-                "reference": "ddea076d5d58deccc2b70c08352a7dd1ab1d9960",
+                "url": "https://api.github.com/repos/AdzerKI/seller-api-php/zipball/416254b895cc470809a542efeb8ed4cd61516b0f",
+                "reference": "416254b895cc470809a542efeb8ed4cd61516b0f",
                 "shasum": ""
             },
             "require": {
@@ -7161,7 +7163,7 @@
             "license": [
                 "MIT"
             ],
-            "description": "Клиент Seller API ОПОТОПО на PHP: синхронизация позиций каталога, загрузка файлов, приём вебхуков и выдача данных покупок",
+            "description": "Клиент Seller API Опотопо на PHP: синхронизация позиций каталога, загрузка файлов, приём вебхуков и выдача данных покупок",
             "keywords": [
                 "catalog",
                 "marketplace",
@@ -7173,8 +7175,8 @@
                 "issues": "https://github.com/AdzerKI/seller-api-php/issues",
                 "source": "https://github.com/AdzerKI/seller-api-php"
             },
-            "time": "2026-12-02T04:24:26+00:00",
-            "published-time": "2026-12-02T04:24:31+00:00"
+            "time": "2026-12-24T00:59:33+00:00",
+            "published-time": "2026-12-24T00:59:38+00:00"
         },
         {
             "name": "php-di/invoker",

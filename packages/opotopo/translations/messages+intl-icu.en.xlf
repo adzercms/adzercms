@@ -31,10 +31,40 @@
         <target>Items refused by OPOTOPO: {count}</target>
       </segment>
     </unit>
+    <unit id="opotopo.events.denied">
+      <segment>
+        <source>opotopo.events.denied</source>
+        <target>Orders from OPOTOPO don’t reach the site: the key needs the “Orders and sales” and “Event webhooks” permissions</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.events.failure">
+      <segment>
+        <source>opotopo.events.failure</source>
+        <target>Orders from OPOTOPO don’t reach the site: {reason}</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.events.summary">
+      <segment>
+        <source>opotopo.events.summary</source>
+        <target>Orders from OPOTOPO don’t reach the site</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.events.title">
+      <segment>
+        <source>opotopo.events.title</source>
+        <target>Orders from OPOTOPO</target>
+      </segment>
+    </unit>
     <unit id="opotopo.guide.key">
       <segment>
         <source>opotopo.guide.key</source>
         <target>Open https://opotopo.com/en/profile/developers, press “+ API key”, tick the “Edit listings” permission and copy the key into the “Seller API key” field</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.guide.orders">
+      <segment>
+        <source>opotopo.guide.orders</source>
+        <target>Open https://opotopo.com/en/profile/developers, press “+ API key”, tick the “Edit listings”, “Orders and sales” and “Event webhooks” permissions and copy the key into the “Seller API key” field</target>
       </segment>
     </unit>
     <unit id="opotopo.setting.key">

@@ -7,7 +7,10 @@ namespace AdzerCMS\Opotopo\Tests;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\HttpAnswers;
 use AdzerCMS\Opotopo\OpotopoSettings;
-use Opotopo\SellerApi\SellerApiClient;
+use Opotopo\SellerApi\Api\BookmarkApi;
+use Opotopo\SellerApi\Api\IdentityApi;
+use Opotopo\SellerApi\Api\OrderApi;
+use StandardWebhooks\Webhook;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
@@ -24,7 +27,11 @@ trait Marketplace
     private const AD = OpotopoSettings::API.'/rest/v1/advertisement/seller/ads/';
     private const INITIATE = OpotopoSettings::API.'/rest/v1/file/seller/upload/initiate';
     private const COMPLETE = OpotopoSettings::API.'/rest/v1/file/seller/upload/complete';
-    private const MOVE = OpotopoSettings::API.SellerApiClient::COLLECTION_ITEMS_MOVE_PATH;
+    private const MOVE = OpotopoSettings::API.BookmarkApi::COLLECTION_MOVE_ITEMS;
+    private const WEBHOOKS = OpotopoSettings::API.IdentityApi::WEBHOOK_GET_WEBHOOKS;
+    private const EVENTS = OpotopoSettings::API.IdentityApi::WEBHOOK_GET_EVENTS;
+    private const EVENTS_PAGE = 2;
+    private const FULFILLMENTS = OpotopoSettings::API.OrderApi::FULFILLMENT_LIST;
 
     /** @var list<array{key: string, body: array<string, mixed>}> */
     private array $synced = [];
@@ -46,6 +53,18 @@ trait Marketplace
 
     /** @var array<string, array<string, mixed>> */
     private array $gitSources = [];
+
+    /** @var array<string, array{id: string, url: string, events: list<string>, disabled: bool}> */
+    private array $webhooks = [];
+
+    /** @var list<array{id: string, type: string, timestamp: string, data: array<string, mixed>}> */
+    private array $events = [];
+
+    /** @var array<string, array<string, mixed>> */
+    private array $fulfillments = [];
+
+    /** @var list<string> */
+    private array $denied = [];
 
     private bool $down = false;
 
@@ -80,6 +99,10 @@ trait Marketplace
 
         return match (true) {
             $this->down => new JsonMockResponse(['title' => 'SERVICE_UNAVAILABLE', 'status' => 503], ['http_code' => 503]),
+            array_any($this->denied, static fn (string $address): bool => str_starts_with($url, $address)) => new JsonMockResponse(['title' => 'ACCESS_DENIED', 'status' => 403], ['http_code' => 403]),
+            str_starts_with($url, self::WEBHOOKS) => $this->webhook($method, substr($url, \strlen(self::WEBHOOKS)), (array) json_decode($body, true)),
+            str_starts_with($url, self::EVENTS) => $this->feed(self::query($url)),
+            str_starts_with($url, self::FULFILLMENTS) => $this->fulfillment(substr((string) strtok($url, '?'), \strlen(self::FULFILLMENTS) + 1), self::query($url)),
             self::SYNC === $url => $this->sync($options, (array) json_decode($body, true)),
             self::CATEGORIES === $url => self::categorize((array) json_decode($body, true)),
             self::INITIATE === $url => $this->initiate((array) json_decode($body, true)),
@@ -150,6 +173,86 @@ trait Marketplace
         ];
 
         return new MockResponse('', ['http_code' => 204]);
+    }
+
+    /** @param array<string, mixed> $data */
+    private function deliver(string $id, string $type, array $data, ?string $secret = null): int
+    {
+        $sent = time();
+        $body = json_encode(['type' => $type, 'timestamp' => gmdate(\DATE_ATOM, $sent), 'data' => $data], \JSON_THROW_ON_ERROR);
+        $this->client->request('POST', '/webhook/opotopo', server: [
+            'HTTP_WEBHOOK_ID' => $id,
+            'HTTP_WEBHOOK_TIMESTAMP' => (string) $sent,
+            'HTTP_WEBHOOK_SIGNATURE' => (new Webhook($secret ?? self::signature((string) array_key_last($this->webhooks))))->sign($id, $sent, $body),
+        ], content: $body);
+
+        return $this->client->getResponse()->getStatusCode();
+    }
+
+    /** @param array<string, mixed> $body */
+    private function webhook(string $method, string $path, array $body): MockResponse
+    {
+        $id = strtok($path, '/');
+        if ('POST' === $method) {
+            $url = $body['url'] ?? null;
+            $events = $body['events'] ?? null;
+            $id = 'ep_'.$this->id();
+            $this->webhooks[$id] = [
+                'id' => $id,
+                'url' => \is_string($url) ? $url : self::fail('a webhook without an address'),
+                'events' => \is_array($events) ? array_values(array_map(strval(...), $events)) : self::fail('a webhook without events'),
+                'disabled' => false,
+            ];
+
+            return new JsonMockResponse($this->webhooks[$id]);
+        }
+        if (false === $id) {
+            return new JsonMockResponse(array_values($this->webhooks));
+        }
+        if ('DELETE' === $method) {
+            unset($this->webhooks[$id]);
+
+            return new MockResponse('', ['http_code' => 204]);
+        }
+
+        return new JsonMockResponse(['secret' => self::signature($id)]);
+    }
+
+    private static function signature(string $endpoint): string
+    {
+        return 'whsec_'.base64_encode($endpoint);
+    }
+
+    /** @param array<array-key, string> $query */
+    private function feed(array $query): MockResponse
+    {
+        $since = new \DateTimeImmutable($query['since'] ?? '@0');
+        $kept = array_values(array_filter($this->events, static fn (array $event): bool => new \DateTimeImmutable($event['timestamp']) >= $since && $event['id'] > ($query['cursor'] ?? '')));
+        $page = \array_slice($kept, 0, self::EVENTS_PAGE);
+
+        return new JsonMockResponse(['content' => $page, 'nextCursor' => \count($kept) > self::EVENTS_PAGE ? $page[self::EVENTS_PAGE - 1]['id'] : null]);
+    }
+
+    /** @param array<array-key, string> $query */
+    private function fulfillment(string $id, array $query): MockResponse
+    {
+        if ('' !== $id) {
+            return isset($this->fulfillments[$id])
+                ? new JsonMockResponse($this->fulfillments[$id])
+                : new JsonMockResponse(['title' => 'NOT_FOUND', 'status' => 404], ['http_code' => 404]);
+        }
+        $from = new \DateTimeImmutable($query['from'] ?? '@0');
+        $placed = array_values(array_filter($this->fulfillments, static fn (array $fulfillment): bool => \is_string($fulfillment['createdAt'] ?? null) && new \DateTimeImmutable($fulfillment['createdAt']) >= $from));
+
+        return new JsonMockResponse(['content' => \array_slice($placed, (int) ($query['page'] ?? 0), 1), 'hasNext' => \count($placed) > (int) ($query['page'] ?? 0) + 1]);
+    }
+
+    /** @return array<array-key, string> */
+    private static function query(string $url): array
+    {
+        parse_str((string) parse_url($url, \PHP_URL_QUERY), $query);
+
+        return array_filter($query, \is_string(...));
     }
 
     private function archive(string $advertisementId): MockResponse

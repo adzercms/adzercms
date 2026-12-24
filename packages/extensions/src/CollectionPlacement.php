@@ -10,6 +10,8 @@ use AdzerCMS\Extensions\Repository\ExtensionRepository;
 use AdzerCMS\Opotopo\ItemRegistry;
 use AdzerCMS\Opotopo\Synced;
 use Doctrine\ORM\EntityManagerInterface;
+use Opotopo\SellerApi\Api\BookmarkApi;
+use Opotopo\SellerApi\Api\Model\MoveCollectionItemsRequestDto;
 use Opotopo\SellerApi\SellerApiClient;
 
 // ACMS-EXT-0026
@@ -38,9 +40,10 @@ final readonly class CollectionPlacement implements Synced
             $held[$placement->getAdvertisement()] = $placement;
         }
 
+        $collections = new BookmarkApi($client);
         $gone = array_diff_key($held, $wanted);
         if ([] !== $gone) {
-            $client->moveCollectionItems(null, array_map(strval(...), array_keys($gone)));
+            $collections->collectionMoveItems(new MoveCollectionItemsRequestDto(['collectionId' => null, 'advertisementIds' => array_map(strval(...), array_keys($gone))]));
             foreach ($gone as $placement) {
                 $this->em->remove($placement);
             }
@@ -49,7 +52,7 @@ final readonly class CollectionPlacement implements Synced
 
         $added = array_map(strval(...), array_keys(array_diff_key($wanted, $held)));
         if ([] !== $added) {
-            $client->moveCollectionItems(Opotopo::COLLECTION_ID, $added);
+            $collections->collectionMoveItems(new MoveCollectionItemsRequestDto(['collectionId' => Opotopo::COLLECTION_ID, 'advertisementIds' => $added]));
             foreach ($added as $advertisement) {
                 $this->em->persist(new ExtensionPlacement($advertisement));
             }

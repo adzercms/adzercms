@@ -31,10 +31,40 @@
         <target>Позиций отклонено ОПОТОПО: {count}</target>
       </segment>
     </unit>
+    <unit id="opotopo.events.denied">
+      <segment>
+        <source>opotopo.events.denied</source>
+        <target>Заказы с ОПОТОПО не приходят на сайт: ключу не хватает разрешений «Заказы и продажи» и «Уведомления о событиях»</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.events.failure">
+      <segment>
+        <source>opotopo.events.failure</source>
+        <target>Заказы с ОПОТОПО не приходят на сайт: {reason}</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.events.summary">
+      <segment>
+        <source>opotopo.events.summary</source>
+        <target>Заказы с ОПОТОПО не приходят на сайт</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.events.title">
+      <segment>
+        <source>opotopo.events.title</source>
+        <target>Приём заказов с ОПОТОПО</target>
+      </segment>
+    </unit>
     <unit id="opotopo.guide.key">
       <segment>
         <source>opotopo.guide.key</source>
         <target>Откройте https://opotopo.com/profile/developers, нажмите «+ API-ключ», отметьте разрешение «Правка объявлений» и скопируйте ключ в поле «Ключ Seller API»</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.guide.orders">
+      <segment>
+        <source>opotopo.guide.orders</source>
+        <target>Откройте https://opotopo.com/profile/developers, нажмите «+ API-ключ», отметьте разрешения «Правка объявлений», «Заказы и продажи» и «Уведомления о событиях» и скопируйте ключ в поле «Ключ Seller API»</target>
       </segment>
     </unit>
     <unit id="opotopo.setting.key">

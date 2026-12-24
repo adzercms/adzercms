@@ -7,6 +7,7 @@ namespace AdzerCMS\Opotopo\Command;
 use AdzerCMS\Contracts\Schedule\Scheduled;
 use AdzerCMS\Opotopo\Export;
 use AdzerCMS\Opotopo\OpotopoSettings;
+use AdzerCMS\Opotopo\SellerClient;
 use Opotopo\SellerApi\ApiException;
 use Psr\Http\Client\ClientExceptionInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -22,7 +23,7 @@ final class OpotopoCommand
     private const LOCK = 'adzercms.opotopo';
 
     public function __construct(
-        private readonly OpotopoSettings $settings,
+        private readonly SellerClient $seller,
         private readonly Export $export,
         private readonly LockFactory $locks,
     ) {
@@ -33,8 +34,8 @@ final class OpotopoCommand
         #[Option('Send every item, unchanged ones too')] bool $full = false,
         #[Option('Only the catalog of this name')] ?string $catalog = null,
     ): int {
-        $config = $this->settings->config();
-        if (null === $config) {
+        $client = $this->seller->open();
+        if (null === $client) {
             $output->writeln(\sprintf('not configured: %s', OpotopoSettings::KEY));
 
             return Command::SUCCESS;
@@ -52,7 +53,7 @@ final class OpotopoCommand
         }
 
         try {
-            $report = $this->export->run($config, $catalog, $full);
+            $report = $this->export->run($client, $catalog, $full);
         } catch (ApiException|ClientExceptionInterface $failure) {
             $output->writeln(\sprintf('OPOTOPO unavailable: %s', $failure->getMessage()));
 

@@ -4,7 +4,7 @@ English | [Русский](opotopo.ru.md)
 
 This guide is for module developers. You need it if your module has goods or services with prices, and the owner of the site wants to sell them on the [OPOTOPO](https://opotopo.com/en) marketplace too. You'll write one class, and every item of the module will get a listing on OPOTOPO. Once an hour the site sends the changes: a new price appears in the listing, and the listing of an item that is no longer on sale goes to the archive.
 
-People order and pay on OPOTOPO, and the seller handles the orders there. The module doesn't find out about them.
+People order and pay on OPOTOPO, and the seller handles the orders there. If your module has to know about the orders too, see [If the module has to know about orders](#if-the-module-has-to-know-about-orders).
 
 The example is the `acme/rent` module of a company that rents out tools. Its `Tool` entity has a name, a description, a price per day, the power in watts, a photo and a mark that the tool is available. To make such an entity, see [Keep records in your own table](data.md#keep-records-in-your-own-table).
 
@@ -265,6 +265,21 @@ The names for `mapping()` are in [`Catalog.php`](../../packages/opotopo/src/Cata
 - `quantity` in `fields`: how many items you have. Without it OPOTOPO shows one
 
 A ready example is [`packages/extensions/src/ExtensionsListings.php`](../../packages/extensions/src/ExtensionsListings.php). The `extensions` module sells modules for AdzerCMS with it.
+
+## If the module has to know about orders
+
+Say the module counts how many items are left, and an item sold on OPOTOPO has to come off that number. Write a class that implements [`OrderListener`](../../packages/opotopo/src/Order/OrderListener.php). The site calls its methods as soon as something happens on OPOTOPO:
+
+- `changed()` is called when a buyer pays for an order and after every change of its status. The method gets the order. Its `status` is `PENDING` while the seller hasn't handed the goods over, `RECEIVED` once the buyer has them, and `CANCELLED` if the order is cancelled. `items` lists the goods: `sku` is the one the module gave in `records()`, `quantity` is how many the buyer took, `id` is the number of the purchase
+- `revoked()` is called when the buyer has returned a purchase and got the money back. The method gets the number of the purchase, the same as `id` in `items`
+
+The site can call `changed()` twice for the same order in the same status. Save the `id` of the order together with what you did for it, or the second call takes the item off once more. The method also gets orders for goods of other modules, so skip each `sku` that isn't yours.
+
+The key of the administrator needs two more permissions, "Orders and sales" and "Event webhooks". The settings page of the `opotopo` module names them as soon as your class is on the site. Within an hour after the key is saved, the site subscribes to the orders by itself. If the key lacks a permission, the same page says so.
+
+If the site was down when an order came, your class gets the order within an hour after the site is up again. To get it at once, run `bin/console adzercms:opotopo-events`.
+
+The `Marketplace` trait answers for orders as well, see how [the tests of the module](../../packages/opotopo/tests/EventsTest.php) use it.
 
 ## If the module can work without OPOTOPO
 
