@@ -72,24 +72,24 @@ final class KernelTest extends KernelTestCase
     }
 
     #[Group('ACMS-CORE-0018')]
+    #[Group('ACMS-UI-0228')]
     #[DataProvider('moduleSets')]
     public function testCacheContainerAndStaticCarryModuleSet(?string $module, string $cache, string $container, string $static): void
     {
-        [$server, $env] = [$_SERVER, $_ENV];
+        $this->apart();
         $registry = Registry::installed();
         ModuleSuite::select($registry, array_filter([null === $module ? null : $registry->find($module)]));
 
-        try {
-            $kernel = self::bootKernel();
-            $id = $kernel instanceof Kernel ? $kernel->modules()->id() : self::fail('the kernel of the development application is not the engine kernel');
+        $kernel = self::bootKernel();
+        $id = $kernel instanceof Kernel ? $kernel->modules()->id() : self::fail('the kernel of the development application is not the engine kernel');
 
-            self::assertSame(\sprintf($cache, $id), basename($kernel->getBuildDir()));
-            self::assertSame(\sprintf($container, $id), (new \ReflectionClass($kernel->getContainer()))->getShortName());
-            self::assertSame(\sprintf($static, $id), self::service(PublicAssetsPathResolverInterface::class, 'asset_mapper.public_assets_path_resolver')->resolvePublicPath(''));
-        } finally {
-            self::ensureKernelShutdown();
-            [$_SERVER, $_ENV] = [$server, $env];
-        }
+        self::assertSame(\sprintf($cache, $id), basename($kernel->getBuildDir()));
+        self::assertSame(\sprintf($container, $id), (new \ReflectionClass($kernel->getContainer()))->getShortName());
+        self::assertSame('/assets/test/', self::assets(), 'debugging takes the files of the packages past the static of a build');
+
+        self::ensureKernelShutdown();
+        self::bootKernel(['debug' => false]);
+        self::assertSame(\sprintf($static, $id), self::assets());
     }
 
     /** @return iterable<string, array{?string, string, string, string}> */
@@ -97,6 +97,11 @@ final class KernelTest extends KernelTestCase
     {
         yield 'without modules' => [null, 'test', 'App_KernelTestDebugContainer', '/assets/'];
         yield 'with modules' => ['Theme', 'test_%s', 'App_KernelTestDebugContainer_%s', '/assets/%s/'];
+    }
+
+    private static function assets(): string
+    {
+        return self::service(PublicAssetsPathResolverInterface::class, 'asset_mapper.public_assets_path_resolver')->resolvePublicPath('');
     }
 
     #[Group('ACMS-TEST-0168')]

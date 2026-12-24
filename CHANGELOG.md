@@ -209,6 +209,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- In development mode a page takes the styles and the scripts right from the packages: before, an edited file didn't show on a site built once with the same modules
 - `adzercms/opotopo` archives the listings of a module that is turned off: before, they stayed on sale. A change of the key, of the organization or of the publication sends all items again: before, a new seller account got only the items changed since. The type of `Catalog::mapping()` names every key of the PHP client, such as `shop_category`, `parcel` and the variants of each item
 - The code of the profile connects a bot whose `service()` differs from the name of its module, such as a bot that shares the name with a login module: before, the site didn't recognize the code
 - A bot answers a message in the language the connected user has chosen in the profile

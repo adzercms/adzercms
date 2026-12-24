@@ -306,7 +306,7 @@ abstract class Kernel extends BaseKernel
     /** @return array<string, array<mixed>|bool|string|int|float|\UnitEnum|null> */
     protected function getKernelParameters(): array
     {
-        return parent::getKernelParameters() + [self::ASSETS => self::ASSETS_ROOT.$this->mark('', '/')];
+        return parent::getKernelParameters() + [self::ASSETS => self::ASSETS_ROOT.($this->debug ? $this->environment.'/' : $this->mark('', '/'))];
     }
 
     private function mark(string $before, string $after = ''): string
