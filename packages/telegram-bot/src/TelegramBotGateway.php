@@ -6,7 +6,7 @@ namespace AdzerCMS\TelegramBot;
 
 use AdzerCMS\Contracts\Module\Credentials;
 use AdzerCMS\Contracts\Notice\BotFailed;
-use AdzerCMS\Contracts\Notice\BotPosts;
+use AdzerCMS\Contracts\Notice\BotPublishers;
 use AdzerCMS\Contracts\Notice\Post;
 use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Guided;
@@ -16,7 +16,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 use function Symfony\Component\Translation\t;
 
-final readonly class TelegramBotGateway implements BotPosts, Guided
+final readonly class TelegramBotGateway implements BotPublishers, Guided
 {
     public const API = 'https://api.telegram.org/bot%s/%s';
     public const SERVICE = 'telegram';
@@ -77,6 +77,22 @@ final readonly class TelegramBotGateway implements BotPosts, Guided
         $place = $chat['username'] ?? 'c/'.substr((string) ($chat['id'] ?? ''), \strlen(self::CLOSED));
 
         return \is_int($id) && \is_string($place) ? self::ORIGIN.$place.'/'.$id : null;
+    }
+
+    public function publishers(Credentials $credentials, string $channel): array
+    {
+        $able = [];
+        foreach ($this->api($credentials, 'getChatAdministrators', ['json' => ['chat_id' => $channel]]) as $member) {
+            if (\is_array($member) && \is_array($member['user'] ?? null) && ('creator' === ($member['status'] ?? null) || true === ($member['can_post_messages'] ?? null))) {
+                $able[] = (string) ($member['user']['id'] ?? '');
+            }
+        }
+        $bot = explode(':', $credentials->get(self::TOKEN))[0];
+        if (!\in_array($bot, $able, true)) {
+            throw new BotFailed('the Telegram bot has no right to post in the channel');
+        }
+
+        return array_values(array_diff($able, [$bot]));
     }
 
     /** @return array<mixed> */

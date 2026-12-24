@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace AdzerCMS\TelegramBot\Tests;
 
+use AdzerCMS\Contracts\Notice\BotFailed;
 use AdzerCMS\Contracts\Notice\BotGateway;
+use AdzerCMS\Contracts\Notice\BotPublishers;
 use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Entity\ConnectedService;
 use AdzerCMS\Core\Entity\Notice;
@@ -23,6 +25,7 @@ use AdzerCMS\Core\Tests\HttpAnswers;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\TelegramBot\TelegramBotGateway;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
 
@@ -99,6 +102,29 @@ final class TelegramBotTest extends SchemaTestCase
         $this->em->flush();
 
         self::assertSame(ContactKind::Email->channel(), $this->message($user)->getChannel(), 'a bot without its token hands the event to the next channel');
+    }
+
+    #[TestWith([true])]
+    #[TestWith([false])]
+    #[Group('ACMS-POST-0018')]
+    public function testPublishersOfAChannelAreItsPeopleWithTheRightToPost(bool $able): void
+    {
+        $this->configure([self::SETTINGS.BotGateway::TOKEN => '100:secret']);
+        $answer = new JsonMockResponse(['ok' => true, 'result' => [
+            ['status' => 'creator', 'user' => ['id' => 1, 'is_bot' => false]],
+            ['status' => 'administrator', 'user' => ['id' => 2, 'is_bot' => false], 'can_post_messages' => true],
+            ['status' => 'administrator', 'user' => ['id' => 3, 'is_bot' => false], 'can_post_messages' => false],
+            ['status' => 'administrator', 'user' => ['id' => 100, 'is_bot' => true], 'can_post_messages' => $able],
+        ]]);
+        self::service(HttpAnswers::class)->respond($answer);
+        [$bot, $access] = self::service(Switches::class)->first(BotPublishers::class) ?? self::fail('the bot is not enabled');
+        if (!$able) {
+            $this->expectExceptionObject(new BotFailed('the Telegram bot has no right to post in the channel'));
+        }
+
+        self::assertSame(['1', '2'], $bot->publishers($access, '@fences'));
+        self::assertSame(\sprintf(TelegramBotGateway::API, '100:secret', 'getChatAdministrators'), $answer->getRequestUrl());
+        self::assertSame(['chat_id' => '@fences'], json_decode((string) ($answer->getRequestOptions()['body'] ?? ''), true));
     }
 
     #[Group('ACMS-CORE-0182')]
