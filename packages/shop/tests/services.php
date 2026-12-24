@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use AdzerCMS\Payments\Tests\Fixture\Till;
 use AdzerCMS\Shop\Catalog\CatalogFilter;
+use AdzerCMS\Shop\Catalog\DefaultOrder;
 use AdzerCMS\Shop\Photo\PhotoDisplay;
 use AdzerCMS\Shop\Place\Marks;
 use AdzerCMS\Shop\Place\ProductActions;
@@ -41,8 +42,8 @@ return static function (ContainerConfigurator $container): void {
     $container->services()->set(Coupon::SENIOR, Coupon::class)->tag(OrderDiscount::class, ['priority' => 1])->public();
     $container->services()->set(Markdown::FIRST, Markdown::class)->autoconfigure()->public();
     $container->services()->set(Markdown::SECOND, Markdown::class)->autoconfigure()->public();
-    $container->services()->set(PriceLimit::SECOND, PriceLimit::class)->args([PriceLimit::SECOND])->tag(CatalogFilter::class)->public();
-    $container->services()->set(PriceLimit::FIRST, PriceLimit::class)->args([PriceLimit::FIRST])->tag(CatalogFilter::class, ['priority' => 1])->public();
+    $container->services()->set(PriceLimit::SECOND, PriceLimit::class)->args([PriceLimit::SECOND])->tag(CatalogFilter::class)->tag(DefaultOrder::class)->public();
+    $container->services()->set(PriceLimit::FIRST, PriceLimit::class)->args([PriceLimit::FIRST])->tag(CatalogFilter::class, ['priority' => 1])->tag(DefaultOrder::class, ['priority' => 1])->public();
     $container->services()->set(Ration::JUNIOR, Ration::class)->tag(SaleRule::class)->public();
     $container->services()->set(Ration::SENIOR, Ration::class)->tag(SaleRule::class, ['priority' => 1])->public();
     $container->services()->set(Stamp::JUNIOR, Stamp::class)->tag(PhotoDisplay::class)->public();

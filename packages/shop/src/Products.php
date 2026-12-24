@@ -107,7 +107,7 @@ final readonly class Products
     public function catalog(Table $table, ?Category $category, ?array $categories, array $values): array
     {
         $builder = $this->shown(categories: $categories);
-        $ordered = $this->filters->narrow($builder, $values);
+        $ordered = $this->filters->narrow($builder, $values) || $this->filters->settle($builder, $values);
         $products = $table->paginate(self::filled(self::placed($builder)));
 
         return $ordered && [] !== $products ? [['category' => $category, 'products' => $products]] : self::grouped($products);

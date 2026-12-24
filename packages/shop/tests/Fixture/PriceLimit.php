@@ -9,12 +9,13 @@ use AdzerCMS\Shop\Catalog\CatalogCondition;
 use AdzerCMS\Shop\Catalog\CatalogFilter;
 use AdzerCMS\Shop\Catalog\CatalogOrder;
 use AdzerCMS\Shop\Catalog\CatalogPanel;
+use AdzerCMS\Shop\Catalog\DefaultOrder;
 use AdzerCMS\Shop\Entity\Category;
 use AdzerCMS\Shop\Entity\Variant;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Component\Translation\StaticMessage;
 
-final class PriceLimit implements CatalogFilter
+final class PriceLimit implements CatalogFilter, DefaultOrder
 {
     public const FIRST = 'limit';
     public const SECOND = 'other';
@@ -24,6 +25,7 @@ final class PriceLimit implements CatalogFilter
     public bool $ready = false;
     public ?string $title = null;
     public ?string $order = null;
+    public ?CatalogOrder $default = null;
 
     /** @var list<int> */
     public array $closed = [];
@@ -63,6 +65,11 @@ final class PriceLimit implements CatalogFilter
             ),
             default => null,
         };
+    }
+
+    public function order(array $values): ?CatalogOrder
+    {
+        return isset($values[$this->key]) ? null : $this->default;
     }
 
     public function panel(?Category $category, string|array|null $value): ?CatalogPanel

@@ -51,6 +51,8 @@ In the `narrow()` method:
 - For a condition on your own table use an `EXISTS` subquery. If you attach the table with a `JOIN`, one product can appear on the page several times
 - To make the filter sort products as well, return a `CatalogOrder`, and without sorting return `null`. When two filters set a sort order, the shop uses the one whose service has the lower priority
 
+To choose the order the catalog opens in, implement `Catalog\DefaultOrder`. The `order($values)` method gets the filter values of the page and returns a `CatalogOrder`, or `null` to keep the order set by the shop owner. This order works until a filter sorts the products.
+
 In `CatalogPanel` set:
 
 - `template` and `context` — the template with the filter fields and its variables

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace AdzerCMS\Shop\Tests;
 
 use AdzerCMS\Core\Ui\Table;
+use AdzerCMS\Shop\Catalog\CatalogFilter;
+use AdzerCMS\Shop\Catalog\CatalogOrder;
 use AdzerCMS\Shop\Controller\StorefrontController;
 use AdzerCMS\Shop\Entity\Category;
 use AdzerCMS\Shop\Tests\Fixture\PriceLimit;
@@ -119,6 +121,25 @@ final class CatalogFilterTest extends ShopTestCase
         self::assertCount(0, $page->filter('h2'), 'the categories do not part the products a module orders');
 
         self::assertSame(['Тарелка', 'Термокружка'], self::names($this->arrive(self::SHOP.'?other[sort]=varied&other[upto]=600&limit[sort]=cheap&limit[upto]=1000')));
+    }
+
+    #[Group('ACMS-SHOP-0286')]
+    public function testSeniorDefaultOrderActsUntilFilterOrdersCatalog(): void
+    {
+        $this->product($this->mugs, 'Кружка', '700');
+        $this->product($this->mugs, 'Термокружка', '200', position: 2);
+        $this->product($this->category('Тарелки', 2), 'Тарелка', '500');
+        $price = CatalogFilter::PRODUCT.'.lowest';
+        $this->filter(PriceLimit::FIRST)->default = new CatalogOrder($price, \SortDirection::Descending);
+        $this->filter(PriceLimit::SECOND)->default = new CatalogOrder($price);
+        $this->filter(PriceLimit::SECOND)->ready = true;
+
+        $page = $this->arrive(self::SHOP);
+        self::assertSame(['Кружка', 'Тарелка', 'Термокружка'], self::names($page));
+        self::assertCount(0, $page->filter('h2'), 'the categories do not part the products of the default order');
+
+        self::assertSame(['Термокружка', 'Тарелка', 'Кружка'], self::names($this->arrive(self::SHOP.'?limit[upto]=900')), 'the module that keeps silent leaves the order to the next one');
+        self::assertSame(['Термокружка', 'Тарелка', 'Кружка'], self::names($this->arrive(self::SHOP.'?other[sort]=cheap')), 'the order of a filter goes before the default one');
     }
 
     /** @return list<string> */

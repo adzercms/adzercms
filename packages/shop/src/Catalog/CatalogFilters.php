@@ -13,10 +13,15 @@ final readonly class CatalogFilters
 {
     private const string ORDER = 'catalog_order';
 
-    /** @param iterable<CatalogFilter> $filters */
+    /**
+     * @param iterable<CatalogFilter> $filters
+     * @param iterable<DefaultOrder>  $defaults
+     */
     public function __construct(
         #[AutowireIterator(CatalogFilter::class)]
         private iterable $filters,
+        #[AutowireIterator(DefaultOrder::class)]
+        private iterable $defaults,
     ) {
     }
 
@@ -50,16 +55,19 @@ final readonly class CatalogFilters
                 $order = $filter->narrow($products, $values[$filter->key()]) ?? $order;
             }
         }
-        if (null === $order) {
-            return false;
+
+        return self::arrange($products, $order);
+    }
+
+    /** @param array<string, Value> $values */
+    public function settle(QueryBuilder $products, array $values): bool
+    {
+        $order = null;
+        foreach ($this->defaults as $default) {
+            $order ??= $default->order($values);
         }
 
-        $products->addSelect($order->expression.' AS HIDDEN '.self::ORDER)->addOrderBy(self::ORDER, $order->direction);
-        foreach ($order->parameters as $name => $value) {
-            $products->setParameter($name, $value);
-        }
-
-        return true;
+        return self::arrange($products, $order);
     }
 
     /**
@@ -78,5 +86,19 @@ final readonly class CatalogFilters
         }
 
         return $panels;
+    }
+
+    private static function arrange(QueryBuilder $products, ?CatalogOrder $order): bool
+    {
+        if (null === $order) {
+            return false;
+        }
+
+        $products->addSelect($order->expression.' AS HIDDEN '.self::ORDER)->addOrderBy(self::ORDER, $order->direction);
+        foreach ($order->parameters as $name => $value) {
+            $products->setParameter($name, $value);
+        }
+
+        return true;
     }
 }

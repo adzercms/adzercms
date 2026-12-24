@@ -15,7 +15,6 @@
 ###< friendsofphp/php-cs-fixer ###
 
 /tests/browser/node_modules/
-/tests/browser/test-results/
 
 ###> phpunit/phpunit ###
 /phpunit.xml
