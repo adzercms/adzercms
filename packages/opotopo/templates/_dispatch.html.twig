@@ -1,0 +1,71 @@
+{% import '@Theme/_refusal.html.twig' as refusals %}
+{% set names = 'Opotopo\\SellerApi\\Orders\\DispatchForm::' %}
+{% set own = 'AdzerCMS\\Opotopo\\Order\\Dispatch::' %}
+
+{% include '@Theme/_modal_header.html.twig' with {title: 'opotopo.dispatch.open'|trans({step: fulfillment.step})} only %}
+
+<div class="modal-body">
+    {% if refusal %}{{ refusals.reason(refusal) }}{% endif %}
+    {% if form is defined %}
+    <form hx-post="{{ path('admin_opotopo_dispatch', {id: fulfillment.id}) }}" hx-target="#record">
+        {{ csrf_field() }}
+        {% if fulfillment.isCarried %}
+            {% set package = constant(own ~ 'PACKAGE') %}
+            {% set measured = constant(own ~ 'MEASURED') %}
+            {% set point = constant(names ~ 'DROP_OFF_POINT') %}
+            {% set listed = points is iterable %}
+            {% if not listed %}{{ refusals.reason(points) }}{% endif %}
+            <div class="fields">
+                <label class="field-wide">{{ 'opotopo.dispatch.handover'|trans }}
+                    <select name="{{ point }}">
+                        <option value="">{{ 'opotopo.dispatch.courier'|trans }}</option>
+                        {% for place in listed ? points : [] %}
+                            <option value="{{ place.externalId }}" {{ (form.fields[point] ?? '') == place.externalId ? 'selected' }}>{{ [place.name ?? '', place.addressLine ?? '']|filter(part => part)|join(', ') }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label class="field-wide">{{ 'opotopo.dispatch.package'|trans }}
+                    <select name="{{ package }}">
+                        <option value="">{{ 'opotopo.dispatch.listed'|trans }}</option>
+                        <option value="{{ measured }}" {{ (form.fields[package] ?? '') == measured ? 'selected' }}>{{ 'opotopo.dispatch.measured'|trans }}</option>
+                    </select>
+                </label>
+            </div>
+            {% for place in form.places %}
+                {% set name = constant(own ~ 'PLACES') ~ '[' ~ loop.index0 ~ ']' %}
+                <fieldset class="group" data-when="{{ package }}={{ measured }}">
+                    <legend>{{ 'opotopo.dispatch.place'|trans({number: loop.index}) }}</legend>
+                    <div class="fields">
+                        {% for size in constant(names ~ 'SIZES') %}
+                            <label>{{ 'opotopo.dispatch.size'|trans({size: size}) }}
+                                <input type="number" name="{{ name }}[{{ size }}]" value="{{ place.sizes[size] ?? '' }}" min="0" step="any">
+                            </label>
+                        {% endfor %}
+                        {% for line in form.lines %}
+                            <label class="field-wide">{{ [line.title ?? '', line.variantName ?? '']|filter(part => part)|join(', ') }}
+                                <input type="number" name="{{ name }}[{{ constant(names ~ 'LINES') }}][{{ line.id }}]" value="{{ place.lines[line.id] ?? '' }}" min="0" max="{{ line.quantity }}" step="any">
+                            </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+            {% endfor %}
+            <div class="button-row" data-when="{{ package }}={{ measured }}">
+                <button type="submit" class="secondary" name="{{ constant(own ~ 'ADD') }}" value="1">{{ 'opotopo.dispatch.add'|trans }}</button>
+            </div>
+        {% elseif fulfillment.step != 'pickup' %}
+            <div class="fields">
+                <label>{{ 'opotopo.dispatch.carrier'|trans }}
+                    <input type="text" name="carrierName" value="{{ form.fields.carrierName }}">
+                </label>
+                <label>{{ 'opotopo.dispatch.tracking_number'|trans }}
+                    <input type="text" name="trackingNumber" value="{{ form.fields.trackingNumber }}" autocomplete="off"{{ form.tracked ? ' required' }}>
+                </label>
+                <label class="field-wide">{{ 'opotopo.dispatch.tracking_url'|trans }}
+                    <input type="url" name="trackingUrl" value="{{ form.fields.trackingUrl ?? '' }}">
+                </label>
+            </div>
+        {% endif %}
+        <div class="button-row"><button type="submit">{{ 'opotopo.dispatch.submit'|trans({step: fulfillment.step}) }}</button></div>
+    </form>
+    {% endif %}
+</div>

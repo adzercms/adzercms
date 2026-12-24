@@ -62,7 +62,7 @@ final class ShopOrdersTest extends ShopTestCase
             self::line(null, 1, 700),
         ], [
             'recipientName' => 'Анна', 'recipientPhone' => '+79991234567', 'deliveryPostalCode' => '101000', 'deliveryAddressLine' => 'Ленина, 1',
-            'deliveryComment' => 'Домофон 5', 'deliveryPrice' => 300, 'sellerInstallationAmount' => 150,
+            'deliveryComment' => 'Домофон 5', 'deliveryPrice' => 300, 'sellerInstallationAmount' => 150, 'availableActions' => ['DISPATCH', 'CANCEL'],
         ]);
 
         $this->hear('msg_1', self::CREATED, self::purchase(self::SALE));
@@ -85,7 +85,11 @@ final class ShopOrdersTest extends ShopTestCase
         self::assertStringContainsString('OPOTOPO', $this->arrive('/admin/shop/orders')->filter('.clickable-row')->text());
         $page = $this->arrive('/admin/shop/orders/'.$order->getId());
         self::assertCount(0, $page->filter('select[name="status"]'));
-        self::assertCount(1, $page->filter('a[href="'.self::phrase('shop.listing.address', ['id' => self::SALE]).'"]'));
+        self::assertCount(1, $page->filter('a[href="'.self::phrase('opotopo.fulfillment.address', ['id' => self::SALE]).'"]'));
+        self::assertSame(
+            ['/admin/opotopo/orders/'.self::SALE.'/dispatch', '/admin/opotopo/orders/'.self::SALE.'/cancel'],
+            $page->filter('button[hx-target="#record"]')->extract(['hx-get']),
+        );
     }
 
     /** @param array<string, string|int> $details */

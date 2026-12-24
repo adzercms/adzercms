@@ -1620,7 +1620,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/opotopo",
-                "reference": "5672f79ce741787fe455dfdf0adb6b99fc92e0e3"
+                "reference": "c37b1e86c7ee5ed09b302a852616ed46b2592b5f"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1637,6 +1637,7 @@
                 "symfony/dependency-injection": "7.4.*",
                 "symfony/event-dispatcher": "7.4.*",
                 "symfony/filesystem": "7.4.*",
+                "symfony/framework-bundle": "7.4.*",
                 "symfony/http-client": "7.4.*",
                 "symfony/http-client-contracts": "^3.7",
                 "symfony/http-foundation": "7.4.*",
@@ -1644,6 +1645,7 @@
                 "symfony/lock": "7.4.*",
                 "symfony/mime": "7.4.*",
                 "symfony/routing": "7.4.*",
+                "symfony/security-http": "7.4.*",
                 "symfony/service-contracts": "^3.7",
                 "symfony/translation": "7.4.*",
                 "symfony/translation-contracts": "^3.7"

@@ -49,13 +49,13 @@ final class ShopBundle extends Module
         if (interface_exists(OpotopoCatalog::class)) {
             $container->services()->set(ShopListings::class)->autowire()->autoconfigure();
             $container->services()->set(ShopOrders::class)->autowire()->autoconfigure();
-            $container->services()->set(OrderOnOpotopo::class)->autowire()->autoconfigure();
         }
 
         /** @var array<string, class-string> $bundles */
         $bundles = $builder->getParameter('kernel.bundles');
         if (\in_array(OpotopoBundle::class, $bundles, true)) {
             $container->services()->set(ListingChanges::class)->autowire()->autoconfigure();
+            $container->services()->set(OrderOnOpotopo::class)->autowire()->autoconfigure();
         }
     }
 }

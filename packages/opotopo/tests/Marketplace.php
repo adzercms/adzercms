@@ -33,6 +33,7 @@ trait Marketplace
     private const EVENTS = OpotopoSettings::API.IdentityApi::WEBHOOK_GET_EVENTS;
     private const EVENTS_PAGE = 2;
     private const FULFILLMENTS = OpotopoSettings::API.OrderApi::FULFILLMENT_LIST;
+    private const SHIPMENTS = OpotopoSettings::API.'/rest/v1/logistics/seller/shipments/';
     private const ORDER = '0199a000-0000-7000-8000-00000000e001';
     private const PURCHASE = '0199a000-0000-7000-8000-00000000b001';
     protected const CREATED = 'order.purchase.created';
@@ -69,6 +70,18 @@ trait Marketplace
     /** @var array<string, array<string, mixed>> */
     private array $fulfillments = [];
 
+    /** @var list<array{id: string, action: string, body: array<string, mixed>, language: string}> */
+    private array $acts = [];
+
+    /** @var array<string, string> */
+    private array $actRefusals = [];
+
+    /** @var list<array<string, string>> */
+    private array $points = [];
+
+    /** @var array<string, string> */
+    private array $documents = [];
+
     /** @var list<string> */
     private array $denied = [];
 
@@ -100,7 +113,7 @@ trait Marketplace
     {
         $this->fulfillments[$id] = $details + [
             'id' => $id, 'orderId' => self::ORDER, 'organizationId' => self::ORGANIZATION, 'method' => 'COURIER', 'status' => $status,
-            'createdAt' => gmdate(\DATE_ATOM, time() + 1), 'items' => $items,
+            'createdAt' => gmdate(\DATE_ATOM, time() + 1), 'items' => $items, 'availableActions' => [], 'trackingRequired' => false,
         ];
     }
 
@@ -147,6 +160,9 @@ trait Marketplace
             array_any($this->denied, static fn (string $address): bool => str_starts_with($url, $address)) => new JsonMockResponse(['title' => 'ACCESS_DENIED', 'status' => 403], ['http_code' => 403]),
             str_starts_with($url, self::WEBHOOKS) => $this->webhook($method, substr($url, \strlen(self::WEBHOOKS)), (array) json_decode($body, true)),
             str_starts_with($url, self::EVENTS) => $this->feed(self::query($url)),
+            str_starts_with($url, self::SHIPMENTS) => $this->document(substr($url, \strlen(self::SHIPMENTS))),
+            'POST' === $method && str_starts_with($url, self::FULFILLMENTS) => $this->act(substr($url, \strlen(self::FULFILLMENTS) + 1), $options, (array) json_decode($body, true)),
+            str_ends_with($url, '/drop-off-points') => new JsonMockResponse($this->points),
             str_starts_with($url, self::FULFILLMENTS) => $this->fulfillment(substr((string) strtok($url, '?'), \strlen(self::FULFILLMENTS) + 1), self::query($url)),
             self::SYNC === $url => $this->sync($options, (array) json_decode($body, true)),
             self::CATEGORIES === $url => self::categorize((array) json_decode($body, true)),
@@ -290,6 +306,33 @@ trait Marketplace
         $placed = array_values(array_filter($this->fulfillments, static fn (array $fulfillment): bool => \is_string($fulfillment['createdAt'] ?? null) && new \DateTimeImmutable($fulfillment['createdAt']) >= $from));
 
         return new JsonMockResponse(['content' => \array_slice($placed, (int) ($query['page'] ?? 0), 1), 'hasNext' => \count($placed) > (int) ($query['page'] ?? 0) + 1]);
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     * @param array<string, mixed> $body
+     */
+    private function act(string $path, array $options, array $body): MockResponse
+    {
+        [$id, $action] = explode('/', $path);
+        $this->acts[] = ['id' => $id, 'action' => $action, 'body' => $body, 'language' => self::header($options, 'accept-language')];
+        if (isset($this->actRefusals[$action])) {
+            return new JsonMockResponse(['title' => 'REFUSED', 'detail' => $this->actRefusals[$action], 'status' => 422], ['http_code' => 422]);
+        }
+        $this->fulfillments[$id] = match ($action) {
+            'dispatch' => ['status' => 'SELLER_PICKUP' === $this->fulfillments[$id]['method'] ? 'READY_FOR_PICKUP' : 'SHIPPED'] + array_intersect_key($body, ['carrierName' => 0, 'trackingNumber' => 0]),
+            'hand-over' => ['status' => 'RECEIVED', 'availableActions' => []],
+            default => ['availableActions' => []],
+        } + $this->fulfillments[$id];
+
+        return new JsonMockResponse($this->fulfillments[$id]);
+    }
+
+    private function document(string $path): MockResponse
+    {
+        return isset($this->documents[$path])
+            ? new MockResponse($this->documents[$path], ['response_headers' => ['content-type' => 'application/pdf']])
+            : new JsonMockResponse(['title' => 'DELIVERY_DOCUMENT_MISSING', 'detail' => 'The carrier has not prepared the document yet', 'status' => 422], ['http_code' => 422]);
     }
 
     /** @return array<array-key, string> */

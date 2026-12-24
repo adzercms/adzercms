@@ -1,6 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="en">
   <file id="messages.en">
+    <unit id="opotopo.cancel.confirm">
+      <segment>
+        <source>opotopo.cancel.confirm</source>
+        <target>Cancel the order? The payment goes back to the buyer, the order can’t be resumed</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.cancel.done">
+      <segment>
+        <source>opotopo.cancel.done</source>
+        <target>Cancellation accepted. The order closes once the buyer gets the money back</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.cancel.open">
+      <segment>
+        <source>opotopo.cancel.open</source>
+        <target>Cancel the order</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.cancel.reason">
+      <segment>
+        <source>opotopo.cancel.reason</source>
+        <target>Reason</target>
+      </segment>
+    </unit>
     <unit id="opotopo.digest.git.fetch">
       <segment>
         <source>opotopo.digest.git.fetch</source>
@@ -31,6 +55,102 @@
         <target>Items refused by OPOTOPO: {count}</target>
       </segment>
     </unit>
+    <unit id="opotopo.dispatch.add">
+      <segment>
+        <source>opotopo.dispatch.add</source>
+        <target>One more package</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.carrier">
+      <segment>
+        <source>opotopo.dispatch.carrier</source>
+        <target>Carrier</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.courier">
+      <segment>
+        <source>opotopo.dispatch.courier</source>
+        <target>A courier of the carrier collects it</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.done">
+      <segment>
+        <source>opotopo.dispatch.done</source>
+        <target>{step, select, pickup {The order is ready for pickup, the buyer has got the code} tracking {The tracking number is fixed} other {The order is handed over for delivery}}</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.handover">
+      <segment>
+        <source>opotopo.dispatch.handover</source>
+        <target>How you hand over the parcel</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.listed">
+      <segment>
+        <source>opotopo.dispatch.listed</source>
+        <target>As in the listings</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.measured">
+      <segment>
+        <source>opotopo.dispatch.measured</source>
+        <target>Enter the weight and the dimensions</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.open">
+      <segment>
+        <source>opotopo.dispatch.open</source>
+        <target>{step, select, pickup {Ready for pickup} tracking {Fix the tracking number} other {Hand over for delivery}}</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.package">
+      <segment>
+        <source>opotopo.dispatch.package</source>
+        <target>Package</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.place">
+      <segment>
+        <source>opotopo.dispatch.place</source>
+        <target>Package {number}</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.size">
+      <segment>
+        <source>opotopo.dispatch.size</source>
+        <target>{size, select, weight {Weight, kg} length {Length, cm} width {Width, cm} other {Height, cm}}</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.submit">
+      <segment>
+        <source>opotopo.dispatch.submit</source>
+        <target>{step, select, pickup {Ready for pickup} tracking {Save} other {Hand over}}</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.tracking_number">
+      <segment>
+        <source>opotopo.dispatch.tracking_number</source>
+        <target>Tracking number</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.tracking_url">
+      <segment>
+        <source>opotopo.dispatch.tracking_url</source>
+        <target>Tracking address</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.unmeasured">
+      <segment>
+        <source>opotopo.dispatch.unmeasured</source>
+        <target>Package {number}: enter the weight and all the dimensions</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.untracked">
+      <segment>
+        <source>opotopo.dispatch.untracked</source>
+        <target>Enter the tracking number</target>
+      </segment>
+    </unit>
     <unit id="opotopo.events.denied">
       <segment>
         <source>opotopo.events.denied</source>
@@ -55,6 +175,60 @@
         <target>Orders from OPOTOPO</target>
       </segment>
     </unit>
+    <unit id="opotopo.fulfillment.address">
+      <segment>
+        <source>opotopo.fulfillment.address</source>
+        <target>https://opotopo.com/en/profile/sales/{id}</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.fulfillment.changed">
+      <segment>
+        <source>opotopo.fulfillment.changed</source>
+        <target>The order has already changed on OPOTOPO</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.fulfillment.document">
+      <segment>
+        <source>opotopo.fulfillment.document</source>
+        <target>{type, select, LABEL {Label} other {Waybill}}</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.fulfillment.due">
+      <segment>
+        <source>opotopo.fulfillment.due</source>
+        <target>{state, select, PENDING {Ship by} other {Buyer collects by}}</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.fulfillment.keyless">
+      <segment>
+        <source>opotopo.fulfillment.keyless</source>
+        <target>The settings of the OPOTOPO module have no Seller API key</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.fulfillment.missing">
+      <segment>
+        <source>opotopo.fulfillment.missing</source>
+        <target>The key does not open this order: it belongs to another seller of OPOTOPO</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.fulfillment.open">
+      <segment>
+        <source>opotopo.fulfillment.open</source>
+        <target>Open on OPOTOPO</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.fulfillment.refused">
+      <segment>
+        <source>opotopo.fulfillment.refused</source>
+        <target>OPOTOPO says: {reason}</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.fulfillment.title">
+      <segment>
+        <source>opotopo.fulfillment.title</source>
+        <target>Order on OPOTOPO</target>
+      </segment>
+    </unit>
     <unit id="opotopo.guide.key">
       <segment>
         <source>opotopo.guide.key</source>
@@ -65,6 +239,36 @@
       <segment>
         <source>opotopo.guide.orders</source>
         <target>Open https://opotopo.com/en/profile/developers, press “+ API key”, tick the “Edit listings”, “Orders and sales” and “Event webhooks” permissions and copy the key into the “Seller API key” field</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.hand_over.code">
+      <segment>
+        <source>opotopo.hand_over.code</source>
+        <target>Buyer’s code</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.hand_over.done">
+      <segment>
+        <source>opotopo.hand_over.done</source>
+        <target>Code accepted, payment received — give the item to the buyer</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.hand_over.note">
+      <segment>
+        <source>opotopo.hand_over.note</source>
+        <target>Give the item only after the code is accepted: that is when the bank charges the payment</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.hand_over.open">
+      <segment>
+        <source>opotopo.hand_over.open</source>
+        <target>Hand over by code</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.hand_over.submit">
+      <segment>
+        <source>opotopo.hand_over.submit</source>
+        <target>Check the code</target>
       </segment>
     </unit>
     <unit id="opotopo.setting.key">
@@ -113,6 +317,42 @@
       <segment>
         <source>opotopo.sources.webhook</source>
         <target>Webhook URL</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.state.cancelled">
+      <segment>
+        <source>opotopo.state.cancelled</source>
+        <target>Cancelled</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.state.delivered">
+      <segment>
+        <source>opotopo.state.delivered</source>
+        <target>Delivered</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.state.pending">
+      <segment>
+        <source>opotopo.state.pending</source>
+        <target>Being prepared</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.state.ready">
+      <segment>
+        <source>opotopo.state.ready</source>
+        <target>Ready for pickup</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.state.received">
+      <segment>
+        <source>opotopo.state.received</source>
+        <target>Received</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.state.shipped">
+      <segment>
+        <source>opotopo.state.shipped</source>
+        <target>Shipped</target>
       </segment>
     </unit>
   </file>

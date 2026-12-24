@@ -198,7 +198,11 @@ What gets into the listing:
 When a buyer pays for your product on OPOTOPO, the order appears in the "Orders" section of the admin panel, and the administrators get a message about it. In the "Payment" column such an order has "OPOTOPO". The site starts to get orders within an hour after you save the key. If the orders can't come, the settings page of the module tells why.
 
 - The `stock` module takes the sold pieces off, as with an order placed on the site. Say one cup is left, and two people buy it at the same time, one on the site and one on OPOTOPO. Both have paid, so both orders stay, and the quantity in the product card becomes −1: you're one cup short
-- The status changes after the one on OPOTOPO, you can't change it on the site. To hand the goods over or to cancel the order, press "Open on OPOTOPO" on the order page
+- The status changes after the one on OPOTOPO, so the page of such an order has no list of statuses. It has buttons instead:
+  - "Hand over for delivery" — if you deliver the goods yourself, enter the tracking number. If the buyer has chosen a carrier, pick the point you will take the parcel to or call a courier. OPOTOPO takes the weight and the dimensions from the listings, enter your own if the parcel is packed another way. After that the order page gets "Label" and "Waybill" to print
+  - "Ready for pickup" — if the buyer collects the goods. OPOTOPO sends the buyer a code
+  - "Hand over by code" — enter the code the buyer tells you. Give the goods only after the code is accepted: that is when the bank charges the payment
+  - "Cancel the order" — write the reason, and OPOTOPO returns the money to the buyer
 - When a buyer returns the goods, the pieces go back to the stock. If the buyer has returned everything, the order becomes cancelled
 - OPOTOPO takes the money, returns it, issues the receipt and writes to the buyer. The site does none of this for such an order
 

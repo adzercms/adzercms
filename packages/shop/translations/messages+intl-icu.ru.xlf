@@ -469,12 +469,6 @@
         <target>Возврат за заказ №{number}</target>
       </segment>
     </unit>
-    <unit id="shop.listing.address">
-      <segment>
-        <source>shop.listing.address</source>
-        <target>https://opotopo.com/profile/sales/{id}</target>
-      </segment>
-    </unit>
     <unit id="shop.listing.buyer">
       <segment>
         <source>shop.listing.buyer</source>
@@ -491,12 +485,6 @@
       <segment>
         <source>shop.listing.installation</source>
         <target>Монтаж</target>
-      </segment>
-    </unit>
-    <unit id="shop.listing.open">
-      <segment>
-        <source>shop.listing.open</source>
-        <target>Открыть на OPOTOPO</target>
       </segment>
     </unit>
     <unit id="shop.menu.orders">

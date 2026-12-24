@@ -469,12 +469,6 @@
         <target>Refund for order #{number}</target>
       </segment>
     </unit>
-    <unit id="shop.listing.address">
-      <segment>
-        <source>shop.listing.address</source>
-        <target>https://opotopo.com/en/profile/sales/{id}</target>
-      </segment>
-    </unit>
     <unit id="shop.listing.buyer">
       <segment>
         <source>shop.listing.buyer</source>
@@ -491,12 +485,6 @@
       <segment>
         <source>shop.listing.installation</source>
         <target>Installation</target>
-      </segment>
-    </unit>
-    <unit id="shop.listing.open">
-      <segment>
-        <source>shop.listing.open</source>
-        <target>Open on OPOTOPO</target>
       </segment>
     </unit>
     <unit id="shop.menu.orders">

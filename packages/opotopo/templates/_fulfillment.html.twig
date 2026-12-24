@@ -1,0 +1,43 @@
+{% set action = 'Opotopo\\SellerApi\\Api\\Model\\FulfillmentAction::' %}
+<div class="section">
+    <div class="section-head"><h3>{{ 'opotopo.fulfillment.title'|trans }}{% if fulfillment.state %} {{ badge(fulfillment.state) }}{% endif %}</h3></div>
+    {% if fulfillment.dueAt or fulfillment.tracking %}
+        <div class="info-grid">
+            {% if fulfillment.dueAt %}
+                <div class="info-item">
+                    <span class="info-label">{{ 'opotopo.fulfillment.due'|trans({state: fulfillment.state.value}) }}</span>
+                    <span class="info-value">{{ 'core.moment.day_time'|trans({at: fulfillment.dueAt}) }}</span>
+                </div>
+            {% endif %}
+            {% if fulfillment.tracking %}
+                <div class="info-item">
+                    <span class="info-label">{{ 'opotopo.dispatch.tracking_number'|trans }}</span>
+                    <span class="info-value">{{ fulfillment.tracking }}</span>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+    <div class="button-row">
+        {% if fulfillment.can(constant(action ~ 'DISPATCH')) %}
+            {% if fulfillment.step == 'pickup' %}
+                <form hx-post="{{ path('admin_opotopo_dispatch', {id: fulfillment.id}) }}" hx-target="#record">
+                    {{ csrf_field() }}<button type="submit">{{ 'opotopo.dispatch.open'|trans({step: fulfillment.step}) }}</button>
+                </form>
+            {% else %}
+                <button type="button" hx-get="{{ path('admin_opotopo_dispatch', {id: fulfillment.id}) }}" hx-target="#record">{{ 'opotopo.dispatch.open'|trans({step: fulfillment.step}) }}</button>
+            {% endif %}
+        {% endif %}
+        {% if fulfillment.can(constant(action ~ 'HAND_OVER')) %}
+            <button type="button" hx-get="{{ path('admin_opotopo_hand_over', {id: fulfillment.id}) }}" hx-target="#record">{{ 'opotopo.hand_over.open'|trans }}</button>
+        {% endif %}
+        {% if fulfillment.shipmentId %}
+            {% for type in constant('Opotopo\\SellerApi\\Orders\\DispatchForm::DOCUMENTS') %}
+                <a class="button secondary" href="{{ path('admin_opotopo_document', {id: fulfillment.id, type: type, (constant('AdzerCMS\\Core\\Ui\\Back::FIELD')): back_page()}) }}" target="_blank" rel="noopener">{{ 'opotopo.fulfillment.document'|trans({type: type}) }}</a>
+            {% endfor %}
+        {% endif %}
+        <a class="button secondary" href="{{ 'opotopo.fulfillment.address'|trans({id: fulfillment.id}) }}" target="_blank" rel="noopener">{{ 'opotopo.fulfillment.open'|trans }}</a>
+        {% if fulfillment.can(constant(action ~ 'CANCEL')) %}
+            <button type="button" class="danger" hx-get="{{ path('admin_opotopo_cancel', {id: fulfillment.id}) }}" hx-target="#record">{{ 'opotopo.cancel.open'|trans }}</button>
+        {% endif %}
+    </div>
+</div>

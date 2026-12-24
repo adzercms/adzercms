@@ -1,0 +1,17 @@
+{% import '@Theme/_refusal.html.twig' as refusals %}
+
+{% include '@Theme/_modal_header.html.twig' with {title: 'opotopo.hand_over.open'|trans} only %}
+
+<div class="modal-body">
+    {% if refusal %}{{ refusals.reason(refusal) }}{% endif %}
+    <form hx-post="{{ path('admin_opotopo_hand_over', {id: fulfillment.id}) }}" hx-target="#record">
+        {{ csrf_field() }}
+        <div class="fields">
+            <label>{{ 'opotopo.hand_over.code'|trans }}
+                <input type="text" name="{{ constant('AdzerCMS\\Opotopo\\Controller\\FulfillmentController::CODE') }}" inputmode="numeric" autocomplete="off" required autofocus>
+            </label>
+        </div>
+        <p class="hint">{{ 'opotopo.hand_over.note'|trans }}</p>
+        <button type="submit">{{ 'opotopo.hand_over.submit'|trans }}</button>
+    </form>
+</div>

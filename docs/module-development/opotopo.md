@@ -325,7 +325,15 @@ The key of the administrator needs two more permissions, "Orders and sales" and 
 
 If the site was down when an order came, your class gets the order within an hour after the site is up again. To get it at once, run `bin/console adzercms:opotopo-events`.
 
-The `Marketplace` trait answers for orders as well, see how [the tests of the module](../../packages/opotopo/tests/EventsTest.php) use it.
+Say an order has a page in the admin panel of your module, and the administrator would rather hand the goods over right there than in the OPOTOPO account. Take the [`Fulfillments`](../../packages/opotopo/src/Order/Fulfillments.php) service through the constructor and call `fragment()` with the `id` of the order. The method returns an array: `template` is the template, `context` is the data for it. Pass this array to the page as `opotopo` and include the template:
+
+```twig
+{% if opotopo %}{% include opotopo.template with opotopo.context only %}{% endif %}
+```
+
+The page shows the status of the order on OPOTOPO and the buttons: hand over for delivery, hand over by the code of the buyer, cancel, open the label and the waybill. When the administrator presses a button, the site calls `changed()` with the new status. If your class has found no goods of its own in the order, `fragment()` returns `null`.
+
+The `Marketplace` trait answers for orders as well, see [the test of the events](../../packages/opotopo/tests/EventsTest.php) and [the test of the buttons](../../packages/opotopo/tests/FulfillmentsTest.php).
 
 ## If the module can work without OPOTOPO
 

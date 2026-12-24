@@ -1,6 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="ru">
   <file id="messages.ru">
+    <unit id="opotopo.cancel.confirm">
+      <segment>
+        <source>opotopo.cancel.confirm</source>
+        <target>Отменить заказ? Оплата вернётся покупателю, продолжить этот заказ будет нельзя</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.cancel.done">
+      <segment>
+        <source>opotopo.cancel.done</source>
+        <target>Отмена принята. Заказ закроется, когда деньги вернутся покупателю</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.cancel.open">
+      <segment>
+        <source>opotopo.cancel.open</source>
+        <target>Отменить заказ</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.cancel.reason">
+      <segment>
+        <source>opotopo.cancel.reason</source>
+        <target>Причина</target>
+      </segment>
+    </unit>
     <unit id="opotopo.digest.git.fetch">
       <segment>
         <source>opotopo.digest.git.fetch</source>
@@ -31,6 +55,102 @@
         <target>Позиций отклонено ОПОТОПО: {count}</target>
       </segment>
     </unit>
+    <unit id="opotopo.dispatch.add">
+      <segment>
+        <source>opotopo.dispatch.add</source>
+        <target>Ещё место</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.carrier">
+      <segment>
+        <source>opotopo.dispatch.carrier</source>
+        <target>Служба доставки</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.courier">
+      <segment>
+        <source>opotopo.dispatch.courier</source>
+        <target>Заберёт курьер службы</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.done">
+      <segment>
+        <source>opotopo.dispatch.done</source>
+        <target>{step, select, pickup {Заказ готов к выдаче, покупатель получил код} tracking {Трек-номер исправлен} other {Заказ передан в доставку}}</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.handover">
+      <segment>
+        <source>opotopo.dispatch.handover</source>
+        <target>Как передадите посылку</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.listed">
+      <segment>
+        <source>opotopo.dispatch.listed</source>
+        <target>Как в объявлениях</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.measured">
+      <segment>
+        <source>opotopo.dispatch.measured</source>
+        <target>Указать вес и размеры</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.open">
+      <segment>
+        <source>opotopo.dispatch.open</source>
+        <target>{step, select, pickup {Готов к выдаче} tracking {Исправить трек-номер} other {Передать в доставку}}</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.package">
+      <segment>
+        <source>opotopo.dispatch.package</source>
+        <target>Упаковка</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.place">
+      <segment>
+        <source>opotopo.dispatch.place</source>
+        <target>Место {number}</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.size">
+      <segment>
+        <source>opotopo.dispatch.size</source>
+        <target>{size, select, weight {Вес, кг} length {Длина, см} width {Ширина, см} other {Высота, см}}</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.submit">
+      <segment>
+        <source>opotopo.dispatch.submit</source>
+        <target>{step, select, pickup {Готов к выдаче} tracking {Сохранить} other {Передать}}</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.tracking_number">
+      <segment>
+        <source>opotopo.dispatch.tracking_number</source>
+        <target>Трек-номер</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.tracking_url">
+      <segment>
+        <source>opotopo.dispatch.tracking_url</source>
+        <target>Адрес отслеживания</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.unmeasured">
+      <segment>
+        <source>opotopo.dispatch.unmeasured</source>
+        <target>Место {number}: укажите вес и все размеры</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.dispatch.untracked">
+      <segment>
+        <source>opotopo.dispatch.untracked</source>
+        <target>Укажите трек-номер</target>
+      </segment>
+    </unit>
     <unit id="opotopo.events.denied">
       <segment>
         <source>opotopo.events.denied</source>
@@ -55,6 +175,60 @@
         <target>Приём заказов с ОПОТОПО</target>
       </segment>
     </unit>
+    <unit id="opotopo.fulfillment.address">
+      <segment>
+        <source>opotopo.fulfillment.address</source>
+        <target>https://opotopo.com/profile/sales/{id}</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.fulfillment.changed">
+      <segment>
+        <source>opotopo.fulfillment.changed</source>
+        <target>Заказ на ОПОТОПО уже изменился</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.fulfillment.document">
+      <segment>
+        <source>opotopo.fulfillment.document</source>
+        <target>{type, select, LABEL {Этикетка} other {Накладная}}</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.fulfillment.due">
+      <segment>
+        <source>opotopo.fulfillment.due</source>
+        <target>{state, select, PENDING {Отправить до} other {Покупатель заберёт до}}</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.fulfillment.keyless">
+      <segment>
+        <source>opotopo.fulfillment.keyless</source>
+        <target>В настройках модуля OPOTOPO нет ключа Seller API</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.fulfillment.missing">
+      <segment>
+        <source>opotopo.fulfillment.missing</source>
+        <target>Ключ не открывает этот заказ: он принадлежит другому продавцу ОПОТОПО</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.fulfillment.open">
+      <segment>
+        <source>opotopo.fulfillment.open</source>
+        <target>Открыть на ОПОТОПО</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.fulfillment.refused">
+      <segment>
+        <source>opotopo.fulfillment.refused</source>
+        <target>ОПОТОПО отвечает: {reason}</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.fulfillment.title">
+      <segment>
+        <source>opotopo.fulfillment.title</source>
+        <target>Заказ на ОПОТОПО</target>
+      </segment>
+    </unit>
     <unit id="opotopo.guide.key">
       <segment>
         <source>opotopo.guide.key</source>
@@ -65,6 +239,36 @@
       <segment>
         <source>opotopo.guide.orders</source>
         <target>Откройте https://opotopo.com/profile/developers, нажмите «+ API-ключ», отметьте разрешения «Правка объявлений», «Заказы и продажи» и «Уведомления о событиях» и скопируйте ключ в поле «Ключ Seller API»</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.hand_over.code">
+      <segment>
+        <source>opotopo.hand_over.code</source>
+        <target>Код покупателя</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.hand_over.done">
+      <segment>
+        <source>opotopo.hand_over.done</source>
+        <target>Код принят, оплата получена — отдавайте товар</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.hand_over.note">
+      <segment>
+        <source>opotopo.hand_over.note</source>
+        <target>Отдавайте товар после того, как код принят: в этот момент банк списывает оплату</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.hand_over.open">
+      <segment>
+        <source>opotopo.hand_over.open</source>
+        <target>Выдать по коду</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.hand_over.submit">
+      <segment>
+        <source>opotopo.hand_over.submit</source>
+        <target>Проверить код</target>
       </segment>
     </unit>
     <unit id="opotopo.setting.key">
@@ -113,6 +317,42 @@
       <segment>
         <source>opotopo.sources.webhook</source>
         <target>Адрес webhook</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.state.cancelled">
+      <segment>
+        <source>opotopo.state.cancelled</source>
+        <target>Отменён</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.state.delivered">
+      <segment>
+        <source>opotopo.state.delivered</source>
+        <target>Доставлен</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.state.pending">
+      <segment>
+        <source>opotopo.state.pending</source>
+        <target>Готовится к передаче</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.state.ready">
+      <segment>
+        <source>opotopo.state.ready</source>
+        <target>Готов к выдаче</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.state.received">
+      <segment>
+        <source>opotopo.state.received</source>
+        <target>Получен</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.state.shipped">
+      <segment>
+        <source>opotopo.state.shipped</source>
+        <target>Отправлен</target>
       </segment>
     </unit>
   </file>

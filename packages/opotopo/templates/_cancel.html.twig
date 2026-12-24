@@ -1,0 +1,16 @@
+{% import '@Theme/_refusal.html.twig' as refusals %}
+
+{% include '@Theme/_modal_header.html.twig' with {title: 'opotopo.cancel.open'|trans} only %}
+
+<div class="modal-body">
+    {% if refusal %}{{ refusals.reason(refusal) }}{% endif %}
+    <form hx-post="{{ path('admin_opotopo_cancel', {id: fulfillment.id}) }}" hx-target="#record" data-confirm="{{ 'opotopo.cancel.confirm'|trans }}">
+        {{ csrf_field() }}
+        <div class="fields">
+            <label class="field-wide">{{ 'opotopo.cancel.reason'|trans }}
+                <textarea name="{{ constant('AdzerCMS\\Opotopo\\Controller\\FulfillmentController::REASON') }}" rows="2" required>{{ reason }}</textarea>
+            </label>
+        </div>
+        <button type="submit" class="danger">{{ 'opotopo.cancel.open'|trans }}</button>
+    </form>
+</div>

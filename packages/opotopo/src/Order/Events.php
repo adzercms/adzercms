@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Opotopo\Order;
 
+use AdzerCMS\Opotopo\Entity\Fulfillment;
+use Doctrine\ORM\EntityManagerInterface;
 use Opotopo\SellerApi\Api\IdentityApi;
+use Opotopo\SellerApi\Api\Model\FulfillmentItemDto;
 use Opotopo\SellerApi\Api\Model\FulfillmentResponseDto;
 use Opotopo\SellerApi\Api\Model\WebhookEventType;
 use Opotopo\SellerApi\Api\OrderApi;
@@ -28,6 +31,7 @@ final readonly class Events
 
     /** @param iterable<OrderListener> $listeners */
     public function __construct(
+        private EntityManagerInterface $em,
         private Deliveries $deliveries,
         #[AutowireIterator(OrderListener::class)]
         private iterable $listeners,
@@ -85,6 +89,12 @@ final readonly class Events
         } while ($further);
     }
 
+    // ACMS-OTO-0015
+    public function follow(SellerApiClient $client, string $id): ?FulfillmentResponseDto
+    {
+        return $this->deliveries->alone(fn (): ?FulfillmentResponseDto => $this->read($client, $id));
+    }
+
     private function once(string $id, \Closure $tell): void
     {
         $this->deliveries->alone(function () use ($id, $tell): void {
@@ -110,21 +120,27 @@ final readonly class Events
     private function tell(SellerApiClient $client, PurchaseCreated|PurchaseRevoked|FulfillmentStatusChanged $event): void
     {
         $id = $event instanceof PurchaseRevoked ? $this->bought($event->purchaseId) : $event->fulfillmentId;
-        if (null === $id) {
-            return;
+        if (null !== $id) {
+            $this->read($client, $id);
         }
+    }
 
+    private function read(SellerApiClient $client, string $id): ?FulfillmentResponseDto
+    {
         try {
             $fulfillment = (new OrderApi($client))->fulfillmentGetById($id);
         } catch (ApiException $failure) {
             if (Response::HTTP_NOT_FOUND === $failure->status()) {
-                return;
+                return null;
             }
             throw $failure;
         }
-        if (\in_array($client->config->organizationId, [null, $fulfillment->organizationId], true)) {
-            $this->changed($fulfillment);
+        if (!\in_array($client->config->organizationId, [null, $fulfillment->organizationId], true)) {
+            return null;
         }
+        $this->changed($fulfillment);
+
+        return $fulfillment;
     }
 
     private function changed(FulfillmentResponseDto $fulfillment): void
@@ -132,5 +148,19 @@ final readonly class Events
         foreach ($this->listeners as $listener) {
             $listener->changed($fulfillment);
         }
+        if (array_any($fulfillment->items, fn (FulfillmentItemDto $line): bool => null !== $this->bought($line->id))) {
+            $this->keep($fulfillment);
+        }
+    }
+
+    // ACMS-OTO-0021
+    private function keep(FulfillmentResponseDto $fulfillment): void
+    {
+        $kept = $this->em->find(Fulfillment::class, $fulfillment->id);
+        if (null === $kept) {
+            $this->em->persist($kept = new Fulfillment($fulfillment->id));
+        }
+        $kept->follow($fulfillment);
+        $this->em->flush();
     }
 }

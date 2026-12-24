@@ -156,7 +156,7 @@ final class EventsTest extends SchemaTestCase
     #[Group('ACMS-CORE-1239')]
     public function testNothingIsSubscribedWithoutModulesFollowingOrdersOrWithoutTheKey(): void
     {
-        $unfollowed = new Events(self::service(Deliveries::class), []);
+        $unfollowed = new Events($this->em, self::service(Deliveries::class), []);
         $output = new BufferedOutput();
         $command = new EventsCommand(self::service(SellerClient::class), $unfollowed, self::service(Connection::class), self::service(LockFactory::class));
 

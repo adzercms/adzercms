@@ -325,7 +325,15 @@ final class RentListingsTest extends SchemaTestCase
 
 Если во время заказа сайт не работал, ваш класс получит заказ в течение часа после того, как сайт снова заработает. Чтобы получить заказ сразу, выполните `bin/console adzercms:opotopo-events`.
 
-Трейт `Marketplace` отвечает и за заказы, пример — [тесты модуля](../../packages/opotopo/tests/EventsTest.php).
+Допустим, у заказа есть страница в админке вашего модуля, и администратору удобнее передать товар в доставку прямо там, а не в аккаунте OPOTOPO. Получите через конструктор сервис [`Fulfillments`](../../packages/opotopo/src/Order/Fulfillments.php) и вызовите `fragment()` с `id` заказа. Метод вернёт массив, в нём `template` — шаблон, `context` — данные для него. Передайте этот массив странице как `opotopo` и вставьте шаблон:
+
+```twig
+{% if opotopo %}{% include opotopo.template with opotopo.context only %}{% endif %}
+```
+
+На странице появятся статус заказа на OPOTOPO и кнопки: передать в доставку, выдать по коду покупателя, отменить, открыть этикетку и накладную. Когда администратор нажмёт кнопку, сайт вызовет `changed()` с новым статусом. Если ваш класс не нашёл в заказе своих товаров, `fragment()` вернёт `null`.
+
+Трейт `Marketplace` отвечает и за заказы, примеры — [тест событий](../../packages/opotopo/tests/EventsTest.php) и [тест кнопок](../../packages/opotopo/tests/FulfillmentsTest.php).
 
 ## Если модуль может работать без OPOTOPO
 
