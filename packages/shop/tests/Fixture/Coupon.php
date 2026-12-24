@@ -21,6 +21,7 @@ final class Coupon implements OrderDiscount
     public const KEY = 'coupon';
     public const CODE = 'SPRING';
     public const UNKNOWN = 'Unknown coupon';
+    public const TITLE = 'By coupon';
 
     public ?int $percent = null;
     public ?Refusal $late = null;
@@ -42,6 +43,7 @@ final class Coupon implements OrderDiscount
         }
 
         return new DiscountOffer(
+            new StaticMessage(self::TITLE),
             '@Theme/_filter_field.html.twig',
             ['filter' => Filter::text(self::KEY.'[code]', new StaticMessage('Coupon')), 'value' => $code],
             $prices,

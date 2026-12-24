@@ -1,8 +1,8 @@
-<tfoot>
-    {% for label, sum in totals %}
+<tfoot id="order-totals">
+    {% for total in totals %}
         <tr>
-            <th colspan="3">{{ label|trans }}</th>
-            <th>{{ sum|precise }}</th>
+            <th colspan="3">{{ total.label|trans }}</th>
+            <th>{{ total.sum|precise }}</th>
             {% if actions ?? false %}<th></th>{% endif %}
         </tr>
     {% endfor %}

@@ -48,7 +48,7 @@ final class CheckoutController extends AbstractController
 
         $order = $this->checkout->take($request, $user, $this->cart->lines());
         if (\is_array($order)) {
-            return $this->render('@Shop/cart.html.twig', $this->checkout->form($this->cart->lines(), $user, $request->request, $order), new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY));
+            return $this->render('@Shop/cart.html.twig', $this->checkout->form($this->cart->lines(), $user, $request->request, $order), new Response(status: Checkout::recounts($request) ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY));
         }
         if (null !== $order) {
             $this->cart->clear();

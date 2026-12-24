@@ -1,16 +1,19 @@
 {% embed '@Theme/_section.html.twig' with {heading: 'shop.order.heading'|trans, level: 2} %}
     {% block content %}
         {% import '@Theme/_refusal.html.twig' as refusal %}
-        {% if closed %}
+        {% set action = action ?? path('shop_order_take') %}
+        {% if closed and not discounts %}
             {% for reason in closed %}<p class="flash flash-warning">{{ refusal.linked(reason) }}</p>{% endfor %}
         {% else %}
-            {% if refusals.form is defined %}<p class="flash flash-error">{{ refusals.form.reason|trans }}</p>{% endif %}
-            <form method="post" action="{{ action ?? path('shop_order_take') }}">
+            <form method="post" action="{{ action }}">
                 {{ csrf_field() }}
                 {{ back_field() }}
                 <input type="hidden" name="key" value="{{ key }}">
-                <input type="hidden" name="total" value="{{ total }}">
-                {% for discount in discounts %}{% include discount.template with discount.context only %}{% endfor %}
+                <div id="order-discounts"{% if discounts %} hx-post="{{ action }}" hx-vals="{{ {(constant('AdzerCMS\\Shop\\Checkout::RECOUNT')): 1}|json_encode }}" hx-trigger="change" hx-sync="this:replace" hx-target="this" hx-swap="outerHTML" hx-select="#order-discounts" hx-select-oob="#order-totals,#order-payments"{% endif %}>
+                    {% if refusals.form is defined %}<p class="flash flash-error">{{ refusals.form.reason|trans }}</p>{% endif %}
+                    {% for discount in discounts %}{% include discount.template with discount.context only %}{% endfor %}
+                    <input type="hidden" name="total" value="{{ total }}">
+                </div>
                 <div class="fields">
                     <label>{{ 'shop.field.name'|trans }}
                         <input type="text" name="name" maxlength="{{ constant('AdzerCMS\\Shop\\Entity\\Order::NAME') }}" value="{{ input.name ?? '' }}" autocomplete="name" required>
@@ -57,24 +60,30 @@
                         </label>
                     </div>
                 {% endif %}
-                {% if payments|length > 1 %}
-                    <fieldset class="choices">
-                        <legend>{{ 'shop.field.payment'|trans }}</legend>
-                        {% for payment in payments %}
-                            <label><input type="radio" name="payment" value="{{ payment.value }}" {{ (input.payment ?? payments|first.value) == payment.value ? 'checked' }}> <span>{{ payment.choice.label|trans }}</span></label>
+                <div id="order-payments">
+                    {% for reason in closed %}
+                        <p class="flash flash-warning">{{ refusal.linked(reason) }}</p>
+                    {% else %}
+                        {% if payments|length > 1 %}
+                            <fieldset class="choices">
+                                <legend>{{ 'shop.field.payment'|trans }}</legend>
+                                {% for payment in payments %}
+                                    <label><input type="radio" name="payment" value="{{ payment.value }}" {{ (input.payment ?? payments|first.value) == payment.value ? 'checked' }}> <span>{{ payment.choice.label|trans }}</span></label>
+                                {% endfor %}
+                                {{ refusal.of(refusals, 'payment') }}
+                            </fieldset>
+                        {% else %}
+                            <p class="muted">{{ 'shop.order.payment_only'|trans({method: (payments|first).choice.label|trans}) }}</p>
+                            {{ refusal.of(refusals, 'payment') }}
+                        {% endif %}
+                        {% for payment in payments|filter(payment => payment.choice.template) %}
+                            <div class="fields" {% if payments|length > 1 %}data-when="payment={{ payment.value }}"{% endif %}>
+                                {% include payment.choice.template with payment.choice.context|merge({refusals: refusals.fields ?? {}}) only %}
+                            </div>
                         {% endfor %}
-                        {{ refusal.of(refusals, 'payment') }}
-                    </fieldset>
-                {% else %}
-                    <p class="muted">{{ 'shop.order.payment_only'|trans({method: (payments|first).choice.label|trans}) }}</p>
-                    {{ refusal.of(refusals, 'payment') }}
-                {% endif %}
-                {% for payment in payments|filter(payment => payment.choice.template) %}
-                    <div class="fields" {% if payments|length > 1 %}data-when="payment={{ payment.value }}"{% endif %}>
-                        {% include payment.choice.template with payment.choice.context|merge({refusals: refusals.fields ?? {}}) only %}
-                    </div>
-                {% endfor %}
-                {% for reason in unavailable %}<p class="muted">{{ refusal.linked(reason) }}</p>{% endfor %}
+                        {% for reason in unavailable %}<p class="muted">{{ refusal.linked(reason) }}</p>{% endfor %}
+                    {% endfor %}
+                </div>
                 <div class="fields">
                     <label class="field-wide">{{ 'shop.field.comment'|trans }}
                         <textarea name="comment" rows="3" maxlength="{{ constant('AdzerCMS\\Shop\\Entity\\Order::COMMENT') }}">{{ input.comment ?? '' }}</textarea>

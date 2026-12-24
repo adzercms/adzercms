@@ -53,15 +53,23 @@ final readonly class Cart
 
     /**
      * @param list<CartLine> $lines
+     * @param list<Total>    $discounts
      *
-     * @return array<string, string>
+     * @return non-empty-list<Total>
      */
-    public static function totals(array $lines): array
+    public static function totals(array $lines, array $discounts = []): array
     {
-        $total = self::total($lines);
+        $goods = self::total($lines);
         $regular = self::summed($lines, static fn (CartLine $line): string => $line->was() ?? $line->sum());
+        if (0 !== Money::compare($regular, $goods)) {
+            array_unshift($discounts, new Total(t('shop.cart.discount'), Money::sub($goods, $regular)));
+        }
 
-        return (0 === Money::compare($regular, $total) ? [] : ['shop.cart.regular' => $regular, 'shop.cart.discount' => Money::sub($total, $regular)]) + ['shop.cart.total' => $total];
+        return [
+            ...([] === $discounts ? [] : [new Total(t('shop.cart.regular'), $regular)]),
+            ...$discounts,
+            new Total(t('shop.cart.total'), array_reduce($discounts, static fn (string $total, Total $discount): string => Money::add($total, $discount->sum), $regular)),
+        ];
     }
 
     public function pick(int $id, ?int $variant, string $quantity): CartLine|Refusal

@@ -33,6 +33,7 @@ use AdzerCMS\Shop\Receipt;
 use AdzerCMS\Shop\ShopEvent;
 use AdzerCMS\Shop\ShopSettings;
 use AdzerCMS\Shop\Tests\Fixture\Counters;
+use AdzerCMS\Shop\Total;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\DomCrawler\Crawler;
@@ -128,7 +129,7 @@ final class CheckoutTest extends ShopTestCase
         self::assertInstanceOf(CartLine::class, $line);
 
         $form = $checkout->form([$line], null);
-        self::assertSame(['shop.cart.total' => '1351.50'], $form['totals']);
+        self::assertEquals([new Total(t('shop.cart.total'), '1351.50')], $form['totals']);
         $request = Request::create('/', 'POST', ['name' => 'Анна', 'phone' => '89991234567', 'key' => $form['key']]);
         $order = $checkout->take($request, null, [$line]);
         self::assertInstanceOf(Order::class, $order);

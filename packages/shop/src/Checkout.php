@@ -16,6 +16,7 @@ use AdzerCMS\Shop\Payment\PaymentOffers;
 use AdzerCMS\Shop\Payment\PaymentWays;
 use AdzerCMS\Shop\Payment\Pledge;
 use AdzerCMS\Shop\Payment\Purchase;
+use AdzerCMS\Shop\Sale\DiscountedPurchase;
 use AdzerCMS\Shop\Sale\OrderDiscounts;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\Persistence\ManagerRegistry;
@@ -38,6 +39,7 @@ final readonly class Checkout
     public const FIELDS = 'fields';
     public const KEY = 'key';
     public const TOTAL = 'total';
+    public const RECOUNT = 'recount';
 
     public function __construct(
         private ShopSettings $settings,
@@ -73,7 +75,7 @@ final readonly class Checkout
 
         return [
             'lines' => $lines,
-            'totals' => $this->totals($lines, $receipts),
+            'totals' => $this->totals($lines, $discounted, $receipts),
             'closed' => $this->closed($lines, $offers),
             'discounts' => $discounted->offers,
             'receipts' => $receipts,
@@ -98,9 +100,17 @@ final readonly class Checkout
         if (PublicForm::trapped($request->request)) {
             return null;
         }
+        if (self::recounts($request)) {
+            return array_filter([self::FORM => $this->discounts->apply($this->purchase($user, $lines, $request->request))->refusal()]);
+        }
         $taken = $this->accept($request, $user, $lines);
 
         return $taken instanceof Order ? $taken : $this->placed($request) ?? $taken;
+    }
+
+    public static function recounts(Request $request): bool
+    {
+        return $request->request->getBoolean(self::RECOUNT);
     }
 
     /**
@@ -231,13 +241,18 @@ final readonly class Checkout
      * @param list<CartLine> $lines
      * @param list<Receipt>  $receipts
      *
-     * @return array<string, string>
+     * @return list<Total>
      */
-    private function totals(array $lines, array $receipts): array
+    private function totals(array $lines, DiscountedPurchase $discounted, array $receipts): array
     {
+        $totals = Cart::totals($lines, $discounted->cuts);
         $delivery = \in_array(Receipt::Delivery, $receipts, true) ? $this->settings->deliveryPrice() : null;
 
-        return Cart::totals($lines) + (null === $delivery ? [] : ['shop.cart.delivery' => $delivery, 'shop.cart.with_delivery' => Money::add(Cart::total($lines), $delivery)]);
+        return null === $delivery ? $totals : [
+            ...$totals,
+            new Total(t('shop.cart.delivery'), $delivery),
+            new Total(t('shop.cart.with_delivery'), Money::add($totals[array_key_last($totals)]->sum, $delivery)),
+        ];
     }
 
     /**

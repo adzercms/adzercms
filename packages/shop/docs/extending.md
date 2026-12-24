@@ -87,17 +87,19 @@ A discount can end while the buyer is filling in the order form. If the products
 
 ## Order discounts
 
-`OrderDiscount` lowers the prices of an order when the buyer asks for it in the order form. For example, the buyer enters the promo code `SPRING`, and a mug for $30 goes into the order at $27. The cart above the form still shows $30, so tell the buyer about the discount in your own part of the form.
+`OrderDiscount` lowers the prices of an order when the buyer asks for it in the order form. For example, the buyer enters the promo code `SPRING`, and a mug for $30 goes into the order at $27. The line of the cart above the form still shows $30, and the totals below it get a line of your discount: −$3.
 
-The `offer($purchase)` method is called when the form opens and once more when the buyer sends it. `$purchase->buyer` is the user, or `null` if the visitor hasn't signed in. `$purchase->lines` are the lines of the cart with all other discounts already in the prices. `$purchase->input('my_module')` returns the fields of your module, or `null` while the form hasn't been sent yet. If there is nothing to offer to this buyer, return `null`. Otherwise return a `DiscountOffer`:
+The `offer($purchase)` method is called when the form opens, each time the buyer changes your fields and once more when the buyer sends the form. `$purchase->buyer` is the user, or `null` if the visitor hasn't signed in. `$purchase->lines` are the lines of the cart with all other discounts already in the prices. `$purchase->input('my_module')` returns the fields of your module, or `null` while the form hasn't been sent yet. If there is nothing to offer to this buyer, return `null`. Otherwise return a `DiscountOffer`:
 
-- `template` and `context` — the template with your fields and its variables. Start the names of the fields with the name of the module: `my_module[code]`
+- `title` — the name of the discount in the totals of the cart, such as "Promo code"
+- `template` and `context` — the template with your fields and its variables. Start the names of the fields with the name of the module: `my_module[code]`. Give each field an `id`: when the buyer changes a field, the shop counts the totals again and replaces your part of the form, and only a field with an `id` keeps the focus
 - `prices` — the new prices: the key is `$line->offer->key()`, the value is the price of one piece. The shop ignores a price that is zero or not lower than the present one
 - `refusal` — the reason why the order can't be taken with this discount, such as "This code has expired". The shop doesn't create the order and opens the form again with this reason
 - `step` — a function that saves your record of the discount, such as a mark that the code has been used. The shop calls it with the new order in the same transaction. If the code has been used by someone else in the meantime, throw an [`OrderRefused`](#refuse-an-order) exception in it, and there is no order
 
 ```php
 return new DiscountOffer(
+    t('my_module.code'),
     '@MyModule/_code.html.twig',
     ['code' => $code],
     [$line->offer->key() => Money::percent($line->offer->price(), '90')],
@@ -336,9 +338,9 @@ What happens at the second address:
 
 1. `Checkout::placed()` checks whether the buyer has sent the same form twice, for example with a double click. If the order already exists, `OrderPage::open()` shows it. This check goes first: the first order may have taken the last product in stock, and then `Cart::pick()` returns a refusal instead of the order.
 2. `Cart::pick()` checks whether the product can be bought in this quantity. The product isn't added to the cart.
-3. `Checkout::take()` creates the order. If the buyer has filled in the form with errors, the method returns an array of errors, and the form opens again. If a robot has sent the form, the method returns `null` and there is no order.
+3. `Checkout::take()` creates the order. If the buyer has filled in the form with errors, the method returns an array of errors, and the form opens again. If the buyer has only changed a [discount](#order-discounts), the method also returns an array, and the form opens with the new totals. If a robot has sent the form, the method returns `null` and there is no order.
 4. `OrderPage::taken()` sends the buyer to the payment, or to the order page if nothing has to be paid now.
-5. `Checkout::form()` prepares the variables for the order form. In your `buy.html.twig` template include the form of the shop, `@Shop/_checkout.html.twig`.
+5. `Checkout::form()` prepares the variables for the order form. In your `buy.html.twig` template include the form of the shop, `@Shop/_checkout.html.twig`. Show the lines of `totals`, each with a `label` and a `sum`, in an element with `id="order-totals"`: the shop replaces it when the buyer changes a discount.
 
 If the module needs the cart itself, the `Cart` class has three more methods:
 

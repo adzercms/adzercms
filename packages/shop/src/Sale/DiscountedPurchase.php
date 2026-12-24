@@ -7,11 +7,15 @@ namespace AdzerCMS\Shop\Sale;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Shop\Entity\Order;
 use AdzerCMS\Shop\Payment\Purchase;
+use AdzerCMS\Shop\Total;
 
 final readonly class DiscountedPurchase
 {
-    /** @param list<DiscountOffer> $offers */
-    public function __construct(public Purchase $purchase, public array $offers = [])
+    /**
+     * @param list<DiscountOffer> $offers
+     * @param list<Total>         $cuts
+     */
+    public function __construct(public Purchase $purchase, public array $offers = [], public array $cuts = [])
     {
     }
 

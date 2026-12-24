@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop\Sale;
 
+use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Shop\CartLine;
 use AdzerCMS\Shop\Payment\Purchase;
+use AdzerCMS\Shop\Total;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
 final readonly class OrderDiscounts
@@ -23,15 +25,20 @@ final readonly class OrderDiscounts
             return new DiscountedPurchase($purchase);
         }
 
-        $offers = [];
+        $offers = $cuts = [];
         foreach ($this->discounts as $discount) {
             $offer = $discount->offer($purchase);
-            if (null !== $offer) {
-                $offers[] = $offer;
-                $purchase = $purchase->at($offer->prices);
+            if (null === $offer) {
+                continue;
             }
+            $offers[] = $offer;
+            $cut = $purchase->at($offer->prices);
+            if (0 !== Money::compare($cut->total, $purchase->total)) {
+                $cuts[] = new Total($offer->title, Money::sub($cut->total, $purchase->total));
+            }
+            $purchase = $cut;
         }
 
-        return new DiscountedPurchase($purchase, $offers);
+        return new DiscountedPurchase($purchase, $offers, $cuts);
     }
 }

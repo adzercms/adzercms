@@ -8,6 +8,7 @@ use AdzerCMS\Balance\Tests\Balances;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Ui\Money;
+use AdzerCMS\Shop\Checkout;
 use AdzerCMS\Shop\Entity\Order;
 use AdzerCMS\Shop\Entity\OrderItem;
 use AdzerCMS\Shop\PickupPoint;
@@ -45,7 +46,7 @@ final class OrderDiscountTest extends ShopTestCase
 
     #[Group('ACMS-SHOP-0260')]
     #[Group('ACMS-SHOP-0261')]
-    public function testDiscountOfTheOrderLowersWhatIsPaidAndNotTheCart(): void
+    public function testDiscountOfTheOrderLowersWhatIsPaidAndNotTheLinesOfTheCart(): void
     {
         self::coupon(Coupon::JUNIOR)->percent = 10;
         $buyer = $this->record('79990000021');
@@ -53,7 +54,18 @@ final class OrderDiscountTest extends ShopTestCase
         $this->client->loginUser($buyer);
 
         $page = $this->order($this->arrive(self::CART), Coupon::CODE, '');
-        self::assertSame([self::sum('1600'), self::sum('200'), self::sum('1800')], $page->filter('tfoot th:nth-child(2)')->each(static fn (Crawler $sum): string => $sum->text()));
+        self::assertSame(
+            [
+                [self::phrase('shop.cart.regular'), self::sum('1600')],
+                [Coupon::TITLE, self::sum('-800')],
+                [Coupon::TITLE, self::sum('-80')],
+                [self::phrase('shop.cart.total'), self::sum('720')],
+                [self::phrase('shop.cart.delivery'), self::sum('200')],
+                [self::phrase('shop.cart.with_delivery'), self::sum('920')],
+            ],
+            self::totals($page),
+        );
+        self::assertSame([self::sum('600'), self::sum('1000')], $page->filter('tbody td:nth-child(4)')->each(static fn (Crawler $sum): string => $sum->text()));
         self::assertSame('1600.00', $page->filter('[name="total"]')->attr('value'));
 
         $this->order($page, Coupon::CODE);
@@ -82,7 +94,29 @@ final class OrderDiscountTest extends ShopTestCase
         self::assertSame([0, '2000.00'], [$this->em->getRepository(Order::class)->count(), $this->account($buyer)->getBalance()]);
     }
 
-    private function order(Crawler $page, string $code, string $address = 'Мира, 5'): Crawler
+    #[Group('ACMS-SHOP-0278')]
+    public function testChangedDiscountRecountsTheTotalsAndThePaymentsWithoutTheOrder(): void
+    {
+        $this->configure([ShopSettings::ON_RECEIPT => '0']);
+        $buyer = $this->record('79990000021');
+        $this->fund($buyer, '1000');
+        $this->client->loginUser($buyer);
+        $page = $this->arrive(self::CART);
+        self::assertCount(1, $page->filter('.flash-warning'), 'the balance holds the order only with the coupon');
+
+        $page = $this->order($page, Coupon::CODE, recount: true);
+        self::assertResponseIsSuccessful();
+        self::assertSame([Coupon::TITLE, self::sum('-800')], self::totals($page)[1]);
+        self::assertSame([Coupon::CODE, 'Анна', 0], [$page->filter('[name="coupon[code]"]')->attr('value'), $page->filter('[name="name"]')->attr('value'), $page->filter('.flash')->count()]);
+
+        $page = $this->order($page, 'WINTER', recount: true);
+        self::assertResponseIsSuccessful();
+        self::assertSame(Coupon::UNKNOWN, $page->filter('#order-discounts .flash-error')->text());
+        self::assertCount(1, $page->filter('#order-payments .flash-warning'));
+        self::assertSame(0, $this->em->getRepository(Order::class)->count());
+    }
+
+    private function order(Crawler $page, string $code, string $address = 'Мира, 5', bool $recount = false): Crawler
     {
         return $this->submitWith($page->filter(self::FORM)->form(), [
             'name' => 'Анна',
@@ -90,7 +124,13 @@ final class OrderDiscountTest extends ShopTestCase
             'address' => $address,
             'payment' => 'balance',
             Coupon::KEY => ['code' => $code],
-        ]);
+        ] + ($recount ? [Checkout::RECOUNT => '1'] : []));
+    }
+
+    /** @return list<array{string, string}> */
+    private static function totals(Crawler $page): array
+    {
+        return $page->filter('#order-totals tr')->each(static fn (Crawler $row): array => [$row->filter('th')->first()->text(), $row->filter('th')->eq(1)->text()]);
     }
 
     /** @param Coupon::SENIOR|Coupon::JUNIOR $id */
