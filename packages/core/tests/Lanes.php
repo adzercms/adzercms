@@ -14,6 +14,7 @@ final readonly class Lanes
 
     private const COPY = __DIR__.'/../bin/adzercms-copy';
     private const DIRECTORY = '/var/lanes';
+    private const UNUSED = 'tests/browser/node_modules';
     private const POLL_MICROSECONDS = 20000;
     private const MEMORY_KILOBYTES = 1048576;
 
@@ -93,7 +94,7 @@ final readonly class Lanes
                 fwrite(\STDERR, \sprintf("lanes: %d of %d, the database of the next one is refused: %s\n", $lane, $count, $refusal->getMessage()));
                 break;
             }
-            $copy = new Process([self::COPY, '--vendor', $this->root, $this->directory.'/'.$lane], $this->root, timeout: null);
+            $copy = new Process([self::COPY, '--vendor', $this->root, $this->directory.'/'.$lane, self::UNUSED], $this->root, timeout: null);
             $copy->start();
             $copies[] = $copy;
         }

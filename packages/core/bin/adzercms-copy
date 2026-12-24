@@ -12,14 +12,18 @@ mkdir -p "$to"
     | rsync -a --checksum --delete-after --exclude-from=- "$from/" "$to/"
 
 [ -n "$vendor" ] && [ -d "$from/vendor" ] || exit 0
-rewritten() {
+from=$(cd "$from" && pwd -P)
+rewritten=$(
     cd "$from/vendor"
     find . -maxdepth 1 \( -type f -o -name composer -o -name bin \)
     grep -lsE '"type": *"composer-plugin"' ./*/*/composer.json | sed 's#/composer\.json$##'
-}
-rm -rf "$to/vendor"
-if cp -al "$from/vendor" "$to/" 2>/dev/null; then
-    rewritten | while read -r path; do
+)
+if [ -d "$to/vendor" ]; then
+    printf '%s\n' "$rewritten" | sed 's#^\.##' \
+        | rsync -a --delete --link-dest="$from/vendor/" --exclude-from=- "$from/vendor/" "$to/vendor/"
+    printf '%s\n' "$rewritten" | rsync -a --recursive --checksum --delete --files-from=- "$from/vendor/" "$to/vendor/"
+elif cp -al "$from/vendor" "$to/" 2>/dev/null; then
+    printf '%s\n' "$rewritten" | while read -r path; do
         rm -rf "$to/vendor/$path"
         cp -a "$from/vendor/$path" "$to/vendor/$path"
     done

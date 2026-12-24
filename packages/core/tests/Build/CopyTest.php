@@ -48,6 +48,34 @@ final class CopyTest extends TestCase
         self::assertFileExists($copy.'/src/Kernel.php');
     }
 
+    #[Group('ACMS-CORE-1298')]
+    #[Group('ACMS-CORE-1272')]
+    public function testRepeatedCopyWritesOnlyWhatDiffersInDependencies(): void
+    {
+        $files = new Filesystem();
+        $copy = $this->root.'/var/stage';
+        [$widget, $manifest] = self::LINKED;
+        $files->dumpFile($this->root.'/vendor/acme/removed/Removed.php', '');
+        $this->copy('--vendor', $this->root, $copy);
+        $kept = fileinode($copy.'/vendor/autoload.php');
+        $files->dumpFile($this->root.'/'.$widget, 'updated widget');
+        $files->dumpFile($copy.'/vendor/composer/installed.json', 'installed in the copy');
+        $files->dumpFile($copy.'/vendor/acme/added/Added.php', '');
+        $files->remove($this->root.'/vendor/acme/removed');
+
+        $this->copy('--vendor', $this->root, $copy);
+
+        clearstatcache();
+        self::assertSame('updated widget', file_get_contents($copy.'/'.$widget));
+        self::assertSame(
+            [fileinode($this->root.'/'.$widget), fileinode($this->root.'/'.$manifest), $kept],
+            [fileinode($copy.'/'.$widget), fileinode($copy.'/'.$manifest), fileinode($copy.'/vendor/autoload.php')],
+        );
+        self::assertSame([], array_filter(self::REWRITTEN, fn (string $file): bool => file_get_contents($this->root.'/'.$file) !== file_get_contents($copy.'/'.$file) || fileinode($this->root.'/'.$file) === fileinode($copy.'/'.$file)));
+        self::assertDirectoryDoesNotExist($copy.'/vendor/acme/removed');
+        self::assertDirectoryDoesNotExist($copy.'/vendor/acme/added');
+    }
+
     #[Group('ACMS-CORE-0941')]
     public function testTreeTakesFilesOfCopyWithoutItsDependenciesAndExcludedPaths(): void
     {
