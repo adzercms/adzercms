@@ -1,0 +1,401 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="en">
+  <file id="messages.en">
+    <unit id="builderprojects.access.action">
+      <segment>
+        <source>builderprojects.access.action</source>
+        <target>Access to the project</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.access.column">
+      <segment>
+        <source>builderprojects.access.column</source>
+        <target>Access</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.access.current">
+      <segment>
+        <source>builderprojects.access.current</source>
+        <target>Access: {access}</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.access.granted">
+      <segment>
+        <source>builderprojects.access.granted</source>
+        <target>Access to the project «{name}»: {access}</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.access.link">
+      <segment>
+        <source>builderprojects.access.link</source>
+        <target>By link</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.access.open">
+      <segment>
+        <source>builderprojects.access.open</source>
+        <target>By link and in the template catalog</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.access.personal">
+      <segment>
+        <source>builderprojects.access.personal</source>
+        <target>Only me</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.catalog.create">
+      <segment>
+        <source>builderprojects.catalog.create</source>
+        <target>Create a site</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.catalog.description">
+      <segment>
+        <source>builderprojects.catalog.description</source>
+        <target>The website builder of {brand}: put a site together from ready blocks in a visual editor or start from a template</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.catalog.empty">
+      <segment>
+        <source>builderprojects.catalog.empty</source>
+        <target>No templates yet — start from an empty project</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.catalog.lead">
+      <segment>
+        <source>builderprojects.catalog.lead</source>
+        <target>Build a site yourself in a visual editor without code: drag ready blocks, change texts and pictures, check how it looks on a computer and a phone. Show the finished site by a link or download it as a file.</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.catalog.menu">
+      <segment>
+        <source>builderprojects.catalog.menu</source>
+        <target>Builder</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.catalog.templates">
+      <segment>
+        <source>builderprojects.catalog.templates</source>
+        <target>Templates</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.catalog.title">
+      <segment>
+        <source>builderprojects.catalog.title</source>
+        <target>Website builder</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.event.decision">
+      <segment>
+        <source>builderprojects.event.decision</source>
+        <target>Decision on a version of a project</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.event.offer">
+      <segment>
+        <source>builderprojects.event.offer</source>
+        <target>Project transfer</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.event.outcome">
+      <segment>
+        <source>builderprojects.event.outcome</source>
+        <target>Outcome of a project transfer</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.notice.decision.body">
+      <segment>
+        <source>builderprojects.notice.decision.body</source>
+        <target>The version «{name}» of the project: {decision}.</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.notice.decision.reason">
+      <segment>
+        <source>builderprojects.notice.decision.reason</source>
+        <target>Reason: {reason}</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.notice.decision.subject">
+      <segment>
+        <source>builderprojects.notice.decision.subject</source>
+        <target>{brand}: the version «{name}»</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.notice.offer.body">
+      <segment>
+        <source>builderprojects.notice.offer.body</source>
+        <target>{sender} hands the project «{name}» over to you. Accept it in the cabinet by {expires, date, ::yMMddjmm}.</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.notice.offer.short">
+      <segment>
+        <source>builderprojects.notice.offer.short</source>
+        <target>{sender} hands the project «{name}» over to you, accept it in the cabinet.</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.notice.offer.subject">
+      <segment>
+        <source>builderprojects.notice.offer.subject</source>
+        <target>{brand}: the project «{name}» for you</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.notice.outcome.body">
+      <segment>
+        <source>builderprojects.notice.outcome.body</source>
+        <target>Transfer of the project «{name}»: {outcome}.</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.notice.outcome.subject">
+      <segment>
+        <source>builderprojects.notice.outcome.subject</source>
+        <target>{brand}: transfer of the project «{name}»</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.project.copied">
+      <segment>
+        <source>builderprojects.project.copied</source>
+        <target>Project «{name}» created from the template</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.project.download">
+      <segment>
+        <source>builderprojects.project.download</source>
+        <target>Download</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.project.drop">
+      <segment>
+        <source>builderprojects.project.drop</source>
+        <target>Delete project</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.project.drop_confirm">
+      <segment>
+        <source>builderprojects.project.drop_confirm</source>
+        <target>Delete the project «{name}» with its pages?</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.project.dropped">
+      <segment>
+        <source>builderprojects.project.dropped</source>
+        <target>Project «{name}» deleted</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.project.edited">
+      <segment>
+        <source>builderprojects.project.edited</source>
+        <target>Edited</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.project.name">
+      <segment>
+        <source>builderprojects.project.name</source>
+        <target>Name</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.project.new">
+      <segment>
+        <source>builderprojects.project.new</source>
+        <target>New project</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.projects.empty">
+      <segment>
+        <source>builderprojects.projects.empty</source>
+        <target>No projects</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.projects.menu">
+      <segment>
+        <source>builderprojects.projects.menu</source>
+        <target>Projects</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.refusal.cover">
+      <segment>
+        <source>builderprojects.refusal.cover</source>
+        <target>Give the cover of the project</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.refusal.empty">
+      <segment>
+        <source>builderprojects.refusal.empty</source>
+        <target>The project has no pages</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.refusal.personal">
+      <segment>
+        <source>builderprojects.refusal.personal</source>
+        <target>Only a project with the access «Only me» is handed over</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.refusal.projects">
+      <segment>
+        <source>builderprojects.refusal.projects</source>
+        <target>Up to {limit, plural, one {# project} other {# projects}}: delete one to start another</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.refusal.recipient">
+      <segment>
+        <source>builderprojects.refusal.recipient</source>
+        <target>No registered user has the email {email}</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.refusal.recipient_owner">
+      <segment>
+        <source>builderprojects.refusal.recipient_owner</source>
+        <target>The project is yours already: give the email of another user</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.show.copy">
+      <segment>
+        <source>builderprojects.show.copy</source>
+        <target>Create your own project</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.show.open">
+      <segment>
+        <source>builderprojects.show.open</source>
+        <target>Open by link</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.templates.author">
+      <segment>
+        <source>builderprojects.templates.author</source>
+        <target>Author</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.templates.empty">
+      <segment>
+        <source>builderprojects.templates.empty</source>
+        <target>No versions of projects were submitted</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.templates.menu">
+      <segment>
+        <source>builderprojects.templates.menu</source>
+        <target>Templates</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.templates.pages">
+      <segment>
+        <source>builderprojects.templates.pages</source>
+        <target>Pages of the version</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.templates.submitted">
+      <segment>
+        <source>builderprojects.templates.submitted</source>
+        <target>Submitted</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.transfer.accept">
+      <segment>
+        <source>builderprojects.transfer.accept</source>
+        <target>Accept</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.transfer.accepted">
+      <segment>
+        <source>builderprojects.transfer.accepted</source>
+        <target>accepted</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.transfer.action">
+      <segment>
+        <source>builderprojects.transfer.action</source>
+        <target>Hand over</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.transfer.cancel">
+      <segment>
+        <source>builderprojects.transfer.cancel</source>
+        <target>Cancel the transfer</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.transfer.cancelled">
+      <segment>
+        <source>builderprojects.transfer.cancelled</source>
+        <target>cancelled by the sender</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.transfer.email">
+      <segment>
+        <source>builderprojects.transfer.email</source>
+        <target>Email of the recipient</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.transfer.expired">
+      <segment>
+        <source>builderprojects.transfer.expired</source>
+        <target>not accepted in time</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.transfer.offer">
+      <segment>
+        <source>builderprojects.transfer.offer</source>
+        <target>«{name}» from {sender}, until {expires, date, ::yMMddjmm}</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.transfer.offered">
+      <segment>
+        <source>builderprojects.transfer.offered</source>
+        <target>The project «{name}» waits for the recipient to accept it</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.transfer.offers">
+      <segment>
+        <source>builderprojects.transfer.offers</source>
+        <target>Projects handed over to you</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.transfer.pending">
+      <segment>
+        <source>builderprojects.transfer.pending</source>
+        <target>The project goes to {recipient} once accepted by {expires, date, ::yMMddjmm}</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.transfer.taken">
+      <segment>
+        <source>builderprojects.transfer.taken</source>
+        <target>The project «{name}» is yours</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.transfer.withdrawn">
+      <segment>
+        <source>builderprojects.transfer.withdrawn</source>
+        <target>The transfer of the project «{name}» is cancelled</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.version.action">
+      <segment>
+        <source>builderprojects.version.action</source>
+        <target>Submit for approval</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.version.column">
+      <segment>
+        <source>builderprojects.version.column</source>
+        <target>Version</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.version.cover">
+      <segment>
+        <source>builderprojects.version.cover</source>
+        <target>Cover</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.version.current">
+      <segment>
+        <source>builderprojects.version.current</source>
+        <target>The version «{name}»: {decision}</target>
+      </segment>
+    </unit>
+    <unit id="builderprojects.version.submitted">
+      <segment>
+        <source>builderprojects.version.submitted</source>
+        <target>The version «{name}» waits for approval</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

@@ -150,7 +150,7 @@ Jobs of the modules, if the modules are enabled:
 - `adzercms:mailing`, every minute — sends the queued mailings outside quiet hours
 - `adzercms:mobile`, every 15 minutes — drops the push tokens of devices that removed the app
 - `adzercms:support`, daily at 3:10 — closes tickets the user hasn't answered for a long time
-- `adzercms:pages`, daily at 4:40, and `adzercms:builder`, daily at 4:50 — remove pictures no page uses any more; the latter also cancels project transfers nobody has accepted in time
+- `adzercms:pages`, daily at 4:40, and `adzercms:builder-projects`, daily at 4:50 — remove pictures no page uses any more; the latter also cancels project transfers nobody has accepted in time
 - `adzercms:extensions`, daily at 3:20 — refreshes package descriptions in the extension catalog from their Composer repositories
 - `adzercms:opotopo`, hourly at minute 30 — exports the module catalogs to [OPOTOPO](modules.md#sell-on-opotopo): sends new and changed items, archives the listings of dropped ones; run by hand, `--full` sends every item and `--catalog <name>` exports one catalog
 

@@ -1,0 +1,25 @@
+{% extends '@Theme/panel.html.twig' %}
+
+{% block title %}{{ 'builderprojects.projects.menu'|trans }}{% endblock %}
+
+{% block actions %}
+    <button type="button" hx-get="{{ path('builder_project_new') }}" hx-target="#record">{{ 'builderprojects.project.new'|trans }}</button>
+{% endblock %}
+
+{% block page %}
+{% if offers %}
+<div class="section">
+    <div class="section-head">
+        <h3>{{ 'builderprojects.transfer.offers'|trans }}</h3>
+    </div>
+    {% for offer in offers %}
+        <form class="button-row" method="post" action="{{ path('builder_transfer_accept', {id: offer.id}) }}" data-offer>
+            {{ csrf_field() }}
+            <span>{{ 'builderprojects.transfer.offer'|trans({name: offer.project.name, sender: login(offer.project.owner), expires: offer.expires}) }}</span>
+            <button type="submit">{{ 'builderprojects.transfer.accept'|trans }}</button>
+        </form>
+    {% endfor %}
+</div>
+{% endif %}
+{% include '@BuilderProjects/cabinet/_projects.html.twig' %}
+{% endblock %}

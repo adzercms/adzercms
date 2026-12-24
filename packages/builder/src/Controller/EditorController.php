@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace AdzerCMS\Builder\Controller;
 
 use AdzerCMS\Builder\Document;
-use AdzerCMS\Builder\Documents;
 use AdzerCMS\Builder\FreeBlock;
 use AdzerCMS\Builder\Icons;
 use AdzerCMS\Builder\PageDocument;
+use AdzerCMS\Builder\Previews;
 use AdzerCMS\Builder\SavedBlocks;
 use AdzerCMS\Builder\Video;
 use AdzerCMS\Contracts\Refusal;
-use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Core\Ui\SiteNav;
 use AdzerCMS\Leads\LeadForm;
@@ -37,31 +36,26 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function Symfony\Component\Translation\t;
 
-#[IsGranted(Role::USER)]
-final class EditorController extends AbstractController
+abstract class EditorController extends AbstractController
 {
-    public const EDITOR = 'admin_page_builder';
-    public const PROJECT = 'builder_project_editor';
     public const DOCUMENT = 'document';
     public const STORED = 'stored';
     public const FIRST = 'first';
+    public const DROP = '_saved_drop';
+    public const SAVED = 'saved';
 
-    public const ON_SITE = '/admin/pages/{id}/builder';
-    public const IN_PROJECT = '/builder/projects/{project}/pages/{id}/editor';
-    public const NUMBERS = ['id' => '\d+', 'project' => '\d+'];
-    public const SITE = [Documents::KIND => Documents::SITE];
-    public const OF_PROJECT = [Documents::KIND => Documents::PROJECT];
     private const FRAME = '_frame';
     private const SAVE = '_save';
     private const TYPE = '_type';
     private const FILL = '_type_fill';
     private const DRAW = '_type_draw';
     private const PICTURES = '_pictures';
+    private const PREVIEWS = '_previews';
+    private const KEEP = '_saved';
     private const FILES = 'files';
     private const DRAWN = 'block';
     private const DEVICES = [
@@ -83,8 +77,7 @@ final class EditorController extends AbstractController
     ) {
     }
 
-    #[Route(self::ON_SITE, name: self::EDITOR, requirements: self::NUMBERS, defaults: self::SITE, methods: ['GET'])]
-    #[Route(self::IN_PROJECT, name: self::PROJECT, requirements: self::NUMBERS, defaults: self::OF_PROJECT, methods: ['GET'])]
+    #[Route('', name: '', methods: ['GET'])]
     public function editor(Document $document): Response
     {
         $opened = $this->document->open($document);
@@ -102,8 +95,8 @@ final class EditorController extends AbstractController
             'blocks' => array_map(fn (array $block): array => [...$block, PageDocument::VALUES => (object) $block[PageDocument::VALUES], PageDocument::STYLE => (object) $block[PageDocument::STYLE], 'dialog' => $block['available'] ? $this->opening($document, $block['type']) : null], $opened[PageDocument::BLOCKS]),
             'types' => array_map(fn (array $type): array => $type + ['dialog' => $this->opening($document, $type['type']), 'draw' => $this->url($document, self::DRAW, ['type' => $type['type']])], $this->document->types()),
             'saved' => $this->saved->entries($document),
-            'keep' => $this->url($document, SavedBlockController::SAVE),
-            'previews' => $this->url($document, LibraryController::PREVIEWS),
+            'keep' => $this->url($document, self::KEEP),
+            'previews' => $this->url($document, self::PREVIEWS),
             'categories' => array_values(array_unique(array_map(static fn (Block $type): Category => $type->category(), $this->types->all()), \SORT_REGULAR)),
             'screens' => array_map(static fn (Screen $screen): array => [
                 'id' => $screen->value,
@@ -128,8 +121,7 @@ final class EditorController extends AbstractController
         ]);
     }
 
-    #[Route(self::ON_SITE.'/pictures', name: self::EDITOR.self::PICTURES, requirements: self::NUMBERS, defaults: self::SITE, methods: ['POST'])]
-    #[Route(self::IN_PROJECT.'/pictures', name: self::PROJECT.self::PICTURES, requirements: self::NUMBERS, defaults: self::OF_PROJECT, methods: ['POST'])]
+    #[Route('/pictures', name: self::PICTURES, methods: ['POST'])]
     public function upload(Document $document, Request $request): JsonResponse
     {
         $files = array_values(array_filter($request->files->all(self::FILES), static fn (mixed $file): bool => $file instanceof UploadedFile));
@@ -141,8 +133,7 @@ final class EditorController extends AbstractController
             : $this->json(['message' => $refusal->reason->trans($this->translator)], Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 
-    #[Route(self::ON_SITE, name: self::EDITOR.self::SAVE, requirements: self::NUMBERS, defaults: self::SITE, methods: ['POST'])]
-    #[Route(self::IN_PROJECT, name: self::PROJECT.self::SAVE, requirements: self::NUMBERS, defaults: self::OF_PROJECT, methods: ['POST'])]
+    #[Route('', name: self::SAVE, methods: ['POST'])]
     public function save(Document $document, Request $request): JsonResponse
     {
         $sent = json_decode($request->request->getString(self::DOCUMENT), true);
@@ -168,8 +159,7 @@ final class EditorController extends AbstractController
         ]);
     }
 
-    #[Route(self::ON_SITE.'/frame', name: self::EDITOR.self::FRAME, requirements: self::NUMBERS, defaults: self::SITE, methods: ['GET'])]
-    #[Route(self::IN_PROJECT.'/frame', name: self::PROJECT.self::FRAME, requirements: self::NUMBERS, defaults: self::OF_PROJECT, methods: ['GET'])]
+    #[Route('/frame', name: self::FRAME, methods: ['GET'])]
     public function frame(Document $document, Request $request): Response
     {
         $menu = $document->menu();
@@ -182,8 +172,7 @@ final class EditorController extends AbstractController
         return $this->render('@Builder/frame.html.twig', ['view' => ['heading' => $view['title'], 'fonts' => Font::names()] + $view]);
     }
 
-    #[Route(self::ON_SITE.'/types/{type}', name: self::EDITOR.self::TYPE, requirements: self::NUMBERS, defaults: self::SITE, methods: ['POST'])]
-    #[Route(self::IN_PROJECT.'/types/{type}', name: self::PROJECT.self::TYPE, requirements: self::NUMBERS, defaults: self::OF_PROJECT, methods: ['POST'])]
+    #[Route('/types/{type}', name: self::TYPE, methods: ['POST'])]
     public function type(Document $document, string $type, Request $request): Response
     {
         $stored = PageDocument::values(json_decode($request->request->getString(self::STORED), true)) ?? throw new BadRequestException();
@@ -191,8 +180,7 @@ final class EditorController extends AbstractController
         return $this->dialog($document, $this->kind($type), $stored, [], $request);
     }
 
-    #[Route(self::ON_SITE.'/types/{type}/fill', name: self::EDITOR.self::FILL, requirements: self::NUMBERS, defaults: self::SITE, methods: ['POST'])]
-    #[Route(self::IN_PROJECT.'/types/{type}/fill', name: self::PROJECT.self::FILL, requirements: self::NUMBERS, defaults: self::OF_PROJECT, methods: ['POST'])]
+    #[Route('/types/{type}/fill', name: self::FILL, methods: ['POST'])]
     public function fill(Document $document, string $type, Request $request): Response
     {
         $block = $this->kind($type);
@@ -204,8 +192,7 @@ final class EditorController extends AbstractController
         return $this->drawn($document, $block, $values, $request);
     }
 
-    #[Route(self::ON_SITE.'/types/{type}/draw', name: self::EDITOR.self::DRAW, requirements: self::NUMBERS, defaults: self::SITE, methods: ['POST'])]
-    #[Route(self::IN_PROJECT.'/types/{type}/draw', name: self::PROJECT.self::DRAW, requirements: self::NUMBERS, defaults: self::OF_PROJECT, methods: ['POST'])]
+    #[Route('/types/{type}/draw', name: self::DRAW, methods: ['POST'])]
     public function draw(Document $document, string $type, Request $request): JsonResponse
     {
         $block = $this->kind($type);
@@ -215,6 +202,39 @@ final class EditorController extends AbstractController
         return $stored instanceof Refusal
             ? $this->json(['message' => $stored->reason->trans($this->translator)], Response::HTTP_UNPROCESSABLE_ENTITY)
             : $this->drawn($document, $block, $stored, $request);
+    }
+
+    #[Route('/previews', name: self::PREVIEWS, methods: ['GET'])]
+    public function previews(Document $document, Previews $previews): JsonResponse
+    {
+        return $this->json($previews->of($document));
+    }
+
+    #[Route('/saved', name: self::KEEP, methods: ['POST'])]
+    public function keep(Document $document, Request $request): JsonResponse
+    {
+        $sent = $request->request;
+        $style = json_decode($sent->getString(PageDocument::STYLE), true);
+        $saved = $this->saved->save(
+            $document,
+            $sent->getString(PageDocument::NAME),
+            $sent->getString(PageDocument::TYPE),
+            PageDocument::values(json_decode($sent->getString(PageDocument::VALUES), true)),
+            \is_array($style) ? $style : null,
+            $sent->getBoolean(PageDocument::WINDOW),
+        );
+
+        return $saved instanceof Refusal
+            ? $this->json(['message' => $saved->reason->trans($this->translator)], Response::HTTP_UNPROCESSABLE_ENTITY)
+            : $this->json($this->saved->entry($document, $saved));
+    }
+
+    #[Route('/saved/{'.self::SAVED.'}/drop', name: self::DROP, requirements: [self::SAVED => '\d+'], methods: ['POST'])]
+    public function drop(Document $document, int $saved): Response
+    {
+        $this->saved->drop($document, $this->saved->find($document, $saved) ?? throw $this->createNotFoundException());
+
+        return new Response(status: Response::HTTP_NO_CONTENT);
     }
 
     /** @param array<string, string> $values */

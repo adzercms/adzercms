@@ -16,6 +16,6 @@ final readonly class SitePictures implements PictureHolder
 
     public function pictures(): array
     {
-        return PhotoAlbum::blocks($this->saved->onSite());
+        return PhotoAlbum::blocks($this->saved->held());
     }
 }

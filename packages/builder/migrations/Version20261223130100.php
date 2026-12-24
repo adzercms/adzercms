@@ -14,8 +14,6 @@ use Doctrine\Migrations\AbstractMigration;
 
 final class Version20261223130100 extends AbstractMigration
 {
-    private const TABLES = ['builder_project_blocks', 'builder_saved_blocks'];
-
     public function isTransactional(): bool
     {
         return !$this->platform instanceof AbstractMySQLPlatform;
@@ -23,22 +21,20 @@ final class Version20261223130100 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        foreach (self::TABLES as $table) {
-            $blocks = $this->sm->introspectTableByUnquotedName($table);
-            $open = $blocks->edit()
-                ->addColumn(Column::editor()->setUnquotedName('anchor')->setTypeName(Types::STRING)->setLength(64)->setNotNull(false)->create())
-                ->addColumn(Column::editor()->setUnquotedName('windowed')->setTypeName(Types::BOOLEAN)->setNotNull(false)->create())
-                ->create();
-            $closed = $open->edit()
-                ->modifyColumnByUnquotedName('windowed', static function (ColumnEditor $editor): void {
-                    $editor->setNotNull(true);
-                })
-                ->create();
+        $blocks = $this->sm->introspectTableByUnquotedName('builder_saved_blocks');
+        $open = $blocks->edit()
+            ->addColumn(Column::editor()->setUnquotedName('anchor')->setTypeName(Types::STRING)->setLength(64)->setNotNull(false)->create())
+            ->addColumn(Column::editor()->setUnquotedName('windowed')->setTypeName(Types::BOOLEAN)->setNotNull(false)->create())
+            ->create();
+        $closed = $open->edit()
+            ->modifyColumnByUnquotedName('windowed', static function (ColumnEditor $editor): void {
+                $editor->setNotNull(true);
+            })
+            ->create();
 
-            $this->alter($blocks, $open);
-            $this->addSql('UPDATE '.$table.' SET windowed = FALSE');
-            $this->alter($open, $closed);
-        }
+        $this->alter($blocks, $open);
+        $this->addSql('UPDATE builder_saved_blocks SET windowed = FALSE');
+        $this->alter($open, $closed);
     }
 
     private function alter(Table $from, Table $to): void

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Builder;
 
-use AdzerCMS\Builder\Entity\Project;
+use AdzerCMS\Builder\Entity\SavedRecord;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Contracts\Ui\SiteLink;
 use AdzerCMS\Pages\Album;
@@ -33,9 +33,13 @@ interface Document
 
     public function block(string $type): BlockRecord;
 
-    public function album(): Album;
+    /** @return list<SavedRecord> */
+    public function saved(): array;
 
-    public function project(): ?Project;
+    /** @param array<string, string> $values */
+    public function keep(string $name, string $type, array $values): SavedRecord;
+
+    public function album(): Album;
 
     /** @param list<array{array<string, string>, array<string, array<string, array<string, string>>>}> $blocks */
     public function sizeRefusal(array $blocks): ?Refusal;

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Builder;
 
-use AdzerCMS\Builder\Controller\EditorController;
+use AdzerCMS\Builder\Controller\SiteEditorController;
+use AdzerCMS\Builder\Entity\SavedBlock;
+use AdzerCMS\Builder\Repository\SavedBlockRepository;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Pages\Album;
 use AdzerCMS\Pages\Controller\Admin\SiteController;
@@ -22,6 +24,7 @@ final readonly class SiteDocument implements Document
     public function __construct(
         private Page $page,
         private PageBlockRepository $blocks,
+        private SavedBlockRepository $saved,
         private Pictures $pictures,
         private Site $site,
         private PageForm $form,
@@ -58,14 +61,19 @@ final readonly class SiteDocument implements Document
         return new PageBlock($this->page, $type);
     }
 
+    public function saved(): array
+    {
+        return $this->saved->ordered();
+    }
+
+    public function keep(string $name, string $type, array $values): SavedBlock
+    {
+        return new SavedBlock($name, $type, $values);
+    }
+
     public function album(): Album
     {
         return $this->pictures;
-    }
-
-    public function project(): null
-    {
-        return null;
     }
 
     public function sizeRefusal(array $blocks): ?Refusal
@@ -94,7 +102,7 @@ final readonly class SiteDocument implements Document
 
     public function route(): array
     {
-        return [EditorController::EDITOR, ['id' => (int) $this->page->getId()]];
+        return [SiteEditorController::EDITOR, ['id' => (int) $this->page->getId()]];
     }
 
     public function exit(): array

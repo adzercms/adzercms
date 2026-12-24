@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5c196431ce705f655439132826a3e8d0",
+    "content-hash": "f8d1bddf579c417c1be0bd86b6b96d5e",
     "packages": [
         {
             "name": "adzercms/admin",
@@ -240,7 +240,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/builder",
-                "reference": "05d23d65f0db56d73df718b73ee294a20d49c2cc"
+                "reference": "87466aee7a46c537b7c5fbd5a70442b7e7e94ef4"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -255,16 +255,13 @@
                 "ext-mbstring": "*",
                 "ext-zip": "*",
                 "php": ">=8.4",
-                "symfony/clock": "7.4.*",
-                "symfony/console": "7.4.*",
+                "psr/container": "^2.0",
                 "symfony/dependency-injection": "7.4.*",
                 "symfony/filesystem": "7.4.*",
                 "symfony/framework-bundle": "7.4.*",
                 "symfony/http-foundation": "7.4.*",
                 "symfony/http-kernel": "7.4.*",
                 "symfony/routing": "7.4.*",
-                "symfony/security-bundle": "7.4.*",
-                "symfony/security-core": "7.4.*",
                 "symfony/security-http": "7.4.*",
                 "symfony/translation": "7.4.*",
                 "symfony/translation-contracts": "^3.7",
@@ -311,6 +308,84 @@
                 "grapesjs",
                 "page builder",
                 "symfony",
+                "website"
+            ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "adzercms/builder-projects",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/builder-projects",
+                "reference": "40bde0291e61597a902455896cd4815db6bdce50"
+            },
+            "require": {
+                "adzercms/builder": "^1.0",
+                "adzercms/contracts": "^1.0",
+                "adzercms/core": "^1.0",
+                "adzercms/pages": "^1.0",
+                "adzercms/theme-implementation": "^1.0",
+                "doctrine/dbal": "^4.5",
+                "doctrine/doctrine-bundle": "^3.3",
+                "doctrine/migrations": "^3.9",
+                "doctrine/orm": "^3.7",
+                "doctrine/persistence": "^4.2",
+                "ext-mbstring": "*",
+                "php": ">=8.4",
+                "symfony/clock": "7.4.*",
+                "symfony/console": "7.4.*",
+                "symfony/dependency-injection": "7.4.*",
+                "symfony/framework-bundle": "7.4.*",
+                "symfony/http-foundation": "7.4.*",
+                "symfony/http-kernel": "7.4.*",
+                "symfony/routing": "7.4.*",
+                "symfony/security-bundle": "7.4.*",
+                "symfony/security-core": "7.4.*",
+                "symfony/security-http": "7.4.*",
+                "symfony/translation": "7.4.*",
+                "symfony/translation-contracts": "^3.7"
+            },
+            "require-dev": {
+                "adzercms/admin": "^1.0",
+                "adzercms/cabinet": "^1.0"
+            },
+            "type": "adzercms-module",
+            "extra": {
+                "adzercms": {
+                    "bundle": "AdzerCMS\\BuilderProjects\\BuilderProjectsBundle",
+                    "description": {
+                        "ru": "Сайты, которые пользователи собирают в конструкторе своего кабинета: проекты со страницами и картинками, каталог шаблонов после одобрения, передача другому пользователю и файл проекта"
+                    },
+                    "categories": [
+                        "content"
+                    ],
+                    "title": {
+                        "en": "Page builder projects",
+                        "ru": "Проекты конструктора"
+                    }
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "AdzerCMS\\BuilderProjects\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Sites users build in the page builder of their account: projects with pages and pictures, a template catalog after approval, transfer to another user and a project file",
+            "keywords": [
+                "adzercms",
+                "page builder",
+                "symfony",
+                "templates",
                 "website"
             ],
             "transport-options": {
@@ -18855,6 +18930,7 @@
         "adzercms/balance": 20,
         "adzercms/bank-transfer": 20,
         "adzercms/builder": 20,
+        "adzercms/builder-projects": 20,
         "adzercms/cabinet": 20,
         "adzercms/centrifugo": 20,
         "adzercms/contracts": 20,

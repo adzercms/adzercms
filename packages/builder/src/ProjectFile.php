@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Builder;
 
-use AdzerCMS\Builder\Entity\Project;
-use AdzerCMS\Builder\Entity\ProjectBlock;
-use AdzerCMS\Builder\Entity\ProjectPage;
-use AdzerCMS\Builder\Repository\ProjectBlockRepository;
-use AdzerCMS\Builder\Repository\ProjectPageRepository;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Pages\Album;
@@ -33,30 +28,8 @@ final readonly class ProjectFile
     public const PICTURES = 'pictures/';
 
     private const FORMATS = [self::FORMAT];
-    private const DOCUMENT_MEGABYTES = 2 * Projects::SIZE;
+    private const DOCUMENT_MEGABYTES = 2 * ProjectLimits::SIZE;
     private const PICTURE_MEGABYTES = 10;
-
-    public function __construct(
-        private ProjectPageRepository $pages,
-        private ProjectBlockRepository $blocks,
-        private ProjectAlbums $albums,
-    ) {
-    }
-
-    /** @return list<FilePage> */
-    public function document(Project $project): array
-    {
-        $held = [];
-        foreach ($this->blocks->ofProject($project) as $block) {
-            $held[(int) $block->getPage()->getId()][] = $block;
-        }
-
-        return array_map(static fn (ProjectPage $page): array => [
-            'path' => $page->getPath(),
-            'title' => $page->getTitle(),
-            'blocks' => array_map(static fn (ProjectBlock $block): array => ['type' => $block->getType(), 'values' => $block->getValues(), 'style' => $block->getStyle(), ...$block->marks()], $held[(int) $page->getId()] ?? []),
-        ], $this->pages->of($project));
-    }
 
     /**
      * @param list<array{blocks: list<array{values: array<string, string>, style: array<string, array<string, array<string, string>>>}>}> $pages
@@ -83,9 +56,9 @@ final readonly class ProjectFile
         ], $pages);
     }
 
-    public function write(Project $project): string
+    /** @param list<FilePage> $pages */
+    public function write(array $pages, Album $album): string
     {
-        $pages = $this->document($project);
         $path = (new Filesystem())->tempnam(sys_get_temp_dir(), 'project');
         $zip = new \ZipArchive();
         $zip->open($path, \ZipArchive::OVERWRITE);
@@ -94,7 +67,6 @@ final readonly class ProjectFile
             'title' => $page['title'],
             'blocks' => array_map(static fn (array $block): array => [...$block, 'values' => (object) $block['values'], 'style' => (object) $block['style']], $page['blocks']),
         ], $pages)], \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES));
-        $album = $this->albums->of($project);
         foreach (self::names($pages) as $name) {
             $file = $album->path($name);
             if (null !== $file) {
@@ -136,7 +108,7 @@ final readonly class ProjectFile
             }
             $pictures = array_values(array_filter(self::names($pages), static fn (string $name): bool => isset($inside[$name])));
 
-            return \count($pictures) > Projects::PICTURES ? new Refusal(t('builder.refusal.pictures', ['limit' => Projects::PICTURES])) : [$pages, $pictures];
+            return ProjectLimits::pictures(\count($pictures)) ?? [$pages, $pictures];
         } finally {
             $zip->close();
         }
@@ -181,7 +153,7 @@ final readonly class ProjectFile
     private static function entry(\ZipArchive $zip, string $name, int $megabytes): ?string
     {
         $entry = $zip->statName($name);
-        $content = false === $entry || $entry['size'] > $megabytes * ProjectDocument::MEGABYTE ? false : $zip->getFromName($name);
+        $content = false === $entry || $entry['size'] > $megabytes * ProjectLimits::MEGABYTE ? false : $zip->getFromName($name);
 
         return false === $content ? null : $content;
     }
@@ -192,11 +164,11 @@ final readonly class ProjectFile
         if (!\is_array($pages) || [] === $pages || !array_is_list($pages)) {
             return new Refusal(t('builder.refusal.file'));
         }
-        if (\count($pages) > Projects::PAGES) {
-            return new Refusal(t('builder.refusal.pages', ['limit' => Projects::PAGES]));
+        $refusal = ProjectLimits::pages(\count($pages));
+        if (null !== $refusal) {
+            return $refusal;
         }
         $read = [];
-        $size = 0;
         foreach ($pages as $page) {
             $path = \is_array($page) && \is_string($page['path'] ?? null) ? Page::parse($page['path']) : null;
             $blocks = \is_array($page) ? self::blocks($page['blocks'] ?? null) : null;
@@ -207,10 +179,9 @@ final readonly class ProjectFile
                 return $blocks;
             }
             $read[$path] = ['path' => $path, 'title' => $page['title'], 'blocks' => $blocks];
-            $size += array_sum(array_map(static fn (array $block): int => ProjectDocument::size($block['values'], $block['style']), $blocks));
         }
 
-        return $size > Projects::SIZE * ProjectDocument::MEGABYTE ? new Refusal(t('builder.refusal.size', ['megabytes' => Projects::SIZE])) : array_values($read);
+        return ProjectLimits::size(array_merge([], ...array_column($read, 'blocks'))) ?? array_values($read);
     }
 
     /** @return list<FileBlock>|Refusal|null */

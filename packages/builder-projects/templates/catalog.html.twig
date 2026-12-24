@@ -1,0 +1,14 @@
+{% extends '@Design/layout.html.twig' %}
+
+{% block title %}{{ 'builderprojects.catalog.title'|trans }}{% endblock %}
+
+{% block meta %}
+    {% include '@Theme/_seo.html.twig' with {title: 'builderprojects.catalog.title'|trans, description: 'builderprojects.catalog.description'|trans({brand: brand.title})} only %}
+    {% include '@BuilderProjects/_catalog_schema.html.twig' %}
+{% endblock %}
+
+{% block page %}
+{% embed '@Theme/_section.html.twig' with {heading: 'builderprojects.catalog.title'|trans, level: 1} %}
+    {% block content %}{% include '@BuilderProjects/_catalog.html.twig' %}{% endblock %}
+{% endembed %}
+{% endblock %}

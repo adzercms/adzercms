@@ -1,0 +1,21 @@
+{% import '@Theme/_refusal.html.twig' as refusal %}
+{% include '@Theme/_modal_header.html.twig' with {title: 'builderprojects.version.action'|trans} only %}
+
+<div class="modal-body">
+    <form hx-post="{{ path('builder_project_version', {id: project.id}) }}" hx-target="#record">
+        {{ csrf_field() }}
+        <div class="fields">
+            <label>{{ 'builderprojects.project.name'|trans }}
+                <input type="text" name="{{ constant('AdzerCMS\\BuilderProjects\\Versions::NAME') }}" maxlength="{{ constant('AdzerCMS\\BuilderProjects\\Entity\\Project::NAME') }}" value="{{ input.name ?? project.name }}" required>
+                {{ refusal.of(refusals, constant('AdzerCMS\\BuilderProjects\\Versions::NAME')) }}
+            </label>
+            <div class="field">
+                <label for="version-cover">{{ 'builderprojects.version.cover'|trans }}</label>
+                {% if project.cover %}<img class="table-cover" src="{{ path('builder_project_picture', {id: project.id, file: project.cover}) }}" alt="">{% endif %}
+                {% include '@Theme/_file.html.twig' with {id: 'version-cover', name: constant('AdzerCMS\\BuilderProjects\\Versions::COVER'), accept: constant('AdzerCMS\\Core\\Photo\\Photos::TYPES')|join(','), required: not project.cover} only %}
+                {{ refusal.of(refusals, constant('AdzerCMS\\BuilderProjects\\Versions::COVER')) }}
+            </div>
+        </div>
+        <button type="submit">{{ 'builderprojects.version.action'|trans }}</button>
+    </form>
+</div>

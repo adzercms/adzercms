@@ -1759,7 +1759,7 @@ test.describe('a page of the site', () => {
 
 test.describe('a page of a project', () => {
     test.beforeEach(async ({ page }) => {
-        await served(page, PROJECTS, 'the instance has no builder module');
+        await served(page, PROJECTS, 'the instance has no builder projects module');
         await page.locator(`button[hx-get$="${PROJECTS}/new"]`).click();
         await page.locator('#record input[name="name"]').fill('Fiber');
         await page.locator('#record button[type="submit"]').click();

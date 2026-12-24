@@ -49,6 +49,9 @@
         <testsuite name="Builder">
             <directory>packages/builder/tests</directory>
         </testsuite>
+        <testsuite name="BuilderProjects">
+            <directory>packages/builder-projects/tests</directory>
+        </testsuite>
         <testsuite name="Cabinet">
             <directory>packages/cabinet/tests</directory>
         </testsuite>

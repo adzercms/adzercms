@@ -7,7 +7,7 @@ test('[ACMS-BLD-0015][ACMS-BLD-0017][ACMS-UI-0176][ACMS-US-0079] a card of the c
     const caught = faults(page);
 
     const listing = await page.goto('/templates');
-    test.skip(!listing?.ok(), 'the instance has no builder module');
+    test.skip(!listing?.ok(), 'the instance has no builder projects module');
     const card = page.locator('[data-template]').first();
     test.skip(await card.count() === 0, 'the catalog has no template');
 

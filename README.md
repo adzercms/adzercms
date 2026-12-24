@@ -27,6 +27,7 @@ Demos of ready-made sites and the extension catalog are on [adzercms.com](https:
 | Feature | Packages |
 |---|---|
 | Site pages made of blocks and a visual page builder | `pages`, `builder` |
+| Sites users build in the page builder of their account and a catalog of their templates | `builder-projects` |
 | Website leads: stages, managers, deadlines | `leads` |
 | Online shop with a cart, delivery and pickup | `shop` |
 | Online payments through T-Bank and YooKassa, payment by transfer | `payments`, `tbank`, `yookassa`, `bank-transfer` |

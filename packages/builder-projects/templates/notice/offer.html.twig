@@ -1,0 +1,15 @@
+{% extends '@Core/notice/_layout.html.twig' %}
+{% import '@Core/notice/_macros.html.twig' as mail %}
+
+{% block subject %}{{ 'builderprojects.notice.offer.subject'|trans({brand: brand.title, name: name}) }}{% endblock %}
+
+{% block text %}
+{{ 'builderprojects.notice.offer.body'|trans({name: name, sender: sender, expires: expires}) }}
+{{ 'builderprojects.projects.menu'|trans }}: {{ url('builder_projects') }}
+{% endblock %}
+
+{% block content %}
+<h2>{{ 'builderprojects.event.offer'|trans }}</h2>
+<p>{{ 'builderprojects.notice.offer.body'|trans({name: name, sender: sender, expires: expires}) }}</p>
+{{ mail.button(url('builder_projects'), 'builderprojects.projects.menu'|trans) }}
+{% endblock %}

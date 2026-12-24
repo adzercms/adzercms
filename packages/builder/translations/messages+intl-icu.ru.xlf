@@ -1,48 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="ru">
   <file id="messages.ru">
-    <unit id="builder.access.action">
-      <segment>
-        <source>builder.access.action</source>
-        <target>Доступ к проекту</target>
-      </segment>
-    </unit>
-    <unit id="builder.access.column">
-      <segment>
-        <source>builder.access.column</source>
-        <target>Доступ</target>
-      </segment>
-    </unit>
-    <unit id="builder.access.current">
-      <segment>
-        <source>builder.access.current</source>
-        <target>Доступ: {access}</target>
-      </segment>
-    </unit>
-    <unit id="builder.access.granted">
-      <segment>
-        <source>builder.access.granted</source>
-        <target>Доступ к проекту «{name}»: {access}</target>
-      </segment>
-    </unit>
-    <unit id="builder.access.link">
-      <segment>
-        <source>builder.access.link</source>
-        <target>По ссылке</target>
-      </segment>
-    </unit>
-    <unit id="builder.access.open">
-      <segment>
-        <source>builder.access.open</source>
-        <target>По ссылке и в каталоге шаблонов</target>
-      </segment>
-    </unit>
-    <unit id="builder.access.personal">
-      <segment>
-        <source>builder.access.personal</source>
-        <target>Только мне</target>
-      </segment>
-    </unit>
     <unit id="builder.action">
       <segment>
         <source>builder.action</source>
@@ -127,48 +85,6 @@
         <target>Блоки</target>
       </segment>
     </unit>
-    <unit id="builder.catalog.create">
-      <segment>
-        <source>builder.catalog.create</source>
-        <target>Создать сайт</target>
-      </segment>
-    </unit>
-    <unit id="builder.catalog.description">
-      <segment>
-        <source>builder.catalog.description</source>
-        <target>Конструктор сайтов {brand}: соберите сайт из готовых блоков в визуальном редакторе или начните с шаблона</target>
-      </segment>
-    </unit>
-    <unit id="builder.catalog.empty">
-      <segment>
-        <source>builder.catalog.empty</source>
-        <target>Шаблонов пока нет — начните с пустого проекта</target>
-      </segment>
-    </unit>
-    <unit id="builder.catalog.lead">
-      <segment>
-        <source>builder.catalog.lead</source>
-        <target>Соберите сайт сами в визуальном редакторе без кода: перетаскивайте готовые блоки, меняйте тексты и картинки, проверяйте вид на компьютере и телефоне. Готовый сайт покажите по ссылке или скачайте файлом.</target>
-      </segment>
-    </unit>
-    <unit id="builder.catalog.menu">
-      <segment>
-        <source>builder.catalog.menu</source>
-        <target>Конструктор</target>
-      </segment>
-    </unit>
-    <unit id="builder.catalog.templates">
-      <segment>
-        <source>builder.catalog.templates</source>
-        <target>Шаблоны</target>
-      </segment>
-    </unit>
-    <unit id="builder.catalog.title">
-      <segment>
-        <source>builder.catalog.title</source>
-        <target>Конструктор сайтов</target>
-      </segment>
-    </unit>
     <unit id="builder.element.box">
       <segment>
         <source>builder.element.box</source>
@@ -245,24 +161,6 @@
       <segment>
         <source>builder.elements</source>
         <target>Элементы</target>
-      </segment>
-    </unit>
-    <unit id="builder.event.decision">
-      <segment>
-        <source>builder.event.decision</source>
-        <target>Решение по версии проекта</target>
-      </segment>
-    </unit>
-    <unit id="builder.event.offer">
-      <segment>
-        <source>builder.event.offer</source>
-        <target>Передача проекта</target>
-      </segment>
-    </unit>
-    <unit id="builder.event.outcome">
-      <segment>
-        <source>builder.event.outcome</source>
-        <target>Исход передачи проекта</target>
       </segment>
     </unit>
     <unit id="builder.exit">
@@ -1033,54 +931,6 @@
         <target>Оформление текста</target>
       </segment>
     </unit>
-    <unit id="builder.notice.decision.body">
-      <segment>
-        <source>builder.notice.decision.body</source>
-        <target>Версия «{name}» проекта: {decision}.</target>
-      </segment>
-    </unit>
-    <unit id="builder.notice.decision.reason">
-      <segment>
-        <source>builder.notice.decision.reason</source>
-        <target>Причина: {reason}</target>
-      </segment>
-    </unit>
-    <unit id="builder.notice.decision.subject">
-      <segment>
-        <source>builder.notice.decision.subject</source>
-        <target>{brand}: версия «{name}»</target>
-      </segment>
-    </unit>
-    <unit id="builder.notice.offer.body">
-      <segment>
-        <source>builder.notice.offer.body</source>
-        <target>{sender} передаёт вам проект «{name}». Примите его в кабинете до {expires, date, ::yMMddjmm}.</target>
-      </segment>
-    </unit>
-    <unit id="builder.notice.offer.short">
-      <segment>
-        <source>builder.notice.offer.short</source>
-        <target>{sender} передаёт вам проект «{name}», примите его в кабинете.</target>
-      </segment>
-    </unit>
-    <unit id="builder.notice.offer.subject">
-      <segment>
-        <source>builder.notice.offer.subject</source>
-        <target>{brand}: вам передают проект «{name}»</target>
-      </segment>
-    </unit>
-    <unit id="builder.notice.outcome.body">
-      <segment>
-        <source>builder.notice.outcome.body</source>
-        <target>Передача проекта «{name}»: {outcome}.</target>
-      </segment>
-    </unit>
-    <unit id="builder.notice.outcome.subject">
-      <segment>
-        <source>builder.notice.outcome.subject</source>
-        <target>{brand}: передача проекта «{name}»</target>
-      </segment>
-    </unit>
     <unit id="builder.own.drop">
       <segment>
         <source>builder.own.drop</source>
@@ -1123,76 +973,10 @@
         <target>Картинки</target>
       </segment>
     </unit>
-    <unit id="builder.project.copied">
-      <segment>
-        <source>builder.project.copied</source>
-        <target>Проект «{name}» создан по шаблону</target>
-      </segment>
-    </unit>
-    <unit id="builder.project.download">
-      <segment>
-        <source>builder.project.download</source>
-        <target>Скачать</target>
-      </segment>
-    </unit>
-    <unit id="builder.project.drop">
-      <segment>
-        <source>builder.project.drop</source>
-        <target>Удалить проект</target>
-      </segment>
-    </unit>
-    <unit id="builder.project.drop_confirm">
-      <segment>
-        <source>builder.project.drop_confirm</source>
-        <target>Удалить проект «{name}» вместе со страницами?</target>
-      </segment>
-    </unit>
-    <unit id="builder.project.dropped">
-      <segment>
-        <source>builder.project.dropped</source>
-        <target>Проект «{name}» удалён</target>
-      </segment>
-    </unit>
-    <unit id="builder.project.edited">
-      <segment>
-        <source>builder.project.edited</source>
-        <target>Изменён</target>
-      </segment>
-    </unit>
-    <unit id="builder.project.name">
-      <segment>
-        <source>builder.project.name</source>
-        <target>Название</target>
-      </segment>
-    </unit>
-    <unit id="builder.project.new">
-      <segment>
-        <source>builder.project.new</source>
-        <target>Новый проект</target>
-      </segment>
-    </unit>
-    <unit id="builder.projects.empty">
-      <segment>
-        <source>builder.projects.empty</source>
-        <target>Проектов нет</target>
-      </segment>
-    </unit>
-    <unit id="builder.projects.menu">
-      <segment>
-        <source>builder.projects.menu</source>
-        <target>Проекты</target>
-      </segment>
-    </unit>
     <unit id="builder.redo">
       <segment>
         <source>builder.redo</source>
         <target>Повторить</target>
-      </segment>
-    </unit>
-    <unit id="builder.refusal.cover">
-      <segment>
-        <source>builder.refusal.cover</source>
-        <target>Нужна обложка проекта</target>
       </segment>
     </unit>
     <unit id="builder.refusal.document">
@@ -1205,12 +989,6 @@
       <segment>
         <source>builder.refusal.element</source>
         <target>Свободный блок несёт элемент либо атрибут вне перечня конструктора</target>
-      </segment>
-    </unit>
-    <unit id="builder.refusal.empty">
-      <segment>
-        <source>builder.refusal.empty</source>
-        <target>В проекте нет страниц</target>
       </segment>
     </unit>
     <unit id="builder.refusal.file">
@@ -1261,12 +1039,6 @@
         <target>В проекте не больше {limit, plural, one {# страницы} other {# страниц}}</target>
       </segment>
     </unit>
-    <unit id="builder.refusal.personal">
-      <segment>
-        <source>builder.refusal.personal</source>
-        <target>Передаётся только проект с доступом «Только мне»</target>
-      </segment>
-    </unit>
     <unit id="builder.refusal.picture">
       <segment>
         <source>builder.refusal.picture</source>
@@ -1277,24 +1049,6 @@
       <segment>
         <source>builder.refusal.pictures</source>
         <target>В проекте не больше {limit, plural, one {# картинки} other {# картинок}}</target>
-      </segment>
-    </unit>
-    <unit id="builder.refusal.projects">
-      <segment>
-        <source>builder.refusal.projects</source>
-        <target>Не больше {limit, plural, one {# проекта} other {# проектов}}: удалите один, чтобы начать новый</target>
-      </segment>
-    </unit>
-    <unit id="builder.refusal.recipient">
-      <segment>
-        <source>builder.refusal.recipient</source>
-        <target>Нет зарегистрированного пользователя с почтой {email}</target>
-      </segment>
-    </unit>
-    <unit id="builder.refusal.recipient_owner">
-      <segment>
-        <source>builder.refusal.recipient_owner</source>
-        <target>Проект уже ваш: укажите почту другого пользователя</target>
       </segment>
     </unit>
     <unit id="builder.refusal.saved">
@@ -1393,18 +1147,6 @@
         <target>Вниз</target>
       </segment>
     </unit>
-    <unit id="builder.show.copy">
-      <segment>
-        <source>builder.show.copy</source>
-        <target>Создать свой проект</target>
-      </segment>
-    </unit>
-    <unit id="builder.show.open">
-      <segment>
-        <source>builder.show.open</source>
-        <target>Открыть по ссылке</target>
-      </segment>
-    </unit>
     <unit id="builder.state.still">
       <segment>
         <source>builder.state.still</source>
@@ -1415,36 +1157,6 @@
       <segment>
         <source>builder.style</source>
         <target>Оформление</target>
-      </segment>
-    </unit>
-    <unit id="builder.templates.author">
-      <segment>
-        <source>builder.templates.author</source>
-        <target>Автор</target>
-      </segment>
-    </unit>
-    <unit id="builder.templates.empty">
-      <segment>
-        <source>builder.templates.empty</source>
-        <target>Версий проектов на одобрение нет</target>
-      </segment>
-    </unit>
-    <unit id="builder.templates.menu">
-      <segment>
-        <source>builder.templates.menu</source>
-        <target>Шаблоны</target>
-      </segment>
-    </unit>
-    <unit id="builder.templates.pages">
-      <segment>
-        <source>builder.templates.pages</source>
-        <target>Страницы версии</target>
-      </segment>
-    </unit>
-    <unit id="builder.templates.submitted">
-      <segment>
-        <source>builder.templates.submitted</source>
-        <target>Подана</target>
       </segment>
     </unit>
     <unit id="builder.title">
@@ -1543,84 +1255,6 @@
         <target>Свойства</target>
       </segment>
     </unit>
-    <unit id="builder.transfer.accept">
-      <segment>
-        <source>builder.transfer.accept</source>
-        <target>Принять</target>
-      </segment>
-    </unit>
-    <unit id="builder.transfer.accepted">
-      <segment>
-        <source>builder.transfer.accepted</source>
-        <target>принята</target>
-      </segment>
-    </unit>
-    <unit id="builder.transfer.action">
-      <segment>
-        <source>builder.transfer.action</source>
-        <target>Передать</target>
-      </segment>
-    </unit>
-    <unit id="builder.transfer.cancel">
-      <segment>
-        <source>builder.transfer.cancel</source>
-        <target>Отменить передачу</target>
-      </segment>
-    </unit>
-    <unit id="builder.transfer.cancelled">
-      <segment>
-        <source>builder.transfer.cancelled</source>
-        <target>отменена отправителем</target>
-      </segment>
-    </unit>
-    <unit id="builder.transfer.email">
-      <segment>
-        <source>builder.transfer.email</source>
-        <target>Почта адресата</target>
-      </segment>
-    </unit>
-    <unit id="builder.transfer.expired">
-      <segment>
-        <source>builder.transfer.expired</source>
-        <target>не принята в срок</target>
-      </segment>
-    </unit>
-    <unit id="builder.transfer.offer">
-      <segment>
-        <source>builder.transfer.offer</source>
-        <target>«{name}» от {sender}, до {expires, date, ::yMMddjmm}</target>
-      </segment>
-    </unit>
-    <unit id="builder.transfer.offered">
-      <segment>
-        <source>builder.transfer.offered</source>
-        <target>Проект «{name}» ждёт принятия адресатом</target>
-      </segment>
-    </unit>
-    <unit id="builder.transfer.offers">
-      <segment>
-        <source>builder.transfer.offers</source>
-        <target>Вам передают проекты</target>
-      </segment>
-    </unit>
-    <unit id="builder.transfer.pending">
-      <segment>
-        <source>builder.transfer.pending</source>
-        <target>Проект передаётся {recipient}: ждёт принятия до {expires, date, ::yMMddjmm}</target>
-      </segment>
-    </unit>
-    <unit id="builder.transfer.taken">
-      <segment>
-        <source>builder.transfer.taken</source>
-        <target>Проект «{name}» теперь ваш</target>
-      </segment>
-    </unit>
-    <unit id="builder.transfer.withdrawn">
-      <segment>
-        <source>builder.transfer.withdrawn</source>
-        <target>Передача проекта «{name}» отменена</target>
-      </segment>
-    </unit>
     <unit id="builder.undo">
       <segment>
         <source>builder.undo</source>
@@ -1643,36 +1277,6 @@
       <segment>
         <source>builder.uploaded</source>
         <target>{count, plural, one {Загружена # страница} few {Загружены # страницы} many {Загружено # страниц} other {Загружено # страницы}} без публикации</target>
-      </segment>
-    </unit>
-    <unit id="builder.version.action">
-      <segment>
-        <source>builder.version.action</source>
-        <target>Отправить на одобрение</target>
-      </segment>
-    </unit>
-    <unit id="builder.version.column">
-      <segment>
-        <source>builder.version.column</source>
-        <target>Версия</target>
-      </segment>
-    </unit>
-    <unit id="builder.version.cover">
-      <segment>
-        <source>builder.version.cover</source>
-        <target>Обложка</target>
-      </segment>
-    </unit>
-    <unit id="builder.version.current">
-      <segment>
-        <source>builder.version.current</source>
-        <target>Версия «{name}»: {decision}</target>
-      </segment>
-    </unit>
-    <unit id="builder.version.submitted">
-      <segment>
-        <source>builder.version.submitted</source>
-        <target>Версия «{name}» ждёт одобрения</target>
       </segment>
     </unit>
   </file>

@@ -1,9 +1,0 @@
-{% include '@Theme/_modal_header.html.twig' with {title: 'pages.new'|trans} only %}
-
-<div class="modal-body">
-    <form hx-post="{{ path('builder_project_page_new', {id: project.id}) }}" hx-target="#record">
-        {{ csrf_field() }}
-        {% include '@Builder/cabinet/_page_fields.html.twig' with {input: input, refusals: refusals} only %}
-        <button type="submit">{{ 'core.action.create'|trans }}</button>
-    </form>
-</div>

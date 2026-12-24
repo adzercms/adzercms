@@ -1,0 +1,18 @@
+{% extends '@Core/notice/_layout.html.twig' %}
+{% import '@Core/notice/_macros.html.twig' as mail %}
+
+{% block subject %}{{ 'builderprojects.notice.decision.subject'|trans({brand: brand.title, name: name}) }}{% endblock %}
+
+{% block text %}
+{{ 'builderprojects.notice.decision.body'|trans({name: name, decision: decision}) }}
+{% if reason %}{{ 'builderprojects.notice.decision.reason'|trans({reason: reason}) }}
+{% endif %}
+{{ 'builderprojects.projects.menu'|trans }}: {{ url('builder_projects') }}
+{% endblock %}
+
+{% block content %}
+<h2>{{ 'builderprojects.event.decision'|trans }}</h2>
+<p>{{ 'builderprojects.notice.decision.body'|trans({name: name, decision: decision}) }}</p>
+{% if reason %}<p>{{ 'builderprojects.notice.decision.reason'|trans({reason: reason}) }}</p>{% endif %}
+{{ mail.button(url('builder_projects'), 'builderprojects.projects.menu'|trans) }}
+{% endblock %}

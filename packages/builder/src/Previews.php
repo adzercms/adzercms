@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Builder;
 
-use AdzerCMS\Builder\Repository\SavedBlockRepository;
 use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Type;
 use AdzerCMS\Core\Setting\Values;
@@ -27,7 +26,6 @@ final readonly class Previews
 
     public function __construct(
         private Blocks $types,
-        private SavedBlockRepository $saved,
         private Site $site,
         private Environment $twig,
         private TranslatorInterface $translator,
@@ -46,7 +44,7 @@ final readonly class Previews
             }
         }
         $saved = [];
-        foreach ($this->saved->of($document->project()) as $block) {
+        foreach ($document->saved() as $block) {
             $type = $this->types->find($block->getType());
             if (null !== $type) {
                 $saved[(int) $block->getId()] = [
