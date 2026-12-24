@@ -9,6 +9,6 @@
 ## Checklist
 
 - [ ] Tests cover the change
-- [ ] The checks of the README Tests section pass
+- [ ] The tests and `vendor/bin/adzercms-check` pass
 - [ ] `CHANGELOG.md` has a line under `Unreleased` for a change users see
 - [ ] Changes of `README.md` and `docs/` come with their `*.ru.md` translation
