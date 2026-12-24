@@ -314,6 +314,7 @@ final class HoursPageTest extends SchemaTestCase
 - [Отправлять уведомления клиентам и администраторам, доставлять их своим способом, отвечать на сообщения боту](module-development/notifications.ru.md)
 - [Публиковать присланное клиентами, например отзывы, только после проверки](module-development/moderation.ru.md)
 - [Делать счета, билеты и другие документы PDF, печатать их и отправлять по почте](module-development/pdf.ru.md)
+- [Показывать новые данные на открытых страницах без перезагрузки](module-development/realtime.ru.md)
 
 Остальные задачи пока описаны на одной странице, в [справочнике по модулям](module-development/reference.ru.md):
 

@@ -22,8 +22,9 @@
 | сообщает о деньгах, которые пришли на счёт в банке | [`BankService`](../../packages/invoices/src/BankService.php) | `BankKind::Bank` | `BANK_MODULE` | [`tbank-business`](../../packages/tbank-business/src) |
 | находит организацию по ИНН | [`DirectoryService`](../../packages/organizations/src/DirectoryService.php) | `DirectoryKind::Directory` | `DIRECTORY_MODULES` | [`dadata`](../../packages/dadata/src) |
 | доставляет push-уведомления | [`PushDelivery`](../../packages/mobile/src/PushDelivery.php) | `PushKind::Delivery` | `PUSH_MODULE` | [`expo`](../../packages/expo/src) |
+| [сообщает открытым страницам об изменениях](realtime.ru.md#подключите-другой-сервер-обновлений) | [`RealtimeHub`](../../packages/realtime/src/RealtimeHub.php) | `HubKind::Hub` | `HUB_MODULE` | [`centrifugo`](../../packages/centrifugo/src) |
 
-Последние четыре интерфейса лежат в модулях `payments`, `invoices`, `organizations` и `mobile`, поэтому добавьте пакет такого модуля в `require` своего. `AcquiringService`, `BankService` и `PushDelivery` берут поля для ключей из `settingFields()`, как [первый модуль](../module-development.ru.md#4-добавьте-настройку). Имя такого поля составлено из вида, модуля и самого поля, например `payment.yookassa.shop_id`.
+Последние пять интерфейсов лежат в модулях `payments`, `invoices`, `organizations`, `mobile` и `realtime`, поэтому добавьте пакет такого модуля в `require` своего. `AcquiringService`, `BankService` и `PushDelivery` берут поля для ключей из `settingFields()`, как [первый модуль](../module-development.ru.md#4-добавьте-настройку). Имя такого поля составлено из вида, модуля и самого поля, например `payment.yookassa.shop_id`.
 
 Бывает, что сервис не подходит ни к одному виду. Например, это CRM, в которую должен попадать каждый заказ. Тогда напишите обычный модуль, как `Hours`, и обращайтесь к сервису из него. Чтобы люди не ждали ответа сервиса при открытии страницы, посмотрите раздел [«Данные внешнего сервиса»](page-elements.ru.md#данные-внешнего-сервиса).
 

@@ -39,7 +39,9 @@ final class CentrifugoHub implements RealtimeHub
 
     public function endpoint(Request $request): string
     {
-        return \sprintf('%s://%s%s', $request->isSecure() ? 'wss' : 'ws', $request->getHttpHost(), $this->path);
+        return str_starts_with($this->path, '/')
+            ? \sprintf('%s://%s%s', $request->isSecure() ? 'wss' : 'ws', $request->getHttpHost(), $this->path)
+            : $this->path;
     }
 
     public function personal(string $subject): string

@@ -92,6 +92,14 @@ final class CentrifugoHubTest extends SchemaTestCase
         self::assertSame([$subject, self::STAFF], [$claims->sub, $claims->channel]);
     }
 
+    #[Group('ACMS-UI-0071')]
+    public function testHubWithAnAddressOfItsOwnIsReachedAtThatAddress(): void
+    {
+        $_ENV['REALTIME_WS_PATH'] = $_SERVER['REALTIME_WS_PATH'] = 'wss://live.example.org/connection/websocket';
+
+        self::assertSame('wss://live.example.org/connection/websocket', $this->head($this->record('79990000021'))['context']['endpoint'] ?? null);
+    }
+
     #[Group('ACMS-UI-0136')]
     #[Group('ACMS-UI-0071')]
     public function testChangeIsBroadcastByTheApiKeyAfterCommit(): void

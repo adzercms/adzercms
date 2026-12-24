@@ -4,21 +4,9 @@ English | [Русский](reference.ru.md)
 
 This page lists what a module can do and which interface it takes. If you're writing your first module, start with [Writing a module](../module-development.md).
 
-## Real-time page updates
-
-A part of a page that changes without the user doing anything is a live block: an element with an `id` and the `data-live` attribute. With the `realtime` module installed, a service implementing `AdzerCMS\Realtime\LiveEntities` declares the entities whose changes refresh live blocks. `fields()` maps an entity class to the fields whose changes count; an empty list means any change. `owner()` names the user whose pages refresh, and `staff()` refreshes the operators' pages as well. Creating and removing a declared entity always counts. A menu item counter is a live block of the panel, so a module with a counter declares the entities it counts. The module lists `adzercms/realtime` in `suggest` and registers the service only when the interface exists:
-
-```php
-if (interface_exists(LiveEntities::class)) {
-    $container->services()->set(LiveShipments::class)->autowire()->autoconfigure();
-}
-```
-
-A real-time server module returns `AdzerCMS\Realtime\HubKind::Hub` from `kind()` and implements `AdzerCMS\Realtime\RealtimeHub`. `client()` names its browser client: an ES module in the package's `public/` that exports `connect(settings, event)`. `settings` carries the connection address and token, the channels with their subscription tokens and the `renew(channel)` function, which fetches a new token or `null` when the current sign-in gets none. `event()` is called on a publication and when history is lost.
-
 ## Mobile app section
 
-With the `mobile` module installed, a feature module gives the site's mobile app a section of its own with a service implementing `AdzerCMS\Mobile\Section` in its bundle namespace. `data()` returns the section data for JSON; an empty array means there is no section right now. `GET /api/mobile` gives the sections without sign-in in `sections`, under the module keys in lower case. Apps already installed read the answer with their own version, so a section only adds fields and never changes the meaning of the ones it has. The module lists `adzercms/mobile` in `suggest` and registers the service only when the interface exists, the same way as a live block.
+With the `mobile` module installed, a feature module gives the site's mobile app a section of its own with a service implementing `AdzerCMS\Mobile\Section` in its bundle namespace. `data()` returns the section data for JSON; an empty array means there is no section right now. `GET /api/mobile` gives the sections without sign-in in `sections`, under the module keys in lower case. Apps already installed read the answer with their own version, so a section only adds fields and never changes the meaning of the ones it has. The module lists `adzercms/mobile` in `suggest` and registers the service only when the interface exists, [as with live pages](realtime.md#if-the-module-can-work-without-live-pages).
 
 A feature module sends a push notification to every device of the app with `AdzerCMS\Mobile\Push::send($title, $body, $data)`; `$data` reaches the app with the notification as a JSON object. The module takes `Push` as an optional constructor argument, `null` by default, so it still works without the `mobile` module. Notifications go out after the response of the request or the end of the console command; tokens of gone devices are dropped on the way and by the scheduled `adzercms:mobile`.
 
@@ -34,7 +22,7 @@ With the `opotopo` module installed, a feature module offers its catalog for sal
 - `mapping()` — which record values become the listing fields, the OPOTOPO category, attributes, images, the 3D model and variants, in the format of the [PHP client](https://opotopo.com/en/knowledge/developers/klient-na-php)
 - `records()` — the catalog items built by `AdzerCMS\Opotopo\Records::record()` from a key that never changes for the item and its values by the paths of the mapping. A media value that isn't an `http://` or `https://` address is a path to a file in the site's files directory
 
-The module lists `adzercms/opotopo` in `suggest` and registers the service only when `AdzerCMS\Opotopo\Catalog` exists, the same way as a live block.
+The module lists `adzercms/opotopo` in `suggest` and registers the service only when `AdzerCMS\Opotopo\Catalog` exists, [as with live pages](realtime.md#if-the-module-can-work-without-live-pages).
 
 ## Site design
 

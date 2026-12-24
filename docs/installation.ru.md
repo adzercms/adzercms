@@ -208,10 +208,11 @@ REALTIME_API_KEY=
 ```
 
 - `REALTIME_URL` — адрес API сервера, куда сайт отправляет события
-- `REALTIME_WS_PATH` — путь на домене сайта, который веб-сервер проксирует на WebSocket Centrifugo
-- `REALTIME_TOKEN_SECRET` — `client.token.hmac_secret_key` из настроек Centrifugo, `REALTIME_API_KEY` — `http_api.key`
+- `REALTIME_WS_PATH` — путь на домене сайта, который веб-сервер проксирует на WebSocket Centrifugo. Если браузеры подключаются к Centrifugo по другому адресу, укажите его целиком, например `wss://live.example.com/connection/websocket`
+- `REALTIME_TOKEN_SECRET` — `client.token.hmac_secret_key` из настроек Centrifugo, не короче 32 символов. С более коротким ключом страницы вошедших пользователей открываются с ошибкой `Provided key is too short`
+- `REALTIME_API_KEY` — `http_api.key` из настроек Centrifugo
 
-В настройках Centrifugo создайте пространства `personal` и `staff`, включите обоим историю и `force_recovery`, а `personal` — ещё `allow_user_limited_channels` и `allow_subscribe_for_client`.
+Раздел `channel` настроек Centrifugo возьмите без изменений [из этого примера](module-development/realtime.ru.md#1-запустите-сервер-обновлений), а в `client.allowed_origins` перечислите адреса сайта.
 
 Пока сервер не подключён, изменения видны после перезагрузки страницы.
 
