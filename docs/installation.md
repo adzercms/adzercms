@@ -141,7 +141,7 @@ If you fix packages of other authors with patches through `cweagans/composer-pat
 - `git config adzercms.php /usr/bin/php8.4` sets the PHP that runs the hooks and the scripts in `bin/`. If there is a `PHP_BINARY` environment variable, the PHP from the variable is used. If neither is set, the `php` command is run
 - The `pre-commit` hook rejects PHP with style errors, a migration that breaks the rules, a broken template or translation file and a secret in `.env`
 - In a copy of the repository without `.env.local`, such as a developer's computer, the hook updates nothing. Run `composer install` there before the first commit: `pre-commit` runs its checks from `vendor/` and rejects the commit without them
-- To [install modules from the admin panel](modules.md#enable-a-module-from-the-admin-panel), you need git 2.36 or later: after installing a module the site makes a commit by itself
+- To [install modules from the admin panel](modules.md#install-a-module), you need git 2.36 or later: after installing a module the site makes a commit by itself
 
 ### Deploy a commit with a script
 
@@ -190,6 +190,7 @@ Jobs of the modules, if the modules are enabled:
 - `adzercms:bank`, every 10 minutes — reads the bank statement and marks invoices as paid
 - `adzercms:invoices`, daily at 3:10 — cancels invoices past their term of payment
 - `adzercms:mailing`, every minute — sends the queued mailings outside quiet hours
+- `adzercms:posts`, every minute — sends posts about new products to [your channels](../packages/posts/docs/guide.md)
 - `adzercms:mobile`, every 15 minutes — stops sending push notifications to devices where the app has been removed
 - `adzercms:support`, daily at 3:10 — closes tickets the user hasn't answered for a long time
 - `adzercms:pages`, daily at 4:40 — removes pictures no page uses any more
@@ -197,10 +198,11 @@ Jobs of the modules, if the modules are enabled:
 - `adzercms:extensions`, daily at 3:20 — refreshes package descriptions in the extension catalog from their Composer repositories
 - `adzercms:opotopo`, hourly at minute 30 — exports products to [OPOTOPO](modules.md#sell-on-opotopo). Run by hand, `--full` sends all products instead of only the changed ones, `--catalog <name>` sends the products of one catalog
 - `adzercms:opotopo-changes`, every minute — sends to OPOTOPO the products of the shop changed since the last run
+- `adzercms:opotopo-events`, hourly at minute 25 — picks up orders of OPOTOPO that didn't reach the site while it was down
 
 ## Real-time page updates
 
-To let open pages show changes without reloading, [enable](modules.md#enable-a-module) the `realtime` module and a real-time server module, such as Centrifugo: `MODULES=Realtime`, `HUB_MODULE=Centrifugo`. Write the server address and its keys into `.env.local`:
+To let open pages show changes without reloading, [enable](modules.md#install-a-module-from-the-console) the `realtime` module and a real-time server module, such as Centrifugo: `MODULES=Realtime`, `HUB_MODULE=Centrifugo`. Write the server address and its keys into `.env.local`:
 
 ```dotenv
 REALTIME_URL=http://127.0.0.1:8000

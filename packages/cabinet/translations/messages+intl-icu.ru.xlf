@@ -652,7 +652,7 @@
     <unit id="cabinet.register.done">
       <segment>
         <source>cabinet.register.done</source>
-        <target>Кабинет заведён</target>
+        <target>Кабинет создан</target>
       </segment>
     </unit>
     <unit id="cabinet.register.mismatch">

@@ -448,7 +448,7 @@
     <unit id="shop.flash.product_added">
       <segment>
         <source>shop.flash.product_added</source>
-        <target>Товар {name} заведён: дополните его и отметьте активным, чтобы показать на сайте</target>
+        <target>Товар {name} добавлен: дополните его и отметьте активным, чтобы показать на сайте</target>
       </segment>
     </unit>
     <unit id="shop.flash.product_dropped">

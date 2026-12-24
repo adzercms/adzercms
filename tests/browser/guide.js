@@ -5,6 +5,12 @@ const language = process.env.ADZERCMS_LANGUAGE;
 const FRAME = 12;
 const MARK = '3px solid #e5484d';
 
+const title = (name) => require(`../../packages/${name}/composer.json`).extra.adzercms.title[language];
+const card = (page) => page.locator('main .card');
+const section = (page, field) => page.locator('.section').filter({ has: page.locator(field) });
+const run = (command) => execFileSync('sh', ['-c', command], { stdio: 'inherit' });
+const scheduled = (job) => run(`${process.env.ADZERCMS_JOB} ${job}`);
+
 const saved = async (page, form) => {
     await form.locator('button[type="submit"]').last().click();
     await expect(page.locator('.toast-success').first()).toBeVisible();
@@ -32,9 +38,9 @@ const opened = async (page, name) => {
     }
 };
 
-const installed = async (page, title, seen = async () => {}) => {
-    await page.goto(`/admin/modules?q=${encodeURIComponent(title)}`, { waitUntil: 'networkidle' });
-    const row = page.locator('[data-package]').filter({ has: page.getByText(title, { exact: true }) });
+const installed = async (page, name, seen = async () => {}) => {
+    await page.goto(`/admin/modules?q=${encodeURIComponent(title(name))}`, { waitUntil: 'networkidle' });
+    const row = page.locator('[data-package]').filter({ has: page.getByText(title(name), { exact: true }) });
     const button = row.locator('form button');
     await seen(row, button);
     await button.click();
@@ -45,7 +51,7 @@ const installed = async (page, title, seen = async () => {}) => {
         await agreed.click();
     }
     await expect(filed).toBeVisible();
-    execFileSync('sh', ['-c', process.env.ADZERCMS_OPERATE], { stdio: 'inherit' });
+    run(process.env.ADZERCMS_OPERATE);
 };
 
 const guest = async (browser) => (await browser.newContext({ storageState: { cookies: [], origins: [] } })).newPage();
@@ -86,4 +92,4 @@ const shot = async (page, name, parts, marks = []) => {
     await marked(marks, '');
 };
 
-module.exports = { language, configured, opened, saved, installed, guest, shot };
+module.exports = { language, card, section, configured, opened, saved, installed, scheduled, guest, shot };

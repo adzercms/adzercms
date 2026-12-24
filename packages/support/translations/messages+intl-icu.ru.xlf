@@ -208,7 +208,7 @@
     <unit id="support.knowledge.article.added">
       <segment>
         <source>support.knowledge.article.added</source>
-        <target>Статья «{title}» заведена</target>
+        <target>Статья «{title}» добавлена</target>
       </segment>
     </unit>
     <unit id="support.knowledge.article.drop">
@@ -268,7 +268,7 @@
     <unit id="support.knowledge.category.added">
       <segment>
         <source>support.knowledge.category.added</source>
-        <target>Категория «{title}» заведена</target>
+        <target>Категория «{title}» добавлена</target>
       </segment>
     </unit>
     <unit id="support.knowledge.category.drop">
@@ -478,7 +478,7 @@
     <unit id="support.notice.closed.again">
       <segment>
         <source>support.notice.closed.again</source>
-        <target>Если вопрос ещё актуален — заведите новое обращение.</target>
+        <target>Если вопрос ещё актуален — создайте новое обращение.</target>
       </segment>
     </unit>
     <unit id="support.notice.closed.short">
@@ -646,13 +646,13 @@
     <unit id="support.ticket.closed">
       <segment>
         <source>support.ticket.closed</source>
-        <target>Обращение закрыто. Если вопрос остался, заведите новое.</target>
+        <target>Обращение закрыто. Если вопрос остался, создайте новое.</target>
       </segment>
     </unit>
     <unit id="support.ticket.created">
       <segment>
         <source>support.ticket.created</source>
-        <target>Заведено</target>
+        <target>Создано</target>
       </segment>
     </unit>
     <unit id="support.ticket.department">

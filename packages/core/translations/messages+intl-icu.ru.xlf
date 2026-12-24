@@ -28,7 +28,7 @@
     <unit id="core.action.create">
       <segment>
         <source>core.action.create</source>
-        <target>Завести</target>
+        <target>Добавить</target>
       </segment>
     </unit>
     <unit id="core.action.disconnect">
@@ -622,7 +622,7 @@
     <unit id="core.journal.created">
       <segment>
         <source>core.journal.created</source>
-        <target>Заведена</target>
+        <target>Добавлена</target>
       </segment>
     </unit>
     <unit id="core.journal.empty">
@@ -634,7 +634,7 @@
     <unit id="core.journal.removed">
       <segment>
         <source>core.journal.removed</source>
-        <target>Снята</target>
+        <target>Удалена</target>
       </segment>
     </unit>
     <unit id="core.journal.run">
@@ -1498,19 +1498,19 @@
     <unit id="core.notice.registration_known.body">
       <segment>
         <source>core.notice.registration_known.body</source>
-        <target>На {contact} уже заведена запись: вход — этим контактом с паролем, забытый пароль возвращает восстановление доступа.</target>
+        <target>Запись на {contact} уже есть: вход — этим контактом с паролем, забытый пароль возвращает восстановление доступа.</target>
       </segment>
     </unit>
     <unit id="core.notice.registration_known.subject">
       <segment>
         <source>core.notice.registration_known.subject</source>
-        <target>{brand}: запись уже заведена</target>
+        <target>{brand}: запись уже есть</target>
       </segment>
     </unit>
     <unit id="core.notice.registration_known.title">
       <segment>
         <source>core.notice.registration_known.title</source>
-        <target>Запись уже заведена</target>
+        <target>Запись уже есть</target>
       </segment>
     </unit>
     <unit id="core.notice.status.deferred">

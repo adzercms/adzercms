@@ -238,7 +238,7 @@
     <unit id="pages.flash.added">
       <segment>
         <source>pages.flash.added</source>
-        <target>Страница «{title}» заведена</target>
+        <target>Страница «{title}» добавлена</target>
       </segment>
     </unit>
     <unit id="pages.flash.block_added">

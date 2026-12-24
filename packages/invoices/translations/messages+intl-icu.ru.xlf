@@ -856,7 +856,7 @@
     <unit id="invoices.refusal.no_seller">
       <segment>
         <source>invoices.refusal.no_seller</source>
-        <target>Реквизиты оператора не заведены</target>
+        <target>Реквизиты оператора не заполнены</target>
       </segment>
     </unit>
     <unit id="invoices.refusal.other_amount">

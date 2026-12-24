@@ -142,7 +142,7 @@
     <unit id="organizations.form.create">
       <segment>
         <source>organizations.form.create</source>
-        <target>Завести организацию</target>
+        <target>Добавить организацию</target>
       </segment>
     </unit>
     <unit id="organizations.form.drop">
@@ -286,7 +286,7 @@
     <unit id="organizations.refusal.inn_taken">
       <segment>
         <source>organizations.refusal.inn_taken</source>
-        <target>Организация с таким ИНН уже заведена</target>
+        <target>Организация с таким ИНН уже добавлена</target>
       </segment>
     </unit>
     <unit id="organizations.refusal.kpp">

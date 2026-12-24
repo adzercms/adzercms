@@ -41,6 +41,8 @@ Say your module keeps finished works, and a new work has to come out in the chan
 
    `photos` and `video` are paths to files on the server. The site calls `post()` when it sends the post, not when the owner saves the record, so the post has the latest text. If the record has been deleted by then, return `null`, and the site drops the post.
 
+   A video takes the place of one photo: Telegram gets up to 9 photos and an MP4 video up to 50 MB, MAX gets up to 11 photos and a video up to 250 MB. A post in VK has only the link with the picture of the page. If a video doesn't suit the channel, the post comes out without it.
+
 3. Show the mark in the form of a new record. Pass the channels to the template from `AdzerCMS\Posts\Publications`:
 
    ```twig

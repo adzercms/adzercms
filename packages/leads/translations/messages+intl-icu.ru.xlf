@@ -208,7 +208,7 @@
     <unit id="leads.flash.added">
       <segment>
         <source>leads.flash.added</source>
-        <target>Заявка {number} заведена</target>
+        <target>Заявка {number} создана</target>
       </segment>
     </unit>
     <unit id="leads.flash.billed">

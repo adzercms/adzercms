@@ -544,7 +544,7 @@
     <unit id="admin.user.created">
       <segment>
         <source>admin.user.created</source>
-        <target>Пользователь #{id} заведён</target>
+        <target>Пользователь #{id} добавлен</target>
       </segment>
     </unit>
     <unit id="admin.user.deleted">
@@ -688,13 +688,13 @@
     <unit id="admin.user.place">
       <segment>
         <source>admin.user.place</source>
-        <target>Выберите, где завести пользователя</target>
+        <target>Выберите, куда добавить пользователя</target>
       </segment>
     </unit>
     <unit id="admin.user.placed">
       <segment>
         <source>admin.user.placed</source>
-        <target>Пользователь заведён: {place}</target>
+        <target>Пользователь добавлен: {place}</target>
       </segment>
     </unit>
     <unit id="admin.user.profile">

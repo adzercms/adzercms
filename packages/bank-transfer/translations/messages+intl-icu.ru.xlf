@@ -28,7 +28,7 @@
     <unit id="bank_transfer.column.created">
       <segment>
         <source>bank_transfer.column.created</source>
-        <target>Заведён</target>
+        <target>Создан</target>
       </segment>
     </unit>
     <unit id="bank_transfer.column.expires">

@@ -1,8 +1,8 @@
 const path = require('path');
 const { test, expect } = require('@playwright/test');
-const { language, configured, opened, saved, installed, guest, shot } = require('../../../../tests/browser/guide');
+const { language, card, section, configured, opened, saved, installed, guest, shot } = require('../../../../tests/browser/guide');
+const { created } = require('./goods');
 
-const title = (name) => require(`../../../${name}/composer.json`).extra.adzercms.title[language];
 const sample = {
     en: {
         site: 'Clay House', category: 'Dishes', name: 'Ceramic mug', description: 'A handmade mug with a saucer. Dishwasher safe.',
@@ -14,8 +14,6 @@ const sample = {
     },
 }[language];
 
-const card = (page) => page.locator('main .card');
-const section = (page, field) => page.locator('.section').filter({ has: page.locator(field) });
 const product = async (page) => {
     await page.goto('/admin/shop/products');
     await page.locator('tr.clickable-row').first().click();
@@ -30,29 +28,14 @@ test.skip(!language, 'ADZERCMS_LANGUAGE names the language of the walk');
 test('[ACMS-US-0004] the owner installs the shop', async ({ page }) => {
     test.setTimeout(600000);
     await opened(page, sample.site);
-    await installed(page, title('shop'), (row, button) => shot(page, 'install', [card(page)], [button]));
-    await installed(page, title('stock'));
+    await installed(page, 'shop', (row, button) => shot(page, 'install', [card(page)], [button]));
+    await installed(page, 'stock');
     await page.goto('/admin');
     await expect(page.locator('a.nav-item[href="/admin/shop/products"]')).toBeVisible();
 });
 
 test('[ACMS-US-0043] the owner adds a product', async ({ page, browser }) => {
-    const record = page.locator('#record');
-    await page.goto('/admin/shop/categories');
-    await page.locator('.card-actions button').click();
-    await record.locator('input[name="name"]').fill(sample.category);
-    await record.locator('button[type="submit"]').click();
-    await expect(page.locator('tr.clickable-row')).toHaveCount(1);
-
-    await page.goto('/admin/shop/products');
-    await page.locator('.card-actions button').click();
-    await record.locator('input[name="name"]').fill(sample.name);
-    await record.locator('input[name="price"]').fill('900');
-    const create = record.locator('button[type="submit"]');
-    await shot(page, 'new-product', [record], [create]);
-    await create.click();
-
-    const form = page.locator('form:has(textarea[name="description"])');
+    const form = await created(page, { ...sample, price: '900' }, (record, create) => shot(page, 'new-product', [record], [create]));
     await form.locator('textarea[name="description"]').fill(sample.description);
     await form.locator('input[type="file"]').setInputFiles(path.join(__dirname, 'mug.jpg'));
     await page.locator('#crop button[value="done"]').click();

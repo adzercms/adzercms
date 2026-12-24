@@ -79,9 +79,7 @@ A cancelled order leaves the revenue. The price of delivery is in the revenue, b
 
 ## Announce products in Telegram, MAX and VK
 
-1. Install the module of your channel: "Telegram channel", "MAX channel" or "VK community".
-2. [Connect the channel](../../posts/docs/guide.md#connect-a-channel).
-3. Add a product and make it active. A post with its photos, description and link comes out in the channel.
+Connect a channel by the guide ["Posting products in Telegram, MAX and VK"](../../posts/docs/guide.md). When you add a product and make it active, a post with its photos, description and link comes out in the channel.
 
 If you don't want a post about a product, uncheck "Publish in channels" on its page before you make it active.
 

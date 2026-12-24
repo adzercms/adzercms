@@ -4,13 +4,13 @@
     <unit id="telegrambot.guide.bot">
       <segment>
         <source>telegrambot.guide.bot</source>
-        <target>Send /mybots to https://t.me/BotFather and pick the bot of the Telegram sign-in: the bot writes only to those who signed in through it</target>
+        <target>Send /newbot to https://t.me/BotFather, type a name for the bot, then its username: Latin letters with bot at the end. If the site has the Telegram sign-in, you don't need a new bot: send /mybots, pick the bot of the sign-in and press "API Token". The bot sends notifications only to those who signed in through it</target>
       </segment>
     </unit>
     <unit id="telegrambot.guide.token">
       <segment>
         <source>telegrambot.guide.token</source>
-        <target>Press "API Token" and copy the token from the reply into "Bot token"</target>
+        <target>Copy the token from the reply into "Bot token"</target>
       </segment>
     </unit>
     <unit id="telegrambot.name">

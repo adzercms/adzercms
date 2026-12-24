@@ -28,7 +28,7 @@
     <unit id="posts.bot.refused">
       <segment>
         <source>posts.bot.refused</source>
-        <target>Канал не принял пост. Проверьте, что бот — администратор канала и может публиковать. Ответ: {reason}</target>
+        <target>Канал не принял пост. Проверьте токен бота, адрес канала и право бота публиковать в нём. Ответ: {reason}</target>
       </segment>
     </unit>
     <unit id="posts.column.at">

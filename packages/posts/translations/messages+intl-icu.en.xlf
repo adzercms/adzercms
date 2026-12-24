@@ -28,7 +28,7 @@
     <unit id="posts.bot.refused">
       <segment>
         <source>posts.bot.refused</source>
-        <target>The channel didn't take the post. Check that the bot is an administrator of the channel and may publish posts. The answer: {reason}</target>
+        <target>The channel didn't take the post. Check the token of the bot, the address of the channel and the right of the bot to post there. The answer: {reason}</target>
       </segment>
     </unit>
     <unit id="posts.column.at">

@@ -4,13 +4,13 @@
     <unit id="telegrambot.guide.bot">
       <segment>
         <source>telegrambot.guide.bot</source>
-        <target>Отправьте https://t.me/BotFather команду /mybots и выберите бота входа через Telegram: бот пишет только вошедшим через него</target>
+        <target>Отправьте https://t.me/BotFather команду /newbot, введите название бота, затем его имя: латиницей, с bot на конце. Если на сайте есть вход через Telegram, новый бот не нужен: отправьте /mybots, выберите бота входа и нажмите «API Token». Уведомления бот пишет только тем, кто вошёл через него</target>
       </segment>
     </unit>
     <unit id="telegrambot.guide.token">
       <segment>
         <source>telegrambot.guide.token</source>
-        <target>Нажмите «API Token» и скопируйте токен из ответа в поле «Токен бота»</target>
+        <target>Скопируйте токен из ответа в поле «Токен бота»</target>
       </segment>
     </unit>
     <unit id="telegrambot.name">
