@@ -51,7 +51,7 @@ final readonly class Staging
      * @param list<string>          $command
      * @param array<string, string> $environment
      */
-    public function compose(array $command, array $environment): Composition|string
+    public function compose(array $command, array $environment, ?string $required = null): Composition|string
     {
         $composer = $this->composer ?? (new ExecutableFinder())->find(self::COMPOSER);
         if (null === $composer) {
@@ -64,6 +64,9 @@ final readonly class Staging
         try {
             $this->copy();
             $this->enter($composer, $stage);
+            if (null !== $required) {
+                $this->execute([\PHP_BINARY, $composer, 'require', '--no-update', $required, ...self::OPTIONS], $stage, $environment);
+            }
 
             return new Composition(
                 $queue,
@@ -158,9 +161,12 @@ final readonly class Staging
         $this->execute(['rm', '-rf', $this->tree->root.self::STAGE, $this->tree->root.self::PREVIOUS]);
     }
 
-    /** @param list<string> $command */
-    private function execute(array $command, ?string $directory = null): void
+    /**
+     * @param list<string>          $command
+     * @param array<string, string> $environment
+     */
+    private function execute(array $command, ?string $directory = null, array $environment = []): void
     {
-        (new Process($command, $directory ?? $this->tree->root, null, null, Tree::TIMEOUT))->mustRun();
+        (new Process($command, $directory ?? $this->tree->root, $environment, null, Tree::TIMEOUT))->mustRun();
     }
 }

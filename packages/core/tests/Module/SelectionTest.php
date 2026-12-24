@@ -209,7 +209,8 @@ final class SelectionTest extends TestCase
     public static function selections(): iterable
     {
         yield 'enabled' => [[], ['adzercms/sms-pilot'], 0, "SMS_MODULES=SmsPilot\n"];
-        yield 'selection refused' => [[], ['adzercms/tbank'], 1, "module \"TBank\" requires module \"Payments\" selected in MODULES\n"];
+        yield 'enabled with the module it requires' => [['THEME_MODULE' => 'Theme'], ['adzercms/tbank'], 0, "PAYMENT_MODULE=TBank\nMODULES=Payments\n"];
+        yield 'selection refused' => [[], ['adzercms/tbank'], 1, "module \"Payments\" requires a module selected in THEME_MODULE\n"];
         yield 'completed' => [['THEME_MODULE' => 'Theme', 'PAYMENT_MODULE' => 'TBank'], [], 0, "MODULES=Payments\n"];
     }
 

@@ -50,8 +50,7 @@ final readonly class Selection
     public static function toggled(Registry $registry, \Closure $environment, Installed $module, bool $on): array
     {
         $name = $module->kind->environment();
-        $kept = $module->kind->single() && $on ? [] : array_diff(self::keys($environment($name)), [$module->key]);
-        $value = implode(',', $on ? [...$kept, $module->key] : $kept);
+        $value = implode(',', self::turned(self::keys($environment($name)), $module, $on));
 
         self::of($registry, static fn (string $variable): string => $name === $variable ? $value : $environment($variable));
 
@@ -63,7 +62,7 @@ final readonly class Selection
      *
      * @return array<string, string>
      */
-    public static function completed(Registry $registry, \Closure $environment): array
+    public static function completed(Registry $registry, \Closure $environment, ?Installed $installed = null): array
     {
         $keys = [];
         foreach ($registry->kinds() as $kind) {
@@ -71,6 +70,11 @@ final readonly class Selection
         }
 
         $added = [];
+        $own = $installed?->kind->environment();
+        if (null !== $own && !\in_array($installed->key, $keys[$own], true)) {
+            $keys[$own] = self::turned($keys[$own], $installed, true);
+            $added[$own] = implode(',', $keys[$own]);
+        }
         $queue = array_merge(...array_values($keys));
         while (null !== $key = array_shift($queue)) {
             foreach ($registry->find($key)->requires ?? [] as $package) {
@@ -94,10 +98,12 @@ final readonly class Selection
     }
 
     /** @return array<string, string>|string */
-    public static function supplemented(): array|string
+    public static function supplemented(?string $installed = null): array|string
     {
         try {
-            return self::completed(Registry::installed(), self::environment(...));
+            $registry = Registry::installed();
+
+            return self::completed($registry, self::environment(...), null === $installed ? null : self::module($registry, $installed));
         } catch (\LogicException $refusal) {
             return $refusal->getMessage();
         }
@@ -108,7 +114,7 @@ final readonly class Selection
     {
         try {
             $registry = Registry::installed();
-            $module = $registry->package($package) ?? throw new \LogicException(sprintf('module package %s is not installed', $package));
+            $module = self::module($registry, $package);
             if ($on === \in_array($module->key, self::keys(self::environment($module->kind->environment())), true)) {
                 return [];
             }
@@ -130,6 +136,23 @@ final readonly class Selection
         return [] === $this->modules
             ? ''
             : substr(hash('xxh128', implode(',', array_map(static fn (Installed $module): string => $module->key, $this->modules))), 0, 16);
+    }
+
+    private static function module(Registry $registry, string $package): Installed
+    {
+        return $registry->package($package) ?? throw new \LogicException(sprintf('module package %s is not installed', $package));
+    }
+
+    /**
+     * @param list<string> $keys
+     *
+     * @return list<string>
+     */
+    private static function turned(array $keys, Installed $module, bool $on): array
+    {
+        $kept = $module->kind->single() && $on ? [] : array_values(array_diff($keys, [$module->key]));
+
+        return $on ? [...$kept, $module->key] : $kept;
     }
 
     /** @return list<string> */

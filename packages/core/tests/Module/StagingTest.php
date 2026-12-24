@@ -62,6 +62,21 @@ final class StagingTest extends KernelTestCase
         self::assertSame($manifest, file_get_contents($this->tree.'/composer.json'));
     }
 
+    #[Group('ACMS-CORE-0940')]
+    public function testManifestOfCopyRequiresInstalledPackageBeforeUpdate(): void
+    {
+        $catalog = self::service(Catalog::class);
+        $manifest = json_encode(['name' => 'acme/site', 'repositories' => [self::OWN, ...array_values($catalog->entries())]], \JSON_THROW_ON_ERROR);
+        (new Filesystem())->dumpFile($this->tree.'/composer.json', $manifest);
+        (new Filesystem())->dumpFile($this->tree.'/modules/widget/composer.json', json_encode(['name' => 'acme/widget', 'version' => '1.2.0'], \JSON_THROW_ON_ERROR));
+
+        $composition = (new Staging(new Tree($this->tree), $catalog, $this->tree.'/var/files'))->compose(['update', 'acme/widget'], [], 'acme/widget');
+
+        self::assertInstanceOf(Composition::class, $composition);
+        self::assertSame(['acme/widget' => '^1.2'], json_decode((string) file_get_contents($this->tree.'/var/stage/composer.json'), true, flags: \JSON_THROW_ON_ERROR)['require'] ?? null);
+        self::assertSame($manifest, file_get_contents($this->tree.'/composer.json'));
+    }
+
     /** @return iterable<string, array{\Closure(list<array<string, mixed>>): array<mixed>, bool}> */
     public static function manifests(): iterable
     {

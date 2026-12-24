@@ -11,7 +11,7 @@ case ${1:-} in
         find $(ls -d bin/console config migrations modules packages public/index.php src tests 2>/dev/null || true) -type f \( -name '*.php' -o -path bin/console \) \
             -not -path '*/vendor/*' -not -path '*/node_modules/*' | "$(dirname "$self")/adzercms-source"
         exit ;;
-    xliff) shift; exec bin/php bin/console lint:xliff "$@" ;;
+    xliff) shift; exec bin/php bin/console lint:xliff --env=test "$@" ;;
     package)
         package=$2
         shift 2

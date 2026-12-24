@@ -747,6 +747,25 @@ final class ModuleWebTest extends SchemaTestCase
         yield 'selection refused' => ['module "Shop" requires module "Till" selected in MODULES', OperationState::Failed, ['adzercms/sms-pilot', 'adzercms/theme'], null];
     }
 
+    #[Group('ACMS-CORE-0940')]
+    #[Group('ACMS-US-0004')]
+    public function testInstallingBringsEnginePackagesToTheSameState(): void
+    {
+        $tree = $this->tree(__DIR__.'/Fixture/site');
+        $pilot = $tree.'/modules/sms-pilot/composer.json';
+        file_put_contents($pilot, json_encode(['version' => '1.1.0'] + (array) json_decode((string) file_get_contents($pilot), true, flags: \JSON_THROW_ON_ERROR), \JSON_THROW_ON_ERROR));
+        $this->answerCatalog();
+        $this->listed(['acme/shop']);
+        $this->offer('acme/shop', '1.0.0');
+        self::command('adzercms:modules')->execute([]);
+
+        $this->post('/admin/modules/operation/install?package=acme/shop');
+        self::command('adzercms:modules')->execute([]);
+        $lock = json_decode((string) file_get_contents($tree.'/composer.lock'), true, flags: \JSON_THROW_ON_ERROR);
+
+        self::assertEquals(['acme/shop' => '1.0.0', 'adzercms/sms-pilot' => '1.1.0', 'adzercms/theme' => '1.0.0'], array_column($lock['packages'], 'version', 'name'));
+    }
+
     #[Group('ACMS-CORE-1268')]
     #[Group('ACMS-US-0004')]
     public function testUpdateSelectsModulesItsVersionsRequire(): void
