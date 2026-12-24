@@ -351,14 +351,11 @@ final class OrderAdminTest extends ShopTestCase
         foreach ([OrderStatus::InProgress, OrderStatus::Done, OrderStatus::Done, OrderStatus::InProgress, OrderStatus::Done, OrderStatus::Cancelled, OrderStatus::Cancelled, OrderStatus::New] as $status) {
             self::assertNotInstanceOf(Refusal::class, self::service(Orders::class)->stage($received, $status));
         }
-        self::assertSame([true, false, true, false], $told, 'an order with payment on receipt is sold once handed over');
-
-        $told = [];
         $online = $this->order('Борис', OnlineWay::KEY, OrderStatus::AwaitingPayment);
         self::service(Settlement::class)->pay($online);
         self::service(Settlement::class)->stage($online, OrderStatus::InProgress);
         self::service(Settlement::class)->revoke($online);
-        self::assertSame([true, false], $told, 'a payment taken back undoes the sale');
+        self::assertSame([true, false, true, false, true, false], $told, 'an order with payment on receipt is sold once handed over, a payment taken back undoes the sale');
     }
 
     #[Group('ACMS-SHOP-0148')]
