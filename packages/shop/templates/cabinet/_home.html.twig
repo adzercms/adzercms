@@ -13,7 +13,7 @@
                     {% include '@Shop/_cover.html.twig' with {product: covered, name: order.items|first.name} only %}
                     <div class="listing-body">
                         <h3 class="listing-title"><a href="{{ path('shop_order', {key: order.key}) }}">{{ 'shop.order.title'|trans({number: order.id}) }}</a></h3>
-                        <p class="muted">{{ moment(order.arrived) }}</p>
+                        <p class="muted">{{ 'core.moment.day'|trans({at: order.arrived}) }}</p>
                         <p>{{ order.items|map(item => item.title ~ (item.quantity > 1 ? ' × ' ~ item.quantity))|join('; ') }}</p>
                     </div>
                     <div class="listing-side">
