@@ -307,6 +307,18 @@
         <target>Войти</target>
       </segment>
     </unit>
+    <unit id="theme.site_panel.hide">
+      <segment>
+        <source>theme.site_panel.hide</source>
+        <target>Скрыть</target>
+      </segment>
+    </unit>
+    <unit id="theme.site_panel.show">
+      <segment>
+        <source>theme.site_panel.show</source>
+        <target>Показать панель админки</target>
+      </segment>
+    </unit>
     <unit id="theme.steps.back">
       <segment>
         <source>theme.steps.back</source>

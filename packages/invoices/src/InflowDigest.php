@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Invoices;
 
 use AdzerCMS\Core\Ui\Money;
+use AdzerCMS\Core\Ui\Table;
 use AdzerCMS\Invoices\Controller\Admin\BankController;
 use AdzerCMS\Invoices\Entity\Inflow;
 use AdzerCMS\Invoices\Repository\InflowRepository;
@@ -32,7 +33,7 @@ final readonly class InflowDigest implements DigestSection
             'amount' => Money::precise($inflow->getAmount()),
             'payer' => $inflow->getPayerName() ?? $inflow->getPayerInn() ?? '-',
             'purpose' => $inflow->getPurpose(),
-        ]), $this->urls->generate(BankController::ROUTE, [BankController::RECORD => $inflow->getId()], UrlGeneratorInterface::ABSOLUTE_URL)), $this->inflows->waiting());
+        ]), $this->urls->generate(BankController::ROUTE, [Table::RECORD => $inflow->getId()], UrlGeneratorInterface::ABSOLUTE_URL)), $this->inflows->waiting());
     }
 
     public function summary(int $count): TranslatableInterface

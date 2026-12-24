@@ -30,7 +30,6 @@ final class BankController extends AbstractController
     public const ROUTE = 'admin_bank';
     public const CALLBACK = 'admin_bank_callback';
     public const LINK = 'link';
-    public const RECORD = 'record';
 
     private const INFLOWS = 'inflows';
     private const STATE = 'bank_consent_state';
@@ -79,11 +78,11 @@ final class BankController extends AbstractController
             return $this->render('@Invoices/admin/_inflows.html.twig', $context);
         }
 
-        $record = $request->query->getInt(self::RECORD);
+        $record = Table::record($request);
 
         return $this->render('@Invoices/admin/bank.html.twig', [
             ...$context,
-            'opened_record' => 0 === $record ? null : $this->generateUrl('admin_inflow', ['id' => $record]),
+            'opened_record' => null === $record ? null : $this->generateUrl('admin_inflow', ['id' => $record]),
         ]);
     }
 

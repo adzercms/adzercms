@@ -423,6 +423,24 @@ final class ProductAdminTest extends ShopTestCase
         self::assertSame('7', $this->arrive(self::CATEGORIES.'/'.$travel?->getId())->filter('input[name="shelves[number]"]')->attr('value'));
     }
 
+    #[Group('ACMS-UI-0197')]
+    #[Group('ACMS-UI-0232')]
+    #[Group('ACMS-UI-0233')]
+    #[Group('ACMS-US-0071')]
+    public function testOwnerOpensTheRecordOfTheProductAndOfTheCategoryFromTheirPages(): void
+    {
+        $product = $this->product($this->mugs, 'Кружка');
+        $this->sell($product);
+        $edit = fn (string $path): ?string => $this->arrive($path)->filter('#site-panel a[data-edit]')->attr('href');
+
+        self::assertSame(self::LIST.'/'.$product->getId(), $edit('/shop/'.$product->getId()));
+        self::assertSame('1', $this->client->getCrawler()->filter('#site-panel a[href="/admin/shop/orders"] b')->text(), 'a section carries its count');
+
+        $address = (string) $edit('/shop/category/'.$this->mugs->getId());
+        self::assertSame(self::CATEGORIES.'?record='.$this->mugs->getId(), $address);
+        self::assertSame(self::CATEGORIES.'/'.$this->mugs->getId(), $this->arrive($address)->filter('dialog#record')->attr('data-open'), 'the list opens the window of the category');
+    }
+
     /** @return list<string> */
     private function titles(): array
     {

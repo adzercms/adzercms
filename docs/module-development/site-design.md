@@ -133,7 +133,7 @@ The styles of a page follow a few variables, and the design sets them:
 
 - Colors are in [the variables every theme has](page-elements.md#your-own-styles), such as `--surface` and `--text`. Give them other values on an element, as on `.coral-header`, and everything inside follows. `--primary` is the main color the owner picks in "Branding"
 - `--font` is the font of the text, `--font-display` is the font of the headings. Use only these variables in your styles. When the owner picks another font for one block in the page builder, the builder changes both variables in this block
-- `--pinned` is the height of a header that stays at the top while the page scrolls. The owner can pin a block to the top of the window, and the block stops under the header. If your header scrolls away, don't set the variable
+- `--pinned` is the height of a header that stays at the top while the page scrolls. The owner can pin a block to the top of the window, and the block stops under the header. If your header scrolls away, don't set the variable. Pin the header with `position: sticky`: when an administrator opens the site, a panel with links to the admin panel stands above the header, and a header with `position: fixed` covers it
 - `--docked` is the height of a panel at the bottom of the window, such as a menu on a phone. Blocks pinned to the bottom stand above it
 
 To use a font of your own, put its files into `modules/coral/public/` and describe it with `@font-face`. The browser doesn't load fonts from other sites: the site forbids it for safety.
@@ -373,6 +373,7 @@ For example, the whole layout of another design, `modules/mint/templates/layout.
     {% block meta %}{% endblock %}
 </head>
 <body>
+{% include '@Theme/_site_panel.html.twig' only %}
 {% block header %}
 <header>
     <a href="{{ site_root() }}">{{ brand.title }}</a>
@@ -395,6 +396,7 @@ Keep all the parts of this template, pages of other modules rely on them:
 - The `title`, `styles`, `meta`, `header`, `page` and `footer` blocks. Pages fill them in: `page` with the contents, `styles` with their styles, `meta` with the tags for search engines
 - `page_head().title` is the title the owner has given to the page in "Site", on the "SEO" tab, `brand.titleEnding` is the common ending of all titles from "Branding"
 - `@Theme/_components.html.twig` connects the styles of the photo gallery, of the enlarged photo and of the hints. It goes before your styles so that you can change them
+- `@Theme/_site_panel.html.twig` shows an administrator the panel with the "Edit" button of the open page and links to the sections of the admin panel. Visitors don't get it. The panel brings its own styles and script, so your design doesn't style it
 - `fragments('head')` and `fragments('end')` are [the places](admin-and-account.md#show-a-block-on-a-page-of-the-site) where modules put an analytics counter or a cookie notice
 - `@Theme/_toasts.html.twig` holds the messages about what the visitor has done, such as "Added to the cart". A script shows them
 

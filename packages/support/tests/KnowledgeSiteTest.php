@@ -79,6 +79,17 @@ final class KnowledgeSiteTest extends SchemaTestCase
         self::assertStringNotContainsString('/help/billing/draft', $sitemap);
     }
 
+    #[Group('ACMS-UI-0233')]
+    #[Group('ACMS-US-0071')]
+    public function testAdministratorOpensTheRecordOfTheArticleFromItsPage(): void
+    {
+        $article = $this->article($this->category('Payment', 'billing'), 'Пополнение счёта', 'topup', true, 'Card or SBP');
+        $this->admin();
+        $edit = fn (string $path): array => $this->client->request('GET', $path)->filter('#site-panel a[data-edit]')->each(static fn (Crawler $link): ?string => $link->attr('href'));
+
+        self::assertSame([['/admin/help/articles/'.$article->getId()], []], [$edit('/help/billing/topup'), $edit('/help')]);
+    }
+
     /** @return array<string, list<string>> */
     private static function sections(Crawler $page): array
     {

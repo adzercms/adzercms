@@ -511,6 +511,39 @@ final readonly class DayOffNotice implements Fragment
 
 У других модулей есть свои места. Например, в магазине можно добавить блок [на страницу товара, корзины или заказа](../../packages/shop/docs/extending.ru.md#страницы).
 
+## Добавьте кнопку «Изменить» на страницу сайта
+
+Администратор, который открывает публичный сайт, видит над ним панель: ссылки на разделы админки, а на странице с одной записью — ещё и кнопку «Изменить». На странице товара кнопка открывает этот товар в админке. Допустим, администратор заметил ошибку на странице с часами работы и хочет сразу перейти с неё к часам в админке. Создайте файл `modules/hours/src/HoursEditor.php`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Acme\Hours;
+
+use Acme\Hours\Controller\Admin\DayOffController;
+use Acme\Hours\Controller\HoursController;
+use AdzerCMS\Contracts\Ui\PageEditor;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+
+final readonly class HoursEditor implements PageEditor
+{
+    public function __construct(private UrlGeneratorInterface $urls)
+    {
+    }
+
+    public function address(string $route, array $parameters): ?string
+    {
+        return HoursController::PAGE === $route ? $this->urls->generate(DayOffController::PAGE) : null;
+    }
+}
+```
+
+Откройте `/hours` администратором: «Изменить» — первая кнопка панели.
+
+Сайт вызывает `address()` на каждой публичной странице, которую открывает администратор. В `$route` приходит имя маршрута этой страницы, в `$parameters` — параметры из её адреса, например `id`. Верните адрес страницы в админке, а для страниц других модулей и для страницы, на которой изменять нечего, — `null`.
+
 ## Добавьте колонку в список пользователей
 
 Допустим, администратор хочет видеть в списке пользователей, кто давно не заходил на сайт. Создайте файл `modules/hours/src/LastLogin.php`:

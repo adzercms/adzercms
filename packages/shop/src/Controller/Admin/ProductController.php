@@ -33,8 +33,9 @@ use function Symfony\Component\Translation\t;
 #[IsGranted(Role::ADMIN)]
 final class ProductController extends AbstractController
 {
+    public const PRODUCT = 'admin_shop_product';
+
     private const LIST = ProductTabs::PRODUCTS;
-    private const PRODUCT = 'admin_shop_product';
 
     public function __construct(
         private readonly Products $products,

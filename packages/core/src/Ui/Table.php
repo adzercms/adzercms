@@ -18,6 +18,7 @@ final class Table
 {
     public const SIZE = 50;
     public const ROWS = 'rows';
+    public const RECORD = 'record';
 
     /** @var array<string, string> */
     private array $values = [];
@@ -122,6 +123,13 @@ final class Table
         }
 
         return $values;
+    }
+
+    public static function record(Request $request): ?int
+    {
+        $id = $request->query->getInt(self::RECORD);
+
+        return $id > 0 ? $id : null;
     }
 
     public function term(): string

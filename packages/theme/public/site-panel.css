@@ -1,0 +1,80 @@
+#site-panel {
+    all: initial;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 12px;
+    background: #1f2937;
+    color: #fff;
+    font: 500 14px/20px system-ui, sans-serif;
+}
+
+#site-panel :is(a, button) {
+    all: unset;
+    box-sizing: border-box;
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    padding: 0 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+#site-panel :is(a, button):hover { background: #374151; }
+#site-panel :is(a, button):focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+#site-panel button { background: #1f2937; color: #9ca3af; }
+#site-panel button:hover { color: #fff; }
+#site-panel svg { flex: none; width: 14px; height: 14px; }
+#site-panel a[data-edit] { margin-right: 6px; background: #fbbf24; color: #111827; font-weight: 600; }
+#site-panel a[data-edit]:hover { background: #fcd34d; }
+
+#site-panel b {
+    all: unset;
+    min-width: 10px;
+    padding: 0 4px;
+    border-radius: 9px;
+    background: #fbbf24;
+    color: #111827;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+}
+
+#site-panel-show {
+    all: unset;
+    position: fixed;
+    bottom: calc(var(--docked, 0px) + 20px);
+    left: 20px;
+    z-index: 900;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #1f2937;
+    color: #fbbf24;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.3);
+    cursor: pointer;
+}
+
+#site-panel-show:hover { background: #374151; }
+#site-panel-show:focus-visible { outline: 2px solid #fbbf24; outline-offset: 2px; }
+#site-panel-show svg { width: 22px; height: 22px; }
+
+#site-panel[hidden], #site-panel-show[hidden] { display: none; }
+
+@media (max-width: 900px) {
+    #site-panel { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    #site-panel :is(a, button) { min-height: 36px; }
+    #site-panel a[data-edit] { position: sticky; left: 0; z-index: 1; }
+    #site-panel button { position: sticky; right: -12px; margin-right: -12px; padding: 0 12px; border-radius: 0; box-shadow: -8px 0 8px #1f2937; }
+}
+
+@media print {
+    #site-panel, #site-panel-show { display: none; }
+}

@@ -1,0 +1,12 @@
+{% set panel = site_panel() %}
+{% if panel %}
+{% import '@Theme/_icons.html.twig' as icon %}
+<link rel="stylesheet" href="{{ asset('bundles/theme/site-panel.css') }}">
+<nav id="site-panel" aria-label="{{ 'theme.admin'|trans }}"{{ panel.hidden ? ' hidden' }}>
+    {% if panel.edit %}<a href="{{ panel.edit }}" data-edit>{{ icon.edit() }}{{ 'core.action.edit'|trans }}</a>{% endif %}
+    {% for item in panel.sections %}<a href="{{ path(item.route) }}">{{ item.label|trans }}{% if item.count %} <b>{{ item.count }}</b>{% endif %}</a>{% endfor %}
+    <button type="button">{{ 'theme.site_panel.hide'|trans }}</button>
+</nav>
+<button type="button" id="site-panel-show" title="{{ 'theme.site_panel.show'|trans }}" aria-label="{{ 'theme.site_panel.show'|trans }}" data-cookie="{{ constant('AdzerCMS\\Core\\Ui\\SitePanel::COOKIE') }}={{ constant('AdzerCMS\\Core\\Ui\\SitePanel::HIDDEN') }}"{{ panel.hidden ? '' : ' hidden' }}>{{ icon.glyph('settings') }}</button>
+<script type="module" src="{{ asset('bundles/theme/site-panel.js') }}"></script>
+{% endif %}

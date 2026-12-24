@@ -511,6 +511,39 @@ On several pages at once:
 
 Other modules have places of their own. For example, the shop lets you add a block to [the page of a product, the cart or an order](../../packages/shop/docs/extending.md#pages).
 
+## Add the "Edit" button to a page of the site
+
+An administrator who opens the public site sees a panel above it: links to the sections of the admin panel and, on a page made from a record, the "Edit" button. On the page of a product the button opens this product in the admin panel. Suppose the administrator has noticed a mistake on the page with the opening hours and wants to get from it straight to the hours in the admin panel. Create `modules/hours/src/HoursEditor.php`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Acme\Hours;
+
+use Acme\Hours\Controller\Admin\DayOffController;
+use Acme\Hours\Controller\HoursController;
+use AdzerCMS\Contracts\Ui\PageEditor;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+
+final readonly class HoursEditor implements PageEditor
+{
+    public function __construct(private UrlGeneratorInterface $urls)
+    {
+    }
+
+    public function address(string $route, array $parameters): ?string
+    {
+        return HoursController::PAGE === $route ? $this->urls->generate(DayOffController::PAGE) : null;
+    }
+}
+```
+
+Open `/hours` as an administrator: "Edit" is the first button of the panel.
+
+The site calls `address()` on every public page an administrator opens. `$route` is the name of the route of this page, `$parameters` are the parameters from its address, such as `id`. Return the address of the page in the admin panel, and `null` for the pages of other modules and for a page with nothing to edit.
+
 ## Add a column to the list of users
 
 Suppose the administrator wants to see in the list of users who hasn't signed in for a long time. Create `modules/hours/src/LastLogin.php`:

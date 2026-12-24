@@ -29,6 +29,7 @@ use function Symfony\Component\Translation\t;
 final class CategoryController extends AbstractController
 {
     private const LIST = ProductTabs::CATEGORIES;
+    private const CATEGORY = 'admin_shop_category';
 
     public function __construct(
         private readonly Categories $categories,
@@ -46,7 +47,13 @@ final class CategoryController extends AbstractController
             Column::plain('actions'),
         ], 'name', t('shop.category.empty'), order: Order::of('admin_shop_categories_order', 'c.position'));
 
-        return $this->render($request->headers->has('HX-Request') ? '@Shop/admin/_categories.html.twig' : '@Shop/admin/categories.html.twig', ['table' => $table, 'rows' => $this->categories->listing($table)]);
+        $record = Table::record($request);
+
+        return $this->render($request->headers->has('HX-Request') ? '@Shop/admin/_categories.html.twig' : '@Shop/admin/categories.html.twig', [
+            'table' => $table,
+            'rows' => $this->categories->listing($table),
+            'opened_record' => null === $record ? null : $this->generateUrl(self::CATEGORY, ['id' => $record]),
+        ]);
     }
 
     #[Route('/order', name: 'admin_shop_categories_order', methods: ['POST'])]
@@ -63,7 +70,7 @@ final class CategoryController extends AbstractController
         return $this->edit(null, $request);
     }
 
-    #[Route('/{id}', name: 'admin_shop_category', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    #[Route('/{id}', name: self::CATEGORY, requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function show(Category $category, Request $request): Response
     {
         return $this->edit($category, $request);

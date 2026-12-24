@@ -7,6 +7,7 @@
 {% block bodyclass %}site{% endblock %}
 
 {% block shell %}
+{% include '@Theme/_site_panel.html.twig' only %}
 {% block header %}
 {% import '@Theme/_icons.html.twig' as icon %}
 {% set nav = site_menu() %}

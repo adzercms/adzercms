@@ -1779,7 +1779,7 @@ form[data-steps] [data-step]:not(.current) { display: none; }
 
 .site { --header-height: 64px; display: flex; flex-direction: column; min-height: 100vh; font-size: 16px; background: var(--bg); }
 .site-main { flex: 1 0 auto; }
-.site-header { position: sticky; top: 0; z-index: 1000; display: flex; justify-content: center; height: var(--header-height); background: var(--surface); border-bottom: 1px solid var(--border-light); }
+.site-header { position: sticky; top: 0; z-index: 1000; anchor-name: --site-header; display: flex; justify-content: center; height: var(--header-height); background: var(--surface); border-bottom: 1px solid var(--border-light); }
 .site-header-inner { display: flex; align-items: center; gap: 2rem; width: 100%; max-width: var(--page-width); padding: 0 20px; }
 .site-nav { position: static; display: flex; flex: 1; flex-wrap: wrap; gap: 0.25rem 1.5rem; width: auto; height: auto; margin: 0; padding: 0; overflow: visible; border: 0; background: none; }
 .site-nav a { color: var(--text); font-weight: 500; }
@@ -1863,7 +1863,7 @@ h2.site-heading, .site-free .site-heading-2 { font-size: clamp(22px, 2.6vw, 28px
     .site-header .header-logo .brand-mark svg, .site-header .header-logo img { height: 32px; }
     .site-header .menu-toggle { order: 3; margin-left: 0; }
     .site-entry { order: 2; }
-    .site-nav { position: fixed; inset: var(--header-height) 0 auto; flex-direction: column; gap: 0; max-height: calc(100dvh - var(--header-height)); padding: 0.5rem 0; overflow: auto; background: var(--surface); border-bottom: 1px solid var(--border-light); box-shadow: var(--shadow-md); }
+    .site-nav { position: fixed; position-anchor: --site-header; inset: var(--header-height) 0 auto; top: anchor(bottom); flex-direction: column; gap: 0; max-height: calc(100dvh - var(--header-height)); padding: 0.5rem 0; overflow: auto; background: var(--surface); border-bottom: 1px solid var(--border-light); box-shadow: var(--shadow-md); }
     .site-nav:not(:popover-open) { display: none; }
     .site-nav a { padding: 0.8rem 20px; font-size: 17px; }
     .site-section { padding: 2.25rem 16px; }

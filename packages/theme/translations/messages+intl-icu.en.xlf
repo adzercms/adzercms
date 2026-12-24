@@ -307,6 +307,18 @@
         <target>Log in</target>
       </segment>
     </unit>
+    <unit id="theme.site_panel.hide">
+      <segment>
+        <source>theme.site_panel.hide</source>
+        <target>Hide</target>
+      </segment>
+    </unit>
+    <unit id="theme.site_panel.show">
+      <segment>
+        <source>theme.site_panel.show</source>
+        <target>Show the admin panel</target>
+      </segment>
+    </unit>
     <unit id="theme.steps.back">
       <segment>
         <source>theme.steps.back</source>
