@@ -262,6 +262,7 @@ If your module needs products outside the catalog page, for example for a letter
 
 - `selection($categories, $values)` returns a query for the products on sale. `$categories` is a list of category IDs, `null` means the whole shop. `$values` are the filter conditions, get them from `CatalogFilters::accept()`. You can add your own conditions to the query by the same rules as in the `narrow()` method
 - `ranked($ids)` returns the products on sale in the same order as their IDs in the list
+- `kept($record, $moment, $user, $table)` returns a page of the products the user has a record of your module for, the latest first, as in favorites. `$record` is the class of the record with the `user` and `product` fields, `$moment` is the name of its field with the date
 
 ### Use the templates of the shop
 
@@ -269,6 +270,8 @@ You can show the same cards and buttons on your page as in the catalog:
 
 - `@Shop/_cards.html.twig` shows product cards. Pass the list of products as `products` and the heading level as `level`, for example `2` for `<h2>`. If a site design changes this template, the cards change on your page too
 - `@Shop/_buy.html.twig` shows the "Add to cart" button. If the product has variants, there is a link to choose one instead of the button, and if the product can't be bought, there is the reason. On a page with a list of products also pass `offers` from the `shop_offers()` function, otherwise each product takes separate database queries. `class` sets the class of the button. If your page has a list of products, give each of them `id="product-5"` with the ID of the product and pass `card: true`: after a click the buyer comes back to the same product and not to the top of the page
+- `@Shop/cabinet/_products.html.twig` shows products as rows in the account area: the photo, the name, the price and the button to buy. Pass `products` and `level`. To add your own button to each row, connect the template by `embed` and put the button in the `mark` block, the product of the row is `product` there
+- `@Shop/_browse.html.twig` shows a button that opens the shop, for a page with nothing to show yet
 
 Functions for templates:
 

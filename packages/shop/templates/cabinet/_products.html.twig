@@ -1,0 +1,19 @@
+{% set offers = shop_offers(products) %}
+{% set prices = shop_prices(products) %}
+{% set parts = shop_card_parts(products) %}
+<div class="listing">
+    {% for product in products %}
+        <article class="listing-row">
+            {% include '@Shop/_cover.html.twig' with {product: product, name: product.name} only %}
+            <div class="listing-body">
+                <h{{ level }} class="listing-title"><a href="{{ path('shop_product', {id: product.id}) }}">{{ product.name }}</a></h{{ level }}>
+                {% for part in parts[product.id] ?? [] %}{% include part.template with part.context only %}{% endfor %}
+            </div>
+            <div class="listing-side">
+                {% block mark %}{% endblock %}
+                <span class="listing-price">{% include '@Shop/_price.html.twig' with {price: prices[product.id] ?? null} only %}</span>
+                {% include '@Shop/_buy.html.twig' with {product: product, offers: offers[product.id]} only %}
+            </div>
+        </article>
+    {% endfor %}
+</div>

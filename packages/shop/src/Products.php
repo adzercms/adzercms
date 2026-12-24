@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop;
 
+use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Core\Ui\Table;
 use AdzerCMS\Shop\Catalog\CatalogFilter;
@@ -148,6 +149,20 @@ final readonly class Products
         usort($products, static fn (Product $left, Product $right): int => $ranks[(int) $left->getId()] <=> $ranks[(int) $right->getId()]);
 
         return $products;
+    }
+
+    /**
+     * @param class-string $record
+     *
+     * @return list<Product>
+     */
+    public function kept(string $record, string $moment, User $user, Table $table): array
+    {
+        return $table->paginate(self::filled($this->shown()
+            ->join($record, 'kept', 'WITH', 'kept.product = p AND kept.user = :user')
+            ->setParameter('user', $user)
+            ->orderBy('kept.'.$moment, 'DESC')
+            ->addOrderBy('p.id', 'DESC')));
     }
 
     /**

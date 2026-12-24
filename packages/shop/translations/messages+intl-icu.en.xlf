@@ -25,6 +25,12 @@
         <target>Heading</target>
       </segment>
     </unit>
+    <unit id="shop.browse">
+      <segment>
+        <source>shop.browse</source>
+        <target>Browse products</target>
+      </segment>
+    </unit>
     <unit id="shop.cart.add">
       <segment>
         <source>shop.cart.add</source>
