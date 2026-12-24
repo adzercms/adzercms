@@ -723,7 +723,6 @@ test.describe('a page of the site', () => {
         const blocks = JSON.parse(await root.getAttribute('data-blocks'));
         const free = await root.getAttribute('data-free');
         test.skip(!JSON.parse(await root.getAttribute('data-types')).some((one) => one.type === free), 'the instance has no free block');
-        const labels = Object.fromEntries(JSON.parse(await root.getAttribute('data-elements')).map(({ kind, label }) => [kind, label]));
         const ready = canvas(page).locator(READY);
         const body = canvas(page).locator('.site-free-body').first();
         const property = (name) => page.locator(`[data-style-panel] .gjs-sm-property__${name} input`);
@@ -763,6 +762,11 @@ test.describe('a page of the site', () => {
         await page.locator('.gjs-rte-action').first().click();
         await expect(text.locator('b, strong'), 'the text takes the bold of the editor in place').toHaveText('Fiber to every flat');
 
+        await body.locator('a.button').dblclick();
+        await page.keyboard.press('ControlOrMeta+A');
+        await page.keyboard.type('Ask a question');
+        await text.click();
+        await expect(body.locator('a.button'), 'the label takes the words with their spaces').toHaveText('Ask a question');
         await body.locator('a.button').click();
         await page.locator('[data-traits-panel] input').first().fill('https://t.me/fiber');
         await page.locator('[data-traits-panel] input').first().press('Tab');
@@ -783,7 +787,7 @@ test.describe('a page of the site', () => {
         expect(placed, 'saving sends the free block with the style of its elements by their keys').toMatchObject({ id: null, type: free, style: { e1: { desktop: { color: '#112233' } } } });
         expect(JSON.parse(placed.values.elements), 'saving sends the tree of the elements').toEqual([
             { kind: 'text', key: 'e1', paragraphs: [[{ text: 'Fiber to every flat', bold: true }]] },
-            { kind: 'button', key: 'e2', label: labels.button, link: 'https://t.me/fiber' },
+            { kind: 'button', key: 'e2', label: 'Ask a question', link: 'https://t.me/fiber' },
         ]);
     });
 

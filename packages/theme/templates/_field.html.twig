@@ -9,18 +9,12 @@
 {% endif %}
 {% if field.type == constant(type ~ 'Rows') %}
     {% set common = main and value|filter(row => row|join) is empty ? main : [] %}
-    <div class="field-rows" style="--columns: {{ field.fields|length }}">
+    {% set row = {fields: field.fields, id: id, name: name, pictures: pictures|default(null)} %}
+    {% set blank %}{% include '@Theme/_field_cells.html.twig' with row|merge({at: '__row__', entered: {}, inherited: {}}) only %}{% endset %}
+    <div class="field-rows" style="--columns: {{ field.fields|length }}" data-rows="{{ blank|e('html') }}">
         {% for column in field.fields %}<span class="field-rows-head">{{ column.label|trans }}</span>{% endfor %}
         {% for at in 0..(max(value|length, common|length) - 1) %}
-            {% for column in field.fields %}
-                {% set cell = '[' ~ at ~ '][' ~ column.name ~ ']' %}
-                {% set entered = value[at][column.name] ?? '' %}
-                {% if column.type.picture %}
-                    {% include '@Theme/_picture.html.twig' with {field: column, id: id ~ '-' ~ at ~ '-' ~ column.name, name: name ~ cell, value: entered, route: pictures.route, params: pictures.params|default({}), pick: pictures.pick|default(false)} only %}
-                {% else %}
-                    {% include '@Theme/_field.html.twig' with {field: column, id: id ~ '-' ~ at ~ '-' ~ column.name, name: name ~ cell, value: entered, inherited: common[at][column.name] ?? '', label: column.label, grouped: true} only %}
-                {% endif %}
-            {% endfor %}
+            {% include '@Theme/_field_cells.html.twig' with row|merge({at: at, entered: value[at] ?? {}, inherited: common[at] ?? {}}) only %}
         {% endfor %}
         {% if constant(type ~ 'Markup') in field.fields|map(column => column.type) %}{% include '@Theme/_text_values.html.twig' only %}{% endif %}
     </div>

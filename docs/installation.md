@@ -185,7 +185,8 @@ Sign in at `https://example.com/login` and open the admin panel, `https://exampl
 
 The site is installed. While it has no home page, `https://example.com` opens the customer account area. What to do next:
 
-- [Install modules](modules.md): pages, requests from clients, mailings and others
+- [Build the home page and other pages](../packages/pages/docs/guide.md)
+- [Install modules](modules.md): requests from clients, mailings and others
 - [Start an online shop](../packages/shop/docs/guide.md)
 - [Make backups and update the site](maintenance.md)
 

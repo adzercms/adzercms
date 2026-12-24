@@ -139,6 +139,12 @@
         <target>Карточки</target>
       </segment>
     </unit>
+    <unit id="pages.field.card_link">
+      <segment>
+        <source>pages.field.card_link</source>
+        <target>Ссылка</target>
+      </segment>
+    </unit>
     <unit id="pages.field.description">
       <segment>
         <source>pages.field.description</source>

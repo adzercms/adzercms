@@ -471,10 +471,12 @@ label { display: block; margin-bottom: 0.9rem; font-size: 13px; font-weight: 500
 .field-group > .field > label:last-child { margin-bottom: 0; }
 .field-extra { margin-top: 0.5rem; }
 .field-rows { display: grid; gap: 0.5rem 1rem; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); align-items: start; }
+.field-row { display: contents; }
 .field-rows-head { font-size: 13px; color: var(--text-muted); }
 .field-picture { display: grid; gap: 0.5rem; justify-items: start; }
 .field-picture .picture-preview { margin: 0; }
 .text-values { grid-column: 1 / -1; margin-top: 0.5rem; font-size: 13px; }
+.fields > .text-values { margin-bottom: 0.9rem; }
 .text-values > summary { color: var(--text-muted); }
 .text-values dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.25rem 1rem; margin: 0.5rem 0 0; }
 .text-values dd { margin: 0; overflow-wrap: anywhere; }
@@ -1501,7 +1503,7 @@ fieldset.choices label .muted { grid-column: 2; margin: 0; font-size: 12px; line
 fieldset.choices label img { grid-column: 2; max-width: 20rem; aspect-ratio: 1; }
 
 .setup-more { margin: 0.4rem 0; }
-.setup-more:has(+ .fields) { margin: -0.4rem 0 1.2rem; }
+.setup-more:has(+ .fields), [data-row] > .setup-more { margin: -0.4rem 0 1.2rem; }
 .setup-more > summary { cursor: pointer; padding: 0.3rem 0; font-size: 13px; font-weight: 500; }
 .setup-more > summary::after { content: " ▾"; color: var(--text-muted); }
 .setup-more[open] > summary::after { content: " ▴"; }

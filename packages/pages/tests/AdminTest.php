@@ -193,7 +193,7 @@ final class AdminTest extends SchemaTestCase
         $other = $this->hero($page, 'Internet')->getValues()['picture'] ?? self::fail('the hero picture is not stored');
 
         $refused = $this->post($record.'/blocks/new', ['type' => 'cards', 'value' => ['title' => 'Works', 'cards' => [['title' => 'Board', 'link' => 'ftp://board']]]]);
-        self::assertSame(self::phrase(t('pages.refusal.link', ['field' => t('pages.field.link')])), trim($refused->filter('.flash-error')->text()));
+        self::assertSame(self::phrase(t('pages.refusal.link', ['field' => t('pages.field.card_link')])), trim($refused->filter('.flash-error')->text()));
         $this->post($record.'/blocks/new', ['type' => 'cards', 'value' => ['title' => 'Works', 'cards' => [
             ['title' => 'Board', 'text' => "Ads board\nStack: Java", 'link' => 'https://board.example'],
             ['title' => 'Plans', 'link' => '/plans'],

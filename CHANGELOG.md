@@ -8,6 +8,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 - Guide of a module in the admin panel: the "Guide" link in the row of a module, on its card and on the page of its settings opens the guide of the installed package with its screenshots in the language of the administrator. A module described by the guide of another one names its package in `extra.adzercms.guide`. `Document::read()` of `adzercms/core` turns a Markdown page of a package into HTML
 - "Suspicious" tab of the Journal section: the days when one user signed in from more IP addresses than the norm set on the General page of the settings. A module adds rows of its own there by the `Watch` interface of `adzercms/core`, as `LoginWatch` does
+- Rows of a form that grow by themselves: a field of `Type::Rows` and the variants of a product get the next empty row as soon as the last one is filled in, without saving. A template of a module takes the same by the `data-rows` attribute with the markup of an empty row and `data-row` with the number of a row
 - Refusal of disposable email in `adzercms/core`: an address of a disposable service isn't accepted at registration and as a new address of a user, `adzercms:disposable-mail` updates the list of such services every day. `ContactOutcome` has a new case, `Disposable`: a cabinet module of your own answers it with a message
 - Latest orders on the home page of the account area in `adzercms/shop`: the photo, the products, the total and the state of each, "Pay" for an order that waits for its payment, a way to the shop for a buyer without orders. A module adds its part to an order there by the `OrderCards` interface
 - Notices to administrators in `adzercms/support`: every administrator hears of a new ticket and of the first message of the user after an answer. Every morning `adzercms:digest` sends them the tickets without an answer and the deeds of other modules, and nothing when nothing waits
@@ -252,6 +253,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- The label of a button in `adzercms/builder` takes a typed space when the page is shown smaller than its size: before, the space moved the page
 - The quantity of a product of `adzercms/shop` goes to OPOTOPO with the moment the stock was counted: before, an order paid on OPOTOPO while the listings were on their way was left out of the stock OPOTOPO shows. A catalog of a module gives its own moment by `quantityAt` in the `fields` of `mapping()`
 - A product added again with the barcode of a deleted one keeps its listing on OPOTOPO: before, the listing went to the new product and was archived together with the old one
 - The "Connect" button of Telegram in the contacts of the profile, the sign-in with a service that confirms a new email and the connection of OPOTOPO in the Extensions section open the page of the service: before, they were forms, and the browser dropped the way to an address outside of `form-action` with no message. Links lead there now

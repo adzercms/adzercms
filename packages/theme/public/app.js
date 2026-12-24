@@ -842,6 +842,20 @@ document.addEventListener('click', event => {
     }
 });
 
+const drawnRow = html => Object.assign(document.createElement('template'), {innerHTML: html}).content.querySelector('[data-row]');
+
+['input', 'change'].forEach(type => document.addEventListener(type, event => {
+    const rows = event.target.closest('[data-rows]');
+    const last = [...rows?.querySelectorAll(':scope > [data-row]') ?? []].at(-1);
+    if (last?.contains(event.target)) {
+        const blank = rows.dataset.rows;
+        const added = drawnRow(blank.replaceAll(drawnRow(blank).dataset.row, Number(last.dataset.row) + 1));
+        last.after(added);
+        htmx.process(added);
+        htmx.trigger(added, 'htmx:load');
+    }
+}));
+
 document.addEventListener('submit', event => {
     const form = event.target;
     if (!busy(form) || (question(form, event.submitter) && approved !== form)) {

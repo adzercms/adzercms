@@ -40,7 +40,6 @@ The catalog shows "from ₽900", and the buyer chooses the variant on the page o
 ![The choice between 250 ml and 400 ml on the page of the product](images/en/choice.png)
 
 - When you save variants, the site clears the common price and barcode of the product: each variant has its own
-- If three empty rows are not enough, save the product, and three more appear
 - To remove a variant, clear its name and price and save
 
 ## Count the stock

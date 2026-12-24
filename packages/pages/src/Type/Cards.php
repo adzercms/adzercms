@@ -35,14 +35,18 @@ final class Cards extends Plain
         if (self::cards()->name !== $field->name) {
             return parent::check($field, $value);
         }
-        $link = new Field(Button::LINK, t('pages.field.link'));
         foreach (Values::entries($field, $value) as $card) {
-            if ('' !== $card[Button::LINK] && null !== ($refusal = Button::check($link, $card[Button::LINK]))) {
+            if ('' !== $card[Button::LINK] && null !== ($refusal = Button::check(self::link(), $card[Button::LINK]))) {
                 return $refusal;
             }
         }
 
         return null;
+    }
+
+    private static function link(): Field
+    {
+        return new Field(Button::LINK, t('pages.field.card_link'));
     }
 
     private static function cards(): Field
@@ -51,7 +55,7 @@ final class Cards extends Plain
             new Field('picture', t('pages.field.picture'), FieldType::Photo),
             self::title(),
             self::text(),
-            new Field(Button::LINK, t('pages.field.link')),
+            self::link(),
         ]);
     }
 }

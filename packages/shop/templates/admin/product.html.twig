@@ -47,38 +47,10 @@
         {% include '@Shop/admin/_parcel.html.twig' with {parcel: form.parcel, refusals: own} only %}
     </div>
 
-    <div class="section">
+    {% set blank %}{% include '@Shop/admin/_variant.html.twig' with {index: '__row__', row: {id: '', name: '', price: ''}} %}{% endset %}
+    <div class="section" data-rows="{{ blank|e('html') }}">
         <div class="section-head"><h3>{{ 'shop.field.variants'|trans }}</h3></div>
-        {% for index, row in form.rows %}
-            {% set place = constant('AdzerCMS\\Shop\\Form\\ProductEditor::VARIANT') ~ index ~ '.' %}
-            <div class="fields">
-                {% if row.id %}<input type="hidden" name="variants[{{ index }}][id]" value="{{ row.id }}">{% endif %}
-                <label>{{ 'shop.field.variant'|trans }}
-                    <input type="text" name="variants[{{ index }}][name]" value="{{ row.name }}" maxlength="{{ constant('AdzerCMS\\Shop\\Entity\\Variant::NAME') }}">
-                    {{ refusal.of(own, constant('AdzerCMS\\Shop\\Form\\ProductEditor::VARIANT') ~ index) }}
-                </label>
-                {% include '@Theme/_translations.html.twig' with {
-                    field: 'name',
-                    label: 'shop.field.variant',
-                    limit: constant('AdzerCMS\\Shop\\Entity\\Variant::NAME'),
-                    name: 'variants[' ~ index ~ '][' ~ constant('AdzerCMS\\Core\\Site\\RecordLanguages::FIELD') ~ ']',
-                    place: constant('AdzerCMS\\Shop\\Form\\ProductEditor::VARIANT') ~ index,
-                    translations: row.translations ?? {},
-                    refusals: own,
-                } only %}
-                <label>{{ 'shop.field.variant_price'|trans }}
-                    <input type="text" name="variants[{{ index }}][price]" value="{{ row.price|plain }}" inputmode="decimal">
-                </label>
-                <label>{{ 'shop.field.barcode'|trans }}
-                    <input type="text" name="variants[{{ index }}][{{ barcode }}]" value="{{ row.barcode ?? '' }}" inputmode="numeric" autocomplete="off">
-                    {{ refusal.of(own, place ~ barcode) }}
-                </label>
-                {% for key, panel in panels|filter(panel => panel.row) %}
-                    {% include panel.row with panel.context|merge({index: index, row: row, refusals: refusals[key] ?? {}}) only %}
-                {% endfor %}
-            </div>
-            {% include '@Shop/admin/_parcel.html.twig' with {row: 'variants[' ~ index ~ ']', place: place, parcel: row.parcel ?? {}, common: form.parcel, refusals: own} only %}
-        {% endfor %}
+        {% for index, row in form.rows %}{% include '@Shop/admin/_variant.html.twig' %}{% endfor %}
     </div>
 
     <div class="section">

@@ -1,0 +1,10 @@
+<div class="field-row" data-row="{{ at }}">
+    {% for column in fields %}
+        {% set cell = {field: column, id: id ~ '-' ~ at ~ '-' ~ column.name, name: name ~ '[' ~ at ~ '][' ~ column.name ~ ']', value: entered[column.name] ?? ''} %}
+        {% if column.type.picture %}
+            {% include '@Theme/_picture.html.twig' with cell|merge({route: pictures.route, params: pictures.params|default({}), pick: pictures.pick|default(false)}) only %}
+        {% else %}
+            {% include '@Theme/_field.html.twig' with cell|merge({inherited: inherited[column.name] ?? '', label: column.label, grouped: true}) only %}
+        {% endif %}
+    {% endfor %}
+</div>

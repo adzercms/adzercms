@@ -87,6 +87,7 @@ The package `adzercms/<name>` is in the directory `packages/<name>`. Besides the
 - [Installing a site](docs/installation.md)
 - [Maintaining a site: updates, backups, the scheduler](docs/maintenance.md)
 - [Modules: enabling and settings](docs/modules.md)
+- [Building a site: pages, the menu, documents](packages/pages/docs/guide.md)
 - [Running an online shop](packages/shop/docs/guide.md)
 - [Taking payments on the site](packages/payments/docs/guide.md)
 - [Issuing invoices and acts to companies](packages/invoices/docs/guide.md)

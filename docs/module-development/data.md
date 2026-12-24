@@ -114,7 +114,7 @@ The template gets a row as an array with the names of the columns:
 {% for office in hours.offices %}<p>{{ office.address }}, {{ office.phone }}</p>{% endfor %}
 ```
 
-There are always two empty rows at the end of the form. When the administrator fills them in and saves the page, two more appear. To remove a row, the administrator clears its cells. If there are dozens of rows, or you need search and links to a certain row, make a table in the database.
+There are always two empty rows at the end of the form. When the administrator starts filling in the last one, another appears below it. To remove a row, the administrator clears its cells. If there are dozens of rows, or you need search and links to a certain row, make a table in the database.
 
 ### Check a value yourself
 
