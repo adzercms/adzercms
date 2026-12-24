@@ -168,7 +168,7 @@ final class Journal
             $value instanceof \DateTimeInterface => $value->format(\DATE_ATOM),
             $value instanceof \BackedEnum => (string) $value->value,
             \is_bool($value) => $value ? '1' : '0',
-            \is_array($value) => array_all($value, is_scalar(...)) && array_is_list($value) ? implode(', ', $value) : json_encode($value, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES),
+            \is_array($value) => array_is_list($value) && array_all($value, static fn (mixed $item): bool => \is_scalar($item)) ? implode(', ', $value) : json_encode($value, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES),
             \is_object($value) => $this->name($em, $value),
             default => (string) $value,
         };
