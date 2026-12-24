@@ -255,6 +255,26 @@ final class BroadcastTest extends SchemaTestCase
         self::assertCount(0, $default->filter('.flash-error'));
     }
 
+    #[Group('ACMS-FLOW-0002')]
+    #[Group('ACMS-US-0005')]
+    public function testJournalIsNarrowedToAPeriod(): void
+    {
+        self::mockTime('2025-03-10 10:00');
+        $this->em->persist(new Notice(null, MailingEvent::Broadcast->key(), 'mail', 'march@example.org', self::BODY));
+        self::mockTime('2026-12-01 10:00');
+        $this->em->persist(new Notice(null, MailingEvent::Broadcast->key(), 'mail', 'december@example.org', self::BODY));
+        $this->em->flush();
+        $journal = '/admin/notices?view=journal&tab=mail';
+
+        $all = $this->fragment($journal);
+        $march = $this->fragment($journal.'&scale=month&year=2025&month=3');
+
+        self::assertCount(2, $all->filter('tbody tr'));
+        self::assertSame(['2025', '2026'], $march->filter('select[name="year"] option')->each(static fn (Crawler $year): string => (string) $year->attr('value')));
+        self::assertCount(1, $march->filter('tbody tr'));
+        self::assertStringContainsString('march@example.org', $march->filter('tbody tr')->text());
+    }
+
     #[Group('ACMS-CORE-0118')]
     #[Group('ACMS-US-0003')]
     public function testCardOfTheUserListsMessagesOfEveryChannel(): void

@@ -14,6 +14,8 @@ on:
         type: string
       lanes:
         type: string
+      cpus:
+        type: string
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -49,11 +51,12 @@ jobs:
     strategy:
       matrix:
         php: &versions ${{ fromJSON(needs.image.outputs.versions) }}
-    container: &php
-      image: ${{ needs.image.outputs.repository }}:${{ matrix.php }}-${{ needs.image.outputs.hash }}
-      credentials:
+    container:
+      image: &image ${{ needs.image.outputs.repository }}:${{ matrix.php }}-${{ needs.image.outputs.hash }}
+      credentials: &registry
         username: ${{ github.actor }}
         password: ${{ github.token }}
+      options: ${{ inputs.cpus && format('--cpus {0}', inputs.cpus) || '' }}
     steps:
       - &checkout
         uses: actions/checkout@v7
@@ -81,7 +84,9 @@ jobs:
             health: pg_isready -U postgres
             url: postgresql://postgres:adzercms@db:5432/adzercms_test?charset=utf8
             data: /var/lib/postgresql
-    container: *php
+    container:
+      image: *image
+      credentials: *registry
     services:
       db:
         image: ${{ matrix.db.image }}

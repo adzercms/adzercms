@@ -11,10 +11,12 @@ use AdzerCMS\Core\Notice\Status;
 use AdzerCMS\Core\Repository\NoticeRepository;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\Filter;
+use AdzerCMS\Core\Ui\Period;
 use AdzerCMS\Core\Ui\Table;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
+use function Symfony\Component\Clock\now;
 use function Symfony\Component\Translation\t;
 
 final readonly class SentMessages
@@ -36,12 +38,15 @@ final readonly class SentMessages
         foreach ($this->notices->events() as $event) {
             $events[$event] = t($event);
         }
+        $now = now();
+        $period = Period::ledger($request, $now);
         $table = self::table($request, $route, Column::of('user', t('mailing.column.user'), 'n.user'), [
             Filter::search(),
             Filter::select('event', t('mailing.column.event'), $events)->on('n.event'),
+            ...$period->filters($this->notices->firstYear($channel, $now), $now),
         ], $sticky);
 
-        return ['table' => $table, 'rows' => $this->notices->journal($channel, $table)];
+        return ['table' => $table, 'rows' => $this->notices->journal($channel, $period, $table)];
     }
 
     /**

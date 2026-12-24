@@ -6,6 +6,7 @@ namespace AdzerCMS\Core\Repository;
 
 use AdzerCMS\Core\Entity\Notice;
 use AdzerCMS\Core\Notice\Status;
+use AdzerCMS\Core\Ui\Period;
 use AdzerCMS\Core\Ui\Table;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
@@ -66,14 +67,26 @@ final class NoticeRepository extends ServiceEntityRepository
             ->getScalarResult(), 'event');
     }
 
-    /** @return list<Notice> */
-    public function journal(string $channel, Table $table): array
+    public function firstYear(string $channel, \DateTimeImmutable $fallback): int
     {
-        $builder = $this->createQueryBuilder('n')
+        $first = $this->createQueryBuilder('n')
+            ->select('MIN(n.createdAt)')
+            ->where('n.channel = :channel')
+            ->setParameter('channel', $channel)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return (int) (\is_string($first) ? new \DateTimeImmutable($first) : $fallback)->format('Y');
+    }
+
+    /** @return list<Notice> */
+    public function journal(string $channel, Period $period, Table $table): array
+    {
+        $builder = $period->narrow($this->createQueryBuilder('n')
             ->leftJoin('n.user', 'u')
             ->addSelect('u')
             ->where('n.channel = :channel')
-            ->setParameter('channel', $channel);
+            ->setParameter('channel', $channel), 'n.createdAt');
 
         if ('' !== $table->term()) {
             $builder->andWhere($this->users->matchTerm($builder, 'u', $table->term(), fields: ['n.recipient', 'n.body']));
