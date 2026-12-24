@@ -173,6 +173,7 @@ A module can show a block of its own on a page of the shop. How to do it is desc
 - `PRODUCT_BUY` — next to the "Add to cart" button
 - `CART` — on the cart page, `CART_HEAD` — next to the heading of a cart that has products in it
 - `ORDER` — on the buyer's order page, `ADMIN_ORDER` — on the order page in the admin panel
+- `PURCHASES` — in the account area, under the buyer's orders. If your module has a list of purchases of its own, show this place under it too
 - `ADMIN_PRODUCTS` — a tab above the product list in the admin panel
 
 ### Add to product lists

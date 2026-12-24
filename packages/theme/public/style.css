@@ -1045,6 +1045,7 @@ label.switch {
 }
 
 .pager { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.listing + .pager { margin-top: 1rem; }
 
 .page-num {
     display: inline-flex;

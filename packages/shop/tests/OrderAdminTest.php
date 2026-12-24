@@ -72,6 +72,8 @@ final class OrderAdminTest extends ShopTestCase
             $weights->place = $place;
             self::assertSame([$place.' '.$order->getId()], $this->arrive($address)->filter('input[name="part"]')->each(static fn (Crawler $part): ?string => $part->attr('value')));
         }
+        $weights->place = Places::PURCHASES;
+        self::assertSame([Places::PURCHASES.' '], $this->arrive('/cabinet/orders')->filter('input[name="part"]')->each(static fn (Crawler $part): ?string => $part->attr('value')));
     }
 
     #[Group('ACMS-SHOP-0028')]

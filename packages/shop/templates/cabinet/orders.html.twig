@@ -4,4 +4,5 @@
 
 {% block page %}
 {% include '@Shop/cabinet/_orders.html.twig' %}
+{% for part in fragments(constant('AdzerCMS\\Shop\\Place\\Places::PURCHASES')) %}{% include part.template with part.context only %}{% endfor %}
 {% endblock %}

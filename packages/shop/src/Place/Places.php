@@ -15,6 +15,7 @@ final class Places
     public const CART = 'shop.cart';
     public const CART_HEAD = 'shop.cart.head';
     public const ORDER = 'shop.order';
+    public const PURCHASES = 'shop.purchases';
     public const ADMIN_ORDER = 'admin.shop.order';
     public const ADMIN_PRODUCTS = 'admin.shop.products';
 }
