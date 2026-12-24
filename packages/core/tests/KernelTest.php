@@ -99,6 +99,19 @@ final class KernelTest extends KernelTestCase
         yield 'with modules' => ['Theme', 'test_%s', 'App_KernelTestDebugContainer_%s', '/assets/%s/'];
     }
 
+    #[Group('ACMS-TEST-0168')]
+    public function testAnalysisKeepsItsContainerApartFromConsolesBesideIt(): void
+    {
+        $this->apart();
+        unset($_SERVER['APP_BUILD_DIR'], $_SERVER['APP_CACHE_DIR']);
+        $consoles = self::createKernel()->getBuildDir();
+
+        $analysis = require __DIR__.'/console-application.php';
+
+        self::assertInstanceOf(Application::class, $analysis);
+        self::assertNotSame($consoles, $analysis->getKernel()->getBuildDir());
+    }
+
     #[Group('ACMS-CORE-1230')]
     public function testDataPoolOutlivesChangeOfModuleSet(): void
     {
