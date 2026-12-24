@@ -325,6 +325,18 @@
         <target>Сайт — адрес http:// либо https://</target>
       </segment>
     </unit>
+    <unit id="organizations.setting.email">
+      <segment>
+        <source>organizations.setting.email</source>
+        <target>Почта на сайте</target>
+      </segment>
+    </unit>
+    <unit id="organizations.setting.phone">
+      <segment>
+        <source>organizations.setting.phone</source>
+        <target>Телефон на сайте</target>
+      </segment>
+    </unit>
     <unit id="organizations.setting.phone_masked">
       <segment>
         <source>organizations.setting.phone_masked</source>

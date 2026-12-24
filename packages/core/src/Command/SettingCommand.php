@@ -39,7 +39,7 @@ final class SettingCommand
     public function __invoke(
         InputInterface $input,
         SymfonyStyle $io,
-        #[Argument('Setting key; lists all settings without it')] ?string $name = null,
+        #[Argument('Setting key, key@zone for its value in a zone of the site; lists all settings without it')] ?string $name = null,
         #[Argument('Value, a file path for an image or a PKCS#12 container; an empty value removes the setting')] ?string $value = null,
         #[Option('Read the value from stdin, the only way to set a secret; a container takes its password from stdin')] bool $stdin = false,
         #[Option('Print all stored rows as JSON, secrets encrypted by the instance key')] bool $export = false,

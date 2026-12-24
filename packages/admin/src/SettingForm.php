@@ -12,6 +12,7 @@ use AdzerCMS\Contracts\Ui\Badged;
 use AdzerCMS\Core\Setting\Images;
 use AdzerCMS\Core\Setting\Keychain;
 use AdzerCMS\Core\Setting\Settings;
+use AdzerCMS\Core\Setting\Toggle;
 use AdzerCMS\Core\Setting\Values;
 use AdzerCMS\Core\Ui\GuardedSave;
 use AdzerCMS\Core\Ui\Stored;
@@ -200,6 +201,28 @@ final class SettingForm
         }
 
         return $values;
+    }
+
+    /**
+     * @param list<Field> $fields
+     *
+     * @return array<string, string|TranslatableInterface>
+     */
+    public function inherited(array $fields): array
+    {
+        $inherited = [];
+        foreach ($fields as $field) {
+            if (null !== $field->main) {
+                $value = $this->settings->get($field->main->name);
+                $inherited[$field->name] = match ($field->type) {
+                    Type::Toggle => (Toggle::tryFrom($value) ?? Toggle::Off)->label(),
+                    Type::Choice => $field->choices()[$value] ?? '',
+                    default => $value,
+                };
+            }
+        }
+
+        return $inherited;
     }
 
     /** @param list<Field> $fields */

@@ -11,6 +11,7 @@ use AdzerCMS\Contracts\Setting\Page;
 use AdzerCMS\Contracts\Ui\Fragment;
 use AdzerCMS\Core\Module\Bundles;
 use AdzerCMS\Core\Module\Registry;
+use AdzerCMS\Core\Site\Hosts;
 use AdzerCMS\Core\Ui\Fragments;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
@@ -22,6 +23,7 @@ final readonly class Catalog
         private iterable $owners,
         private Bundles $bundles,
         private Fragments $fragments,
+        private Hosts $hosts,
     ) {
     }
 
@@ -36,7 +38,21 @@ final readonly class Catalog
             $fields[$field->name] = $field;
         }
 
+        foreach ($this->hosts->zones() as $zone) {
+            $fields += array_column(self::at($fields, $zone), null, 'name');
+        }
+
         return $fields;
+    }
+
+    /**
+     * @param array<array-key, Field> $fields
+     *
+     * @return list<Field>
+     */
+    public static function at(array $fields, string $zone): array
+    {
+        return array_values(array_map(static fn (Field $field): Field => $field->at($zone), array_filter($fields, static fn (Field $field): bool => $field->zoned)));
     }
 
     /** @return array<string, non-empty-list<Field>> */

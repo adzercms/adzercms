@@ -10,6 +10,7 @@ use AdzerCMS\Contracts\Setting\Rule;
 use AdzerCMS\Contracts\Setting\Type;
 use AdzerCMS\Contracts\Ui\Scheme;
 use AdzerCMS\Core\Entity\Setting;
+use AdzerCMS\Core\Site\Zones;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
@@ -29,12 +30,15 @@ final class Settings implements ResetInterface
         #[AutowireIterator(Rule::class)]
         private readonly iterable $rules,
         private readonly EventDispatcherInterface $events,
+        private readonly Zones $zones,
     ) {
     }
 
     public function get(string $name): string
     {
-        $value = $this->stored()[$name] ?? '';
+        $stored = $this->stored();
+        $zone = $this->zones->current();
+        $value = (null === $zone ? null : $stored[Field::key($name, $zone)] ?? null) ?? $stored[$name] ?? '';
 
         return str_starts_with($value, self::SECRET) ? $this->secrets->decrypt(substr($value, \strlen(self::SECRET))) : $value;
     }
@@ -118,7 +122,7 @@ final class Settings implements ResetInterface
         }
 
         foreach ($this->rules as $rule) {
-            $refusal = $rule->check($field, $value);
+            $refusal = $rule->check($field->main ?? $field, $value);
             if (null !== $refusal) {
                 return $refusal;
             }

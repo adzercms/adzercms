@@ -325,6 +325,18 @@
         <target>Website is an http:// or https:// address</target>
       </segment>
     </unit>
+    <unit id="organizations.setting.email">
+      <segment>
+        <source>organizations.setting.email</source>
+        <target>Email on the site</target>
+      </segment>
+    </unit>
+    <unit id="organizations.setting.phone">
+      <segment>
+        <source>organizations.setting.phone</source>
+        <target>Phone on the site</target>
+      </segment>
+    </unit>
     <unit id="organizations.setting.phone_masked">
       <segment>
         <source>organizations.setting.phone_masked</source>

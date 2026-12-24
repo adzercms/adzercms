@@ -11,6 +11,7 @@ use AdzerCMS\Contracts\Setting\Type;
 use AdzerCMS\Core\Account\LanguageName;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Site\Hosts;
+use AdzerCMS\Core\Site\Zones;
 use Doctrine\DBAL\Exception as DatabaseFailure;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Console\ConsoleEvents;
@@ -37,6 +38,7 @@ final class Language implements Owner
         private readonly LocaleSwitcher $switcher,
         private readonly Security $security,
         private readonly Hosts $hosts,
+        private readonly Zones $zones,
         #[Autowire(param: 'kernel.enabled_locales')] private readonly array $locales,
         #[Autowire(param: 'kernel.default_locale')] private readonly string $default,
     ) {
@@ -44,7 +46,7 @@ final class Language implements Owner
 
     public function settingFields(): array
     {
-        return [new Field(self::NAME, t('core.setting.language'), Type::Choice, choices: $this->choices(), page: Page::General)];
+        return [new Field(self::NAME, t('core.setting.language'), Type::Choice, choices: $this->choices(), page: Page::General, zoned: true)];
     }
 
     /** @return array<string, LanguageName> */
@@ -62,7 +64,7 @@ final class Language implements Owner
 
     public function of(User $user): string
     {
-        return $this->known($user->getLanguage()) ?? $this->instance();
+        return $this->known($user->getLanguage()) ?? $this->zones->within($user->getZone(), $this->instance(...));
     }
 
     /**

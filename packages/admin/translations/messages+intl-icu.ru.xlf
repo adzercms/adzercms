@@ -235,6 +235,12 @@
         <target>Убрать</target>
       </segment>
     </unit>
+    <unit id="admin.setting.inherited">
+      <segment>
+        <source>admin.setting.inherited</source>
+        <target>Как на основном сайте</target>
+      </segment>
+    </unit>
     <unit id="admin.setting.reset">
       <segment>
         <source>admin.setting.reset</source>

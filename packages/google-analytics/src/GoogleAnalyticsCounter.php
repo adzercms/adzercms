@@ -31,7 +31,7 @@ final readonly class GoogleAnalyticsCounter implements Counter, Guided
 
     public function credentials(): array
     {
-        return [new Field(self::MEASUREMENT, t('googleanalytics.measurement'), required: true)];
+        return [new Field(self::MEASUREMENT, t('googleanalytics.measurement'), required: true, zoned: true)];
     }
 
     public function guide(): array

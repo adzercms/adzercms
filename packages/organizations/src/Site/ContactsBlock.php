@@ -63,8 +63,8 @@ final readonly class ContactsBlock implements Block
         }
 
         $requisites = $operator->getRequisites();
-        $phone = $this->operator->phone((string) $operator->getPhone());
-        $email = (string) $operator->getEmail();
+        $phone = $this->operator->phone($operator);
+        $email = $this->operator->email($operator);
         $site = (string) $operator->getSite();
         $post = (string) $requisites->getDirectorPost();
 
@@ -107,8 +107,8 @@ final readonly class ContactsBlock implements Block
             'legalName' => LegalForm::full($requisites->getName()),
             'taxID' => $requisites->getInn(),
             'address' => (string) $requisites->getAddress(),
-            'telephone' => $this->settings->on(SiteOperator::PHONE_MASKED) ? '' : ($this->operator->phone((string) $operator->getPhone())['text'] ?? ''),
-            'email' => (string) $operator->getEmail(),
+            'telephone' => $this->settings->on(SiteOperator::PHONE_MASKED) ? '' : ($this->operator->phone($operator)['text'] ?? ''),
+            'email' => $this->operator->email($operator),
             'url' => (string) $operator->getSite(),
         ], static fn (string $value): bool => '' !== $value)];
     }

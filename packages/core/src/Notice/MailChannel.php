@@ -53,7 +53,7 @@ final class MailChannel extends ContactChannel implements Owner
             new Field(self::PORT, t('core.setting.mail_port'), section: $section, page: Page::Mail),
             new Field(self::LOGIN, t('core.setting.mail_login'), group: self::ACCOUNT, section: $section, page: Page::Mail),
             new Field(self::PASSWORD, t('core.setting.mail_password'), Type::Secret, group: self::ACCOUNT, section: $section, page: Page::Mail),
-            new Field(self::SENDER, t('core.setting.mail_sender'), Type::Email, section: $section, page: Page::Mail),
+            new Field(self::SENDER, t('core.setting.mail_sender'), Type::Email, section: $section, page: Page::Mail, zoned: true),
             new Field(self::BOUNCE_ADDRESS, t('core.setting.bounce_address'), section: $bounces, page: Page::Mail),
             new Field(self::BOUNCE_HOST, t('core.setting.bounce_host'), section: $bounces, page: Page::Mail),
             new Field(self::BOUNCE_PORT, t('core.setting.mail_port'), section: $bounces, page: Page::Mail),

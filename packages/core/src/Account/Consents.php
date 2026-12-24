@@ -45,9 +45,9 @@ final class Consents implements Owner
     {
         return [
             self::editionsField(),
-            new Field(self::OFFER_URL, t('core.setting.offer_url'), section: self::section(), page: Page::General),
-            new Field(self::PRIVACY_URL, t('core.setting.privacy_url'), section: self::section(), page: Page::General),
-            new Field(self::ADVERTISING_URL, t('core.setting.advertising_url'), section: self::section(), page: Page::General),
+            new Field(self::OFFER_URL, t('core.setting.offer_url'), section: self::section(), page: Page::General, zoned: true),
+            new Field(self::PRIVACY_URL, t('core.setting.privacy_url'), section: self::section(), page: Page::General, zoned: true),
+            new Field(self::ADVERTISING_URL, t('core.setting.advertising_url'), section: self::section(), page: Page::General, zoned: true),
         ];
     }
 

@@ -46,7 +46,7 @@ final readonly class YandexMetrikaCounter implements Counter, Guided
     public function credentials(): array
     {
         return [
-            new Field(self::COUNTER, t('yandexmetrika.counter'), required: true),
+            new Field(self::COUNTER, t('yandexmetrika.counter'), required: true, zoned: true),
             new Field(self::TOKEN, t('yandexmetrika.token'), Type::Secret, group: self::ACCESS),
         ];
     }

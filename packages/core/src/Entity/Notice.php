@@ -8,6 +8,7 @@ use AdzerCMS\Core\Notice\Attachment;
 use AdzerCMS\Core\Notice\Letter;
 use AdzerCMS\Core\Notice\Status;
 use AdzerCMS\Core\Repository\NoticeRepository;
+use AdzerCMS\Core\Site\Hosts;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -66,8 +67,15 @@ class Notice
         private string $recipient,
         #[ORM\Column(type: Types::TEXT)]
         private string $body,
+        #[ORM\Column(length: Hosts::ZONE, nullable: true)]
+        private ?string $zone = null,
     ) {
         $this->createdAt = now();
+    }
+
+    public function getZone(): ?string
+    {
+        return $this->zone;
     }
 
     public function getId(): ?int

@@ -13,7 +13,7 @@ use AdzerCMS\Contracts\Ui\Scheme;
 use AdzerCMS\Core\Account\Theme;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Session\Embedded;
-use AdzerCMS\Core\Site\Hosts;
+use AdzerCMS\Core\Site\Zones;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -49,7 +49,7 @@ final class Brand implements Owner
         private readonly UrlGeneratorInterface $urls,
         private readonly Security $security,
         private readonly RequestStack $requests,
-        private readonly Hosts $hosts,
+        private readonly Zones $zones,
         #[AutowireIterator(Palette::class)]
         iterable $palettes,
     ) {
@@ -59,19 +59,19 @@ final class Brand implements Owner
     public function settingFields(): array
     {
         return [
-            new Field(self::TITLE, t('core.setting.title'), page: Page::Brand),
-            new Field(self::TITLE_ACCENT, t('core.setting.title_accent'), page: Page::Brand),
-            new Field(self::TITLE_ENDING, t('core.setting.title_ending'), page: Page::Brand),
+            new Field(self::TITLE, t('core.setting.title'), page: Page::Brand, zoned: true),
+            new Field(self::TITLE_ACCENT, t('core.setting.title_accent'), page: Page::Brand, zoned: true),
+            new Field(self::TITLE_ENDING, t('core.setting.title_ending'), page: Page::Brand, zoned: true),
             self::logoField(),
             self::darkLogoField(),
-            new Field(self::LOGO_TITLE, t('core.setting.logo_title'), Type::Toggle, page: Page::Brand),
+            new Field(self::LOGO_TITLE, t('core.setting.logo_title'), Type::Toggle, page: Page::Brand, zoned: true),
             self::iconField(),
             new Field(self::THEME, t('core.setting.theme'), Type::Choice, choices: self::themes(), page: Page::Brand),
             new Field(self::LAYOUT, t('core.setting.layout'), Type::Choice, choices: self::choices(Layout::cases()), page: Page::Brand),
             ...null === $this->palette ? [] : [self::colorField($this->palette)],
-            new Field(self::FOOTER, t('core.setting.footer'), Type::Markup, page: Page::Brand),
+            new Field(self::FOOTER, t('core.setting.footer'), Type::Markup, page: Page::Brand, zoned: true),
             new Field(self::SINCE, t('core.setting.since'), Type::Decimal, page: Page::Brand),
-            new Field(self::CABINET_URL, t('core.setting.cabinet_url'), Type::Url, page: Page::Brand),
+            new Field(self::CABINET_URL, t('core.setting.cabinet_url'), Type::Url, page: Page::Brand, zoned: true),
         ];
     }
 
@@ -85,7 +85,7 @@ final class Brand implements Owner
     {
         $title = $this->settings->get(self::TITLE);
 
-        return '' === $title ? $this->hosts->name() : $title;
+        return '' === $title ? $this->zones->name() : $title;
     }
 
     public function titleEnding(): string
@@ -221,17 +221,17 @@ final class Brand implements Owner
 
     private static function logoField(): Field
     {
-        return new Field(self::LOGO, t('core.setting.logo'), Type::Image, page: Page::Brand);
+        return new Field(self::LOGO, t('core.setting.logo'), Type::Image, page: Page::Brand, zoned: true);
     }
 
     private static function darkLogoField(): Field
     {
-        return new Field(self::LOGO_DARK, t('core.setting.logo_dark'), Type::Image, page: Page::Brand);
+        return new Field(self::LOGO_DARK, t('core.setting.logo_dark'), Type::Image, page: Page::Brand, zoned: true);
     }
 
     private static function iconField(): Field
     {
-        return new Field(self::ICON, t('core.setting.icon'), Type::Image, page: Page::Brand);
+        return new Field(self::ICON, t('core.setting.icon'), Type::Image, page: Page::Brand, zoned: true);
     }
 
     private static function colorField(Palette $palette): Field

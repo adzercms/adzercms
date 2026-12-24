@@ -109,6 +109,12 @@
         <target>{code, plural, =403 {Access denied} =404 {Page not found} =410 {Page removed} =429 {Too many requests, try again later} other {Request failed}}</target>
       </segment>
     </unit>
+    <unit id="theme.field.inherited">
+      <segment>
+        <source>theme.field.inherited</source>
+        <target>As on the main site: {value}</target>
+      </segment>
+    </unit>
     <unit id="theme.field.unset">
       <segment>
         <source>theme.field.unset</source>

@@ -109,6 +109,12 @@
         <target>{code, plural, =403 {Доступ закрыт} =404 {Страница не найдена} =410 {Страница удалена} =429 {Слишком много запросов, повторите позже} other {Запрос не выполнен}}</target>
       </segment>
     </unit>
+    <unit id="theme.field.inherited">
+      <segment>
+        <source>theme.field.inherited</source>
+        <target>Как на основном сайте: {value}</target>
+      </segment>
+    </unit>
     <unit id="theme.field.unset">
       <segment>
         <source>theme.field.unset</source>

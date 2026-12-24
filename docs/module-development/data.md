@@ -75,6 +75,7 @@ Most of the methods belong to `AdzerCMS\Core\Setting\Settings` and take the name
 - `choices:` takes the options by their keys: `choices: ['list' => t('hours.view.list'), 'table' => t('hours.view.table')]`. If the options come from the database, pass a function that returns them. Don't ask the database in `settingFields()` itself: `vendor/bin/adzercms-check` calls this method without a database
 - `section: t('hours.section.schedule')` puts a heading above the field. Fields with the same heading stand together
 - `page: Page::Brand` moves the field from the page of your module to a common page of settings, in this case to Branding. The other pages are `General`, `Mail` and `Extensions` of [`AdzerCMS\Contracts\Setting\Page`](../../packages/contracts/src/Setting/Page.php)
+- `zoned: true` gives the field a value of its own on every address from [`SITE_ZONES`](../installation.md#environment). `get()` returns the value of the address the visitor is on, and the value of the main site while that one is empty. Passwords and keys are the same for all the addresses, so `Type::Secret` doesn't take this mark
 - Keep the label short, so that it fits one line of a column: the name of the setting, then the unit after a comma, such as "Price of a visit, ₽"
 - If the administrator has to get a key on another site, implement `AdzerCMS\Contracts\Setting\Guided`. Its `guide()` method returns the steps, and the site shows them above the fields
 - Anyone can open a picture of a setting by its address, so don't accept scans of documents this way

@@ -8,6 +8,7 @@ use AdzerCMS\Core\Setting\Brand;
 use AdzerCMS\Core\Setting\Images;
 use AdzerCMS\Core\Setting\Settings;
 use AdzerCMS\Core\Site\Hosts;
+use AdzerCMS\Core\Site\Zones;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -15,6 +16,7 @@ use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Routing\RequestContext;
 
 final class BrandTest extends SchemaTestCase
 {
@@ -37,7 +39,7 @@ final class BrandTest extends SchemaTestCase
             self::service(UrlGeneratorInterface::class),
             self::service(Security::class),
             self::service(RequestStack::class),
-            new Hosts($site, 'https://my.example.org'),
+            new Zones(new Hosts($site, 'https://my.example.org'), new RequestContext()),
             [],
         );
         self::assertSame($host, $brand->title());

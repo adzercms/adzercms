@@ -13,6 +13,8 @@
     <div class="subnav-page">
         <h2>{{ label|trans }}</h2>
 
+        {% if zones %}{% include '@Theme/_tabs.html.twig' with {tabs: zones} only %}{% endif %}
+
         {% if guide %}
             <div class="section">
                 <div class="section-head"><h3>{{ 'admin.settings.guide'|trans }}</h3></div>
@@ -30,14 +32,14 @@
             {{ refusal.stale(refusals) }}
             <form method="post" enctype="multipart/form-data">
                 {{ csrf_field() }}{{ opened_field(stored) }}
-                {% include '@Admin/admin/_setting_fields.html.twig' with {sections: sections, values: values} %}
+                {% include '@Admin/admin/_setting_fields.html.twig' with {sections: sections, values: values, inherited: inherited} %}
                 {% if sections|filter(block => block.fields)|length %}
                     <button type="submit">{{ 'core.action.save'|trans }}</button>
                 {% endif %}
             </form>
         {% endif %}
 
-        {% for part in fragments(place) %}{% include part.template with part.context only %}{% endfor %}
+        {% for part in place ? fragments(place) : [] %}{% include part.template with part.context only %}{% endfor %}
     </div>
 </div>
 {% endblock %}

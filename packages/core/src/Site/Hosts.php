@@ -100,9 +100,15 @@ final readonly class Hosts
         return null === $this->site || null !== $this->zone($host);
     }
 
-    public function name(): string
+    public function name(?string $zone = null): string
     {
-        return Hostname::unicode(($this->site ?? $this->default)->getHost());
+        return Hostname::unicode(($this->zones[$zone ?? ''] ?? $this->site ?? $this->default)->getHost());
+    }
+
+    /** @return list<string> */
+    public function zones(): array
+    {
+        return array_keys($this->zones);
     }
 
     public function target(?string $role, RequestContext $current): ?RequestContext

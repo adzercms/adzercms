@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Core\Tests\Site;
 
+use AdzerCMS\Contracts\Setting\Field;
+use AdzerCMS\Contracts\Setting\Type;
 use AdzerCMS\Core\Account\Registration;
+use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Notice\CoreEvent;
 use AdzerCMS\Core\Notice\Notifier;
 use AdzerCMS\Core\Seo\Indexing;
+use AdzerCMS\Core\Setting\Brand;
+use AdzerCMS\Core\Setting\Language;
 use AdzerCMS\Core\Site\Hosts;
 use AdzerCMS\Core\Site\Zones;
 use AdzerCMS\Core\Tests\Accounts;
@@ -17,7 +22,10 @@ use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Core\Tests\SplitHosts;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+
+use function Symfony\Component\Translation\t;
 
 final class ZonesTest extends SchemaTestCase
 {
@@ -66,6 +74,57 @@ final class ZonesTest extends SchemaTestCase
         }
 
         self::assertSame([self::ZONE, self::CABINET, self::CABINET], $linked);
+    }
+
+    #[Group('ACMS-CORE-1319')]
+    #[Group('ACMS-UI-0203')]
+    public function testSettingOfZoneReplacesTheMainOneInItsZoneAndAnEmptyOneGivesItBack(): void
+    {
+        $zones = self::service(Zones::class);
+        $brand = self::service(Brand::class);
+        $titles = static fn (): array => [$brand->title(), $zones->within('en', $brand->title(...))];
+        self::assertSame(['site.localhost', 'en.localhost'], $titles(), 'a site without a name goes by the host of the zone');
+
+        $save = self::command('adzercms:setting');
+        self::assertSame(Command::SUCCESS, $save->execute(['name' => Brand::TITLE, 'value' => 'Мост']));
+        self::assertSame(['Мост', 'Мост'], $titles());
+
+        self::assertSame(Command::SUCCESS, $save->execute(['name' => Field::key(Brand::TITLE, 'en'), 'value' => 'Bridge']));
+        self::assertSame(['Мост', 'Bridge'], $titles());
+
+        self::assertSame(Command::SUCCESS, $save->execute(['name' => Field::key(Brand::TITLE, 'en'), 'value' => '']));
+        self::assertSame(['Мост', 'Мост'], $titles());
+
+        self::assertSame(Command::INVALID, $save->execute(['name' => Field::key(Brand::THEME, 'en'), 'value' => 'dark']), 'a field without the mark has one value for the site');
+    }
+
+    #[Group('ACMS-CORE-1319')]
+    public function testCredentialsAreTheSameInEveryZone(): void
+    {
+        $this->expectException(\LogicException::class);
+
+        new Field('fixture.token', t('Token'), Type::Secret, zoned: true);
+    }
+
+    #[Group('ACMS-CORE-1094')]
+    #[Group('ACMS-CORE-1317')]
+    public function testZoneSpeaksItsLanguageToVisitorsAndToThoseWhoRegisteredThere(): void
+    {
+        $this->configure([Language::NAME => 'ru', Field::key(Language::NAME, 'en') => 'en']);
+
+        $spoken = [];
+        foreach ([self::SITE, self::ZONE] as $host) {
+            $this->client->request('GET', $host.'/guide', server: ['HTTP_ACCEPT_LANGUAGE' => 'de']);
+            $spoken[] = $this->client->getRequest()->getLocale();
+        }
+        self::assertSame(['ru', 'en'], $spoken);
+
+        $language = self::service(Language::class);
+        self::assertSame(['en', 'ru', 'ru'], [
+            $language->of((new User())->setZone('en')),
+            $language->of(new User()),
+            $language->of((new User())->setZone('en')->setLanguage('ru')),
+        ]);
     }
 
     /** @return iterable<string, array{string}> */

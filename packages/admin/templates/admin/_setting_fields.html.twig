@@ -7,7 +7,9 @@
         {% for field in block.fields %}
             {% set id = 'setting-' ~ field.name %}
             {% set stored = field.name in block.stored %}
-            {% embed '@Theme/_field_row.html.twig' with {name: 'value[' ~ field.name ~ ']', value: values[field.name]} %}
+            {% set main = inherited[field.name]|default('') %}
+            {% set borrowed = field.type.picture and not stored and main %}
+            {% embed '@Theme/_field_row.html.twig' with {name: 'value[' ~ field.name ~ ']', value: values[field.name], inherited: main} %}
                 {% block control %}
                     {% if field.type == constant(type ~ 'Container') %}
                         {% include '@Theme/_file.html.twig' with {id: id, name: name, accept: '.p12,.pfx'} only %}
@@ -17,7 +19,7 @@
                 {% endblock %}
 
                 {% block extra %}
-                    {% if field.type == constant(type ~ 'Container') or stored %}
+                    {% if field.type == constant(type ~ 'Container') or stored or borrowed %}
                         <div class="field-extra">
                             {% if field.type == constant(type ~ 'Container') %}
                                 <label>{{ 'admin.setting.container_password'|trans }}
@@ -25,9 +27,11 @@
                                 </label>
                             {% endif %}
 
-                            {% if field.type.picture and stored %}
-                                {% include '@Theme/_preview.html.twig' with {src: path('setting_image', {name: field.name}), schemes: field.type == constant(type ~ 'Image')} only %}
+                            {% if field.type.picture and (stored or borrowed) %}
+                                {% include '@Theme/_preview.html.twig' with {src: path('setting_image', {name: borrowed ? field.main.name : field.name}), schemes: field.type == constant(type ~ 'Image')} only %}
                             {% endif %}
+
+                            {% if borrowed %}<span class="muted">{{ 'admin.setting.inherited'|trans }}</span>{% endif %}
 
                             {% if stored %}
                                 <button type="submit" class="secondary small" name="drop[{{ field.name }}]" value="1" formnovalidate>{{ (field.type == constant(type ~ 'Palette') ? 'admin.setting.reset' : 'admin.setting.drop')|trans }}</button>

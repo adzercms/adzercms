@@ -25,10 +25,20 @@ final readonly class Field
         public ?Page $page = null,
         public array $schemes = [],
         public array $fields = [],
+        public bool $zoned = false,
+        public ?self $main = null,
     ) {
         if ((Type::Rows === $type) === ([] === $fields) || [] !== array_filter($fields, static fn (Field $field): bool => !$field->type->cell())) {
             throw new \LogicException(\sprintf('setting key %s: only a group of rows declares fields, each of a single value type', $name));
         }
+        if ($zoned && (null !== $group || Type::Secret === $type || Type::Container === $type)) {
+            throw new \LogicException(\sprintf('setting key %s: credentials are the same in every zone of the site', $name));
+        }
+    }
+
+    public static function key(string $name, string $zone): string
+    {
+        return $name.'@'.$zone;
     }
 
     /** @return array<array-key, TranslatableInterface> */
@@ -50,6 +60,22 @@ final readonly class Field
             $this->page,
             $this->schemes,
             $this->fields,
+            $this->zoned,
+        );
+    }
+
+    public function at(string $zone): self
+    {
+        return new self(
+            self::key($this->name, $zone),
+            $this->label,
+            $this->type,
+            choices: $this->choices,
+            section: $this->section,
+            page: $this->page,
+            schemes: $this->schemes,
+            fields: $this->fields,
+            main: $this,
         );
     }
 

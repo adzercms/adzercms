@@ -13,6 +13,7 @@ use AdzerCMS\Contracts\Ui\Fragment;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Notice\Channels;
 use AdzerCMS\Core\Setting\Catalog;
+use AdzerCMS\Core\Site\Hosts;
 use AdzerCMS\Core\Ui\Back;
 use AdzerCMS\Core\Ui\Fragment as Ui;
 use AdzerCMS\Core\Ui\StaleGuard;
@@ -31,12 +32,14 @@ use function Symfony\Component\Translation\t;
 final class SettingsController extends AbstractController
 {
     private const CREDENTIALS = 'credentials/';
+    private const ZONE = 'zone';
 
     public function __construct(
         private readonly Catalog $catalog,
         private readonly SettingPages $pages,
         private readonly SettingForm $form,
         private readonly Channels $channels,
+        private readonly Hosts $hosts,
     ) {
     }
 
@@ -124,7 +127,19 @@ final class SettingsController extends AbstractController
      */
     private function page(Request $request, array $fields, TranslatableInterface $label, array $guide, array $menu, string $route, array $params, string $place): Response
     {
-        $saved = $request->isMethod('POST') ? $this->form->save($place, $fields, $request, $route, $params) : null;
+        $zone = $request->query->getString(self::ZONE);
+        $zones = $this->zones($fields, $route, $params, $zone);
+        $record = $place;
+        if ('' !== $zone) {
+            if (!\in_array($zone, array_column($zones, 'zone'), true)) {
+                throw $this->createNotFoundException();
+            }
+            $fields = Catalog::at($fields, $zone);
+            $params[self::ZONE] = $zone;
+            $record = Field::key($place, $zone);
+        }
+
+        $saved = $request->isMethod('POST') ? $this->form->save($record, $fields, $request, $route, $params) : null;
         if (\is_bool($saved)) {
             if ($saved) {
                 $this->addFlash('success', t('admin.settings.saved'));
@@ -140,12 +155,35 @@ final class SettingsController extends AbstractController
         return $this->render('@Admin/admin/settings.html.twig', [
             'menu' => $menu,
             'label' => $label,
-            'guide' => $guide,
-            'stored' => $this->form->stored($place, SettingForm::own($fields)),
+            'zones' => $zones,
+            'guide' => '' === $zone ? $guide : [],
+            'stored' => $this->form->stored($record, SettingForm::own($fields)),
             'refusals' => null === $saved ? [] : StaleGuard::fields($saved),
             'values' => $this->form->values($fields, $request->request->all('value')),
+            'inherited' => $this->form->inherited($fields),
             'sections' => $this->form->sections($fields),
-            'place' => $place,
+            'place' => '' === $zone ? $place : null,
         ], new Response(status: null === $saved ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY));
+    }
+
+    /**
+     * @param list<Field>           $fields
+     * @param array<string, string> $params
+     *
+     * @return list<array{zone: string, label: string, href: string, active: bool}>
+     */
+    private function zones(array $fields, string $route, array $params, string $current): array
+    {
+        $zones = $this->hosts->zones();
+        if ([] === $zones || !array_any($fields, static fn (Field $field): bool => $field->zoned)) {
+            return [];
+        }
+
+        return array_map(fn (string $zone): array => [
+            'zone' => $zone,
+            'label' => $this->hosts->name($zone),
+            'href' => $this->generateUrl($route, '' === $zone ? $params : $params + [self::ZONE => $zone]),
+            'active' => $zone === $current,
+        ], ['', ...$zones]);
     }
 }

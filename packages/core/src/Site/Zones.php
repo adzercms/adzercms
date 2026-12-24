@@ -18,6 +18,11 @@ final readonly class Zones
         return $this->hosts->zone($this->context->getHost());
     }
 
+    public function name(): string
+    {
+        return $this->hosts->name($this->current());
+    }
+
     #[AsTwigFunction('zone_address')]
     public function address(): string
     {

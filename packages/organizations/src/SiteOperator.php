@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Organizations;
 
+use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Owner;
+use AdzerCMS\Contracts\Setting\Rule;
 use AdzerCMS\Contracts\Setting\Type;
 use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Setting\Settings;
@@ -15,8 +17,10 @@ use Twig\Attribute\AsTwigFunction;
 
 use function Symfony\Component\Translation\t;
 
-final readonly class SiteOperator implements Owner
+final readonly class SiteOperator implements Owner, Rule
 {
+    public const PHONE = 'organizations.phone';
+    public const EMAIL = 'organizations.email';
     public const PHONE_MASKED = 'organizations.phone_masked';
     private const SHOWN_DIGITS = 4;
     private const HIDDEN = '·';
@@ -27,12 +31,26 @@ final readonly class SiteOperator implements Owner
 
     public function settingFields(): array
     {
-        return [new Field(self::PHONE_MASKED, t('organizations.setting.phone_masked'), Type::Toggle)];
+        return [
+            new Field(self::PHONE, t('organizations.setting.phone'), zoned: true),
+            new Field(self::EMAIL, t('organizations.setting.email'), Type::Email, zoned: true),
+            new Field(self::PHONE_MASKED, t('organizations.setting.phone_masked'), Type::Toggle),
+        ];
+    }
+
+    public function check(Field $field, string $value): ?Refusal
+    {
+        return self::PHONE === $field->name && null === ContactKind::Phone->normalize($value) ? new Refusal(t('organizations.refusal.phone')) : null;
     }
 
     public function organization(): ?Organization
     {
         return $this->organizations->ofOperator(true)[0] ?? null;
+    }
+
+    public function email(Organization $operator): string
+    {
+        return $this->settings->get(self::EMAIL) ?: (string) $operator->getEmail();
     }
 
     /** @return array{name: string, phone: array{text: string, href: string, mask?: string}|null}|null */
@@ -41,12 +59,13 @@ final readonly class SiteOperator implements Owner
     {
         $operator = $this->organization();
 
-        return null === $operator ? null : ['name' => $operator->getRequisites()->getName(), 'phone' => $this->phone((string) $operator->getPhone())];
+        return null === $operator ? null : ['name' => $operator->getRequisites()->getName(), 'phone' => $this->phone($operator)];
     }
 
     /** @return array{text: string, href: string, mask?: string}|null */
-    public function phone(string $phone): ?array
+    public function phone(Organization $operator): ?array
     {
+        $phone = ContactKind::Phone->normalize($this->settings->get(self::PHONE)) ?? (string) $operator->getPhone();
         if ('' === $phone) {
             return null;
         }

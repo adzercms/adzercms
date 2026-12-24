@@ -15,6 +15,7 @@ use AdzerCMS\Core\Notice\QuietHours;
 use AdzerCMS\Core\Setting\Catalog;
 use AdzerCMS\Core\Setting\Keychain;
 use AdzerCMS\Core\Setting\Settings;
+use AdzerCMS\Core\Site\Hosts;
 use AdzerCMS\Core\Tests\Browser;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\Notice\Fixture\Relay\RelayGateway;
@@ -228,7 +229,7 @@ final class SettingCommandTest extends SchemaTestCase
 
         $this->expectExceptionObject(new \LogicException('setting key shop.title is declared by two owners'));
 
-        (new Catalog([new Shop(), $twin], new Bundles([]), new Fragments([])))->fields();
+        (new Catalog([new Shop(), $twin], new Bundles([]), new Fragments([]), new Hosts(null, 'https://example.org')))->fields();
     }
 
     #[Group('ACMS-CORE-1164')]
@@ -243,6 +244,6 @@ final class SettingCommandTest extends SchemaTestCase
 
         $this->expectExceptionObject(new \LogicException('setting key shop.gallery: a photo cell of a group of rows belongs to page block types'));
 
-        (new Catalog([$gallery], new Bundles([]), new Fragments([])))->fields();
+        (new Catalog([$gallery], new Bundles([]), new Fragments([]), new Hosts(null, 'https://example.org')))->fields();
     }
 }

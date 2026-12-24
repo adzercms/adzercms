@@ -235,6 +235,12 @@
         <target>Remove</target>
       </segment>
     </unit>
+    <unit id="admin.setting.inherited">
+      <segment>
+        <source>admin.setting.inherited</source>
+        <target>As on the main site</target>
+      </segment>
+    </unit>
     <unit id="admin.setting.reset">
       <segment>
         <source>admin.setting.reset</source>

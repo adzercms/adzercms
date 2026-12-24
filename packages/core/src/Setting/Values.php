@@ -27,7 +27,8 @@ final class Values
         $picked = Type::Palette === $field->type ? self::picked($field, $value) : null;
 
         return match (true) {
-            Type::Secret === $field->type => '',
+            Type::Secret === $field->type,
+            '' === $value && null !== $field->main && Type::Rows !== $field->type => '',
             Type::Toggle === $field->type => (Toggle::tryFrom($value) ?? Toggle::Off)->value,
             Type::Rows === $field->type => [
                 ...array_values(array_filter(self::entries($field, $value), static fn (array $row): bool => '' !== implode('', $row))),

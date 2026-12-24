@@ -26,7 +26,7 @@ final class SettingImageController
     ) {
     }
 
-    #[Route('/setting/{name}', name: 'setting_image', requirements: ['name' => '[a-z0-9_.]+'], defaults: [Hosts::ROLE => Hosts::SHARED], methods: ['GET'])]
+    #[Route('/setting/{name}', name: 'setting_image', requirements: ['name' => '[a-z0-9_.@-]+'], defaults: [Hosts::ROLE => Hosts::SHARED], methods: ['GET'])]
     public function __invoke(string $name, Request $request): BinaryFileResponse
     {
         $field = $this->catalog->fields()[$name] ?? null;
