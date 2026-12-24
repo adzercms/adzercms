@@ -138,6 +138,13 @@ Functions for templates:
 
 For the best-selling products `product.popular` is `true`: this is how the catalog knows where to put the "Popular" mark.
 
+### Make a page of your own for a product
+
+If your module opens its own page for a product, such as a page of reviews, these services will help:
+
+- `Trail::product($product, $beyond)` returns the breadcrumbs: the shop, the categories, the product. Pass your page as `$beyond`, a list of links with `name` and an absolute `url`. Show the result with the `@Theme/_crumbs.html.twig` template
+- `Orders::purchased($user, $product)` tells whether the user has bought the product. An order counts once it's paid or done and until it's cancelled
+
 ## Product photos
 
 `PhotoDisplay` lets you show processed photos on the site instead of the original ones, for example with a watermark. The original files stay on the server.

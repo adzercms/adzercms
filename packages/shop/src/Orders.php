@@ -13,6 +13,8 @@ use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Core\Ui\Table;
 use AdzerCMS\Shop\Entity\Order;
+use AdzerCMS\Shop\Entity\OrderItem;
+use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Payment\Cancellation;
 use AdzerCMS\Shop\Payment\PaymentWays;
 use Doctrine\DBAL\LockMode;
@@ -29,6 +31,7 @@ use function Symfony\Component\Translation\t;
 final readonly class Orders
 {
     public const SLICE = 'slice';
+    public const string SOLD = 'o.status <> :cancelled AND (o.paid = TRUE OR o.status = :done)';
 
     public function __construct(
         private EntityManagerInterface $em,
@@ -40,6 +43,29 @@ final readonly class Orders
         private LocaleSwitcher $switcher,
         private ManagerRegistry $managers,
     ) {
+    }
+
+    /** @return array{cancelled: string, done: string} */
+    public static function sold(): array
+    {
+        return ['cancelled' => OrderStatus::Cancelled->value, 'done' => OrderStatus::Done->value];
+    }
+
+    public function purchased(User $buyer, Product $product): bool
+    {
+        $query = $this->em->createQueryBuilder()
+            ->select('1')
+            ->from(OrderItem::class, 'i')
+            ->join('i.order', 'o')
+            ->where('o.buyer = :buyer', 'i.product = :product', self::SOLD)
+            ->setParameter('buyer', $buyer)
+            ->setParameter('product', $product)
+            ->setMaxResults(1);
+        foreach (self::sold() as $name => $status) {
+            $query->setParameter($name, $status);
+        }
+
+        return [] !== $query->getQuery()->getScalarResult();
     }
 
     /** @return array<string, int> */

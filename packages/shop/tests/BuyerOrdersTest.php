@@ -12,6 +12,7 @@ use AdzerCMS\Payments\PaymentStatus;
 use AdzerCMS\Payments\Tests\Fixture\Till;
 use AdzerCMS\Shop\Controller\Admin\OrderController;
 use AdzerCMS\Shop\Entity\Order;
+use AdzerCMS\Shop\Orders;
 use AdzerCMS\Shop\OrderStatus;
 use AdzerCMS\Shop\Payment\OnReceiptWay;
 use AdzerCMS\Shop\Receipt;
@@ -49,6 +50,28 @@ final class BuyerOrdersTest extends ShopTestCase
             ['/shop/order/'.$second->getKey(), '/shop/order/'.$first->getKey()],
             $page->filter('tbody tr')->each(static fn (Crawler $row): ?string => $row->attr('data-href')),
         );
+    }
+
+    #[Group('ACMS-SHOP-0191')]
+    #[TestWith([OrderStatus::New, true, true])]
+    #[TestWith([OrderStatus::Done, false, true])]
+    #[TestWith([OrderStatus::New, false, false])]
+    #[TestWith([OrderStatus::Cancelled, true, false])]
+    public function testProductIsPurchasedByAPaidOrDoneOrder(OrderStatus $status, bool $paid, bool $purchased): void
+    {
+        $shelf = $this->category('Посуда');
+        [$mug, $plate] = [$this->product($shelf, 'Кружка', '450'), $this->product($shelf, 'Тарелка', '450')];
+        [$buyer, $other] = [$this->record('79990000021'), $this->record('79990000022')];
+        $order = $this->order($buyer);
+        $order->hold($mug, 'Кружка', null, '450.00', 1);
+        if ($paid) {
+            $order->settle();
+        }
+        $order->stage($status);
+        $this->em->flush();
+        $orders = self::service(Orders::class);
+
+        self::assertSame([$purchased, false, false], [$orders->purchased($buyer, $mug), $orders->purchased($buyer, $plate), $orders->purchased($other, $mug)]);
     }
 
     #[Group('ACMS-SHOP-0182')]
