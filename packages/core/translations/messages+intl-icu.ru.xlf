@@ -595,10 +595,22 @@
         <target>Раздел</target>
       </segment>
     </unit>
+    <unit id="core.journal.column.number">
+      <segment>
+        <source>core.journal.column.number</source>
+        <target>Раз за день</target>
+      </segment>
+    </unit>
     <unit id="core.journal.column.record">
       <segment>
         <source>core.journal.column.record</source>
         <target>Запись</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.column.sign">
+      <segment>
+        <source>core.journal.column.sign</source>
+        <target>Что замечено</target>
       </segment>
     </unit>
     <unit id="core.journal.column.user">
@@ -631,6 +643,12 @@
         <target>Изменений нет</target>
       </segment>
     </unit>
+    <unit id="core.journal.guest">
+      <segment>
+        <source>core.journal.guest</source>
+        <target>Гость</target>
+      </segment>
+    </unit>
     <unit id="core.journal.removed">
       <segment>
         <source>core.journal.removed</source>
@@ -655,10 +673,22 @@
         <target>Значение</target>
       </segment>
     </unit>
+    <unit id="core.journal.sign.addresses">
+      <segment>
+        <source>core.journal.sign.addresses</source>
+        <target>Входы с разных IP-адресов</target>
+      </segment>
+    </unit>
     <unit id="core.journal.translation">
       <segment>
         <source>core.journal.translation</source>
         <target>{field}, {language}</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.unsuspicious">
+      <segment>
+        <source>core.journal.unsuspicious</source>
+        <target>Подозрительного не замечено</target>
       </segment>
     </unit>
     <unit id="core.journal.user">
@@ -1793,6 +1823,12 @@
       <segment>
         <source>core.setting.journal_keep_days</source>
         <target>Хранить журнал изменений, дней</target>
+      </segment>
+    </unit>
+    <unit id="core.setting.journal_login_addresses">
+      <segment>
+        <source>core.setting.journal_login_addresses</source>
+        <target>Норма IP-адресов входа, в день</target>
       </segment>
     </unit>
     <unit id="core.setting.language">

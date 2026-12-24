@@ -8,6 +8,7 @@ use AdzerCMS\Core\Account\ConsentKind;
 use AdzerCMS\Core\Account\Consents;
 use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Account\ContactOutcome;
+use AdzerCMS\Core\Account\DisposableMail;
 use AdzerCMS\Core\Account\LoginNames;
 use AdzerCMS\Core\Account\Status;
 use AdzerCMS\Core\Confirmation\ConfirmationService;
@@ -23,10 +24,12 @@ use AdzerCMS\Core\Tests\Account\Fixture\OpenPolicy;
 use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\Delivery;
+use AdzerCMS\Core\Tests\HttpAnswers;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Core\Ui\PublicForm;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Twig\Environment;
 
@@ -186,6 +189,40 @@ final class RegistrationTest extends SchemaTestCase
 
         self::assertSame(ContactOutcome::Sent, $service->requestRegistration(self::PHONE));
         self::assertCount(3, self::service(NoticeRepository::class)->findAll());
+    }
+
+    #[Group('ACMS-CORE-1356')]
+    #[Group('ACMS-CORE-1357')]
+    #[Group('ACMS-US-0001')]
+    #[Group('ACMS-US-0002')]
+    public function testDisposableMailIsRefusedByTheLoadedList(): void
+    {
+        self::service(OpenPolicy::class)->registration = true;
+        $user = $this->record(self::PHONE);
+        $this->record('79990000001', 'known@trash.example');
+        $service = self::service(ConfirmationService::class);
+        self::assertSame(ContactOutcome::Sent, $service->requestRegistration('early@trash.example'), 'nothing is refused without the list');
+
+        $lists = [DisposableMail::DOMAINS => "city.example\ntrash.example\n", DisposableMail::SUFFIXES => "// names of others\nexample\n*.wild.example\ncity.example\n"];
+        self::service(HttpAnswers::class)->respond(static fn (string $method, string $url): MockResponse => new MockResponse($lists[$url]));
+        self::command('adzercms:disposable-mail')->execute([]);
+        self::service(HttpAnswers::class)->respond(new MockResponse('<html>'));
+        try {
+            self::command('adzercms:disposable-mail')->execute([]);
+            self::fail('a page without domains passed for the list');
+        } catch (\UnexpectedValueException) {
+        }
+
+        foreach (['one@trash.example', 'two@sub.Trash.example', 'known@trash.example'] as $mail) {
+            self::assertSame(ContactOutcome::Disposable, $service->requestRegistration($mail), $mail);
+        }
+        self::assertSame(ContactOutcome::Disposable, $service->requestContact($user, 'one@trash.example'));
+        foreach (['one@nottrash.example', 'two@shop.city.example'] as $mail) {
+            self::assertSame(ContactOutcome::Sent, $service->requestRegistration($mail), $mail);
+        }
+
+        $page = $this->client->submit($this->client->request('GET', '/register')->filter('form[method="post"]')->form(), ['contact' => 'one@trash.example']);
+        self::assertSame(self::phrase('cabinet.contact.disposable'), trim($page->filter('.flash-error')->text()));
     }
 
     #[Group('ACMS-CORE-1196')]

@@ -115,6 +115,12 @@
         <target>Сменится на {contact} {until, date, ::yMMddjmm}</target>
       </segment>
     </unit>
+    <unit id="cabinet.contact.disposable">
+      <segment>
+        <source>cabinet.contact.disposable</source>
+        <target>Одноразовая почта не подходит, укажите постоянную</target>
+      </segment>
+    </unit>
     <unit id="cabinet.contact.email_confirmed">
       <segment>
         <source>cabinet.contact.email_confirmed</source>

@@ -6,6 +6,8 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- "Suspicious" tab of the Journal section: the days when one user signed in from more IP addresses than the norm set on the General page of the settings. A module adds rows of its own there by the `Watch` interface of `adzercms/core`, as `LoginWatch` does
+- Refusal of disposable email in `adzercms/core`: an address of a disposable service isn't accepted at registration and as a new address of a user, `adzercms:disposable-mail` updates the list of such services every day. `ContactOutcome` has a new case, `Disposable`: a cabinet module of your own answers it with a message
 - Latest orders on the home page of the account area in `adzercms/shop`: the photo, the products, the total and the state of each, "Pay" for an order that waits for its payment, a way to the shop for a buyer without orders. A module adds its part to an order there by the `OrderCards` interface
 - Notices to administrators in `adzercms/support`: every administrator hears of a new ticket and of the first message of the user after an answer. Every morning `adzercms:digest` sends them the tickets without an answer and the deeds of other modules, and nothing when nothing waits
 - Table of the items OPOTOPO refused in `adzercms/opotopo`: the settings page of the module shows the name of the item with a link to its page and the reason, the staff digest leads there. A catalog of a module names its items by the `ItemPages` interface, without it the table shows the number of the item

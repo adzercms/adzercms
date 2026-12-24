@@ -8,6 +8,7 @@ use AdzerCMS\Contracts\Ui\CabinetEntry;
 use AdzerCMS\Core\Account\ContactConfirmed;
 use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Account\ContactOutcome;
+use AdzerCMS\Core\Account\DisposableMail;
 use AdzerCMS\Core\Account\Password;
 use AdzerCMS\Core\Account\Registration;
 use AdzerCMS\Core\Account\RegistrationLink;
@@ -40,6 +41,7 @@ final readonly class ConfirmationService
         private Confirmations $secrets,
         private Notifier $notifier,
         private Registration $registration,
+        private DisposableMail $disposable,
         #[AutowireIterator(RegistrationLink::class)]
         private iterable $registrationLinks,
         private UserPasswordHasherInterface $hasher,
@@ -90,6 +92,9 @@ final readonly class ConfirmationService
         $contact = $kind->normalize($contact);
         if (null === $contact || !$this->notifier->reachable($kind)) {
             return ContactOutcome::Unavailable;
+        }
+        if ($this->refused($kind, $contact)) {
+            return ContactOutcome::Disposable;
         }
 
         $token = $this->secrets->link(Purpose::Registration, null, $contact);
@@ -443,9 +448,15 @@ final readonly class ConfirmationService
         return match (true) {
             null === $contact => ContactOutcome::Malformed,
             !$this->notifier->reachable($kind) => ContactOutcome::Unreachable,
+            $this->refused($kind, $contact) => ContactOutcome::Disposable,
             null !== $this->byContact($kind, $contact) => ContactOutcome::Known,
             default => $contact,
         };
+    }
+
+    private function refused(ContactKind $kind, string $contact): bool
+    {
+        return ContactKind::Email === $kind && $this->disposable->covers($contact);
     }
 
     private function byContact(ContactKind $kind, string $contact): ?User

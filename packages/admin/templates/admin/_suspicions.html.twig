@@ -1,0 +1,24 @@
+{% set names = logins(rows|map(row => row.user)) %}
+{% embed '@Theme/_table.html.twig' %}
+    {% block row %}
+        <tr>
+            <td>{{ 'core.moment.day'|trans({at: row.day}) }}</td>
+            <td>{{ row.sign|trans }}</td>
+            <td>
+                {%- if row.user -%}
+                    {% include '@Theme/_user.html.twig' with {user: row.user, name: names[row.user.id]} only %}
+                {%- else -%}
+                    {{ 'core.journal.guest'|trans }}
+                {%- endif -%}
+            </td>
+            <td class="{{ table.aside('record') }}">
+                {%- if row.url -%}
+                    <a href="{{ row.url }}">{{ clip(row.record|trans) }}</a>
+                {%- else -%}
+                    {{ cell(row.record) }}
+                {%- endif -%}
+            </td>
+            <td>{{ row.number }}</td>
+        </tr>
+    {% endblock %}
+{% endembed %}

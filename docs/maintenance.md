@@ -118,6 +118,7 @@ To get errors of the jobs by email, add the line `MAILTO=admin@example.com` at t
 | `adzercms:notices` | every 15 minutes | sends notifications that have waited for the end of quiet hours, marks emails that have come back as undelivered |
 | `adzercms:indexnow` | every 10 minutes | tells search engines which pages have changed, if indexing is on |
 | `adzercms:sweep` | daily at 4:15 | removes old records and unneeded files, turns on a new email address of a user after a delay |
+| `adzercms:disposable-mail` | daily at 4:50 | updates the list of disposable email services: nobody can sign up with such an address |
 
 Jobs of modules:
 

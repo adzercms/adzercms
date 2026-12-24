@@ -10,6 +10,7 @@ enum ContactOutcome: string
     case Former = 'former';
     case Owner = 'owner';
     case Denied = 'denied';
+    case Disposable = 'disposable';
     case Known = 'known';
     case TooOften = 'too_often';
     case Unavailable = 'unavailable';

@@ -115,6 +115,12 @@
         <target>Changes to {contact} at {until, date, ::yMMddjmm}</target>
       </segment>
     </unit>
+    <unit id="cabinet.contact.disposable">
+      <segment>
+        <source>cabinet.contact.disposable</source>
+        <target>Disposable email is not accepted, enter your permanent address</target>
+      </segment>
+    </unit>
     <unit id="cabinet.contact.email_confirmed">
       <segment>
         <source>cabinet.contact.email_confirmed</source>

@@ -49,6 +49,7 @@ final class RegistrationController extends AbstractController
                 default => match ($this->confirmations->requestRegistration($contact)) {
                     ContactOutcome::Sent => null,
                     ContactOutcome::TooOften => t('core.confirmation.too_often'),
+                    ContactOutcome::Disposable => t('cabinet.contact.disposable'),
                     default => t('cabinet.register.unavailable'),
                 },
             };

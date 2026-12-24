@@ -45,7 +45,7 @@ return static function (ContainerConfigurator $container): void {
     $services->load('AdzerCMS\\Core\\Command\\', '../src/Command/');
     $services->load('AdzerCMS\\Core\\Confirmation\\', '../src/Confirmation/');
     $services->load('AdzerCMS\\Core\\Controller\\', '../src/Controller/');
-    $services->load('AdzerCMS\\Core\\Journal\\', '../src/Journal/')->exclude('../src/Journal/{JournalRow,Subject}.php');
+    $services->load('AdzerCMS\\Core\\Journal\\', '../src/Journal/')->exclude('../src/Journal/{JournalRow,Subject,Suspicion}.php');
     $services->load('AdzerCMS\\Core\\Login\\', '../src/Login/');
     $services->alias(Redirects::class, Authorizations::class);
     $services->load('AdzerCMS\\Core\\Moderation\\', '../src/Moderation/')->exclude('../src/Moderation/DecisionNotice.php');

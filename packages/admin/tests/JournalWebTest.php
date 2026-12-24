@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Admin\Tests;
 
+use AdzerCMS\Core\Account\LoginNames;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Entity\JournalEntry;
+use AdzerCMS\Core\Entity\Login;
 use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Journal\LoginWatch;
 use AdzerCMS\Core\Journal\Retention;
 use AdzerCMS\Core\Repository\JournalEntryRepository;
 use AdzerCMS\Core\Tests\Accounts;
@@ -106,6 +109,47 @@ final class JournalWebTest extends SchemaTestCase
         $sweep = self::command('adzercms:sweep');
         $sweep->execute([]);
         self::assertSame(0, self::service(JournalEntryRepository::class)->count([]));
+    }
+
+    #[Group('ACMS-CORE-1358')]
+    #[Group('ACMS-CORE-1359')]
+    #[Group('ACMS-US-0111')]
+    public function testDaysOfLoginsFromManyAddressesStandInTheSuspiciousTab(): void
+    {
+        [$shared, $moving] = [$this->record('79990000010'), $this->record('79990000011')];
+        $visits = [
+            '2026-11-01' => [[$shared, [1, 2, 3, 4]]],
+            '2026-12-19' => [[$moving, [1, 2]]],
+            '2026-12-20' => [[$shared, [1, 2, 2, 3]], [$moving, [3]]],
+        ];
+        foreach ($visits as $day => $users) {
+            self::mockTime($day.' 12:00');
+            foreach ($users as [$user, $hosts]) {
+                foreach ($hosts as $host) {
+                    $this->em->persist(new Login($user, null, null, '192.0.2.'.$host));
+                }
+            }
+            $this->em->flush();
+        }
+        $row = static fn (string $day, User $user, int $number): array => [
+            self::phrase('core.moment.day', ['at' => new \DateTimeImmutable($day)]),
+            self::phrase('core.journal.sign.addresses'),
+            self::service(LoginNames::class)->of($user),
+            '—',
+            (string) $number,
+        ];
+
+        foreach ([
+            [2, [$row('2026-12-20', $shared, 3)]],
+            [1, [$row('2026-12-20', $shared, 3), $row('2026-12-19', $moving, 2)]],
+        ] as [$limit, $rows]) {
+            $this->configure([LoginWatch::ADDRESSES => (string) $limit]);
+            $tab = $this->arrive(self::LIST)->filter('.tabs a')->last();
+            self::assertSame(\sprintf('%s (%d)', self::phrase('admin.journal.suspicious'), \count($rows)), trim($tab->text()));
+            self::assertSame($rows, $this->client->click($tab->link())->filter('tbody tr')->each(
+                static fn (Crawler $found): array => $found->filter('td')->each(static fn (Crawler $cell): string => trim($cell->text())),
+            ));
+        }
     }
 
     private function page(User $user): string

@@ -25,6 +25,18 @@
         <target>Users</target>
       </segment>
     </unit>
+    <unit id="admin.journal.changes">
+      <segment>
+        <source>admin.journal.changes</source>
+        <target>Changes</target>
+      </segment>
+    </unit>
+    <unit id="admin.journal.suspicious">
+      <segment>
+        <source>admin.journal.suspicious</source>
+        <target>Suspicious</target>
+      </segment>
+    </unit>
     <unit id="admin.menu.dashboard">
       <segment>
         <source>admin.menu.dashboard</source>

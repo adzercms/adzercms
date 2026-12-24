@@ -80,6 +80,32 @@ final class LoginRepository extends ServiceEntityRepository
         return $builder;
     }
 
+    /** @return list<array{day: \DateTimeImmutable, number: int, user: User}> */
+    public function scattered(\DateTimeImmutable $since, int $limit): array
+    {
+        $rows = $this->getEntityManager()->getConnection()->fetchAllAssociative(
+            <<<'SQL'
+                SELECT user_id, DATE(entered_at) AS day, COUNT(DISTINCT address) AS number
+                FROM login
+                WHERE seen_at >= :since AND entered_at >= :since
+                GROUP BY user_id, DATE(entered_at)
+                HAVING COUNT(DISTINCT address) > :limit
+                SQL,
+            ['since' => $since, 'limit' => $limit],
+            ['since' => Types::DATETIME_IMMUTABLE, 'limit' => Types::INTEGER],
+        );
+        $users = [];
+        foreach ($this->getEntityManager()->getRepository(User::class)->findBy(['id' => array_column($rows, 'user_id')]) as $user) {
+            $users[(int) $user->getId()] = $user;
+        }
+
+        return array_map(static fn (array $row): array => [
+            'day' => new \DateTimeImmutable((string) $row['day']),
+            'number' => (int) $row['number'],
+            'user' => $users[(int) $row['user_id']],
+        ], $rows);
+    }
+
     public function end(User $user, string $handle): int
     {
         return $this->ending()
