@@ -258,8 +258,11 @@ class Order
         $quantities = [];
         foreach ($this->items as $item) {
             $purchase = $item->getPurchaseId();
+            if (null === $purchase) {
+                continue;
+            }
             $part = min($item->getQuantity(), $returned[$purchase] ?? 0);
-            if (null === $purchase || 0 === $part) {
+            if (0 === $part) {
                 continue;
             }
             $returned[$purchase] -= $part;
