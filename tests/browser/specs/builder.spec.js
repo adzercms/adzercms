@@ -1577,7 +1577,7 @@ test.describe('a page of the site', () => {
             }
             const [{ key, pictures }] = JSON.parse(stored.elements);
             drawings.push(pictures);
-            return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ html: `<section><div data-element="${key}"><ul class="site-free-strip" data-strip>${pictures.map(({ name }) => `<li><img src="${dot}" alt=""><p>${name}</p></li>`).join('')}</ul></div></section>` }) });
+            return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ html: `<section><div data-element="${key}"><ul class="gallery-strip" data-strip>${pictures.map(({ name }) => `<li><img src="${dot}" alt=""><p>${name}</p></li>`).join('')}</ul></div></section>` }) });
         });
 
         const head = await still(ready.first());
