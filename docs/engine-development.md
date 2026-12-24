@@ -2,92 +2,141 @@
 
 English | [Русский](engine-development.ru.md)
 
-The rules the engine's own code and tests follow. To build a module of your own, see [Writing a module](module-development.md).
+This guide is for those who change the code of AdzerCMS itself and send pull requests. If you need a new feature only on your own site, you don't have to change the engine: write [a module of your own](module-development.md).
 
 ## Getting started
 
-```sh
-git clone https://github.com/adzercms/adzercms.git
-cd adzercms
-composer install
-git config core.hooksPath .githooks
-```
+1. Clone the repository and turn the git hooks on:
 
-The root holds the development application: it takes all the packages and runs the tests and checks. It's set up like any site: the environment and the administrator as in [Installation](installation.md#environment), the database with `bin/console doctrine:migrations:migrate`.
+   ```sh
+   git clone https://github.com/adzercms/adzercms.git
+   cd adzercms
+   composer install
+   git config core.hooksPath .githooks
+   ```
 
-The tests need an empty database of their own, its address goes into `.env.test.local`: `DATABASE_URL=...`. All suites share the database, and each run recreates the schema. `vendor/bin/adzercms-suites` runs the named suites, or all of them, side by side, [each in a database of its own](installation.md#git-and-updates).
+2. The root of the repository holds a ready site with all the modules connected. Create a database for this site, write the settings into `.env.local` as described in [Environment](installation.md#environment), and create the tables:
 
-```sh
-bin/phpunit --testsuite Core
-vendor/bin/adzercms-suites Core Theme
-vendor/bin/adzercms-check
-```
+   ```sh
+   bin/console doctrine:migrations:migrate
+   ```
+
+3. Create an administrator and open the site as in [Installation](installation.md#new-site).
+4. For the tests create a second, empty database and write its address into `.env.test.local`, into the `DATABASE_URL=...` line. Don't put the database of the site here: the tests delete all tables before every run.
+5. Run the tests and checks:
+
+   ```sh
+   bin/phpunit --testsuite Core
+   vendor/bin/adzercms-suites Core Theme
+   vendor/bin/adzercms-check
+   ```
+
+   The first command runs the tests of one package, the second one runs several packages at the same time, [each with a database of its own](installation.md#check-updates-with-tests). Without names the second command runs all the tests. The third one checks code style, types, migrations, templates and translations.
 
 ## Monorepository
 
-- Every package lives in `packages/<name>/`: code goes in `src/` under the namespace `AdzerCMS\<Name>\`, tests under `AdzerCMS\<Name>\Tests\`. Other directories follow [Package layout](module-development.md#package-layout).
-- `contracts` is a `library` versioned by SemVer, `morphology` and its dictionary `morphology-ru` are libraries too, `core` is a `symfony-bundle`, `skeleton` is the project template. Every other package is an `adzercms-module`.
-- The development application takes the packages from `packages/*` as from a path repository.
-- All `symfony/*` packages stay on one LTS version, set by `extra.symfony.require`.
-- `composer install` and `composer update` put the JavaScript libraries from each package's `importmap.php` into `assets/vendor/`, along with the files of these libraries that aren't scripts, listed in `importmap-files.php`.
-- A release is a SemVer tag `v<version>` on `main`, shared by all packages. In `extra.branch-alias`, the `main` branch of each package is aliased to `<major>.<minor>.x-dev` of the next release.
-- Each package is published to its own read-only repository `adzercms/<name>` and to Packagist. For a new package, both are set up on the first push to `main` that includes it.
+The code of all packages is kept in one repository, in the `packages/<name>/` directories. The classes of a package are in `src/`, their namespace is `AdzerCMS\<Name>\`. The namespace of the tests is `AdzerCMS\<Name>\Tests\`. What the other directories hold is written in [Package layout](module-development.md#package-layout).
+
+Almost all packages are modules that can be connected to a site or disconnected from it. The other packages:
+
+- `core` — the core, a site doesn't work without it
+- `contracts` — the interfaces the core uses to call modules
+- `morphology` and `morphology-ru` — a library that inflects Russian words, and its dictionary
+- `skeleton` — the template of a new site
+
+If you change dependencies:
+
+- All Symfony packages stay on one LTS version, it is set in `extra.symfony.require`
+- Add a JavaScript library to the `importmap.php` file of your package. `composer install` downloads it into `assets/vendor/`. If the library needs other files as well, such as `.wasm`, list them in `importmap-files.php`
+
+A new version comes out for all packages at once: the `main` branch gets a `v<version>` tag. After that each package is published by itself in a separate repository `adzercms/<name>` and on Packagist. For a new package the repository is created when the package gets into `main`. `extra.branch-alias` in `composer.json` of a package holds the next version: `<major>.<minor>.x-dev`.
 
 ## Core and modules
 
-- The core handles the module registry, accounts and sign-in, settings and secrets, and notifications. Everything else is done by modules: site features are feature modules, replaceable parts and external services are kind modules.
-- The core's kinds are listed in `AdzerCMS\Contracts\Module\CoreKind`. The admin, the cabinet, the theme, the site design and PDF documents take one module each; sign-in through a service, SMS sending, messenger bots, captcha, analytics counters, ad platforms and feature modules take a list. A feature module can declare kinds of its own in its package: `payments` declares acquiring, `realtime` declares the real-time update server.
-- The core talks to a module only through interfaces. It knows nothing about the module's implementation, entities or routes, and the core's templates and queries contain no module fields. A module hands over finished page fragments and cell values; an empty fragment isn't shown.
-- A module's entities live in its own tables with the module prefix and can reference core records and each other.
-- The core holds a module by reference, and the module gets a core service through a closure: a direct reference back would turn the container into a cycle.
-- An instance builds only the enabled modules: the services and commands of the rest aren't in its container. Values a module needs live in its classes; the core configuration holds no module parameters.
-- A service implementing a contract interface is registered by autoconfiguration. The core bundle tags the interfaces of `adzercms/contracts`; an interface from a module package carries `#[AutoconfigureTag]` in that package's `src/`.
-- When an action or operation can't go ahead, it refuses with `AdzerCMS\Contracts\Refusal`, which carries a reason for the person and a route with parameters where the reason can be fixed. Operations don't refuse with strings, and pages follow the refusal's route instead of parsing the reason text.
-- Templates of a kind with one enabled module are also available under the kind key: `@Theme`, `@Admin`, `@Cabinet`. Other modules reach these templates by the kind key, not by the package of a particular module.
-- A feature module's page renders only its own content. The frame, navigation and UI components come from the theme by template name, and the page doesn't repeat their markup.
+The core is responsible for sign-in and accounts, settings, notifications and connecting modules. Everything else is done by modules. There are two sorts of them:
+
+- A feature module adds something new: a shop, invoices, support. A site can have any number of such modules
+- A kind module is responsible for one thing and can be replaced by another module of the same kind. For example, you can connect another theme instead of the standard one, or send SMS through SMSPilot or MTS Marketolog. All kinds are listed in `AdzerCMS\Contracts\Module\CoreKind`. A feature module can add a kind of its own: `payments` has added the "payment service" kind, which is why T-Bank and YooKassa are separate modules
+
+The main rule: a site owner can disconnect any module, and the site has to go on working. For this:
+
+- Don't mention a module in the code of the core. The core knows only an interface from `contracts` and calls all modules that implement it. Templates and queries of the core must not contain fields and tables of modules
+- For the core to find your class, it's enough to implement the interface. If you declare an interface in a module yourself, add the `#[AutoconfigureTag]` attribute to it
+- Start the tables of a module with the name of the module. They can refer to tables of the core, such as the user, but tables of the core can't refer to a module
+- Keep values that only the module needs in the classes of the module, not in the configuration of the core
+- To put a template of the theme on a page, write `@Theme` and not the name of the package. The page then opens with any theme. `@Admin` and `@Cabinet` work the same way
+- Don't draw the menu, the header, buttons and tables on a page of a module yourself, include them from the templates of the theme
+- If a module needs a service of the core that itself calls modules, pass this service to the constructor through a closure. Otherwise Symfony reports a circular dependency
+
+When an action can't be done, return an `AdzerCMS\Contracts\Refusal` object. For example, a customer wants to pay an invoice, and the payment service isn't set up. In `Refusal` write the reason and set the page where it can be fixed: the user sees a text with a link. Don't return the reason as a plain string: you can't add a link to a string.
 
 ## Code
 
-- The engine runs on MySQL, MariaDB and PostgreSQL. Queries are written in DQL or with the DBAL query builder. Tables, columns and aliases aren't named with reserved words, and migrations don't specify a collation. The engine opens MySQL and MariaDB sessions in the strict `TRADITIONAL` SQL mode whatever the server mode is, so a value longer than its column fails the write on every database.
-- Migrations follow [Migrations](module-development.md#migrations). A migration belongs to the set of the package that owns the table it changes. Its values are literals, and its version number doesn't repeat a number from another set. A migration is written after the code that needs it.
-- A list loads its rows, module values and nested collections with one query per page, not one query per row.
-- Money is stored as `DECIMAL`, calculated with `bcmath` and displayed with the core's money helpers.
-- The current time comes only from the Symfony Clock: `now()` and `DatePoint` in code, `now()` in templates, the clock's `sleep()` for waiting.
-- Any text a person sees is a key in its package's translation catalog in ICU MessageFormat; English is the fallback. Contracts accept `TranslatableInterface`. Messages for developers, console output and gate texts are in English and aren't translated.
-- A request that changes something sends the CSRF token in the `_token` field. Form field names contain no dots.
-- The Content Security Policy allows only the site's own origin; a module adds its sources through `ContentSource`. Event handlers live in script files and find elements by data attributes. Scripts are ES modules in the package's `public/`, third-party libraries come through the package's `importmap.php`. A file of a library that isn't a script, such as `.wasm`, is listed in the package's `importmap-files.php` — `['<import name>' => ['<path in the npm package>']]` — and its address is `asset('vendor/<npm package>/<path>')`.
-- Files the application creates go to the directory in the `adzercms.files_dir` parameter; the application only reads its code tree.
-- A module keeps the photos of its records through the core `Photos` and puts one into a PDF document by `Photos::dataUri()`; a file whose name changes with its content goes out as `ImmutableFileResponse`.
-- A console command takes a text or a secret only through stdin behind its own flag, never as an argument.
-- A scheduled job exits with a non-zero code only when it fails itself. It reports the state of external objects in its output.
-- A service that collects answers or entities for the duration of a request implements `ResetInterface`.
+### Database
+
+- A site can work on MySQL, MariaDB or PostgreSQL. For a query to run on all three, write it in DQL or with the DBAL query builder. Don't use words reserved in SQL, such as `order` or `group`, as names of tables, columns and aliases
+- Check the length of values in the form. If a value doesn't fit into a column, any of the three databases returns an error instead of cutting the value
+- On a page with a list, load the data with one query for the whole page. A separate query for each row slows the page down when there are many rows
+- Keep money in `DECIMAL` columns and calculate it with the `bcmath` functions: `float` numbers lose cents in rounding. There are ready functions of the core to display sums
+- Put a migration into the package that owns the table. The version number of a migration must not repeat a number in another package. Don't use constants and classes of the engine in a migration, write the values themselves: a class will change later, but the migration has to work as before. The other rules are in [Migrations](module-development.md#migrations)
+
+### Texts and pages
+
+- Keep all the text a site user sees in the translation files of the package, in English and Russian, in the ICU MessageFormat. Write console messages and errors for developers in English, they don't need a translation
+- Add a hidden `_token` field to every form that changes something. It protects from a CSRF attack, when another site sends the form on behalf of your user. Don't use dots in field names: PHP replaces them with underscores
+- The browser is forbidden to load scripts, fonts and other files from other domains. If you can't do without another domain, as with a captcha, allow this domain in the module through `ContentSource`
+- Write JavaScript in files in `public/` of the package, not in attributes such as `onclick`: the browser doesn't run those. Find the elements you need by `data-*` attributes
+- To get the address of a library file such as `.wasm`, write `asset('vendor/<npm package>/<path>')`, and add the file itself to `importmap-files.php`: `['<import name>' => ['<path in the npm package>']]`
+
+### Time, files and the console
+
+- Get the current time through Symfony Clock: `now()` or `DatePoint` in PHP, `now()` in a template. A test can then set any date. For a pause use `sleep()` of the Clock
+- Save the files the site creates in the directory from the `adzercms.files_dir` parameter. A file can't be written next to the code on a server
+- Save photos through `Photos`. To put a photo into a PDF, call `Photos::dataUri()`. If the name of a file changes together with its content, send the file with `ImmutableFileResponse`: the browser remembers it and doesn't load it again
+- Pass passwords and keys to a command through stdin. Command arguments are visible in the process list and stay in the console history
+- If a scheduled job has done its work, it has to exit with the code `0`, even if another service has reported a problem. Write about the problem in the output. An error code means that the job itself has broken
+- If a service remembers data for the time of a request, implement `ResetInterface`, so that the data of one visitor doesn't get into the request of another
 
 ## Gates
 
-The pre-commit hook runs the same gates as an instance does (see [Git and updates](installation.md#git-and-updates)), including the check that the current time never bypasses the Symfony Clock. On top of that, it blocks a commit when:
+Before every commit the hook checks the changed files the same way as on [any site](installation.md#set-up-the-hooks): code style, migrations, templates, translations and secrets. In the repository of the engine the hook also rejects a commit in two more cases:
 
-- `README.md` or a file in `docs/` changes without its `*.ru.md` translation;
-- of two files that are identical in `HEAD` — one in `packages/skeleton/` and one at the same path in the root — only one changes.
+- You have changed `README.md` or a file in `docs/` and haven't changed the `*.ru.md` translation
+- You have changed a file that has an exact copy in `packages/skeleton/` and haven't changed the copy. Both the engine and every new site need these files
 
-`vendor/bin/adzercms-check` checks the whole tree: code style, PHPStan at the level from `phpstan.dist.neon`, the current time taken from the Symfony Clock, migrations without DDL strings and application classes, XLIFF, ICU, Twig, and each package's catalog keys and dependencies. A PHPStan finding is fixed in the code, not with `ignore` or a baseline. [CI](../.github/workflows/ci.yml) runs the checks and every test suite on MySQL, MariaDB and PostgreSQL with every supported PHP version on each push to `main` and in each pull request.
+`vendor/bin/adzercms-check` checks the whole repository at once. If PHPStan has found an error, fix the code: `ignore` and a baseline aren't used in the project.
+
+When you send a pull request, [CI](../.github/workflows/ci.yml) runs all the checks and tests on MySQL, MariaDB and PostgreSQL and on all supported versions of PHP.
 
 ## Tests
 
-- A test suite is a package, named after its module key; all suites are the `<testsuite>` entries of `phpunit.dist.xml`. Without `--testsuite` only the default suite runs, and `--list-suites` shows only that one. So run the suite of the changed package and the suites of the packages that use it by name.
-- A suite selects its modules as described in [Tests](module-development.md#tests) for a module; other kinds stay empty.
-- If a test's expectation relies on a module's field, column, data or message, the test lives in that module's package. A test of the core or of a feature module must pass with any module of a kind; the kind module it needs is a fixture of the test environment: `tests/services.php` of the feature module's package, and for the core tests `config/services_test.php` in the root and the fixture bundles of the core tests.
-- Each test runs in a transaction that is rolled back afterwards, so tests don't rely on record ids. The core's migrations test runs the migrations on an empty database and compares the schema with the metadata.
-- Core test helpers: `SchemaTestCase` is the base for database tests, and its `reread()` reloads an entity written by a request; the traits `Browser` (form token, sign-in, a second browser, fragments, form submission, list cells, tiles, toasts, file uploads), `Container` (typed services, parameters, commands, translated phrases), `Queries` (`assertListingKeepsItsQueries()` against N+1), `Configuration` (instance settings), `Delivery` (sent emails and messages), `Accounts` (accounts); `HttpAnswers` feeds external service responses to `MockHttpClient`.
-- A stub of an external system answers the way the live system does, refusals included.
-- The day of a scenario is set by the clock's `mockTime()` with a moment string in the PHP time zone.
-- The screen crawl in `tests/browser/` walks through the admin and the cabinet of a live instance on narrow and wide screens: `tests/browser/run.sh` with an operator's `ADZERCMS_URL`, `ADZERCMS_LOGIN` and `ADZERCMS_PASSWORD`. A page fails on a broken layout, an error response, a console error or a duplicate `id`. The crawl never submits forms that change anything.
+Every package has its own test suite, named after the module. All suites are listed in `phpunit.dist.xml`. When you have changed a package, run its tests and the tests of the packages that depend on it. Always give the name of the suite: without `--testsuite` PHPUnit runs only the tests of the core.
 
-Pitfalls:
+How to write tests:
 
-- A service can be replaced only once, and before the container first touches it.
-- `KernelBrowser` boots a new kernel between requests, so a replaced service and an entity fetched earlier are lost. Keep the kernel with `disableReboot()` or take the record from the container of the current request.
-- A Doctrine listener mustn't depend on services a test replaces: the first flush creates it.
-- Symfony CssSelector doesn't understand `:has()`.
-- A list fragment is requested with the fragment header: the page itself only renders a placeholder for it.
-- Emails are counted for the last request only: following a redirect resets the count.
-- If a PHPStan finding disappears after clearing `tmpDir`, it was a stale cache: delete `tmpDir`.
+- Put a test into the package it checks. If a test looks for the price of a product on a page, it's a test of the shop, not of the core
+- Don't check the markup of a particular theme in tests of the core and the shop: such a test fails with another theme
+- If a test needs a kind module, such as a payment service, write a simple replacement and connect it in the `packages/<name>/tests/services.php` file, and for tests of the core in `config/services_test.php`. Which modules are enabled in tests is written in [Tests](module-development.md#tests) of the module guide
+- A replacement of an external service has to answer the same way as the real one, errors included. `HttpAnswers` supplies the HTTP answers
+- Don't expect the first record to get the ID `1`. Records are deleted after every test, but the numbering goes on
+- If a test depends on the date, set the date with the `mockTime()` function. Give the time in the PHP time zone
+
+The tests of the core have ready classes:
+
+- `SchemaTestCase` — the base for a test with a database. The `reread()` method reads a record again after a request has changed it
+- `Browser` — signing in, sending forms, uploading files, reading lists and notifications on a page
+- `Container` — services, parameters, commands and translated texts
+- `Queries` — the `assertListingKeepsItsQueries()` method checks that there are no more database queries when a list has more rows
+- `Configuration` — site settings, `Accounts` — accounts, `Delivery` — sent emails and messages
+
+A separate script, `tests/browser/run.sh`, opens all pages of the admin panel and the account area in a browser on a narrow and a wide screen. The script finds broken layout, server errors, errors in the browser console and repeated `id`s. Set the address of the site, the login and the password of an administrator in the `ADZERCMS_URL`, `ADZERCMS_LOGIN` and `ADZERCMS_PASSWORD` variables. The script doesn't send forms that change anything.
+
+If a test behaves strangely:
+
+- A replaced service doesn't work. A service has to be replaced before it is first used, and only once. Between two requests `KernelBrowser` creates the application again, and the replacement is lost: call `disableReboot()`
+- A database record doesn't change after a request. You got the record before the request, and the application has been created again since. Read the record once more
+- A service used by a Doctrine listener can't be replaced. The listener is created at the first save to the database and remembers the real service
+- There is no list on the page. A list is loaded by a separate request, so request it with the fragment header in the test
+- An email has been sent, but the counter shows zero. Emails are counted only for the last request, and going to another page resets the counter
+- A selector with `:has()` finds nothing. Symfony CssSelector doesn't support it
+- A PHPStan error disappears after clearing `tmpDir`. It means the error came from an old cache
