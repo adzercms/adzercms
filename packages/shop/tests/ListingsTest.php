@@ -10,14 +10,19 @@ use AdzerCMS\Opotopo\Tests\Marketplace;
 use AdzerCMS\Shop\Entity\Category;
 use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Entity\Variant;
+use AdzerCMS\Shop\Form\ProductEditor;
+use AdzerCMS\Shop\Form\ProductForm;
 use AdzerCMS\Shop\Listing\Details;
 use AdzerCMS\Shop\Listing\ShopListings;
 use AdzerCMS\Shop\Sale\Offer;
 use AdzerCMS\Shop\Sale\Offers;
+use AdzerCMS\Shop\Sale\Prices;
+use AdzerCMS\Shop\Sale\PriceTag;
 use AdzerCMS\Shop\Sale\Terms;
 use AdzerCMS\Shop\Tests\Fixture\Manual;
 use AdzerCMS\Shop\Tests\Fixture\Passports;
 use AdzerCMS\Shop\Tests\Fixture\Ration;
+use AdzerCMS\Shop\Tests\Stand\Markdown;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Filesystem\Filesystem;
@@ -101,6 +106,35 @@ final class ListingsTest extends ShopTestCase
     }
 
     #[Group('ACMS-US-0038')]
+    #[Group('ACMS-SHOP-0311')]
+    public function testEditSaleAndRemovalOfAProductReachItsListingAtOnce(): void
+    {
+        $shirt = $this->product($this->cups, 'Shirt', null, ['S' => '100', 'L' => '200']);
+        $cup = $this->product($this->cups, 'Cup');
+        $this->product($this->cups, 'Plate');
+        $this->export('created 4, updated 0, unchanged 0, archived 0');
+        $this->export('', 'adzercms:opotopo-changes');
+
+        $editor = self::service(ProductEditor::class);
+        $shirt = $this->reread($shirt);
+        $sold = 'shop-'.$shirt->getId().'.'.$shirt->getVariants()[1]->getId();
+        $rows = [['id' => (string) $shirt->getVariants()[0]->getId(), 'name' => 'S', 'price' => '150']];
+        self::assertSame([], $editor->save(new ProductForm($shirt, $shirt->getCategory(), 'Shirt', '', '', $rows, true)));
+        $this->export('created 0, updated 1, unchanged 0, archived 1', 'adzercms:opotopo-changes');
+        self::assertSame([150], array_column(self::items($this->synced[1]['body']), 'price'));
+        self::assertSame([$this->ads[$sold]], $this->archived);
+
+        self::service(Markdown::class, Markdown::FIRST)->price = static fn (PriceTag $tag): ?string => $cup->getId() === $tag->product ? '240' : null;
+        self::service(Prices::class)->recount();
+        $this->export('created 0, updated 1, unchanged 0, archived 0', 'adzercms:opotopo-changes');
+        self::assertSame([['shop-'.$cup->getId(), 240]], array_map(static fn (array $item): array => [$item['sku'], $item['price']], self::items($this->synced[2]['body'])));
+
+        $editor->remove($this->reread($cup));
+        $this->export('created 0, updated 0, unchanged 0, archived 1', 'adzercms:opotopo-changes');
+        self::assertSame([$this->ads[$sold], $this->ads['shop-'.$cup->getId()]], $this->archived);
+    }
+
+    #[Group('ACMS-US-0038')]
     #[Group('ACMS-SHOP-0280')]
     #[Group('ACMS-SHOP-0283')]
     public function testLongNameAndPhotosBeyondTheLimitOfAListingAreCutOff(): void
@@ -119,10 +153,10 @@ final class ListingsTest extends ShopTestCase
         self::assertSame([str_repeat('Ж', 134).', '.str_repeat('Щ', Variant::NAME)], array_column(self::items($this->synced[0]['body']), 'title'));
     }
 
-    private function export(string $summary): void
+    private function export(string $summary, string $command = 'adzercms:opotopo'): void
     {
-        $job = self::command('adzercms:opotopo');
-        self::assertSame(Command::SUCCESS, $job->execute(['--catalog' => ShopListings::NAME]), $job->getDisplay());
+        $job = self::command($command);
+        self::assertSame(Command::SUCCESS, $job->execute([]), $job->getDisplay());
         self::assertSame($summary, trim($job->getDisplay()));
     }
 

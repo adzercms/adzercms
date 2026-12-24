@@ -196,6 +196,7 @@ Jobs of the modules, if the modules are enabled:
 - `adzercms:builder-projects`, daily at 4:50 — removes unneeded pictures of builder projects and cancels the transfer of a project to another user if that user hasn't accepted the project in time
 - `adzercms:extensions`, daily at 3:20 — refreshes package descriptions in the extension catalog from their Composer repositories
 - `adzercms:opotopo`, hourly at minute 30 — exports products to [OPOTOPO](modules.md#sell-on-opotopo). Run by hand, `--full` sends all products instead of only the changed ones, `--catalog <name>` sends the products of one catalog
+- `adzercms:opotopo-changes`, every minute — sends to OPOTOPO the products of the shop changed since the last run
 
 ## Real-time page updates
 

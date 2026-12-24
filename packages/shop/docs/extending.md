@@ -24,6 +24,7 @@ You can write a module of your own for the `adzercms/shop` shop: add a filter to
 | Add a way to pay | [`Payment\PaymentWay`](#ways-of-payment) |
 | Run your code after an order, a payment or a cancellation | [order events](#order-events) |
 | Add characteristics and files to the listings of products on OPOTOPO | [`Listing\ListingDetails`](#listings-on-opotopo) |
+| Send a new price or stock of your module to OPOTOPO within a minute | [`OffersChanged`](#when-the-price-or-the-stock-changes) |
 
 All classes in the table are in the `AdzerCMS\Shop` namespace.
 
@@ -490,3 +491,17 @@ The method gets up to 100 products at once. Load the data for all of them with o
 - `files` — what the buyer downloads after payment. The key is the position, that is `$offer->key()`, the value is a list of records that implement `AttachmentRecord`. The buyer gets a file under the name it was uploaded with. A product with files becomes one listing where the buyer chooses a variant. Name the files of every variant, a variant without files doesn't get into the listing
 
 If two modules name the same characteristic, the listing gets the value of the module whose service has the higher priority.
+
+### When the price or the stock changes
+
+An edit of a product, a sale and an order with the `stock` module get to OPOTOPO within a minute. But suppose your own module counts the mugs in a warehouse and one of them has just been sold there. The shop doesn't know that, and the listing shows the old quantity for up to an hour, until the site compares all the products with OPOTOPO.
+
+Tell the shop about the change, and the new quantity goes out within a minute. Dispatch the `OffersChanged` event with Symfony's `EventDispatcherInterface`:
+
+```php
+$this->events->dispatch(new OffersChanged([Offer::join($product, $variant)]));
+```
+
+`Offer::join()` takes the product ID and the variant ID, or `null` if the product has no variants. The event takes a list, so name all the positions you've changed at once. Dispatch it after you've written the new value to the database, and if you write in a transaction, then in the same transaction. Otherwise the site may send the old quantity.
+
+You don't need the event after `Prices::recount()`: the shop dispatches it by itself for the products whose price has changed.

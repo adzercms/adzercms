@@ -6,6 +6,7 @@ namespace AdzerCMS\Opotopo\Tests;
 
 use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\SchemaTestCase;
+use AdzerCMS\Opotopo\Changes;
 use AdzerCMS\Opotopo\GitDigest;
 use AdzerCMS\Opotopo\ItemDigest;
 use AdzerCMS\Opotopo\ItemRegistry;
@@ -69,6 +70,43 @@ final class ExportTest extends SchemaTestCase
         self::assertSame('created 0, updated 1, unchanged 1, archived 1', trim($job->getDisplay()));
         self::assertSame(['B-2'], array_column(self::items($this->synced[1]['body']), 'sku'));
         self::assertSame([$this->ads['A-1']], $this->archived);
+    }
+
+    #[Group('ACMS-US-0038')]
+    #[Group('ACMS-OTO-0019')]
+    #[Group('ACMS-OTO-0020')]
+    public function testNotedItemsGoBeforeTheFullExportOnceTheMarketplaceAnswers(): void
+    {
+        self::mockTime();
+        self::shelf()->rows = array_map(
+            static fn (string $sku): array => ['sku' => $sku, 'title' => 'Module', 'price' => '900.00', 'category' => self::CATEGORY],
+            ['a' => 'A-1', 'b' => 'B-2', 'c' => 'C-3', 'd' => 'D-4'],
+        );
+        self::assertSame(Command::SUCCESS, self::command('adzercms:opotopo')->execute([]));
+
+        self::shelf()->rows['a']['title'] = 'Shop module';
+        self::shelf()->rows['c']['title'] = 'Forum module';
+        unset(self::shelf()->rows['b'], self::shelf()->rows['d']);
+        $changes = self::service(Changes::class);
+        $changes->note(ShelfCatalog::NAME, ['a', 'b']);
+        $changes->note(ShelfCatalog::NAME, ['a']);
+        $changes->note('gone', ['a']);
+
+        $this->down = true;
+        self::assertSame(Command::FAILURE, self::command('adzercms:opotopo-changes')->execute([]));
+
+        $this->down = false;
+        $job = self::command('adzercms:opotopo-changes');
+        self::assertSame(Command::SUCCESS, $job->execute([]), $job->getDisplay());
+        self::assertSame('created 0, updated 1, unchanged 0, archived 1', trim($job->getDisplay()));
+        self::assertSame(['A-1'], array_column(self::items($this->synced[1]['body']), 'sku'));
+        self::assertSame([$this->ads['B-2']], $this->archived);
+        self::assertFalse($changes->pending());
+
+        $this->unconfigure(OpotopoSettings::KEY);
+        $changes->note(ShelfCatalog::NAME, ['c']);
+        $this->connect();
+        self::assertFalse($changes->pending(), 'a site without the key keeps no changes');
     }
 
     #[Group('ACMS-US-0038')]

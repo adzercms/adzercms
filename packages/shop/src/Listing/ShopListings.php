@@ -18,10 +18,11 @@ use AdzerCMS\Shop\Sale\Offer;
 use AdzerCMS\Shop\Sale\Offers;
 use Doctrine\ORM\EntityManagerInterface;
 use Opotopo\SellerApi\Catalog\ItemRecord;
+use Opotopo\SellerApi\Catalog\KeyedCatalogSource;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-final readonly class ShopListings implements OpotopoCatalog
+final readonly class ShopListings implements OpotopoCatalog, KeyedCatalogSource
 {
     public const string NAME = 'shop';
     public const int PHOTOS = 10;
@@ -62,7 +63,27 @@ final readonly class ShopListings implements OpotopoCatalog
 
     public function records(): iterable
     {
-        foreach (array_chunk(array_keys($this->products->names()), self::PORTION) as $ids) {
+        return $this->of(array_keys($this->products->names()));
+    }
+
+    /**
+     * @param array<string> $keys
+     *
+     * @return iterable<ItemRecord>
+     */
+    public function recordsOf(array $keys): iterable
+    {
+        return $this->of(array_values(array_unique(array_map(static fn (string $key): int => Offer::ids($key)[0], $keys))));
+    }
+
+    /**
+     * @param list<int> $products
+     *
+     * @return iterable<ItemRecord>
+     */
+    private function of(array $products): iterable
+    {
+        foreach (array_chunk($products, self::PORTION) as $ids) {
             $this->categories->all();
             $products = $this->products->ranked($ids);
             $offers = $this->offers->each($products);

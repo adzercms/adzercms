@@ -9,8 +9,10 @@ use AdzerCMS\Contracts\Module\CoreKind;
 use AdzerCMS\Contracts\Module\Kind;
 use AdzerCMS\Contracts\Module\Module;
 use AdzerCMS\Opotopo\Catalog as OpotopoCatalog;
+use AdzerCMS\Opotopo\OpotopoBundle;
 use AdzerCMS\Pages\Block;
 use AdzerCMS\Realtime\LiveEntities;
+use AdzerCMS\Shop\Listing\ListingChanges;
 use AdzerCMS\Shop\Listing\OrderOnOpotopo;
 use AdzerCMS\Shop\Listing\ShopListings;
 use AdzerCMS\Shop\Listing\ShopOrders;
@@ -30,7 +32,7 @@ final class ShopBundle extends Module
     {
         $container->services()->defaults()->autowire()->autoconfigure()
             ->load('AdzerCMS\\Shop\\', '../src/')
-            ->exclude(['../src/Entity/', '../src/Site/', '../src/ShopBundle.php', '../src/LiveOrders.php', '../src/OrderEntry.php', '../src/OrderEntries.php', '../src/Listing/ShopListings.php', '../src/Listing/ShopOrders.php', '../src/Listing/OrderOnOpotopo.php']);
+            ->exclude(['../src/Entity/', '../src/Site/', '../src/ShopBundle.php', '../src/LiveOrders.php', '../src/OrderEntry.php', '../src/OrderEntries.php', '../src/Listing/ShopListings.php', '../src/Listing/ListingChanges.php', '../src/Listing/ShopOrders.php', '../src/Listing/OrderOnOpotopo.php']);
 
         if (interface_exists(Block::class)) {
             $container->services()->set(ProductsBlock::class)->autowire()->autoconfigure();
@@ -48,6 +50,12 @@ final class ShopBundle extends Module
             $container->services()->set(ShopListings::class)->autowire()->autoconfigure();
             $container->services()->set(ShopOrders::class)->autowire()->autoconfigure();
             $container->services()->set(OrderOnOpotopo::class)->autowire()->autoconfigure();
+        }
+
+        /** @var array<string, class-string> $bundles */
+        $bundles = $builder->getParameter('kernel.bundles');
+        if (\in_array(OpotopoBundle::class, $bundles, true)) {
+            $container->services()->set(ListingChanges::class)->autowire()->autoconfigure();
         }
     }
 }

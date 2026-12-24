@@ -6,8 +6,10 @@ namespace AdzerCMS\Opotopo\Tests\Fixture;
 
 use AdzerCMS\Opotopo\Catalog;
 use AdzerCMS\Opotopo\Records;
+use Opotopo\SellerApi\Catalog\ItemRecord;
+use Opotopo\SellerApi\Catalog\KeyedCatalogSource;
 
-final class ShelfCatalog implements Catalog
+final class ShelfCatalog implements Catalog, KeyedCatalogSource
 {
     public const NAME = 'shelf';
 
@@ -35,7 +37,17 @@ final class ShelfCatalog implements Catalog
 
     public function records(): iterable
     {
-        foreach ($this->rows as $key => $row) {
+        return $this->recordsOf(array_keys($this->rows));
+    }
+
+    /**
+     * @param array<string> $keys
+     *
+     * @return iterable<ItemRecord>
+     */
+    public function recordsOf(array $keys): iterable
+    {
+        foreach (array_intersect_key($this->rows, array_flip($keys)) as $key => $row) {
             yield $this->records->record((string) $key, $row);
         }
     }

@@ -20,6 +20,7 @@
         "doctrine/dbal": "^4.5",
         "doctrine/migrations": "^3.9",
         "doctrine/orm": "^3.7",
+        "psr/event-dispatcher": "^1.0",
         "symfony/dependency-injection": "7.4.*",
         "symfony/event-dispatcher": "7.4.*",
         "symfony/polyfill-php86": "^1.43",

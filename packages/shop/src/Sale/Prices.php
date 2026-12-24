@@ -8,7 +8,9 @@ use AdzerCMS\Core\Seo\SourceChanges;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Entity\Variant;
+use AdzerCMS\Shop\OffersChanged;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
 final readonly class Prices
@@ -18,6 +20,7 @@ final readonly class Prices
         #[AutowireIterator(ProductDiscount::class)]
         private iterable $discounts,
         private EntityManagerInterface $em,
+        private EventDispatcherInterface $events,
     ) {
     }
 
@@ -33,15 +36,31 @@ final readonly class Prices
 
             $prices = $this->discounted(self::tags($products, $variants));
             $changed = 0;
+            $keys = [];
             foreach ($products as $row) {
-                $changed += $this->store($row, $variants[(int) $row['id']] ?? [], $prices) ? 1 : 0;
+                $own = $variants[(int) $row['id']] ?? [];
+                if ($this->store($row, $own, $prices)) {
+                    ++$changed;
+                    array_push($keys, ...self::keys((int) $row['id'], $own));
+                }
             }
-            if ($changed > 0) {
+            if ([] !== $keys) {
                 SourceChanges::touch($this->em, Product::class);
+                $this->events->dispatch(new OffersChanged($keys));
             }
 
             return $changed;
         });
+    }
+
+    /**
+     * @param list<array<string, mixed>> $variants
+     *
+     * @return non-empty-list<string>
+     */
+    private static function keys(int $product, array $variants): array
+    {
+        return [] === $variants ? [Offer::join($product, null)] : array_map(static fn (array $variant): string => Offer::join($product, (int) $variant['id']), $variants);
     }
 
     /**

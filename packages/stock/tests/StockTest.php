@@ -9,6 +9,7 @@ use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Shop\Entity\Category;
 use AdzerCMS\Shop\Entity\Order;
 use AdzerCMS\Shop\Entity\Product;
+use AdzerCMS\Shop\OffersChanged;
 use AdzerCMS\Shop\Orders;
 use AdzerCMS\Shop\OrderStatus;
 use AdzerCMS\Shop\Products;
@@ -21,6 +22,7 @@ use AdzerCMS\Shop\Tests\ShopTestCase;
 use AdzerCMS\Stock\Entity\Level;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 final class StockTest extends ShopTestCase
 {
@@ -28,12 +30,18 @@ final class StockTest extends ShopTestCase
 
     private Category $mugs;
 
+    /** @var list<list<string>> */
+    private array $told = [];
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->configure([ShopSettings::DELIVERY => '1', ShopSettings::ON_RECEIPT => '1']);
         $this->client->setServerParameter('REMOTE_ADDR', '192.0.2.'.random_int(1, 254));
         $this->mugs = $this->category('Mugs');
+        self::service(EventDispatcherInterface::class, 'event_dispatcher')->addListener(OffersChanged::class, function (OffersChanged $event): void {
+            $this->told[] = $event->keys;
+        });
     }
 
     #[Group('ACMS-SHOP-0197')]
@@ -58,6 +66,7 @@ final class StockTest extends ShopTestCase
     #[Group('ACMS-SHOP-0198')]
     #[Group('ACMS-SHOP-0199')]
     #[Group('ACMS-SHOP-0200')]
+    #[Group('ACMS-SHOP-0311')]
     #[Group('ACMS-US-0093')]
     public function testStockLimitsTheCartAndTheLastPieceGoesToOneOrder(): void
     {
@@ -76,6 +85,7 @@ final class StockTest extends ShopTestCase
         $orders = self::service(Orders::class);
         $orders->stage($order, OrderStatus::Cancelled);
         self::assertSame([5, 1], $this->left($level, $last));
+        self::assertSame(array_fill(0, 2, [(string) $mug->getId(), (string) $plate->getId()]), $this->told, 'both the order and its cancellation tell the counted positions');
 
         $this->em->getConnection()->executeStatement('UPDATE stock_level SET quantity = 0 WHERE id = ?', [$last->getId()]);
         self::assertTrue(self::service(Settlement::class)->pay($order, true));
@@ -127,6 +137,7 @@ final class StockTest extends ShopTestCase
 
         $settlement->follow($order, OrderStatus::Cancelled, [$purchase => 3]);
         self::assertSame([1], $this->left($level));
+        self::assertSame(array_fill(0, 3, [(string) $mug->getId()]), $this->told);
     }
 
     #[Group('ACMS-SHOP-0200')]

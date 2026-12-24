@@ -2,7 +2,7 @@
 
 English | [Русский](opotopo.ru.md)
 
-This guide is for module developers. You need it if your module has goods or services with prices, and the owner of the site wants to sell them on the [OPOTOPO](https://opotopo.com/en) marketplace too. You'll write one class, and every item of the module will get a listing on OPOTOPO. Once an hour the site sends the changes: a new price appears in the listing, and the listing of an item that is no longer on sale goes to the archive.
+This guide is for module developers. You need it if your module has goods or services with prices, and the owner of the site wants to sell them on the [OPOTOPO](https://opotopo.com/en) marketplace too. You'll write one class, and every item of the module will get a listing on OPOTOPO. Once an hour the site sends the changes: a new price appears in the listing, and the listing of an item that is no longer on sale goes to the archive. If you need it faster, see [If an hour is too long to wait](#if-an-hour-is-too-long-to-wait).
 
 People order and pay on OPOTOPO, and the seller handles the orders there. If your module has to know about the orders too, see [If the module has to know about orders](#if-the-module-has-to-know-about-orders).
 
@@ -265,6 +265,52 @@ The names for `mapping()` are in [`Catalog.php`](../../packages/opotopo/src/Cata
 - `quantity` in `fields`: how many items you have. Without it OPOTOPO shows one
 
 A ready example is [`packages/extensions/src/ExtensionsListings.php`](../../packages/extensions/src/ExtensionsListings.php). The `extensions` module sells modules for AdzerCMS with it.
+
+## If an hour is too long to wait
+
+Say somebody has rented the only hammer drill in the shop. You mark it as unavailable, but the site sends the changes once an hour, and buyers on OPOTOPO can still order the drill. Your module can tell the site which tool has changed, then the change goes out within a minute.
+
+1. Add a line to `require` in `modules/rent/composer.json` and run `composer update acme/rent`:
+
+   ```json
+   "opotopo/seller-api": "^2.2",
+   ```
+
+2. In `RentListings.php` import `Opotopo\SellerApi\Catalog\KeyedCatalogSource` and add it to the interfaces of the class. This interface has one method, `recordsOf()`. It gets the keys of the changed tools and returns those that are on sale now. If a tool isn't in the answer, the site archives its listing. The loop is the same as in `records()`, so move it to a method of its own, `listed()`:
+
+   ```php
+   final readonly class RentListings implements Catalog, KeyedCatalogSource
+   ```
+
+   ```php
+   public function records(): iterable
+   {
+       return $this->listed(['active' => true]);
+   }
+
+   public function recordsOf(array $keys): iterable
+   {
+       return $this->listed(['active' => true, 'id' => $keys]);
+   }
+
+   /** @param array<string, mixed> $conditions */
+   private function listed(array $conditions): iterable
+   {
+       foreach ($this->tools->findBy($conditions) as $tool) {
+   ```
+
+3. Name the tool in the place where your module saves it. The `AdzerCMS\Opotopo\Changes` service comes through the constructor:
+
+   ```php
+   $this->em->flush();
+   $this->changes->note('rent', [(string) $tool->getId()]);
+   ```
+
+   `note()` takes the name of the list from `name()` and the keys you give to `record()`. Call it after `flush()`: otherwise the site may read the tool before the change is in the database and send the old values. If you save the tool in a transaction, call `note()` in the same transaction.
+
+On a server the [scheduler](../installation.md#scheduler) looks for named items every minute. To send them at once, run `bin/console adzercms:opotopo-changes`. The hourly command still compares all the items: if you forget to name a tool somewhere, OPOTOPO gets the change too, only later.
+
+The products of the `shop` module already go this way. If your module changes their price or stock, see [the guide to extending the shop](../../packages/shop/docs/extending.md#when-the-price-or-the-stock-changes).
 
 ## If the module has to know about orders
 

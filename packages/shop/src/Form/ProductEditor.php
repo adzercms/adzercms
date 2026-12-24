@@ -16,8 +16,12 @@ use AdzerCMS\Shop\Entity\Category;
 use AdzerCMS\Shop\Entity\Photo;
 use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Entity\Variant;
+use AdzerCMS\Shop\OffersChanged;
+use AdzerCMS\Shop\Sale\Offer;
+use AdzerCMS\Shop\Sale\Offers;
 use AdzerCMS\Shop\Sale\Prices;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\EventDispatcher\EventDispatcherInterface;
 
 use function Symfony\Component\Translation\t;
 
@@ -37,6 +41,7 @@ final readonly class ProductEditor
         private RecordLanguages $languages,
         private GuardedSave $saves,
         private Prices $prices,
+        private EventDispatcherInterface $events,
     ) {
     }
 
@@ -98,8 +103,17 @@ final readonly class ProductEditor
 
     public function remove(Product $product): void
     {
-        $this->em->remove($product);
-        $this->em->flush();
+        $keys = self::keys($product);
+        $this->em->wrapInTransaction(function () use ($product, $keys): void {
+            $this->em->remove($product);
+            $this->events->dispatch(new OffersChanged($keys));
+        });
+    }
+
+    /** @return non-empty-list<string> */
+    private static function keys(Product $product): array
+    {
+        return [(string) $product->getId(), ...array_map(static fn (Offer $offer): string => $offer->key(), Offers::positions($product))];
     }
 
     /** @return array<string, array<string, Refusal>> */
@@ -132,9 +146,11 @@ final readonly class ProductEditor
             return $refusals;
         }
 
+        $former = null === $form->product->getId() ? [] : self::keys($form->product);
         $form->product->keep($form->photos->kept);
         $this->sections->save($form, $this->write($form, $form->category, $price, $rows));
         $this->prices->recount($form->product);
+        $this->events->dispatch(new OffersChanged(array_values(array_unique([...self::keys($form->product), ...$former]))));
 
         return [];
     }

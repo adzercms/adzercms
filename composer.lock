@@ -2475,7 +2475,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/stock",
-                "reference": "f3f4689cfff98bbcee8dfda0d329428b553a814c"
+                "reference": "7650a88aac4086bc526f66ea7200dfdcebee8f09"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2487,6 +2487,7 @@
                 "doctrine/orm": "^3.7",
                 "ext-filter": "*",
                 "php": ">=8.4",
+                "psr/event-dispatcher": "^1.0",
                 "symfony/dependency-injection": "7.4.*",
                 "symfony/event-dispatcher": "7.4.*",
                 "symfony/polyfill-php86": "^1.43",
