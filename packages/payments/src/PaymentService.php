@@ -470,6 +470,12 @@ final class PaymentService
         return $amount;
     }
 
+    // ACMS-SHOP-0301
+    public static function share(Payment $payment, string $sum): string
+    {
+        return Money::portion($sum, $payment->getAmount(), self::sum($payment->getItems()));
+    }
+
     /**
      * @param list<Item> $items
      *

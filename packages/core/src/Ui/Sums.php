@@ -24,4 +24,10 @@ final readonly class Sums
     {
         return Money::precise($value, $currency)->trans($this->translator);
     }
+
+    #[AsTwigFilter('currency_sign')]
+    public function sign(string $currency): string
+    {
+        return new CurrencySign($currency)->trans($this->translator);
+    }
 }

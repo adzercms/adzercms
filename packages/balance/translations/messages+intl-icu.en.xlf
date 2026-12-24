@@ -43,16 +43,16 @@
         <target>No operations</target>
       </segment>
     </unit>
-    <unit id="balance.entry.amount">
-      <segment>
-        <source>balance.entry.amount</source>
-        <target>Amount, ₽</target>
-      </segment>
-    </unit>
     <unit id="balance.entry.amount_hint">
       <segment>
         <source>balance.entry.amount_hint</source>
         <target>100 or -50</target>
+      </segment>
+    </unit>
+    <unit id="balance.entry.currency">
+      <segment>
+        <source>balance.entry.currency</source>
+        <target>Currency</target>
       </segment>
     </unit>
     <unit id="balance.entry.done">
@@ -289,6 +289,12 @@
         <target>Add a phone or email to your profile: the receipt goes there</target>
       </segment>
     </unit>
+    <unit id="balance.refusal.currency">
+      <segment>
+        <source>balance.refusal.currency</source>
+        <target>Choose the currency of the balance from the list</target>
+      </segment>
+    </unit>
     <unit id="balance.refusal.entry">
       <segment>
         <source>balance.refusal.entry</source>
@@ -319,6 +325,12 @@
         <target>Choose the type of the operation</target>
       </segment>
     </unit>
+    <unit id="balance.refusal.rate">
+      <segment>
+        <source>balance.refusal.rate</source>
+        <target>The balance can't be topped up in this currency yet: its rate is not known</target>
+      </segment>
+    </unit>
     <unit id="balance.refusal.short">
       <segment>
         <source>balance.refusal.short</source>
@@ -340,7 +352,7 @@
     <unit id="balance.setting.min_amount">
       <segment>
         <source>balance.setting.min_amount</source>
-        <target>Minimum top-up, ₽</target>
+        <target>Minimum top-up</target>
       </segment>
     </unit>
     <unit id="balance.setting.presets">
@@ -371,6 +383,12 @@
       <segment>
         <source>balance.title</source>
         <target>Balance</target>
+      </segment>
+    </unit>
+    <unit id="balance.top_up.charge">
+      <segment>
+        <source>balance.top_up.charge</source>
+        <target>The bank will charge {sum}</target>
       </segment>
     </unit>
     <unit id="balance.top_up.choose">

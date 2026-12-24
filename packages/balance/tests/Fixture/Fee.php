@@ -6,6 +6,7 @@ namespace AdzerCMS\Balance\Tests\Fixture;
 
 use AdzerCMS\Balance\SuggestedTopUp;
 use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Ui\Money;
 
 final readonly class Fee implements SuggestedTopUp
 {
@@ -13,8 +14,8 @@ final readonly class Fee implements SuggestedTopUp
     {
     }
 
-    public function amount(User $user): string
+    public function amount(User $user, string $currency): string
     {
-        return $this->amount;
+        return Money::CURRENCY === $currency ? $this->amount : '0';
     }
 }

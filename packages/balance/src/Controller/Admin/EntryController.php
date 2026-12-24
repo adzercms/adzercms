@@ -33,7 +33,7 @@ final class EntryController extends AbstractController
     #[Route('', name: self::FORM, methods: ['GET'])]
     public function form(User $user): Response
     {
-        return $this->render('@Balance/admin/_entry.html.twig', ['user' => $user, 'forms' => $this->forms->forms()]);
+        return $this->render('@Balance/admin/_entry.html.twig', ['user' => $user, 'forms' => $this->forms->forms($user)]);
     }
 
     #[Route('', name: 'admin_user_entry', methods: ['POST'])]

@@ -22,7 +22,9 @@ document.addEventListener('click', event => {
     const preset = event.target.closest('.amounts button[data-amount]');
     if (preset) {
         const form = preset.closest('form');
-        form.querySelector('input[name="amount"]').value = preset.dataset.amount;
+        const amount = form.querySelector('input[name="amount"]');
+        amount.value = preset.dataset.amount;
+        amount.dispatchEvent(new Event('input', {bubbles: true}));
         form.querySelectorAll('.amounts button').forEach(button => button.classList.toggle('active', button === preset));
         return;
     }
@@ -362,6 +364,29 @@ document.addEventListener('change', event => {
     if (form?.matches('[data-steps]')) {
         showStep(form, form.dataset.stepAt);
     }
+});
+
+const TYPED = 'textarea, input[type="text"]';
+let typed = null;
+
+document.addEventListener('focusin', event => {
+    if (event.target.matches(TYPED)) {
+        typed = event.target;
+    }
+});
+
+document.addEventListener('change', event => {
+    const choice = event.target.closest('select[data-inserts]');
+    if (!choice?.value) {
+        return;
+    }
+
+    const group = choice.closest('[data-places]');
+    const field = group.contains(typed) ? typed : group.querySelector(TYPED);
+    field.setRangeText(choice.value, field.selectionStart, field.selectionEnd, 'end');
+    choice.value = '';
+    field.focus();
+    field.dispatchEvent(new Event('input', {bubbles: true}));
 });
 
 const polling = element => (element?.getAttribute('hx-trigger') ?? '').includes('every');

@@ -43,16 +43,16 @@
         <target>Нет операций</target>
       </segment>
     </unit>
-    <unit id="balance.entry.amount">
-      <segment>
-        <source>balance.entry.amount</source>
-        <target>Сумма, ₽</target>
-      </segment>
-    </unit>
     <unit id="balance.entry.amount_hint">
       <segment>
         <source>balance.entry.amount_hint</source>
         <target>100 или -50</target>
+      </segment>
+    </unit>
+    <unit id="balance.entry.currency">
+      <segment>
+        <source>balance.entry.currency</source>
+        <target>Валюта</target>
       </segment>
     </unit>
     <unit id="balance.entry.done">
@@ -289,6 +289,12 @@
         <target>Укажите телефон или почту в профиле: на них придёт чек</target>
       </segment>
     </unit>
+    <unit id="balance.refusal.currency">
+      <segment>
+        <source>balance.refusal.currency</source>
+        <target>Выберите валюту баланса из списка</target>
+      </segment>
+    </unit>
     <unit id="balance.refusal.entry">
       <segment>
         <source>balance.refusal.entry</source>
@@ -319,6 +325,12 @@
         <target>Выберите тип операции</target>
       </segment>
     </unit>
+    <unit id="balance.refusal.rate">
+      <segment>
+        <source>balance.refusal.rate</source>
+        <target>Пополнить баланс в этой валюте пока нельзя: её курса ещё нет</target>
+      </segment>
+    </unit>
     <unit id="balance.refusal.short">
       <segment>
         <source>balance.refusal.short</source>
@@ -340,7 +352,7 @@
     <unit id="balance.setting.min_amount">
       <segment>
         <source>balance.setting.min_amount</source>
-        <target>Минимум пополнения, ₽</target>
+        <target>Минимум пополнения</target>
       </segment>
     </unit>
     <unit id="balance.setting.presets">
@@ -371,6 +383,12 @@
       <segment>
         <source>balance.title</source>
         <target>Баланс</target>
+      </segment>
+    </unit>
+    <unit id="balance.top_up.charge">
+      <segment>
+        <source>balance.top_up.charge</source>
+        <target>Банк спишет {sum}</target>
       </segment>
     </unit>
     <unit id="balance.top_up.choose">

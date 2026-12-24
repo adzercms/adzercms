@@ -17,7 +17,7 @@ interface OperatorEntry
     public function kinds(): array;
 
     /** @return array{template: string, context: array<string, mixed>} */
-    public function fields(): array;
+    public function fields(User $user): array;
 
     public function enter(User $user, LedgerKind $kind, string $amount, Request $request): TranslatableInterface|Refusal;
 }

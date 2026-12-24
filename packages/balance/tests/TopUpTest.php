@@ -7,15 +7,18 @@ namespace AdzerCMS\Balance\Tests;
 use AdzerCMS\Balance\BalanceAccounts;
 use AdzerCMS\Balance\BalanceEvent;
 use AdzerCMS\Balance\BalanceSettings;
+use AdzerCMS\Balance\Currencies;
 use AdzerCMS\Balance\Ledger;
 use AdzerCMS\Balance\Repository\LedgerEntryRepository;
 use AdzerCMS\Balance\SuggestedTopUp;
 use AdzerCMS\Balance\Tests\Fixture\Fee;
 use AdzerCMS\Balance\TopUps;
+use AdzerCMS\Balance\TopUpSums;
 use AdzerCMS\BankTransfer\BankTransferService;
 use AdzerCMS\Core\Entity\Notice;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Notice\Notifier;
+use AdzerCMS\Core\Setting\Language;
 use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\Delivery;
@@ -170,6 +173,10 @@ final class TopUpTest extends SchemaTestCase
             self::service(Ledger::class),
             self::service(BalanceAccounts::class),
             self::service(BalanceSettings::class),
+            self::service(Currencies::class),
+            self::service(TopUpSums::class),
+            $this->em,
+            self::service(Language::class),
             self::service(Notifier::class),
             self::service(UrlGeneratorInterface::class),
             self::service(Entries::class),

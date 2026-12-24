@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Balance\Ui;
 
 use AdzerCMS\Balance\Controller\Cabinet\BalanceController;
+use AdzerCMS\Balance\Currencies;
 use AdzerCMS\Balance\Operations;
 use AdzerCMS\Balance\Places;
 use AdzerCMS\Balance\TopUps;
@@ -26,6 +27,7 @@ final readonly class CabinetTabs implements Tabs
     public function __construct(
         private UserRepository $users,
         private TopUps $topUps,
+        private Currencies $currencies,
         private PaymentService $payments,
         private Operations $operations,
     ) {
@@ -52,9 +54,13 @@ final readonly class CabinetTabs implements Tabs
             return ['template' => Operations::TEMPLATE, 'context' => $this->operations->listing($request, BalanceController::PAGE, $user, $sticky)];
         }
 
+        $amount = $this->topUps->suggested($user, Money::parse($request->query->getString('amount')));
+
         return ['template' => '@Balance/cabinet/_top_up.html.twig', 'context' => [
             'user' => $user,
-            'amount' => $this->topUps->suggested($user, Money::parse($request->query->getString('amount'))),
+            'closed' => $this->topUps->closed(),
+            'amount' => $amount,
+            'charge' => $this->currencies->native() ? null : $this->topUps->charge($amount),
             'minimum' => $this->topUps->minimum(),
             'presets' => $this->topUps->presets(),
             'methods' => $this->payments->methods(),

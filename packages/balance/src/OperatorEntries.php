@@ -23,11 +23,11 @@ final readonly class OperatorEntries
     }
 
     /** @return list<array{kinds: non-empty-list<LedgerKind>, template: string, context: array<string, mixed>}> */
-    public function forms(): array
+    public function forms(User $user): array
     {
         $forms = [];
         foreach ($this->owners as $owner) {
-            $forms[] = ['kinds' => $owner->kinds()] + $owner->fields();
+            $forms[] = ['kinds' => $owner->kinds()] + $owner->fields($user);
         }
 
         return $forms;

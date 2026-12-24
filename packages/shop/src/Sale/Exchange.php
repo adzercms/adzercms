@@ -25,7 +25,7 @@ final readonly class Exchange
 
         $rate = $this->rate($currency);
 
-        return null === $rate ? null : Money::wholeUp(Money::divide($rubles, $rate));
+        return null === $rate ? null : Money::wholeUp(Money::portion($rubles, '1', $rate, \RoundingMode::PositiveInfinity));
     }
 
     public function rubles(string $currency, string $sum): ?string

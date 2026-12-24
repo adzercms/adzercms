@@ -1,6 +1,9 @@
+{% set currency = balance_currency() %}
 {% set others = fragments(constant('AdzerCMS\\Balance\\Places::TOP_UP_METHODS'), user.id) %}
 {% if methods is empty and others is empty %}
     <p class="muted">{{ 'balance.top_up.unavailable'|trans }}</p>
+{% elseif closed %}
+    <p class="muted">{{ closed.reason|trans }}</p>
 {% else %}
 <form class="pay" method="post" action="{{ path('cabinet_payment_order') }}">
     {{ csrf_field() }}
@@ -15,15 +18,17 @@
         <p class="muted">{{ 'balance.top_up.choose'|trans }}</p>
         <div class="amounts">
             {% for preset in presets %}
-                <button type="button" class="{{ preset == amount ? 'active' }}" data-amount="{{ preset|plain }}">{{ preset|money }}</button>
+                <button type="button" class="{{ preset == amount ? 'active' }}" data-amount="{{ preset|plain }}">{{ preset|money(currency) }}</button>
             {% endfor %}
         </div>
         <p class="muted">{{ 'balance.top_up.own'|trans }}</p>
     {% endif %}
 
-    <label class="money">
-        <input type="number" name="amount" min="{{ minimum|plain }}" step="1" value="{{ amount|plain }}" aria-label="{{ 'balance.column.amount'|trans }}" required>
+    <label class="money" data-sign="{{ currency|currency_sign }}">
+        <input type="number" name="amount" min="{{ minimum|plain }}" step="1" value="{{ amount|plain }}" aria-label="{{ 'balance.column.amount'|trans }}" required
+               {%- if charge is not null %} hx-get="{{ path('cabinet_payment_charge') }}" hx-trigger="input changed delay:300ms" hx-target="#top-up-charge" hx-swap="outerHTML" hx-sync="this:replace"{% endif %}>
     </label>
+    {% if charge is not null %}{% include '@Balance/cabinet/_charge.html.twig' with {charge: charge} only %}{% endif %}
 
     {% for part in fragments(constant('AdzerCMS\\Balance\\Places::TOP_UP_FIELDS'), user.id) %}{% include part.template with part.context only %}{% endfor %}
 
@@ -34,7 +39,7 @@
         {% for part in others %}{% include part.template with part.context|merge({secondary: methods is not empty}) only %}{% endfor %}
     </div>
 
-    <p class="muted">{{ 'balance.top_up.minimum'|trans({minimum: minimum|money}) }}</p>
+    <p class="muted">{{ 'balance.top_up.minimum'|trans({minimum: minimum|money(currency)}) }}</p>
 </form>
 {% endif %}
 

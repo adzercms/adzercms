@@ -11,6 +11,7 @@ use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Contracts\Ui\CabinetEntry;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Notice\Notifier;
+use AdzerCMS\Core\Setting\Language;
 use AdzerCMS\Core\Ui\Entries;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Payments\Entity\Payment;
@@ -19,6 +20,7 @@ use AdzerCMS\Payments\PaymentConfirming;
 use AdzerCMS\Payments\PaymentRevoked;
 use AdzerCMS\Payments\PaymentRevoking;
 use AdzerCMS\Payments\PaymentService;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -37,6 +39,10 @@ final readonly class TopUps
         private Ledger $ledger,
         private BalanceAccounts $accounts,
         private BalanceSettings $settings,
+        private Currencies $currencies,
+        private TopUpSums $sums,
+        private EntityManagerInterface $em,
+        private Language $language,
         private Notifier $notifier,
         private UrlGeneratorInterface $urls,
         private Entries $ui,
@@ -48,7 +54,7 @@ final readonly class TopUps
 
     public function minimum(): string
     {
-        return Money::greatest($this->payments->floor(), $this->settings->minimum());
+        return Money::greatest($this->currencies->into($this->payments->floor()) ?? '0', $this->settings->minimum());
     }
 
     /** @return list<string> */
@@ -64,17 +70,18 @@ final readonly class TopUps
 
     public function suggested(User $user, ?string $short = null): string
     {
+        $currency = $this->currencies->current();
         $minimum = $this->minimum();
         $amount = Money::normalize('0');
         foreach ($this->suggestions as $suggestion) {
-            $amount = Money::greatest($amount, $suggestion->amount($user));
+            $amount = Money::greatest($amount, $suggestion->amount($user, $currency));
         }
         if (Money::isZero($amount)) {
             $presets = $this->presets();
             $amount = [] === $presets ? $minimum : array_reduce($presets, Money::least(...), $presets[0]);
         }
 
-        $debt = Money::sub('0', $this->accounts->of($user)->getBalance());
+        $debt = Money::sub('0', $this->accounts->of($user)->getBalance($currency));
         if (Money::isPositive($debt)) {
             $amount = Money::add($amount, $debt);
         }
@@ -83,7 +90,17 @@ final readonly class TopUps
             $amount = null === $floor ? $amount : Money::greatest($amount, $floor);
         }
 
-        return Money::upTo($amount, self::STEP);
+        return Money::CURRENCY === $currency ? Money::upTo($amount, self::STEP) : Money::wholeUp($amount);
+    }
+
+    public function charge(string $amount): ?string
+    {
+        return $this->currencies->rubles($this->whole(Money::parse($amount) ?? '0'));
+    }
+
+    public function closed(): ?Refusal
+    {
+        return null === $this->charge('0') ? new Refusal(t('balance.refusal.rate')) : null;
     }
 
     public function contactless(User $user): ?Refusal
@@ -100,28 +117,34 @@ final readonly class TopUps
 
     public function item(User $user): string
     {
-        return $this->translator->trans('balance.top_up.item', ['number' => $this->accounts->number($user)]);
+        return $this->language->within(null, fn (): string => $this->translator->trans('balance.top_up.item', ['number' => $this->accounts->number($user)]));
     }
 
     public function order(User $user, string $amount, string $method, bool $remember = false, ?string $back = null): Payment|Refusal
     {
-        $refusal = $this->contactless($user);
+        $refusal = $this->contactless($user) ?? $this->closed();
         if (null !== $refusal) {
             return $refusal;
         }
 
-        $item = $this->item($user);
+        return $this->em->wrapInTransaction(function () use ($user, $amount, $method, $remember, $back): Payment|Refusal {
+            $item = $this->item($user);
+            $payment = $this->payments->order(
+                [['name' => $item, 'quantity' => 1, 'price' => (string) $this->charge($amount)]],
+                $method,
+                $item,
+                $user->getPhone(),
+                $user->getEmail(),
+                $back ?? $this->urls->generate(BalanceController::PAGE, [], UrlGeneratorInterface::ABSOLUTE_URL),
+                $this->accounts->number($user),
+                $remember,
+            );
+            if ($payment instanceof Payment && !$this->currencies->native()) {
+                $this->sums->keep($payment, $this->whole(Money::parse($amount) ?? '0'), $this->currencies->current());
+            }
 
-        return $this->payments->order(
-            [['name' => $item, 'quantity' => 1, 'price' => $this->whole(Money::parse($amount) ?? '0')]],
-            $method,
-            $item,
-            $user->getPhone(),
-            $user->getEmail(),
-            $back ?? $this->urls->generate(BalanceController::PAGE, [], UrlGeneratorInterface::ABSOLUTE_URL),
-            $this->accounts->number($user),
-            $remember,
-        );
+            return $payment;
+        });
     }
 
     public function revoke(LedgerEntry $entry): ?Refusal
@@ -136,7 +159,8 @@ final readonly class TopUps
     {
         $user = $this->payer($event->payment);
         if (null !== $user) {
-            $this->ledger->credit($user, $event->payment->getAmount(), '', $event->payment);
+            ['amount' => $amount, 'currency' => $currency] = $this->sums->credited($event->payment);
+            $this->ledger->credit($user, $amount, '', $event->payment, $currency);
         }
     }
 
@@ -165,7 +189,7 @@ final readonly class TopUps
     {
         $user = $this->payer($payment);
         if (null !== $user) {
-            $this->notifier->notify($user, $event, ['amount' => $payment->getAmount(), 'currency' => Money::CURRENCY]);
+            $this->notifier->notify($user, $event, $this->sums->credited($payment));
         }
     }
 

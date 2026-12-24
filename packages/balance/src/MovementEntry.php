@@ -17,8 +17,13 @@ final readonly class MovementEntry implements OperatorEntry
 {
     public const MOMENT = 'Y-m-d\TH:i';
 
-    public function __construct(private Ledger $ledger)
-    {
+    private const CURRENCY = 'currency';
+
+    public function __construct(
+        private Ledger $ledger,
+        private Currencies $currencies,
+        private BalanceAccounts $accounts,
+    ) {
     }
 
     public function kinds(): array
@@ -26,9 +31,12 @@ final readonly class MovementEntry implements OperatorEntry
         return [EntryKind::Payment, EntryKind::Adjustment];
     }
 
-    public function fields(): array
+    public function fields(User $user): array
     {
-        return ['template' => '@Balance/admin/_entry_movement.html.twig', 'context' => ['at' => now()->format(self::MOMENT)]];
+        return ['template' => '@Balance/admin/_entry_movement.html.twig', 'context' => [
+            'at' => now()->format(self::MOMENT),
+            'currencies' => $this->offered($user),
+        ]];
     }
 
     public function enter(User $user, LedgerKind $kind, string $amount, Request $request): TranslatableInterface|Refusal
@@ -39,8 +47,19 @@ final readonly class MovementEntry implements OperatorEntry
             return new Refusal(t('balance.refusal.entry'));
         }
 
-        $this->ledger->operator($user, $kind, $amount, $comment, $at);
+        $currency = $request->request->getString(self::CURRENCY, Money::CURRENCY);
+        if (!\in_array($currency, $this->offered($user), true)) {
+            return new Refusal(t('balance.refusal.currency'));
+        }
 
-        return t('balance.entry.done', ['amount' => Money::rubles($amount)]);
+        $this->ledger->operator($user, $kind, $amount, $comment, $at, $currency);
+
+        return t('balance.entry.done', ['amount' => Money::of($amount, $currency)]);
+    }
+
+    /** @return list<string> */
+    private function offered(User $user): array
+    {
+        return array_values(array_unique([...$this->currencies->used(), ...array_keys($this->accounts->of($user)->getBalances())]));
     }
 }

@@ -63,7 +63,7 @@
             <label>{{ 'balance.column.at'|trans }}
                 <input type="datetime-local" name="at" value="{{ operation.at|date('Y-m-d\\TH:i') }}" required>
             </label>
-            <label>{{ 'balance.column.amount'|trans }}
+            <label>{{ 'balance.column.amount'|trans }}, {{ operation.currency|currency_sign }}
                 <input type="text" name="amount" value="{{ operation.amount|plain }}" required inputmode="decimal">
             </label>
             <label class="field-wide">{{ 'balance.column.comment'|trans }}

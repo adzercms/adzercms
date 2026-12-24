@@ -1,3 +1,12 @@
+{% if currencies|length > 1 %}
+    <label data-when="{{ when }}">{{ 'balance.entry.currency'|trans }}
+        <select name="currency">
+            {% for currency in currencies %}
+                <option value="{{ currency }}">{{ currency }} {{ currency|currency_sign }}</option>
+            {% endfor %}
+        </select>
+    </label>
+{% endif %}
 <label data-when="{{ when }}">{{ 'balance.column.at'|trans }}
     <input type="datetime-local" name="at" value="{{ at }}" required>
 </label>

@@ -43,6 +43,12 @@ final class BalanceController extends AbstractController
         return $this->render('@Balance/cabinet/balance.html.twig', ['user' => $user, 'tabs' => $tabs, 'tab' => $tab, 'fragment' => $fragment]);
     }
 
+    #[Route('/charge', name: 'cabinet_payment_charge', methods: ['GET'])]
+    public function charge(Request $request, TopUps $topUps): Response
+    {
+        return $this->render('@Balance/cabinet/_charge.html.twig', ['charge' => $topUps->charge($request->query->getString('amount'))]);
+    }
+
     #[Route('', name: self::ORDER, methods: ['POST'])]
     public function order(#[CurrentUser] User $user, Request $request, TopUps $topUps, Once $once, Intent $intent): Response
     {

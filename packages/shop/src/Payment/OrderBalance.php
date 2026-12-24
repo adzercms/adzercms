@@ -106,8 +106,7 @@ final readonly class OrderBalance
         if (null === $this->ledger || null === $buyer) {
             return false;
         }
-        $paid = Money::portion($order->getDue(), $payment->getAmount(), PaymentService::sum($payment->getItems()));
-        $this->ledger->credit($buyer, $paid, $this->translator->trans('shop.ledger.late', ['number' => $order->getId()]), $payment, $order->getCurrency());
+        $this->ledger->credit($buyer, PaymentService::share($payment, $order->getDue()), $this->translator->trans('shop.ledger.late', ['number' => $order->getId()]), $payment, $order->getCurrency());
 
         return true;
     }

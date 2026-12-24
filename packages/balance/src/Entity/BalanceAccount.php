@@ -84,6 +84,11 @@ class BalanceAccount
         return $this->balances->get($currency)?->getLastPaymentAt();
     }
 
+    public function getLatestPaymentAt(): ?\DateTimeImmutable
+    {
+        return array_reduce($this->balances->getValues(), static fn (?\DateTimeImmutable $latest, AccountBalance $balance): ?\DateTimeImmutable => max($latest, $balance->getLastPaymentAt()));
+    }
+
     public function paidAt(?\DateTimeImmutable $moment, string $currency = Money::CURRENCY): self
     {
         $this->in($currency)->paidAt($moment);

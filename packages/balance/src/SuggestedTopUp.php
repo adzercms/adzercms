@@ -10,5 +10,5 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 #[AutoconfigureTag]
 interface SuggestedTopUp
 {
-    public function amount(User $user): string;
+    public function amount(User $user, string $currency): string;
 }

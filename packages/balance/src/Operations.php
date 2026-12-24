@@ -110,9 +110,9 @@ final readonly class Operations
             .' FROM ledger_entry e JOIN users s ON s.id = e.user_id JOIN balance_account a ON a.user_id = s.id'
             .' LEFT JOIN payment c ON c.id = e.payment_id'
             .' UNION ALL '
-            .'SELECT p.created_at, \''.self::ORDER.'\', p.id, \''.EntryKind::Payment->value.'\', \'\', p.amount, \''.Money::CURRENCY.'\','
+            .'SELECT p.created_at, \''.self::ORDER.'\', p.id, \''.EntryKind::Payment->value.'\', \'\', COALESCE(t.amount, p.amount), COALESCE(t.currency, \''.Money::CURRENCY.'\'),'
             .' p.number, p.status, FALSE, a.number, s.comment, s.id, p.method, p.operation_id'
-            .' FROM payment p JOIN balance_account a ON a.number = p.payer JOIN users s ON s.id = a.user_id'
+            .' FROM payment p JOIN balance_account a ON a.number = p.payer JOIN users s ON s.id = a.user_id LEFT JOIN top_up_sum t ON t.payment_id = p.id'
             .' WHERE p.method <> \''.Payment::BINDING.'\' AND NOT EXISTS (SELECT 1 FROM ledger_entry l WHERE l.payment_id = p.id)'
             .') operations';
     }
