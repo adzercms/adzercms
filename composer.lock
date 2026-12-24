@@ -1136,7 +1136,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/leads",
-                "reference": "5902f656d41acd029d4891c9687b0aa1491c0577"
+                "reference": "6de1bdc4a6d1dc6449e743a611a96299e754e49e"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1163,10 +1163,12 @@
             "require-dev": {
                 "adzercms/admin": "^1.0",
                 "adzercms/dompdf": "^1.0",
+                "adzercms/pages": "^1.0",
                 "adzercms/support": "^1.0"
             },
             "suggest": {
                 "adzercms/dompdf": "commercial offer of a lead as a PDF document",
+                "adzercms/pages": "request form as a block of site pages",
                 "adzercms/realtime": "leads and their feed as live entities",
                 "adzercms/support": "overdue leads in the staff digest"
             },

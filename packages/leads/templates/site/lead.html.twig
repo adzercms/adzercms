@@ -1,0 +1,6 @@
+{% embed '@Theme/_section.html.twig' with {heading: values.title, level: level, class: 'site-column'} %}
+    {% block content %}
+        {% if values.text %}<div class="prose"{{ field_mark(values.text) }}>{{ values.text|markup }}</div>{% endif %}
+        {% include data.form.template with data.form.context only %}
+    {% endblock %}
+{% endembed %}

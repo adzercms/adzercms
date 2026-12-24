@@ -7,6 +7,8 @@ namespace AdzerCMS\Leads;
 use AdzerCMS\Contracts\Module\CoreKind;
 use AdzerCMS\Contracts\Module\Kind;
 use AdzerCMS\Contracts\Module\Module;
+use AdzerCMS\Leads\Site\LeadBlock;
+use AdzerCMS\Pages\Block;
 use AdzerCMS\Realtime\LiveEntities;
 use AdzerCMS\Support\DigestSection;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -24,8 +26,11 @@ final class LeadsBundle extends Module
     {
         $container->services()->defaults()->autowire()->autoconfigure()
             ->load('AdzerCMS\\Leads\\', '../src/')
-            ->exclude(['../src/Entity/', '../src/LeadsBundle.php', '../src/OverdueDigest.php', '../src/LiveLeads.php']);
+            ->exclude(['../src/Entity/', '../src/Site/', '../src/LeadsBundle.php', '../src/OverdueDigest.php', '../src/LiveLeads.php']);
 
+        if (interface_exists(Block::class)) {
+            $container->services()->set(LeadBlock::class)->autowire()->autoconfigure();
+        }
         if (interface_exists(DigestSection::class)) {
             $container->services()->set(OverdueDigest::class)->autowire()->autoconfigure();
         }

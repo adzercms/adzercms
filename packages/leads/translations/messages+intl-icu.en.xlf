@@ -7,6 +7,24 @@
         <target>+ Lead</target>
       </segment>
     </unit>
+    <unit id="leads.block.lead">
+      <segment>
+        <source>leads.block.lead</source>
+        <target>Request form</target>
+      </segment>
+    </unit>
+    <unit id="leads.block.text">
+      <segment>
+        <source>leads.block.text</source>
+        <target>Text</target>
+      </segment>
+    </unit>
+    <unit id="leads.block.title">
+      <segment>
+        <source>leads.block.title</source>
+        <target>Title</target>
+      </segment>
+    </unit>
     <unit id="leads.close.title">
       <segment>
         <source>leads.close.title</source>

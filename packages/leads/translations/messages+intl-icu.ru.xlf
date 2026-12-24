@@ -7,6 +7,24 @@
         <target>+ Заявка</target>
       </segment>
     </unit>
+    <unit id="leads.block.lead">
+      <segment>
+        <source>leads.block.lead</source>
+        <target>Форма заявки</target>
+      </segment>
+    </unit>
+    <unit id="leads.block.text">
+      <segment>
+        <source>leads.block.text</source>
+        <target>Текст</target>
+      </segment>
+    </unit>
+    <unit id="leads.block.title">
+      <segment>
+        <source>leads.block.title</source>
+        <target>Заголовок</target>
+      </segment>
+    </unit>
     <unit id="leads.close.title">
       <segment>
         <source>leads.close.title</source>
