@@ -22,19 +22,24 @@ You get a project with an admin panel, a customer account area and the default t
 
 ## Requirements
 
+- Linux with `git` and `rsync`
 - PHP 8.4 or 8.5 with `bcmath`, `intl`, `mbstring`, `sodium`, `xmlwriter` and `zip`, on the command line also `pcntl` and `posix`
 - Composer 2
-- PostgreSQL, MySQL or MariaDB
+- PostgreSQL with the `pdo_pgsql` PHP extension, or MySQL or MariaDB with `pdo_mysql`
+
+Needed by some modules:
+
+- the `imagick` extension — for `pages`, `shop` and `organizations`. Composer won't install them without it. A site without these modules works without `imagick` too, but users can't upload profile photos there
+- the `gd` extension — for `dompdf`
 
 Optional:
 
-- the `imagick` extension for uploaded photos
 - Valkey or Redis to keep sessions
 - the [GeoLite2-City](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data) database to show the city an account was signed in from
 
 ## What every site has
 
-Customers sign up and sign in with email or phone and recover a forgotten password themselves. In the account they see the devices they are signed in on and can sign out on any of them.
+Customers sign in with email or phone and recover a forgotten password themselves. An administrator creates the accounts, and in an online shop buyers can also sign up themselves. In the account customers see the devices they are signed in on and can sign out on any of them.
 
 Administrators manage users, change settings and site texts, install and update modules. They can sign in as a customer and see that customer's account.
 

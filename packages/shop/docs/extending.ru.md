@@ -6,7 +6,7 @@
 
 1. Создайте модуль по руководству [«Свой модуль»](../../../docs/module-development.ru.md).
 2. Добавьте `adzercms/shop` в `require` файла `composer.json` вашего модуля.
-3. Найдите в таблице интерфейс для своей задачи и напишите класс, который его реализует. Регистрировать класс не нужно, Symfony найдёт его сам.
+3. Найдите в таблице интерфейс для своей задачи и напишите класс, который его реализует, в каталоге `src/` своего модуля. Бандл из шаблона модуля сам регистрирует классы из `src/`. Если вы написали бандл вручную, зарегистрируйте класс в методе [`loadExtension()`](../../../docs/module-development.ru.md#бандл): незарегистрированный класс магазин не увидит и ошибки не покажет.
 
 | Задача | Интерфейс или класс |
 |---|---|
@@ -158,30 +158,56 @@ return [$offer->key() => new Terms(limit: 3, price: '990.00')];
 
 Так можно сделать кнопку «Купить сразу». Покупатель нажимает её на странице товара и сразу попадает на оформление заказа, а товары, которые уже лежат в корзине, там и остаются.
 
-Выведите кнопку в месте `Places::PRODUCT_BUY`, внутри формы товара. В атрибуте `formaction` кнопки укажите адрес своего контроллера, форма отправит туда `product`, `variant` и `quantity`. Код контроллера:
+Выведите кнопку в месте `Places::PRODUCT_BUY`, внутри формы товара:
 
-```php
-$placed = $this->checkout->placed($request);
-if (null !== $placed) {
-    return $this->page->open($placed);
-}
-
-$line = $this->cart->pick($product, $variant, $quantity);
-if ($line instanceof Refusal) {
-    // назад на страницу товара с причиной
-}
-
-$order = $request->isMethod('POST') ? $this->checkout->take($request, $user, [$line]) : [];
-if (!\is_array($order)) {
-    return $this->page->taken($order);
-}
-
-return $this->render('@MyModule/buy.html.twig', [
-    'action' => $request->getRequestUri(),
-] + $this->checkout->form([$line], $user, $request->isMethod('POST') ? $request->request : null, $order));
+```twig
+<button class="button secondary" type="submit" formaction="{{ path('my_module_choose') }}">Купить сразу</button>
 ```
 
-Что здесь происходит:
+И форма товара, и форма заказа отправляются методом POST. Поэтому у контроллера два адреса: первый принимает выбранный товар и перенаправляет на второй, а на втором покупатель оформляет заказ. `Cart`, `Checkout` и `OrderPage` контроллер получает через конструктор.
+
+```php
+#[Route('/buy', name: 'my_module_choose', defaults: [CsrfGuard::OWN => true], methods: ['POST'])]
+public function choose(Request $request): Response
+{
+    return $this->redirectToRoute('my_module_buy', array_filter([
+        'product' => $request->request->getInt('product'),
+        'variant' => $request->request->getInt('variant'),
+        'quantity' => $request->request->getString('quantity'),
+    ]), Response::HTTP_SEE_OTHER);
+}
+
+#[Route('/buy/order', name: 'my_module_buy', methods: ['GET', 'POST'])]
+public function buy(Request $request, #[CurrentUser] ?User $user): Response
+{
+    $placed = $this->checkout->placed($request);
+    if (null !== $placed) {
+        return $this->page->open($placed);
+    }
+
+    $product = $request->query->getInt('product');
+    $line = $this->cart->pick($product, $request->query->getInt('variant') ?: null, $request->query->getString('quantity', '1'));
+    if ($line instanceof Refusal) {
+        $this->addFlash('error', $line->reason);
+
+        return $this->redirectToRoute('shop_product', ['id' => $product], Response::HTTP_SEE_OTHER);
+    }
+
+    $input = $request->isMethod('POST') ? $request->request : null;
+    $order = null === $input ? [] : $this->checkout->take($request, $user, [$line]);
+    if (!\is_array($order)) {
+        return $this->page->taken($order);
+    }
+
+    return $this->render('@MyModule/buy.html.twig', [
+        'action' => $request->getRequestUri(),
+    ] + $this->checkout->form([$line], $user, $input, $order));
+}
+```
+
+В форме товара нет поля `_token`, поэтому без `CsrfGuard::OWN` первый адрес ответит ошибкой 403. На сайте этот адрес ничего не меняет, так что проверка токена ему не нужна.
+
+Что происходит на втором адресе:
 
 1. `Checkout::placed()` проверяет, не отправил ли покупатель одну и ту же форму дважды, например двойным щелчком. Если заказ уже создан, `OrderPage::open()` покажет его. Эта проверка идёт первой: первый заказ мог забрать последний товар со склада, и тогда `Cart::pick()` вместо заказа вернёт отказ.
 2. `Cart::pick()` проверяет, можно ли купить товар в таком количестве. В корзину товар не добавляется.

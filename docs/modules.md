@@ -62,7 +62,7 @@ A button puts an operation in the queue, and the [scheduler](installation.md#sch
 - After installation a module is enabled at once. You can't remove a module that another enabled module needs
 - Only one admin panel, one account area and one theme work on a site. When you install a new theme, for example, the site asks you to confirm that the theme replaces the previous one
 - The verified mark is on versions that passed the automated check. If there is no mark, the site asks you to confirm the installation
-- You can preview an installed theme before enabling it: only you see the site in the new theme. To end the preview, press the button on the bar at the bottom of the page. The preview also ends if you update the site, enable this theme or preview another one. If a theme changes database tables, you can't preview it
+- You can preview an installed theme before enabling it: only you see the site in the new theme. Press Preview in the row of the theme, and if there is no such button yet, press Prepare preview first. To end the preview, press Exit preview on the bar at the bottom of the page. The preview also ends if you update the site, enable this theme or preview another one. If a theme changes database tables, you can't preview it
 
 If the site is under git:
 

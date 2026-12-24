@@ -31,6 +31,8 @@ What the server needs is listed in [Requirements](../README.md#requirements).
    git commit -m 'Site'
    ```
 
+   Replace `/usr/bin/php8.4` with the path to your PHP, `command -v php` prints it. The commit has worked if its output has the line `instance on build` and a number.
+
 4. Create an administrator. The password comes through stdin:
 
    ```sh
@@ -41,14 +43,26 @@ What the server needs is listed in [Requirements](../README.md#requirements).
 5. Set up the [web server](#web-server). To look at the site on your own computer without one, run `vendor/bin/adzercms-serve 127.0.0.1:8080` and open `http://127.0.0.1:8080`.
 6. Add the [scheduler](#scheduler) line to the crontab.
 7. Sign in at `https://example.com/login` and open the admin panel at `https://example.com/admin`.
+8. Go through the [first settings](#first-settings).
 
-Further features are turned on as [modules](modules.md).
+The address `https://example.com` opens the customer account area until the site has a home page. The `pages` module adds the home page and other pages, and further features come with [other modules](modules.md).
+
+## First settings
+
+In the admin panel, open Settings:
+
+- Branding — the site name, logo and color
+- Mail and notices — the outgoing mail server, its port, login and password, and the sender address. Until the server and the sender address are set, the site sends no emails, so a customer can't recover a forgotten password by email
+- General → Search engine indexing — turn it on when the site is ready to be found. On a new site indexing is off, and `robots.txt` tells search engines not to visit it
+- General → Site language — English or Russian for everyone. Until you choose, each visitor sees the language of their browser
+
+An administrator creates customer accounts in the Users section. Customers can sign up themselves only on a site with the `shop` module: turn on Buyers register themselves in its settings.
 
 ## Environment
 
 Three settings in `.env.local` are required:
 
-- `APP_SECRET` — a random string, `openssl rand -hex 32` creates one. The site encrypts the secrets in the database with it, so when you move the site, move it along with the database
+- `APP_SECRET` — a random string, `openssl rand -hex 32` creates one. The site encrypts the secrets in the database with it, so keep it in the backup and move it together with the database and `var/files`
 - `DEFAULT_URI` — the site address. The site puts this address into links in emails. Until you set a site name, visitors see the domain instead of the name
 - `DATABASE_URL` — the address of an empty database. For MySQL and MariaDB add `charset=utf8mb4` and the full server version in `serverVersion`. Create a PostgreSQL database with the ICU locale provider and the `und` locale
 
@@ -62,7 +76,7 @@ Add the others if you need them:
 
 ## Web server
 
-The document root is `public/`. Apache takes the rest from `public/.htaccess`; nginx needs these lines in the `server` block, with the path to the site and the PHP-FPM socket of your own:
+The document root is `public/`. Apache takes the rest from `public/.htaccess`, for that turn on `mod_rewrite` and set `AllowOverride All` for this directory: without them the pages of the site answer with error 404. nginx needs these lines in the `server` block, with the path to the site and the PHP-FPM socket of your own:
 
 ```nginx
 root /path/public;
@@ -125,7 +139,7 @@ If you fix packages of other authors with patches through `cweagans/composer-pat
 - `git config core.hooksPath .githooks` turns the hooks on. If the site is in a subdirectory of the repository, use `<subdirectory>/.githooks`
 - `git config adzercms.php /usr/bin/php8.4` sets the PHP that runs the hooks and the scripts in `bin/`. If there is a `PHP_BINARY` environment variable, the PHP from the variable is used. If neither is set, the `php` command is run
 - The `pre-commit` hook rejects PHP with style errors, a migration that breaks the rules, a broken template or translation file and a secret in `.env`
-- In a copy of the repository without `.env.local`, such as a developer's computer, the hook updates nothing
+- In a copy of the repository without `.env.local`, such as a developer's computer, the hook updates nothing. Run `composer install` there before the first commit: `pre-commit` runs its checks from `vendor/` and rejects the commit without them
 - To [install modules from the admin panel](modules.md#enable-a-module-from-the-admin-panel), you need git 2.36 or later: after installing a module the site makes a commit by itself
 
 ### Deploy a commit with a script
@@ -171,6 +185,7 @@ Jobs of the modules, if the modules are enabled:
 
 - `adzercms:payments`, every 5 minutes — checks the status of unfinished payments with the payment service, cancels stale ones, returns the money of refunded ones and sends closing receipts
 - `adzercms:shop`, every 5 minutes — cancels orders past their term of payment
+- `adzercms:shop:popularity`, daily at 3:30 — counts how much of each product has been sold and marks the popular ones
 - `adzercms:bank`, every 10 minutes — reads the bank statement and marks invoices as paid
 - `adzercms:invoices`, daily at 3:10 — cancels invoices past their term of payment
 - `adzercms:mailing`, every minute — sends the queued mailings outside quiet hours

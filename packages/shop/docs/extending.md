@@ -6,7 +6,7 @@ You can write a module of your own for the `adzercms/shop` shop: add a filter to
 
 1. Create a module by the [Writing a module](../../../docs/module-development.md) guide.
 2. Add `adzercms/shop` to `require` in `composer.json` of your module.
-3. Find the interface for your task in the table and write a class that implements it. You don't have to register the class, Symfony finds it by itself.
+3. Find the interface for your task in the table and write a class that implements it in `src/` of your module. The bundle from the module template registers classes of `src/` by itself. If you wrote the bundle by hand, register the class in [`loadExtension()`](../../../docs/module-development.md#bundle): the shop doesn't see an unregistered class and reports no error.
 
 | Task | Interface or class |
 |---|---|
@@ -158,30 +158,56 @@ If you need only the address of a photo and not a tag:
 
 This is how to make a "Buy now" button. The buyer clicks it on the product page and goes straight to checkout, and the products already in the cart stay there.
 
-Show the button at `Places::PRODUCT_BUY`, inside the product form. Set the address of your controller in the `formaction` attribute of the button, the form sends `product`, `variant` and `quantity` there. The code of the controller:
+Show the button at `Places::PRODUCT_BUY`, inside the product form:
 
-```php
-$placed = $this->checkout->placed($request);
-if (null !== $placed) {
-    return $this->page->open($placed);
-}
-
-$line = $this->cart->pick($product, $variant, $quantity);
-if ($line instanceof Refusal) {
-    // back to the product page with the reason
-}
-
-$order = $request->isMethod('POST') ? $this->checkout->take($request, $user, [$line]) : [];
-if (!\is_array($order)) {
-    return $this->page->taken($order);
-}
-
-return $this->render('@MyModule/buy.html.twig', [
-    'action' => $request->getRequestUri(),
-] + $this->checkout->form([$line], $user, $request->isMethod('POST') ? $request->request : null, $order));
+```twig
+<button class="button secondary" type="submit" formaction="{{ path('my_module_choose') }}">Buy now</button>
 ```
 
-What happens here:
+The product form is sent by POST, and so is the order form. That is why the controller has two addresses: the first one takes the chosen product and redirects to the second one, where the buyer fills in the order. `Cart`, `Checkout` and `OrderPage` come to the controller through its constructor.
+
+```php
+#[Route('/buy', name: 'my_module_choose', defaults: [CsrfGuard::OWN => true], methods: ['POST'])]
+public function choose(Request $request): Response
+{
+    return $this->redirectToRoute('my_module_buy', array_filter([
+        'product' => $request->request->getInt('product'),
+        'variant' => $request->request->getInt('variant'),
+        'quantity' => $request->request->getString('quantity'),
+    ]), Response::HTTP_SEE_OTHER);
+}
+
+#[Route('/buy/order', name: 'my_module_buy', methods: ['GET', 'POST'])]
+public function buy(Request $request, #[CurrentUser] ?User $user): Response
+{
+    $placed = $this->checkout->placed($request);
+    if (null !== $placed) {
+        return $this->page->open($placed);
+    }
+
+    $product = $request->query->getInt('product');
+    $line = $this->cart->pick($product, $request->query->getInt('variant') ?: null, $request->query->getString('quantity', '1'));
+    if ($line instanceof Refusal) {
+        $this->addFlash('error', $line->reason);
+
+        return $this->redirectToRoute('shop_product', ['id' => $product], Response::HTTP_SEE_OTHER);
+    }
+
+    $input = $request->isMethod('POST') ? $request->request : null;
+    $order = null === $input ? [] : $this->checkout->take($request, $user, [$line]);
+    if (!\is_array($order)) {
+        return $this->page->taken($order);
+    }
+
+    return $this->render('@MyModule/buy.html.twig', [
+        'action' => $request->getRequestUri(),
+    ] + $this->checkout->form([$line], $user, $input, $order));
+}
+```
+
+The product form has no `_token` field, so without `CsrfGuard::OWN` the first address answers with error 403. The first address changes nothing on the site, so it is safe to leave it without the token.
+
+What happens at the second address:
 
 1. `Checkout::placed()` checks whether the buyer has sent the same form twice, for example with a double click. If the order already exists, `OrderPage::open()` shows it. This check goes first: the first order may have taken the last product in stock, and then `Cart::pick()` returns a refusal instead of the order.
 2. `Cart::pick()` checks whether the product can be bought in this quantity. The product isn't added to the cart.

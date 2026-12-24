@@ -15,13 +15,23 @@ This guide is for those who change the code of AdzerCMS itself and send pull req
    git config core.hooksPath .githooks
    ```
 
-2. The root of the repository holds a ready site with all the modules connected. Create a database for this site, write the settings into `.env.local` as described in [Environment](installation.md#environment), and create the tables:
+   Besides the [extensions every site needs](../README.md#requirements), PHP has to have `imagick` and `gd`: the packages of the repository are installed all at once.
+
+2. The root of the repository is a site too, look at your changes on it. Create a database for this site and write the settings into `.env.local` as described in [Environment](installation.md#environment). Add the modules you want to see: without them the site has no admin panel, no sign-in page and no pages at all:
+
+   ```dotenv
+   ADMIN_MODULE=Admin
+   CABINET_MODULE=Cabinet
+   MODULES=Shop,Pages
+   ```
+
+   Then create the tables. Run this command again after you add a module to the list:
 
    ```sh
    bin/console doctrine:migrations:migrate
    ```
 
-3. Create an administrator and open the site as in [Installation](installation.md#new-site).
+3. Create an administrator as in [Installation](installation.md#new-site), run `vendor/bin/adzercms-serve 127.0.0.1:8080` and open `http://127.0.0.1:8080/admin`.
 4. For the tests create a second, empty database and write its address into `.env.test.local`, into the `DATABASE_URL=...` line. Don't put the database of the site here: the tests delete all tables before every run.
 5. Run the tests and checks:
 
