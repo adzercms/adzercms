@@ -97,7 +97,7 @@ Return simple values from `stored()`: numbers, strings and arrays. Get them with
 
 ### Show your own block
 
-A module can show a block of its own on a page of the shop. How to do it is described in [Admin and cabinet pages](../../../docs/module-development/reference.md#admin-and-cabinet-pages) of the module guide. A constant of the `Places` class sets the place of the block:
+A module can show a block of its own on a page of the shop. How to do it is described in [Show a block on a page of the site](../../../docs/module-development/admin-and-account.md#show-a-block-on-a-page-of-the-site) of the module guide. A constant of the `Places` class sets the place of the block:
 
 - `PRODUCT` — on the product page between the description and the price, `PRODUCT_AFTER` — at the bottom of the product page
 - `PRODUCT_GALLERY` — in the gallery, after the product photos. For example, you can show a video or a 3D model here. Pass `label`, the name of the frame, and `thumbnail`, the address of a small picture, to the template: a site design needs them for the button that opens the frame. If there is no picture, pass `null`

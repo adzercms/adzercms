@@ -117,7 +117,7 @@ final class HoursController extends AbstractController
     #[Route('/hours', name: self::PAGE, defaults: [Hosts::ROLE => Hosts::SITE], methods: ['GET'])]
     public function page(HoursSettings $settings): Response
     {
-        return $this->render('@Hours/page.html.twig', ['lines' => $settings->lines()]);
+        return $this->render('@Hours/page.html.twig', ['hours' => $settings]);
     }
 }
 ```
@@ -135,7 +135,7 @@ final class HoursController extends AbstractController
 {% embed '@Theme/_section.html.twig' with {heading: 'hours.title'|trans, level: 1} %}
     {% block content %}
         <ul>
-            {% for line in lines %}<li>{{ line }}</li>{% endfor %}
+            {% for line in hours.lines %}<li>{{ line }}</li>{% endfor %}
         </ul>
     {% endblock %}
 {% endembed %}
@@ -305,10 +305,12 @@ final class HoursPageTest extends SchemaTestCase
 
 ## Другие задачи
 
-Пока все они описаны на одной странице, в [справочнике по модулям](module-development/reference.ru.md):
+- [Добавить страницу, вкладку или блок в админку и личный кабинет](module-development/admin-and-account.ru.md)
+- [Вывести дату и сумму, принять файл, подключить стили и карту](module-development/page-elements.ru.md)
+
+Остальные задачи пока описаны на одной странице, в [справочнике по модулям](module-development/reference.ru.md):
 
 - [Отправлять SMS, добавить капчу или бота](module-development/reference.ru.md#модуль-вида-со-списком)
-- [Добавить страницу или пункт меню в админку и личный кабинет](module-development/reference.ru.md#страницы-админки-и-кабинета)
 - [Хранить данные в базе](module-development/reference.ru.md#миграции)
 - [Добавить настройки других типов](module-development/reference.ru.md#настройки)
 - [Выполнять код по расписанию](module-development/reference.ru.md#задания-по-расписанию)
@@ -403,7 +405,7 @@ bin/php vendor/bin/adzercms-module-check acme/hours
 
 - `build` — сайт с модулем собирается
 - `catalogs` — у каждого ключа в коде есть текст, тексты есть на обоих языках, а в `composer.json` есть название и описание
-- `routes` — модуль не называет маршруты админки и личного кабинета напрямую. Владелец сайта может заменить и админку, и кабинет, поэтому [делайте ссылки по-другому](module-development/reference.ru.md#ссылки-на-админку-и-кабинет)
+- `routes` — модуль не называет маршруты админки и личного кабинета напрямую. Владелец сайта может заменить и админку, и кабинет, поэтому [делайте ссылки по-другому](module-development/admin-and-account.ru.md#ссылки-на-страницы-админки-и-личного-кабинета)
 - `audit` — в пакетах, которые приходят на сайт вместе с вашим модулем, нет известных уязвимостей
 - `phpstan` — PHPStan не находит ошибок в `src/`
 - `psalm` — Psalm следит, чтобы данные из запроса не попали без проверки в SQL, в команду оболочки или в путь к файлу. В двух случаях нужен класс ядра. Простой текст возвращайте через `AdzerCMS\Core\Http\TextResponse`: тело обычного `Response` Psalm считает кодом HTML. Адрес сервера, который ввёл человек, пропускайте через `AdzerCMS\Core\Account\Hostname::host()`: метод вернёт доменное имя или IP-адрес, а для всего остального — `null`

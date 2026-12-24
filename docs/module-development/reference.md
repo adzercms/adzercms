@@ -54,36 +54,6 @@ You don't require a module of some kind by its package name but through the kind
 
 A package requires every package and every PHP extension whose classes, functions or constants its code uses. A dependency that arrives through another package breaks as soon as that package drops it. `vendor/bin/adzercms-check` uses [composer-dependency-analyser](https://github.com/shipmonk-rnd/composer-dependency-analyser) to find missing, unused and misplaced requirements in the package's PHP files outside `tests/`, and rejects them. If a dependency is used only by the bundle configuration or by templates, exclude it from the unused ones in `composer-dependency-analyser.php` at the package root, the analyser's configuration. A package your module uses only when it happens to be installed goes to `suggest`.
 
-## Links to the admin and the cabinet
-
-Links to admin and cabinet pages are built through entries: the Twig functions `admin('user', {id: id})` and `cabinet('profile')`, and in code `AdzerCMS\Core\Ui\Entries::url()` with `AdminEntry` or `CabinetEntry`. Without a module of that kind the entry returns `null`, and the page simply leaves the link out. A list inside a tab of the admin dashboard or the user card pages by the route of its entry, `AdminEntry::Dashboard->route()` or `AdminEntry::User->route()`. The settings page of a module is `AdminEntry::ModuleSettings` with the module key in `key`: a section that has nothing to show without credentials leads there. `vendor/bin/adzercms-check` rejects a string in `src/` or in a template that names a route of an installed admin, cabinet, theme or other kind module outside that module.
-
-## Admin and cabinet pages
-
-A feature module describes its parts of the admin, the cabinet and the site menu with services implementing the `AdzerCMS\Contracts\Ui` interfaces, and the enabled admin or cabinet module renders them in its frame. Such services are registered by autoconfiguration.
-
-- `Menu` — `items()` returns the menu items for an `Area`, the admin or the cabinet. A `MenuItem` holds a route, a label, a weight, related routes (the item stays active on them), a group, a counter, a dialog flag and, for the cabinet's bottom bar, an icon from the theme's set with a short label. Items with an equal group label share the group; the cabinet's record group, which the profile and logout items belong to, is labelled by the core key `core.menu.record`.
-- `SiteSections` — `sections()` returns the module's public sections for the site menu as `MenuItem` items with a route, a label, a weight and related routes. The optional `parameters` of the route and the `fragment`, an anchor of its page, make several sections of one route: the section with the parameters of the open page is current, a section with an anchor never is. `SiteMenu` gets the sections by the keys `route?name=value#anchor`, only the route for a section without both.
-- `Tabs` — tabs of a page by its key: `Tabs::ADMIN_DASHBOARD`, `Tabs::ADMIN_USER` or `Tabs::CABINET_HOME`. `tabs()` returns `Tab` items with a key, a label, a weight and an optional count, and `tab()` builds the template and context of the active tab only.
-- `Fragment` — a fragment of someone else's page at a given place: `Fragment::HEAD`, `TOP` (the header and navigation of the `top` layout instead of the panel ones), `HEADER`, `CABINET_HOME`, `CABINET_PROFILE` (the profile under the contacts), `ADMIN_DASHBOARD`, `ADMIN_DASHBOARD_ACTIONS`, `ADMIN_USER`, `ADMIN_SETTINGS_MODULE` followed by the module key (blocks of the module's settings page under its fields; a block gives the page to a module without fields), `END` (the end of the page body, for the module's windows over any page). `null` leaves the place empty.
-- `Columns` — the module's columns in someone else's list, `Columns::ADMIN_USERS`. `cells()` returns the `Cell` values for every row of the page in one call: text with its sign, bold, a note in brackets, a warning mark with its text on hover and further parts; and `search()` returns the rows the module finds by its own fields. A `Column` sorts the list by its `order`: a DQL subquery of the column's value from the expression of the row id it receives.
-- `ContentSource` — extra sources for the `form-action`, `script-src`, `connect-src`, `frame-src` and `style-src` directives of the Content Security Policy.
-
-A status label is `Badge::good()`, `warn()`, `bad()` or `idle()`. When an action can't go ahead, it refuses with `AdzerCMS\Contracts\Refusal`, giving the reason and the route where it can be fixed.
-
-A list polled from an outside service sorts and searches a snapshot, `AdzerCMS\Core\Module\Snapshot`. The theme's button `@Theme/_rescan.html.twig` with the arguments `route`, `params` and `target`, the id of the block to refresh with the list by default, polls the service past the snapshot: its request carries the `Snapshot::RESCAN` header.
-
-## Colors of the theme
-
-The styles of a module take colors from the CSS variables every theme declares on `:root`, the cases of `AdzerCMS\Contracts\Ui\ThemeRole`:
-
-- `--bg` — the background of a page and of a field, `--surface` — of a card and of a window
-- `--text` — the text, `--text-muted` — a hint and a label, `--border` — a border
-- `--primary` — an accent fill and border, `--on-primary` — the text on that fill, `--primary-text` — a link and accented text on the background
-- `--error`, `--success`, `--warning` — the colors of a status
-
-A role holds the values of the light and the dark scheme at once, so a module needs no styles of its own for the dark one. Mix any other shade from the roles: `color-mix(in oklab, var(--success) 12%, var(--surface))` is a soft background of a status, `color-mix(in oklab, var(--success) 60%, var(--text))` is the text on it. The other variables of the engine theme may be missing in another theme: give them a fallback, `var(--radius, 10px)`.
-
 ## Bundle
 
 The bundle extends `AdzerCMS\Contracts\Module\Module`: `kind()` names the module's kind, and `kinds()` lists the kinds the module declares itself (none by default). Symfony Flex doesn't add such a bundle to `config/bundles.php`: the instance picks its modules in its environment.
@@ -210,12 +180,6 @@ The core wires up the entities, migrations and routes of an enabled module by it
 
 To let a site owner edit only plain public copy, register a service for `AdzerCMS\Admin\TranslationScope`. For each domain and message key, return a translated location label and optionally a route with its parameters in `route` and `parameters`. Return `null` to exclude the key. The admin applies the selection to the list and editor, including direct requests. Messages with ICU arguments are excluded. Without a scope, the editor uses the full catalog and recorded locations.
 
-Show dates in the reader's language through the translator, not with Twig's `date` filter. Inside a phrase, a date is an ICU argument with a skeleton, such as `{until, date, ::yMMdd}`. A date on its own takes a core key: `core.moment.day`, `core.moment.time`, `core.moment.day_time` or `core.moment.month` with the `at` argument. An instance changes how dates look by overriding these keys in its own catalog.
-
-Sums go out with the ruble sign in the reader's language: the `money` filter gives whole rubles, `precise` adds kopecks when there are any. In code, `AdzerCMS\Core\Ui\Money::rubles()` and `precise()` give a translatable sum for a phrase argument. Don't append the sign yourself; a field or column label names the unit in its own phrase.
-
-Buttons of a general action take core keys: `core.action.close`, `core.action.save`, `core.action.edit`, `core.action.drop` and `core.action.to_list` on the page of a record. An action on a particular object and a field label take keys of your module. A modal window starts with the theme's header `@Theme/_modal_header.html.twig` with the `title` argument; it holds the close button. A file field is the theme's `@Theme/_file.html.twig` with the `name` and `accept` arguments, optional `id`, `multiple` and `required`: the button speaks the language of the page and the picked file names follow it. The picked file goes to the server at once, with progress in the field, and reaches your controller in `$request->files` under the field name as before; a dialog form sent before the upload ends closes at once and goes when the upload ends. To change the file before the upload, listen to the `file:prepare` event of the field and set `event.detail.task` to a function that takes the picked files and an `AbortSignal` and returns a promise of the files to send: the form waits for it, and the message of its error is shown at the field.
-
 ## Tests
 
 A module's tests run in an instance that keeps the module in `modules/`. Composer reads `autoload-dev` and `require-dev` of the root package only, so the instance maps the module's test namespace and requires the modules of its `require-dev` itself, and adds a suite named after the module key to `phpunit.dist.xml`. A module installed only by `require-dev` is visible to the test environment only.
@@ -254,12 +218,12 @@ bin/php vendor/bin/adzercms-module-check acme/pigeon
 
 - `build` — the container builds with the module, and its services get arguments of their declared types
 - `catalogs` — the module's translation catalogs pass the `translations/` rules above
-- `routes` — the module takes routes of kind modules only through [entries](#links-to-the-admin-and-the-cabinet)
+- `routes` — the module takes routes of kind modules only through [entries](admin-and-account.md#link-to-pages-of-the-admin-panel-and-the-account-area)
 - `audit` — `composer audit` finds no advisory for the packages the module alone adds to the instance
 - `phpstan` — PHPStan of the module's `src/` at the engine's level
 - `psalm` — Psalm taint analysis of the module's `src/` with the Symfony plugin: request data doesn't reach the sinks Psalm tracks, such as SQL, shell commands and file paths. The Symfony plugin takes the body of any `Response` for HTML, so a plain text response is `AdzerCMS\Core\Http\TextResponse`. The host of a machine an operator enters goes through `AdzerCMS\Core\Account\Hostname::host()`: a fully qualified name or an IP address, otherwise `null`
 - `boundary` — the module doesn't override or decorate services of other packages and keeps their routes, console commands and translations; its migrations create and change only the tables of its own entities. The schema is checked on each database address listed in `TEST_DATABASES` separated by spaces; without the variable on the test database, and an empty variable skips it
-- `theme` — only for a theme: it has every template, Twig function, filter and test of the engine theme `adzercms/theme`, a service of `AdzerCMS\Contracts\Ui\Palette` with the color schemes the admin offers for the brand color, which reaches the page as the `--brand` property of its root, the style classes that templates of the other installed `adzercms/*` packages use, and the CSS variables: every [color role](#colors-of-the-theme) and the variables of the engine theme that the `public/` styles of those packages take by `var()` without a fallback
+- `theme` — only for a theme: it has every template, Twig function, filter and test of the engine theme `adzercms/theme`, a service of `AdzerCMS\Contracts\Ui\Palette` with the color schemes the admin offers for the brand color, which reaches the page as the `--brand` property of its root, the style classes that templates of the other installed `adzercms/*` packages use, and the CSS variables: every [color role](page-elements.md#your-own-styles) and the variables of the engine theme that the `public/` styles of those packages take by `var()` without a fallback
 
 A failed check ends the run with exit code 1 and its name in the last line. Several packages in one call are checked side by side, the way [test suites](../installation.md#git-and-updates) run.
 
@@ -349,7 +313,7 @@ A site design is a module of the `design` kind: it provides `adzercms/design-imp
 
 A frame without the styles of the theme includes `@Theme/_components.html.twig` before its own styles: the gallery, the enlarged photo and the tooltip that the blocks of the page builder take from the theme. The colors and radii of these components and of the free block are CSS variables of the theme, such as `--primary`, `--surface`, `--text`, `--backdrop` and `--radius-lg`: the design sets them on `.site-free` and `.zoom`.
 
-The frame draws the site menu with its own markup from the `site_menu()` Twig function: a list of `SiteLink` with `label`, `url`, `current`, `external`, which opens the link in a new tab, and the optional `icon`, the name of a glyph of `@Theme/_icons.html.twig`, and `count`. A section takes both from its `MenuItem`; the owner sets an icon of an item on the Menu tab. The sections of the modules are arranged by the instance's only `SiteMenu` service, the Menu tab of the pages module, which mixes them with pages and links; without it the menu is the sections by weight. A page with a menu of its own, such as the show of a builder project, hands its `SiteLink` list to `AdzerCMS\Core\Ui\SiteNav::replace()` with its request, and `site_menu()` gives that list instead.
+The frame draws the site menu with its own markup from the `site_menu()` Twig function: a list of `SiteLink` with `label`, `url`, `current`, `external`, which opens the link in a new tab, and the optional `icon`, the name of a glyph of `@Theme/_icons.html.twig`, and `count`. A section takes both from its `MenuItem`; the owner sets an icon of an item on the Menu tab. The sections of the modules are arranged by the instance's only `SiteMenu` service, the Menu tab of the pages module, which mixes them with pages and links; without it the menu is the sections by weight. The service gets the sections by the keys `route?name=value#anchor`, only the route for a section without parameters and an anchor. A page with a menu of its own, such as the show of a builder project, hands its `SiteLink` list to `AdzerCMS\Core\Ui\SiteNav::replace()` with its request, and `site_menu()` gives that list instead.
 
 A route that search engines must not index, such as a preview, carries the default `AdzerCMS\Core\Seo\Unindexed::ROUTE` set to `true`: its answer gets the `X-Robots-Tag: noindex, nofollow` header whatever the frame. A route whose address carries a key that acts or opens private data without a login, such as a link of a letter, carries the default `AdzerCMS\Core\Security\KeyedAddress::ROUTE` set to `true`: besides that header its page has no analytics counters, and `Referrer-Policy: strict-origin` keeps the address from the counters of the next page.
 

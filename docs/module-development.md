@@ -117,7 +117,7 @@ final class HoursController extends AbstractController
     #[Route('/hours', name: self::PAGE, defaults: [Hosts::ROLE => Hosts::SITE], methods: ['GET'])]
     public function page(HoursSettings $settings): Response
     {
-        return $this->render('@Hours/page.html.twig', ['lines' => $settings->lines()]);
+        return $this->render('@Hours/page.html.twig', ['hours' => $settings]);
     }
 }
 ```
@@ -135,7 +135,7 @@ Create the template, `modules/hours/templates/page.html.twig`:
 {% embed '@Theme/_section.html.twig' with {heading: 'hours.title'|trans, level: 1} %}
     {% block content %}
         <ul>
-            {% for line in lines %}<li>{{ line }}</li>{% endfor %}
+            {% for line in hours.lines %}<li>{{ line }}</li>{% endfor %}
         </ul>
     {% endblock %}
 {% endembed %}
@@ -305,10 +305,12 @@ If you want to share or sell the module, run the [module check](#module-check), 
 
 ## Other tasks
 
-For now, all of them are described on one page, [Module reference](module-development/reference.md):
+- [Add a page, a tab or a block to the admin panel and the customer account area](module-development/admin-and-account.md)
+- [Show dates and prices, accept a file, connect styles and a map](module-development/page-elements.md)
+
+The other tasks are described on one page for now, [Module reference](module-development/reference.md):
 
 - [Send SMS, add a captcha or a bot](module-development/reference.md#kind-module-with-a-list)
-- [Add a page or a menu item to the admin panel and the customer account area](module-development/reference.md#admin-and-cabinet-pages)
 - [Store data in the database](module-development/reference.md#migrations)
 - [Add settings of other types](module-development/reference.md#settings)
 - [Run code on a schedule](module-development/reference.md#scheduled-jobs)
@@ -403,7 +405,7 @@ The check goes through the steps below and stops at the first one that fails. Th
 
 - `build`: the site builds with the module
 - `catalogs`: every key in the code has a text, the texts are in both languages, and `composer.json` has the title and the description
-- `routes`: the module doesn't name routes of the admin panel and of the customer account area directly. The owner of a site can replace both, so [make links another way](module-development/reference.md#links-to-the-admin-and-the-cabinet)
+- `routes`: the module doesn't name routes of the admin panel and of the customer account area directly. The owner of a site can replace both, so [make links another way](module-development/admin-and-account.md#link-to-pages-of-the-admin-panel-and-the-account-area)
 - `audit`: packages that come to the site with your module have no known vulnerabilities
 - `phpstan`: PHPStan finds no errors in `src/`
 - `psalm`: Psalm makes sure that data from a request doesn't get into SQL, a shell command or a file path unchecked. Two cases need a class of the core. Return plain text as `AdzerCMS\Core\Http\TextResponse`: Psalm takes the body of a usual `Response` for HTML. Pass the address of a server entered by a person through `AdzerCMS\Core\Account\Hostname::host()`: the method returns a domain name or an IP address, and `null` for anything else
