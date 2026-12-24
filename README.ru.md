@@ -63,6 +63,7 @@ composer create-project adzercms/skeleton my-site --stability=dev
 | Обращения в поддержку с файлами и база знаний | `support` |
 | Рассылка выбранным пользователям по почте, SMS и через ботов | `mailing` |
 | Уведомления от бота в Telegram и MAX | `telegram-bot`, `max-bot` |
+| Посты о новых записях сайта в ваших каналах Telegram и MAX и в сообществе ВКонтакте | `posts`, `telegram-channel`, `max-channel`, `vk-community` |
 | Отправка SMS через SMSPilot и МТС Маркетолог | `sms-pilot`, `mts-marketolog` |
 | Капча Yandex SmartCaptcha, Cloudflare Turnstile или hCaptcha | `smart-captcha`, `turnstile`, `hcaptcha` |
 | Счётчики Яндекс Метрики и Google Analytics | `yandex-metrika`, `google-analytics` |
@@ -85,8 +86,10 @@ composer create-project adzercms/skeleton my-site --stability=dev
 - [Установка](docs/installation.ru.md)
 - [Модули: подключение и настройки](docs/modules.ru.md)
 - [Как вести интернет-магазин](packages/shop/docs/guide.ru.md)
+- [Как публиковать посты в своих каналах](packages/posts/docs/guide.ru.md)
 - [Как написать свой модуль](docs/module-development.ru.md)
 - [Как расширить магазин](packages/shop/docs/extending.ru.md)
+- [Посты из своего модуля и свои каналы](packages/posts/docs/extending.ru.md)
 - [Как разместить расширение в каталоге](packages/extensions/docs/publishing.ru.md)
 - [Разработка движка](docs/engine-development.ru.md)
 

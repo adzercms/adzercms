@@ -64,6 +64,11 @@ class Publication
         return $this->id;
     }
 
+    public function key(): string
+    {
+        return \sprintf('%d-%d', (int) $this->id, $this->createdAt->getTimestamp());
+    }
+
     public function getSource(): string
     {
         return $this->source;

@@ -1,0 +1,47 @@
+{
+    "name": "adzercms/max-channel",
+    "type": "adzercms-module",
+    "description": "Publishes new records of the site in a channel of the MAX messenger through the bot of the site",
+    "keywords": [
+        "adzercms",
+        "symfony",
+        "max",
+        "channel",
+        "autoposting"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4",
+        "adzercms/contracts": "^1.0",
+        "adzercms/core": "^1.0",
+        "adzercms/max-bot": "^1.0",
+        "adzercms/posts": "^1.0",
+        "symfony/dependency-injection": "7.4.*",
+        "symfony/translation": "7.4.*",
+        "symfony/translation-contracts": "^3.7"
+    },
+    "provide": {
+        "adzercms/post-implementation": "self.version"
+    },
+    "autoload": {
+        "psr-4": {
+            "AdzerCMS\\MaxChannel\\": "src/"
+        }
+    },
+    "extra": {
+        "adzercms": {
+            "bundle": "AdzerCMS\\MaxChannel\\MaxChannelBundle",
+            "description": {
+                "ru": "Публикует новые записи сайта в канале мессенджера MAX через бота сайта"
+            },
+            "categories": ["messaging", "marketing"],
+            "title": {
+                "en": "MAX channel",
+                "ru": "Канал MAX"
+            }
+        },
+        "branch-alias": {
+            "dev-main": "1.0.x-dev"
+        }
+    }
+}

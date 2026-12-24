@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="ru">
+  <file id="messages.ru">
+    <unit id="vkcommunity.foreign_key">
+      <segment>
+        <source>vkcommunity.foreign_key</source>
+        <target>Это не ключ сообщества. Создайте ключ в настройках своего сообщества</target>
+      </segment>
+    </unit>
+    <unit id="vkcommunity.guide.community">
+      <segment>
+        <source>vkcommunity.guide.community</source>
+        <target>Откройте https://vk.ru/groups?tab=admin, выберите своё сообщество и нажмите «Управление»</target>
+      </segment>
+    </unit>
+    <unit id="vkcommunity.guide.key">
+      <segment>
+        <source>vkcommunity.guide.key</source>
+        <target>Откройте «Дополнительно», затем «Работа с API», нажмите «Создать ключ» и отметьте доступ к стене сообщества</target>
+      </segment>
+    </unit>
+    <unit id="vkcommunity.guide.token">
+      <segment>
+        <source>vkcommunity.guide.token</source>
+        <target>Скопируйте ключ в поле «Ключ доступа сообщества»</target>
+      </segment>
+    </unit>
+    <unit id="vkcommunity.name">
+      <segment>
+        <source>vkcommunity.name</source>
+        <target>ВКонтакте</target>
+      </segment>
+    </unit>
+    <unit id="vkcommunity.refused">
+      <segment>
+        <source>vkcommunity.refused</source>
+        <target>ВКонтакте не принял пост: {reason}</target>
+      </segment>
+    </unit>
+    <unit id="vkcommunity.token">
+      <segment>
+        <source>vkcommunity.token</source>
+        <target>Ключ доступа сообщества</target>
+      </segment>
+    </unit>
+    <unit id="vkcommunity.unavailable">
+      <segment>
+        <source>vkcommunity.unavailable</source>
+        <target>ВКонтакте не ответил: {reason}</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

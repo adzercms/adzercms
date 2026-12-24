@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5d3aa5eb0cdabeaabfea7d8aa514a535",
+    "content-hash": "53cd720a661c32815fccdb55b8015caa",
     "packages": [
         {
             "name": "adzercms/admin",
@@ -520,9 +520,10 @@
             "dist": {
                 "type": "path",
                 "url": "packages/contracts",
-                "reference": "883c93394bcf46e1deec03d3100e10c05ee09ab7"
+                "reference": "dacc88b9324a0c08e92ea465ce1d15580a169ea8"
             },
             "require": {
+                "ext-fileinfo": "*",
                 "ext-mbstring": "*",
                 "php": ">=8.4",
                 "symfony/http-foundation": "7.4.*",
@@ -1296,11 +1297,14 @@
             "dist": {
                 "type": "path",
                 "url": "packages/max-bot",
-                "reference": "85ba37137fa7156b85ee42611a3bf1b570411d8a"
+                "reference": "12a4e75d531402bc9867b602c7a2762686b20206"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
+                "ext-filter": "*",
+                "ext-mbstring": "*",
                 "php": ">=8.4",
+                "symfony/clock": "7.4.*",
                 "symfony/dependency-injection": "7.4.*",
                 "symfony/http-client-contracts": "^3.7",
                 "symfony/http-foundation": "7.4.*",
@@ -1342,6 +1346,68 @@
                 "bot",
                 "max",
                 "notifications",
+                "symfony"
+            ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "adzercms/max-channel",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/max-channel",
+                "reference": "50cb54ba9ab5116ea33c210565dbd749ce4fb864"
+            },
+            "require": {
+                "adzercms/contracts": "^1.0",
+                "adzercms/core": "^1.0",
+                "adzercms/max-bot": "^1.0",
+                "adzercms/posts": "^1.0",
+                "php": ">=8.4",
+                "symfony/dependency-injection": "7.4.*",
+                "symfony/translation": "7.4.*",
+                "symfony/translation-contracts": "^3.7"
+            },
+            "provide": {
+                "adzercms/post-implementation": "self.version"
+            },
+            "type": "adzercms-module",
+            "extra": {
+                "adzercms": {
+                    "bundle": "AdzerCMS\\MaxChannel\\MaxChannelBundle",
+                    "description": {
+                        "ru": "Публикует новые записи сайта в канале мессенджера MAX через бота сайта"
+                    },
+                    "categories": [
+                        "messaging",
+                        "marketing"
+                    ],
+                    "title": {
+                        "en": "MAX channel",
+                        "ru": "Канал MAX"
+                    }
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "AdzerCMS\\MaxChannel\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Publishes new records of the site in a channel of the MAX messenger through the bot of the site",
+            "keywords": [
+                "adzercms",
+                "autoposting",
+                "channel",
+                "max",
                 "symfony"
             ],
             "transport-options": {
@@ -2786,6 +2852,68 @@
             }
         },
         {
+            "name": "adzercms/telegram-channel",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/telegram-channel",
+                "reference": "8cd187babcb9131695c10dca841af767d8c0fe7c"
+            },
+            "require": {
+                "adzercms/contracts": "^1.0",
+                "adzercms/core": "^1.0",
+                "adzercms/posts": "^1.0",
+                "adzercms/telegram-bot": "^1.0",
+                "php": ">=8.4",
+                "symfony/dependency-injection": "7.4.*",
+                "symfony/translation": "7.4.*",
+                "symfony/translation-contracts": "^3.7"
+            },
+            "provide": {
+                "adzercms/post-implementation": "self.version"
+            },
+            "type": "adzercms-module",
+            "extra": {
+                "adzercms": {
+                    "bundle": "AdzerCMS\\TelegramChannel\\TelegramChannelBundle",
+                    "description": {
+                        "ru": "Публикует новые записи сайта в канале Telegram через бота сайта"
+                    },
+                    "categories": [
+                        "messaging",
+                        "marketing"
+                    ],
+                    "title": {
+                        "en": "Telegram channel",
+                        "ru": "Канал Telegram"
+                    }
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "AdzerCMS\\TelegramChannel\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Publishes new records of the site in a Telegram channel through the bot of the site",
+            "keywords": [
+                "adzercms",
+                "autoposting",
+                "channel",
+                "symfony",
+                "telegram"
+            ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
             "name": "adzercms/theme",
             "version": "dev-main",
             "dist": {
@@ -2896,6 +3024,67 @@
                 "cloudflare",
                 "symfony",
                 "turnstile"
+            ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "adzercms/vk-community",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/vk-community",
+                "reference": "e8eb3f92402a990c876cddebaacaa4c3650075e4"
+            },
+            "require": {
+                "adzercms/contracts": "^1.0",
+                "adzercms/posts": "^1.0",
+                "php": ">=8.4",
+                "symfony/dependency-injection": "7.4.*",
+                "symfony/http-client-contracts": "^3.7",
+                "symfony/translation": "7.4.*",
+                "symfony/translation-contracts": "^3.7"
+            },
+            "provide": {
+                "adzercms/post-implementation": "self.version"
+            },
+            "type": "adzercms-module",
+            "extra": {
+                "adzercms": {
+                    "bundle": "AdzerCMS\\VkCommunity\\VkCommunityBundle",
+                    "description": {
+                        "ru": "Публикует новые записи сайта на стене сообщества ВКонтакте"
+                    },
+                    "categories": [
+                        "messaging",
+                        "marketing"
+                    ],
+                    "title": {
+                        "en": "VK community",
+                        "ru": "Сообщество ВКонтакте"
+                    }
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "AdzerCMS\\VkCommunity\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Publishes new records of the site on the wall of a VK community",
+            "keywords": [
+                "adzercms",
+                "autoposting",
+                "community",
+                "symfony",
+                "vk"
             ],
             "transport-options": {
                 "symlink": true,
@@ -19088,6 +19277,7 @@
         "adzercms/leads": 20,
         "adzercms/mailing": 20,
         "adzercms/max-bot": 20,
+        "adzercms/max-channel": 20,
         "adzercms/mobile": 20,
         "adzercms/morphology": 20,
         "adzercms/morphology-ru": 20,
@@ -19110,11 +19300,13 @@
         "adzercms/telegram": 20,
         "adzercms/telegram-app": 20,
         "adzercms/telegram-bot": 20,
+        "adzercms/telegram-channel": 20,
         "adzercms/theme": 20,
         "adzercms/threadbare": 20,
         "adzercms/trespass": 20,
         "adzercms/turnstile": 20,
         "adzercms/underlay": 20,
+        "adzercms/vk-community": 20,
         "adzercms/vk-id": 20,
         "adzercms/yandex-id": 20,
         "adzercms/yandex-metrika": 20,

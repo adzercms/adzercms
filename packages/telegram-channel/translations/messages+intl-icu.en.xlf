@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="en">
+  <file id="messages.en">
+    <unit id="telegramchannel.guide.address">
+      <segment>
+        <source>telegramchannel.guide.address</source>
+        <target>Copy the link of the channel, for example https://t.me/my_channel, into "Channel address". A private channel has no such link: copy the link of any of its posts, it starts with https://t.me/c/</target>
+      </segment>
+    </unit>
+    <unit id="telegramchannel.guide.administrator">
+      <segment>
+        <source>telegramchannel.guide.administrator</source>
+        <target>In Telegram open your channel, tap its name, then Administrators and Add Admin. Find the bot by its username and leave the right to post messages on</target>
+      </segment>
+    </unit>
+    <unit id="telegramchannel.guide.bot">
+      <segment>
+        <source>telegramchannel.guide.bot</source>
+        <target>Switch on the Telegram bot of the site with its token on the settings page of the bot</target>
+      </segment>
+    </unit>
+    <unit id="telegramchannel.name">
+      <segment>
+        <source>telegramchannel.name</source>
+        <target>Telegram</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

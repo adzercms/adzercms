@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="ru">
+  <file id="messages.ru">
+    <unit id="maxchannel.guide.address">
+      <segment>
+        <source>maxchannel.guide.address</source>
+        <target>Откройте канал на https://web.max.ru и скопируйте адрес страницы из браузера, например https://web.max.ru/-72315495875479, в поле «Адрес канала»</target>
+      </segment>
+    </unit>
+    <unit id="maxchannel.guide.administrator">
+      <segment>
+        <source>maxchannel.guide.administrator</source>
+        <target>Откройте в MAX свой канал, нажмите на его название, добавьте бота в администраторы и разрешите ему писать посты</target>
+      </segment>
+    </unit>
+    <unit id="maxchannel.guide.bot">
+      <segment>
+        <source>maxchannel.guide.bot</source>
+        <target>Включите бота MAX и укажите его токен на странице настроек бота</target>
+      </segment>
+    </unit>
+    <unit id="maxchannel.name">
+      <segment>
+        <source>maxchannel.name</source>
+        <target>MAX</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

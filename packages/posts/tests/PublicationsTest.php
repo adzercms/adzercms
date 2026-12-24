@@ -24,6 +24,8 @@ use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\File\File;
 use Twig\Environment;
 
+use function Symfony\Component\Translation\t;
+
 final class PublicationsTest extends SchemaTestCase
 {
     use Accounts;
@@ -58,7 +60,7 @@ final class PublicationsTest extends SchemaTestCase
         $this->submit('1', new Post('Fence', 'Oak, 25 m'));
         self::assertSame([], $this->send(), 'one record is one post of the channel');
         $publication = $this->publication('Fence');
-        self::assertSame([['square', 'posts-'.$publication->getId(), "Fence\n\nOak, 20 m\n\nhttps://site.example.org/1", ['image/jpeg']]], self::service(Board::class)->posts);
+        self::assertSame([['square', $publication->key(), "Fence\n\nOak, 20 m\n\nhttps://site.example.org/1", ['image/jpeg']]], self::service(Board::class)->posts);
         self::assertSame([['Fence', 'posts.state.published']], $this->rows());
         self::assertSame(Board::ADDRESS.'1', $this->client->getCrawler()->filter('tbody a[target="_blank"]')->attr('href'));
 
@@ -74,7 +76,7 @@ final class PublicationsTest extends SchemaTestCase
     {
         $this->configure(self::CHANNEL);
         $board = self::service(Board::class);
-        $board->failures['Gate'] = new PostFailed('the bot is not an administrator');
+        $board->failures['Gate'] = new PostFailed(t('the bot is not an administrator'));
         $this->submit('1', new Post('Gate', 'Steel'));
         $this->submit('2', new Post('Fence', 'Oak'));
 
@@ -98,7 +100,7 @@ final class PublicationsTest extends SchemaTestCase
     {
         $clock = self::mockTime('2026-12-24 12:00:00');
         $this->configure(self::CHANNEL);
-        self::service(Board::class)->failures['Gate'] = new PostFailed('too many requests', again: true);
+        self::service(Board::class)->failures['Gate'] = new PostFailed(t('too many requests'), again: true);
         $this->submit('1', new Post('Gate'));
 
         $states = [];

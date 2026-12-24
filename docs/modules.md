@@ -44,7 +44,7 @@ A module adds a feature to the site, such as a shop, payments or mailings, or re
 | `ANALYTICS_MODULES` | analytics counters | several |
 | `ADS_MODULES` | ad platforms | several |
 
-Some modules add variables of their own: `payments` brings `PAYMENT_MODULE`, `realtime` brings `HUB_MODULE`.
+Some modules add variables of their own: `payments` brings `PAYMENT_MODULE`, `realtime` brings `HUB_MODULE`, `posts` brings `POST_MODULES`.
 
 If a package is installed but the module name isn't in any variable, the module doesn't work. If you've made a mistake in a name or haven't enabled another module that yours needs, the build stops and shows the error, and the site keeps working as before.
 

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="ru">
+  <file id="messages.ru">
+    <unit id="telegramchannel.guide.address">
+      <segment>
+        <source>telegramchannel.guide.address</source>
+        <target>Скопируйте ссылку канала, например https://t.me/my_channel, в поле «Адрес канала». У закрытого канала такой ссылки нет: скопируйте ссылку любого его поста, она начинается с https://t.me/c/</target>
+      </segment>
+    </unit>
+    <unit id="telegramchannel.guide.administrator">
+      <segment>
+        <source>telegramchannel.guide.administrator</source>
+        <target>Откройте в Telegram свой канал, нажмите на его название, затем «Администраторы» и «Добавить администратора». Найдите бота по имени и оставьте включённым право «Публикация сообщений»</target>
+      </segment>
+    </unit>
+    <unit id="telegramchannel.guide.bot">
+      <segment>
+        <source>telegramchannel.guide.bot</source>
+        <target>Включите бота Telegram и укажите его токен на странице настроек бота</target>
+      </segment>
+    </unit>
+    <unit id="telegramchannel.name">
+      <segment>
+        <source>telegramchannel.name</source>
+        <target>Telegram</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

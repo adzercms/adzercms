@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="en">
+  <file id="messages.en">
+    <unit id="vkcommunity.foreign_key">
+      <segment>
+        <source>vkcommunity.foreign_key</source>
+        <target>This is not a key of a community. Create a key in the settings of your community</target>
+      </segment>
+    </unit>
+    <unit id="vkcommunity.guide.community">
+      <segment>
+        <source>vkcommunity.guide.community</source>
+        <target>Open https://vk.ru/groups?tab=admin, choose your community and press Manage</target>
+      </segment>
+    </unit>
+    <unit id="vkcommunity.guide.key">
+      <segment>
+        <source>vkcommunity.guide.key</source>
+        <target>Open Advanced, then API usage, press Create token and tick the access to the community wall</target>
+      </segment>
+    </unit>
+    <unit id="vkcommunity.guide.token">
+      <segment>
+        <source>vkcommunity.guide.token</source>
+        <target>Copy the key into "Community access key"</target>
+      </segment>
+    </unit>
+    <unit id="vkcommunity.name">
+      <segment>
+        <source>vkcommunity.name</source>
+        <target>VK</target>
+      </segment>
+    </unit>
+    <unit id="vkcommunity.refused">
+      <segment>
+        <source>vkcommunity.refused</source>
+        <target>VK didn't take the post: {reason}</target>
+      </segment>
+    </unit>
+    <unit id="vkcommunity.token">
+      <segment>
+        <source>vkcommunity.token</source>
+        <target>Community access key</target>
+      </segment>
+    </unit>
+    <unit id="vkcommunity.unavailable">
+      <segment>
+        <source>vkcommunity.unavailable</source>
+        <target>VK didn't answer: {reason}</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

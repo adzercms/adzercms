@@ -63,6 +63,7 @@ You can use your own admin panel, account area and theme instead of the default 
 | Support requests with files and a knowledge base | `support` |
 | Mailing to chosen users by email, SMS and bots | `mailing` |
 | Notifications from a bot in Telegram and MAX | `telegram-bot`, `max-bot` |
+| Posts about new records of the site in your Telegram and MAX channels and in your VK community | `posts`, `telegram-channel`, `max-channel`, `vk-community` |
 | Sending SMS through SMSPilot and MTS Marketolog | `sms-pilot`, `mts-marketolog` |
 | Yandex SmartCaptcha, Cloudflare Turnstile or hCaptcha | `smart-captcha`, `turnstile`, `hcaptcha` |
 | Yandex Metrica and Google Analytics counters | `yandex-metrika`, `google-analytics` |
@@ -85,8 +86,10 @@ The package `adzercms/<name>` is in the directory `packages/<name>`. Besides the
 - [Installation](docs/installation.md)
 - [Modules: enabling and settings](docs/modules.md)
 - [Running an online shop](packages/shop/docs/guide.md)
+- [Publishing posts in your channels](packages/posts/docs/guide.md)
 - [Writing your own module](docs/module-development.md)
 - [Extending the shop](packages/shop/docs/extending.md)
+- [Posts from your module and channels of your own](packages/posts/docs/extending.md)
 - [Publishing an extension in the catalog](packages/extensions/docs/publishing.md)
 - [Engine development](docs/engine-development.md)
 

@@ -1,0 +1,46 @@
+{
+    "name": "adzercms/vk-community",
+    "type": "adzercms-module",
+    "description": "Publishes new records of the site on the wall of a VK community",
+    "keywords": [
+        "adzercms",
+        "symfony",
+        "vk",
+        "community",
+        "autoposting"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4",
+        "adzercms/contracts": "^1.0",
+        "adzercms/posts": "^1.0",
+        "symfony/dependency-injection": "7.4.*",
+        "symfony/http-client-contracts": "^3.7",
+        "symfony/translation": "7.4.*",
+        "symfony/translation-contracts": "^3.7"
+    },
+    "provide": {
+        "adzercms/post-implementation": "self.version"
+    },
+    "autoload": {
+        "psr-4": {
+            "AdzerCMS\\VkCommunity\\": "src/"
+        }
+    },
+    "extra": {
+        "adzercms": {
+            "bundle": "AdzerCMS\\VkCommunity\\VkCommunityBundle",
+            "description": {
+                "ru": "Публикует новые записи сайта на стене сообщества ВКонтакте"
+            },
+            "categories": ["messaging", "marketing"],
+            "title": {
+                "en": "VK community",
+                "ru": "Сообщество ВКонтакте"
+            }
+        },
+        "branch-alias": {
+            "dev-main": "1.0.x-dev"
+        }
+    }
+}

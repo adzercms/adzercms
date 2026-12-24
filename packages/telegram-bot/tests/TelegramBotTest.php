@@ -59,7 +59,7 @@ final class TelegramBotTest extends SchemaTestCase
         self::assertSame(self::CHANNEL, $notice->getChannel());
         self::assertSame(self::CHAT, $notice->getRecipient());
         self::assertSame(Status::Sent, $notice->getStatus());
-        self::assertSame(\sprintf(TelegramBotGateway::API, 'bot-token'), $answer->getRequestUrl());
+        self::assertSame(\sprintf(TelegramBotGateway::API, 'bot-token', 'sendMessage'), $answer->getRequestUrl());
         self::assertSame(['chat_id' => self::CHAT, 'text' => 'Fresh backup is done'], json_decode((string) ($answer->getRequestOptions()['body'] ?? ''), true));
     }
 

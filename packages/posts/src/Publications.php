@@ -14,6 +14,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function Symfony\Component\Clock\now;
 
@@ -29,6 +30,7 @@ final readonly class Publications
         private EntityManagerInterface $em,
         #[AutowireIterator(PostSource::class)]
         private iterable $sources,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -118,12 +120,13 @@ final readonly class Publications
                 $photos[] = $path = $filesystem->tempnam(sys_get_temp_dir(), 'post', '.jpg');
                 $filesystem->dumpFile($path, Photos::jpeg($photo));
             }
-            $publication->publish($channel->publish($credentials, $post->illustrated($photos), \sprintf('%s-%d', self::MARK, (int) $publication->getId())));
+            $publication->publish($channel->publish($credentials, $post->illustrated($photos), $publication->key()));
         } catch (PostFailed $failure) {
+            $reason = $failure->reason->trans($this->translator);
             if ($failure->again && $publication->getAttempts() + 1 < self::ATTEMPTS) {
-                $publication->postpone($failure->getMessage(), now()->modify(\sprintf('+%d minutes', 2 ** $publication->getAttempts())));
+                $publication->postpone($reason, now()->modify(\sprintf('+%d minutes', 2 ** $publication->getAttempts())));
             } else {
-                $publication->refuse($failure->getMessage());
+                $publication->refuse($reason);
             }
         } finally {
             $filesystem->remove($photos);

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="en">
+  <file id="messages.en">
+    <unit id="maxchannel.guide.address">
+      <segment>
+        <source>maxchannel.guide.address</source>
+        <target>Open the channel at https://web.max.ru and copy the address of the page from the browser, for example https://web.max.ru/-72315495875479, into "Channel address"</target>
+      </segment>
+    </unit>
+    <unit id="maxchannel.guide.administrator">
+      <segment>
+        <source>maxchannel.guide.administrator</source>
+        <target>In MAX open your channel, tap its name, add the bot to the administrators and allow it to write posts</target>
+      </segment>
+    </unit>
+    <unit id="maxchannel.guide.bot">
+      <segment>
+        <source>maxchannel.guide.bot</source>
+        <target>Switch on the MAX bot of the site with its token on the settings page of the bot</target>
+      </segment>
+    </unit>
+    <unit id="maxchannel.name">
+      <segment>
+        <source>maxchannel.name</source>
+        <target>MAX</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

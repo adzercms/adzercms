@@ -1,6 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="en">
   <file id="messages.en">
+    <unit id="posts.bot.address">
+      <segment>
+        <source>posts.bot.address</source>
+        <target>Channel address</target>
+      </segment>
+    </unit>
+    <unit id="posts.bot.address_invalid">
+      <segment>
+        <source>posts.bot.address_invalid</source>
+        <target>This isn't an address of a {channel} channel. Copy the address as the steps on this page say</target>
+      </segment>
+    </unit>
+    <unit id="posts.bot.busy">
+      <segment>
+        <source>posts.bot.busy</source>
+        <target>The messenger doesn't take posts right now: {reason}</target>
+      </segment>
+    </unit>
+    <unit id="posts.bot.off">
+      <segment>
+        <source>posts.bot.off</source>
+        <target>The bot is switched off or has no token. Switch it on in the settings and repeat</target>
+      </segment>
+    </unit>
+    <unit id="posts.bot.refused">
+      <segment>
+        <source>posts.bot.refused</source>
+        <target>The channel didn't take the post. Check that the bot is an administrator of the channel and may publish posts. The answer: {reason}</target>
+      </segment>
+    </unit>
     <unit id="posts.column.at">
       <segment>
         <source>posts.column.at</source>

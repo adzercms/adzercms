@@ -6,6 +6,9 @@ namespace AdzerCMS\Contracts\Notice;
 
 final readonly class Post
 {
+    public const PHOTO = 'photo';
+    public const VIDEO = 'video';
+
     private const PARAGRAPH = "\n\n";
     private const CUT = '…';
 
@@ -37,6 +40,55 @@ final readonly class Post
         $kept = mb_strlen($text) - $excess - mb_strlen(self::CUT);
 
         return $this->joined($kept > 0 ? self::words($text, $kept).self::CUT : '');
+    }
+
+    /**
+     * @param array<string, string> $clips
+     *
+     * @return list<array{self::PHOTO|self::VIDEO, resource}>
+     */
+    public function media(int $count, array $clips, int $size): array
+    {
+        $clip = $this->clip($clips, $size);
+        $media = [];
+        foreach (\array_slice($this->photos, 0, null === $clip ? $count : $count - 1) as $photo) {
+            $media[] = [self::PHOTO, self::opened($photo)];
+        }
+
+        return null === $clip ? $media : [...$media, [self::VIDEO, $clip]];
+    }
+
+    /**
+     * @param array<string, string> $extensions
+     *
+     * @return resource|null
+     */
+    private function clip(array $extensions, int $size)
+    {
+        if (null === $this->video || !is_file($this->video) || filesize($this->video) > $size) {
+            return null;
+        }
+        $type = (string) mime_content_type($this->video);
+
+        return isset($extensions[$type])
+            ? self::opened($this->video, ['http' => ['filename' => self::VIDEO.'.'.$extensions[$type], 'content_type' => $type]])
+            : null;
+    }
+
+    /**
+     * @param array<string, array<string, string>> $options
+     *
+     * @return resource
+     */
+    private static function opened(string $path, array $options = [])
+    {
+        $file = fopen($path, 'r');
+        if (false === $file) {
+            throw new \RuntimeException(\sprintf('file %s of the post is not readable', $path));
+        }
+        stream_context_set_options($file, $options);
+
+        return $file;
     }
 
     private function joined(string $text): string

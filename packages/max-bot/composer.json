@@ -12,7 +12,10 @@
     "license": "MIT",
     "require": {
         "php": ">=8.4",
+        "ext-filter": "*",
+        "ext-mbstring": "*",
         "adzercms/contracts": "^1.0",
+        "symfony/clock": "7.4.*",
         "symfony/dependency-injection": "7.4.*",
         "symfony/http-client-contracts": "^3.7",
         "symfony/http-foundation": "7.4.*",

@@ -23,6 +23,22 @@ final class HttpAnswers
         };
     }
 
+    /** @param array<string, mixed> $options */
+    public static function sent(array $options): string
+    {
+        $body = $options['body'] ?? '';
+        if (!$body instanceof \Closure) {
+            return (string) $body;
+        }
+
+        $sent = '';
+        while ('' !== $part = (string) $body(1 << 14)) {
+            $sent .= $part;
+        }
+
+        return $sent;
+    }
+
     /**
      * @param array<string, mixed> $options
      */

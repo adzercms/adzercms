@@ -89,6 +89,9 @@
         <testsuite name="MaxBot">
             <directory>packages/max-bot/tests</directory>
         </testsuite>
+        <testsuite name="MaxChannel">
+            <directory>packages/max-channel/tests</directory>
+        </testsuite>
         <testsuite name="Morphology">
             <directory>packages/morphology/tests</directory>
         </testsuite>
@@ -161,8 +164,14 @@
         <testsuite name="TelegramBot">
             <directory>packages/telegram-bot/tests</directory>
         </testsuite>
+        <testsuite name="TelegramChannel">
+            <directory>packages/telegram-channel/tests</directory>
+        </testsuite>
         <testsuite name="Turnstile">
             <directory>packages/turnstile/tests</directory>
+        </testsuite>
+        <testsuite name="VkCommunity">
+            <directory>packages/vk-community/tests</directory>
         </testsuite>
         <testsuite name="YooKassa">
             <directory>packages/yookassa/tests</directory>
