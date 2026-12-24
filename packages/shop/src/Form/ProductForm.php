@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop\Form;
 
+use AdzerCMS\Core\Photo\SentPhotos;
 use AdzerCMS\Core\Setting\Toggle;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Shop\Entity\Category;
 use AdzerCMS\Shop\Entity\Photo;
 use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Entity\Variant;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 
 /** @phpstan-type Row array{id: string, name: string, price: string} */
@@ -19,14 +19,9 @@ final readonly class ProductForm
     use SectionInput;
 
     public const string PHOTOS = 'photos';
-    public const string ADDED = 'added';
     private const int BLANK = 3;
 
-    /**
-     * @param array<int, Row>    $variants
-     * @param list<string>       $photos
-     * @param list<UploadedFile> $added
-     */
+    /** @param array<int, Row> $variants */
     public function __construct(
         public Product $product,
         public ?Category $category,
@@ -35,8 +30,7 @@ final readonly class ProductForm
         public string $price,
         public array $variants,
         public bool $active,
-        public array $photos = [],
-        public array $added = [],
+        public SentPhotos $photos = new SentPhotos(),
         private ?Request $request = null,
     ) {
     }
@@ -51,7 +45,7 @@ final readonly class ProductForm
             (string) $product->getPrice(),
             array_map(static fn (Variant $variant): array => ['id' => (string) $variant->getId(), 'name' => $variant->getName(), 'price' => $variant->getPrice()], $product->getVariants()),
             $product->isActive(),
-            self::files($product),
+            new SentPhotos(self::files($product)),
         );
     }
 
@@ -77,8 +71,7 @@ final readonly class ProductForm
             trim($input->getString('price')),
             $variants,
             Toggle::On === Toggle::tryFrom($input->getString('active')),
-            array_values(array_intersect(array_filter($input->all(self::PHOTOS), is_string(...)), self::files($product))),
-            array_values(array_filter($request->files->all(self::ADDED), static fn (mixed $file): bool => $file instanceof UploadedFile)),
+            SentPhotos::of($request, self::PHOTOS, self::files($product)),
             $request,
         );
     }
@@ -88,7 +81,7 @@ final readonly class ProductForm
     {
         $variants = array_map(static fn (array $row): array => [$row['id'], $row['name'], Money::parse($row['price'])], $this->variants);
 
-        return [$this->category?->getId(), $this->name, $this->description, Money::parse($this->price), $variants, $this->active, $this->photos];
+        return [$this->category?->getId(), $this->name, $this->description, Money::parse($this->price), $variants, $this->active, $this->photos->kept];
     }
 
     /** @return list<string> */

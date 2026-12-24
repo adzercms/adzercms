@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop\Entity;
 
+use AdzerCMS\Core\Photo\PhotoRecord;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'shop_photo')]
 #[ORM\Index(name: 'idx_shop_photo_product', columns: ['product_id'])]
-class Photo
+class Photo implements PhotoRecord
 {
     public const int FILE = 64;
     public const string PLACE = 'shop';
@@ -29,6 +30,11 @@ class Photo
         #[ORM\Column]
         private int $position,
     ) {
+    }
+
+    public static function photoPlaces(): array
+    {
+        return ['file' => self::PLACE];
     }
 
     public function getId(): ?int

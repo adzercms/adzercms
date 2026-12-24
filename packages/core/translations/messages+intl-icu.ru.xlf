@@ -1375,6 +1375,12 @@
         <target>За год</target>
       </segment>
     </unit>
+    <unit id="core.photo.limit">
+      <segment>
+        <source>core.photo.limit</source>
+        <target>Фото — не больше {limit}</target>
+      </segment>
+    </unit>
     <unit id="core.photo.type">
       <segment>
         <source>core.photo.type</source>

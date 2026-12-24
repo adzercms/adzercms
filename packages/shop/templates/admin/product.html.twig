@@ -61,8 +61,8 @@
         <div class="section-head"><h3>{{ 'shop.field.photos'|trans }}</h3></div>
         {% include '@Theme/_photos.html.twig' with {
             name: constant('AdzerCMS\\Shop\\Form\\ProductForm::PHOTOS') ~ '[]',
-            added: constant('AdzerCMS\\Shop\\Form\\ProductForm::ADDED') ~ '[]',
-            photos: form.photos|map(file => {name: file, src: shop_photo(file)}),
+            added: constant('AdzerCMS\\Core\\Photo\\SentPhotos::ADDED') ~ '[]',
+            photos: form.photos.kept|map(file => {name: file, src: shop_photo(file)}),
             first: 'shop.field.main_photo',
         } only %}
         {{ refusal.of(own, constant('AdzerCMS\\Shop\\Form\\ProductEditor::PHOTOS')) }}

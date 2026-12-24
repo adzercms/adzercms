@@ -29,31 +29,25 @@ final readonly class Facsimiles
             return $refusal;
         }
 
-        $this->drop($organization, $kind);
-        $name = $this->photos->store($file, self::PLACE, self::SIDE);
-        self::STAMP === $kind ? $organization->setStamp($name) : $organization->setSignature($name);
+        self::place($organization, $kind, $this->photos->store($file, self::PLACE, self::SIDE));
 
         return null;
     }
 
     public function drop(Organization $organization, string $kind): void
     {
-        $name = self::name($organization, $kind);
-        if (null !== $name) {
-            $this->photos->drop(self::PLACE, [$name]);
-        }
-        self::STAMP === $kind ? $organization->setStamp(null) : $organization->setSignature(null);
+        self::place($organization, $kind, null);
     }
 
     public function dataUri(Organization $organization, string $kind): ?string
     {
-        $name = self::name($organization, $kind);
+        $name = self::STAMP === $kind ? $organization->getStamp() : $organization->getSignature();
 
         return null === $name ? null : $this->photos->dataUri(self::PLACE, $name);
     }
 
-    private static function name(Organization $organization, string $kind): ?string
+    private static function place(Organization $organization, string $kind, ?string $name): void
     {
-        return self::STAMP === $kind ? $organization->getStamp() : $organization->getSignature();
+        self::STAMP === $kind ? $organization->setStamp($name) : $organization->setSignature($name);
     }
 }

@@ -174,10 +174,6 @@ final readonly class Organizations
         $this->em->remove($organization);
         $this->em->flush();
 
-        foreach ([Facsimiles::SIGNATURE, Facsimiles::STAMP] as $kind) {
-            $this->facsimiles->drop($organization, $kind);
-        }
-
         return null;
     }
 

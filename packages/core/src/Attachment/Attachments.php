@@ -47,12 +47,7 @@ final readonly class Attachments
 
     public function path(AttachmentRecord $attachment): string
     {
-        return $this->placed($attachment::folder(), $attachment->getFile()->getStoredName());
-    }
-
-    public function placed(string $folder, string $storedName): string
-    {
-        return $this->folder($folder).'/'.$storedName;
+        return $this->folder($attachment::folder()).'/'.$attachment->getFile()->getStoredName();
     }
 
     public function response(AttachmentRecord $attachment): BinaryFileResponse

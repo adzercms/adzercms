@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace AdzerCMS\Organizations\Entity;
 
 use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Photo\PhotoRecord;
 use AdzerCMS\Core\Ui\Activity;
+use AdzerCMS\Organizations\Facsimiles;
 use AdzerCMS\Organizations\Repository\OrganizationRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -15,7 +17,7 @@ use function Symfony\Component\Clock\now;
 #[ORM\Entity(repositoryClass: OrganizationRepository::class)]
 #[ORM\Table(name: 'organization')]
 #[ORM\Index(name: 'idx_organization_inn', columns: ['inn'])]
-class Organization
+class Organization implements PhotoRecord
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -58,6 +60,11 @@ class Organization
         $this->user = $user;
         $this->requisites = new Requisites();
         $this->createdAt = now();
+    }
+
+    public static function photoPlaces(): array
+    {
+        return ['signature' => Facsimiles::PLACE, 'stamp' => Facsimiles::PLACE];
     }
 
     public function getId(): ?int

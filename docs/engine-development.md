@@ -102,7 +102,7 @@ When an action can't be done, return an `AdzerCMS\Contracts\Refusal` object. For
 
 - Get the current time through Symfony Clock: `now()` or `DatePoint` in PHP, `now()` in a template. A test can then set any date. For a pause use `sleep()` of the Clock
 - Save the files the site creates in the directory from the `adzercms.files_dir` parameter. A file can't be written next to the code on a server
-- Save photos through `Photos`. To put a photo into a PDF, call `Photos::dataUri()`. If the name of a file changes together with its content, send the file with `ImmutableFileResponse`: the browser remembers it and doesn't load it again
+- Save photos through `Photos` and implement `PhotoRecord` in the entity that keeps their names: the engine deletes a file after its name has left the record. A record deleted by a cascade of the database leaves its files behind, so remove such records through Doctrine. To put a photo into a PDF, call `Photos::dataUri()`. If the name of a file changes together with its content, send the file with `ImmutableFileResponse`: the browser remembers it and doesn't load it again
 - Pass passwords and keys to a command through stdin. Command arguments are visible in the process list and stay in the console history
 - If a scheduled job has done its work, it has to exit with the code `0`, even if another service has reported a problem. Write about the problem in the output. An error code means that the job itself has broken
 - If a service remembers data for the time of a request, implement `ResetInterface`, so that the data of one visitor doesn't get into the request of another

@@ -12,7 +12,7 @@ use Twig\Attribute\AsTwigFunction;
 
 final readonly class Avatars
 {
-    private const PLACE = 'avatars';
+    public const PLACE = 'avatars';
     private const SIDE = 192;
 
     public function __construct(private Photos $photos)
@@ -30,7 +30,6 @@ final readonly class Avatars
     {
         $refusal = Photos::refusal([$photo]);
         if (null === $refusal) {
-            $this->drop($user);
             $user->setAvatar($this->photos->store($photo, self::PLACE, self::SIDE));
         }
 
@@ -46,11 +45,5 @@ final readonly class Avatars
     public function dataUri(string $name): ?string
     {
         return $this->photos->dataUri(self::PLACE, $name);
-    }
-
-    public function drop(User $user): void
-    {
-        $this->photos->drop(self::PLACE, array_filter([$user->getAvatar()]));
-        $user->setAvatar(null);
     }
 }

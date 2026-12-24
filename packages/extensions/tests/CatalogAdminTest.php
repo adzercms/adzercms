@@ -8,7 +8,9 @@ use AdzerCMS\Contracts\Module\ExtensionType;
 use AdzerCMS\Contracts\Ui\AdminEntry;
 use AdzerCMS\Core\Account\LoginNames;
 use AdzerCMS\Core\Account\UserRemoval;
+use AdzerCMS\Core\Attachment\StaleFiles;
 use AdzerCMS\Core\Moderation\Decision;
+use AdzerCMS\Core\Photo\SentPhotos;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\Delivery;
 use AdzerCMS\Core\Tests\Queries;
@@ -250,14 +252,15 @@ final class CatalogAdminTest extends CatalogTestCase
         self::assertSame(Decision::Pending, $this->reread($submitted)->getDecision(), 'the operator decides on the entry seen');
     }
 
+    #[Group('ACMS-CORE-1299')]
+    #[Group('ACMS-CORE-1300')]
     #[Group('ACMS-EXT-0008')]
-    #[Group('ACMS-EXT-0022')]
     #[Group('ACMS-US-0035')]
     public function testEntryImagesKeepTheirOrderAndTheirFilesLeaveWithThem(): void
     {
         $fields = ['name' => 'acme/shop', 'type' => 'theme', 'price' => '', 'demo' => ''];
         $images = self::service(ExtensionImages::class);
-        $this->post(self::LIST.'/new', $fields, [ExtensionImages::ADDED => [$this->picture('front.png'), $this->picture('back.png')]]);
+        $this->post(self::LIST.'/new', $fields, [SentPhotos::ADDED => [$this->picture('front.png'), $this->picture('back.png')]]);
         $entry = self::extensions()->named('acme/shop') ?? self::fail('the entry is not in the catalog');
         [$front, $back] = $entry->getImages();
         $record = self::LIST.'/'.$entry->getId();
@@ -272,8 +275,8 @@ final class CatalogAdminTest extends CatalogTestCase
             'the first image is the cover of the row');
 
         $refused = $this->edit($record, $fields + [ExtensionImages::KEPT => [$back, $front]],
-            [ExtensionImages::ADDED => array_map(fn (int $number): UploadedFile => $this->picture($number.'.png'), range(1, ExtensionImages::MAX - 1))]);
-        self::assertSame(self::phrase('extensions.refusal.images', ['max' => ExtensionImages::MAX]), trim($refused->filter('.flash-error')->text()));
+            [SentPhotos::ADDED => array_map(fn (int $number): UploadedFile => $this->picture($number.'.png'), range(1, ExtensionImages::MAX - 1))]);
+        self::assertSame(self::phrase('core.photo.limit', ['limit' => ExtensionImages::MAX]), trim($refused->filter('.flash-error')->text()));
         self::assertSame([$back, $front], $this->reread($entry)->getImages());
 
         $this->edit($record, $fields + [ExtensionImages::KEPT => [$back]]);
@@ -284,14 +287,15 @@ final class CatalogAdminTest extends CatalogTestCase
         self::assertNull($images->path($back), 'a dropped entry takes its files');
     }
 
-    #[Group('ACMS-EXT-0022')]
     #[Group('ACMS-CORE-0072')]
+    #[Group('ACMS-CORE-1299')]
     public function testRemovedAuthorTakesTheImagesOfItsEntries(): void
     {
         $author = $this->author('79990000003');
         $name = $this->pictured($this->entry('acme/foreign', author: $author), 'cover.png')->getImages()[0];
 
         self::service(UserRemoval::class)->remove($author->getUser());
+        self::service(StaleFiles::class)->release();
 
         self::assertNull(self::service(ExtensionImages::class)->path($name));
         self::assertNull(self::extensions()->named('acme/foreign'));

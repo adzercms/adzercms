@@ -206,7 +206,7 @@ final class AccountController extends AbstractController
     {
         $photo = $request->files->get(self::AVATAR);
         if ($request->request->has(self::DROP)) {
-            $avatars->drop($user);
+            $user->setAvatar(null);
             $this->addFlash('success', t('cabinet.avatar.dropped'));
         } elseif ($photo instanceof File) {
             $refusal = $avatars->own($user, $photo);

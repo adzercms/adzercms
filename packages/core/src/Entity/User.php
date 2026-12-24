@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Core\Entity;
 
+use AdzerCMS\Core\Account\Avatars;
 use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Account\Status;
 use AdzerCMS\Core\Account\Theme;
+use AdzerCMS\Core\Photo\PhotoRecord;
 use AdzerCMS\Core\Repository\UserRepository;
 use AdzerCMS\Core\Security\Mark;
 use Doctrine\DBAL\Types\Types;
@@ -23,7 +25,7 @@ use function Symfony\Component\Clock\now;
 #[ORM\UniqueConstraint(name: 'uniq_users_phone', columns: ['phone'])]
 #[ORM\UniqueConstraint(name: 'uniq_users_email', columns: ['email'])]
 #[ORM\Index(name: 'idx_users_role_status', columns: ['role', 'status'])]
-class User implements UserInterface, PasswordAuthenticatedUserInterface, EquatableInterface
+class User implements UserInterface, PasswordAuthenticatedUserInterface, EquatableInterface, PhotoRecord
 {
     public const COMMENT_LIMIT = 64;
     public const NAME_LIMIT = 60;
@@ -94,6 +96,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     public function __construct()
     {
         $this->createdAt = now();
+    }
+
+    public static function photoPlaces(): array
+    {
+        return ['avatar' => Avatars::PLACE];
     }
 
     public function getId(): ?int

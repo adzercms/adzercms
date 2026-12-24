@@ -11,10 +11,12 @@ use AdzerCMS\Core\Composer\Package;
 use AdzerCMS\Core\Moderation\Decision;
 use AdzerCMS\Core\Moderation\DecisionNotice;
 use AdzerCMS\Core\Moderation\Moderated;
+use AdzerCMS\Core\Photo\PhotoRecord;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Core\Ui\Placed;
 use AdzerCMS\Core\Ui\Stored;
 use AdzerCMS\Extensions\ExtensionEvent;
+use AdzerCMS\Extensions\ExtensionImages;
 use AdzerCMS\Extensions\ExtensionState;
 use AdzerCMS\Extensions\Repository\ExtensionRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -28,7 +30,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(name: 'idx_extension_position', columns: ['position'])]
 #[ORM\Index(name: 'idx_extension_decision', columns: ['decision', 'position'])]
 #[ORM\Index(name: 'idx_extension_state', columns: ['state', 'position'])]
-class Extension implements Placed, Moderated
+class Extension implements Placed, Moderated, PhotoRecord
 {
     public const PRICE = '99999999.99';
     private const VERSION = 64;
@@ -110,6 +112,11 @@ class Extension implements Placed, Moderated
         $this->decision = null === $author ? Decision::Published : Decision::Pending;
         $this->categories = new ArrayCollection();
         $this->state = $this->resolve();
+    }
+
+    public static function photoPlaces(): array
+    {
+        return ['images' => ExtensionImages::PLACE];
     }
 
     public function getId(): ?int

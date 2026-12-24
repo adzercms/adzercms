@@ -9,6 +9,7 @@ use AdzerCMS\Contracts\Module\ExtensionType;
 use AdzerCMS\Core\Composer\Localized;
 use AdzerCMS\Core\Composer\Package;
 use AdzerCMS\Core\Module\Registry;
+use AdzerCMS\Core\Photo\SentPhotos;
 use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Browser;
 use AdzerCMS\Core\Tests\SchemaTestCase;
@@ -50,7 +51,7 @@ abstract class CatalogTestCase extends SchemaTestCase
 
     protected function pictured(Extension $entry, string ...$files): Extension
     {
-        self::service(ExtensionImages::class)->attach($entry, $entry->getImages(), array_values(array_map($this->picture(...), $files)));
+        self::service(ExtensionImages::class)->attach($entry, new SentPhotos($entry->getImages(), array_values(array_map($this->picture(...), $files))));
         $this->em->flush();
 
         return $entry;

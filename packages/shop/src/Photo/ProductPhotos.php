@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop\Photo;
 
+use AdzerCMS\Core\Attachment\FileGone;
 use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Core\Photo\Renditions;
 use AdzerCMS\Shop\Controller\PhotoController;
 use AdzerCMS\Shop\Entity\Photo;
-use Doctrine\Bundle\DoctrineBundle\Attribute\AsEntityListener;
-use Doctrine\ORM\Events;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Attribute\AsTwigFunction;
 
-#[AsEntityListener(event: Events::postRemove, method: 'removed', entity: Photo::class)]
 final readonly class ProductPhotos
 {
     public const string VERSION = 'v';
@@ -83,10 +82,11 @@ final readonly class ProductPhotos
             : $this->renditions->path(self::SIZED, $this->version() ?? self::PLAIN, self::sized($file, $width), static fn (): string => Photos::narrowed($shown(), $width));
     }
 
-    public function removed(Photo $photo): void
+    #[AsEventListener]
+    public function gone(FileGone $photo): void
     {
-        foreach (self::WIDTHS as $width) {
-            $this->renditions->drop(self::SIZED, self::sized($photo->getFile(), $width));
+        foreach (Photo::PLACE === $photo->place ? self::WIDTHS : [] as $width) {
+            $this->renditions->drop(self::SIZED, self::sized($photo->name, $width));
         }
     }
 

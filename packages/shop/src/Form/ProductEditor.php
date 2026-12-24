@@ -69,13 +69,8 @@ final readonly class ProductEditor
         $saved = null === $id
             ? $this->em->wrapInTransaction($apply)
             : $this->saves->record($product, $form->isSent() ? fn (): Stored => $this->stored($product) : null, $apply, 'admin_shop_product', ['id' => $id]);
-        if ($saved instanceof Refusal) {
-            return [self::OWN => [StaleGuard::FIELD => $saved]];
-        }
-        [$refusals, $gone] = $saved;
-        $this->photos->drop(Photo::PLACE, $gone);
 
-        return $refusals;
+        return $saved instanceof Refusal ? [self::OWN => [StaleGuard::FIELD => $saved]] : $saved;
     }
 
     /** @param list<int> $moved */
@@ -92,13 +87,11 @@ final readonly class ProductEditor
 
     public function remove(Product $product): void
     {
-        $gone = array_map(static fn (Photo $photo): string => $photo->getFile(), $product->getPhotos());
         $this->em->remove($product);
         $this->em->flush();
-        $this->photos->drop(Photo::PLACE, $gone);
     }
 
-    /** @return array{array<string, array<string, Refusal>>, list<string>} */
+    /** @return array<string, array<string, Refusal>> */
     private function apply(ProductForm $form): array
     {
         $price = self::amount($form->price);
@@ -121,16 +114,16 @@ final readonly class ProductEditor
                 [] === $form->variants => new Refusal(t('shop.refusal.unpriced')),
                 default => null,
             },
-            self::PHOTOS => Photos::refusal($form->added),
+            self::PHOTOS => Photos::refusal($form->photos->added),
         ]) + $broken] + $this->sections->check($form));
         if ([] !== $refusals || null === $form->category) {
-            return [$refusals, []];
+            return $refusals;
         }
 
-        $gone = $form->product->keep($form->photos);
+        $form->product->keep($form->photos->kept);
         $this->sections->save($form, $this->write($form, $form->category, $price, $rows));
 
-        return [[], $gone];
+        return [];
     }
 
     /**
@@ -147,7 +140,7 @@ final readonly class ProductEditor
         $this->em->persist($product);
         $product->change($category, $form->name, '' === $form->description ? null : $form->description, $form->active);
         $variants = $product->vary($price, $rows);
-        foreach ($form->added as $photo) {
+        foreach ($form->photos->added as $photo) {
             $product->show($this->photos->store($photo, Photo::PLACE, Photo::SIDE));
         }
         $this->em->flush();

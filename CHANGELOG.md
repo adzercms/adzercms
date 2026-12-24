@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- Files of a record in the core: a record that implements `PhotoRecord` names its columns with photos, and `StaleFiles` deletes a photo or an attachment once the edit that took it off the record is committed; a rolled back edit keeps the file. The `FileGone` event lets a module delete what it has made of the file. `SentPhotos` reads the photo field of a form: the kept photos in their order, the new ones after them, the limit
 - Pages of a module for a product of `adzercms/shop`: `Trail` gives the breadcrumbs down to the product, `Orders::purchased()` tells whether the user has bought it. `Entries::shared()` of the core tells whether the visitor of the site signs in on its own host
 - `adzercms/posts`: new records of the site go out as posts in the channels of its owner. A module that implements `PostSource` gives the post of its record and offers the mark `@Posts/_mark.html.twig` in its form, a module of the `POST_MODULES` kind implements `PostChannel` and sends the post. The Publications section of the admin area shows the state of each post with the link to it or the reason of the refusal, repeats and removes it
 - `ProductActions` of `adzercms/shop`: a module gives its button to the product cards and to the product page, the buttons of all modules stand in one container of `@Shop/_actions.html.twig`. A design that replaces `@Shop/_cards.html.twig` or `@Shop/_product.html.twig` draws them with `shop_product_actions()`

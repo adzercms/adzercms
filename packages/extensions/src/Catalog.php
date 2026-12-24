@@ -7,6 +7,7 @@ namespace AdzerCMS\Extensions;
 use AdzerCMS\Contracts\Module\ExtensionType;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Photo\SentPhotos;
 use AdzerCMS\Core\Ui\GuardedSave;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Core\Ui\WebLink;
@@ -14,7 +15,6 @@ use AdzerCMS\Extensions\Entity\Extension;
 use AdzerCMS\Extensions\Entity\ExtensionAuthor;
 use AdzerCMS\Extensions\Repository\ExtensionRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 
 use function Symfony\Component\Translation\t;
@@ -51,7 +51,7 @@ final readonly class Catalog
 
         $refusal = $this->keep($extension, function () use ($extension, $entry, $amount): void {
             $extension->describe($entry['name'], $entry['type'], $amount, $entry['demo']);
-            $this->images->attach($extension, ...$entry['images']);
+            $this->images->attach($extension, $entry['images']);
         });
         if (null === $refusal) {
             $this->metadata->refresh([$extension]);
@@ -80,7 +80,7 @@ final readonly class Catalog
 
         return $this->keep($extension, function () use ($extension, $entry, $package, $lookup): void {
             $extension->describe($entry['name'], $entry['type'], null, $entry['demo'])->know($package, $lookup->advertisement($entry['name']))->revise();
-            $this->images->attach($extension, ...$entry['images']);
+            $this->images->attach($extension, $entry['images']);
         });
     }
 
@@ -96,7 +96,7 @@ final readonly class Catalog
         return $author;
     }
 
-    /** @return array{name: string, type: ExtensionType, demo: ?string, images: array{list<string>, list<UploadedFile>}}|Refusal */
+    /** @return array{name: string, type: ExtensionType, demo: ?string, images: SentPhotos}|Refusal */
     private function read(Extension $extension, Request $request): array|Refusal
     {
         $input = $request->request;
@@ -120,12 +120,9 @@ final readonly class Catalog
             return new Refusal(t('extensions.refusal.demo'));
         }
 
-        $images = ExtensionImages::read($extension, $input->all(ExtensionImages::KEPT), $request->files->all(ExtensionImages::ADDED));
-        if ($images instanceof Refusal) {
-            return $images;
-        }
+        $images = SentPhotos::of($request, ExtensionImages::KEPT, $extension->getImages());
 
-        return ['name' => $name, 'type' => $type, 'demo' => '' === $demo ? null : $demo, 'images' => $images];
+        return $images->refusal(ExtensionImages::MAX) ?? ['name' => $name, 'type' => $type, 'demo' => '' === $demo ? null : $demo, 'images' => $images];
     }
 
     /** @param \Closure(): void $change */

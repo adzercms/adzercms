@@ -1375,6 +1375,12 @@
         <target>Year</target>
       </segment>
     </unit>
+    <unit id="core.photo.limit">
+      <segment>
+        <source>core.photo.limit</source>
+        <target>Up to {limit, plural, one {# photo} other {# photos}}</target>
+      </segment>
+    </unit>
     <unit id="core.photo.type">
       <segment>
         <source>core.photo.type</source>

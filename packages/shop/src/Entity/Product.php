@@ -187,24 +187,16 @@ class Product implements Placed
         $this->photos->add(new Photo($this, $file, max([0, ...array_map(static fn (Photo $photo): int => $photo->getPosition(), $this->getPhotos())]) + 1));
     }
 
-    /**
-     * @param list<string> $files
-     *
-     * @return list<string>
-     */
-    public function keep(array $files): array
+    /** @param list<string> $files */
+    public function keep(array $files): void
     {
-        $gone = [];
         foreach ($this->getPhotos() as $photo) {
             $place = array_search($photo->getFile(), $files, true);
             if (false === $place) {
-                $gone[] = $photo->getFile();
                 $this->photos->removeElement($photo);
             } else {
                 $photo->place($place + 1);
             }
         }
-
-        return $gone;
     }
 }

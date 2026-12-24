@@ -6,6 +6,7 @@ namespace AdzerCMS\Support\Tests;
 
 use AdzerCMS\Core\Account\UserRemoval;
 use AdzerCMS\Core\Attachment\Attachments;
+use AdzerCMS\Core\Attachment\StaleFiles;
 use AdzerCMS\Support\Entity\TicketAttachment;
 use AdzerCMS\Support\Repository\TicketAttachmentRepository;
 use AdzerCMS\Support\SupportSettings;
@@ -66,7 +67,7 @@ final class AttachmentTest extends SupportTestCase
         }
     }
 
-    #[Group('ACMS-SUP-0007')]
+    #[Group('ACMS-CORE-1299')]
     #[Group('ACMS-US-0008')]
     public function testDroppedAttachmentLeavesNeitherRecordNorFile(): void
     {
@@ -103,6 +104,7 @@ final class AttachmentTest extends SupportTestCase
         }
 
         self::service(UserRemoval::class)->remove($this->reread($user));
+        self::service(StaleFiles::class)->release();
 
         self::assertFileDoesNotExist($paths[0]);
         self::assertFileExists($paths[1], 'the files of other users stay');
