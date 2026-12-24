@@ -15,6 +15,8 @@ use Symfony\Component\HttpFoundation\Request;
 /** @phpstan-type Row array{id: string, name: string, price: string} */
 final readonly class ProductForm
 {
+    use SectionInput;
+
     public const string PHOTOS = 'photos';
     public const string ADDED = 'added';
     private const int BLANK = 3;
@@ -92,21 +94,5 @@ final readonly class ProductForm
         $next = [] === $this->variants ? 0 : max(array_keys($this->variants)) + 1;
 
         return $this->variants + array_fill($next, self::BLANK, ['id' => '', 'name' => '', 'price' => '']);
-    }
-
-    /** @return array<array-key, mixed>|null */
-    public function input(string $key): ?array
-    {
-        $input = $this->request?->request->all()[$key] ?? [];
-
-        return null === $this->request ? null : (\is_array($input) ? $input : []);
-    }
-
-    /** @return array<array-key, mixed> */
-    public function uploads(string $key): array
-    {
-        $files = $this->request?->files->all()[$key] ?? [];
-
-        return \is_array($files) ? $files : [];
     }
 }

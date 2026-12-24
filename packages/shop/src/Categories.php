@@ -15,6 +15,9 @@ use function Symfony\Component\Translation\t;
 
 final readonly class Categories
 {
+    public const NAME = 'name';
+    public const PARENT = 'parent';
+
     public function __construct(private EntityManagerInterface $em)
     {
     }
@@ -91,13 +94,22 @@ final readonly class Categories
     public function save(?Category $category, string $name, ?Category $parent = null): Category|Refusal
     {
         $name = trim($name);
-        if ('' === $name || mb_strlen($name) > Category::NAME) {
-            return new Refusal(t('shop.refusal.category_name', ['limit' => Category::NAME]));
-        }
-        if (null !== $category && true === $parent?->within($category)) {
-            return new Refusal(t('shop.refusal.category_parent', ['name' => $category->getName()]));
-        }
+        $refusals = $this->check($category, $name, $parent);
 
+        return [] === $refusals ? $this->store($category, $name, $parent) : $refusals[array_key_first($refusals)];
+    }
+
+    /** @return array<string, Refusal> */
+    public function check(?Category $category, string $name, ?Category $parent): array
+    {
+        return array_filter([
+            self::NAME => '' === $name || mb_strlen($name) > Category::NAME ? new Refusal(t('shop.refusal.category_name', ['limit' => Category::NAME])) : null,
+            self::PARENT => null !== $category && true === $parent?->within($category) ? new Refusal(t('shop.refusal.category_parent', ['name' => $category->getName()])) : null,
+        ]);
+    }
+
+    public function store(?Category $category, string $name, ?Category $parent): Category
+    {
         $moved = null === $category || $category->getParent() !== $parent;
         $category ??= new Category($name);
         $category->change($name, $parent);

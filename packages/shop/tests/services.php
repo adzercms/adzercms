@@ -8,6 +8,7 @@ use AdzerCMS\Shop\Sale\SaleRule;
 use AdzerCMS\Shop\Tests\Fixture\Counters;
 use AdzerCMS\Shop\Tests\Fixture\PriceLimit;
 use AdzerCMS\Shop\Tests\Fixture\Ration;
+use AdzerCMS\Shop\Tests\Fixture\Shelves;
 use AdzerCMS\Shop\Tests\Fixture\Stamp;
 use AdzerCMS\Shop\Tests\Fixture\Till;
 use AdzerCMS\Shop\Tests\Fixture\Voucher;
@@ -17,6 +18,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 
 return static function (ContainerConfigurator $container): void {
     $container->services()->set(Counters::class)->autoconfigure()->public();
+    $container->services()->set(Shelves::class)->autoconfigure()->public();
     $container->services()->set(Till::class)->autoconfigure()->public();
     $container->services()->set(Voucher::class)->autowire()->autoconfigure()->public();
     $container->services()->set(Weights::class)->autoconfigure()->public();

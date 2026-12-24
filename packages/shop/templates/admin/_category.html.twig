@@ -1,22 +1,27 @@
+{% import '@Theme/_refusal.html.twig' as refusal %}
+{% set category = form.category %}
+{% set own = refusals[constant('AdzerCMS\\Shop\\Form\\CategoryEditor::OWN')] ?? {} %}
 {% include '@Theme/_modal_header.html.twig' with {title: category ? category.name : 'shop.category.new'|trans} only %}
 
 <div class="modal-body">
-    {% if error %}<p class="flash flash-error">{{ error|trans }}</p>{% endif %}
     <form hx-post="{{ category ? path('admin_shop_category', {id: category.id}) : path('admin_shop_category_new') }}" hx-target="#record">
         {{ csrf_field() }}{{ back_field() }}
         <div class="fields">
             <label class="field-wide">{{ 'shop.column.name'|trans }}
-                <input type="text" name="name" value="{{ name }}" maxlength="{{ constant('AdzerCMS\\Shop\\Entity\\Category::NAME') }}" required>
+                <input type="text" name="name" value="{{ form.name }}" maxlength="{{ constant('AdzerCMS\\Shop\\Entity\\Category::NAME') }}" required>
+                {{ refusal.of(own, constant('AdzerCMS\\Shop\\Categories::NAME')) }}
             </label>
             <label class="field-wide">{{ 'shop.field.parent'|trans }}
                 <select name="parent">
                     <option value="">{{ 'shop.category.top'|trans }}</option>
                     {% for parent in parents %}
-                        <option value="{{ parent.id }}" {{ chosen == parent.id ? 'selected' }}>{{ parent.title }}</option>
+                        <option value="{{ parent.id }}" {{ form.parent and form.parent.id == parent.id ? 'selected' }}>{{ parent.title }}</option>
                     {% endfor %}
                 </select>
+                {{ refusal.of(own, constant('AdzerCMS\\Shop\\Categories::PARENT')) }}
             </label>
         </div>
+        {% include '@Shop/admin/_sections.html.twig' %}
         <button type="submit">{{ 'core.action.save'|trans }}</button>
     </form>
 </div>

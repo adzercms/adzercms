@@ -14,6 +14,7 @@ use AdzerCMS\Shop\Entity\Photo;
 use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Form\ProductEditor;
 use AdzerCMS\Shop\Form\ProductForm;
+use AdzerCMS\Shop\Tests\Fixture\Shelves;
 use AdzerCMS\Shop\Tests\Fixture\Weights;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -266,11 +267,33 @@ final class ProductAdminTest extends ShopTestCase
         $travel = $this->category('Походные', 2, $this->mugs);
 
         $dialog = $this->post(self::CATEGORIES.'/'.$this->mugs->getId(), ['name' => 'Кружки', 'parent' => (string) $travel->getId()]);
-        self::assertSame(self::phrase('shop.refusal.category_parent', ['name' => 'Кружки']), trim($dialog->filter('.flash-error')->text()));
+        self::assertSame(self::phrase('shop.refusal.category_parent', ['name' => 'Кружки']), trim($dialog->filter('.field-refusal')->text()));
 
         $this->post(self::CATEGORIES.'/'.$this->mugs->getId().'/drop');
         self::assertSame(self::phrase('shop.refusal.category_nested', ['name' => 'Кружки']), self::toast($this->client->followRedirect(), 'error'));
         self::assertSame(['Кружки', 'Кружки / Походные'], $this->titles());
+    }
+
+    #[Group('ACMS-SHOP-0166')]
+    public function testModuleSectionIsPartOfCategoryForm(): void
+    {
+        $shelves = self::service(Shelves::class);
+        $shelves->ready = true;
+        $reasons = static fn (Crawler $dialog): array => $dialog->filter('.field-refusal')->each(static fn (Crawler $refusal): string => trim($refusal->text()));
+
+        $dialog = $this->post(self::CATEGORIES.'/new', ['name' => '', 'parent' => (string) $this->mugs->getId(), Shelves::KEY => ['number' => 'top']]);
+        self::assertSame(self::phrase('shop.refusal.category_name', ['limit' => Category::NAME]), $reasons($dialog)[0]);
+        self::assertSame([Shelves::TITLE, 'top'], [$dialog->filter('h3')->text(), $dialog->filter('input[name="shelves[number]"]')->attr('value')]);
+        self::assertSame((string) $this->mugs->getId(), $dialog->filter('select[name="parent"] option[selected]')->attr('value'));
+
+        $this->post(self::CATEGORIES.'/new', ['name' => 'Походные', Shelves::KEY => ['number' => 'top']]);
+        self::assertSame([], $shelves->saved);
+        self::assertSame(['Кружки'], $this->titles(), 'a refusal of the module keeps the category out');
+
+        $this->post(self::CATEGORIES.'/new', ['name' => 'Походные', Shelves::KEY => ['number' => '7']]);
+        $travel = $this->em->getRepository(Category::class)->findOneBy(['name' => 'Походные']);
+        self::assertSame([(int) $travel?->getId() => '7'], $shelves->saved);
+        self::assertSame('7', $this->arrive(self::CATEGORIES.'/'.$travel?->getId())->filter('input[name="shelves[number]"]')->attr('value'));
     }
 
     /** @return list<string> */

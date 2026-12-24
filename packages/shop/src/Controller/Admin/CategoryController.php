@@ -12,6 +12,8 @@ use AdzerCMS\Core\Ui\Order;
 use AdzerCMS\Core\Ui\Table;
 use AdzerCMS\Shop\Categories;
 use AdzerCMS\Shop\Entity\Category;
+use AdzerCMS\Shop\Form\CategoryEditor;
+use AdzerCMS\Shop\Form\CategoryForm;
 use AdzerCMS\Shop\Place\ProductTabs;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -27,7 +29,7 @@ final class CategoryController extends AbstractController
 {
     private const LIST = ProductTabs::CATEGORIES;
 
-    public function __construct(private readonly Categories $categories)
+    public function __construct(private readonly Categories $categories, private readonly CategoryEditor $editor)
     {
     }
 
@@ -75,23 +77,25 @@ final class CategoryController extends AbstractController
 
     private function edit(?Category $category, Request $request): Response
     {
-        $name = $category?->getName() ?? '';
-        $chosen = $category?->getParent()?->getId();
-        $parents = $this->categories->parents($category);
-        $error = null;
+        $form = CategoryForm::stored($category);
+        $refusals = [];
 
         if ($request->isMethod('POST')) {
-            $name = $request->request->getString('name');
-            $chosen = (int) $request->request->getString('parent');
-            $saved = $this->categories->save($category, $name, array_find($this->categories->all(), static fn (Category $parent): bool => $parent->getId() === $chosen));
+            $form = CategoryForm::sent($category, $this->categories->all(), $request);
+            $saved = $this->editor->save($form);
             if ($saved instanceof Category) {
                 $this->addFlash('success', t('shop.flash.category_saved', ['name' => $saved->getName()]));
 
                 return Fragment::go(Back::of($request, $this->generateUrl(self::LIST)));
             }
-            $error = $saved->reason;
+            $refusals = $saved;
         }
 
-        return $this->render('@Shop/admin/_category.html.twig', ['category' => $category, 'name' => $name, 'chosen' => $chosen, 'parents' => $parents, 'error' => $error]);
+        return $this->render('@Shop/admin/_category.html.twig', [
+            'form' => $form,
+            'parents' => $this->categories->parents($category),
+            'panels' => $this->editor->panels($form),
+            'refusals' => $refusals,
+        ]);
     }
 }

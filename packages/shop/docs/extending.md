@@ -24,6 +24,10 @@ Decisions of several rules add up: the lowest limit, no delivery if any rule say
 
 `AdzerCMS\Shop\Form\ProductSection` adds a section to the page of a product and fields to the rows of its variants. The fields are named under `key()` of the section, `ProductForm::input()` and `ProductForm::uploads()` read them. `check()` returns refusals by the names of the fields, `save()` runs in the transaction that saves the product and gets the variants by the numbers of their rows.
 
+## Category form of the admin area
+
+`AdzerCMS\Shop\Form\CategorySection` adds a section to the form of a category in the same way: the fields under `key()`, `CategoryForm::input()` and `CategoryForm::uploads()`, refusals from `check()`. `save()` runs in the transaction that saves the category and gets it, a new one with its ID.
+
 ## Pages
 
 - `AdzerCMS\Shop\Place\Places` names the places for the fragments of modules: the product page, the button of the cart in the product form, the cart page, the order page of the buyer and of the admin area, the tabs of the product list

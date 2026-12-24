@@ -121,7 +121,7 @@ final class ProductController extends AbstractController
     #[Route('/{id}/sections', name: 'admin_shop_product_sections', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function sections(Product $product, Request $request): Response
     {
-        return $this->render('@Shop/admin/_product_sections.html.twig', ['panels' => $this->sections->panels(ProductForm::sent($product, $this->chosen($request), $request)), 'refusals' => []]);
+        return $this->render('@Shop/admin/_sections.html.twig', ['panels' => $this->sections->panels(ProductForm::sent($product, $this->chosen($request), $request)), 'refusals' => []]);
     }
 
     #[Route('/{id}/drop', name: 'admin_shop_product_drop', requirements: ['id' => '\d+'], methods: ['POST'])]
