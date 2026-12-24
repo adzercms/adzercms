@@ -50,8 +50,8 @@
                     {% if row.description %}<br><span class="muted">{{ row.description }}</span>{% endif %}
                     {{ extension.package(row) }}
                     {{ extension.images(row) }}
-                    {% if row.demo %}<br>{{ extension.demo(row) }}{% endif %}
-                    {% if row.guide %}<br>{{ extension.guide(row) }}{% endif %}
+                    {% if row.demo %}<div>{{ extension.demo(row) }}</div>{% endif %}
+                    {% if row.guide %}<div>{{ extension.guide(row) }}</div>{% endif %}
                 </td>
                 <td class="{{ table.aside('version') }}">{{ extension.version(row) }}</td>
                 <td class="{{ table.aside('repository') }}">{{ row.repository ?: blank() }}</td>
