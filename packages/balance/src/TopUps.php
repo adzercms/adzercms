@@ -165,7 +165,7 @@ final readonly class TopUps
     {
         $user = $this->payer($payment);
         if (null !== $user) {
-            $this->notifier->notify($user, $event, ['amount' => $payment->getAmount()]);
+            $this->notifier->notify($user, $event, ['amount' => $payment->getAmount(), 'currency' => Money::CURRENCY]);
         }
     }
 

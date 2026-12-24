@@ -14,10 +14,14 @@ use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Notice\Notifier;
 use AdzerCMS\Core\Setting\Settings;
+use AdzerCMS\Core\Ui\Money;
+use AdzerCMS\Core\Ui\Sum;
 use AdzerCMS\Payments\Entity\Payment;
+use AdzerCMS\Payments\PaymentService;
 use AdzerCMS\Shop\Entity\Order;
 use AdzerCMS\Shop\OrderEntry;
 use AdzerCMS\Shop\OrderReceipts;
+use AdzerCMS\Shop\Sale\ShownPrices;
 use AdzerCMS\Shop\ShopSettings;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -30,6 +34,7 @@ final readonly class OrderBalance
         private Settings $settings,
         private OrderReceipts $receipts,
         private Notifier $notifier,
+        private ShownPrices $prices,
         private ?Spending $spending = null,
         private ?Advances $advances = null,
         private ?Ledger $ledger = null,
@@ -44,12 +49,17 @@ final readonly class OrderBalance
 
     public function available(User $buyer): string
     {
-        return $this->spending?->available($buyer) ?? '0';
+        return $this->spending?->available($buyer, $this->prices->currency()) ?? '0';
+    }
+
+    public function left(User $buyer): Sum
+    {
+        return Money::precise($this->available($buyer), $this->prices->currency());
     }
 
     public function shortage(User $buyer, string $sum): ?Refusal
     {
-        return $this->offered() ? $this->spending?->shortage($buyer, $sum) : self::off();
+        return $this->offered() ? $this->spending?->shortage($buyer, $sum, $this->prices->currency()) : self::off();
     }
 
     /**
@@ -63,7 +73,7 @@ final readonly class OrderBalance
             $write();
 
             return new Subject((int) $order->getId(), $this->translator->trans('shop.order.title', ['number' => $order->getId()]));
-        }, $spent);
+        }, $spent, $order->getCurrency());
     }
 
     /** @param \Closure(): bool $write */
@@ -75,7 +85,7 @@ final readonly class OrderBalance
         }
         $this->spending->refund($buyer, OrderEntry::Purchase, $order->getFromBalance(), fn (): ?Subject => $write()
             ? new Subject((int) $order->getId(), $this->translator->trans('shop.ledger.refund', ['number' => $order->getId()]))
-            : null);
+            : null, $order->getCurrency());
 
         return null;
     }
@@ -89,13 +99,15 @@ final readonly class OrderBalance
             : $this->advances?->handOver($buyer, OrderEntry::Purchase, (int) $order->getId(), $this->receipts->covered($order), $order->getPhone(), $order->getEmail());
     }
 
+    // ACMS-SHOP-0301
     public function credit(Order $order, Payment $payment): bool
     {
         $buyer = $order->getBuyer();
         if (null === $this->ledger || null === $buyer) {
             return false;
         }
-        $this->ledger->credit($buyer, $payment->getAmount(), $this->translator->trans('shop.ledger.late', ['number' => $order->getId()]), $payment);
+        $paid = Money::portion($order->getDue(), $payment->getAmount(), PaymentService::sum($payment->getItems()));
+        $this->ledger->credit($buyer, $paid, $this->translator->trans('shop.ledger.late', ['number' => $order->getId()]), $payment, $order->getCurrency());
 
         return true;
     }
@@ -104,7 +116,7 @@ final readonly class OrderBalance
     {
         $entry = $this->entries?->findOneBy(['payment' => $payment]);
         if (null !== $entry) {
-            $this->notifier->notify($entry->getUser(), BalanceEvent::PaymentReceived, ['amount' => $entry->getAmount()]);
+            $this->notifier->notify($entry->getUser(), BalanceEvent::PaymentReceived, ['amount' => $entry->getAmount(), 'currency' => $entry->getCurrency()]);
         }
     }
 

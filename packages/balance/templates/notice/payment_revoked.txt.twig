@@ -1,1 +1,1 @@
-{{ 'balance.notice.payment_revoked.short'|trans({amount: amount|money, balance: balance_account(user).balance|money}) }}
+{{ 'balance.notice.payment_revoked.short'|trans({amount: amount|money(currency), balance: balance_account(user).balance(currency)|money(currency)}) }}

@@ -4,15 +4,15 @@
 {% block subject %}{{ 'balance.notice.payment_revoked.subject'|trans({brand: brand.title}) }}{% endblock %}
 
 {% block text %}
-{{ 'balance.notice.payment_revoked.body'|trans({amount: amount|money, number: account_number(user)}) }}
-{{ 'balance.notice.balance'|trans({balance: balance_account(user).balance|money}) }}
+{{ 'balance.notice.payment_revoked.body'|trans({amount: amount|money(currency), number: account_number(user)}) }}
+{{ 'balance.notice.balance'|trans({balance: balance_account(user).balance(currency)|money(currency)}) }}
 {% endblock %}
 
 {% block title %}{{ 'balance.notice.payment_revoked.title'|trans }}{% endblock %}
 
 {% block content %}
-<p>{{ 'balance.notice.payment_revoked.body'|trans({amount: amount|money, number: account_number(user)}) }}</p>
-<p>{{ 'balance.notice.balance'|trans({balance: balance_account(user).balance|money}) }}</p>
+<p>{{ 'balance.notice.payment_revoked.body'|trans({amount: amount|money(currency), number: account_number(user)}) }}</p>
+<p>{{ 'balance.notice.balance'|trans({balance: balance_account(user).balance(currency)|money(currency)}) }}</p>
 {% endblock %}
 
 {% block letter %}

@@ -49,7 +49,7 @@ final readonly class BalanceWay implements ClosedByReceipt
         }
 
         return $this->balance->shortage($purchase->buyer, $purchase->total)
-            ?? [new PaymentChoice(t('shop.payment.balance_left', ['sum' => Money::precise($this->balance->available($purchase->buyer))]))];
+            ?? [new PaymentChoice(t('shop.payment.balance_left', ['sum' => $this->balance->left($purchase->buyer)]))];
     }
 
     public function pledge(Purchase $purchase, ?string $option): Pledge
