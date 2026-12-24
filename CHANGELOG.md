@@ -172,6 +172,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- A change of the session is no longer lost to a request beside it when the sessions are stored in Valkey or Redis: a page that changed nothing used to write back the session it had read, so a variant chosen in the cart while the page was still loading could return to the former one
 - The site menu of a phone closes by a tap past it, by Escape and by its link to a place of the same page: before, it stayed open over that place
 - A file uploaded by a form field with a number in its name reaches the controller under this number: before, the files of several numbered fields came in the order of their uploads
 - Two invoices issued or paid at the same moment take numbers in turn in `adzercms/invoices`: before, the second one ended with a server error. The number of a removed invoice is not given again

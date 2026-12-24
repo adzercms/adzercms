@@ -157,6 +157,24 @@ final class LoginsTest extends SchemaTestCase
         self::assertSame(now()->getTimestamp(), $this->entry($user, $this->client)->getSeenAt()->getTimestamp());
     }
 
+    #[Group('ACMS-CORE-1288')]
+    public function testRequestThatChangesNothingLeavesTheStoredSessionAsItIs(): void
+    {
+        $this->record('+7 900 111-22-33');
+        $this->signIn(self::LOGIN, self::PASSWORD);
+        $this->visit($this->client);
+        $directory = self::getContainer()->getParameter('kernel.cache_dir');
+        self::assertIsString($directory);
+        $file = \sprintf('%s/sessions/%s.mocksess', $directory, $this->client->getRequest()->getSession()->getId());
+        $stored = (string) file_get_contents($file);
+        self::assertStringContainsString((string) Logins::current($this->client->getRequest()), $stored);
+
+        sleep(1);
+        $this->visit($this->client);
+
+        self::assertStringEqualsFile($file, $stored, 'a request writing back what it has read takes away the change of a request beside it');
+    }
+
     /** @return list<Login> */
     private function logins(User $user): array
     {

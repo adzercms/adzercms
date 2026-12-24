@@ -171,6 +171,7 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
                 'handler_id' => '%env(default:adzercms.session_files:SESSION_DSN)%',
                 'cookie_lifetime' => Logins::LIFETIME,
                 'gc_maxlifetime' => Logins::LIFETIME,
+                'metadata_update_threshold' => Logins::LIFETIME,
                 'gc_probability' => self::SESSION_GC_PROBABILITY,
             ] + ($test ? ['storage_factory_id' => 'session.storage.factory.mock_file'] : []),
             'enabled_locales' => self::LOCALES,
