@@ -366,12 +366,12 @@ document.addEventListener('change', event => {
     }
 });
 
-const TYPED = 'textarea, input[type="text"]';
-let typed = null;
+const TEXT_FIELD = 'textarea, input[type="text"]';
+let lastText = null;
 
 document.addEventListener('focusin', event => {
-    if (event.target.matches(TYPED)) {
-        typed = event.target;
+    if (event.target.matches(TEXT_FIELD)) {
+        lastText = event.target;
     }
 });
 
@@ -382,7 +382,7 @@ document.addEventListener('change', event => {
     }
 
     const group = choice.closest('[data-places]');
-    const field = group.contains(typed) ? typed : group.querySelector(TYPED);
+    const field = group.contains(lastText) ? lastText : group.querySelector(TEXT_FIELD);
     field.setRangeText(choice.value, field.selectionStart, field.selectionEnd, 'end');
     choice.value = '';
     field.focus();
