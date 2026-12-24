@@ -44,7 +44,7 @@ If the installation fails, the site keeps working without the module, and the "O
 The buttons are in the row of the module in "Extensions", an action starts within a minute:
 
 - "Update" appears when there is a new version. All AdzerCMS packages are updated together
-- "Disable": the module stops working, its settings and keys stay. "Enable" brings the module back
+- "Disable": the module stops working, its settings and keys stay. "Enable" brings the module back together with the modules it can't work without
 - "Remove": the site removes the package of the module
 
 You can't disable or remove a module that another enabled module needs.

@@ -255,6 +255,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- "Enable" in the row of a module turns on the modules it needs as the installation does: before, the operation stopped with the name of the first module that was off
 - The label of a button in `adzercms/builder` takes a typed space when the page is shown smaller than its size: before, the space moved the page
 - The quantity of a product of `adzercms/shop` goes to OPOTOPO with the moment the stock was counted: before, an order paid on OPOTOPO while the listings were on their way was left out of the stock OPOTOPO shows. A catalog of a module gives its own moment by `quantityAt` in the `fields` of `mapping()`
 - A product added again with the barcode of a deleted one keeps its listing on OPOTOPO: before, the listing went to the new product and was archived together with the old one

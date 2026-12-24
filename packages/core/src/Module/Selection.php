@@ -45,16 +45,20 @@ final readonly class Selection
     /**
      * @param \Closure(string): string $environment
      *
-     * @return array{string, string}
+     * @return array<string, string>
      */
     public static function toggled(Registry $registry, \Closure $environment, Installed $module, bool $on): array
     {
+        if ($on) {
+            return self::completed($registry, $environment, $module);
+        }
+
         $name = $module->kind->environment();
-        $value = implode(',', self::turned(self::keys($environment($name)), $module, $on));
+        $value = implode(',', self::turned(self::keys($environment($name)), $module, false));
 
         self::of($registry, static fn (string $variable): string => $name === $variable ? $value : $environment($variable));
 
-        return [$name, $value];
+        return [$name => $value];
     }
 
     /**
@@ -118,15 +122,13 @@ final readonly class Selection
         try {
             $registry = Registry::installed();
             $module = self::module($registry, $package);
-            if ($on === \in_array($module->key, self::keys(self::environment($module->kind->environment())), true)) {
-                return [];
-            }
-            [$name, $value] = self::toggled($registry, self::environment(...), $module, $on);
+
+            return $on === \in_array($module->key, self::keys(self::environment($module->kind->environment())), true)
+                ? []
+                : self::toggled($registry, self::environment(...), $module, $on);
         } catch (\LogicException $refusal) {
             return $refusal->getMessage();
         }
-
-        return [$name => $value];
     }
 
     /** @return list<string> */

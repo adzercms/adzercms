@@ -138,7 +138,7 @@ final class SelectionTest extends TestCase
 
     /**
      * @param array<string, string> $environment
-     * @param array{string, string} $expected
+     * @param array<string, string> $expected
      */
     #[Group('ACMS-CORE-0938')]
     #[DataProvider('toggles')]
@@ -147,12 +147,13 @@ final class SelectionTest extends TestCase
         self::assertSame($expected, self::toggle($environment, $key, $on));
     }
 
-    /** @return iterable<string, array{array<string, string>, string, bool, array{string, string}}> */
+    /** @return iterable<string, array{array<string, string>, string, bool, array<string, string>}> */
     public static function toggles(): iterable
     {
-        yield 'enabling appends to a list' => [['MODULES' => 'Shop', 'TEST_GATEWAY' => 'Card', 'SMS_MODULES' => 'Pigeon'], 'Drum', true, ['SMS_MODULES', 'Pigeon,Drum']];
-        yield 'enabling replaces the one of its kind' => [['MODULES' => 'Shop', 'TEST_GATEWAY' => 'Card'], 'Cash', true, ['TEST_GATEWAY', 'Cash']];
-        yield 'disabling removes' => [['MODULES' => 'Shop', 'TEST_GATEWAY' => 'Card', 'SMS_MODULES' => 'Pigeon, Drum'], 'Pigeon', false, ['SMS_MODULES', 'Drum']];
+        yield 'enabling appends to a list' => [['MODULES' => 'Shop', 'TEST_GATEWAY' => 'Card', 'SMS_MODULES' => 'Pigeon'], 'Drum', true, ['SMS_MODULES' => 'Pigeon,Drum']];
+        yield 'enabling replaces the one of its kind' => [['MODULES' => 'Shop', 'TEST_GATEWAY' => 'Card'], 'Cash', true, ['TEST_GATEWAY' => 'Cash']];
+        yield 'enabling selects the required modules' => [['SMS_MODULES' => 'Drum'], 'Pigeon', true, ['SMS_MODULES' => 'Drum,Pigeon', 'TEST_GATEWAY' => 'Card', 'MODULES' => 'Shop']];
+        yield 'disabling removes' => [['MODULES' => 'Shop', 'TEST_GATEWAY' => 'Card', 'SMS_MODULES' => 'Pigeon, Drum'], 'Pigeon', false, ['SMS_MODULES' => 'Drum']];
     }
 
     #[Group('ACMS-CORE-0938')]
@@ -246,7 +247,7 @@ final class SelectionTest extends TestCase
     /**
      * @param array<string, string> $environment
      *
-     * @return array{string, string}
+     * @return array<string, string>
      */
     private static function toggle(array $environment, string $key, bool $on): array
     {
