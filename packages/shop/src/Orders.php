@@ -65,8 +65,10 @@ final readonly class Orders
     public function purchasedProducts(User $buyer): array
     {
         return array_values(array_map(intval(...), $this->purchases($buyer)
-            ->select('DISTINCT IDENTITY(i.product)')
+            ->select('IDENTITY(i.product) AS product', 'MAX(o.id) AS HIDDEN latest')
             ->andWhere('i.product IS NOT NULL')
+            ->groupBy('product')
+            ->orderBy('latest', 'DESC')
             ->getQuery()->getSingleColumnResult()));
     }
 

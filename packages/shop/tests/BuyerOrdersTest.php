@@ -69,6 +69,19 @@ final class BuyerOrdersTest extends ShopTestCase
         self::assertSame([$purchased ? [$mug->getId()] : [], []], [$orders->purchasedProducts($buyer), $orders->purchasedProducts($other)]);
     }
 
+    #[Group('ACMS-SHOP-0191')]
+    public function testProductsOfTheLatestPurchaseComeFirst(): void
+    {
+        $shelf = $this->category('Посуда');
+        [$mug, $plate] = [$this->product($shelf, 'Кружка', '450'), $this->product($shelf, 'Тарелка', '450')];
+        $buyer = $this->record('79990000021');
+        foreach ([$mug, $plate, $mug] as $product) {
+            $this->sell($product, buyer: $buyer);
+        }
+
+        self::assertSame([$mug->getId(), $plate->getId()], self::service(Orders::class)->purchasedProducts($buyer));
+    }
+
     #[Group('ACMS-SHOP-0182')]
     #[Group('ACMS-US-0042')]
     #[TestWith(['1', 200, 1])]
