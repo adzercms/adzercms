@@ -25,14 +25,18 @@ final readonly class Settlement
     ) {
     }
 
-    public function take(Order $order, Pledge $pledge): ?Refusal
+    /** @param (\Closure(Order): void)|null $step */
+    public function take(Order $order, Pledge $pledge, ?\Closure $step = null): ?Refusal
     {
-        return $pledge->take($order, function () use ($order): void {
-            $this->em->wrapInTransaction(function () use ($order): void {
+        return $pledge->take($order, function () use ($order, $step): void {
+            $this->em->wrapInTransaction(function () use ($order, $step): void {
                 $this->wait($order);
                 $this->em->persist($order);
                 $this->em->flush();
                 $this->events->dispatch(new OrderTaken($order));
+                if (null !== $step) {
+                    $step($order);
+                }
             });
         });
     }

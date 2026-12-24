@@ -15,6 +15,7 @@ use AdzerCMS\Shop\Payment\PaymentOffers;
 use AdzerCMS\Shop\Payment\PaymentWays;
 use AdzerCMS\Shop\Payment\Pledge;
 use AdzerCMS\Shop\Payment\Purchase;
+use AdzerCMS\Shop\Sale\OrderDiscounts;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpFoundation\InputBag;
@@ -41,6 +42,7 @@ final readonly class Checkout
         private ShopSettings $settings,
         private PublicForm $form,
         private Orders $orders,
+        private OrderDiscounts $discounts,
         private PaymentWays $ways,
         private Settlement $settlement,
         private ManagerRegistry $managers,
@@ -64,17 +66,18 @@ final readonly class Checkout
     public function form(array $lines, ?User $user, ?InputBag $input = null, array $refusals = []): array
     {
         $receipts = $this->receipts($lines);
-        $purchase = $this->purchase($user, $lines, $input);
-        $offers = $this->ways->offer($purchase);
+        $discounted = $this->discounts->apply($this->purchase($user, $lines, $input));
+        $offers = $this->ways->offer($discounted->purchase);
 
         return [
             'lines' => $lines,
             'totals' => $this->totals($lines, $receipts),
             'closed' => $this->closed($lines, $offers),
+            'discounts' => $discounted->offers,
             'receipts' => $receipts,
             'payments' => $offers->payments,
             'unavailable' => $offers->refusals,
-            'mailed' => $purchase->handsOver(),
+            'mailed' => $discounted->purchase->handsOver(),
             'points' => $this->settings->points(),
             'input' => $input?->all() ?? self::known($user),
             'key' => (null === $input ? null : self::key($input)) ?? Order::newKey(),
@@ -106,7 +109,9 @@ final readonly class Checkout
     private function accept(Request $request, ?User $user, array $lines): Order|array
     {
         $input = $request->request;
-        $offers = $this->ways->offer($this->purchase($user, $lines, $input));
+        $discounted = $this->discounts->apply($this->purchase($user, $lines, $input));
+        $sold = $discounted->purchase->lines;
+        $offers = $this->ways->offer($discounted->purchase);
         $closed = [] === $lines ? [new Refusal(t('shop.refusal.empty'))] : $this->closed($lines, $offers);
         if ([] !== $closed) {
             return [self::FORM => $closed[0]];
@@ -118,17 +123,17 @@ final readonly class Checkout
         $price = Receipt::Delivery === $receipt ? $this->settings->deliveryPrice() : null;
         $goods = Cart::total($lines);
         $shown = Money::parse($input->getString(self::TOTAL));
-        $total = Money::add($goods, $price ?? '0');
+        $total = Money::add(Cart::total($sold), $price ?? '0');
         $name = trim($input->getString(self::NAME));
         $phone = ContactKind::Phone->typed($input->getString(self::PHONE));
         $email = trim($input->getString(self::EMAIL));
         $delivery = trim($input->getString(self::ADDRESS));
         $comment = trim($input->getString(self::COMMENT));
-        $purchase = new Purchase($user, $lines, $total, $input);
+        $purchase = new Purchase($user, $sold, $total, $input);
         $pledge = null === $payment ? Pledge::refused(new Refusal(t('shop.refusal.payment'))) : $payment->way->pledge($purchase, $payment->choice->option);
 
         $refusals = array_filter([
-            self::FORM => null !== $shown && 1 === Money::compare($goods, $shown) ? new Refusal(t('shop.refusal.total', ['total' => Money::precise($goods)])) : null,
+            self::FORM => null !== $shown && 1 === Money::compare($goods, $shown) ? new Refusal(t('shop.refusal.total', ['total' => Money::precise($goods)])) : $discounted->refusal(),
             self::NAME => '' === $name || mb_strlen($name) > Order::NAME ? new Refusal(t('shop.refusal.buyer', ['limit' => Order::NAME])) : null,
             self::PHONE => null === $phone ? new Refusal(t('shop.refusal.phone')) : null,
             self::EMAIL => match (true) {
@@ -168,12 +173,12 @@ final readonly class Checkout
             $payment->way->prepaid(),
             self::key($input),
         );
-        foreach ($lines as $line) {
+        foreach ($sold as $line) {
             $offer = $line->offer;
             $order->hold($offer->product, $offer->product->getName(), $offer->variant?->getName(), $offer->price(), $line->quantity, $offer->variant, $offer->terms->delivered, $offer->terms->subject);
         }
         try {
-            $refusal = $this->settlement->take($order, $pledge);
+            $refusal = $this->settlement->take($order, $pledge, $discounted->settle(...));
         } catch (OrderRefused $refused) {
             $this->managers->resetManager();
 

@@ -10,6 +10,7 @@
                 {{ back_field() }}
                 <input type="hidden" name="key" value="{{ key }}">
                 <input type="hidden" name="total" value="{{ total }}">
+                {% for discount in discounts %}{% include discount.template with discount.context only %}{% endfor %}
                 <div class="fields">
                     <label>{{ 'shop.field.name'|trans }}
                         <input type="text" name="name" maxlength="{{ constant('AdzerCMS\\Shop\\Entity\\Order::NAME') }}" value="{{ input.name ?? '' }}" autocomplete="name" required>

@@ -27,6 +27,11 @@ final readonly class CartLine
         return null === $was ? null : Money::multiply($was, $this->quantity);
     }
 
+    public function at(string $price): self
+    {
+        return new self($this->offer->at($price), $this->quantity, $this->condition);
+    }
+
     public function cut(CartPrice $cut): self
     {
         return new self($this->offer->at($cut->price), $this->quantity, $cut->condition);

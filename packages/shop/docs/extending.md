@@ -13,6 +13,7 @@ You can write a module of your own for the `adzercms/shop` shop: add a filter to
 | Add a filter or a sort order to the catalog | [`Catalog\CatalogFilter`](#catalog-filters) |
 | Lower the prices of products for everyone, as in a sale | [`Sale\ProductDiscount`](#product-discounts) |
 | Give a discount that depends on the whole cart, such as "10% off from 3 pieces" | [`Sale\CartDiscount`](#cart-discounts) |
+| Give a discount the buyer turns on in the order form, such as a promo code | [`Sale\OrderDiscount`](#order-discounts) |
 | Set a price for one buyer, limit the quantity, forbid the purchase | [`Sale\SaleRule`](#sale-rules) |
 | Add fields to the product card in the admin panel | [`Form\ProductSection`](#product-card-in-the-admin-panel) |
 | Add fields to the category form | [`Form\CategorySection`](#category-form-in-the-admin-panel) |
@@ -83,6 +84,32 @@ return [$line->offer->key() => new CartPrice(Money::percent($line->offer->price(
 `$line->offer->price()` already includes product discounts and sale rules, so your discount is counted from the lowered price. When two modules lower the price of one line, the buyer gets the lower of the two prices.
 
 A discount can end while the buyer is filling in the order form. If the products have become more expensive, the shop doesn't take the order at once: the form opens again with a message and the new total, and the buyer decides whether to send it.
+
+## Order discounts
+
+`OrderDiscount` lowers the prices of an order when the buyer asks for it in the order form. For example, the buyer enters the promo code `SPRING`, and a mug for $30 goes into the order at $27. The cart above the form still shows $30, so tell the buyer about the discount in your own part of the form.
+
+The `offer($purchase)` method is called when the form opens and once more when the buyer sends it. `$purchase->buyer` is the user, or `null` if the visitor hasn't signed in. `$purchase->lines` are the lines of the cart with all other discounts already in the prices. `$purchase->input('my_module')` returns the fields of your module, or `null` while the form hasn't been sent yet. If there is nothing to offer to this buyer, return `null`. Otherwise return a `DiscountOffer`:
+
+- `template` and `context` — the template with your fields and its variables. Start the names of the fields with the name of the module: `my_module[code]`
+- `prices` — the new prices: the key is `$line->offer->key()`, the value is the price of one piece. The shop ignores a price that is zero or not lower than the present one
+- `refusal` — the reason why the order can't be taken with this discount, such as "This code has expired". The shop doesn't create the order and opens the form again with this reason
+- `step` — a function that saves your record of the discount, such as a mark that the code has been used. The shop calls it with the new order in the same transaction. If the code has been used by someone else in the meantime, throw an [`OrderRefused`](#refuse-an-order) exception in it, and there is no order
+
+```php
+return new DiscountOffer(
+    '@MyModule/_code.html.twig',
+    ['code' => $code],
+    [$line->offer->key() => Money::percent($line->offer->price(), '90')],
+    step: function (Order $order) use ($code): void {
+        $this->em->persist(new UsedCode($code, $order));
+    },
+);
+```
+
+The order, the receipt and the bill get the new prices, and the ways of payment get the new total. When two modules give a discount, the module whose service has the higher priority goes first, and the second one counts its discount from the already lowered prices.
+
+An order can be cancelled. If the buyer should be able to use the discount again after that, give it back in a listener of [`OrderCancelled`](#order-events).
 
 ## Sale rules
 
