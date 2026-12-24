@@ -8,6 +8,7 @@ use AdzerCMS\Core\Seo\Indexing;
 use AdzerCMS\Core\Site\Home;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\SchemaTestCase;
+use AdzerCMS\Core\Tests\Seo\Fixture\GuideController;
 use AdzerCMS\Core\Tests\SplitHosts;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -77,6 +78,8 @@ final class HostsTest extends SchemaTestCase
         yield 'cabinet section asked of the site host' => ['HEAD', self::SITE.'/vault/7', self::CABINET.'/vault/7'];
         yield 'address routed on neither host' => ['GET', self::SITE.'/nowhere', null];
         yield 'form sent to the other host' => ['POST', self::CABINET.'/guide', null];
+        yield 'admin section asked of the host of a zone' => ['GET', self::ZONE.'/admin/vault/7', self::CABINET.'/admin/vault/7'];
+        yield 'record missing on the host of a zone' => ['GET', self::ZONE.'/vault/'.GuideController::MISSING, null];
     }
 
     #[Group('ACMS-CORE-1156')]

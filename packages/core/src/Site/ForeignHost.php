@@ -33,8 +33,11 @@ final readonly class ForeignHost
         }
 
         try {
-            Hosts::match($this->router, $other, $request->getPathInfo());
+            $role = Hosts::match($this->router, $other, $request->getPathInfo())[Hosts::ROLE] ?? null;
         } catch (Unmatched) {
+            return;
+        }
+        if ((null === $role || \is_string($role)) && $this->hosts->serves($role, $own->getHost())) {
             return;
         }
 

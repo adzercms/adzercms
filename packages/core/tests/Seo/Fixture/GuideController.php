@@ -8,11 +8,14 @@ use AdzerCMS\Core\Seo\Indexing;
 use AdzerCMS\Core\Site\Hosts;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[AsController]
 final readonly class GuideController
 {
+    public const string MISSING = 'missing';
+
     public function __construct(private Indexing $indexing)
     {
     }
@@ -24,8 +27,11 @@ final readonly class GuideController
     #[Route('/shelf/{name}', name: 'fixture_shelf', defaults: [Hosts::ROLE => Hosts::SITE], methods: ['GET'])]
     #[Route('/vault/{id}', name: 'fixture_vault', methods: ['GET'])]
     #[Route('/admin/vault/{id}', name: 'fixture_admin_vault', methods: ['GET'])]
-    public function show(): Response
+    public function show(string $id = ''): Response
     {
+        if (self::MISSING === $id) {
+            throw new NotFoundHttpException();
+        }
         $head = $this->indexing->head();
 
         return new Response($head->canonical.' '.($head->indexed ? 'index' : 'noindex'));
