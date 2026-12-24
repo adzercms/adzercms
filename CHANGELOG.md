@@ -245,6 +245,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- The Extensions section goes by the title of a module, such as "Online shop", with the name of its package below, the search takes both: before, a row showed only the package
 - In development mode a page takes the styles and the scripts right from the packages: before, an edited file didn't show on a site built once with the same modules
 - Two pages opened at once both send their forms: before, one of them could get the 403 error "stale form token". `CsrfGuard` keeps no token in the session, it takes a form from the pages of the site only, by the `Sec-Fetch-Site`, `Origin` or `Referer` header. A script that posts a form to the site has to send one of these headers
 - The text typed into the search of a list while the list reloads after another choice stays in the field and narrows the list: before, the reloaded list dropped it

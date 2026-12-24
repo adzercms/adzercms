@@ -35,7 +35,7 @@ final readonly class AssembledModules
             $key = Registry::lowerKey($bundle);
             $modules[$key] = [
                 'name' => $name,
-                'title' => null === $installed || '' === $installed->title->source ? new Localized($name, []) : $installed->title,
+                'title' => $installed?->title->fallback($name) ?? new Localized($name, []),
                 'kind' => $bundle::kind(),
                 'description' => $installed->description ?? new Localized('', []),
                 'namespace' => $namespace,

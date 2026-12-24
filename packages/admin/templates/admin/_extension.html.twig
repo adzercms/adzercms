@@ -1,5 +1,9 @@
 {% macro name(row) %}
-    {% if row.link %}<a href="{{ row.link }}" target="_blank" rel="noopener"><strong>{{ clip(row.name, 60) }}</strong></a>{% else %}<strong>{{ clip(row.name, 60) }}</strong>{% endif %}
+    {% if row.link %}<a href="{{ row.link }}" target="_blank" rel="noopener"><strong>{{ clip(row.title, 60) }}</strong></a>{% else %}<strong>{{ clip(row.title, 60) }}</strong>{% endif %}
+{% endmacro %}
+
+{% macro package(row) %}
+    {% if row.title != row.name %}{{ caption(row.name) }}{% endif %}
 {% endmacro %}
 
 {% macro images(row, large = false) %}

@@ -166,7 +166,7 @@ final class ModuleWebTest extends SchemaTestCase
             $page->filter('nav.tabs a.tab')->each($text),
             'a type goes as a tab while the catalog has its rows',
         );
-        self::assertSame(['acme/site', 'acme/look'], \array_slice(self::firstCells($page->filter('#rows'), 'strong'), 0, 2), 'the rows go in the order of the extension catalog');
+        self::assertSame(['acme/site', 'acme/look'], \array_slice(self::packages($page), 0, 2), 'the rows go in the order of the extension catalog');
 
         $templates = $this->client->request('GET', self::MODULES.'?tab='.ExtensionType::Template->value)->filter('#rows');
         self::assertSame(['acme/site'], self::firstCells($templates, 'strong'));
@@ -280,7 +280,7 @@ final class ModuleWebTest extends SchemaTestCase
         );
         self::assertSame([self::phrase(ModuleState::Disabled->label())], $cells($idle->name, 'core.column.status'));
 
-        $names = fn (string $query): array => self::firstCells($this->fragment(self::MODULES.'?'.$query)->filter('#rows'), 'strong');
+        $names = fn (string $query): array => self::packages($this->fragment(self::MODULES.'?'.$query));
         $category = $names('category=messaging');
         self::assertContains('acme/till', $category);
         self::assertNotContains('acme/shop', $category);
@@ -302,6 +302,10 @@ final class ModuleWebTest extends SchemaTestCase
             [$described('acme/till'), $described('acme/shop'), $described($idle->name)],
             'a module tells what it does in the language of the reader, installed or not, without a translation — in the source',
         );
+        $title = Registry::installed()->package($idle->name)->title->translations['ru'] ?? self::fail('the installed module has no Russian title');
+        $titled = static fn (string $name): string => trim(self::extension($russian, $name)->filter('td strong')->text());
+        self::assertSame([$title, 'acme/shop'], [$titled($idle->name), $titled('acme/shop')], 'a row goes by the title of the module, without a title — by the package');
+        self::assertContains($idle->name, $names('q='.rawurlencode($title)), 'the search takes the title');
     }
 
     #[Group('ACMS-CORE-0960')]
@@ -334,8 +338,7 @@ final class ModuleWebTest extends SchemaTestCase
         $this->offer('adzercms/admin', '9.0.0', opotopo: ['url' => self::CARD.'2', 'price' => '900.00']);
         self::command('adzercms:modules')->execute([]);
         $page = $this->client->request('GET', self::MODULES);
-        $purchases = static fn (string $name): array => $page->filter('#rows tbody tr')
-            ->reduce(static fn (Crawler $row): bool => $name === trim($row->filter('td strong')->text()))
+        $purchases = static fn (string $name): array => self::extension($page, $name)
             ->filter('td.row-actions a[target="_blank"]')
             ->each(static fn (Crawler $link): array => [trim($link->text()), $link->attr('href')]);
 
@@ -359,7 +362,7 @@ final class ModuleWebTest extends SchemaTestCase
         $replaced = array_values(array_filter(self::service(ModuleCatalog::class)->rows()['rows'], static fn (CatalogRow $row): bool => $row->selected && CoreKind::Theme === $row->kind))[0] ?? self::fail('the suite selects no theme');
 
         self::assertSame(
-            [self::phrase('admin.modules.replace', ['action' => ModuleAction::Install->value, 'package' => 'acme/look', 'replaced' => $replaced->name, 'unverified' => $unverified])],
+            [self::phrase('admin.modules.replace', ['action' => ModuleAction::Install->value, 'package' => 'acme/look', 'replaced' => self::phrase($replaced->package->title->fallback($replaced->name)), 'unverified' => $unverified])],
             self::confirmations($this->client->request('GET', self::MODULES), 'acme/look'),
         );
     }
@@ -929,7 +932,18 @@ final class ModuleWebTest extends SchemaTestCase
 
     private static function buttons(Crawler $page, string $name): Crawler
     {
-        return $page->filter('#rows tbody tr')->reduce(static fn (Crawler $row): bool => $name === trim($row->filter('td strong')->text()))->filter('td.row-actions button');
+        return self::extension($page, $name)->filter('td.row-actions button');
+    }
+
+    private static function extension(Crawler $page, string $name): Crawler
+    {
+        return $page->filter(\sprintf('tr[data-package="%s"]', $name));
+    }
+
+    /** @return list<string> */
+    private static function packages(Crawler $page): array
+    {
+        return $page->filter('tr[data-package]')->each(static fn (Crawler $row): string => (string) $row->attr('data-package'));
     }
 
     /** @return list<string> */

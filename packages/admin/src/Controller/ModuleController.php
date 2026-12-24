@@ -84,7 +84,7 @@ final class ModuleController extends AbstractController
     private function catalogTab(Request $request, TranslatorInterface $translator, array $offered, ?ExtensionType $type): array
     {
         $table = Table::of($request, 'admin_modules', [
-            Column::live('name', t('admin.modules.name'), static fn (array $row): string => $row['name'].' '.$row['description']),
+            Column::live('name', t('admin.modules.name'), static fn (array $row): string => $row['title'].' '.$row['name'].' '.$row['description']),
             Column::live('version', t('admin.modules.version'), static fn (array $row): string => $row['version'])->aside(),
             Column::live('repository', t('admin.modules.repository'), static fn (array $row): string => $row['repository'])->aside(),
             Column::live('state', t('core.column.status'), static fn (array $row): TranslatableInterface => $row['state']->label()),
@@ -156,6 +156,10 @@ final class ModuleController extends AbstractController
     {
         $assembled = $this->assembled->modules();
         $opened = $this->filings->opened();
+        $titles = [];
+        foreach ($all as $row) {
+            $titles[$row->name] = $row->package->title->fallback($row->name)->trans($translator);
+        }
         $offers = [];
         foreach ($rows as $row) {
             if (null !== $category && !\in_array($category, $row->package->categories, true)) {
@@ -168,6 +172,7 @@ final class ModuleController extends AbstractController
             $card = null === $row->installed && null !== $row->package->price ? $row->package->card : null;
             $offers[] = [
                 'name' => $row->name,
+                'title' => $titles[$row->name],
                 'description' => $row->package->description->trans($translator),
                 'link' => $row->package->homepage ?? $row->package->source,
                 'demo' => $row->demo,
@@ -197,11 +202,11 @@ final class ModuleController extends AbstractController
                         'confirm' => match (true) {
                             $action->enables() && null !== $replaced => t('admin.modules.replace', [
                                 'action' => $action->value,
-                                'package' => $row->name,
-                                'replaced' => $replaced,
+                                'package' => $titles[$row->name],
+                                'replaced' => $titles[$replaced],
                                 'unverified' => $action->takesVersion() && !$row->verified ? 'yes' : 'no',
                             ]),
-                            $action->takesVersion() && !$row->verified => t('admin.modules.unverified', ['package' => $row->name]),
+                            $action->takesVersion() && !$row->verified => t('admin.modules.unverified', ['package' => $titles[$row->name]]),
                             default => null,
                         },
                     ], null === $operation ? $this->operations->actions($row) : []),

@@ -30,6 +30,11 @@ final readonly class Localized implements TranslatableInterface
         return new self($texts[self::SOURCE] ?? '', array_diff_key($texts, [self::SOURCE => true]));
     }
 
+    public function fallback(string $name): self
+    {
+        return '' === $this->source ? new self($name, []) : $this;
+    }
+
     public function trans(TranslatorInterface $translator, ?string $locale = null): string
     {
         return $this->translations[$locale ?? $translator->getLocale()] ?? $this->source;

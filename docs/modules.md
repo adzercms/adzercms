@@ -191,7 +191,7 @@ What gets into the listing:
 - Of the photos, the first 10. If the site puts a watermark on photos, OPOTOPO gets them without it: the marketplace doesn't publish photos with somebody else's watermark
 - Each variant gets a listing of its own. A T-shirt in the sizes S and M becomes two: "T-shirt, S" and "T-shirt, M". The variants of a digital product stay in one listing
 - The quantity from the `stock` module. When the product is sold out, the listing stays and shows that the product is out of stock. If you don't track the stock of a product, the site sends the quantity 9999
-- The brand, the barcode, and the weight and dimensions of the package, if you [have filled them in](../packages/shop/docs/guide.md#brand-barcode-and-package)
+- The brand, the barcode, and the weight and dimensions of the package, if you [have filled them in](../packages/shop/docs/guide.md#sell-on-opotopo)
 - The files of a digital product and the characteristics, if the shop has modules for them. OPOTOPO gives the files to the buyer after payment. It finds a characteristic by its name and skips the ones the category doesn't have
 
 ### Orders of the shop

@@ -30,7 +30,7 @@
                             {% if row.images %}<img class="offer-cover" src="{{ row.images|first }}" alt="" loading="lazy">{% endif %}
                             <h2 class="offer-title">{{ extension.name(row) }}</h2>
                             {% if row.description %}<p>{{ row.description }}</p>{% endif %}
-                            <span class="muted">{{ extension.version(row) }}</span>
+                            <span class="muted">{{ extension.version(row) }}{{ extension.package(row) }}</span>
                             <span>{{ extension.state(row) }}</span>
                             {{ extension.demo(row) }}
                             <div class="offer-actions">{% include '@Theme/_actions.html.twig' with {actions: row.actions} %}</div>
@@ -43,10 +43,11 @@
         {% endblock %}
         {% block row %}
             {% import '@Admin/admin/_extension.html.twig' as extension %}
-            <tr{% if row.card %} class="clickable-row" data-href="{{ row.card }}"{% endif %}>
+            <tr data-package="{{ row.name }}"{% if row.card %} class="clickable-row" data-href="{{ row.card }}"{% endif %}>
                 <td class="{{ table.aside('name') }}">
                     {{ extension.name(row) }}
                     {% if row.description %}<br><span class="muted">{{ row.description }}</span>{% endif %}
+                    {{ extension.package(row) }}
                     {{ extension.images(row) }}
                     {% if row.demo %}<br>{{ extension.demo(row) }}{% endif %}
                 </td>
