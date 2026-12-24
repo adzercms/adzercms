@@ -18,6 +18,8 @@ if (address) {
         : lookup(host, options));
 }
 
+const guide = /guide\.spec\.js$/;
+
 module.exports = defineConfig({
     testDir: process.env.ADZERCMS_SPECS || './specs',
     outputDir: results,
@@ -36,13 +38,22 @@ module.exports = defineConfig({
         { name: 'logout', testDir: './specs', testMatch: /logout\.teardown\.js/, use: { storageState } },
         {
             name: 'phone',
+            testIgnore: guide,
             dependencies: ['login'],
             use: { ...devices['Galaxy S24'], storageState },
         },
         {
             name: 'desktop',
+            testIgnore: guide,
             dependencies: ['login'],
             use: { ...devices['Desktop Chrome'], storageState },
+        },
+        {
+            name: 'guide',
+            testMatch: guide,
+            dependencies: ['login'],
+            snapshotPathTemplate: '{testDir}/../../docs/images/{arg}{ext}',
+            use: { ...devices['Desktop Chrome'], viewport: { width: 1100, height: 800 }, locale: process.env.ADZERCMS_LANGUAGE, storageState },
         },
     ],
 });
