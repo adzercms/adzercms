@@ -895,6 +895,24 @@
         <target>Самовывоз</target>
       </segment>
     </unit>
+    <unit id="shop.setting.point_address">
+      <segment>
+        <source>shop.setting.point_address</source>
+        <target>Адрес</target>
+      </segment>
+    </unit>
+    <unit id="shop.setting.point_hours">
+      <segment>
+        <source>shop.setting.point_hours</source>
+        <target>Часы работы</target>
+      </segment>
+    </unit>
+    <unit id="shop.setting.points">
+      <segment>
+        <source>shop.setting.points</source>
+        <target>Точки самовывоза</target>
+      </segment>
+    </unit>
     <unit id="shop.setting.registration">
       <segment>
         <source>shop.setting.registration</source>

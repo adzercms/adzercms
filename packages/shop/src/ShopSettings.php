@@ -42,6 +42,7 @@ final readonly class ShopSettings implements Owner
     {
         return array_values(array_filter([
             new Field(self::PICKUP, t('shop.setting.pickup'), Type::Toggle),
+            OwnPoints::field(),
             new Field(self::DELIVERY, t('shop.setting.delivery'), Type::Toggle),
             new Field(self::DELIVERY_PRICE, t('shop.setting.delivery_price'), Type::Decimal),
             null === $this->acquiring ? null : new Field(self::ONLINE, t('shop.setting.online'), Type::Toggle),

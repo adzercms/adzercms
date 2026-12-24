@@ -895,6 +895,24 @@
         <target>Pickup</target>
       </segment>
     </unit>
+    <unit id="shop.setting.point_address">
+      <segment>
+        <source>shop.setting.point_address</source>
+        <target>Address</target>
+      </segment>
+    </unit>
+    <unit id="shop.setting.point_hours">
+      <segment>
+        <source>shop.setting.point_hours</source>
+        <target>Opening hours</target>
+      </segment>
+    </unit>
+    <unit id="shop.setting.points">
+      <segment>
+        <source>shop.setting.points</source>
+        <target>Pickup points</target>
+      </segment>
+    </unit>
     <unit id="shop.setting.registration">
       <segment>
         <source>shop.setting.registration</source>
