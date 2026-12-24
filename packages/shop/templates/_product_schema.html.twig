@@ -5,6 +5,7 @@
     name: offer.variant ? offer.variant.name : null,
     price: offer.price,
     priceCurrency: currency,
+    priceSpecification: offer.was ? {'@type': 'UnitPriceSpecification', priceType: 'https://schema.org/StrikethroughPrice', price: offer.was, priceCurrency: currency} : null,
     availability: 'https://schema.org/' ~ (offer.terms.refusal ? 'OutOfStock' : 'InStock'),
     url: page,
 }|filter(value => value is not null)) %}

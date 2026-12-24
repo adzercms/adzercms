@@ -35,6 +35,7 @@ final readonly class Checkout
     public const FORM = 'form';
     public const FIELDS = 'fields';
     public const KEY = 'key';
+    public const TOTAL = 'total';
 
     public function __construct(
         private ShopSettings $settings,
@@ -77,6 +78,7 @@ final readonly class Checkout
             'points' => $this->settings->points(),
             'input' => $input?->all() ?? self::known($user),
             'key' => (null === $input ? null : self::key($input)) ?? Order::newKey(),
+            'total' => Cart::total($lines),
             'refusals' => $refusals,
         ];
     }
@@ -114,7 +116,9 @@ final readonly class Checkout
         $payment = self::chosen($offers->payments, $input->getString(self::PAYMENT), static fn (OfferedPayment $payment): string => $payment->value());
         $point = self::chosen($this->settings->points(), $input->getString(self::POINT), static fn (PickupPoint $point): string => $point->key);
         $price = Receipt::Delivery === $receipt ? $this->settings->deliveryPrice() : null;
-        $total = Money::add(Cart::total($lines), $price ?? '0');
+        $goods = Cart::total($lines);
+        $shown = Money::parse($input->getString(self::TOTAL));
+        $total = Money::add($goods, $price ?? '0');
         $name = trim($input->getString(self::NAME));
         $phone = ContactKind::Phone->typed($input->getString(self::PHONE));
         $email = trim($input->getString(self::EMAIL));
@@ -124,6 +128,7 @@ final readonly class Checkout
         $pledge = null === $payment ? Pledge::refused(new Refusal(t('shop.refusal.payment'))) : $payment->way->pledge($purchase, $payment->choice->option);
 
         $refusals = array_filter([
+            self::FORM => null !== $shown && 1 === Money::compare($goods, $shown) ? new Refusal(t('shop.refusal.total', ['total' => Money::precise($goods)])) : null,
             self::NAME => '' === $name || mb_strlen($name) > Order::NAME ? new Refusal(t('shop.refusal.buyer', ['limit' => Order::NAME])) : null,
             self::PHONE => null === $phone ? new Refusal(t('shop.refusal.phone')) : null,
             self::EMAIL => match (true) {
@@ -220,10 +225,9 @@ final readonly class Checkout
      */
     private function totals(array $lines, array $receipts): array
     {
-        $total = Cart::total($lines);
         $delivery = \in_array(Receipt::Delivery, $receipts, true) ? $this->settings->deliveryPrice() : null;
 
-        return ['shop.cart.total' => $total] + (null === $delivery ? [] : ['shop.cart.delivery' => $delivery, 'shop.cart.with_delivery' => Money::add($total, $delivery)]);
+        return Cart::totals($lines) + (null === $delivery ? [] : ['shop.cart.delivery' => $delivery, 'shop.cart.with_delivery' => Money::add(Cart::total($lines), $delivery)]);
     }
 
     /**

@@ -49,6 +49,12 @@
         <target>Delivery</target>
       </segment>
     </unit>
+    <unit id="shop.cart.discount">
+      <segment>
+        <source>shop.cart.discount</source>
+        <target>Discount</target>
+      </segment>
+    </unit>
     <unit id="shop.cart.empty">
       <segment>
         <source>shop.cart.empty</source>
@@ -59,6 +65,12 @@
       <segment>
         <source>shop.cart.link</source>
         <target>{count, plural, =0 {Cart} other {Cart (#)}}</target>
+      </segment>
+    </unit>
+    <unit id="shop.cart.regular">
+      <segment>
+        <source>shop.cart.regular</source>
+        <target>Before the discount</target>
       </segment>
     </unit>
     <unit id="shop.cart.remove">
@@ -851,6 +863,12 @@
       <segment>
         <source>shop.refusal.status</source>
         <target>Choose a status: awaiting payment is set by placing an order paid in advance only</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.total">
+      <segment>
+        <source>shop.refusal.total</source>
+        <target>The prices changed while you were placing the order: the products now cost {total}. Check the order and send it again.</target>
       </segment>
     </unit>
     <unit id="shop.refusal.unpriced">

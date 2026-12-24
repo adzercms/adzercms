@@ -1,1 +1,1 @@
-{% if product.priceFrom %}{{ 'shop.price.from'|trans }}&nbsp;{% endif %}{{ product.lowest|precise }}
+{% include '@Shop/_sum.html.twig' with {price: product.lowest, was: product.was, from: product.priceFrom} only %}

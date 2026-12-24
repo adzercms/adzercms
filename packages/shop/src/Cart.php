@@ -6,6 +6,7 @@ namespace AdzerCMS\Shop;
 
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Ui\Money;
+use AdzerCMS\Shop\Sale\CartDiscounts;
 use AdzerCMS\Shop\Sale\Offer;
 use AdzerCMS\Shop\Sale\Offers;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -22,29 +23,20 @@ final readonly class Cart
         private RequestStack $requests,
         private Products $products,
         private Offers $offers,
+        private CartDiscounts $discounts,
     ) {
     }
 
     /** @return list<CartLine> */
     public function lines(): array
     {
-        $held = $this->held();
-        $lines = $this->read($held);
-        $kept = [];
-        foreach ($lines as $line) {
-            $kept[$line->offer->key()] = $line->quantity;
-        }
-        if ($kept !== $held) {
-            $this->keep($kept);
-        }
-
-        return $lines;
+        return $this->discounts->apply($this->own());
     }
 
     #[AsTwigFunction('cart_count')]
     public function count(): int
     {
-        return array_sum(array_map(static fn (CartLine $line): int => $line->quantity, $this->lines()));
+        return array_sum(array_map(static fn (CartLine $line): int => $line->quantity, $this->own()));
     }
 
     #[AsTwigFunction('cart_holds')]
@@ -56,12 +48,27 @@ final readonly class Cart
     /** @param list<CartLine> $lines */
     public static function total(array $lines): string
     {
-        return array_reduce($lines, static fn (string $total, CartLine $line): string => null === $line->offer->terms->refusal ? Money::add($total, $line->sum()) : $total, '0');
+        return self::summed($lines, static fn (CartLine $line): string => $line->sum());
+    }
+
+    /**
+     * @param list<CartLine> $lines
+     *
+     * @return array<string, string>
+     */
+    public static function totals(array $lines): array
+    {
+        $total = self::total($lines);
+        $regular = self::summed($lines, static fn (CartLine $line): string => $line->was() ?? $line->sum());
+
+        return (0 === Money::compare($regular, $total) ? [] : ['shop.cart.regular' => $regular, 'shop.cart.discount' => Money::sub($total, $regular)]) + ['shop.cart.total' => $total];
     }
 
     public function pick(int $id, ?int $variant, string $quantity): CartLine|Refusal
     {
-        return $this->raise([], $id, $variant, $quantity);
+        $line = $this->raise([], $id, $variant, $quantity);
+
+        return $line instanceof Refusal ? $line : $this->discounts->apply([$line])[0];
     }
 
     public function add(int $id, ?int $variant, string $quantity): CartLine|Refusal
@@ -73,7 +80,7 @@ final readonly class Cart
 
     public function change(string $key, string $quantity, ?int $variant = null): CartLine|Refusal|null
     {
-        $line = self::line($this->read($this->held()), $key);
+        $line = self::line($this->resolve($this->held()), $key);
         if (null === $line) {
             return null;
         }
@@ -127,7 +134,7 @@ final readonly class Cart
     private function raise(array $held, int $id, ?int $variant, string $quantity): CartLine|Refusal
     {
         $key = Offer::join($id, $variant);
-        $line = self::line($this->read($held + [$key => 0]), $key);
+        $line = self::line($this->resolve($held + [$key => 0]), $key);
         if (null === $line) {
             return new Refusal(t([] === $this->products->active([$id]) ? 'shop.refusal.gone' : 'shop.refusal.choose'));
         }
@@ -145,6 +152,41 @@ final readonly class Cart
      * @return list<CartLine>
      */
     public function read(array $held): array
+    {
+        return $this->discounts->apply($this->resolve($held));
+    }
+
+    /** @return list<CartLine> */
+    private function own(): array
+    {
+        $held = $this->held();
+        $lines = $this->resolve($held);
+        $kept = [];
+        foreach ($lines as $line) {
+            $kept[$line->offer->key()] = $line->quantity;
+        }
+        if ($kept !== $held) {
+            $this->keep($kept);
+        }
+
+        return $lines;
+    }
+
+    /**
+     * @param list<CartLine>             $lines
+     * @param \Closure(CartLine): string $sum
+     */
+    private static function summed(array $lines, \Closure $sum): string
+    {
+        return array_reduce($lines, static fn (string $total, CartLine $line): string => null === $line->offer->terms->refusal ? Money::add($total, $sum($line)) : $total, '0');
+    }
+
+    /**
+     * @param array<int|string, int> $held
+     *
+     * @return list<CartLine>
+     */
+    private function resolve(array $held): array
     {
         if ([] === $held) {
             return [];

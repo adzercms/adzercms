@@ -10,6 +10,7 @@ use AdzerCMS\Core\Ui\StaleGuard;
 use AdzerCMS\Core\Ui\Stored;
 use AdzerCMS\Shop\Categories;
 use AdzerCMS\Shop\Entity\Category;
+use AdzerCMS\Shop\Sale\Prices;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
@@ -24,6 +25,7 @@ final readonly class CategoryEditor
         #[AutowireIterator(CategorySection::class)]
         private iterable $sections,
         private GuardedSave $saves,
+        private Prices $prices,
     ) {
     }
 
@@ -75,9 +77,13 @@ final readonly class CategoryEditor
             return $refusals;
         }
 
+        $moved = null !== $form->category && $form->category->getParent() !== $form->parent;
         $category = $this->categories->store($form->category, $form->name, $form->parent, $form->shortName);
         foreach ($this->sections as $section) {
             $section->save($form, $category);
+        }
+        if ($moved) {
+            $this->prices->recount();
         }
 
         return $category;

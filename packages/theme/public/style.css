@@ -906,6 +906,9 @@ tbody tr:hover { background: var(--tint-faint); }
 .offer-card .offer-value { font-weight: 700; color: var(--primary-text); }
 .promo-was { color: var(--text-muted); text-decoration: line-through 2px var(--promo); }
 .promo-now { color: var(--promo); font-weight: 700; }
+.promo-cut { padding: 0 0.35em; border-radius: 999px; background: color-mix(in srgb, var(--promo) 10%, transparent); color: var(--promo); font-size: 0.85em; font-weight: 600; white-space: nowrap; }
+.offer-price > :is(.promo-was, .promo-cut) { margin-left: 0.5rem; font-size: 1rem; font-weight: 400; letter-spacing: 0; }
+.offer-price > .promo-cut { color: var(--promo); font-size: 0.85rem; font-weight: 600; }
 .offer-included-label { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; font-size: 0.75rem; color: var(--text-muted); }
 .offer-included-label::before, .offer-included-label::after { content: ""; flex: 1; height: 1px; background: var(--border-light); }
 .offer-included-items { display: flex; flex-wrap: wrap; gap: 0.35rem; font-size: 0.7rem; color: var(--text-muted); }

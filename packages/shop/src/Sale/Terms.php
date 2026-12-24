@@ -16,7 +16,13 @@ final readonly class Terms
         public ?Refusal $refusal = null,
         public bool $delivered = true,
         public ?ItemSubject $subject = null,
+        public ?string $was = null,
     ) {
+    }
+
+    public function at(string $price, string $was): self
+    {
+        return new self($this->limit, $price, $this->refusal, $this->delivered, $this->subject, $was);
     }
 
     public function with(self $junior): self
@@ -27,6 +33,7 @@ final readonly class Terms
             $this->refusal ?? $junior->refusal,
             $this->delivered && $junior->delivered,
             $this->subject ?? $junior->subject,
+            null === $this->price ? $junior->was : $this->was,
         );
     }
 }

@@ -160,11 +160,11 @@ final class SaleRuleTest extends ShopTestCase
     public function testDecisionsOfSeveralRulesAddUp(): void
     {
         self::rule(Ration::SENIOR)->terms = ['Кружка' => new Terms(limit: 5, price: '100')];
-        self::rule(Ration::JUNIOR)->terms = ['Кружка' => new Terms(limit: 3, price: '50', refusal: self::bought(), delivered: false, subject: ItemSubject::Service)];
+        self::rule(Ration::JUNIOR)->terms = ['Кружка' => new Terms(limit: 3, price: '50', refusal: self::bought(), delivered: false, subject: ItemSubject::Service, was: '60')];
 
         $terms = self::service(Offers::class)->of($this->mug)[0]->terms;
 
-        self::assertEquals(new Terms(3, '100', self::bought(), false, ItemSubject::Service), $terms);
+        self::assertEquals(new Terms(3, '100', self::bought(), false, ItemSubject::Service), $terms, 'the regular price goes with the price of its rule');
     }
 
     #[Group('ACMS-SHOP-0162')]

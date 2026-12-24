@@ -43,6 +43,16 @@ final readonly class Offer
 
     public function price(): string
     {
-        return $this->terms->price ?? $this->variant?->getPrice() ?? (string) $this->product->getPrice();
+        return $this->terms->price ?? $this->variant?->current() ?? $this->product->lowest();
+    }
+
+    public function was(): ?string
+    {
+        return null === $this->terms->price ? ($this->variant ?? $this->product)->was() : $this->terms->was;
+    }
+
+    public function at(string $price): self
+    {
+        return new self($this->product, $this->variant, $this->terms->at($price, $this->was() ?? $this->price()));
     }
 }

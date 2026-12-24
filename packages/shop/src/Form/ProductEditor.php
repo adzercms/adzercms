@@ -15,6 +15,7 @@ use AdzerCMS\Shop\Entity\Category;
 use AdzerCMS\Shop\Entity\Photo;
 use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Entity\Variant;
+use AdzerCMS\Shop\Sale\Prices;
 use Doctrine\ORM\EntityManagerInterface;
 
 use function Symfony\Component\Translation\t;
@@ -28,8 +29,13 @@ final readonly class ProductEditor
     public const PHOTOS = 'photos';
     public const VARIANT = 'variant.';
 
-    public function __construct(private EntityManagerInterface $em, private Photos $photos, private ProductSections $sections, private GuardedSave $saves)
-    {
+    public function __construct(
+        private EntityManagerInterface $em,
+        private Photos $photos,
+        private ProductSections $sections,
+        private GuardedSave $saves,
+        private Prices $prices,
+    ) {
     }
 
     public function stored(Product $product): Stored
@@ -54,8 +60,11 @@ final readonly class ProductEditor
         $product->change($category, $name, null, false);
         $product->vary($amount, []);
         $product->place($this->last($category) + 1);
-        $this->em->persist($product);
-        $this->em->flush();
+        $this->em->wrapInTransaction(function () use ($product): void {
+            $this->em->persist($product);
+            $this->em->flush();
+            $this->prices->recount($product);
+        });
 
         return $product;
     }
@@ -122,6 +131,7 @@ final readonly class ProductEditor
 
         $form->product->keep($form->photos->kept);
         $this->sections->save($form, $this->write($form, $form->category, $price, $rows));
+        $this->prices->recount($form->product);
 
         return [];
     }

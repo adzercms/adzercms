@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop\Entity;
 
+use AdzerCMS\Core\Ui\Money;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -18,6 +19,9 @@ class Variant
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
+
+    #[ORM\Column(type: Types::DECIMAL, precision: 12, scale: 2, nullable: true)]
+    private ?string $discounted = null;
 
     public function __construct(
         #[ORM\ManyToOne(inversedBy: 'variants')]
@@ -52,10 +56,23 @@ class Variant
         return $this->price;
     }
 
+    public function current(): string
+    {
+        return $this->discounted ?? $this->price;
+    }
+
+    public function was(): ?string
+    {
+        return null === $this->discounted ? null : $this->price;
+    }
+
     public function change(string $name, string $price, int $position): void
     {
         $this->name = $name;
-        $this->price = $price;
+        if (0 !== Money::compare($price, $this->price)) {
+            $this->price = $price;
+            $this->discounted = null;
+        }
         $this->position = $position;
     }
 }

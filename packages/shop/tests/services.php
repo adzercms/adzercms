@@ -17,6 +17,8 @@ use AdzerCMS\Shop\Tests\Fixture\Stamp;
 use AdzerCMS\Shop\Tests\Fixture\Voucher;
 use AdzerCMS\Shop\Tests\Fixture\Weights;
 use AdzerCMS\Shop\Tests\Fixture\WeightsTab;
+use AdzerCMS\Shop\Tests\Stand\Bulk;
+use AdzerCMS\Shop\Tests\Stand\Markdown;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 return static function (ContainerConfigurator $container): void {
@@ -29,6 +31,10 @@ return static function (ContainerConfigurator $container): void {
     $container->services()->set(Marks::class)->autowire()->public();
     $container->services()->set(Buttons::JUNIOR, Buttons::class)->args([Buttons::JUNIOR])->tag(ProductActions::class)->public();
     $container->services()->set(Buttons::SENIOR, Buttons::class)->args([Buttons::SENIOR])->tag(ProductActions::class, ['priority' => 1])->public();
+    $container->services()->set(Bulk::FIRST, Bulk::class)->autoconfigure()->public();
+    $container->services()->set(Bulk::SECOND, Bulk::class)->autoconfigure()->public();
+    $container->services()->set(Markdown::FIRST, Markdown::class)->autoconfigure()->public();
+    $container->services()->set(Markdown::SECOND, Markdown::class)->autoconfigure()->public();
     $container->services()->set(PriceLimit::SECOND, PriceLimit::class)->args([PriceLimit::SECOND])->tag(CatalogFilter::class)->public();
     $container->services()->set(PriceLimit::FIRST, PriceLimit::class)->args([PriceLimit::FIRST])->tag(CatalogFilter::class, ['priority' => 1])->public();
     $container->services()->set(Ration::JUNIOR, Ration::class)->tag(SaleRule::class)->public();

@@ -6,6 +6,7 @@ namespace AdzerCMS\Core\Seo;
 
 use AdzerCMS\Core\Entity\SourceChange;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Events;
 
@@ -35,19 +36,38 @@ final readonly class SourceChanges
         }
 
         $metadata = $em->getClassMetadata(SourceChange::class);
-        $known = [];
-        foreach ($em->getRepository(SourceChange::class)->findBy(['source' => array_keys($changed)]) as $change) {
-            $known[$change->getSource()] = $change;
-        }
-        foreach (array_keys($changed) as $source) {
-            $change = $known[$source] ?? null;
-            if (null === $change) {
-                $em->persist($change = new SourceChange($source, now()));
+        foreach (self::marked($em, array_keys($changed)) as $change) {
+            if ($uow->isScheduledForInsert($change)) {
                 $uow->computeChangeSet($metadata, $change);
             } else {
-                $change->touch(now());
                 $uow->recomputeSingleEntityChangeSet($metadata, $change);
             }
         }
+    }
+
+    /** @param class-string $entity */
+    public static function touch(EntityManagerInterface $em, string $entity): void
+    {
+        self::marked($em, [$em->getClassMetadata($entity)->getTableName()]);
+        $em->flush();
+    }
+
+    /**
+     * @param list<string> $sources
+     *
+     * @return array<string, SourceChange>
+     */
+    private static function marked(EntityManagerInterface $em, array $sources): array
+    {
+        $marked = [];
+        foreach ($em->getRepository(SourceChange::class)->findBy(['source' => $sources]) as $change) {
+            $change->touch(now());
+            $marked[$change->getSource()] = $change;
+        }
+        foreach (array_diff($sources, array_keys($marked)) as $source) {
+            $em->persist($marked[$source] = new SourceChange($source, now()));
+        }
+
+        return $marked;
     }
 }

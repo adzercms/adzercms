@@ -31,7 +31,7 @@
                                     {% endif %}
                                     {% if offer.terms.refusal %}<span class="field-refusal">{{ refusal.linked(offer.terms.refusal) }}</span>{% endif %}
                                 </td>
-                                <td>{{ offer.price|precise }}</td>
+                                <td>{% include '@Shop/_sum.html.twig' with {price: offer.price, was: offer.was} only %}{% if line.condition %}<br><span class="muted">{{ line.condition|trans }}</span>{% endif %}</td>
                                 <td>
                                     {% if not counted %}{{ line.quantity }}{% endif %}
                                     {% if counted or varied %}

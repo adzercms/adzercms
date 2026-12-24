@@ -11,7 +11,9 @@ You can write a module of your own for the `adzercms/shop` shop: add a filter to
 | Task | Interface or class |
 |---|---|
 | Add a filter or a sort order to the catalog | [`Catalog\CatalogFilter`](#catalog-filters) |
-| Change the price, limit the quantity, forbid the purchase | [`Sale\SaleRule`](#sale-rules) |
+| Lower the prices of products for everyone, as in a sale | [`Sale\ProductDiscount`](#product-discounts) |
+| Give a discount that depends on the whole cart, such as "10% off from 3 pieces" | [`Sale\CartDiscount`](#cart-discounts) |
+| Set a price for one buyer, limit the quantity, forbid the purchase | [`Sale\SaleRule`](#sale-rules) |
 | Add fields to the product card in the admin panel | [`Form\ProductSection`](#product-card-in-the-admin-panel) |
 | Add fields to the category form | [`Form\CategorySection`](#category-form-in-the-admin-panel) |
 | Show a block of your own on the product, cart or order page | [`Place\Places`](#pages) |
@@ -54,6 +56,34 @@ In `CatalogPanel` set:
 - `title` — the title of the page with this filter, if you need one
 - `order` — a separate template for the sort field. A site design can show sorting apart from the filters, for example above the products
 
+## Product discounts
+
+`ProductDiscount` lowers the prices of products for all visitors. For example, the owner of a shop gives 20% off all mugs until Sunday, and a mug for $30 costs $24. The buyer sees the new price, the old one crossed out next to it and "−20%". A catalog filter "under $25" finds this mug, and the sort order by price uses $24 too.
+
+The `prices()` method gets a list of price tags. A price tag is a product or, if the product has variants, one of its variants: a T-shirt of sizes S and M has two tags. A tag gives the IDs of the product, the variant and the category — `$tag->product`, `$tag->variant`, `$tag->category` — and the regular price, `$tag->price`. Return an array: the key is `$tag->key()`, the value is the new price. Leave out the tags without a discount.
+
+```php
+return [$tag->key() => Money::percent($tag->price, '80')];
+```
+
+The shop saves the new prices and doesn't call `prices()` when a visitor opens a page. So call `recount()` of the `Sale\Prices` class each time a sale starts, ends or changes: the shop calls `prices()` of all modules and saves the new prices. If the module doesn't do this, buyers see the old prices until night, when the shop recounts the prices itself. The shop also recounts them without the module when the administrator saves a product or moves a category into another one.
+
+When two modules lower the price of one product, the buyer gets the lower of the two prices. The shop ignores a price that is zero or not lower than the regular one.
+
+## Cart discounts
+
+`CartDiscount` lowers prices depending on what is in the cart. For example, the shop gives 10% off when the buyer takes 3 mugs or more. The buyer puts 2 mugs at $30 into the cart and sees $60. After the third mug each of them costs $27: the cart shows this price, the old one crossed out, the words "10% off from 3 pieces" and the size of the discount in the total. The catalog and the product page still show $30.
+
+The `prices()` method gets a list of the cart lines. A line has the position, `$line->offer`, and the number of pieces, `$line->quantity`. Products that can't be bought aren't in the list. Return an array: the key is `$line->offer->key()`, the value is a `CartPrice` object with the price of one piece and the text that explains the discount to the buyer. Leave out the lines without a discount.
+
+```php
+return [$line->offer->key() => new CartPrice(Money::percent($line->offer->price(), '90'), t('my_module.from_three'))];
+```
+
+`$line->offer->price()` already includes product discounts and sale rules, so your discount is counted from the lowered price. When two modules lower the price of one line, the buyer gets the lower of the two prices.
+
+A discount can end while the buyer is filling in the order form. If the products have become more expensive, the shop doesn't take the order at once: the form opens again with a message and the new total, and the buyer decides whether to send it.
+
 ## Sale rules
 
 `SaleRule` changes the terms on which a product is sold. For example, a module can show a wholesale buyer another price or not let anyone order more than there is in stock.
@@ -65,14 +95,15 @@ return [$offer->key() => new Terms(limit: 3, price: '990.00')];
 ```
 
 - `limit` — how many pieces can be bought in one order
-- `price` — the price
+- `price` — the price. The filters and the sort order of the catalog don't use it
+- `was` — the old price. The buyer sees it crossed out next to `price`
 - `refusal` — the reason why the product can't be bought. The buyer sees it instead of the cart button, and the reason can have a link
 - `delivered` — set it to `false` if the product doesn't need delivery, such as an e-book
 - `subject` — the item type in the receipt
 
 The new terms apply everywhere: in the catalog, on the product page, in the cart and at checkout.
 
-Several modules can change the same position. The shop then takes the lowest `limit`, and removes delivery if at least one module has turned it off. The price, the refusal reason and the item type come from the module whose service has the higher priority.
+Several modules can change the same position. The shop then takes the lowest `limit`, and removes delivery if at least one module has turned it off. The price with its old price, the refusal reason and the item type come from the module whose service has the higher priority.
 
 ## Product card in the admin panel
 
