@@ -90,6 +90,8 @@ The package `adzercms/<name>` is in the directory `packages/<name>`. Besides the
 - [Running an online shop](packages/shop/docs/guide.md)
 - [Taking payments on the site](packages/payments/docs/guide.md)
 - [Publishing posts in your channels](packages/posts/docs/guide.md)
+- [Taking requests from your site](packages/leads/docs/guide.md)
+- [Starting customer support](packages/support/docs/guide.md)
 - [Writing your own module](docs/module-development.md)
 - [Extending the shop](packages/shop/docs/extending.md)
 - [Posts from your module and channels of your own](packages/posts/docs/extending.md)

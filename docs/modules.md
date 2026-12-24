@@ -11,6 +11,10 @@ Some modules have their own guides:
 - [Taking payments on the site](../packages/payments/docs/guide.md)
 - [Working with payments and balances](../packages/payments/docs/manage.md)
 - [Posting products in Telegram, MAX and VK](../packages/posts/docs/guide.md)
+- [Taking requests from your site](../packages/leads/docs/guide.md)
+- [Working with leads](../packages/leads/docs/manage.md)
+- [Starting customer support](../packages/support/docs/guide.md)
+- [Answering clients](../packages/support/docs/manage.md)
 - [Pages that update without reloading](../packages/realtime/docs/guide.md)
 - [Mobile app of the site](../packages/mobile/docs/guide.md)
 
