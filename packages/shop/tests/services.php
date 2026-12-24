@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use AdzerCMS\Payments\Tests\Fixture\Till;
+use AdzerCMS\Posts\PostsBundle;
 use AdzerCMS\Posts\Tests\Fixture\Board;
 use AdzerCMS\Shop\Catalog\CatalogFilter;
 use AdzerCMS\Shop\Catalog\DefaultOrder;
@@ -25,10 +26,14 @@ use AdzerCMS\Shop\Tests\Fixture\WeightsTab;
 use AdzerCMS\Shop\Tests\Stand\Bulk;
 use AdzerCMS\Shop\Tests\Stand\Dollars;
 use AdzerCMS\Shop\Tests\Stand\Markdown;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
-return static function (ContainerConfigurator $container): void {
-    $container->services()->set(Board::class)->autoconfigure()->public();
+return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
+    $bundles = $builder->getParameter('kernel.bundles');
+    if (\is_array($bundles) && \in_array(PostsBundle::class, $bundles, true)) {
+        $container->services()->set(Board::class)->autoconfigure()->public();
+    }
     $container->services()->set(Counters::class)->autoconfigure()->public();
     $container->services()->set(Passports::class)->autoconfigure()->public();
     $container->services()->set(Shelves::class)->autoconfigure()->public();
