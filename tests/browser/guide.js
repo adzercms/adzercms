@@ -7,11 +7,9 @@ const language = process.env.ADZERCMS_LANGUAGE;
 const FRAME = 12;
 const MARK = '3px solid #e5484d';
 
-const title = (name) => {
-    const manifest = [join(process.env.ADZERCMS_SPECS, '../../..'), join(__dirname, '../../packages')].map((packages) => join(packages, name, 'composer.json')).find(existsSync);
-
-    return require(manifest).extra.adzercms.title[language];
-};
+const OPEN = join(__dirname, '../../packages');
+const manifest = (name) => [OPEN, join(process.env.ADZERCMS_SPECS, '../../..')].map((packages) => join(packages, name, 'composer.json')).find(existsSync);
+const title = (name) => require(manifest(name)).extra.adzercms.title[language];
 const card = (page) => page.locator('main .card');
 const section = (page, field) => page.locator('.section').filter({ has: page.locator(field) });
 const run = (command) => execFileSync('sh', ['-c', command], { stdio: 'inherit' });
@@ -60,7 +58,12 @@ const opened = async (page, name) => {
     }
 };
 
+const bought = (name) => manifest(name).startsWith(OPEN) || existsSync(join(process.env.ADZERCMS_TREE, 'vendor/adzercms', name));
+
 const installed = async (page, name, seen = async () => {}) => {
+    if (!bought(name)) {
+        run(`${process.env.ADZERCMS_BUY} ${name}`);
+    }
     await page.goto(`/admin/modules?q=${encodeURIComponent(title(name))}`, { waitUntil: 'networkidle' });
     const row = page.locator('[data-package]').filter({ has: page.getByText(title(name), { exact: true }) });
     const button = row.locator('form:is([action*="/install?"], [action*="/enable?"]) button');
@@ -125,7 +128,9 @@ const steadied = (page) => Promise.all(page.frames().map((frame) => frame.evalua
             text.data = steady;
         }
     }
-    document.activeElement?.blur();
+    if (document.activeElement?.getAttribute('aria-expanded') !== 'true') {
+        document.activeElement?.blur();
+    }
     window.scrollTo(0, 0);
 }, language)));
 
