@@ -161,7 +161,7 @@ BANK_MODULE=TBankBusiness
 
 ## Sell on OPOTOPO
 
-The `opotopo` module puts the goods of the site on the [OPOTOPO](https://opotopo.com/en) marketplace as listings: the modules and themes of the `extensions` catalog and the goods of [modules you've written yourself](module-development/opotopo.md). It doesn't send the products of the `shop` module.
+The `opotopo` module puts the goods of the site on the [OPOTOPO](https://opotopo.com/en) marketplace as listings: the products of the `shop` module, the modules and themes of the `extensions` catalog and the goods of [modules you've written yourself](module-development/opotopo.md). Buyers order and pay on OPOTOPO, these orders don't appear on your site.
 
 The module creates a listing for every new item. If you change the item on the site, the listing changes too. If you delete the item or turn off its module, the listing goes to the archive.
 
@@ -178,6 +178,22 @@ bin/console adzercms:setting opotopo.publish 1
 OPOTOPO publishes goods only with a photo and an address. Add the address to your OPOTOPO account on the ["Addresses" tab](https://opotopo.com/en/profile/settings?tab=addresses).
 
 The [scheduler](installation.md#scheduler) sends the changes to the marketplace once an hour. If you change the key or the organization, the site sends all items again. If OPOTOPO doesn't accept an item, the output of the job shows the reason, and with the `support` module the reason also gets into the daily to-do list of the operators.
+
+### Products of the shop
+
+You don't need to mark products for OPOTOPO: the site sends every active product that can be bought.
+
+At first OPOTOPO doesn't know the categories of your shop and refuses the products: `"category":"SHOP_CATEGORY_UNMAPPED:Kitchen > Cups"`. In your OPOTOPO account open the ["Sources" tab](https://opotopo.com/en/profile/ads?tab=feeds) and choose an OPOTOPO category for each category of yours. The next hour the site sends the products again. You do this once for each category.
+
+What gets into the listing:
+
+- The price is the same as on the site, with the sale discount
+- Of the photos, the first 10. If the site puts a watermark on photos, OPOTOPO gets them without it: the marketplace doesn't publish photos with somebody else's watermark
+- Each variant gets a listing of its own. A T-shirt in the sizes S and M becomes two: "T-shirt, S" and "T-shirt, M". The variants of a digital product stay in one listing
+- The quantity from the `stock` module. When the product is sold out, the listing stays and shows that the product is out of stock. If you don't track the stock of a product, the site sends the quantity 9999
+- The files of a digital product and the characteristics, if the shop has modules for them. OPOTOPO gives the files to the buyer after payment. It finds a characteristic by its name and skips the ones the category doesn't have
+
+The site doesn't know about sales on OPOTOPO and doesn't reduce the stock after them. If you have few pieces of a product, change its quantity on the site yourself.
 
 ## A module for one site
 

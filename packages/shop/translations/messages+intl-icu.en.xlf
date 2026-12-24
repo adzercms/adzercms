@@ -457,6 +457,12 @@
         <target>Refund for order #{number}</target>
       </segment>
     </unit>
+    <unit id="shop.listing.files">
+      <segment>
+        <source>shop.listing.files</source>
+        <target>Set of files</target>
+      </segment>
+    </unit>
     <unit id="shop.menu.orders">
       <segment>
         <source>shop.menu.orders</source>

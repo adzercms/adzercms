@@ -26,8 +26,8 @@ final readonly class StockRule implements SaleRule
 
         return array_map(
             static fn (Level $level): Terms => $level->getQuantity() > 0
-                ? new Terms(limit: $level->getQuantity())
-                : new Terms(refusal: new Refusal(t('stock.refusal.sold_out'))),
+                ? new Terms(limit: $level->getQuantity(), left: $level->getQuantity())
+                : new Terms(refusal: new Refusal(t('stock.refusal.sold_out')), left: 0),
             $levels,
         );
     }

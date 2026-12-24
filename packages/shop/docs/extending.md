@@ -23,6 +23,7 @@ You can write a module of your own for the `adzercms/shop` shop: add a filter to
 | Make a "Buy now" button | [`Checkout`](#buying-without-the-cart) |
 | Add a way to pay | [`Payment\PaymentWay`](#ways-of-payment) |
 | Run your code after an order, a payment or a cancellation | [order events](#order-events) |
+| Add characteristics and files to the listings of products on OPOTOPO | [`Listing\ListingDetails`](#listings-on-opotopo) |
 
 All classes in the table are in the `AdzerCMS\Shop` namespace.
 
@@ -129,10 +130,11 @@ return [$offer->key() => new Terms(limit: 3, price: '990.00')];
 - `refusal` — the reason why the product can't be bought. The buyer sees it instead of the cart button, and the reason can have a link
 - `delivered` — set it to `false` if the product doesn't need delivery, such as an e-book
 - `subject` — the item type in the receipt
+- `left` — how many pieces are left, if your module counts them. The shop sends this number [to OPOTOPO](#listings-on-opotopo). To keep a buyer from ordering more, set `limit` too
 
 The new terms apply everywhere: in the catalog, on the product page, in the cart and at checkout.
 
-Several modules can change the same position. The shop then takes the lowest `limit`, and removes delivery if at least one module has turned it off. The price with its old price, the refusal reason and the item type come from the module whose service has the higher priority.
+Several modules can change the same position. The shop then takes the lowest `limit` and the lowest `left`, and removes delivery if at least one module has turned it off. The price with its old price, the refusal reason and the item type come from the module whose service has the higher priority.
 
 ## Product card in the admin panel
 
@@ -460,3 +462,26 @@ If a late payment has returned the order to work, `OrderResumed::$byPayment` is 
 A buyer has ordered three mugs, and the module has taken them from stock. If the order is cancelled, the mugs have to go back. To do this, save the ID of the order item and the number of pieces taken in a table of the module every time you take something from stock, and in a listener of `OrderCancelled` return as many pieces as this table says.
 
 Don't take the quantity to return from the order. The owner may have started tracking stock when the order for three mugs had already been placed. The module took nothing from stock for that order, and after the cancellation there would be three extra mugs in stock.
+
+## Listings on OPOTOPO
+
+The `adzercms/opotopo` module puts the products of the shop on the OPOTOPO marketplace, the owner turns it on as described in ["Sell on OPOTOPO"](../../../docs/modules.md#sell-on-opotopo). The shop itself sends the name, the price and the photos, each variant as a listing of its own. If your module keeps the characteristics of products or files for sale, add them to the listing: implement `ListingDetails`.
+
+For example, a module knows the volume of a mug and keeps the PDF of an embroidery pattern:
+
+```php
+public function details(array $products): array
+{
+    return [
+        $mug->getId() => new Details(attributes: ['Volume' => 350, 'Dishwasher safe' => true]),
+        $pattern->getId() => new Details(files: [Offers::positions($pattern)[0]->key() => [$pdf]]),
+    ];
+}
+```
+
+The method gets up to 100 products at once. Load the data for all of them with one query. The key of the array is the product ID, leave out products you have nothing to add to.
+
+- `attributes` — the characteristics: the key is the name as in the OPOTOPO category, the value is a number, a string or `true`. Join several values with a comma, for example `red, blue`. OPOTOPO skips a name the category doesn't have, and refuses the listing if the value doesn't fit the characteristic
+- `files` — what the buyer downloads after payment. The key is the position, that is `$offer->key()`, the value is a list of records that implement `AttachmentRecord`. The buyer gets a file under the name it was uploaded with. A product with files becomes one listing where the buyer chooses a variant. Name the files of every variant, a variant without files doesn't get into the listing
+
+If two modules name the same characteristic, the listing gets the value of the module whose service has the higher priority.

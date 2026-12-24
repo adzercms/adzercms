@@ -36,9 +36,11 @@ final readonly class Offer
         return self::join((int) $this->product->getId(), $this->variant?->getId());
     }
 
-    public function name(): string
+    public function name(?int $limit = null): string
     {
-        return null === $this->variant ? $this->product->getName() : $this->product->getName().', '.$this->variant->getName();
+        $variant = null === $this->variant ? '' : ', '.$this->variant->getName();
+
+        return mb_substr($this->product->getName(), 0, null === $limit ? null : $limit - mb_strlen($variant)).$variant;
     }
 
     public function price(): string

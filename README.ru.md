@@ -73,7 +73,7 @@ composer create-project adzercms/skeleton my-site --stability=dev
 | Документы в PDF | `dompdf` |
 | Конструктор, в котором пользователи собирают свои сайты | `builder-projects` |
 | Каталог модулей и тем, как на adzercms.com | `extensions` |
-| Объявления на OPOTOPO для товаров ваших модулей и каталога модулей | `opotopo` |
+| Объявления на OPOTOPO для товаров магазина, ваших модулей и каталога модулей | `opotopo` |
 
 Пакет `adzercms/<имя>` лежит в каталоге `packages/<имя>`. Кроме модулей из таблицы там есть:
 

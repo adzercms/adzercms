@@ -1,0 +1,142 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AdzerCMS\Shop\Tests;
+
+use AdzerCMS\Contracts\Refusal;
+use AdzerCMS\Core\Entity\StoredFile;
+use AdzerCMS\Opotopo\Tests\Marketplace;
+use AdzerCMS\Shop\Entity\Category;
+use AdzerCMS\Shop\Entity\Product;
+use AdzerCMS\Shop\Entity\Variant;
+use AdzerCMS\Shop\Listing\Details;
+use AdzerCMS\Shop\Listing\ShopListings;
+use AdzerCMS\Shop\Sale\Offer;
+use AdzerCMS\Shop\Sale\Offers;
+use AdzerCMS\Shop\Sale\Terms;
+use AdzerCMS\Shop\Tests\Fixture\Manual;
+use AdzerCMS\Shop\Tests\Fixture\Passports;
+use AdzerCMS\Shop\Tests\Fixture\Ration;
+use PHPUnit\Framework\Attributes\Group;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Translation\StaticMessage;
+
+final class ListingsTest extends ShopTestCase
+{
+    use Marketplace;
+
+    private Category $cups;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->connect();
+        $this->cups = $this->category('Cups', 2, $this->category('Kitchen'));
+    }
+
+    protected function tearDown(): void
+    {
+        self::service(Passports::class)->given = [];
+        self::service(Passports::class)->asked = [];
+        $this->rule([]);
+        parent::tearDown();
+    }
+
+    #[Group('ACMS-US-0038')]
+    #[Group('ACMS-SHOP-0280')]
+    #[Group('ACMS-SHOP-0281')]
+    #[Group('ACMS-SHOP-0282')]
+    #[Group('ACMS-SHOP-0284')]
+    #[Group('ACMS-SHOP-0285')]
+    public function testProductsOnSaleGoToOpotopoByTheTermsOfTheShop(): void
+    {
+        $files = new Filesystem();
+        $root = self::parameter('adzercms.files_dir');
+        $files->dumpFile($root.'/shop/'.($photo = str_repeat('a', 32).'.webp'), self::dot());
+        $files->dumpFile($root.'/manuals/stored.txt', 'how to glue');
+        $cup = $this->product($this->cups, 'Cup', '300', description: 'Holds tea');
+        $cup->show($photo);
+        $this->em->flush();
+        $shirt = $this->product($this->cups, 'Shirt', null, ['S' => '100', 'M' => '200', 'L' => '50']);
+        [$small, $medium, $large] = array_map(static fn (Variant $variant): string => 'shop-'.$shirt->getId().'.'.$variant->getId(), $shirt->getVariants());
+        $guide = $this->product($this->cups, 'Guide', null, ['PDF' => '90', 'DWG' => '120', 'STEP' => '500']);
+        $book = $this->product($this->cups, 'Book', '40');
+        $this->product($this->cups, 'Hidden', active: false);
+        $this->product($this->cups, 'Banned');
+        $refusal = new Refusal(new StaticMessage('Not for sale'));
+        $this->rule([
+            'Cup' => new Terms(price: '250.00'),
+            'Shirt, S' => new Terms(limit: 2, left: 2),
+            'Shirt, L' => new Terms(refusal: $refusal, left: 0),
+            'Guide, STEP' => new Terms(refusal: $refusal),
+            'Banned' => new Terms(refusal: $refusal),
+        ]);
+        $file = [new Manual(new StoredFile('Guide.txt', 'stored.txt', 'text/plain', 11))];
+        self::service(Passports::class)->given = [
+            'Cup' => new Details(['Volume' => 0.3, 'Handle' => true, 'Colors' => 'red, blue']),
+            'Guide' => new Details(files: array_fill_keys(array_map(static fn (Offer $offer): string => $offer->key(), Offers::positions($guide)), $file)),
+            'Book' => new Details(files: [(string) $book->getId() => $file]),
+        ];
+
+        $this->export('created 6, updated 0, unchanged 0, archived 0');
+
+        $common = ['offerType' => 'PRODUCT', 'shopCategoryPath' => ['Kitchen', 'Cups']];
+        self::assertEquals([
+            ['sku' => 'shop-'.$cup->getId(), 'title' => 'Cup', 'description' => 'Holds tea', 'price' => 250, 'quantity' => ShopListings::UNCOUNTED,
+                'attributes' => ['Volume' => '0.3', 'Handle' => 'да', 'Colors' => 'red, blue'], 'imageFileIds' => [$this->uploads[0]['request']['fileId'] ?? null]] + $common,
+            ['sku' => $small, 'title' => 'Shirt, S', 'price' => 100, 'quantity' => 2] + $common,
+            ['sku' => $medium, 'title' => 'Shirt, M', 'price' => 200, 'quantity' => ShopListings::UNCOUNTED] + $common,
+            ['sku' => $large, 'title' => 'Shirt, L', 'price' => 50, 'quantity' => 0] + $common,
+            ['sku' => 'shop-'.$guide->getId(), 'title' => 'Guide', 'price' => 90, 'quantity' => ShopListings::UNCOUNTED, 'variants' => [$this->variant('PDF', 90), $this->variant('DWG', 120)]] + $common,
+            ['sku' => 'shop-'.$book->getId(), 'title' => 'Book', 'price' => 40, 'quantity' => ShopListings::UNCOUNTED, 'variants' => [$this->variant(self::phrase('shop.listing.files'), 40)]] + $common,
+        ], self::items($this->synced[0]['body']));
+        self::assertSame(['Guide.txt', 'how to glue'], [$this->uploads[1]['request']['filename'] ?? null, $this->uploads[1]['content']]);
+
+        $this->activate($cup, false);
+        $this->export('created 0, updated 0, unchanged 5, archived 1');
+        self::assertSame([$this->ads['shop-'.$cup->getId()]], $this->archived);
+        self::assertSame([5, 4], self::service(Passports::class)->asked, 'the modules are asked once for all products');
+    }
+
+    #[Group('ACMS-US-0038')]
+    #[Group('ACMS-SHOP-0280')]
+    #[Group('ACMS-SHOP-0283')]
+    public function testLongNameAndPhotosBeyondTheLimitOfAListingAreCutOff(): void
+    {
+        $cup = $this->product($this->cups, str_repeat('Ж', Product::NAME), null, [str_repeat('Щ', Variant::NAME) => '300']);
+        for ($at = 0; $at <= ShopListings::PHOTOS; ++$at) {
+            $name = str_pad((string) $at, 32, '0', \STR_PAD_LEFT).'.webp';
+            (new Filesystem())->dumpFile(self::parameter('adzercms.files_dir').'/shop/'.$name, self::dot().$at);
+            $cup->show($name);
+        }
+        $this->em->flush();
+
+        $this->export('created 1, updated 0, unchanged 0, archived 0');
+
+        self::assertCount(ShopListings::PHOTOS, $this->uploads);
+        self::assertSame([str_repeat('Ж', 134).', '.str_repeat('Щ', Variant::NAME)], array_column(self::items($this->synced[0]['body']), 'title'));
+    }
+
+    private function export(string $summary): void
+    {
+        $job = self::command('adzercms:opotopo');
+        self::assertSame(Command::SUCCESS, $job->execute(['--catalog' => ShopListings::NAME]), $job->getDisplay());
+        self::assertSame($summary, trim($job->getDisplay()));
+    }
+
+    /** @param array<string, Terms> $terms */
+    private function rule(array $terms): void
+    {
+        $ration = self::getContainer()->get(Ration::SENIOR);
+        self::assertInstanceOf(Ration::class, $ration);
+        $ration->terms = $terms;
+    }
+
+    /** @return array<string, mixed> */
+    private function variant(string $name, int $price): array
+    {
+        return ['name' => $name, 'price' => $price, 'includes3dModel' => false, 'fileIds' => [$this->uploads[1]['request']['fileId'] ?? null]];
+    }
+}

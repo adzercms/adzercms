@@ -20,6 +20,7 @@ trait Marketplace
     private const ORGANIZATION = '0199a000-0000-7000-8000-00000000a001';
     private const SYNC = OpotopoSettings::API.'/rest/v1/advertisement/seller/ads/sync';
     private const CATEGORIES = self::SYNC.'/categories';
+    private const MAPPED = '0199a000-0000-7000-8000-00000000c0ff';
     private const AD = OpotopoSettings::API.'/rest/v1/advertisement/seller/ads/';
     private const INITIATE = OpotopoSettings::API.'/rest/v1/file/seller/upload/initiate';
     private const COMPLETE = OpotopoSettings::API.'/rest/v1/file/seller/upload/complete';
@@ -113,7 +114,7 @@ trait Marketplace
     /** @param array<string, mixed> $body */
     private static function categorize(array $body): MockResponse
     {
-        return new JsonMockResponse(['results' => array_map(static fn (mixed $item): array => ['categoryId' => \is_array($item) ? $item['categoryId'] ?? null : null], self::items($body))]);
+        return new JsonMockResponse(['results' => array_map(static fn (mixed $item): array => ['categoryId' => \is_array($item) ? $item['categoryId'] ?? (isset($item['shopCategoryPath']) ? self::MAPPED : null) : null], self::items($body))]);
     }
 
     /** @param array<string, mixed> $request */

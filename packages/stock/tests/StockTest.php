@@ -11,6 +11,9 @@ use AdzerCMS\Shop\Entity\Order;
 use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Orders;
 use AdzerCMS\Shop\OrderStatus;
+use AdzerCMS\Shop\Products;
+use AdzerCMS\Shop\Sale\Offer;
+use AdzerCMS\Shop\Sale\Offers;
 use AdzerCMS\Shop\Settlement;
 use AdzerCMS\Shop\ShopSettings;
 use AdzerCMS\Shop\Tests\ShopTestCase;
@@ -47,6 +50,7 @@ final class StockTest extends ShopTestCase
 
         self::assertSame(['Sold out', 'Left', 'Not counted', 'Varied'], $this->names('/shop'));
         self::assertSame(['Left', 'Not counted', 'Varied'], $this->names('/shop?stock=1'));
+        self::assertSame([0, 1, null, 0, 2], array_map(static fn (Offer $offer): ?int => $offer->terms->left, array_merge(...self::service(Offers::class)->each(self::service(Products::class)->active()))));
         self::assertStringContainsString(self::phrase('stock.refusal.sold_out'), $this->arrive('/shop/'.$gone->getId())->filter('form[action="/shop/cart"]')->text());
     }
 

@@ -18,6 +18,7 @@ final readonly class LocalFile implements FileSource
     public function __construct(
         private string $root,
         private string $relative,
+        private ?string $name = null,
     ) {
         $this->path = Path::join($root, $relative);
     }
@@ -34,7 +35,7 @@ final readonly class LocalFile implements FileSource
 
     public function name(): string
     {
-        return basename($this->path);
+        return $this->name ?? basename($this->path);
     }
 
     public function size(): int

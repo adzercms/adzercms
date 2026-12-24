@@ -1,0 +1,160 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AdzerCMS\Shop\Listing;
+
+use AdzerCMS\Core\Attachment\AttachmentRecord;
+use AdzerCMS\Core\Photo\Photos;
+use AdzerCMS\Core\Ui\Money;
+use AdzerCMS\Opotopo\Catalog as OpotopoCatalog;
+use AdzerCMS\Opotopo\Records;
+use AdzerCMS\Shop\Categories;
+use AdzerCMS\Shop\Entity\Category;
+use AdzerCMS\Shop\Entity\Photo;
+use AdzerCMS\Shop\Entity\Product;
+use AdzerCMS\Shop\Products;
+use AdzerCMS\Shop\Sale\Offer;
+use AdzerCMS\Shop\Sale\Offers;
+use Doctrine\ORM\EntityManagerInterface;
+use Opotopo\SellerApi\Catalog\ItemRecord;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+final readonly class ShopListings implements OpotopoCatalog
+{
+    public const string NAME = 'shop';
+    public const int PHOTOS = 10;
+    public const int UNCOUNTED = 9999;
+    private const int TITLE = 200;
+    private const string PREFIX = 'shop-';
+    private const string OFFER = 'PRODUCT';
+    private const int PORTION = 100;
+
+    /** @param iterable<ListingDetails> $owners */
+    public function __construct(
+        private Products $products,
+        private Categories $categories,
+        private Offers $offers,
+        private Records $records,
+        private EntityManagerInterface $em,
+        private TranslatorInterface $translator,
+        #[AutowireIterator(ListingDetails::class)]
+        private iterable $owners,
+    ) {
+    }
+
+    public function name(): string
+    {
+        return self::NAME;
+    }
+
+    public function mapping(): array
+    {
+        return [
+            'fields' => ['sku' => 'sku', 'title' => 'title', 'description' => 'description', 'offerType' => 'offer', 'price' => 'price', 'quantity' => 'quantity'],
+            'shop_category' => 'category',
+            'attributes' => 'attributes',
+            'images' => ['cover' => 'photos', 'gallery' => 'photos'],
+            'variants' => ['each' => 'variants', 'name' => 'name', 'price' => 'price', 'files' => 'files'],
+        ];
+    }
+
+    public function records(): iterable
+    {
+        foreach (array_chunk(array_keys($this->products->names()), self::PORTION) as $ids) {
+            $this->categories->all();
+            $products = $this->products->ranked($ids);
+            $offers = $this->offers->each($products);
+            $details = $this->details($products);
+            foreach ($products as $product) {
+                $id = (int) $product->getId();
+                yield from $this->listed($offers[$id], $details[$id] ?? new Details());
+            }
+            $this->em->clear();
+        }
+    }
+
+    /**
+     * @param list<Product> $products
+     *
+     * @return array<int, Details>
+     */
+    private function details(array $products): array
+    {
+        if ([] === $products) {
+            return [];
+        }
+
+        $details = [];
+        foreach ($this->owners as $owner) {
+            foreach ($owner->details($products) as $id => $own) {
+                $details[$id] = isset($details[$id]) ? $details[$id]->with($own) : $own;
+            }
+        }
+
+        return $details;
+    }
+
+    /**
+     * @param non-empty-list<Offer> $offers
+     *
+     * @return iterable<ItemRecord>
+     */
+    private function listed(array $offers, Details $details): iterable
+    {
+        $filed = array_filter($offers, static fn (Offer $offer): bool => [] !== ($details->files[$offer->key()] ?? []));
+        if ([] !== $filed) {
+            $sold = array_values(array_filter($filed, static fn (Offer $offer): bool => null === $offer->terms->refusal));
+            if ([] !== $sold) {
+                $prices = array_map(static fn (Offer $offer): string => $offer->price(), $sold);
+                yield $this->record(new Offer($sold[0]->product, null), array_reduce($prices, Money::least(...), $prices[0]), self::UNCOUNTED, $details->attributes, $this->variants($sold, $details->files));
+            }
+
+            return;
+        }
+
+        foreach ($offers as $offer) {
+            if (null === $offer->terms->refusal || null !== $offer->terms->left) {
+                yield $this->record($offer, $offer->price(), null === $offer->terms->refusal ? $offer->terms->left ?? self::UNCOUNTED : 0, $details->attributes);
+            }
+        }
+    }
+
+    /**
+     * @param array<array-key, bool|float|string> $attributes
+     * @param list<ItemRecord>                    $variants
+     */
+    private function record(Offer $offer, string $price, int $quantity, array $attributes, array $variants = []): ItemRecord
+    {
+        $product = $offer->product;
+
+        return $this->records->record($offer->key(), [
+            'sku' => self::PREFIX.$offer->key(),
+            'title' => $offer->name(self::TITLE),
+            'description' => $product->getDescription(),
+            'offer' => self::OFFER,
+            'price' => $price,
+            'quantity' => $quantity,
+            'category' => array_map(static fn (Category $step): string => $step->getName(), $product->getCategory()->path()),
+            'attributes' => $attributes,
+            'photos' => array_map(static fn (Photo $photo): string => Photos::relative(Photo::PLACE, $photo->getFile()), \array_slice($product->getPhotos(), 0, self::PHOTOS)),
+            'variants' => $variants,
+        ]);
+    }
+
+    /**
+     * @param non-empty-list<Offer>                    $offers
+     * @param array<array-key, list<AttachmentRecord>> $files
+     *
+     * @return list<ItemRecord>
+     */
+    private function variants(array $offers, array $files): array
+    {
+        return array_map(fn (Offer $offer): ItemRecord => $this->records->record($offer->key(), [
+            'name' => $offer->variant?->getName() ?? $this->translator->trans('shop.listing.files'),
+            'price' => $offer->price(),
+            'files' => array_map($this->records->attachment(...), $files[$offer->key()] ?? []),
+        ]), $offers);
+    }
+}

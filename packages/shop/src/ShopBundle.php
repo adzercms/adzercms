@@ -8,8 +8,10 @@ use AdzerCMS\Balance\LedgerKinds;
 use AdzerCMS\Contracts\Module\CoreKind;
 use AdzerCMS\Contracts\Module\Kind;
 use AdzerCMS\Contracts\Module\Module;
+use AdzerCMS\Opotopo\Catalog as OpotopoCatalog;
 use AdzerCMS\Pages\Block;
 use AdzerCMS\Realtime\LiveEntities;
+use AdzerCMS\Shop\Listing\ShopListings;
 use AdzerCMS\Shop\Site\ProductsBlock;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -26,7 +28,7 @@ final class ShopBundle extends Module
     {
         $container->services()->defaults()->autowire()->autoconfigure()
             ->load('AdzerCMS\\Shop\\', '../src/')
-            ->exclude(['../src/Entity/', '../src/Site/', '../src/ShopBundle.php', '../src/LiveOrders.php', '../src/OrderEntry.php', '../src/OrderEntries.php']);
+            ->exclude(['../src/Entity/', '../src/Site/', '../src/ShopBundle.php', '../src/LiveOrders.php', '../src/OrderEntry.php', '../src/OrderEntries.php', '../src/Listing/ShopListings.php']);
 
         if (interface_exists(Block::class)) {
             $container->services()->set(ProductsBlock::class)->autowire()->autoconfigure();
@@ -38,6 +40,10 @@ final class ShopBundle extends Module
 
         if (interface_exists(LiveEntities::class)) {
             $container->services()->set(LiveOrders::class)->autowire()->autoconfigure();
+        }
+
+        if (interface_exists(OpotopoCatalog::class)) {
+            $container->services()->set(ShopListings::class)->autowire()->autoconfigure();
         }
     }
 }

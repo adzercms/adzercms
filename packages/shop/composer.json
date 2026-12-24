@@ -42,15 +42,18 @@
         "adzercms/admin": "^1.0",
         "adzercms/balance": "^1.0",
         "adzercms/cabinet": "^1.0",
+        "adzercms/opotopo": "^1.0",
         "adzercms/pages": "^1.0",
         "adzercms/payments": "^1.0"
     },
     "suggest": {
         "adzercms/balance": "payment of orders from the balance of the user",
         "adzercms/cabinet": "orders of a buyer as a section of the account",
+        "adzercms/opotopo": "products as listings on OPOTOPO",
         "adzercms/pages": "products as a block of site pages",
         "adzercms/payments": "online payment of orders",
-        "adzercms/realtime": "orders as live entities"
+        "adzercms/realtime": "orders as live entities",
+        "opotopo/seller-api": "products as listings on OPOTOPO, comes with adzercms/opotopo"
     },
     "autoload": {
         "psr-4": {
