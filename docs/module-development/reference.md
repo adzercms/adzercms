@@ -4,127 +4,6 @@ English | [Русский](reference.ru.md)
 
 This page lists what a module can do and which interface it takes. If you're writing your first module, start with [Writing a module](../module-development.md).
 
-## Package
-
-Start a module in the `modules/` directory of an instance:
-
-```sh
-composer create-project adzercms/module-skeleton modules/pigeon --stability=dev --no-install
-composer require acme/pigeon:@dev
-```
-
-`create-project` asks for the package name, the namespace, the bundle class and what the module does, in English and in Russian. The new package is a feature module with its bundle, a test and CI that runs the [module check](#module-check). The bundle registers the classes of `src/`, except for `src/Entity/`, as services, so a new class works without a line of configuration. [Enable it](../modules.md#enable-a-module) to see it on the site. Here is the `composer.json` of a module that sends SMS:
-
-```json
-{
-    "name": "acme/pigeon",
-    "type": "adzercms-module",
-    "description": "SMS through a pigeon post",
-    "license": "MIT",
-    "require": {
-        "adzercms/contracts": "^1.0",
-        "symfony/dependency-injection": "7.4.*",
-        "symfony/translation": "7.4.*"
-    },
-    "provide": {
-        "adzercms/sms-implementation": "1.0.0"
-    },
-    "autoload": {
-        "psr-4": {"Acme\\Pigeon\\": "src/"}
-    },
-    "extra": {
-        "adzercms": {
-            "bundle": "Acme\\Pigeon\\PigeonBundle",
-            "description": {"ru": "SMS голубиной почтой"},
-            "title": {"en": "Pigeon SMS", "ru": "SMS голубями"}
-        }
-    }
-}
-```
-
-`extra.adzercms.bundle` points to the bundle class. The class name without `Bundle` is the module key, and it must be unique among installed modules. If your module requires another module's package, that module has to be enabled too. When a new version of your module adds such a requirement, an update from the admin panel enables the required module on the site itself.
-
-`description` says in English what the module does, and `extra.adzercms.description` translates it into the other engine languages. The Extensions section of the admin panel shows it in the reader's language, for packages that aren't installed yet too. `vendor/bin/adzercms-check` rejects a module without the description or without one of its translations.
-
-`extra.adzercms.title` names the module in every engine language, English included. The module page and its settings page in the admin show the title in the reader's language. `vendor/bin/adzercms-check` rejects a module without the title in one of the engine languages.
-
-`extra.adzercms.categories` lists one to three categories of what the module is for, the values of [`AdzerCMS\Contracts\Module\Category`](../../packages/contracts/src/Module/Category.php). The Extensions section of the admin panel and the [extension catalog](../../packages/extensions/docs/publishing.md) filter by them. A module without a known category goes under Other, and categories past the third are ignored.
-
-You don't require a module of some kind by its package name but through the kind's virtual package `adzercms/<kind key>-implementation`. Every module of a kind lists it in `provide` with the engine version whose contracts it implements; a kind module without that entry stops the build. This way Composer installs the requiring module only together with some module of the kind, and the instance builds only when such a module is enabled. A module with pages needs a theme: `"adzercms/theme-implementation": "^1.0"`. Modules needed only by the tests, such as the admin, go to `require-dev`: the module's test suite enables them itself.
-
-A package requires every package and every PHP extension whose classes, functions or constants its code uses. A dependency that arrives through another package breaks as soon as that package drops it. `vendor/bin/adzercms-check` uses [composer-dependency-analyser](https://github.com/shipmonk-rnd/composer-dependency-analyser) to find missing, unused and misplaced requirements in the package's PHP files outside `tests/`, and rejects them. If a dependency is used only by the bundle configuration or by templates, exclude it from the unused ones in `composer-dependency-analyser.php` at the package root, the analyser's configuration. A package your module uses only when it happens to be installed goes to `suggest`.
-
-## Bundle
-
-The bundle extends `AdzerCMS\Contracts\Module\Module`: `kind()` names the module's kind, and `kinds()` lists the kinds the module declares itself (none by default). Symfony Flex doesn't add such a bundle to `config/bundles.php`: the instance picks its modules in its environment.
-
-```php
-namespace Acme\Pigeon;
-
-use AdzerCMS\Contracts\Module\CoreKind;
-use AdzerCMS\Contracts\Module\Kind;
-use AdzerCMS\Contracts\Module\Module;
-use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
-
-final class PigeonBundle extends Module
-{
-    public static function kind(): Kind
-    {
-        return CoreKind::Sms;
-    }
-
-    public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
-    {
-        $container->services()->set(PigeonGateway::class)->autowire()->autoconfigure();
-    }
-}
-```
-
-A feature module returns `CoreKind::Feature`. If it has replaceable parts of its own, those are its kinds: an enum implementing `AdzerCMS\Contracts\Module\Kind`. Each kind has a key, an environment variable key and a one-module-or-list flag.
-
-## Kind module with a list
-
-SMS gateways, captchas, login services and bots implement the contract of their kind. That contract extends `AdzerCMS\Contracts\Module\Switchable`: the module declares its credential fields, the core keeps them in the settings `<kind>.<module>.<field>` next to the `enabled` switch and passes the values into every call.
-
-```php
-namespace Acme\Pigeon;
-
-use AdzerCMS\Contracts\Module\Credentials;
-use AdzerCMS\Contracts\Notice\SmsFailed;
-use AdzerCMS\Contracts\Notice\SmsGateway;
-use AdzerCMS\Contracts\Setting\Field;
-use AdzerCMS\Contracts\Setting\Type;
-
-use function Symfony\Component\Translation\t;
-
-final class PigeonGateway implements SmsGateway
-{
-    public function credentials(): array
-    {
-        return [new Field('token', t('pigeon.token'), Type::Secret, required: true)];
-    }
-
-    public function send(Credentials $credentials, string $phone, string $text): void
-    {
-        // call the provider with $credentials->get('token'), throw SmsFailed when it refuses
-    }
-
-    public function contract(Credentials $credentials): array
-    {
-        return [];
-    }
-}
-```
-
-The service must live in its bundle's namespace: that's how the core knows which module it belongs to.
-
-The service with the credential fields also implements `AdzerCMS\Contracts\Setting\Guided`: `guide()` returns the steps to get the credentials at the external service as phrases of the module's catalog, one action per step: where to go, what to press, what to copy into which field, with the field's label and the full address. The settings page of the module in the admin lists them above its fields.
-
-## Traffic
-
-An analytics counter module shows the site traffic in the admin with a service implementing `AdzerCMS\Contracts\Analytics\Traffic`; it's registered by autoconfiguration. `available()` tells whether the counter can give reports now, such as when it has its number and token. `report()` gets the first and the last day of the period and a `Step` of a day, a week or a month, and returns a `Report` or a `Refusal` with the reason from the service: the visitors, visits and views of the whole period, where a person who came on different days counts once, the same numbers by steps, and the first day of the counter statistics. The "Traffic" tab of the admin dashboard takes the first available report, and without one there is no such tab.
-
 ## User creation
 
 A feature module can offer the admin other places to create a user in, such as the sites the instance serves, with a service implementing `AdzerCMS\Contracts\Account\UserPlaces`; it's registered by autoconfiguration, and one module of the instance provides places. `label()` names the place field of the new user form, `places()` returns the place titles by key, and `create()` gets the picked key and a `Newcomer` with the name, the normalized phone and email and the password the admin typed, and returns a `Refusal` or `null` once the user exists there. The instance checks only the form of the contacts and the password length, the place checks the rest. The comment, notes, state and role belong to a user of the instance, and a user created at a place doesn't appear in its list.
@@ -166,76 +45,6 @@ A feature module that opens the account inside a messenger implements `AdzerCMS\
 In a marked session the Twig function `embedded()` returns `true`, the record menu has no sign-out, and the header and the profile offer no choice of the theme. The scheme of the pages comes from the `theme` cookie, `light` or `dark`, past the choice of the record: the client of the module writes it and sets the colors of the messenger as the variables of `AdzerCMS\Contracts\Ui\ThemeRole` in the style of the root element. If the messenger opened the site in a frame, the session cookie goes out with `SameSite=None` and `Partitioned`; the module allows the frame through `frame-ancestors` of its `ContentSource`.
 
 One bot can open the accounts of several sites: the site of the bot checks the launch data and passes the profile on. On that site a service implements `AdzerCMS\Contracts\Login\ProfileSender`: `site()` returns the origin of the site named by the start parameter of the launch, `https://<host>`, or `null`, and `token()` signs the profile for the address of the mini app on that site. On the other site a service implements `ProfileReceiver`: `profile()` returns the profile of a token issued for the given address, once and before it expires, and `link()` the launch link for the owner of the site, or `null` while the service isn't set up. With a link the bot ID of `telegram-app` is optional. Telegram answers the pages of another domain only after the domain protection of the mini app is switched off in @BotFather.
-
-## Package layout
-
-- `src/Entity/` — Doctrine entities with attributes; table names start with the module name
-- `migrations/` — migrations in the `<bundle namespace>\Migrations` namespace
-- `src/Controller/` — controllers with route attributes
-- `templates/` — Twig templates under `@<Module>`
-- `translations/` — XLIFF catalogs `messages+intl-icu.<lang>.xlf`; keys start with the module name, the English catalog is required, every language has the same set of keys, and every key of the code and templates is in the English catalog of the module or of a module it requires
-- `tests/` — PHPUnit tests
-
-The core wires up the entities, migrations and routes of an enabled module by itself.
-
-## Tests
-
-A module's tests run in an instance that keeps the module in `modules/`. Composer reads `autoload-dev` and `require-dev` of the root package only, so the instance maps the module's test namespace and requires the modules of its `require-dev` itself, and adds a suite named after the module key to `phpunit.dist.xml`. A module installed only by `require-dev` is visible to the test environment only.
-
-```json
-"autoload-dev": {
-    "psr-4": {"Acme\\Pigeon\\Tests\\": "modules/pigeon/tests/"}
-}
-```
-
-```xml
-<testsuites>
-    <testsuite name="Pigeon">
-        <directory>modules/pigeon/tests</directory>
-    </testsuite>
-</testsuites>
-```
-
-A suite enables its own module, the modules it requires, the modules from its `require-dev` and one module of every kind it needs. If the module has entities, add the core's migrations test to its suite: `<file>vendor/adzercms/core/tests/Schema/MigrationsTest.php</file>`. Point `.env.test.local` to an empty test database: all suites share it, and the first test of a run drops it and runs the migrations again.
-
-```sh
-composer dump-autoload
-bin/phpunit --testsuite Pigeon
-vendor/bin/adzercms-check
-```
-
-A database test extends `AdzerCMS\Core\Tests\SchemaTestCase`, and responses of external services are set up with `AdzerCMS\Core\Tests\HttpAnswers`. Services the module's tests give to the tests of other modules go to `tests/services.php` of its package: in the test environment the core imports it for a selected module whose test namespace is autoloaded.
-
-## Module check
-
-The module check runs in an instance with the module installed. It enables the module the way its test suite does and stops at the first failed check:
-
-```sh
-bin/php vendor/bin/adzercms-module-check acme/pigeon
-```
-
-- `build` — the container builds with the module, and its services get arguments of their declared types
-- `catalogs` — the module's translation catalogs pass the `translations/` rules above
-- `routes` — the module takes routes of kind modules only through [entries](admin-and-account.md#link-to-pages-of-the-admin-panel-and-the-account-area)
-- `audit` — `composer audit` finds no advisory for the packages the module alone adds to the instance
-- `phpstan` — PHPStan of the module's `src/` at the engine's level
-- `psalm` — Psalm taint analysis of the module's `src/` with the Symfony plugin: request data doesn't reach the sinks Psalm tracks, such as SQL, shell commands and file paths. The Symfony plugin takes the body of any `Response` for HTML, so a plain text response is `AdzerCMS\Core\Http\TextResponse`. The host of a machine an operator enters goes through `AdzerCMS\Core\Account\Hostname::host()`: a fully qualified name or an IP address, otherwise `null`
-- `boundary` — the module doesn't override or decorate services of other packages and keeps their routes, console commands and translations; its migrations create and change only the tables of its own entities. The schema is checked on each database address listed in `TEST_DATABASES` separated by spaces; without the variable on the test database, and an empty variable skips it
-- `theme` — only for a theme: it has every template, Twig function, filter and test of the engine theme `adzercms/theme`, a service of `AdzerCMS\Contracts\Ui\Palette` with the color schemes the admin offers for the brand color, which reaches the page as the `--brand` property of its root, the style classes that templates of the other installed `adzercms/*` packages use, and the CSS variables: every [color role](page-elements.md#your-own-styles) and the variables of the engine theme that the `public/` styles of those packages take by `var()` without a fallback
-
-A failed check ends the run with exit code 1 and its name in the last line. Several packages in one call are checked side by side, the way [test suites](../installation.md#git-and-updates) run.
-
-In CI, the module repository calls the module check workflow of the engine:
-
-```yaml
-jobs:
-  module-check:
-    uses: adzercms/adzercms/.github/workflows/module-check.yml@main
-```
-
-It creates an instance from `adzercms/skeleton` with every engine module and the module from the repository and runs the check on PostgreSQL, MySQL and MariaDB. If Composer can't resolve the module's requirements, the check fails as `install`.
-
-Once a version is published on Packagist or in the AdzerCMS collection on OPOTOPO, the engine checks it the same way within a day; a paid version — once the engine has access to its archive. A version that passes gets the verified mark in the module catalog of every site. Each commit is checked once, and the mark stays while the version is published.
 
 ## Real-time page updates
 
@@ -293,10 +102,8 @@ A button of a public page, a link or a form button, carries the `button` class, 
 
 A gallery of a public page is `@Theme/_gallery.html.twig` in an `embed` with the list of `slides`: the `slide` block draws a frame, the `mark` block — the content of its button, such as a thumbnail. `label` of a slide, a translatable text, names the button, `marks` is the class of the row of buttons in place of the dots. The element around the gallery carries the `data-gallery` attribute and a CSS grid with the `stage` area of the frames and the `marks` area of the buttons. A link to a picture with the `data-zoom` attribute opens it over the page, a link inside a gallery — along with the other pictures of the gallery.
 
+The [module check](../module-development.md#module-check) of a theme, a module of the `theme` kind, finds in it every template, Twig function, filter and test of the engine theme `adzercms/theme`, a service of `AdzerCMS\Contracts\Ui\Palette` with the color schemes the admin offers for the brand color, which reaches the page as the `--brand` property of its root, the style classes that templates of the other installed `adzercms/*` packages use, and the CSS variables: every [color role](page-elements.md#your-own-styles) and the variables of the engine theme that the `public/` styles of those packages take by `var()` without a fallback.
+
 ## Moderation
 
 What a user hands in for the operator to show, such as an extension catalog entry, is an entity implementing `AdzerCMS\Core\Moderation\Moderated` with a `Decision` column: pending, published, rejected or withdrawn. The operator's decision goes through `AdzerCMS\Core\Moderation\Moderation::decide()`: it takes only the decisions `Decision::next()` of the current one leads to, refuses a rejection and a withdrawal without a reason, saves the entity and sends the author the `DecisionNotice` of the entity's `decisionNotice()`: the user, the module's event, the subject of its idempotency key with the module prefix and the context of the event template, which also gets the `reason`. Which decision a new entity starts with and what an edit of a decided one does are rules of the module.
-
-## Contracts
-
-`adzercms/contracts` follows SemVer: a breaking change to a contract ships only in a new major version. The kinds and events of a feature module are contracts of its own package.

@@ -194,6 +194,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- The captcha of a form waits until its service can draw: a service such as reCAPTCHA creates its object first and the drawing method later, and a form that opened in between stayed without a captcha
 - `TranslationScope` of `adzercms/admin` works as soon as a module implements it: before, the Translations tab ignored the class until the module registered it under the name of the interface. A module that did so adds `autoconfigure()` to that service
 - The Extensions section of a new site lists the modules of Packagist again: a Composer repository without packages, such as an empty collection on OPOTOPO, was taken for an unavailable one and stopped the search in the repositories after it
 - A module made from `adzercms/module-skeleton` registers the classes of its `src/` as services by itself. In a module made earlier, add `loadExtension()` to the bundle as in the template, otherwise the core doesn't see the classes

@@ -6,7 +6,7 @@ You can write a module of your own for the `adzercms/shop` shop: add a filter to
 
 1. Create a module by the [Writing a module](../../../docs/module-development.md) guide.
 2. Add `adzercms/shop` to `require` in `composer.json` of your module.
-3. Find the interface for your task in the table and write a class that implements it in `src/` of your module. The bundle from the module template registers classes of `src/` by itself. If you wrote the bundle by hand, register the class in [`loadExtension()`](../../../docs/module-development/reference.md#bundle): the shop doesn't see an unregistered class and reports no error.
+3. Find the interface for your task in the table and write a class that implements it in `src/` of your module. The bundle from the module template registers classes of `src/` by itself. If you wrote the bundle by hand, register the class in its `loadExtension()` method: the shop doesn't see an unregistered class and reports no error.
 
 | Task | Interface or class |
 |---|---|

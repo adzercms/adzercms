@@ -8,7 +8,7 @@ const draw = scope => {
 
     const [first] = widgets;
     const api = window[first.dataset.captcha];
-    if (!api) {
+    if (!api?.render) {
         if (!script) {
             window[first.dataset.captchaOnload] = () => draw(document);
             script = document.head.appendChild(Object.assign(document.createElement('script'), {src: first.dataset.captchaScript, async: true}));

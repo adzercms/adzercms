@@ -52,3 +52,22 @@ test('[ACMS-CORE-1202][ACMS-UI-0176] the captcha of a window draws on each openi
     }
     expect(caught, 'the captcha runs without script errors').toEqual([]);
 });
+
+test('[ACMS-CORE-1202] the captcha waits for a service that names its object before it can draw', async ({ page }) => {
+    const widget = page.locator('[data-captcha]');
+    await page.goto('/forgot');
+    test.skip(await widget.count() === 0, 'the instance has no captcha');
+    const { captcha, captchaScript, captchaOnload } = await widget.evaluate((element) => ({ ...element.dataset }));
+    await page.route((url) => url.href === captchaScript, (route) => route.fulfill({
+        contentType: 'text/javascript',
+        body: `const service = window['${captcha}'] = {};
+            document.body.dispatchEvent(new CustomEvent('htmx:load', { bubbles: true }));
+            service.render = (element) => element.append('drawn');
+            window['${captchaOnload}']();`,
+    }));
+
+    const caught = faults(page);
+    await page.reload();
+    await expect(widget).toHaveText('drawn');
+    expect(caught, 'the captcha runs without script errors').toEqual([]);
+});

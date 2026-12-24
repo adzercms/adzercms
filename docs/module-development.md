@@ -308,10 +308,10 @@ If you want to share or sell the module, run the [module check](#module-check), 
 - [Add a page, a tab or a block to the admin panel and the customer account area](module-development/admin-and-account.md)
 - [Show dates and prices, accept a file, connect styles and a map](module-development/page-elements.md)
 - [Add settings of any type, keep records in the database, run code on a schedule](module-development/data.md)
+- [Send SMS through your company, add a captcha, an analytics counter or another PDF converter](module-development/services.md)
 
 The other tasks are described on one page for now, [Module reference](module-development/reference.md):
 
-- [Send SMS, add a captcha or a bot](module-development/reference.md#kind-module-with-a-list)
 - [Let people sign in through a social network](module-development/reference.md#login-service)
 - [Deliver notifications your own way](module-development/reference.md#notification-channel) and [answer messages sent to a bot](module-development/reference.md#bot-messages)
 - [Create PDF documents](module-development/reference.md#pdf-documents)
@@ -351,7 +351,7 @@ If the title or the description is missing in one of the languages, `vendor/bin/
 
 List every package and every PHP extension the code of the module uses in `require`, even if another package has already installed it. When that package stops using it, Composer removes it, and your module breaks.
 
-- If the module works only together with another module, add the package of that module to `require`. When the administrator installs your module from the admin panel, the site enables both. When modules are enabled by hand, both names must be in `.env`, otherwise the build stops
+- If the module works only together with another module, add the package of that module to `require`. When the administrator installs or updates your module from the admin panel, the site enables both. When modules are enabled by hand, both names must be in `.env`, otherwise the build stops
 - If the module needs any module of some kind, add the kind to `require`. For example, a page needs a theme, but it doesn't matter which one: `"adzercms/theme-implementation": "^1.0"`. The other kinds are named the same way: `adzercms/sms-implementation`, `adzercms/pdf-implementation`
 - If the module can work with another package but doesn't need it, add the package to `suggest`
 - If only the tests need a module, add it to `require-dev` of your module. Composer doesn't read this section of an installed package, so also run `composer require --dev <package>` on the site
