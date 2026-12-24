@@ -47,6 +47,18 @@ final readonly class Cart
         return array_sum(array_map(static fn (CartLine $line): int => $line->quantity, $this->lines()));
     }
 
+    /** @return list<string> */
+    public function keys(): array
+    {
+        return array_map(strval(...), array_keys($this->held()));
+    }
+
+    #[AsTwigFunction('cart_holds')]
+    public function holds(string $key): bool
+    {
+        return isset($this->held()[$key]);
+    }
+
     /** @param list<CartLine> $lines */
     public static function total(array $lines): string
     {
