@@ -158,6 +158,7 @@ Return simple values from `stored()`: numbers, strings and arrays. Get them with
 
 A module can show a block of its own on a page of the shop. How to do it is described in [Show a block on a page of the site](../../../docs/module-development/admin-and-account.md#show-a-block-on-a-page-of-the-site) of the module guide. A constant of the `Places` class sets the place of the block:
 
+- `CATALOG_HEAD` — above the catalog, on the shop page and on the pages of categories. For example, you can show a banner here. When the buyer changes the filters, the block stays as it is
 - `CATALOG` — next to the conditions the buyer has chosen in the catalog filters. While no conditions are chosen, the block isn't shown
 - `PRODUCT` — on the product page between the description and the price, `PRODUCT_AFTER` — at the bottom of the product page
 - `PRODUCT_GALLERY` — in the gallery, after the product photos. For example, you can show a video or a 3D model here. Pass `label`, the name of the frame, and `thumbnail`, the address of a small picture, to the template: a site design needs them for the button that opens the frame. If there is no picture, pass `null`

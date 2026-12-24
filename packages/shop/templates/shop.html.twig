@@ -11,6 +11,7 @@
 {% endblock %}
 
 {% block page %}
+{% for part in fragments(constant('AdzerCMS\\Shop\\Place\\Places::CATALOG_HEAD'), category.id|default(null)) %}{% include part.template with part.context only %}{% endfor %}
 <div id="{{ table.id }}" hx-target="#{{ table.id }}" hx-swap="outerHTML show:top">
     {% include '@Shop/_shop.html.twig' with {heading: name, level: 1} %}
     {% if table.pages > 1 %}

@@ -261,9 +261,12 @@ final class StorefrontTest extends ShopTestCase
 
         $parts = static fn (Crawler $page): array => $page->filter('input[name="part"]')->each(static fn (Crawler $part): ?string => $part->attr('value'));
         self::service(PriceLimit::class, PriceLimit::FIRST)->ready = true;
+        $category = (int) $this->mugs->getId();
+        $weights->place = Places::CATALOG_HEAD;
+        self::assertSame([Places::CATALOG_HEAD.' ', 'card'], $parts($this->arrive(self::SHOP)));
+        self::assertSame([Places::CATALOG_HEAD.' '.$category, 'card'], $parts($this->arrive(self::SHOP.'/category/'.$category)));
         $weights->place = Places::CATALOG;
         self::assertSame(['card'], $parts($this->arrive(self::SHOP.'?limit[sort]=cheap')), 'an order alone is not a condition');
-        $category = (int) $this->mugs->getId();
         self::assertSame([Places::CATALOG.' '.$category, 'card'], $parts($this->arrive(self::SHOP.'/category/'.$category.'?limit[upto]=400')));
         $weights->place = Places::CART;
         self::assertSame([Places::CART.' '], $parts($this->arrive(self::SHOP.'/cart')));

@@ -7,6 +7,7 @@ namespace AdzerCMS\Shop\Place;
 final class Places
 {
     public const CATALOG = 'shop.catalog';
+    public const CATALOG_HEAD = 'shop.catalog.head';
     public const PRODUCT = 'shop.product';
     public const PRODUCT_GALLERY = 'shop.product.gallery';
     public const PRODUCT_BUY = 'shop.product.buy';
