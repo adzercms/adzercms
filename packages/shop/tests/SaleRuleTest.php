@@ -92,6 +92,23 @@ final class SaleRuleTest extends ShopTestCase
         self::assertCount(0, $row->filter('input[type="number"]'));
     }
 
+    #[Group('ACMS-SHOP-0008')]
+    #[Group('ACMS-SHOP-0036')]
+    #[Group('ACMS-US-0042')]
+    public function testCatalogAndMarkupNameWhatIsNotSold(): void
+    {
+        $rule = self::rule(Ration::SENIOR);
+        $rule->terms = ['Кружка' => new Terms(refusal: self::bought()), 'Модель, STL' => new Terms(refusal: self::bought())];
+
+        $cards = $this->arrive('/shop')->filter('.offer-actions');
+        self::assertSame([[['Кружка', 'Модель, STL', 'Модель, STEP'], null]], $rule->asked, 'a rule sees all the products of the page at once');
+        self::assertSame([self::BOUGHT, self::phrase('shop.cart.choose')], $cards->each(static fn (Crawler $card): string => $card->text()));
+        self::assertCount(0, $cards->filter('button'));
+
+        $schema = json_decode($this->arrive('/shop/'.$this->model->getId())->filter('script[type="application/ld+json"]')->text(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertSame(['https://schema.org/OutOfStock', 'https://schema.org/InStock'], array_column($schema['@graph'][0]['offers'], 'availability'));
+    }
+
     #[Group('ACMS-SHOP-0104')]
     #[Group('ACMS-SHOP-0112')]
     public function testRefusedPositionStaysInCartWithReasonAndHoldsTheOrder(): void

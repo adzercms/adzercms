@@ -1,5 +1,9 @@
+{% import '@Theme/_refusal.html.twig' as refusal %}
 {% set class = class ?? 'button' %}
-{% if product.variants is empty %}
+{% set offers = offers ?? shop_offers([product])[product.id] %}
+{% if offers|filter(offer => not offer.terms.refusal) is empty %}
+    <p>{{ refusal.linked((offers|first).terms.refusal) }}</p>
+{% elseif product.variants is empty %}
     <form method="post" action="{{ path('shop_cart_add') }}">
         {{ back_field() }}
         <input type="hidden" name="product" value="{{ product.id }}">

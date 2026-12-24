@@ -73,6 +73,11 @@ class OrderItem
         return $this->variant;
     }
 
+    public function title(): string
+    {
+        return null === $this->variant ? $this->name : $this->name.', '.$this->variant;
+    }
+
     public function getPrice(): string
     {
         return $this->price;

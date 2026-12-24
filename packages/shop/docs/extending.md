@@ -6,6 +6,8 @@ A module adds its own features to `adzercms/shop` through interfaces of the pack
 
 A module keeps its data in its own tables that refer to a category, a product, a variant or a position of an order. It doesn't change the tables of the shop.
 
+The open module `adzercms/stock` tracks the stock through a sale rule, a catalog filter, a section of the product card and the order events: its code in `packages/stock` is a working example of all four.
+
 ## Catalog filters
 
 `AdzerCMS\Shop\Catalog\CatalogFilter` narrows and orders the products of the shop page and of the category pages by one address parameter, named after `key()` of the filter.
@@ -35,6 +37,7 @@ Decisions of several rules add up: the lowest limit, no delivery if any rule say
 - `AdzerCMS\Shop\Place\ProductCards` gives parts of the catalog cards, one call for all the products of a page
 - `AdzerCMS\Shop\Place\ProductRows` puts a note under the name of a product in the list of the admin area, for example what it lacks to go on sale, one call for all the products of a page
 - `@Shop/_cards.html.twig` draws the cards of `products` in a block of your own, `level` is the level of their headings. A site design that overrides it changes the cards everywhere, `shop_offers(products)` gives it the positions of the products with their prices and refusals by the ID of a product, `product.popular` is the mark of a best seller
+- `@Shop/_buy.html.twig` draws the purchase of a card: the button of the cart, the link to the variants, or the reason when none of the positions is sold. In a list pass it `offers`, the positions of the product from `shop_offers(products)`, otherwise it asks the sale rules for each product
 - `cart_holds(offer.key)` tells a template whether the position is in the cart of the visitor: a site design offers the way to the cart in place of the button
 - `shop_item_products(items)` gives a template the products of order items with their photos by the ID of a product, one call for all the items of a page. A product removed or hidden by the owner isn't among them
 - `AdzerCMS\Shop\Place\ProductSchema` adds properties to the JSON-LD of a product and doesn't replace those of the shop
@@ -149,7 +152,7 @@ public function take(OrderTaken $taken): void
             ['quantity' => $item->getQuantity(), 'variant' => $item->getChosen()?->getId()],
         );
         if (0 === $left) {
-            throw new OrderRefused(new Refusal(t('stock.sold_out', ['name' => $item->getName()])));
+            throw new OrderRefused(new Refusal(t('stock.refusal.short', ['name' => $item->title()])));
         }
     }
 }

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="ru">
+  <file id="messages.ru">
+    <unit id="stock.field.counted">
+      <segment>
+        <source>stock.field.counted</source>
+        <target>Учитывать остаток</target>
+      </segment>
+    </unit>
+    <unit id="stock.field.quantity">
+      <segment>
+        <source>stock.field.quantity</source>
+        <target>Количество</target>
+      </segment>
+    </unit>
+    <unit id="stock.filter">
+      <segment>
+        <source>stock.filter</source>
+        <target>В наличии</target>
+      </segment>
+    </unit>
+    <unit id="stock.refusal.quantity">
+      <segment>
+        <source>stock.refusal.quantity</source>
+        <target>Количество — целое число до {limit, number}</target>
+      </segment>
+    </unit>
+    <unit id="stock.refusal.short">
+      <segment>
+        <source>stock.refusal.short</source>
+        <target>{name}: осталось меньше, чем в заказе</target>
+      </segment>
+    </unit>
+    <unit id="stock.refusal.sold_out">
+      <segment>
+        <source>stock.refusal.sold_out</source>
+        <target>Нет в наличии</target>
+      </segment>
+    </unit>
+    <unit id="stock.section">
+      <segment>
+        <source>stock.section</source>
+        <target>Остатки</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

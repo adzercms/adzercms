@@ -134,6 +134,10 @@
         <testsuite name="SmsPilot">
             <directory>packages/sms-pilot/tests</directory>
         </testsuite>
+        <testsuite name="Stock">
+            <directory>packages/stock/tests</directory>
+            <file>packages/core/tests/Schema/MigrationsTest.php</file>
+        </testsuite>
         <testsuite name="Support">
             <directory>packages/support/tests</directory>
             <file>packages/core/tests/Schema/MigrationsTest.php</file>

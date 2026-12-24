@@ -1,0 +1,9 @@
+{% import '@Theme/_refusal.html.twig' as refusal %}
+{% set line = index ?? constant('AdzerCMS\\Stock\\StockSection::WHOLE') %}
+{% set named = index is defined ? ['variants[' ~ index ~ '][name]~.'] : lines|map(at => 'variants[' ~ at ~ '][name]=') %}
+{% set limit = constant('AdzerCMS\\Stock\\Entity\\Level::LIMIT') %}
+<label data-when="{{ ['stock[counted]=1']|merge(named)|join('&') }}">{{ 'stock.field.quantity'|trans }}
+    <input type="number" name="stock[quantity][{{ line }}]" value="{{ quantity[line] ?? '' }}" min="{{ -limit }}" max="{{ limit }}" step="1" required>
+    <input type="hidden" name="stock[seen][{{ line }}]" value="{{ seen[line] ?? '' }}">
+    {{ refusal.of(refusals, 'quantity.' ~ line) }}
+</label>

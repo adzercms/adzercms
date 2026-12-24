@@ -49,6 +49,7 @@ The admin panel, the customer account area and the theme are modules too, and yo
 | A site builder for users: everyone builds a site of their own in the account, approved ones get into the template catalog | `builder-projects` |
 | A request form on any page, in the admin panel a request has a stage, a manager and a deadline | `leads` |
 | Online shop: products with photos and variants, a cart, delivery and pickup | `shop` |
+| Product stock: nobody can order more than there is, a product that ran out is marked | `stock` |
 | Online payments through T-Bank and YooKassa, payment by transfer | `payments`, `tbank`, `yookassa`, `bank-transfer` |
 | Customer balance: online top-ups and operation history | `balance` |
 | Invoices and acts for companies: company details are found by INN, payments are marked from the bank statement | `organizations`, `invoices`, `dadata`, `sber`, `tbank-business` |

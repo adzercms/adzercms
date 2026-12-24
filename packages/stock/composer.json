@@ -1,0 +1,49 @@
+{
+    "name": "adzercms/stock",
+    "type": "adzercms-module",
+    "description": "Quantities of products and their variants: orders take no more than there is, sold-out products are marked",
+    "keywords": [
+        "adzercms",
+        "symfony",
+        "shop",
+        "stock",
+        "inventory"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4",
+        "ext-filter": "*",
+        "adzercms/contracts": "^1.0",
+        "adzercms/core": "^1.0",
+        "adzercms/shop": "^1.0",
+        "adzercms/theme-implementation": "^1.0",
+        "doctrine/dbal": "^4.5",
+        "doctrine/migrations": "^3.9",
+        "doctrine/orm": "^3.7",
+        "symfony/dependency-injection": "7.4.*",
+        "symfony/event-dispatcher": "7.4.*",
+        "symfony/polyfill-php86": "^1.43",
+        "symfony/translation": "7.4.*"
+    },
+    "autoload": {
+        "psr-4": {
+            "AdzerCMS\\Stock\\": "src/"
+        }
+    },
+    "extra": {
+        "adzercms": {
+            "bundle": "AdzerCMS\\Stock\\StockBundle",
+            "description": {
+                "ru": "Количество товаров и их вариантов: заказать больше, чем есть, нельзя, закончившийся товар отмечен"
+            },
+            "categories": ["commerce"],
+            "title": {
+                "en": "Shop stock",
+                "ru": "Остатки магазина"
+            }
+        },
+        "branch-alias": {
+            "dev-main": "1.0.x-dev"
+        }
+    }
+}

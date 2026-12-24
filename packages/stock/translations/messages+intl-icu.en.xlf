@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="en">
+  <file id="messages.en">
+    <unit id="stock.field.counted">
+      <segment>
+        <source>stock.field.counted</source>
+        <target>Track the quantity</target>
+      </segment>
+    </unit>
+    <unit id="stock.field.quantity">
+      <segment>
+        <source>stock.field.quantity</source>
+        <target>Quantity</target>
+      </segment>
+    </unit>
+    <unit id="stock.filter">
+      <segment>
+        <source>stock.filter</source>
+        <target>In stock</target>
+      </segment>
+    </unit>
+    <unit id="stock.refusal.quantity">
+      <segment>
+        <source>stock.refusal.quantity</source>
+        <target>The quantity is a whole number up to {limit, number}</target>
+      </segment>
+    </unit>
+    <unit id="stock.refusal.short">
+      <segment>
+        <source>stock.refusal.short</source>
+        <target>{name}: there are fewer left than in the order</target>
+      </segment>
+    </unit>
+    <unit id="stock.refusal.sold_out">
+      <segment>
+        <source>stock.refusal.sold_out</source>
+        <target>Out of stock</target>
+      </segment>
+    </unit>
+    <unit id="stock.section">
+      <segment>
+        <source>stock.section</source>
+        <target>Stock</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

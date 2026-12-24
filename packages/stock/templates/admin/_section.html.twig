@@ -1,0 +1,8 @@
+<div class="fields">
+    <div class="field-wide">{% include '@Theme/_check.html.twig' with {
+        name: constant('AdzerCMS\\Stock\\StockSection::KEY') ~ '[' ~ constant('AdzerCMS\\Stock\\StockSection::COUNTED') ~ ']',
+        on: counted,
+        label: 'stock.field.counted'|trans,
+    } only %}</div>
+    {% include '@Stock/admin/_quantity.html.twig' %}
+</div>

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f8d1bddf579c417c1be0bd86b6b96d5e",
+    "content-hash": "06918220ddb36450cb47ff369facc9ce",
     "packages": [
         {
             "name": "adzercms/admin",
@@ -2238,6 +2238,69 @@
                 "sms",
                 "sms-gateway",
                 "smspilot",
+                "symfony"
+            ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "adzercms/stock",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/stock",
+                "reference": "f3f4689cfff98bbcee8dfda0d329428b553a814c"
+            },
+            "require": {
+                "adzercms/contracts": "^1.0",
+                "adzercms/core": "^1.0",
+                "adzercms/shop": "^1.0",
+                "adzercms/theme-implementation": "^1.0",
+                "doctrine/dbal": "^4.5",
+                "doctrine/migrations": "^3.9",
+                "doctrine/orm": "^3.7",
+                "ext-filter": "*",
+                "php": ">=8.4",
+                "symfony/dependency-injection": "7.4.*",
+                "symfony/event-dispatcher": "7.4.*",
+                "symfony/polyfill-php86": "^1.43",
+                "symfony/translation": "7.4.*"
+            },
+            "type": "adzercms-module",
+            "extra": {
+                "adzercms": {
+                    "bundle": "AdzerCMS\\Stock\\StockBundle",
+                    "description": {
+                        "ru": "Количество товаров и их вариантов: заказать больше, чем есть, нельзя, закончившийся товар отмечен"
+                    },
+                    "categories": [
+                        "commerce"
+                    ],
+                    "title": {
+                        "en": "Shop stock",
+                        "ru": "Остатки магазина"
+                    }
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "AdzerCMS\\Stock\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Quantities of products and their variants: orders take no more than there is, sold-out products are marked",
+            "keywords": [
+                "adzercms",
+                "inventory",
+                "shop",
+                "stock",
                 "symfony"
             ],
             "transport-options": {
@@ -18961,6 +19024,7 @@
         "adzercms/shop": 20,
         "adzercms/smart-captcha": 20,
         "adzercms/sms-pilot": 20,
+        "adzercms/stock": 20,
         "adzercms/support": 20,
         "adzercms/tbank": 20,
         "adzercms/tbank-business": 20,

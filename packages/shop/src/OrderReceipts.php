@@ -24,7 +24,7 @@ final readonly class OrderReceipts
     public function items(Order $order): array
     {
         $items = array_map(static fn (OrderItem $item): array => [
-            'name' => null === $item->getVariant() ? $item->getName() : $item->getName().', '.$item->getVariant(),
+            'name' => $item->title(),
             'quantity' => $item->getQuantity(),
             'price' => $item->getPrice(),
             'subject' => ($item->getSubject() ?? ItemSubject::Goods)->value,
