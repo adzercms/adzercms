@@ -11,7 +11,7 @@
                 {%- else -%}
                     {{ badge(row.state) }}
                 {%- endif -%}
-                {% if row.refused or row.reason %}<br><span class="muted">{{ row.reason ?? 'posts.interrupted'|trans }}</span>{% endif %}
+                {% if row.refused or row.reason %}<br>{{ clip(row.reason ?? 'posts.interrupted'|trans, null, 'muted') }}{% endif %}
             </td>
             {% embed '@Theme/_row_actions.html.twig' with {
                 repeat: row.refused ? path('admin_post_repeat', {id: row.id}) : null,
