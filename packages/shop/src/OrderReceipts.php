@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop;
 
-use AdzerCMS\Core\Setting\Language;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Payments\Closings;
 use AdzerCMS\Payments\Entity\Payment;
@@ -13,7 +12,6 @@ use AdzerCMS\Payments\PaymentService;
 use AdzerCMS\Shop\Entity\Order;
 use AdzerCMS\Shop\Entity\OrderItem;
 use AdzerCMS\Shop\Sale\Exchange;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 /** @phpstan-import-type Item from Payment */
 final readonly class OrderReceipts
@@ -21,30 +19,10 @@ final readonly class OrderReceipts
     public const SERIES = 'purchase';
 
     public function __construct(
-        private TranslatorInterface $translator,
-        private Language $language,
+        private OrderLines $lines,
         private Exchange $exchange,
         private ?Closings $closings = null,
     ) {
-    }
-
-    /** @return list<Item> */
-    public function items(Order $order): array
-    {
-        return $this->language->within(null, function () use ($order): array {
-            $items = array_map(static fn (OrderItem $item): array => [
-                'name' => $item->title(),
-                'quantity' => $item->getQuantity(),
-                'price' => $item->getPrice(),
-                'subject' => ($item->getSubject() ?? ItemSubject::Goods)->value,
-            ] + ($item->isDelivered() ? [] : ['settled' => true]), $order->getItems());
-            $delivery = $order->getDeliveryPrice();
-            if (null !== $delivery) {
-                $items[] = ['name' => $this->translator->trans('shop.cart.delivery'), 'quantity' => 1, 'price' => $delivery, 'subject' => ItemSubject::Service->value];
-            }
-
-            return $items;
-        });
     }
 
     /**
@@ -86,7 +64,9 @@ final readonly class OrderReceipts
     /** @return array{list<Item>, list<Item>} */
     private function parts(Order $order): array
     {
-        $items = $this->items($order);
+        $items = array_map(static fn (array $line, ?OrderItem $item): array => $line
+            + ['subject' => (null === $item ? ItemSubject::Service : $item->getSubject() ?? ItemSubject::Goods)->value]
+            + (false === $item?->isDelivered() ? ['settled' => true] : []), $this->lines->of($order), $order->getItems());
         if (!$order->isSplit()) {
             return Money::isPositive($order->getFromBalance()) ? [[], $items] : [$items, []];
         }
