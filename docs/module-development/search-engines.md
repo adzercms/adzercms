@@ -62,7 +62,7 @@ A search result shows the title of the page, its description and the path to it:
 
 Add the `hours.description` key with the text `Opening hours of our offices`.
 
-- `@Theme/_seo.html.twig` writes the title, the description and the main address of the page. Social networks and messengers take them for the preview of a link. If the owner has entered other texts on the "SEO" tab, the page gets the texts of the owner. When the site has several addresses in [`SITE_ZONES`](../installation.md#environment), the template also names the same page on each of them, and a search engine shows people the page in their language
+- `@Theme/_seo.html.twig` writes the title, the description and the main address of the page. Social networks and messengers take them for the preview of a link. If the owner has entered other texts on the "SEO" tab, the page gets the texts of the owner. When the site has several addresses in [`SITE_ZONES`](../installation.md#extra-settings), the template also names the same page on each of them, and a search engine shows people the page in their language
 - Pass `title` as in the example and not as `block('title')`. The text of a block is already prepared for HTML, and `&` in it would turn into `&amp;` in the search results
 - `card` is the address of a picture for the preview of the link. Without it the site takes a picture with the logo
 - `@Theme/_schema.html.twig` writes the data for search engines by [schema.org](https://schema.org). To add your own, for example an event, put it into the same list: `{schema: [event, ...trail_schema(trail)]}`

@@ -1,248 +1,301 @@
-# Installation
+# Installing a site
 
 English | [Русский](installation.ru.md)
 
-What the server needs is listed in [Requirements](../README.md#requirements).
+Instructions for installing an AdzerCMS site on your own server. You don't have to be a programmer or have other special skills, a domain and a server with Ubuntu 26.04 or Debian 13 that you can access over SSH as `root` are enough.
 
-## New site
+Run the commands in order. Replace `example.com` with your domain, its A record has to point to the server.
 
-1. Create the project. The template installs the core, admin panel, customer account area and theme, and enables them in `.env`:
+For another system, MySQL or Apache, see [Another server](#another-server) first. To try AdzerCMS without a server, install [a site on your computer](#a-site-on-your-computer).
+
+## Prepare the server
+
+Sign in to the server as `root`.
+
+1. Install the programs:
 
    ```sh
-   composer create-project adzercms/skeleton my-site --stability=dev
-   cd my-site
+   apt update
+   apt install nginx certbot python3-certbot-nginx postgresql composer git rsync cron php-cli php-fpm php-bcmath php-curl php-gd php-imagick php-intl php-mbstring php-pgsql php-xml php-zip
    ```
 
-2. Create an empty database and write the site settings into `.env.local`, git ignores this file. What each line means is in [Environment](#environment):
+2. Set your [time zone](https://www.php.net/manual/en/timezones.php). The site shows the time and runs its jobs by it, without this setting it uses UTC:
 
-   ```dotenv
-   APP_SECRET=change-me-to-a-random-string
+   ```sh
+   PHP=$(ls /etc/php)
+   echo 'date.timezone = Europe/London' | tee /etc/php/$PHP/cli/conf.d/90-my-site.ini /etc/php/$PHP/fpm/conf.d/90-my-site.ini
+   ```
+
+3. Create a user and a directory for the site:
+
+   ```sh
+   useradd --create-home --shell /bin/bash site
+   install -d -o site -g site /var/www/my-site
+   ```
+
+4. Create a database. It needs no password: PostgreSQL lets the `site` user in by the name of the user on the server:
+
+   ```sh
+   su - postgres -c 'createuser site'
+   su - postgres -c 'createdb --owner=site --template=template0 --encoding=UTF8 --locale-provider=icu --icu-locale=und site'
+   ```
+
+## Install the site
+
+1. Switch to the `site` user:
+
+   ```sh
+   su - site
+   ```
+
+2. Download the site:
+
+   ```sh
+   composer create-project adzercms/skeleton /var/www/my-site --stability=dev
+   cd /var/www/my-site
+   ```
+
+3. Write the settings of the site into `.env.local`:
+
+   ```sh
+   cat > .env.local <<END
+   APP_SECRET=$(openssl rand -hex 32)
    DEFAULT_URI=https://example.com
-   DATABASE_URL="postgresql://adzercms:password@127.0.0.1:5432/adzercms?serverVersion=17.6&charset=utf8"
+   DATABASE_URL="postgresql://site@localhost/site?host=/run/postgresql&charset=utf8"
+   END
+   chmod 600 .env.local
    ```
 
-3. Put the site under git. The first commit builds the site and creates its tables; without git, run `vendor/bin/adzercms-refresh` instead:
+   The site encrypts passwords and keys of services in the database with `APP_SECRET`. They can't be read without it, so keep a copy of the file.
+
+4. Put the site under git. The first commit builds the site and creates its tables in the database:
 
    ```sh
    git init
    git config core.hooksPath .githooks
-   git config adzercms.php /usr/bin/php8.4
+   git config user.name 'My site'
+   git config user.email admin@example.com
    git add -A
-   git commit -m 'Site'
+   git commit -m 'New site'
    ```
 
-   Replace `/usr/bin/php8.4` with the path to your PHP, `command -v php` prints it. The commit has worked if its output has the line `instance on build` and a number.
+   The site is built if the output has the line `instance on build` with a number.
 
-4. Create an administrator. The password comes through stdin:
+5. Choose a password for the administrator, at least 8 characters. Run the command, type the password and press Enter, the password doesn't appear on the screen:
 
    ```sh
    read -rs PASSWORD
+   ```
+
+6. Create the administrator with your own email, you will sign in with it:
+
+   ```sh
    printf '%s' "$PASSWORD" | bin/console adzercms:admin admin@example.com --stdin
    ```
 
-5. Set up the [web server](#web-server). To look at the site on your own computer without one, run `vendor/bin/adzercms-serve 127.0.0.1:8080` and open `http://127.0.0.1:8080`.
-6. Add the [scheduler](#scheduler) line to the crontab.
-7. Sign in at `https://example.com/login` and open the admin panel at `https://example.com/admin`.
-8. Go through the [first settings](#first-settings).
+7. Turn on the scheduler. It sends delayed notifications, installs modules and does other [jobs](maintenance.md#scheduler):
 
-The address `https://example.com` opens the customer account area until the site has a home page. The `pages` module adds the home page and other pages, and further features come with [other modules](modules.md).
+   ```sh
+   echo '* * * * * /var/www/my-site/bin/php /var/www/my-site/bin/console adzercms:schedule' | crontab -
+   ```
+
+8. Go back to `root`:
+
+   ```sh
+   exit
+   ```
+
+## Open the site to visitors
+
+1. Set up PHP. The site accepts attachments up to 10 MB, while PHP without these settings takes files up to 2 MB:
+
+   ```sh
+   PHP=$(ls /etc/php)
+   cat > /etc/php/$PHP/fpm/pool.d/my-site.conf <<END
+   [my-site]
+   user = site
+   group = site
+   listen = /run/php/my-site.sock
+   listen.owner = www-data
+   listen.group = www-data
+   pm = ondemand
+   pm.max_children = 10
+   php_admin_value[upload_max_filesize] = 10M
+   php_admin_value[post_max_size] = 16M
+   END
+   ```
+
+2. Forbid PHP to change the code of the site, so that nobody can replace it through a vulnerability:
+
+   ```sh
+   mkdir -p /etc/systemd/system/php$PHP-fpm.service.d
+   cat > /etc/systemd/system/php$PHP-fpm.service.d/my-site.conf <<END
+   [Service]
+   ReadOnlyPaths=/var/www/my-site
+   ReadWritePaths=/var/www/my-site/var/cache /var/www/my-site/var/files /var/www/my-site/var/lock /var/www/my-site/var/log /var/www/my-site/var/share
+   END
+   systemctl daemon-reload
+   systemctl restart php$PHP-fpm
+   ```
+
+3. Set up nginx, write your domain in `server_name`:
+
+   ```sh
+   cat > /etc/nginx/sites-available/my-site <<'END'
+   server {
+       listen 80;
+       listen [::]:80;
+       server_name example.com;
+
+       root /var/www/my-site/public;
+       client_max_body_size 16m;
+
+       location / {
+           try_files $uri /index.php$is_args$args;
+       }
+
+       location ~ ^/index\.php(/|$) {
+           internal;
+           fastcgi_pass unix:/run/php/my-site.sock;
+           include fastcgi_params;
+           fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+       }
+   }
+   END
+   ln -s /etc/nginx/sites-available/my-site /etc/nginx/sites-enabled/
+   systemctl reload nginx
+   ```
+
+4. Turn on HTTPS:
+
+   ```sh
+   certbot --nginx -d example.com
+   ```
+
+   Certbot asks for your email and for your consent to its terms. It renews the certificate by itself.
 
 ## First settings
 
-In the admin panel, open Settings:
+Sign in at `https://example.com/login` and open the admin panel, `https://example.com/admin`. In "Settings":
 
-- Branding — the site name, logo and color
-- Mail and notices — the outgoing mail server, its port, login and password, and the sender address. Until the server and the sender address are set, the site sends no emails, so a customer can't recover a forgotten password by email
-- General → Search engine indexing — turn it on when the site is ready to be found. On a new site indexing is off, and `robots.txt` tells search engines not to visit it
-- General → Site language — English or Russian for everyone. Until you choose, each visitor sees the language of their browser
+1. "Branding" — enter the name of the site and upload the logo.
+2. "Mail and notices" — enter the outgoing mail server, its port, the sender address, the login and the password. Your mail service provides them. Without them the site sends no emails, and a customer can't recover a forgotten password by email.
+3. "General" → "Site language" — choose the language. Without a choice each visitor sees the language of their browser.
+4. "General" → "Search engine indexing" — turn it on when the site is ready. Until then the site asks search engines not to visit it.
 
-An administrator creates customer accounts in the Users section. Customers can sign up themselves only on a site with the `shop` module: turn on Buyers register themselves in its settings.
+The site is installed. While it has no home page, `https://example.com` opens the customer account area. What to do next:
 
-## Environment
+- [Install modules](modules.md): pages, requests from clients, mailings and others
+- [Start an online shop](../packages/shop/docs/guide.md)
+- [Make backups and update the site](maintenance.md)
 
-Three settings in `.env.local` are required:
+You create accounts of customers in the "Users" section. Customers sign up themselves only in an online shop with "Buyers register themselves" turned on in its settings.
 
-- `APP_SECRET` — a random string, `openssl rand -hex 32` creates one. The site encrypts the secrets in the database with it, so keep it in the backup and move it together with the database and `var/files`
-- `DEFAULT_URI` — the site address. The site puts this address into links in emails. Until you set a site name, visitors see the domain instead of the name
-- `DATABASE_URL` — the address of an empty database. For MySQL and MariaDB add `charset=utf8mb4` and the full server version in `serverVersion`. Create a PostgreSQL database with the ICU locale provider and the `und` locale
+## If something doesn't work
 
-Add the others if you need them:
+- The output of the first commit has an error and no line `instance on build`. Fix what the error names and run `vendor/bin/adzercms-refresh`, a second commit isn't needed
+- Certbot refuses to issue a certificate. The A record of the domain doesn't point to the server yet, new records take up to a day to spread
+- Error 400. The domain in the browser differs from `DEFAULT_URI` in `.env.local`. Correct the setting, it works at once
+- Error 502. PHP doesn't run, `systemctl status 'php*-fpm'` shows why
+- Error 500. The reason is in the last lines of `var/log/prod-<date>.log`
+- The site shows wrong time. Check the time zone in `/etc/php`, then run `systemctl restart 'php*-fpm'`
 
-- `SITE_URI` — the address of the public site when the customer account area opens on another domain. For example, the site is `SITE_URI=https://example.com` and the account area is `DEFAULT_URI=https://my.example.com`. If `SITE_URI` isn't set, the site and the account area open on one domain
-- `SITE_ZONES` — more addresses of the same site, each with a key, separated by commas: `SITE_ZONES=en=https://en.example.com`. Visitors get the site and the account area there, the admin panel opens only on `DEFAULT_URI`. Someone who has signed up on such an address gets emails with its links. Give the address a language, a name and a logo of its own on its tab in "Settings". Each address also has its own pages and menu, on its tab in the "Site" section, and a new page can start as a copy of a page of the main site. When the languages differ, the header of the site shows a link to the same page in the other language
-- `SYMFONY_TRUSTED_HOSTS` — other domains the site should open on, as regular expressions separated by commas: `'^old\.example\.com$'`. The domains of `DEFAULT_URI`, `SITE_URI` and `SITE_ZONES` are already allowed, on any other a visitor gets error 400. A domain the web server itself redirects from doesn't need to be listed
-- `SESSION_DSN` — the address of Valkey or Redis for sessions, such as `redis://127.0.0.1:6379`. Without it sessions are stored in files
-- `GEOIP_CITY_DB` — the path to the GeoLite2-City database, such as `/usr/share/GeoIP/GeoLite2-City.mmdb`. Without it the sign-in city isn't shown
-- `FILES_DIR` — the directory for the files the site creates. The default is `var/files/<environment>`
+## Extra settings
 
-## Web server
+Add these lines to `.env.local` if you need them:
 
-The document root is `public/`. Apache takes the rest from `public/.htaccess`, for that turn on `mod_rewrite` and set `AllowOverride All` for this directory: without them the pages of the site answer with error 404. nginx needs these lines in the `server` block, with the path to the site and the PHP-FPM socket of your own:
+- `SITE_URI` — the address of the site when the customer account area opens on another domain: the site is `SITE_URI=https://example.com`, the account area and the admin panel are `DEFAULT_URI=https://my.example.com`
+- `SITE_ZONES` — more addresses of the same site, such as an English version: `SITE_ZONES=en=https://en.example.com`. Several addresses are separated by commas, `en` is a key you make up. Each address gets a tab of its own in "Settings" for its language, name and logo, and in the "Site" section for its pages and menu. Links in the header lead to the same page in another language. The admin panel opens only on `DEFAULT_URI`
+- `SYMFONY_TRUSTED_HOSTS` — other domains the site should open on, as regular expressions separated by commas: `'^old\.example\.com$'`. The domains from `DEFAULT_URI`, `SITE_URI` and `SITE_ZONES` already work, any other shows error 400. A domain that nginx redirects to the site doesn't need to be listed
+- `SESSION_DSN` — the address of Valkey or Redis to keep sessions there and not in files: `redis://127.0.0.1:6379`
+- `GEOIP_CITY_DB` — the path to the [GeoLite2-City](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data) database, `/usr/share/GeoIP/GeoLite2-City.mmdb`. With it a user sees the city each sign-in came from
+- `FILES_DIR` — another directory for uploaded files instead of `var/files/prod`. Add it to `ReadWritePaths` too
+- `REALTIME_URL`, `REALTIME_WS_PATH`, `REALTIME_TOKEN_SECRET` and `REALTIME_API_KEY` — the address and the keys of Centrifugo, with it [open pages update without reloading](../packages/realtime/docs/guide.md)
 
-```nginx
-root /path/public;
-client_max_body_size 16m;
+Point the domains from `SITE_URI`, `SITE_ZONES` and `SYMFONY_TRUSTED_HOSTS` to the server, add them to `server_name` and run `certbot --nginx` with all of them: `-d example.com -d en.example.com`.
 
-location / {
-    try_files $uri /index.php$is_args$args;
-}
+## Another server
 
-location ~ ^/index\.php(/|$) {
-    internal;
-    fastcgi_pass unix:/run/php/php8.4-fpm.sock;
-    include fastcgi_params;
-    fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
-}
-```
+Another Linux system will do if it has everything from the [requirements](../README.md#requirements). PHP and the scheduler have to run as the owner of the site files.
 
-The site allows attachments up to 10 MB, while PHP takes files up to 2 MB by default. In PHP, raise `upload_max_filesize`, the limit of one file, and `post_max_size`, the limit of the whole request. `client_max_body_size` in nginx has to be at least `post_max_size`.
+MariaDB instead of PostgreSQL:
 
-To keep a vulnerability in the site from being used to replace its code, forbid PHP-FPM to write to the site files. It only needs to write to `var/cache`, `var/files`, `var/lock`, `var/log` and `var/share`. You can do this with a separate PHP-FPM user, with `ReadOnlyPaths=` and `ReadWritePaths=` in its systemd unit or with Landlock. Run git hooks, the scheduler and the console as the owner of the files.
-
-## Git and updates
-
-After every commit and `git pull` the site updates by itself: a hook builds the new version of the site in a separate directory, changes the database tables and turns the new version on. If the site isn't under git, run `vendor/bin/adzercms-refresh` after every change, this command does the same.
-
-### Update the engine
-
-1. Update the package versions in `composer.lock` without installing them yet:
+1. Install `mariadb-server` and `php-mysql` instead of `postgresql` and `php-pgsql`.
+2. Create the database:
 
    ```sh
-   composer update --no-install
+   mariadb -e 'create user site@localhost identified via unix_socket; create database site character set utf8mb4; grant all on site.* to site@localhost'
    ```
 
-2. Commit the change, or run `vendor/bin/adzercms-refresh` if there is no git:
+3. Write this address into `.env.local`:
+
+   ```dotenv
+   DATABASE_URL="mysql://site@localhost/site?unix_socket=/run/mysqld/mysqld.sock&charset=utf8mb4"
+   ```
+
+The address of a database on another server has a login and a password: `postgresql://user:password@db.example.com:5432/site?charset=utf8` or `mysql://user:password@db.example.com:3306/site?charset=utf8mb4`.
+
+Apache instead of nginx:
+
+1. Install `apache2` and `python3-certbot-apache` instead of `nginx` and `python3-certbot-nginx`.
+2. Set up Apache, write your domain in `ServerName`:
 
    ```sh
-   git commit -m 'Engine update' composer.json composer.lock
+   cat > /etc/apache2/sites-available/my-site.conf <<'END'
+   <VirtualHost *:80>
+       ServerName example.com
+       DocumentRoot /var/www/my-site/public
+       <Directory /var/www/my-site/public>
+           AllowOverride All
+           Require all granted
+       </Directory>
+       <FilesMatch "\.php$">
+           SetHandler "proxy:unix:/run/php/my-site.sock|fcgi://localhost"
+       </FilesMatch>
+   </VirtualHost>
+   END
+   a2enmod proxy_fcgi rewrite
+   a2ensite my-site
+   systemctl restart apache2
+   certbot --apache -d example.com
    ```
 
-While the new version is being built, the site works as usual. Then the site closes for a short while: the hook moves the files and changes the database tables. Visitors see error 503 during that time.
+If all pages except the home page show error 404, Apache doesn't read `public/.htaccess`: check `AllowOverride All` and `mod_rewrite`.
 
-If the new version fails to build or to pass the tests, the previous one goes on working. If an error happens later, while files are moved or migrations run, the hook brings the previous version back, but the tables that migrations have already changed stay changed. Your commit stays in git: fix the error and commit the fix.
+## A site on your computer
 
-### Check updates with tests
+A site for development needs neither a domain nor a web server.
 
-If the site has its own modules in `modules/` or test suites in `phpunit.dist.xml`, the hook runs all the tests and `vendor/bin/adzercms-check` on the new version before it updates packages. If at least one check fails, the site stays on the previous version.
-
-Create a separate empty database for the tests and set it in `.env.test.local`:
-
-```dotenv
-DATABASE_URL="postgresql://adzercms:password@127.0.0.1:5432/adzercms_test?serverVersion=17.6&charset=utf8"
-```
-
-To make the tests faster, allow the database user to create databases. Several test suites then run at the same time, each with a database of its own: `adzercms_test_1`, `adzercms_test_2` and so on. The hook decides how many suites to run at once by the number of processors and free memory. You can set another number in the `ADZERCMS_LANES` environment variable.
-
-If you fix packages of other authors with patches through `cweagans/composer-patches`, the hook checks and installs a change of `patches.lock.json` the same way as a package update.
-
-### Set up the hooks
-
-- `git config core.hooksPath .githooks` turns the hooks on. If the site is in a subdirectory of the repository, use `<subdirectory>/.githooks`
-- `git config adzercms.php /usr/bin/php8.4` sets the PHP that runs the hooks and the scripts in `bin/`. If there is a `PHP_BINARY` environment variable, the PHP from the variable is used. If neither is set, the `php` command is run
-- The `pre-commit` hook rejects PHP with style errors, a migration that breaks the rules, a broken template or translation file and a secret in `.env`
-- In a copy of the repository without `.env.local`, such as a developer's computer, the hook updates nothing. Run `composer install` there before the first commit: `pre-commit` runs its checks from `vendor/` and rejects the commit without them
-- To [install modules from the admin panel](modules.md#install-a-module), you need git 2.36 or later: after installing a module the site makes a commit by itself
-
-### Deploy a commit with a script
-
-If a script puts new versions on the server, run two commands in it instead of `git pull`:
-
-```sh
-git fetch
-vendor/bin/adzercms-refresh --revision origin/main
-```
-
-The second command moves the branch to the last commit of `origin/main` and updates the site. Uncommitted changes in the site directory are kept. If the site can't be updated, the branch goes back to the previous commit and the site to the previous version. With `git pull`, the branch would stay on the new commit after such an error.
-
-You can add to the command:
-
-- `--unchecked` — don't run the tests. Use it if the commit has already been checked in CI
-- `-- <command>` — run your command when the new version is already on but the site is still closed to visitors. If the command fails, the site goes back to the previous version
-- `--set 'NAME=VALUE ...'` — update several sites that work from one directory but have different modules and databases. Repeat `--set` for each site and list the environment variables of that site
-- `--ahead 'NAME=VALUE ...'` — the same for a site without visitors, such as a demo. The tables of such a site are changed in advance, so the other sites are closed for less time
-
-## Scheduler
-
-The scheduler sends delayed notifications, checks payments, installs modules from the admin panel and runs other jobs on time. Add this line to the crontab of the owner of the site files, `/path` is the site directory:
-
-```crontab
-* * * * * /path/bin/php /path/bin/console adzercms:schedule
-```
-
-- For a site without git, add the line `PHP_BINARY=/usr/bin/php8.4` at the top of the crontab
-- To install modules from the admin panel, the `PATH` of the crontab has to include `composer` and `rsync`
-- Job times follow the PHP time zone
-- To get messages and errors of the jobs by email, add a line with your address to the crontab: `MAILTO=admin@example.com`
-- If you have a monitoring system, it can read the `var/schedule/prod/<job name>` files. A file holds the exit code of the last run, `0` means the job is done. The modification time of the file is the time the job ended
-
-Jobs of the core:
-
-- `adzercms:notices`, every 15 minutes — sends notifications that have waited for the end of quiet hours and checks the mailbox where undelivered emails return. If an email has come back, the site marks that the notification wasn't delivered and the email address doesn't work
-- `adzercms:indexnow`, every 10 minutes — once indexing is on, tells search engines through IndexNow which pages have changed
-- `adzercms:sweep`, daily at 4:15 — removes old records of notices, changes and sign-ins, old confirmations, files a visitor has uploaded but not sent with the form, and unneeded cache. If a user changes their email address by password, the new address doesn't work at once: this job turns it on after a delay
-- `adzercms:modules`, every minute — installs, updates and removes modules as told in the admin panel, and refreshes the extension catalog once a day
-
-Jobs of the modules, if the modules are enabled:
-
-- `adzercms:payments`, every 5 minutes — checks the status of unfinished payments with the payment service, cancels stale ones, returns the money of refunded ones and sends closing receipts
-- `adzercms:shop`, every 5 minutes — cancels orders past their term of payment
-- `adzercms:shop:popularity`, daily at 3:30 — counts how much of each product has been sold and marks the popular ones
-- `adzercms:bank`, every 10 minutes — reads the bank statement and marks invoices as paid
-- `adzercms:invoices`, daily at 3:10 — cancels invoices past their term of payment
-- `adzercms:mailing`, every minute — sends the queued mailings outside quiet hours
-- `adzercms:posts`, every minute — sends posts about new products to [your channels](../packages/posts/docs/guide.md)
-- `adzercms:mobile`, every 15 minutes — stops sending push notifications to devices where the app has been removed
-- `adzercms:support`, daily at 3:10 — closes tickets the user hasn't answered for a long time
-- `adzercms:pages`, daily at 4:40 — removes pictures no page uses any more
-- `adzercms:builder-projects`, daily at 4:50 — removes unneeded pictures of builder projects and cancels the transfer of a project to another user if that user hasn't accepted the project in time
-- `adzercms:extensions`, daily at 3:20 — refreshes package descriptions in the extension catalog from their Composer repositories
-- `adzercms:opotopo`, hourly at minute 30 — exports products to [OPOTOPO](modules.md#sell-on-opotopo). Run by hand, `--full` sends all products instead of only the changed ones, `--catalog <name>` sends the products of one catalog
-- `adzercms:opotopo-changes`, every minute — sends to OPOTOPO the products of the shop changed since the last run
-- `adzercms:opotopo-events`, hourly at minute 25 — picks up orders of OPOTOPO that didn't reach the site while it was down
-
-## Real-time page updates
-
-To let open pages show changes without reloading, [enable](modules.md#install-a-module-from-the-console) the `realtime` module and a real-time server module, such as Centrifugo: `MODULES=Realtime`, `HUB_MODULE=Centrifugo`. Write the server address and its keys into `.env.local`:
-
-```dotenv
-REALTIME_URL=http://127.0.0.1:8000
-REALTIME_WS_PATH=/connection/websocket
-REALTIME_TOKEN_SECRET=
-REALTIME_API_KEY=
-```
-
-- `REALTIME_URL` — the server API address the site sends events to
-- `REALTIME_WS_PATH` — the path on the site domain that the web server proxies to the Centrifugo WebSocket. If browsers connect to Centrifugo at another address, write the whole address, such as `wss://live.example.com/connection/websocket`
-- `REALTIME_TOKEN_SECRET` — `client.token.hmac_secret_key` from the Centrifugo settings, at least 32 characters. With a shorter key the pages of signed-in users fail with `Provided key is too short`
-- `REALTIME_API_KEY` — `http_api.key` from the Centrifugo settings
-
-Take the `channel` section of the Centrifugo settings from [this example](module-development/realtime.md#1-start-the-real-time-server) without changes, and list the addresses of the site in `client.allowed_origins`.
-
-Until the server is connected, changes are visible after a page reload.
-
-## Push notifications to the mobile app
-
-The site's mobile app gets push notifications with the `mobile` module and a delivery module. The Expo module delivers them through Expo Push Service:
-
-```dotenv
-MODULES=Mobile
-PUSH_MODULE=Expo
-```
-
-1. In the Expo account that owns the app project, open Access tokens, create a token and turn on Enhanced security for push notifications. Expo then accepts only notifications sent with this token.
-2. Give the token to the site:
+1. Install the programs on your Linux computer:
 
    ```sh
-   printf '%s' "$EXPO_ACCESS_TOKEN" | bin/console adzercms:setting push.expo.access_token --stdin
+   sudo apt install postgresql composer git rsync php-cli php-bcmath php-curl php-gd php-imagick php-intl php-mbstring php-pgsql php-xml php-zip
    ```
 
-Without a delivery module or the token, the app can't subscribe to notifications. How to connect the app and send a notification from a module is in [its own guide](module-development/mobile-app.md).
+2. Create a database:
 
-## Console
+   ```sh
+   sudo -u postgres createuser --createdb $USER
+   createdb --template=template0 --encoding=UTF8 --locale-provider=icu --icu-locale=und my-site
+   ```
 
-- `adzercms:admin <login>` — makes a user an administrator or creates a new one, the password comes through `--stdin`
-- `adzercms:setting [key] [value]` — shows and changes settings; secrets come only through `--stdin`
-- `adzercms:setting --export` and `adzercms:setting --import` — move settings to another database as JSON. Secrets stay encrypted by `APP_SECRET`, so the other site needs the same key
-- `adzercms:cache` — rebuilds the cache and switches the site to it. With `--migrate` it runs database migrations first, with `--prune` it removes old cache builds
-- `adzercms:bot:token <module>` — prints the token of an enabled bot. You need the token if a script of yours also sends messages on behalf of this bot
-- `adzercms:digest` — with the `support` module, prints the operators' to-do list as JSON
+3. Download the site and write its settings:
+
+   ```sh
+   composer create-project adzercms/skeleton my-site --stability=dev
+   cd my-site
+   cat > .env.local <<END
+   APP_SECRET=$(openssl rand -hex 32)
+   DEFAULT_URI=http://127.0.0.1:8080
+   DATABASE_URL="postgresql://$USER@localhost/my-site?host=/run/postgresql&charset=utf8"
+   END
+   ```
+
+4. Put the site under git and create the administrator, steps 4–6 of [Install the site](#install-the-site).
+5. Start the site and open `http://127.0.0.1:8080/login`:
+
+   ```sh
+   vendor/bin/adzercms-serve 127.0.0.1:8080
+   ```
+
+The site works until you press Ctrl+C.

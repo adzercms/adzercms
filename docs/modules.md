@@ -71,7 +71,7 @@ In place of the catalog of adzercms.com you can name your own one of the same fo
 
 ## If an installation doesn't start
 
-- The operation keeps waiting. The [scheduler](installation.md#scheduler) doesn't work on the server, pass this link to the person who set up the site
+- The operation keeps waiting. The [scheduler](maintenance.md#scheduler) doesn't work on the server, pass this link to the person who set up the site
 - The site shows a list of files with uncommitted changes. The site is under git, and somebody has changed its files on the server. These changes have to be committed or undone
 - The site asks you to move the list of modules. Under git the lists have to be in `.env`, not in `.env.local`
 
@@ -195,7 +195,7 @@ BANK_MODULE=TBankBusiness
 - Start with your own organization: on the settings page of the Organizations module fill in the bank details and upload the signature and the stamp. Until you fill in the details, the invoice and organization sections are hidden
 - `invoices.vat_percent` is the VAT rate, `invoices.due_days` the term of payment in days, `invoices.basis` the contract the documents refer to
 - The settings pages of DaData and of the bank module explain step by step how to get the keys
-- Every 10 minutes the [scheduler](installation.md#scheduler) reads the bank statement and marks the paid invoices, and once a day it cancels the overdue ones. If a payment doesn't make it clear which invoice was paid, an administrator chooses the invoice in the invoices section
+- Every 10 minutes the [scheduler](maintenance.md#scheduler) reads the bank statement and marks the paid invoices, and once a day it cancels the overdue ones. If a payment doesn't make it clear which invoice was paid, an administrator chooses the invoice in the invoices section
 
 ## Sell on OPOTOPO
 
@@ -215,7 +215,7 @@ bin/console adzercms:setting opotopo.publish 1
 
 OPOTOPO publishes goods only with a photo and an address. Add the address to your OPOTOPO account on the ["Addresses" tab](https://opotopo.com/en/profile/settings?tab=addresses).
 
-When you edit a product of the shop, start a sale or sell the last piece, the listing changes within a minute. Other changes, such as a new name of a category or an item of the extension catalog, go to the marketplace once an hour. The [scheduler](installation.md#scheduler) does both. If you change the key or the organization, the site sends all items again. If OPOTOPO doesn't accept an item, the item and the reason stand in "Settings" → "OPOTOPO", in the "Refused by OPOTOPO" table, and with the `support` module also in the daily to-do list of the operators.
+When you edit a product of the shop, start a sale or sell the last piece, the listing changes within a minute. Other changes, such as a new name of a category or an item of the extension catalog, go to the marketplace once an hour. The [scheduler](maintenance.md#scheduler) does both. If you change the key or the organization, the site sends all items again. If OPOTOPO doesn't accept an item, the item and the reason stand in "Settings" → "OPOTOPO", in the "Refused by OPOTOPO" table, and with the `support` module also in the daily to-do list of the operators.
 
 ### Products of the shop
 

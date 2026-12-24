@@ -75,7 +75,7 @@ Most of the methods belong to `AdzerCMS\Core\Setting\Settings` and take the name
 - `choices:` takes the options by their keys: `choices: ['list' => t('hours.view.list'), 'table' => t('hours.view.table')]`. If the options come from the database, pass a function that returns them. Don't ask the database in `settingFields()` itself: `vendor/bin/adzercms-check` calls this method without a database
 - `section: t('hours.section.schedule')` puts a heading above the field. Fields with the same heading stand together
 - `page: Page::Brand` moves the field from the page of your module to a common page of settings, in this case to Branding. The other pages are `General`, `Mail` and `Extensions` of [`AdzerCMS\Contracts\Setting\Page`](../../packages/contracts/src/Setting/Page.php)
-- `zoned: true` gives the field a value of its own on every address from [`SITE_ZONES`](../installation.md#environment). `get()` returns the value of the address the visitor is on, and the value of the main site while that one is empty. Passwords and keys are the same for all the addresses, so `Type::Secret` doesn't take this mark
+- `zoned: true` gives the field a value of its own on every address from [`SITE_ZONES`](../installation.md#extra-settings). `get()` returns the value of the address the visitor is on, and the value of the main site while that one is empty. Passwords and keys are the same for all the addresses, so `Type::Secret` doesn't take this mark
 - `zoneOnly: true` is for a setting that makes sense only on these additional addresses, such as the currency of their prices. The main site doesn't show the field, and `get()` returns an empty string until the administrator fills it in for the address
 - `inherited: fn (string $value): string => …` with `zoned: true` is for a value that an additional address takes from the main site in another form. For example, delivery costs ₽500 on the main site, and on the address with dollars it is $6. The administrator sees 6 in the empty field of this address. `get()` still returns 500: when `Settings::inherited('hours.delivery')` returns `true`, convert the value yourself
 - Keep the label short, so that it fits one line of a column: the name of the setting, then the unit after a comma, such as "Price of a visit, ₽"
@@ -289,7 +289,7 @@ APP_ENV=dev bin/console doctrine:migrations:migrate
 APP_ENV=dev bin/console doctrine:schema:update --dump-sql
 ```
 
-If the second command answers "Nothing to update", the table matches the entity. Otherwise it prints the SQL your migration lacks. On a server you don't need these commands: the table is created when [the site is updated](../installation.md#git-and-updates).
+If the second command answers "Nothing to update", the table matches the entity. Otherwise it prints the SQL your migration lacks. On a server you don't need these commands: the table is created when [the site is updated](../maintenance.md#change-the-site).
 
 ### 3. Read the records
 
@@ -769,7 +769,7 @@ foreach ($this->platform->getAlterTableSQL($this->sm->createComparator()->compar
 
 ## Translate the texts of a record
 
-Suppose the site also opens in English at an address of its own from [`SITE_ZONES`](../installation.md#environment). The administrator should be able to type the note of a short day in English, and visitors of the English address should see that text.
+Suppose the site also opens in English at an address of its own from [`SITE_ZONES`](../installation.md#extra-settings). The administrator should be able to type the note of a short day in English, and visitors of the English address should see that text.
 
 Name the texts to translate in the entity. `TranslatedRecord` and `TranslatedTexts` are in `AdzerCMS\Core\Site`:
 
@@ -864,12 +864,12 @@ final class ShortDaysCommand
 
 Add `"symfony/console": "7.4.*"` to `require` of the module and run the command by hand: `APP_ENV=dev bin/console hours:short-days`. It answers `short days removed: 0`.
 
-`Scheduled` takes the time in the format of cron, here it's 3:20 every night in the time zone of PHP. The owner of the site doesn't have to change anything: [the scheduler](../installation.md#scheduler) of the site finds the command itself.
+`Scheduled` takes the time in the format of cron, here it's 3:20 every night in the time zone of PHP. The owner of the site doesn't have to change anything: [the scheduler](../maintenance.md#scheduler) of the site finds the command itself.
 
 - The scheduler runs the command without arguments, so don't make any of them required
 - If the command is still working when its time comes again, the scheduler skips that run. You don't need a lock of your own
 - If the server was off at that minute, the run isn't repeated later. Write the command so that the next run finishes the work, as this one does: it deletes all the days that have passed, not only yesterday
-- Return `Command::FAILURE` only when the work has failed: the scheduler saves the exit code for the [monitoring](../installation.md#scheduler) of the site. If there is nothing to do, or the administrator hasn't filled in the settings of the module yet, return `Command::SUCCESS`
+- Return `Command::FAILURE` only when the work has failed: the scheduler saves the exit code for the [monitoring](../maintenance.md#scheduler) of the site. If there is nothing to do, or the administrator hasn't filled in the settings of the module yet, return `Command::SUCCESS`
 
 ## Let the owner insert values into texts
 

@@ -6,7 +6,7 @@ If your site lacks a feature, you can add it with a module of your own and leave
 
 ## Your first module
 
-You need an AdzerCMS site on your computer. If you don't have one yet, [install it](installation.md#new-site). Run all commands in the directory of the site.
+You need an AdzerCMS site on your computer. If you don't have one yet, [install it](installation.md#a-site-on-your-computer). Run all commands in the directory of the site.
 
 ### 1. Create a module from the template
 
@@ -45,7 +45,7 @@ APP_ENV=dev vendor/bin/adzercms-serve 127.0.0.1:8080
 
 Open `http://127.0.0.1:8080/admin` and sign in. Your module is at the end of the list in the "Extensions" section, its state is "Active".
 
-In development mode you change a file, reload the page and see the result. If there is an error, the page shows where it is. Without `APP_ENV=dev` the site runs from a build: new pages and texts don't appear until [the next build](installation.md#git-and-updates), and a class whose constructor you've changed breaks the pages that use it. So don't edit a module right on a site that has visitors.
+In development mode you change a file, reload the page and see the result. If there is an error, the page shows where it is. Without `APP_ENV=dev` the site runs from a build: new pages and texts don't appear until [the next build](maintenance.md#change-the-site), and a class whose constructor you've changed breaks the pages that use it. So don't edit a module right on a site that has visitors.
 
 ### 4. Add a setting
 
@@ -289,7 +289,7 @@ Tests run on the site, so tell the site about them once for each module:
    </testsuites>
    ```
 
-3. Create an empty database for the tests and write its address to [`.env.test.local`](installation.md#check-updates-with-tests). Don't use the database of the site here: before each run the tests delete all tables.
+3. Create an empty database for the tests and write its address to [`.env.test.local`](maintenance.md#check-updates-with-tests). Don't use the database of the site here: before each run the tests delete all tables.
 4. Run the tests:
 
    ```sh
@@ -299,7 +299,7 @@ Tests run on the site, so tell the site about them once for each module:
 
 ### 10. Publish the module
 
-If only your site needs the module, commit `modules/hours` together with the other changes of the site. The hook checks the module, runs its tests and builds the site. The server gets the module [the same way as any other change](installation.md#git-and-updates).
+If only your site needs the module, commit `modules/hours` together with the other changes of the site. The hook checks the module, runs its tests and builds the site. The server gets the module [the same way as any other change](maintenance.md#change-the-site).
 
 If you want to share or sell the module, run the [module check](#module-check), put the contents of `modules/hours` into a git repository of its own and [publish it in the catalog of extensions](../packages/extensions/docs/publishing.md).
 

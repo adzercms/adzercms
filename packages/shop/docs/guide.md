@@ -80,4 +80,4 @@ The shop is ready. How to fulfil and cancel orders, count the stock and keep the
 - The cart says "The shop takes no orders now". The same line names what is off: a way of receipt or a way of payment. If pickup is on, check that it has an address
 - Online payment is on, but the buyer doesn't see it. Check that a payment module is installed and that its settings have the keys
 - The product is not on the site. Check "Active" on its page
-- Modules are not installed, unpaid orders are not cancelled. The [scheduler](../../../docs/installation.md#scheduler) doesn't run on the server. Pass this link to the person who set the site up
+- Modules are not installed, unpaid orders are not cancelled. The [scheduler](../../../docs/maintenance.md#scheduler) doesn't run on the server. Pass this link to the person who set the site up

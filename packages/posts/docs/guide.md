@@ -63,7 +63,7 @@ Open "Publications". The number next to it in the menu shows how many posts were
 - "Refused". The reason is written under the status. Fix it and press "Repeat"
 - "Sending was interrupted". The site doesn't know whether the post came out. Look into the channel first: if the post is there, delete the row, "Repeat" would add a second post
 - "Waiting" with a reason. The channel doesn't take posts for a while, the site tries again by itself, up to five times
-- "Waiting" for more than a minute without a reason. Check that "Active" is still on in the settings of the channel. If it is, the [scheduler](../../../docs/installation.md#scheduler) doesn't work on the server, pass this link to the person who set up the site
+- "Waiting" for more than a minute without a reason. Check that "Active" is still on in the settings of the channel. If it is, the [scheduler](../../../docs/maintenance.md#scheduler) doesn't work on the server, pass this link to the person who set up the site
 - The page of the product has no "Publish in channels". No channel is connected, or the product has already come out in all of them
 
 If you don't need a post any more, delete its row before the post comes out.

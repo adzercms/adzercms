@@ -17,7 +17,7 @@ This guide is for those who change the code of AdzerCMS itself and send pull req
 
    Besides the [extensions every site needs](../README.md#requirements), PHP has to have `imagick` and `gd`: the packages of the repository are installed all at once.
 
-2. The root of the repository is a site too, look at your changes on it. Create a database for this site and write the settings into `.env.local` as described in [Environment](installation.md#environment). Add the modules you want to see: without them the site has no admin panel, no sign-in page and no pages at all:
+2. The root of the repository is a site too, look at your changes on it. Create a database for this site and write the settings into `.env.local` as for [a site on your computer](installation.md#a-site-on-your-computer). Add the modules you want to see: without them the site has no admin panel, no sign-in page and no pages at all:
 
    ```dotenv
    ADMIN_MODULE=Admin
@@ -31,7 +31,7 @@ This guide is for those who change the code of AdzerCMS itself and send pull req
    bin/console doctrine:migrations:migrate
    ```
 
-3. Create an administrator as in [Installation](installation.md#new-site), run `vendor/bin/adzercms-serve 127.0.0.1:8080` and open `http://127.0.0.1:8080/admin`.
+3. Create an administrator as in [Installation](installation.md#install-the-site), run `vendor/bin/adzercms-serve 127.0.0.1:8080` and open `http://127.0.0.1:8080/admin`.
 4. For the tests create a second, empty database and write its address into `.env.test.local`, into the `DATABASE_URL=...` line. Don't put the database of the site here: the tests delete all tables before every run.
 5. Run the tests and checks:
 
@@ -41,7 +41,7 @@ This guide is for those who change the code of AdzerCMS itself and send pull req
    vendor/bin/adzercms-check
    ```
 
-   The first command runs the tests of one package, the second one runs several packages at the same time, [each with a database of its own](installation.md#check-updates-with-tests). Without names the second command runs all the tests. The third one checks code style, types, migrations, templates and translations.
+   The first command runs the tests of one package, the second one runs several packages at the same time, [each with a database of its own](maintenance.md#check-updates-with-tests). Without names the second command runs all the tests. The third one checks code style, types, migrations, templates and translations.
 
 ## Monorepository
 
@@ -109,7 +109,7 @@ When an action can't be done, return an `AdzerCMS\Contracts\Refusal` object. For
 
 ## Gates
 
-Before every commit the hook checks the changed files the same way as on [any site](installation.md#set-up-the-hooks): code style, migrations, templates, translations and secrets. In the repository of the engine the hook also rejects a commit in two more cases:
+Before every commit the hook checks the changed files the same way as on [any site](maintenance.md#git-hooks): code style, migrations, templates, translations and secrets. In the repository of the engine the hook also rejects a commit in two more cases:
 
 - You have changed `README.md` or a file in `docs/` and haven't changed the `*.ru.md` translation
 - You have changed a file that has an exact copy in `packages/skeleton/` and haven't changed the copy. Both the engine and every new site need these files

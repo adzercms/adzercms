@@ -169,7 +169,7 @@ Now change the price of one tool, mark the other one as unavailable and run the 
 
 When everything is right, replace the sandbox key with a usual one and turn on "Publish listings". The site sends all items again, this time to the real account. OPOTOPO checks new listings before it shows them to buyers.
 
-On a server the [scheduler](../installation.md#scheduler) runs the command once an hour.
+On a server the [scheduler](../maintenance.md#scheduler) runs the command once an hour.
 
 ## If OPOTOPO refuses an item
 
@@ -310,7 +310,7 @@ Say somebody has rented the only hammer drill in the shop. You mark it as unavai
 
    `note()` takes the name of the list from `name()` and the keys you give to `record()`. Call it after `flush()`: otherwise the site may read the tool before the change is in the database and send the old values. If you save the tool in a transaction, call `note()` in the same transaction.
 
-On a server the [scheduler](../installation.md#scheduler) looks for named items every minute. To send them at once, run `bin/console adzercms:opotopo-changes`. The hourly command still compares all the items: if you forget to name a tool somewhere, OPOTOPO gets the change too, only later.
+On a server the [scheduler](../maintenance.md#scheduler) looks for named items every minute. To send them at once, run `bin/console adzercms:opotopo-changes`. The hourly command still compares all the items: if you forget to name a tool somewhere, OPOTOPO gets the change too, only later.
 
 The products of the `shop` module already go this way. If your module changes their price or stock, see [the guide to extending the shop](../../packages/shop/docs/extending.md#when-the-price-or-the-stock-changes).
 
