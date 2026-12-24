@@ -6,7 +6,9 @@ namespace AdzerCMS\Balance\Ui;
 
 use AdzerCMS\Contracts\Ui\Fragment;
 use AdzerCMS\Core\Repository\UserRepository;
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
+#[AsTaggedItem(priority: 20)]
 final readonly class BalanceHome implements Fragment
 {
     public function __construct(private UserRepository $users)

@@ -37,7 +37,7 @@ final readonly class ProductParts
     #[AsTwigFunction('shop_card_parts')]
     public function cards(array $products): array
     {
-        return self::gathered($this->cards, $products, static fn (ProductCards $owner, array $products): array => $owner->parts($products));
+        return Parts::gathered($this->cards, $products, static fn (ProductCards $owner, array $products): array => $owner->parts($products));
     }
 
     /**
@@ -48,7 +48,7 @@ final readonly class ProductParts
     #[AsTwigFunction('shop_product_actions')]
     public function actions(array $products): array
     {
-        return self::gathered($this->actions, $products, static fn (ProductActions $owner, array $products): array => $owner->actions($products));
+        return Parts::gathered($this->actions, $products, static fn (ProductActions $owner, array $products): array => $owner->actions($products));
     }
 
     /**
@@ -59,7 +59,7 @@ final readonly class ProductParts
     #[AsTwigFunction('shop_row_notes')]
     public function notes(array $products): array
     {
-        return self::gathered($this->rows, $products, static fn (ProductRows $owner, array $products): array => $owner->notes($products));
+        return Parts::gathered($this->rows, $products, static fn (ProductRows $owner, array $products): array => $owner->notes($products));
     }
 
     /** @return array<string, mixed> */
@@ -72,31 +72,5 @@ final readonly class ProductParts
         }
 
         return $properties;
-    }
-
-    /**
-     * @template TOwner of object
-     * @template TPart
-     *
-     * @param iterable<TOwner>                                             $owners
-     * @param list<Product>                                                $products
-     * @param \Closure(TOwner, non-empty-list<Product>): array<int, TPart> $give
-     *
-     * @return array<int, list<TPart>>
-     */
-    private static function gathered(iterable $owners, array $products, \Closure $give): array
-    {
-        if ([] === $products) {
-            return [];
-        }
-
-        $gathered = [];
-        foreach ($owners as $owner) {
-            foreach ($give($owner, $products) as $id => $part) {
-                $gathered[$id][] = $part;
-            }
-        }
-
-        return $gathered;
     }
 }

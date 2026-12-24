@@ -745,10 +745,22 @@
         <target>Order #{number}</target>
       </segment>
     </unit>
+    <unit id="shop.orders.all">
+      <segment>
+        <source>shop.orders.all</source>
+        <target>All orders</target>
+      </segment>
+    </unit>
     <unit id="shop.orders.empty">
       <segment>
         <source>shop.orders.empty</source>
         <target>No orders</target>
+      </segment>
+    </unit>
+    <unit id="shop.orders.none">
+      <segment>
+        <source>shop.orders.none</source>
+        <target>You have no purchases yet</target>
       </segment>
     </unit>
     <unit id="shop.page.category">

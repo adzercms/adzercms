@@ -30,6 +30,7 @@ final class BuyerOrdersTest extends ShopTestCase
     use Delivery;
 
     private const LIST = '/cabinet/orders';
+    private const HOME = '#latest-orders';
     private const EMAIL = 'anna@example.test';
 
     #[Group('ACMS-SHOP-0047')]
@@ -51,6 +52,33 @@ final class BuyerOrdersTest extends ShopTestCase
             ['/shop/order/'.$second->getKey(), '/shop/order/'.$first->getKey()],
             $page->filter('tbody tr')->each(static fn (Crawler $row): ?string => $row->attr('data-href')),
         );
+    }
+
+    #[Group('ACMS-SHOP-0345')]
+    #[Group('ACMS-US-0042')]
+    public function testHomeShowsTheLatestOrdersOfTheBuyer(): void
+    {
+        [$buyer, $other, $newcomer] = [$this->record('79990000021'), $this->record('79990000022'), $this->record('79990000023')];
+        $mug = $this->product($this->category('Кружки'), 'Кружка', '450');
+        $mug->show(str_repeat('a', 32).'.webp');
+        $this->order($buyer);
+        $gone = $this->order($buyer);
+        $this->order($other);
+        $paid = $this->sell($mug, 2, OrderStatus::Done, true, $buyer);
+        $awaiting = $this->sell($mug, 1, OrderStatus::AwaitingPayment, false, $buyer);
+
+        $this->client->loginUser($newcomer);
+        $home = $this->arrive('/cabinet')->filter(self::HOME);
+        self::assertStringContainsString(self::phrase('shop.orders.none'), $home->text());
+        self::assertSame(['/shop'], $home->filter('a')->extract(['href']));
+
+        $this->client->loginUser($this->reread($buyer));
+        $home = $this->arrive('/cabinet')->filter(self::HOME);
+        self::assertSame(['/shop/order/'.$awaiting->getKey(), '/shop/order/'.$paid->getKey(), '/shop/order/'.$gone->getKey()], $home->filter('.listing-title a')->extract(['href']));
+        self::assertSame([1, 1, 0], $home->filter('.listing-cover')->each(static fn (Crawler $cover): int => $cover->filter('img')->count()));
+        self::assertStringContainsString('Кружка × 2', $home->filter('.listing-row')->eq(1)->text());
+        self::assertSame(['/shop/order/'.$awaiting->getKey()], $home->filter('.listing-side a')->extract(['href']), 'only the order waiting for its payment asks to pay');
+        self::assertSame([self::LIST], $home->filter('.section-head a')->extract(['href']));
     }
 
     #[Group('ACMS-SHOP-0191')]

@@ -745,10 +745,22 @@
         <target>Заказ №{number}</target>
       </segment>
     </unit>
+    <unit id="shop.orders.all">
+      <segment>
+        <source>shop.orders.all</source>
+        <target>Все заказы</target>
+      </segment>
+    </unit>
     <unit id="shop.orders.empty">
       <segment>
         <source>shop.orders.empty</source>
         <target>Заказов нет</target>
+      </segment>
+    </unit>
+    <unit id="shop.orders.none">
+      <segment>
+        <source>shop.orders.none</source>
+        <target>У вас пока нет покупок</target>
       </segment>
     </unit>
     <unit id="shop.page.category">

@@ -1,0 +1,32 @@
+<section class="section" id="latest-orders">
+    <div class="section-head">
+        <h2>{{ 'shop.menu.orders'|trans }}</h2>
+        {% if orders %}<a href="{{ path('cabinet_shop_orders') }}">{{ 'shop.orders.all'|trans }}</a>{% endif %}
+    </div>
+    {% if orders %}
+        {% set products = shop_item_products(orders|reduce((items, order) => items|merge(order.items), [])) %}
+        {% set parts = shop_order_parts(orders) %}
+        <div class="listing">
+            {% for order in orders %}
+                {% set covered = order.items|map(item => products[item.product.id ?? 0] ?? null)|filter(product => product)|first %}
+                <article class="listing-row">
+                    {% include '@Shop/_cover.html.twig' with {product: covered, name: order.items|first.name} only %}
+                    <div class="listing-body">
+                        <h3 class="listing-title"><a href="{{ path('shop_order', {key: order.key}) }}">{{ 'shop.order.title'|trans({number: order.id}) }}</a></h3>
+                        <p class="muted">{{ moment(order.arrived) }}</p>
+                        <p>{{ order.items|map(item => item.title ~ (item.quantity > 1 ? ' × ' ~ item.quantity))|join('; ') }}</p>
+                    </div>
+                    <div class="listing-side">
+                        <span class="listing-price">{{ order.total|precise(order.currency) }}</span>
+                        {{ badge(order.status) }}
+                        {% if order.status == constant('AdzerCMS\\Shop\\OrderStatus::AwaitingPayment') %}<a class="button" href="{{ path('shop_order', {key: order.key}) }}">{{ 'shop.order.pay'|trans }}</a>{% endif %}
+                        {% for part in parts[order.id] ?? [] %}{% include part.template with part.context only %}{% endfor %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-state">{{ 'shop.orders.none'|trans }}</p>
+        {% include '@Shop/_browse.html.twig' only %}
+    {% endif %}
+</section>

@@ -15,6 +15,31 @@ test('[ACMS-UI-0156] the narrow-screen menu opens as a window under the header w
     await expect(sidebar.locator('.nav-item.active + .nav-submenu')).toBeVisible();
 });
 
+for (const [area, path] of [['admin', '/admin/settings'], ['cabinet', '/profile']]) {
+    test(`[ACMS-UI-0120] the header of the ${area} stays on the screen of a scrolled page, the side menu starts under it`, async ({ page }, info) => {
+        await page.goto(path, { waitUntil: 'networkidle' });
+        const header = page.locator('.panel-header');
+        test.skip(await header.count() === 0, 'the design draws a header of its own');
+        test.skip(await header.evaluate((node) => getComputedStyle(node).position !== 'sticky'), 'the menu on top scrolls with the page');
+        await page.locator('.panel-main').evaluate((node) => { node.style.minHeight = '300vh'; });
+        const above = await header.evaluate((node) => parseFloat(getComputedStyle(node).top));
+
+        for (const top of [0, 600]) {
+            await page.evaluate((offset) => scrollTo(0, offset), top);
+            await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(top);
+            const box = await header.boundingBox();
+            expect(Math.round(box.y)).toBe(Math.round(above));
+            expect(Math.round(box.x + box.width)).toBe(await page.evaluate(() => Math.round(document.body.getBoundingClientRect().right)));
+            if (info.project.name !== 'phone') {
+                expect(Math.round((await page.locator('.panel-sidebar').boundingBox()).y)).toBe(Math.round(box.y + box.height));
+            }
+            if (process.env.ADZERCMS_SHOTS) {
+                await page.screenshot({ path: `${process.env.ADZERCMS_SHOTS}/${new URL(page.url()).hostname}-${info.project.name}-${area}-${top}.png` });
+            }
+        }
+    });
+}
+
 test('[ACMS-UI-0159][ACMS-UI-0206] the narrow-screen site header keeps the brand, the entry and the menu button in one row, the menu opens as a window under it', async ({ page }, info) => {
     test.skip(info.project.name !== 'phone', 'the menu window belongs to the narrow screen');
 

@@ -20,6 +20,7 @@ use AdzerCMS\Shop\Payment\PaymentWays;
 use Doctrine\DBAL\LockMode;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpFoundation\Request;
@@ -224,6 +225,21 @@ final readonly class Orders
             ->from(Order::class, 'o')
             ->where('o.buyer = :buyer')
             ->setParameter('buyer', $buyer));
+    }
+
+    /** @return list<Order> */
+    public function latest(User $buyer, int $count): array
+    {
+        return $this->em->createQueryBuilder()
+            ->select('o')
+            ->from(Order::class, 'o')
+            ->where('o.buyer = :buyer')
+            ->setParameter('buyer', $buyer)
+            ->orderBy('o.id', \SortDirection::Descending)
+            ->setMaxResults($count)
+            ->getQuery()
+            ->setFetchMode(Order::class, 'items', ClassMetadata::FETCH_EAGER)
+            ->getResult();
     }
 
     public function stage(Order $order, OrderStatus $status): Cancellation|Refusal|null
