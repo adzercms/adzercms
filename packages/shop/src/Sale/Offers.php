@@ -35,8 +35,13 @@ final readonly class Offers
     #[AsTwigFunction('shop_offers')]
     public function each(array $products): array
     {
+        $listed = [];
+        foreach ($products as $product) {
+            $listed[(int) $product->getId()] = $product;
+        }
+
         $offers = [];
-        foreach ($this->settle(array_merge(...array_map(self::positions(...), $products))) as $offer) {
+        foreach ($this->settle(array_merge(...array_map(self::positions(...), array_values($listed)))) as $offer) {
             $offers[(int) $offer->product->getId()][] = $offer;
         }
 

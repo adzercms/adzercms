@@ -156,7 +156,7 @@ final class SaleRuleTest extends ShopTestCase
         $rule = self::rule(Ration::SENIOR);
         $rule->terms = ['Модель, STL' => new Terms(refusal: self::bought())];
 
-        $offers = self::service(Offers::class)->each([$this->model, $this->mug]);
+        $offers = self::service(Offers::class)->each([$this->model, $this->mug, $this->model]);
 
         self::assertSame([[['Модель, STL', 'Модель, STEP', 'Кружка'], null]], $rule->asked);
         self::assertSame(
