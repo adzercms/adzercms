@@ -1,8 +1,8 @@
-<table class="doc-table">
+<table class="doc-grid doc-table doc-items">
     <thead>
         <tr>
             <th class="doc-num">№</th>
-            <th>{{ title }}</th>
+            <th class="doc-name">{{ title }}</th>
             <th class="doc-qty">{{ 'invoices.document.quantity'|trans }}</th>
             <th class="doc-unit">{{ 'invoices.document.unit'|trans }}</th>
             <th class="doc-sum">{{ 'invoices.document.price'|trans }}</th>
@@ -13,7 +13,7 @@
         {% for item in items %}
             <tr>
                 <td class="doc-num">{{ loop.index }}</td>
-                <td>{{ item.name }}</td>
+                <td class="doc-name">{{ item.name }}</td>
                 <td class="doc-qty">{{ item.quantity }}</td>
                 <td class="doc-unit">{{ 'invoices.document.piece'|trans }}</td>
                 <td class="doc-sum">{{ item.price|exact }}</td>

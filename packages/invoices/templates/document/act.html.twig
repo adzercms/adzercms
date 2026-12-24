@@ -21,14 +21,14 @@
 
     <table class="doc-signs">
         <tr>
-            <td style="width: 50%; padding-right: 10px;">
+            <td class="doc-side doc-side-seller">
                 <div class="doc-party-title">{{ 'invoices.document.contractor_side'|trans }}</div>
                 {% include '@Invoices/document/_sign.html.twig' with {
                     role: directorPost ?: 'invoices.document.director'|trans, name: director, mark: signature
                 } %}
                 {% if stamp %}<img class="doc-stamp" src="{{ stamp }}" alt="">{% endif %}
             </td>
-            <td style="width: 50%; padding-left: 10px;">
+            <td class="doc-side doc-side-payer">
                 <div class="doc-party-title">{{ 'invoices.document.customer_side'|trans }}</div>
                 {% include '@Invoices/document/_sign.html.twig' with {role: 'invoices.document.director'|trans, name: payer.director} %}
                 {% if payerSeal %}<div class="doc-hint">{{ 'invoices.document.seal'|trans }}</div>{% endif %}

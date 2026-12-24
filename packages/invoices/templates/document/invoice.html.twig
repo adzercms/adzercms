@@ -1,20 +1,20 @@
 <div class="doc">
-    <table class="doc-bank">
+    <table class="doc-grid doc-bank">
         <tr>
-            <td colspan="2" style="width: 62%;">{{ seller.bankName }}<br><span class="doc-label">{{ 'invoices.document.payee_bank'|trans }}</span></td>
-            <td class="doc-cell" style="width: 10%;">{{ 'invoices.document.bik'|trans }}</td>
-            <td style="width: 28%;">{{ seller.bankBik }}</td>
+            <td colspan="2" class="doc-bank-name">{{ seller.bankName }}<br><span class="doc-label">{{ 'invoices.document.payee_bank'|trans }}</span></td>
+            <td class="doc-bank-role">{{ 'invoices.document.bik'|trans }}</td>
+            <td class="doc-bank-value">{{ seller.bankBik }}</td>
         </tr>
         <tr>
-            <td style="width: 31%;">{{ 'invoices.inn'|trans({inn: seller.inn}) }}</td>
-            <td style="width: 31%;">{% if seller.kpp %}{{ 'invoices.document.kpp'|trans({kpp: seller.kpp}) }}{% endif %}</td>
-            <td class="doc-cell">{{ 'invoices.document.account'|trans }}</td>
-            <td>{{ seller.bankCorrespondent }}</td>
+            <td class="doc-bank-code">{{ 'invoices.inn'|trans({inn: seller.inn}) }}</td>
+            <td class="doc-bank-code">{% if seller.kpp %}{{ 'invoices.document.kpp'|trans({kpp: seller.kpp}) }}{% endif %}</td>
+            <td class="doc-bank-role">{{ 'invoices.document.account'|trans }}</td>
+            <td class="doc-bank-value">{{ seller.bankCorrespondent }}</td>
         </tr>
         <tr>
-            <td colspan="2">{{ seller.name }}<br><span class="doc-label">{{ 'invoices.document.payee'|trans }}</span></td>
-            <td class="doc-cell">{{ 'invoices.document.account'|trans }}</td>
-            <td>{{ seller.bankAccount }}</td>
+            <td colspan="2" class="doc-bank-name">{{ seller.name }}<br><span class="doc-label">{{ 'invoices.document.payee'|trans }}</span></td>
+            <td class="doc-bank-role">{{ 'invoices.document.account'|trans }}</td>
+            <td class="doc-bank-value">{{ seller.bankAccount }}</td>
         </tr>
     </table>
 
@@ -36,7 +36,7 @@
 
     <table class="doc-signs">
         <tr>
-            <td style="width: 60%;">
+            <td class="doc-side doc-side-signers">
                 {% include '@Invoices/document/_sign.html.twig' with {
                     role: directorPost ?: 'invoices.document.director'|trans, name: director, mark: signature
                 } %}
@@ -45,7 +45,7 @@
                 } %}
                 {% if stamp %}<img class="doc-stamp" src="{{ stamp }}" alt="">{% endif %}
             </td>
-            <td style="width: 40%; text-align: right;">
+            <td class="doc-side doc-side-qr">
                 <img class="doc-qr-code" src="{{ qr }}" alt="">
                 <div class="doc-hint">{{ 'invoices.document.qr'|trans }}</div>
             </td>
