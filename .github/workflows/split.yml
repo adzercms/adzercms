@@ -123,14 +123,20 @@ jobs:
             composer.json > README.md
           if [ ! -f LICENSE ] && [ -f ../../LICENSE ]; then cp ../../LICENSE LICENSE; fi
       - if: *current
-        uses: danharrin/monorepo-split-github-action@14e42e2437f674b8987c1f50ca3689116aea1893
+        working-directory: packages/${{ matrix.package }}
         env:
-          GITHUB_TOKEN: ${{ secrets.SPLIT_TOKEN }}
-        with:
-          package_directory: packages/${{ matrix.package }}
-          repository_organization: ${{ github.repository_owner }}
-          repository_name: ${{ matrix.package }}
-          branch: main
-          tag: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
-          user_name: github-actions[bot]
-          user_email: 41898282+github-actions[bot]@users.noreply.github.com
+          GH_TOKEN: ${{ secrets.SPLIT_TOKEN }}
+          REPO: ${{ github.repository_owner }}/${{ matrix.package }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          message=$(git show -s --format=%s HEAD)
+          clone=$(mktemp -d)
+          trap 'rm -rf "$clone"' EXIT
+          git -c credential.helper='!gh auth git-credential' clone -q --bare --depth 1 --branch main "$GITHUB_SERVER_URL/$REPO.git" "$clone"
+          package() {
+            git --git-dir="$clone" --work-tree=. -c core.bare=false -c credential.helper='!gh auth git-credential' \
+              -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' "$@"
+          }
+          package add -A
+          package diff --cached --quiet HEAD || package commit -q -m "$message"
+          package push -q origin main ${TAG:+"main:refs/tags/$TAG"}
