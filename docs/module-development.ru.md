@@ -309,10 +309,11 @@ final class HoursPageTest extends SchemaTestCase
 - [Вывести дату и сумму, принять файл, подключить стили и карту](module-development/page-elements.ru.md)
 - [Добавить настройки любого типа, хранить записи в базе данных, выполнять код по расписанию](module-development/data.ru.md)
 - [Отправлять SMS через свою компанию, добавить капчу, счётчик посещений или другой конвертер в PDF](module-development/services.ru.md)
+- [Пускать на сайт через другой сервис, открыть личный кабинет в мессенджере](module-development/sign-in.ru.md)
+- [Открыть регистрацию, создавать пользователей из кода, ограничить администратора](module-development/users.ru.md)
 
 Остальные задачи пока описаны на одной странице, в [справочнике по модулям](module-development/reference.ru.md):
 
-- [Пускать на сайт через соцсеть](module-development/reference.ru.md#сервис-входа)
 - [Доставлять уведомления своим способом](module-development/reference.ru.md#канал-уведомлений) и [отвечать на сообщения боту](module-development/reference.ru.md#сообщения-ботам)
 - [Создавать документы PDF](module-development/reference.ru.md#документы-pdf)
 - [Изменить внешний вид сайта](module-development/reference.ru.md#дизайн-сайта)

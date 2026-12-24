@@ -4,20 +4,6 @@ English | [Русский](reference.ru.md)
 
 This page lists what a module can do and which interface it takes. If you're writing your first module, start with [Writing a module](../module-development.md).
 
-## User creation
-
-A feature module can offer the admin other places to create a user in, such as the sites the instance serves, with a service implementing `AdzerCMS\Contracts\Account\UserPlaces`; it's registered by autoconfiguration, and one module of the instance provides places. `label()` names the place field of the new user form, `places()` returns the place titles by key, and `create()` gets the picked key and a `Newcomer` with the name, the normalized phone and email and the password the admin typed, and returns a `Refusal` or `null` once the user exists there. The instance checks only the form of the contacts and the password length, the place checks the rest. The comment, notes, state and role belong to a user of the instance, and a user created at a place doesn't appear in its list.
-
-A module that creates or changes a user checks the contacts with `AdzerCMS\Core\Account\Contacts`: the static `forms()` takes the raw phone and email by `ContactKind` value and returns them normalized or a `Refusal` for a malformed one, and `free()` also refuses a contact that another user holds and names that user.
-
-A feature module closes creating users on the instance itself with a service implementing `AdzerCMS\Contracts\Account\UserCreation` whose `here()` returns `false`: the form then creates users only at the module places, and without places the admin has no button to add a user and the form answers 404.
-
-The admin picks the role of a user only when a feature module has a section in the cabinet: its `Menu` service returns items for `Area::Cabinet`. Without such a section the user form has no role field: a user the admin creates is an administrator, and a saved user keeps the role.
-
-## Module management
-
-A feature module closes managing modules in the admin with a service implementing `AdzerCMS\Contracts\Module\ModuleManagement`; it's registered by autoconfiguration. `allowed()` is asked on each request, such as by how the admin signed in: when it returns `false`, the admin has no Extensions section and no Extensions settings page with the catalog address and the module sources, and their addresses send the admin home. Console commands and the instance job apply module operations as before.
-
 ## Notification channel
 
 A feature module can add a notification channel of its own with a service implementing `AdzerCMS\Core\Notice\Channel`; it's registered by autoconfiguration. The channel goes right after the bots and before the phone and email: in the delivery order of every notification, in the cabinet's switches and in the log. When the channel has nowhere to deliver a notification to a user, `missing()` tells them what to do to make it work. The way to connect the channel is rendered as a `Fragment` at `Fragment::CABINET_PROFILE`, which is also where `missing()` leads.
@@ -25,26 +11,6 @@ A feature module can add a notification channel of its own with a service implem
 ## Bot messages
 
 A feature module receives what people write to the bots through a service implementing `AdzerCMS\Contracts\Notice\BotListener`; it's registered by autoconfiguration. `heard()` gets the bot's module key, its login service and the `Incoming` message, and returns a reply to the sender or `null` if the message isn't for this module. Listeners are asked in turn, with the core's connection codes first; the first reply goes to the sender and ends the round. `AdzerCMS\Core\Notice\BotLink::code()` issues a code from the core's alphabet, and `hash()` gives the hash of a typed code for storage.
-
-## Login listeners
-
-A feature module waiting for a sign-in through a service can take the login service's profile instead of signing the user in to the site. That's what a service implementing `AdzerCMS\Contracts\Login\LoginListener` is for; it's registered by autoconfiguration. `entered()` gets the login service's key, its `Profile` and the return request, and returns a response or `null` if the sign-in isn't for this module. The first response completes the return: nobody signs in and nothing gets connected.
-
-## Login service
-
-A login service implements `AdzerCMS\Contracts\Login\LoginService`. `authorization()` returns the authorization endpoint with the client id and scope, `pkce: false` for a service without PKCE, `nonce: true` for a service that checks `nonce` in its `id_token`, and any extra query parameters. The core adds `state`, the redirect URI and a one-time secret: `code_challenge` for PKCE, or the `nonce` value as is.
-
-`profile()` receives the return as a `Callback`: the code, `state`, the secret as `code_verifier` or the expected `nonce`, the redirect URI and any query parameter through `parameter()`. The service is called through `Exchange`: if the response isn't 200, contains `error` or doesn't arrive at all, `LoginFailed` is thrown with the reason. The response comes as an `Answer`: `text('user', 'email')` reads a field by a chain of keys, and a missing, empty or non-scalar field gives `null`. `claims()` takes an `id_token` together with the JWKS address, the issuer and the client id, checks the signature with the service's keys, `iss`, `aud` and expiry, and returns the claims as an `Answer`. `Client::basic()` builds the `Authorization` header from the application ID and secret. The module throws its own refusals as `LoginFailed` and in the end returns a `Profile` with the profile id at the service. Set `phoneVerified` or `emailVerified` only when the service vouches for that contact: by its `phone_number_verified` or `email_verified` claim, or when the service binds that contact to the account only after confirming it, like a phone bound by a code. The core finds a record, fills empty contacts and opens a new record only by vouched contacts; an unvouched contact of another record turns the sign-in away. The application ID and secret fields are `AdzerCMS\Contracts\Login\Client::Id->field()` and `Client::Secret->field()` with the core's labels. The service icon is its official logo in the package's `public/icon.svg`.
-
-In the application settings on the service side, register the redirect URI `https://<host>/login/<module key in lower case>/callback`. Sign-in starts at `/login/<module key in lower case>`. A step of the guide gives this address in full: the service takes `AdzerCMS\Contracts\Login\Redirects` in its constructor, and `uri($this)` returns the redirect URI of the site.
-
-## Messenger mini app
-
-A feature module that opens the account inside a messenger implements `AdzerCMS\Contracts\Login\MiniApp`: `service()` returns the key of the messenger's service, the same one its login service and bot use, and `name()` its label. The connected profile counts as a way to sign in, and the profile page lists it. The module checks the launch data itself, marks the session with `AdzerCMS\Core\Session\Embedded::open()` and passes the `Profile` to `AdzerCMS\Core\Login\ConnectedServices`: `enter()` signs in or creates a record, `link()` connects the profile to a record.
-
-In a marked session the Twig function `embedded()` returns `true`, the record menu has no sign-out, and the header and the profile offer no choice of the theme. The scheme of the pages comes from the `theme` cookie, `light` or `dark`, past the choice of the record: the client of the module writes it and sets the colors of the messenger as the variables of `AdzerCMS\Contracts\Ui\ThemeRole` in the style of the root element. If the messenger opened the site in a frame, the session cookie goes out with `SameSite=None` and `Partitioned`; the module allows the frame through `frame-ancestors` of its `ContentSource`.
-
-One bot can open the accounts of several sites: the site of the bot checks the launch data and passes the profile on. On that site a service implements `AdzerCMS\Contracts\Login\ProfileSender`: `site()` returns the origin of the site named by the start parameter of the launch, `https://<host>`, or `null`, and `token()` signs the profile for the address of the mini app on that site. On the other site a service implements `ProfileReceiver`: `profile()` returns the profile of a token issued for the given address, once and before it expires, and `link()` the launch link for the owner of the site, or `null` while the service isn't set up. With a link the bot ID of `telegram-app` is optional. Telegram answers the pages of another domain only after the domain protection of the mini app is switched off in @BotFather.
 
 ## Real-time page updates
 

@@ -128,7 +128,8 @@ final class MiniAppTest extends SchemaTestCase
 
         $page = $this->arrive(self::CABINET);
         self::assertSame(self::CABINET, $page->filter('script[data-telegram-home]')->attr('data-telegram-home'));
-        self::assertCount(0, $page->filter('.account a[href*="logout"]'));
+        self::assertCount(1, $page->filter('.account'));
+        self::assertCount(0, $page->filter('a[href*="logout"]'));
     }
 
     #[Group('ACMS-UI-0038')]

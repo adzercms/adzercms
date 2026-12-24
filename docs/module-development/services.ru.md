@@ -16,7 +16,7 @@
 | отличает людей от роботов | [`CaptchaService`](../../packages/contracts/src/Captcha/CaptchaService.php) | `CoreKind::Captcha` | `CAPTCHA_MODULES` | [`turnstile`](../../packages/turnstile/src) |
 | считает посещения | [`Counter`](../../packages/contracts/src/Analytics/Counter.php) | `CoreKind::Analytics` | `ANALYTICS_MODULES` | [`google-analytics`](../../packages/google-analytics/src) |
 | превращает HTML в PDF | [`Pdf`](../../packages/contracts/src/Ui/Pdf.php) | `CoreKind::Pdf` | `PDF_MODULE` | [`dompdf`](../../packages/dompdf/src) |
-| [пускает людей на сайт](reference.ru.md#сервис-входа) | [`LoginService`](../../packages/contracts/src/Login/LoginService.php) | `CoreKind::Login` | `LOGIN_MODULES` | [`yandex-id`](../../packages/yandex-id/src) |
+| [пускает людей на сайт](sign-in.ru.md) | [`LoginService`](../../packages/contracts/src/Login/LoginService.php) | `CoreKind::Login` | `LOGIN_MODULES` | [`yandex-id`](../../packages/yandex-id/src) |
 | отправляет сообщения от бота | [`BotGateway`](../../packages/contracts/src/Notice/BotGateway.php) | `CoreKind::Bot` | `BOT_MODULES` | [`telegram-bot`](../../packages/telegram-bot/src) |
 | принимает оплату | [`AcquiringService`](../../packages/payments/src/Acquiring/AcquiringService.php) | `PaymentKind::Acquiring` | `PAYMENT_MODULE` | [`yookassa`](../../packages/yookassa/src) |
 | сообщает о деньгах, которые пришли на счёт в банке | [`BankService`](../../packages/invoices/src/BankService.php) | `BankKind::Bank` | `BANK_MODULE` | [`tbank-business`](../../packages/tbank-business/src) |

@@ -10,6 +10,7 @@ use AdzerCMS\Contracts\Ui\Menu;
 use AdzerCMS\Contracts\Ui\MenuItem;
 use AdzerCMS\Contracts\Ui\Tabs;
 use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Session\Embedded;
 use AdzerCMS\Core\Ui\Fragments;
 use AdzerCMS\Core\Ui\PageTabs;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -24,6 +25,7 @@ final readonly class CabinetItems implements Menu
         private PageTabs $pages,
         private Fragments $fragments,
         private Security $security,
+        private Embedded $session,
     ) {
     }
 
@@ -40,7 +42,7 @@ final readonly class CabinetItems implements Menu
         return [
             ...$home ? [new MenuItem('cabinet_account', t('cabinet.menu.home'), 0, icon: 'home')] : [],
             new MenuItem('cabinet_profile', t('cabinet.menu.profile'), 900, ['cabinet_profile'], $record, icon: 'user'),
-            new MenuItem(self::LOGOUT, t('cabinet.menu.logout'), 1000, [], $record),
+            ...$this->session->embedded() ? [] : [new MenuItem(self::LOGOUT, t('cabinet.menu.logout'), 1000, [], $record)],
         ];
     }
 }
