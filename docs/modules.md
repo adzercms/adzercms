@@ -2,22 +2,32 @@
 
 English | [Русский](modules.ru.md)
 
-A module is a Composer package of type `adzercms-module` with a Symfony bundle. Some modules add features to the site, others provide a replaceable part: the admin panel, the customer account area, the theme, sign-in with a service, SMS delivery, a messenger bot, captcha, an analytics counter, an ad platform.
+A module adds a feature to the site, such as a shop, payments or mailings, or replaces a part of it: the admin panel, the customer account area, the theme, SMS delivery. It's a Composer package of type `adzercms-module` with a Symfony bundle.
 
 ## Enable a module
 
-Require the package and add the module name to the environment variable of its kind, next to the names already there: in `.env` on a site under git, in `.env.local` otherwise.
+1. Add the packages to `composer.json` without installing them yet:
 
-```sh
-composer require --no-install acme/shop acme/pigeon
-```
+   ```sh
+   composer require --no-install acme/shop acme/pigeon
+   ```
 
-```dotenv
-MODULES=Shop
-SMS_MODULES=Pigeon
-```
+2. Add the module names to the environment variables. A site under git keeps them in `.env`, any other site in `.env.local`:
 
-The module name is the bundle class name without `Bundle`: for `ShopBundle` it's `Shop`.
+   ```dotenv
+   MODULES=Shop
+   SMS_MODULES=Pigeon
+   ```
+
+   The module name is its bundle class without `Bundle`: `ShopBundle` is `Shop`. Separate several names with commas.
+
+3. Commit the change. The hook installs the packages, builds the site and creates the tables of the modules:
+
+   ```sh
+   git commit -am 'Shop and SMS'
+   ```
+
+   Without git, run `vendor/bin/adzercms-refresh` instead of the commit.
 
 | Variable | What it enables | How many |
 |---|---|---|
@@ -34,47 +44,47 @@ The module name is the bundle class name without `Bundle`: for `ShopBundle` it's
 | `ANALYTICS_MODULES` | analytics counters | several |
 | `ADS_MODULES` | ad platforms | several |
 
-Separate several modules with commas. Feature modules can add their own kinds with their own variables.
+Some modules add variables of their own: `payments` brings `PAYMENT_MODULE`, `realtime` brings `HUB_MODULE`.
 
-Then commit the change. The hook of the commit installs the packages, builds the site with the modules and creates their tables; a site outside git runs `vendor/bin/adzercms-refresh` instead:
+A package that is installed but not listed in a variable doesn't affect the site. If a name is misspelled, or a module yours can't work without isn't enabled, the build stops and shows the available names, and the site keeps working as before.
 
-```sh
-git commit -am 'Shop and SMS'
-```
-
-An installed module that isn't enabled adds nothing: no services, routes, commands or tables. If a module name is unknown, or a module it depends on isn't enabled, the build stops, lists the available names and leaves the site as it was.
-
-Tests and static analysis don't read `.env.local`: a site that keeps the module lists there repeats them in `.env.test`.
+Tests and static analysis don't read `.env.local`. If your modules are listed there, repeat the list in `.env.test`.
 
 ## Enable a module from the admin panel
 
-The Extensions section of the admin panel opens on all packages of the catalog, then a tab for each type the catalog has: modules, integrations, themes, site templates, mini-apps; themes go as cards. The type, the order and the demo link come from the extension catalog of adzercms.com; the `modules.store` setting on the Extensions page of the settings points the site to another catalog with the same format. A package the catalog doesn't list goes after the listed ones by name, typed by its kind: a theme as a theme, a module of another kind as an integration, a feature module as a module.
+The Extensions section shows the catalog of adzercms.com: modules, integrations, themes, site templates and mini-apps. Buttons install, update, remove, enable and disable any of them.
 
-Each package has action buttons: install, update, remove, enable, disable. A button files an operation, and the `adzercms:modules` job applies one operation a minute. The operation keeps its outcome and the error output.
+A button puts an operation in the queue, and the [scheduler](installation.md#scheduler) carries out one operation a minute. The same section shows how the operation ended and what the error was.
 
-- Install, update and remove run Composer on a copy of the site: `rsync` copies the tree, `vendor` goes as hard links, so the operation leaves the processor and the memory of a small hosting plan to the visitors. The site gets the result only if Composer succeeds: the job builds the cache and assets in the copy while the site serves requests, then moves the copy into the site, migrates and switches under one hold. Updating an engine package updates all `adzercms/*` packages together, so every installed one offers the update as soon as any of them, the core included, has a new version
-- Enabling or disabling checks the new module list the way the build does, builds it in a copy of the site without Composer, refreshes the site with it, and only then writes the variable: into `.env` on a site under git, into `.env.local` otherwise. On a site under git a variable set in `.env.local` refuses the operation: move it into `.env`
-- On a site under git the job commits the change of a successful operation, and the hooks of the repository push it as for any commit. A site with uncommitted changes refuses operations and names the files; a commit made while an operation is being prepared refuses it too
-- If a migration, the switch or the commit fails, the site gets its previous packages, files and module list back before it opens; applied migrations stay
-- A version marked verified passed the automated module check of the engine; installing or updating to a version without the mark asks for confirmation
-- Installing a module enables it in the same operation: after Composer the new module list is checked on the copy, and a refused list leaves the site untouched. Installing or enabling a module of a kind with one module replaces the enabled one after a confirmation naming it
-- Removing an enabled module disables it in the same operation; if an enabled module depends on it, the operation refuses before Composer runs
-- The enabled admin panel module has no disable button: enabling another admin panel module replaces it
-- An installed theme that isn't enabled can be previewed. The operation builds the site with this theme next to the live one, without migrations and without touching `.env`; then the preview button opens the site in this theme to you alone, and the bar at the bottom of the page leads back. A site keeps one preview: a new one, a refresh or enabling the theme drops it. A theme with its own migrations has no preview
+- Composer works on a copy of the site, so an installation doesn't get in the way of visitors. The site closes only for a short while, to move the new files and run migrations
+- If an operation fails, the site gets its previous packages and module list back. Migrations that have already run are not rolled back
+- All `adzercms/*` packages are updated together
+- An installed module is enabled at once, a removed one is disabled. A module that another enabled one can't work without can't be removed
+- A site has one admin panel, one account area and one theme. A new module replaces the previous one, and you confirm the replacement first
+- The verified mark is on versions that passed the automated module check. Installing a version without the mark has to be confirmed
+- You can preview an installed theme before enabling it. Only you see the site in it, and the bar at the bottom of the page takes you back. The preview is gone once the site is updated, the theme is enabled or another theme is previewed. A theme with its own migrations can't be previewed
+
+If the site is under git:
+
+- A successful operation ends with a commit
+- Operations don't start while there are uncommitted changes, the admin panel names the files. A commit made during an operation cancels it
+- The module lists have to be in `.env`. If a list is set in `.env.local`, move it, or the operation is refused
+
+A site can also take extensions from another catalog of the same format: `modules.store` on the Extensions page of the settings holds its address. Installed packages the catalog doesn't have are at the end of the list.
 
 ## Add your own module sources
 
-The module sources on the Extensions page of the settings take a private Composer repository by its URL or a module uploaded as a ZIP archive. The catalog picks them up within a minute.
+On the Extensions page of the settings you can add a private Composer repository or upload a module as a ZIP archive. They appear in the catalog within a minute.
 
-- A repository token goes into the credentials dialog of its row. With a login, Composer sends HTTP Basic, without one a Bearer token. The credentials belong to the host: all repositories of one host share them
-- A ZIP archive needs `composer.json` at its root or in its only top-level folder, with the package name and a stable version. A new version of the package is a new archive
-- A package from a ZIP wins over the repositories, and your repositories win over the base ones: the AdzerCMS collection on OPOTOPO, then Packagist
-- The job writes your sources and the base repositories into the `repositories` of `composer.json` under names starting with `adzercms-` before each Composer run
-- The row of the AdzerCMS collection connects your OPOTOPO account: Connect leads to sign-in and consent on OPOTOPO and back, Disconnect revokes the access of the site. While connected, the catalog and Composer reach the OPOTOPO host with the access of the connection instead of the credentials of its rows, so purchased modules install without a token; the job renews the access before Composer runs
+- A repository token is entered in its row. With a login Composer sends HTTP Basic, without one a Bearer token. The token works for all repositories of the same host
+- In the archive, `composer.json` has to be at the root or in the only folder, with the package name and a stable version. To update the module, upload a new archive
+- If several sources have the package, it's taken from the ZIP, then from your repositories, then from the AdzerCMS collection on OPOTOPO and from Packagist
+- Modules bought on OPOTOPO install without a token. Press Connect in the row of the AdzerCMS collection and sign in to your OPOTOPO account; Disconnect revokes the access
+- The site writes the sources to `repositories` of `composer.json` by itself, under names starting with `adzercms-`. Change them in the admin panel: the site overwrites edits made in the file
 
 ## Turn on sign-in, SMS, a bot, captcha or a counter
 
-Such a module works once it's switched on and its credentials are set. Settings are named `<kind>.<module>.<field>`:
+Once enabled, such a module needs the keys of its service. Enter them in the settings of the admin panel or in the console, where a setting is named by the kind, the module and the field:
 
 ```sh
 bin/console adzercms:setting
@@ -82,32 +92,35 @@ bin/console adzercms:setting sms.pigeon.enabled 1
 printf '%s' "$PIGEON_TOKEN" | bin/console adzercms:setting sms.pigeon.token --stdin
 ```
 
-The first command lists all settings. Secrets are accepted only through stdin. Switching a module off keeps its credentials.
+The first command lists all settings. Secrets are accepted only through stdin.
 
-SMS and captcha use the first enabled module in list order. Sign-in services, bots and counters all work when enabled.
-
-Users can disconnect a notification bot without setting a password. If the same service also provides their only sign-in method, they must add another sign-in method first.
-
-An enabled counter brings a cookie notice bar to the bottom of the pages: the counter runs from the first page, the bar names the counter services, links the privacy policy from the `legal.privacy_url` setting and has a single accept button. A visitor opts out of cookies in the browser settings. Administrators and impersonated records get neither the bar nor the counters.
+- The first enabled module in the list sends SMS, and the first one shows captcha. Sign-in services, bots and counters all work
+- A module that is switched off keeps its keys
+- Users disconnect a notification bot without a password. If they sign in only with that service, they have to add another sign-in method first
+- A counter comes with a cookie notice at the bottom of the pages and its accept button. The counter runs from the first page and doesn't wait for the button. The link to the privacy policy comes from the `legal.privacy_url` setting. Administrators, also when signed in as a customer, see neither the notice nor the counters
 
 ## Open the account in Telegram
 
-The `telegram-app` module opens the customer account inside Telegram as a mini app of the site bot. Its settings are the bot ID, the digits of the bot token before the colon, and the switch:
+The `telegram-app` module opens the customer account inside Telegram, in the mini app of your bot.
 
-```sh
-bin/console adzercms:setting telegramapp.bot 1234567890
-bin/console adzercms:setting telegramapp.enabled 1
-```
+1. Set the bot ID and switch the module on. The ID is the digits of the bot token before the colon:
 
-Give the bot the address `https://<host>/telegram-app` in @BotFather: `/mybots`, the bot, Bot Settings, Configure Mini App. The settings page of the module shows the address in full.
+   ```sh
+   bin/console adzercms:setting telegramapp.bot 1234567890
+   bin/console adzercms:setting telegramapp.enabled 1
+   ```
 
-A person whose Telegram is connected gets into the account at once. Another one creates an account, if the site offers registration, or signs in to an own account, and Telegram gets connected to it. The account takes the colors of the person's Telegram theme.
+2. In @BotFather open `/mybots`, choose the bot, then Bot Settings and Configure Mini App. Paste the address `https://<host>/telegram-app`, the settings page of the module shows it in full.
 
-Use a bot of this site alone. Telegram signs the launch data for the bot, not for the address, so two sites with one bot accept the launch data of each other.
+Customers whose Telegram is already connected get into the account at once. Others sign in to their account, or sign up if registration is open, and Telegram gets connected to it. The account takes its colors from the Telegram theme.
+
+Don't connect one bot to two sites. Telegram signs the sign-in data for the bot, not for the address, so one site accepts a sign-in issued for the other.
 
 ## Keep user balances
 
-The `balance` module gives each user a balance: users top it up online and see the history of operations, an administrator credits, charges and corrects it. Online top-ups need the `payments` module and a payment provider: `tbank`, `yookassa` or `bank-transfer`, where an administrator confirms each transfer.
+With the `balance` module every user has a balance. Users top it up online and see the history of operations, an administrator can credit, charge or correct the amount.
+
+Top-ups need the `payments` module and a payment provider: `tbank`, `yookassa` or `bank-transfer`. With the last one the customer transfers the money, and an administrator confirms each transfer.
 
 ```sh
 composer require --no-install adzercms/balance adzercms/yookassa
@@ -118,14 +131,16 @@ MODULES=Payments,Balance
 PAYMENT_MODULE=YooKassa
 ```
 
-- `balance.min_amount`, `balance.presets` and `balance.default_amount` — the minimum top-up, the preset amounts separated by commas and the amount the form offers
-- Users who signed up earlier get their accounts when the database is updated. The account number, for example `u000123`, also works as a login
-- A user with a balance or a debt can't delete their account. A user with operations is archived instead of being deleted
-- Your own module charges a purchase with `AdzerCMS\Balance\Ledger::record()` and a movement kind it declares
+- `balance.min_amount` is the smallest top-up, `balance.presets` the ready amounts separated by commas, `balance.default_amount` the amount already in the form
+- Users who signed up earlier get a balance when the database is updated. The account number, for example `u000123`, also works as a login
+- Users with money left or a debt can't delete their account. An account that has had operations is archived by an administrator
+- To charge money from your own module, declare a kind of operation and call `AdzerCMS\Balance\Ledger::record()`
 
 ## Invoice organizations
 
-The `organizations` module keeps requisites of your organization and of the organizations of users, `invoices` issues invoices to them with acts and reconciliation acts as PDF files. The other modules are optional: `dadata` fills in requisites by INN and BIC, `sber` or `tbank-business` reads the bank statement and marks invoices as paid.
+The `organizations` module keeps the details of your organization and of your customers' organizations. The `invoices` module issues invoices and acts to them as PDF files, reconciliation acts included.
+
+The rest is optional: `dadata` fills in the details by INN and BIC, `sber` or `tbank-business` reads the bank statement and marks invoices as paid.
 
 ```sh
 composer require --no-install adzercms/organizations adzercms/invoices adzercms/dompdf adzercms/dadata adzercms/tbank-business
@@ -138,14 +153,14 @@ DIRECTORY_MODULES=DaData
 BANK_MODULE=TBankBusiness
 ```
 
-- Add your own organization with its bank details, signature and stamp on the settings page of the Organizations module: without an active one the invoice and organization sections stay hidden
-- `invoices.vat_percent`, `invoices.due_days` and `invoices.basis` — the VAT rate, the term of payment in days and the contract the documents refer to
-- The settings pages of DaData and of the bank module list the steps to get their keys
-- The [scheduler](installation.md#scheduler) reads the statement and cancels invoices past their term. An inflow that matches no single invoice waits for an administrator in the invoices section
+- Start with your own organization: on the settings page of the Organizations module fill in the bank details and upload the signature and the stamp. Without it the invoice and organization sections are hidden
+- `invoices.vat_percent` is the VAT rate, `invoices.due_days` the term of payment in days, `invoices.basis` the contract the documents refer to
+- The settings pages of DaData and of the bank module explain step by step how to get the keys
+- The [scheduler](installation.md#scheduler) reads the statement and cancels overdue invoices. If it isn't clear which invoice was paid, the payment waits for an administrator in the invoices section
 
 ## Sell on OPOTOPO
 
-The `opotopo` module turns the catalogs of other modules into seller listings on the [OPOTOPO](https://opotopo.com) marketplace through its Seller API: new items become listings, changed ones are updated, and the listings of items gone from a catalog are archived. A module offers its catalog only when `opotopo` is installed.
+The `opotopo` module publishes the products of the site as listings on the [OPOTOPO](https://opotopo.com) marketplace. A new product becomes a listing, changes are carried over to it, and once the product is gone from the site, the listing is archived.
 
 ```sh
 printf '%s' "$OPOTOPO_KEY" | bin/console adzercms:setting opotopo.key --stdin
@@ -153,12 +168,12 @@ bin/console adzercms:setting opotopo.organization "$OPOTOPO_ORGANIZATION_ID"
 bin/console adzercms:setting opotopo.publish 1
 ```
 
-- `opotopo.key` — a key from the "For developers" section of your OPOTOPO account; the permissions it needs are listed in the [PHP client guide](https://opotopo.com/en/knowledge/developers/klient-na-php) and in the steps on the module's settings page
-- `opotopo.organization` — the seller organization; without it the listings go to the organization of the key, or to its owner for a personal key
-- `opotopo.publish` — sends the listings to publication after every change; switched off, new listings stay drafts
+- `opotopo.key` is a key from the "For developers" section of your OPOTOPO account. The permissions it needs are listed on the settings page of the module and in the [PHP client guide](https://opotopo.com/en/knowledge/developers/klient-na-php)
+- `opotopo.organization` is the organization you sell from. Without it the listings go to the organization of the key, or to its owner for a personal key
+- `opotopo.publish` publishes the listings after every change. Switched off, new listings stay drafts
 
-The [scheduler](installation.md#scheduler) runs the export. Items the marketplace refuses are listed in the job output with the reason and, with the `support` module, in the operators' daily digest until they go through.
+The [scheduler](installation.md#scheduler) exports the products once an hour. If the marketplace refuses a product, the reason is in the job output and, with the `support` module, also in the operators' daily digest.
 
 ## A module for one site
 
-Put it into the `modules/` directory: the project template adds `modules/*` as a path repository, so `composer require` finds the module by its package name.
+Put a module only your site needs into the `modules/` directory. `composer require` finds it there by the package name, no separate repository is needed. [Writing a module](module-development.md) tells how to write one.
