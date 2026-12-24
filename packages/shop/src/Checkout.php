@@ -62,22 +62,19 @@ final readonly class Checkout
      */
     public function form(array $lines, ?User $user, ?InputBag $input = null, array $refusals = []): array
     {
-        $total = Cart::total($lines);
-        $delivery = $this->settings->deliveryPrice();
+        $receipts = $this->receipts($lines);
         $purchase = $this->purchase($user, $lines, $input);
         $offers = $this->ways->offer($purchase);
 
         return [
             'lines' => $lines,
-            'total' => $total,
-            'charged' => null === $delivery ? null : Money::add($total, $delivery),
+            'totals' => $this->totals($lines, $receipts),
             'closed' => $this->closed($lines, $offers),
-            'receipts' => $this->receipts($lines),
+            'receipts' => $receipts,
             'payments' => $offers->payments,
             'unavailable' => $offers->refusals,
             'mailed' => $purchase->handsOver(),
             'points' => $this->settings->points(),
-            'delivery' => $delivery,
             'input' => $input?->all() ?? self::known($user),
             'key' => (null === $input ? null : self::key($input)) ?? Order::newKey(),
             'refusals' => $refusals,
@@ -213,6 +210,20 @@ final readonly class Checkout
     private function receipts(array $lines): array
     {
         return array_any($lines, static fn (CartLine $line): bool => $line->offer->terms->delivered) ? $this->settings->receipts() : [Receipt::None];
+    }
+
+    /**
+     * @param list<CartLine> $lines
+     * @param list<Receipt>  $receipts
+     *
+     * @return array<string, string>
+     */
+    private function totals(array $lines, array $receipts): array
+    {
+        $total = Cart::total($lines);
+        $delivery = \in_array(Receipt::Delivery, $receipts, true) ? $this->settings->deliveryPrice() : null;
+
+        return ['shop.cart.total' => $total] + (null === $delivery ? [] : ['shop.cart.delivery' => $delivery, 'shop.cart.with_delivery' => Money::add($total, $delivery)]);
     }
 
     /**

@@ -25,6 +25,7 @@ use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\OrderEntry;
 use AdzerCMS\Shop\OrderStatus;
 use AdzerCMS\Shop\PickupPoint;
+use AdzerCMS\Shop\Products;
 use AdzerCMS\Shop\Receipt;
 use AdzerCMS\Shop\ShopEvent;
 use AdzerCMS\Shop\ShopSettings;
@@ -125,7 +126,7 @@ final class CheckoutTest extends ShopTestCase
         self::assertInstanceOf(CartLine::class, $line);
 
         $form = $checkout->form([$line], null);
-        self::assertSame('1351.50', $form['total']);
+        self::assertSame(['shop.cart.total' => '1351.50'], $form['totals']);
         $request = Request::create('/', 'POST', ['name' => 'Анна', 'phone' => '89991234567', 'key' => $form['key']]);
         $order = $checkout->take($request, null, [$line]);
         self::assertInstanceOf(Order::class, $order);
@@ -153,6 +154,27 @@ final class CheckoutTest extends ShopTestCase
         $this->post(self::ORDER, ['name' => 'Анна', 'phone' => '89991234567', 'address' => 'Мира, 5, кв. 7']);
         $order = $this->em->getRepository(Order::class)->findOneBy([]) ?? self::fail('the order is taken');
         self::assertSame([Receipt::Delivery, 'Мира, 5, кв. 7', '300.00', '750.50'], [$order->getReceipt(), $order->getAddress(), $order->getDeliveryPrice(), $order->getTotal()]);
+    }
+
+    #[Group('ACMS-SHOP-0178')]
+    public function testItemsOfAnOrderGiveTheirProductsStillShownInTheShop(): void
+    {
+        $this->configure([ShopSettings::PICKUP => '1', ShopSettings::ON_RECEIPT => '1']);
+        $category = $this->category('Тарелки');
+        $plate = $this->product($category, 'Тарелка', '300');
+        $this->fill(1);
+        $this->post('/shop/cart', ['product' => (string) $plate->getId()]);
+        $this->post(self::ORDER, ['name' => 'Анна', 'phone' => '89991234567']);
+        $items = ($this->em->getRepository(Order::class)->findOneBy([]) ?? self::fail('the order is taken'))->getItems();
+        self::assertCount(2, $items);
+
+        $plate = $this->reread($plate);
+        $plate->change($plate->getCategory(), 'Тарелка', null, false);
+        $this->em->flush();
+
+        $products = self::service(Products::class);
+        self::assertSame([$this->mug->getId()], array_keys($products->ofItems($items)));
+        self::assertSame([], $products->ofItems([]));
     }
 
     /** @param array<string, string> $fields */

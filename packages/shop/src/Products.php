@@ -9,6 +9,7 @@ use AdzerCMS\Core\Ui\Table;
 use AdzerCMS\Shop\Catalog\CatalogFilter;
 use AdzerCMS\Shop\Catalog\CatalogFilters;
 use AdzerCMS\Shop\Entity\Category;
+use AdzerCMS\Shop\Entity\OrderItem;
 use AdzerCMS\Shop\Entity\Product;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
@@ -156,6 +157,30 @@ final readonly class Products
     public function first(int $limit): array
     {
         return self::filled(self::placed($this->shown())->setMaxResults($limit))->getResult();
+    }
+
+    /**
+     * @param array<OrderItem> $items
+     *
+     * @return array<int, Product>
+     */
+    #[AsTwigFunction('shop_item_products')]
+    public function ofItems(array $items): array
+    {
+        $ids = [];
+        foreach ($items as $item) {
+            $id = $item->getProduct()?->getId();
+            if (null !== $id) {
+                $ids[$id] = $id;
+            }
+        }
+
+        $products = [];
+        foreach ([] === $ids ? [] : $this->active(array_values($ids)) as $product) {
+            $products[(int) $product->getId()] = $product;
+        }
+
+        return $products;
     }
 
     /**
