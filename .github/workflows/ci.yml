@@ -43,7 +43,7 @@ jobs:
     with:
       runner: ${{ inputs.runner }}
       versions: '["8.4", "8.5"]'
-      packages: ${{ inputs.packages }}
+      packages: ${{ inputs.packages || 'nodejs' }}
 
   static:
     needs: image

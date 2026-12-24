@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
 
 final class PreCommitTest extends TestCase
@@ -155,6 +156,7 @@ final class PreCommitTest extends TestCase
     #[DataProvider('scripts')]
     public function testScriptOfThePagesCommitsOnlyWhenItParses(string $script, bool $passes): void
     {
+        self::assertNotNull((new ExecutableFinder())->find('node'), 'node is not in PATH');
         (new Filesystem())->dumpFile($this->root.'/modules/design/public/banner.js', $script);
         $this->git('add', 'modules/design/public');
 
