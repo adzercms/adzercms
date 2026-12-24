@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Core\Entity;
 
+use AdzerCMS\Core\Notice\Attachment;
 use AdzerCMS\Core\Notice\Letter;
 use AdzerCMS\Core\Notice\Status;
 use AdzerCMS\Core\Repository\NoticeRepository;
@@ -42,6 +43,10 @@ class Notice
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $html = null;
+
+    /** @var list<array{name: string, mime: string, body: string}>|null */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $attachments = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
@@ -112,13 +117,21 @@ class Notice
         $this->status = Status::Deferred;
         $this->subject = $letter->subject;
         $this->html = $letter->html;
+        $this->attachments = [] === $letter->attachments ? null : array_map(static fn (Attachment $attachment): array => [
+            'name' => $attachment->name,
+            'mime' => $attachment->mime,
+            'body' => base64_encode($attachment->body),
+        ], $letter->attachments);
 
         return $this;
     }
 
     public function letter(): Letter
     {
-        return new Letter((string) $this->subject, $this->body, (string) $this->html);
+        return new Letter((string) $this->subject, $this->body, (string) $this->html, array_map(
+            static fn (array $attachment): Attachment => new Attachment($attachment['name'], $attachment['mime'], (string) base64_decode($attachment['body'], true)),
+            $this->attachments ?? [],
+        ));
     }
 
     public function sent(): self
@@ -145,6 +158,7 @@ class Notice
         $this->status = $status;
         $this->subject = null;
         $this->html = null;
+        $this->attachments = null;
 
         return $this;
     }

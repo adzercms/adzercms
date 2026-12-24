@@ -7,7 +7,9 @@ namespace AdzerCMS\Invoices;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Contracts\Ui\Area;
 use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Notice\Attachment;
 use AdzerCMS\Core\Notice\Notifier;
+use AdzerCMS\Core\Setting\Language;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Invoices\Entity\Invoice;
 use AdzerCMS\Invoices\Repository\InvoiceRepository;
@@ -45,6 +47,7 @@ final class Invoices implements ResetInterface
         private readonly InvoiceSettings $settings,
         private readonly Documents $documents,
         private readonly Notifier $notifier,
+        private readonly Language $language,
         private readonly TranslatorInterface $translator,
         private readonly EntityManagerInterface $em,
         private readonly InvoiceSeries $series,
@@ -262,7 +265,10 @@ final class Invoices implements ResetInterface
             $invoice->getUser(),
             $event,
             ['invoice' => $invoice, 'until' => $until],
-            InvoiceEvent::Paid === $event && null === $invoice->getActNumber() ? [] : [$this->documents->attachment($invoice, InvoiceEvent::Paid === $event)],
+            InvoiceEvent::Paid === $event && null === $invoice->getActNumber() ? [] : [$this->language->speak(
+                $invoice->getUser(),
+                fn (): Attachment => $this->documents->attachment($invoice, InvoiceEvent::Paid === $event),
+            )],
             $invoice->getNumber(),
             $day,
         );

@@ -7,6 +7,7 @@ namespace AdzerCMS\Invoices\Tests;
 use AdzerCMS\Contracts\Ui\Area;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Notice\Notifier;
+use AdzerCMS\Core\Setting\Language;
 use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\Delivery;
@@ -37,6 +38,7 @@ use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
@@ -411,7 +413,7 @@ final class InvoiceTest extends SchemaTestCase
     #[Group('ACMS-US-0006')]
     public function testDocumentsAreBuiltAsFiles(): void
     {
-        self::service(LocaleAwareInterface::class, 'translator')->setLocale('ru');
+        self::service(LocaleSwitcher::class)->setLocale('ru');
         $invoices = self::service(Invoices::class);
         $documents = self::service(Documents::class);
         $invoice = $invoices->issue($this->user, $this->payer, $this->seller, '1234.05');
@@ -471,6 +473,18 @@ final class InvoiceTest extends SchemaTestCase
         $invoices->issue($bare, $this->organization($bare, 'Bare LLC', '7712345611'), $this->seller, '100');
 
         self::assertCount(2, self::getMailerMessages(), 'a record without email gets no letter');
+    }
+
+    #[Group('ACMS-INV-0026')]
+    #[Group('ACMS-US-0006')]
+    public function testDocumentOfTheLetterSpeaksTheLanguageOfTheAddressee(): void
+    {
+        $this->configure(self::MAIL);
+        $this->user->setLanguage('ru');
+
+        $invoice = self::service(Invoices::class)->issue($this->user, $this->payer, $this->seller, '999');
+
+        self::assertSame('Счёт '.$invoice->getNumber().'.pdf', $this->letter()->getAttachments()[0]->getFilename());
     }
 
     #[Group('ACMS-INV-0005')]
@@ -533,6 +547,7 @@ final class InvoiceTest extends SchemaTestCase
             self::service(InvoiceSettings::class),
             self::service(Documents::class),
             self::service(Notifier::class),
+            self::service(Language::class),
             self::service(TranslatorInterface::class),
             $this->em,
             self::service(InvoiceSeries::class),

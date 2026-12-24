@@ -10,6 +10,7 @@ use AdzerCMS\Core\Entity\ConnectedService;
 use AdzerCMS\Core\Entity\Notice;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Module\Switches;
+use AdzerCMS\Core\Notice\Attachment;
 use AdzerCMS\Core\Notice\CoreEvent;
 use AdzerCMS\Core\Notice\Journal;
 use AdzerCMS\Core\Notice\MailChannel;
@@ -408,6 +409,25 @@ final class NotifierTest extends SchemaTestCase
         self::assertStringContainsString('Invoice 7 is issued</p>', (string) $email->getHtmlBody());
         self::assertSame([Status::Sent], array_map(static fn (Notice $notice): Status => $notice->getStatus(), $this->journal($user)));
         self::assertSame('', $this->notices(), 'a released letter goes once');
+    }
+
+    #[Group('ACMS-CORE-0119')]
+    #[Group('ACMS-CORE-0131')]
+    public function testDeferredLetterKeepsItsAttachmentsTillItGoes(): void
+    {
+        $clock = self::mockTime(self::NIGHT);
+        $this->configure(self::MAIL + self::QUIET);
+        $user = $this->record('+7 900 111-22-33', 'owner@example.org');
+        $file = "%PDF-\xE2\xE3";
+
+        self::service(Notifier::class)->notifyMail($user, CoreEvent::Message, ['subject' => 'Act', 'text' => 'The act is attached'], [new Attachment('Акт 7.pdf', 'application/pdf', $file)]);
+        $this->em->clear();
+        $clock->sleep(8 * 3600);
+
+        self::assertSame('notices sent: 1, failed: 0', $this->notices());
+        [$sent] = $this->letter()->getAttachments();
+        self::assertSame(['Акт 7.pdf', 'pdf', $file], [$sent->getFilename(), $sent->getMediaSubtype(), $sent->getBody()]);
+        self::assertSame([], $this->journal($user)[0]->letter()->attachments, 'a sent notice drops the files');
     }
 
     #[Group('ACMS-CORE-0131')]
