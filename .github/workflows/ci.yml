@@ -74,7 +74,7 @@ jobs:
             url: mysql://root:adzercms@db:3306/adzercms_test?charset=utf8mb4
             data: /var/lib/mysql
           - image: mariadb:lts
-            health: healthcheck.sh --connect --innodb_initialized
+            health: mariadb-admin ping -h 127.0.0.1 -padzercms
             url: mysql://root:adzercms@db:3306/adzercms_test?charset=utf8mb4
             data: /var/lib/mysql
           - image: postgres:latest
