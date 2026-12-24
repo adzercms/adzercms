@@ -42,7 +42,8 @@
             "title": {
                 "en": "YooKassa",
                 "ru": "ЮKassa"
-            }
+            },
+            "guide": "adzercms/payments"
         },
         "branch-alias": {
             "dev-main": "1.0.x-dev"

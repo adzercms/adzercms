@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace AdzerCMS\Core\Text;
 
 use League\CommonMark\Environment\Environment;
-use League\CommonMark\Environment\EnvironmentInterface;
 use League\CommonMark\Extension\Autolink\AutolinkExtension;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\ExternalLink\ExternalLinkExtension;
@@ -30,11 +29,6 @@ final class Markup
 
     public function __construct(private readonly TextValues $values)
     {
-    }
-
-    public static function environment(): EnvironmentInterface
-    {
-        return self::converter()->getEnvironment();
     }
 
     #[AsTwigFilter('markup', isSafe: ['html'])]

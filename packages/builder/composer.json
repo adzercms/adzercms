@@ -58,7 +58,8 @@
             "title": {
                 "en": "Page builder",
                 "ru": "Конструктор страниц"
-            }
+            },
+            "guide": "adzercms/pages"
         },
         "branch-alias": {
             "dev-main": "1.0.x-dev"

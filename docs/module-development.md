@@ -359,6 +359,7 @@ The site finds these directories itself:
 | `templates/` | Twig templates, `@<Name>` in the code |
 | `translations/` | texts in English and Russian |
 | `public/` | styles, scripts and images. Their address in a template is `asset('bundles/<name>/<file>')`, the name of the module is in lowercase |
+| `docs/` | the guide for the owner of the site: `guide.md` in English, `guide.ru.md` in Russian, screenshots in `images/`. The admin panel opens it by the "Guide" link in the row of the module and on the page of its settings |
 | `tests/` | PHPUnit tests |
 
 Start the names of routes, tables, settings and translation keys with the name of the module, otherwise they may clash with another module.
@@ -373,6 +374,8 @@ The template fills these fields with your answers:
 - `extra.adzercms.bundle`: the class of the bundle. Two modules with the same class name can't work on one site, even if their namespaces differ
 
 Before you publish the module, add up to three categories for the catalog yourself: `"categories": ["commerce", "marketing"]` in `extra.adzercms`. All of them are listed in [`AdzerCMS\Contracts\Module\Category`](../packages/contracts/src/Module/Category.php). A module without a category goes to "Other".
+
+If the guide of another module of yours describes the work of this one, name its package in `extra.adzercms.guide`, for example `"guide": "acme/shop"`. The "Guide" link opens it while that module is on.
 
 ### Dependencies
 

@@ -38,7 +38,8 @@
             "title": {
                 "en": "MTS Marketolog",
                 "ru": "МТС Маркетолог"
-            }
+            },
+            "guide": "adzercms/mailing"
         },
         "branch-alias": {
             "dev-main": "1.0.x-dev"

@@ -38,7 +38,8 @@
             "title": {
                 "en": "Telegram channel",
                 "ru": "Канал Telegram"
-            }
+            },
+            "guide": "adzercms/posts"
         },
         "branch-alias": {
             "dev-main": "1.0.x-dev"

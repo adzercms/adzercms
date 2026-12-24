@@ -36,7 +36,8 @@
             "title": {
                 "en": "Expo",
                 "ru": "Expo"
-            }
+            },
+            "guide": "adzercms/mobile"
         },
         "branch-alias": {
             "dev-main": "1.0.x-dev"

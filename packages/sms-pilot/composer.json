@@ -37,7 +37,8 @@
             "title": {
                 "en": "SMSPilot",
                 "ru": "SMSPilot"
-            }
+            },
+            "guide": "adzercms/mailing"
         },
         "branch-alias": {
             "dev-main": "1.0.x-dev"

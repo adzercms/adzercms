@@ -18,6 +18,10 @@
     {% if row.demo %}<a class="demo" href="{{ row.demo }}" target="_blank" rel="noopener">{{ 'core.extension.demo'|trans }}</a>{% endif %}
 {% endmacro %}
 
+{% macro guide(row) %}
+    {% if row.guide %}<a class="module-guide" href="{{ row.guide }}">{{ 'admin.modules.guide'|trans }}</a>{% endif %}
+{% endmacro %}
+
 {% macro version(row) %}
     {{ row.version ?: blank() }}{% if row.verified %} {{ badge(row.verified) }}{% endif %}
     {% if row.update %}<br><span class="muted">{{ 'admin.modules.update'|trans({version: row.update}) }}</span>{% if row.update_verified %} {{ badge(row.update_verified) }}{% endif %}{% endif %}

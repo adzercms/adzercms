@@ -1,0 +1,7 @@
+{% extends '@Theme/panel.html.twig' %}
+
+{% block title %}{{ guide.title }}{% endblock %}
+
+{% block page %}
+<div class="prose">{{ guide.html|raw }}</div>
+{% endblock %}

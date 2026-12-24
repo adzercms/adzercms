@@ -38,7 +38,8 @@
             "title": {
                 "en": "MAX channel",
                 "ru": "Канал MAX"
-            }
+            },
+            "guide": "adzercms/posts"
         },
         "branch-alias": {
             "dev-main": "1.0.x-dev"

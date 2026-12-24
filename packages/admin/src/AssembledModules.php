@@ -22,19 +22,29 @@ final readonly class AssembledModules
     ) {
     }
 
-    /** @return array<string, array{name: string, title: Localized, kind: Kind, description: Localized, namespace: string, settings: bool}> */
+    /** @return array<string, array{name: string, package: ?string, guide: ?string, title: Localized, kind: Kind, description: Localized, namespace: string, settings: bool}> */
     public function modules(): array
     {
         $configured = $this->settings->modules();
         $registry = Registry::installed();
+        $namespaces = $this->bundles->namespaces();
+        $written = [];
+        foreach (array_keys($namespaces) as $bundle) {
+            $package = $registry->find(Registry::key($bundle))?->package;
+            if (null !== $package && ModuleGuides::written($package)) {
+                $written[$package] = Registry::lowerKey($bundle);
+            }
+        }
 
         $modules = [];
-        foreach ($this->bundles->namespaces() as $bundle => $namespace) {
+        foreach ($namespaces as $bundle => $namespace) {
             $name = Registry::key($bundle);
             $installed = $registry->find($name);
             $key = Registry::lowerKey($bundle);
             $modules[$key] = [
                 'name' => $name,
+                'package' => $installed?->package,
+                'guide' => $written[$installed->package ?? ''] ?? $written[$installed->guide ?? ''] ?? null,
                 'title' => $installed?->title->fallback($name) ?? new Localized($name, []),
                 'kind' => $bundle::kind(),
                 'description' => $installed->description ?? new Localized('', []),

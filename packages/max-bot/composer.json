@@ -39,7 +39,8 @@
             "title": {
                 "en": "MAX bot",
                 "ru": "Бот MAX"
-            }
+            },
+            "guide": "adzercms/mailing"
         },
         "branch-alias": {
             "dev-main": "1.0.x-dev"

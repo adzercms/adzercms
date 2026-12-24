@@ -30,6 +30,7 @@ final readonly class Installed
         public array $develops,
         public Localized $description,
         public Localized $title,
+        public ?string $guide,
     ) {
         $this->kind = $bundle::kind();
         $this->kinds = $bundle::kinds();

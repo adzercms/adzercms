@@ -38,7 +38,8 @@
             "title": {
                 "en": "Telegram bot",
                 "ru": "Бот Telegram"
-            }
+            },
+            "guide": "adzercms/mailing"
         },
         "branch-alias": {
             "dev-main": "1.0.x-dev"

@@ -33,6 +33,7 @@
                             <span class="muted">{{ extension.version(row) }}{{ extension.package(row) }}</span>
                             <span>{{ extension.state(row) }}</span>
                             {{ extension.demo(row) }}
+                            {{ extension.guide(row) }}
                             <div class="offer-actions">{% include '@Theme/_actions.html.twig' with {actions: row.actions} %}</div>
                         </article>
                     {% endfor %}
@@ -50,6 +51,7 @@
                     {{ extension.package(row) }}
                     {{ extension.images(row) }}
                     {% if row.demo %}<br>{{ extension.demo(row) }}{% endif %}
+                    {% if row.guide %}<br>{{ extension.guide(row) }}{% endif %}
                 </td>
                 <td class="{{ table.aside('version') }}">{{ extension.version(row) }}</td>
                 <td class="{{ table.aside('repository') }}">{{ row.repository ?: blank() }}</td>

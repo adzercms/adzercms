@@ -85,7 +85,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/balance",
-                "reference": "c2d5a74b9b209760ba7496f36aa6c36ebb828833"
+                "reference": "298b632e310a10a421491015ca1770ba21db1bfa"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -136,7 +136,8 @@
                     "title": {
                         "en": "User balance",
                         "ru": "Баланс пользователя"
-                    }
+                    },
+                    "guide": "adzercms/payments"
                 },
                 "branch-alias": {
                     "dev-main": "1.0.x-dev"
@@ -169,7 +170,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/bank-transfer",
-                "reference": "7542e41927d8879a066bb5c77b547e2c44c94342"
+                "reference": "b2beff27331932dc623cae6f1688e985ae0cd3a8"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -208,7 +209,8 @@
                     "title": {
                         "en": "Payment by transfer",
                         "ru": "Оплата переводом"
-                    }
+                    },
+                    "guide": "adzercms/payments"
                 },
                 "branch-alias": {
                     "dev-main": "1.0.x-dev"
@@ -241,7 +243,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/builder",
-                "reference": "87466aee7a46c537b7c5fbd5a70442b7e7e94ef4"
+                "reference": "0bf7a73df5fb90998d4bfb8dc16b1317e7710cb0"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -289,7 +291,8 @@
                     "title": {
                         "en": "Page builder",
                         "ru": "Конструктор страниц"
-                    }
+                    },
+                    "guide": "adzercms/pages"
                 },
                 "branch-alias": {
                     "dev-main": "1.0.x-dev"
@@ -464,7 +467,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/centrifugo",
-                "reference": "391f7c44d63960119588ac8e13cebdf86cb9f386"
+                "reference": "a49c5e3f64666a8c47a5e22326e2abf94995ce86"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -490,7 +493,8 @@
                     "title": {
                         "en": "Centrifugo",
                         "ru": "Centrifugo"
-                    }
+                    },
+                    "guide": "adzercms/realtime"
                 },
                 "branch-alias": {
                     "dev-main": "1.0.x-dev"
@@ -694,7 +698,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/dadata",
-                "reference": "0d41f8ee9c99df53cad53bcf7aa7f11cb4d62aa8"
+                "reference": "ce9ccdfb8744e3db256ba4b87509bcd63eb2fc63"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -720,7 +724,8 @@
                     "title": {
                         "en": "DaData",
                         "ru": "DaData"
-                    }
+                    },
+                    "guide": "adzercms/invoices"
                 },
                 "branch-alias": {
                     "dev-main": "1.0.x-dev"
@@ -809,7 +814,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/expo",
-                "reference": "6a888ef2fd5cfde4cd52c0c48958c358bb959930"
+                "reference": "a0378299dcb42d53aff2a152351297df3726d640"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -833,7 +838,8 @@
                     "title": {
                         "en": "Expo",
                         "ru": "Expo"
-                    }
+                    },
+                    "guide": "adzercms/mobile"
                 },
                 "branch-alias": {
                     "dev-main": "1.0.x-dev"
@@ -866,7 +872,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/extensions",
-                "reference": "e2220e156bf6693eb78257a5ac06ad2fd1adbbd3"
+                "reference": "dd0e70581ae51ecd627b23a3f5cbe151aba29d28"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -879,7 +885,6 @@
                 "doctrine/orm": "^3.7",
                 "doctrine/persistence": "^4.2",
                 "ext-mbstring": "*",
-                "league/commonmark": "^2.10",
                 "php": ">=8.4",
                 "symfony/console": "7.4.*",
                 "symfony/dependency-injection": "7.4.*",
@@ -1300,7 +1305,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/max-bot",
-                "reference": "12a4e75d531402bc9867b602c7a2762686b20206"
+                "reference": "59463207933ec08f3a95bfb72455941f7658294d"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1329,7 +1334,8 @@
                     "title": {
                         "en": "MAX bot",
                         "ru": "Бот MAX"
-                    }
+                    },
+                    "guide": "adzercms/mailing"
                 },
                 "branch-alias": {
                     "dev-main": "1.0.x-dev"
@@ -1362,7 +1368,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/max-channel",
-                "reference": "50cb54ba9ab5116ea33c210565dbd749ce4fb864"
+                "reference": "7a42b625892a8d43d954c08322ca27b2042da91f"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1391,7 +1397,8 @@
                     "title": {
                         "en": "MAX channel",
                         "ru": "Канал MAX"
-                    }
+                    },
+                    "guide": "adzercms/posts"
                 },
                 "branch-alias": {
                     "dev-main": "1.0.x-dev"
@@ -1593,7 +1600,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/mts-marketolog",
-                "reference": "f111527b35dbf96ae91ae756efb38879b6e29c73"
+                "reference": "fb47367f57b2f05f865e963e7afde5e2b2857363"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1621,7 +1628,8 @@
                     "title": {
                         "en": "MTS Marketolog",
                         "ru": "МТС Маркетолог"
-                    }
+                    },
+                    "guide": "adzercms/mailing"
                 },
                 "branch-alias": {
                     "dev-main": "1.0.x-dev"
@@ -1737,7 +1745,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/organizations",
-                "reference": "b252c9b14e3c4ea197a9f016b555c3631f95fd5f"
+                "reference": "149245a294e6975d1beea24103e8bab7424419b7"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1783,7 +1791,8 @@
                     "title": {
                         "en": "Organizations",
                         "ru": "Организации"
-                    }
+                    },
+                    "guide": "adzercms/invoices"
                 },
                 "branch-alias": {
                     "dev-main": "1.0.x-dev"
@@ -2171,7 +2180,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/sber",
-                "reference": "a12dcd148c1bd6b41973231bae21d22260ea5247"
+                "reference": "9204b9986292010f9fbb089ce9655d947ea63707"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2210,7 +2219,8 @@
                     "title": {
                         "en": "SberBusiness",
                         "ru": "СберБизнес"
-                    }
+                    },
+                    "guide": "adzercms/invoices"
                 },
                 "branch-alias": {
                     "dev-main": "1.0.x-dev"
@@ -2457,7 +2467,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/sms-pilot",
-                "reference": "98e66c109f16c6f91ce537919b4f18d4ed7742f5"
+                "reference": "d3183a95534c6e5fd7f413508978fabeb1a17d13"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2484,7 +2494,8 @@
                     "title": {
                         "en": "SMSPilot",
                         "ru": "SMSPilot"
-                    }
+                    },
+                    "guide": "adzercms/mailing"
                 },
                 "branch-alias": {
                     "dev-main": "1.0.x-dev"
@@ -2517,7 +2528,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/stock",
-                "reference": "7650a88aac4086bc526f66ea7200dfdcebee8f09"
+                "reference": "6f5bcb3e3cb178d0c8e5d58c3bc82afbb50dc677"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2548,7 +2559,8 @@
                     "title": {
                         "en": "Shop stock",
                         "ru": "Остатки магазина"
-                    }
+                    },
+                    "guide": "adzercms/shop"
                 },
                 "branch-alias": {
                     "dev-main": "1.0.x-dev"
@@ -2661,7 +2673,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/tbank",
-                "reference": "c238640d141a0b4fc8d43b46f75e4ba0dfe8a8bc"
+                "reference": "678fa91a3eb9b1d5351a595cef0d463228b7db59"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2690,7 +2702,8 @@
                     "title": {
                         "en": "T-Bank",
                         "ru": "Т-Банк"
-                    }
+                    },
+                    "guide": "adzercms/payments"
                 },
                 "branch-alias": {
                     "dev-main": "1.0.x-dev"
@@ -2724,7 +2737,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/tbank-business",
-                "reference": "53fb4fd6a9cd55a657b97c31d7cbcc9c6aef1b4a"
+                "reference": "1648e90a30d7b83a5d676355b1d886e5ee60723a"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2755,7 +2768,8 @@
                     "title": {
                         "en": "T-Business",
                         "ru": "Т-Бизнес"
-                    }
+                    },
+                    "guide": "adzercms/invoices"
                 },
                 "branch-alias": {
                     "dev-main": "1.0.x-dev"
@@ -2919,7 +2933,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/telegram-bot",
-                "reference": "759b6a6d9e5dc3dbf47ae06f290865990b0b0833"
+                "reference": "7ca456730f8c80ec5971e71c9f1081fb7e769fc7"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2947,7 +2961,8 @@
                     "title": {
                         "en": "Telegram bot",
                         "ru": "Бот Telegram"
-                    }
+                    },
+                    "guide": "adzercms/mailing"
                 },
                 "branch-alias": {
                     "dev-main": "1.0.x-dev"
@@ -2980,7 +2995,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/telegram-channel",
-                "reference": "8cd187babcb9131695c10dca841af767d8c0fe7c"
+                "reference": "fc13e84c5ad71f52713178035db039245a45abc1"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -3009,7 +3024,8 @@
                     "title": {
                         "en": "Telegram channel",
                         "ru": "Канал Telegram"
-                    }
+                    },
+                    "guide": "adzercms/posts"
                 },
                 "branch-alias": {
                     "dev-main": "1.0.x-dev"
@@ -3159,7 +3175,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/vk-community",
-                "reference": "e8eb3f92402a990c876cddebaacaa4c3650075e4"
+                "reference": "069b561d4d6e0bc33b4704dd5c24138b01183b07"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -3187,7 +3203,8 @@
                     "title": {
                         "en": "VK community",
                         "ru": "Сообщество ВКонтакте"
-                    }
+                    },
+                    "guide": "adzercms/posts"
                 },
                 "branch-alias": {
                     "dev-main": "1.0.x-dev"
@@ -3397,7 +3414,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/yookassa",
-                "reference": "e5cd15d99aa621eb46b701d7a31b914aae0fe54c"
+                "reference": "2999c0f2039adb603fdeb01306fccb65b3090a41"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -3429,7 +3446,8 @@
                     "title": {
                         "en": "YooKassa",
                         "ru": "ЮKassa"
-                    }
+                    },
+                    "guide": "adzercms/payments"
                 },
                 "branch-alias": {
                     "dev-main": "1.0.x-dev"

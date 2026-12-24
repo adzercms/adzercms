@@ -40,7 +40,8 @@
             "title": {
                 "en": "T-Bank",
                 "ru": "Т-Банк"
-            }
+            },
+            "guide": "adzercms/payments"
         },
         "branch-alias": {
             "dev-main": "1.0.x-dev"

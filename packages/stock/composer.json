@@ -41,7 +41,8 @@
             "title": {
                 "en": "Shop stock",
                 "ru": "Остатки магазина"
-            }
+            },
+            "guide": "adzercms/shop"
         },
         "branch-alias": {
             "dev-main": "1.0.x-dev"

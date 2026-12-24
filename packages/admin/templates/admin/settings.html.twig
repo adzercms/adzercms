@@ -12,6 +12,8 @@
 
     <div class="subnav-page">
         <h2>{{ label|trans }}</h2>
+        {% import '@Admin/admin/_extension.html.twig' as extension %}
+        {% if manual %}<p>{{ extension.guide({guide: manual}) }}</p>{% endif %}
 
         {% if zones %}{% include '@Theme/_tabs.html.twig' with {tabs: zones} only %}{% endif %}
 

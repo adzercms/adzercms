@@ -49,7 +49,8 @@
             "title": {
                 "en": "Payment by transfer",
                 "ru": "Оплата переводом"
-            }
+            },
+            "guide": "adzercms/payments"
         },
         "branch-alias": {
             "dev-main": "1.0.x-dev"

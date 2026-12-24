@@ -91,6 +91,12 @@
         <target>Нет модулей</target>
       </segment>
     </unit>
+    <unit id="admin.modules.guide">
+      <segment>
+        <source>admin.modules.guide</source>
+        <target>Инструкция</target>
+      </segment>
+    </unit>
     <unit id="admin.modules.name">
       <segment>
         <source>admin.modules.name</source>

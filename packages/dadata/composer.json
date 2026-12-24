@@ -36,7 +36,8 @@
             "title": {
                 "en": "DaData",
                 "ru": "DaData"
-            }
+            },
+            "guide": "adzercms/invoices"
         },
         "branch-alias": {
             "dev-main": "1.0.x-dev"

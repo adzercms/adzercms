@@ -8,6 +8,7 @@ use AdzerCMS\Contracts\Module\CoreKind;
 use AdzerCMS\Contracts\Module\Kind;
 use AdzerCMS\Contracts\Module\Module;
 use AdzerCMS\Core\Composer\Localized;
+use AdzerCMS\Core\Composer\Package;
 use Composer\InstalledVersions;
 
 final class Registry
@@ -178,6 +179,7 @@ final class Registry
             array_values(array_intersect($packages, $developed)),
             Localized::description($manifest),
             Localized::title($manifest),
+            Package::text($manifest['extra']['adzercms']['guide'] ?? null),
         );
     }
 

@@ -176,6 +176,7 @@ final class ModuleController extends AbstractController
                 'description' => $row->package->description->trans($translator),
                 'link' => $row->package->homepage ?? $row->package->source,
                 'demo' => $row->demo,
+                'guide' => null === ($module['guide'] ?? null) ? null : $this->generateUrl(GuideController::PAGE, ['key' => $module['guide']]),
                 'images' => $this->imageLinks($row),
                 'card' => null === $module ? null : $this->generateUrl('admin_module', ['key' => $key]),
                 'version' => (string) ($row->installed ?? $row->version),
@@ -234,6 +235,7 @@ final class ModuleController extends AbstractController
             'key' => $key,
             'schema' => $this->assembled->schema($module['namespace']),
             'demo' => $row?->demo,
+            'guide' => null === $module['guide'] ? null : $this->generateUrl(GuideController::PAGE, ['key' => $module['guide']]),
             'images' => null === $row ? [] : $this->imageLinks($row),
         ]);
     }

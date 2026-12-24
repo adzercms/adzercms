@@ -61,7 +61,8 @@
             "title": {
                 "en": "User balance",
                 "ru": "Баланс пользователя"
-            }
+            },
+            "guide": "adzercms/payments"
         },
         "branch-alias": {
             "dev-main": "1.0.x-dev"

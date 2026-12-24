@@ -37,7 +37,8 @@
             "title": {
                 "en": "VK community",
                 "ru": "Сообщество ВКонтакте"
-            }
+            },
+            "guide": "adzercms/posts"
         },
         "branch-alias": {
             "dev-main": "1.0.x-dev"

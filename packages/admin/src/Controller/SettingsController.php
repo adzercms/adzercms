@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Admin\Controller;
 
+use AdzerCMS\Admin\ModuleGuides;
 use AdzerCMS\Admin\SettingForm;
 use AdzerCMS\Admin\SettingPages;
 use AdzerCMS\Contracts\Setting\Field;
@@ -39,6 +40,7 @@ final class SettingsController extends AbstractController
         private readonly SettingForm $form,
         private readonly Channels $channels,
         private readonly ZoneTabs $zones,
+        private readonly ModuleGuides $guides,
     ) {
     }
 
@@ -58,7 +60,7 @@ final class SettingsController extends AbstractController
         $fields = $this->catalog->modules()[$key] ?? throw $this->createNotFoundException();
         $title = $this->pages->title($key) ?? throw $this->createNotFoundException();
 
-        return $this->page($request, $fields, $title, $this->pages->guide($key), $this->pages->menu(null, $key), SettingPages::MODULE_ROUTE, ['key' => $key], Fragment::ADMIN_SETTINGS_MODULE.$key);
+        return $this->page($request, $fields, $title, $this->pages->guide($key), $this->pages->menu(null, $key), SettingPages::MODULE_ROUTE, ['key' => $key], Fragment::ADMIN_SETTINGS_MODULE.$key, $this->guides->link($key));
     }
 
     #[Route('/credentials/{key}', name: 'admin_settings_credentials', methods: ['GET', 'POST'])]
@@ -124,7 +126,7 @@ final class SettingsController extends AbstractController
      * @param list<mixed>                 $menu
      * @param array<string, string>       $params
      */
-    private function page(Request $request, array $fields, TranslatableInterface $label, array $guide, array $menu, string $route, array $params, string $place): Response
+    private function page(Request $request, array $fields, TranslatableInterface $label, array $guide, array $menu, string $route, array $params, string $place, ?string $manual = null): Response
     {
         $zone = $this->zones->chosen();
         $zones = array_any($fields, static fn (Field $field): bool => $field->zoned) ? $this->zones->tabs($route, $params) : [];
@@ -156,6 +158,7 @@ final class SettingsController extends AbstractController
         return $this->render('@Admin/admin/settings.html.twig', [
             'menu' => $menu,
             'label' => $label,
+            'manual' => $manual,
             'zones' => $zones,
             'guide' => null === $zone ? $guide : [],
             'stored' => $this->form->stored($record, SettingForm::own($fields)),

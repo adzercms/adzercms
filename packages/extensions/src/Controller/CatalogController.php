@@ -10,12 +10,12 @@ use AdzerCMS\Core\Http\ImmutableFileResponse;
 use AdzerCMS\Core\Seo\Breadcrumbs;
 use AdzerCMS\Core\Setting\Language;
 use AdzerCMS\Core\Site\Hosts;
+use AdzerCMS\Core\Text\Document;
 use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Core\Ui\Table;
 use AdzerCMS\Extensions\Entity\Extension;
 use AdzerCMS\Extensions\ExtensionImages;
 use AdzerCMS\Extensions\ExtensionPrice;
-use AdzerCMS\Extensions\Guide;
 use AdzerCMS\Extensions\Repository\ExtensionRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -33,6 +33,8 @@ final class CatalogController extends AbstractController
     public const PAGE = 'extensions';
     public const GUIDE = 'extensions_publishing';
     public const IMAGE = 'extensions_image';
+
+    private const string GUIDE_PAGE = __DIR__.'/../../docs/publishing';
 
     public function __construct(
         private readonly ExtensionRepository $extensions,
@@ -62,7 +64,7 @@ final class CatalogController extends AbstractController
     #[Route('/extensions/publishing', name: self::GUIDE, methods: ['GET'], defaults: [Hosts::ROLE => Hosts::SITE, Language::VISITOR => true])]
     public function guide(Request $request): Response
     {
-        $guide = Guide::read($request->getLocale());
+        $guide = Document::read(self::GUIDE_PAGE, $request->getLocale()) ?? throw $this->createNotFoundException();
 
         return $this->render('@Extensions/guide.html.twig', [
             'guide' => $guide,
