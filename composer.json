@@ -1,7 +1,7 @@
 {
     "name": "adzercms/engine",
     "type": "project",
-    "description": "Free open-source engine on Symfony for websites, online shops and customer accounts",
+    "description": "Free CMS on PHP and Symfony for company websites, online shops and account areas with orders, invoices and support",
     "license": "MIT",
     "minimum-stability": "stable",
     "prefer-stable": true,

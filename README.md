@@ -4,13 +4,13 @@
 
 English | [Русский](README.ru.md)
 
-A PHP and Symfony engine for websites, online shops and customer accounts. Free, under the MIT license.
+AdzerCMS is a free CMS on PHP and Symfony. Use it to make a company website, an online shop or an account area where customers see their orders, invoices and balance and write to support.
 
-An AdzerCMS site is a Symfony application put together from Composer packages. The core holds users, sign-in, settings and notifications; pages, the shop, payments and the rest are installed as separate packages. If you don't need the shop, don't install its package, and the project will have neither its code nor its tables.
+A site is put together from modules. A company that needs pages and request forms can do with `pages` and `leads`, a shop will need `shop` and a payment module. Each module is a Composer package. If there isn't one that fits, you can [write your own](docs/module-development.md).
 
-There is no version 1.0 yet. Until then the interfaces for modules may change, and you may have to fix your own module after an update.
+Version 1.0 isn't out yet. Until it is, you may have to fix the modules you wrote yourself after updating the CMS.
 
-You can open sites built with the engine on [adzercms.com](https://adzercms.com), the extension catalog is there too.
+Sample sites and the catalog of modules and themes are on [adzercms.com](https://adzercms.com).
 
 ## New site
 
@@ -18,7 +18,7 @@ You can open sites built with the engine on [adzercms.com](https://adzercms.com)
 composer create-project adzercms/skeleton my-site --stability=dev
 ```
 
-The command creates a project with the core, the admin panel, the customer account area and a theme. [Installation](docs/installation.md) shows step by step how to connect a database, create an administrator and set up the web server.
+You get a project with an admin panel, a customer account area and the default theme. Next, connect a database, create an administrator and set up the web server: [installation step by step](docs/installation.md).
 
 ## Requirements
 
@@ -26,53 +26,54 @@ The command creates a project with the core, the admin panel, the customer accou
 - Composer 2
 - PostgreSQL, MySQL or MariaDB
 
-A site works without the rest, but with `imagick` it processes uploaded photos, it can keep sessions in Valkey or Redis, and with the [GeoLite2-City](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data) database it shows the city an account was signed in from.
+Optional:
 
-## What works without modules
+- the `imagick` extension for uploaded photos
+- Valkey or Redis to keep sessions
+- the [GeoLite2-City](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data) database to show the city an account was signed in from
 
-- Sign-up and sign-in with email or phone. Users confirm the email and the phone by a code or a link and recover a forgotten password themselves.
-- A list of open sessions: the device and the city of each sign-in. Any of them can be ended.
-- An administrator can sign in to the site as a user.
-- Settings in the admin panel and in the console. Keys and passwords of external services are stored encrypted in the database.
-- Notifications. They aren't sent during quiet hours, everything sent is logged, and bounced emails are tracked.
-- Installing, updating and disabling modules from the admin panel.
-- Sitemap, meta tags and structured data for search engines.
-- English and Russian interface. Site texts are edited in the admin panel.
+## What every site has
 
-The admin panel, the customer account area and the theme are modules too, and you can put your own in place of any of them.
+Customers sign up and sign in with email or phone and recover a forgotten password themselves. In the account they see the devices they are signed in on and can sign out on any of them.
+
+Administrators manage users, change settings and site texts, install and update modules. They can sign in as a customer and see that customer's account.
+
+The site sends notifications and keeps a log of them, and sends nothing during quiet hours. It creates the sitemap, meta tags and structured data for search engines by itself. The interface is in English and Russian.
+
+You can use your own admin panel, account area and theme instead of the default ones.
 
 ## Modules
 
 | What it adds | Packages |
 |---|---|
-| Pages made of blocks and a visual editor for them | `pages`, `builder` |
-| A site builder for users: everyone builds a site of their own in the account, approved ones get into the template catalog | `builder-projects` |
-| A request form on any page, in the admin panel a request has a stage, a manager and a deadline | `leads` |
+| Pages put together from blocks and a visual editor for them | `pages`, `builder` |
+| A request form on any page. In the admin panel a request has a stage, a manager and a deadline | `leads` |
 | Online shop: products with photos and variants, a cart, delivery and pickup | `shop` |
-| Product stock: nobody can order more than there is, a product that ran out is marked | `stock` |
-| Online payments through T-Bank and YooKassa, payment by transfer | `payments`, `tbank`, `yookassa`, `bank-transfer` |
-| Customer balance: online top-ups and operation history | `balance` |
-| Invoices and acts for companies: company details are found by INN, payments are marked from the bank statement | `organizations`, `invoices`, `dadata`, `sber`, `tbank-business` |
+| Product stock: nobody can order more than there is | `stock` |
+| Payment on the site through T-Bank and YooKassa or by bank transfer | `payments`, `tbank`, `yookassa`, `bank-transfer` |
+| A balance customers top up online and its operation history | `balance` |
+| Invoices and acts for companies. Company details are found by INN, payments are marked from the bank statement | `organizations`, `invoices`, `dadata`, `sber`, `tbank-business` |
 | Sign-in with VK ID, Yandex ID, Sber ID and Telegram | `vk-id`, `yandex-id`, `sber-id`, `telegram` |
-| Customer account in Telegram, as a mini app of the bot | `telegram-app` |
-| SMS through SMSPilot and MTS Marketolog | `sms-pilot`, `mts-marketolog` |
-| Notifications from a bot in Telegram and MAX | `telegram-bot`, `max-bot` |
-| Mailing to chosen users by email, SMS and bots | `mailing` |
+| Customer account in a Telegram mini app | `telegram-app` |
 | Support requests with files and a knowledge base | `support` |
-| Captcha: Yandex SmartCaptcha, Cloudflare Turnstile or hCaptcha | `smart-captcha`, `turnstile`, `hcaptcha` |
-| Yandex Metrica and Google Analytics | `yandex-metrika`, `google-analytics` |
-| Parts of a page update as soon as the data changes, without reloading | `realtime`, `centrifugo` |
+| Mailing to chosen users by email, SMS and bots | `mailing` |
+| Notifications from a bot in Telegram and MAX | `telegram-bot`, `max-bot` |
+| Sending SMS through SMSPilot and MTS Marketolog | `sms-pilot`, `mts-marketolog` |
+| Yandex SmartCaptcha, Cloudflare Turnstile or hCaptcha | `smart-captcha`, `turnstile`, `hcaptcha` |
+| Yandex Metrica and Google Analytics counters | `yandex-metrika`, `google-analytics` |
+| Data on an open page updates without reloading | `realtime`, `centrifugo` |
 | API for a mobile app and push notifications | `mobile`, `expo` |
 | PDF documents | `dompdf` |
-| Public extension catalog | `extensions` |
-| Publishing the site catalog as listings on OPOTOPO | `opotopo` |
+| A builder where users make sites of their own | `builder-projects` |
+| A catalog of modules and themes like the one on adzercms.com | `extensions` |
+| Publishing the products of the site as listings on OPOTOPO | `opotopo` |
 
-The package `adzercms/<name>` is in `packages/<name>`. The same directory has the packages that aren't feature modules:
+The package `adzercms/<name>` is in the directory `packages/<name>`. Besides the modules of the table, there are:
 
-- `core` and `contracts` — the core and the interfaces modules depend on
+- `core` and `contracts` — the core and the interfaces for modules
 - `admin`, `cabinet`, `theme` — the default admin panel, customer account area and theme
-- `skeleton` and `module-skeleton` — starting points for a site and a module
-- `morphology` and `morphology-ru` — Russian word forms: the pymorphy3 analyzer rewritten in PHP and the OpenCorpora dictionary
+- `skeleton` and `module-skeleton` — templates of a new site and a new module
+- `morphology` and `morphology-ru` — Russian word forms: pymorphy3 rewritten in PHP and the OpenCorpora dictionary
 
 ## Documentation
 
@@ -85,7 +86,11 @@ The package `adzercms/<name>` is in `packages/<name>`. The same directory has th
 
 ## Contributing
 
-Report bugs in the issues of this repository and send pull requests here: the repositories of single packages are read-only. The rules are in [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and [SECURITY.md](SECURITY.md) explains how to report a vulnerability. [CHANGELOG.md](CHANGELOG.md) lists what has changed.
+Found a bug? Open an [issue](https://github.com/adzercms/adzercms/issues). Send pull requests here too: the repositories of single packages are read-only copies. Read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) first.
+
+Don't write about vulnerabilities in issues, there is a private form for them: [SECURITY.md](SECURITY.md).
+
+Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
