@@ -32,13 +32,15 @@ class LedgerEntryRepository extends ServiceEntityRepository
             ->getOneOrNullResult();
     }
 
-    public function lastPayment(User $user, ?LedgerEntry $except = null): ?\DateTimeImmutable
+    public function lastPayment(User $user, string $currency, ?LedgerEntry $except = null): ?\DateTimeImmutable
     {
         $builder = $this->createQueryBuilder('e')
             ->select('MAX(e.occurredAt)')
             ->where('e.user = :user')
+            ->andWhere('e.currency = :currency')
             ->andWhere('e.kind = :kind')
             ->setParameter('user', $user)
+            ->setParameter('currency', $currency)
             ->setParameter('kind', EntryKind::Payment->key());
 
         if (null !== $except) {
@@ -46,6 +48,27 @@ class LedgerEntryRepository extends ServiceEntityRepository
         }
 
         return self::moment($builder->getQuery()->getSingleScalarResult());
+    }
+
+    /**
+     * @param list<int> $payments
+     *
+     * @return array<int, LedgerEntry>
+     */
+    public function credits(array $payments): array
+    {
+        $credits = [];
+        foreach ([] === $payments ? [] : $this->createQueryBuilder('e')
+            ->addSelect('p')
+            ->join('e.payment', 'p')
+            ->where('p.id IN (:payments)')
+            ->setParameter('payments', $payments)
+            ->getQuery()
+            ->getResult() as $entry) {
+            $credits[(int) $entry->getPayment()?->getId()] = $entry;
+        }
+
+        return $credits;
     }
 
     /** @return list<LedgerEntry> */
@@ -57,7 +80,7 @@ class LedgerEntryRepository extends ServiceEntityRepository
             ->join('e.user', 'u')
             ->where('p.advance = true')
             ->andWhere('e.occurredAt < :until')
-            ->andWhere('e.amount > (SELECT COALESCE(SUM(c.amount), 0) FROM '.Closing::class.' c WHERE c.payment = p AND c.returnedAt IS NULL)')
+            ->andWhere('p.amount > (SELECT COALESCE(SUM(c.amount), 0) FROM '.Closing::class.' c WHERE c.payment = p AND c.returnedAt IS NULL)')
             ->andWhere('NOT EXISTS (SELECT n.id FROM '.Closing::class.' n WHERE n.payment = p AND n.series = :series AND n.number = :number)')
             ->setParameter('until', $until)
             ->setParameter('series', $series)

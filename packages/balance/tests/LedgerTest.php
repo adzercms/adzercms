@@ -14,6 +14,8 @@ use AdzerCMS\Balance\EntryKinds;
 use AdzerCMS\Balance\Kinds;
 use AdzerCMS\Balance\Ledger;
 use AdzerCMS\Balance\Migrations\Version20261016232000;
+use AdzerCMS\Balance\Migrations\Version20261221231000;
+use AdzerCMS\Balance\Migrations\Version20261226235000;
 use AdzerCMS\Balance\Numbering;
 use AdzerCMS\Balance\Realtime\LiveBalances;
 use AdzerCMS\Balance\Repository\LedgerEntryRepository;
@@ -22,6 +24,7 @@ use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\SchemaTestCase;
+use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Realtime\Tests\Heralded;
 use Doctrine\Migrations\DependencyFactory;
 use Doctrine\Migrations\Version\Direction;
@@ -82,10 +85,13 @@ final class LedgerTest extends SchemaTestCase
         $connection->rollBack();
         try {
             $ids = [(int) $this->record('79990000010')->getId(), (int) $this->record('79990000011')->getId()];
-            $connection->executeStatement('DROP TABLE ledger_entry');
-            $connection->executeStatement('DROP TABLE balance_account');
-            self::service(DependencyFactory::class, 'doctrine.migrations.dependency_factory')
-                ->getMetadataStorage()->complete(new ExecutionResult(new Version(Version20261016232000::class), Direction::DOWN));
+            foreach (['ledger_entry', 'account_balance', 'balance_account'] as $table) {
+                $connection->executeStatement('DROP TABLE '.$table);
+            }
+            $applied = self::service(DependencyFactory::class, 'doctrine.migrations.dependency_factory')->getMetadataStorage();
+            foreach ([Version20261016232000::class, Version20261221231000::class, Version20261226235000::class] as $version) {
+                $applied->complete(new ExecutionResult(new Version($version), Direction::DOWN));
+            }
 
             $migrate = self::command('doctrine:migrations:migrate');
             $migrate->execute([], ['interactive' => false]);
@@ -107,18 +113,41 @@ final class LedgerTest extends SchemaTestCase
     {
         $user = $this->record('79990000010');
         $this->fund($user, '100.00');
-        $this->em->getConnection()->update('balance_account', ['balance' => '150.00'], ['user_id' => $user->getId()]);
+        $this->em->getConnection()->update('account_balance', ['amount' => '150.00'], ['user_id' => $user->getId()]);
 
         $entry = self::service(Ledger::class)->record($user, EntryKind::Adjustment, '-30', 'Delivery', new \DateTimeImmutable('2026-08-10 10:00'));
 
         self::assertSame('120.00', $this->account($user)->getBalance(), 'a movement of a parallel request is kept');
         self::assertSame(['-30.00', 'adjustment', false], [$entry->getAmount(), $entry->getKind(), $entry->isManual()]);
 
-        $this->em->getConnection()->update('balance_account', ['balance' => '200.00'], ['user_id' => $user->getId()]);
+        $this->em->getConnection()->update('account_balance', ['amount' => '200.00'], ['user_id' => $user->getId()]);
         self::service(Ledger::class)->append($entry, '-5', 'Packing');
 
         $entry = $this->reread($entry);
         self::assertSame(['-35.00', 'Delivery; Packing', '195.00'], [$entry->getAmount(), $entry->getDescription(), $this->account($user)->getBalance()]);
+    }
+
+    #[Group('ACMS-BAL-0012')]
+    #[Group('ACMS-BAL-0018')]
+    public function testMovementsOfACurrencyKeepTheirOwnBalance(): void
+    {
+        $user = $this->record('79990000010');
+        $ledger = self::service(Ledger::class);
+        $monday = new \DateTimeImmutable('2026-08-10 10:00');
+        $friday = new \DateTimeImmutable('2026-08-14 10:00');
+
+        $ledger->operator($user, EntryKind::Payment, '100', 'Cash', $monday);
+        $dollars = $ledger->operator($user, EntryKind::Payment, '15.50', 'Cash', $friday, 'USD');
+        $this->em->clear();
+        $account = self::service(BalanceAccounts::class)->of($this->em->find(User::class, $user->getId()) ?? self::fail('the user is gone'));
+
+        self::assertSame(['100.00', '15.50', '0.00'], [$account->getBalance(), $account->getBalance('USD'), $account->getBalance('EUR')]);
+        self::assertSame(['RUB' => '100.00', 'USD' => '15.50'], $account->getBalances());
+        self::assertEquals([$monday, $friday, null], [$account->getLastPaymentAt(), $account->getLastPaymentAt('USD'), $account->getLastPaymentAt('EUR')]);
+
+        self::assertNull($ledger->withdraw($this->reread($dollars)));
+        self::assertSame(['RUB' => '100.00'], $account->getBalances());
+        self::assertNull($account->getLastPaymentAt('USD'));
     }
 
     #[Group('ACMS-BAL-0003')]
@@ -143,7 +172,7 @@ final class LedgerTest extends SchemaTestCase
     public function testCarryoverExplainsTheBalanceWithoutMovingIt(): void
     {
         $user = $this->record('79990000010');
-        $this->em->getConnection()->update('balance_account', ['balance' => '70.00'], ['user_id' => $user->getId()]);
+        $this->em->getConnection()->insert('account_balance', ['user_id' => $user->getId(), 'currency' => Money::CURRENCY, 'amount' => '70.00']);
 
         $entry = self::service(Ledger::class)->carryover($user, '70', 'Balance before the ledger', new \DateTimeImmutable('2026-08-10 10:00'));
 

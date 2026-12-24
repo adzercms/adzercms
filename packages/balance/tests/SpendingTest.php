@@ -6,6 +6,7 @@ namespace AdzerCMS\Balance\Tests;
 
 use AdzerCMS\Balance\BalanceAccounts;
 use AdzerCMS\Balance\BalanceAdjusted;
+use AdzerCMS\Balance\EntryKind;
 use AdzerCMS\Balance\Ledger;
 use AdzerCMS\Balance\Reserve;
 use AdzerCMS\Balance\Spending;
@@ -33,6 +34,7 @@ final class SpendingTest extends SchemaTestCase
     #[Group('ACMS-BAL-0006')]
     #[Group('ACMS-BAL-0013')]
     #[Group('ACMS-BAL-0014')]
+    #[Group('ACMS-BAL-0018')]
     public function testModuleSpendsOnlyWhatOthersLeaveFreeAndReturnsIt(): void
     {
         $user = $this->record('79990000010');
@@ -43,13 +45,14 @@ final class SpendingTest extends SchemaTestCase
             $this->levels[] = $this->em->getConnection()->getTransactionNestingLevel();
         });
         $spending = new Spending($this->em, self::service(Ledger::class), self::service(BalanceAccounts::class), $events, [new class implements Reserve {
-            public function heldOf(User $user): string
+            public function heldOf(User $user, string $currency): string
             {
-                return '30.00';
+                return Money::CURRENCY === $currency ? '30.00' : '0.00';
             }
         }]);
 
         self::assertSame('70.00', $spending->available($user));
+
         $refusal = $spending->spend($user, PurchaseKind::Purchase, '80', static fn (): Subject => self::fail('a refused purchase leaves no record of the module'));
         self::assertSame(self::phrase(t('balance.refusal.short', ['sum' => Money::precise('10')])), self::reason($refusal));
         self::assertCount(0, $this->levels);
@@ -62,5 +65,12 @@ final class SpendingTest extends SchemaTestCase
         $spending->refund($user, PurchaseKind::Purchase, '70', static fn (): Subject => new Subject(7, 'Refund for order 7'));
         self::assertSame('100.00', $this->account($user)->getBalance());
         self::assertSame([$outer, $outer], $this->levels, 'a purchase and its refund are announced after the commit');
+
+        self::assertSame(self::phrase(t('balance.refusal.short', ['sum' => Money::precise('5', 'USD')])), self::reason($spending->shortage($user, '5', 'USD')), 'rubles do not pay for a purchase in dollars');
+        self::service(Ledger::class)->record($user, EntryKind::Adjustment, '20', 'Opening balance', currency: 'USD');
+        self::assertNull($spending->spend($user, PurchaseKind::Purchase, '5', static fn (): Subject => new Subject(6, 'Order 6'), currency: 'USD'));
+        self::assertSame(['100.00', '15.00'], [$this->account($user)->getBalance(), $this->account($user)->getBalance('USD')]);
+        $spending->refund($user, PurchaseKind::Purchase, '5', static fn (): Subject => new Subject(6, 'Refund for order 6'), 'USD');
+        self::assertSame('20.00', $this->account($user)->getBalance('USD'));
     }
 }

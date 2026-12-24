@@ -7,7 +7,8 @@ namespace AdzerCMS\Balance\Entity;
 use AdzerCMS\Balance\Repository\BalanceAccountRepository;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Ui\Money;
-use Doctrine\DBAL\Types\Types;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: BalanceAccountRepository::class)]
@@ -24,16 +25,15 @@ class BalanceAccount
     #[ORM\Column(length: 32, unique: true)]
     private string $number;
 
-    #[ORM\Column(type: Types::DECIMAL, precision: 12, scale: 2)]
-    private string $balance = '0.00';
-
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
-    private ?\DateTimeImmutable $lastPaymentAt = null;
+    /** @var Collection<string, AccountBalance> */
+    #[ORM\OneToMany(targetEntity: AccountBalance::class, mappedBy: 'account', cascade: ['persist', 'remove'], indexBy: 'currency')]
+    private Collection $balances;
 
     public function __construct(User $user, string $number)
     {
         $this->user = $user;
         $this->number = $number;
+        $this->balances = new ArrayCollection();
     }
 
     public function getUser(): User
@@ -53,27 +53,52 @@ class BalanceAccount
         return $this;
     }
 
-    public function getBalance(): string
+    public function getBalance(string $currency = Money::CURRENCY): string
     {
-        return $this->balance;
+        return $this->balances->get($currency)?->getAmount() ?? '0.00';
     }
 
-    public function shift(string $delta): self
+    /** @return array<string, string> */
+    public function getBalances(): array
     {
-        $this->balance = Money::add($this->balance, $delta);
+        $balances = [];
+        foreach ($this->balances as $balance) {
+            if (!Money::isZero($balance->getAmount())) {
+                $balances[$balance->getCurrency()] = $balance->getAmount();
+            }
+        }
+        ksort($balances);
+
+        return $balances;
+    }
+
+    public function shift(string $delta, string $currency = Money::CURRENCY): self
+    {
+        $this->in($currency)->shift($delta);
 
         return $this;
     }
 
-    public function getLastPaymentAt(): ?\DateTimeImmutable
+    public function getLastPaymentAt(string $currency = Money::CURRENCY): ?\DateTimeImmutable
     {
-        return $this->lastPaymentAt;
+        return $this->balances->get($currency)?->getLastPaymentAt();
     }
 
-    public function paidAt(?\DateTimeImmutable $moment): self
+    public function paidAt(?\DateTimeImmutable $moment, string $currency = Money::CURRENCY): self
     {
-        $this->lastPaymentAt = $moment;
+        $this->in($currency)->paidAt($moment);
 
         return $this;
+    }
+
+    private function in(string $currency): AccountBalance
+    {
+        $balance = $this->balances->get($currency);
+        if (null === $balance) {
+            $balance = new AccountBalance($this, $currency);
+            $this->balances->set($currency, $balance);
+        }
+
+        return $balance;
     }
 }

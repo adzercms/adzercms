@@ -11,7 +11,6 @@ use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Payments\Entity\Payment;
-use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
@@ -30,15 +29,12 @@ final readonly class Ledger
 
     public function lock(User $user): BalanceAccount
     {
-        $account = $this->accounts->of($user);
-        $this->em->refresh($account, LockMode::PESSIMISTIC_WRITE);
-
-        return $account;
+        return $this->accounts->lock($user);
     }
 
-    public function record(User $user, LedgerKind $kind, string $amount, string $description, ?\DateTimeImmutable $at = null, ?int $subject = null): LedgerEntry
+    public function record(User $user, LedgerKind $kind, string $amount, string $description, ?\DateTimeImmutable $at = null, ?int $subject = null, string $currency = Money::CURRENCY): LedgerEntry
     {
-        return $this->em->wrapInTransaction(fn (): LedgerEntry => $this->write(new LedgerEntry($user, $kind, $amount, $description, $at, subject: $subject)));
+        return $this->em->wrapInTransaction(fn (): LedgerEntry => $this->write(new LedgerEntry($user, $kind, $amount, $description, $at, subject: $subject, currency: $currency)));
     }
 
     public function append(LedgerEntry $entry, string $amount, string $tail): LedgerEntry
@@ -52,10 +48,10 @@ final readonly class Ledger
         });
     }
 
-    public function credit(User $user, string $amount, string $description, ?Payment $payment = null): LedgerEntry
+    public function credit(User $user, string $amount, string $description, ?Payment $payment = null, string $currency = Money::CURRENCY): LedgerEntry
     {
-        return $this->em->wrapInTransaction(function () use ($user, $amount, $description, $payment): LedgerEntry {
-            $entry = $this->write(new LedgerEntry($user, EntryKind::Payment, $amount, $description, payment: $payment));
+        return $this->em->wrapInTransaction(function () use ($user, $amount, $description, $payment, $currency): LedgerEntry {
+            $entry = $this->write(new LedgerEntry($user, EntryKind::Payment, $amount, $description, payment: $payment, currency: $currency));
             $this->events->dispatch(new BalanceCrediting($entry));
 
             return $entry;
@@ -80,9 +76,9 @@ final readonly class Ledger
         return $entry;
     }
 
-    public function operator(User $user, LedgerKind $kind, string $amount, string $description, \DateTimeImmutable $at): LedgerEntry
+    public function operator(User $user, LedgerKind $kind, string $amount, string $description, \DateTimeImmutable $at, string $currency = Money::CURRENCY): LedgerEntry
     {
-        $entry = $this->em->wrapInTransaction(fn (): LedgerEntry => $this->write(new LedgerEntry($user, $kind, $amount, $description, $at, manual: true)));
+        $entry = $this->em->wrapInTransaction(fn (): LedgerEntry => $this->write(new LedgerEntry($user, $kind, $amount, $description, $at, manual: true, currency: $currency)));
         $this->events->dispatch(new BalanceAdjusted($user));
 
         return $entry;
@@ -142,12 +138,12 @@ final readonly class Ledger
     private function move(BalanceAccount $account, LedgerEntry $entry, string $delta, ?LedgerEntry $leaving = null): void
     {
         if ($this->kinds->of($entry->getKind())->counted()) {
-            $account->shift($delta);
+            $account->shift($delta, $entry->getCurrency());
         }
         $this->em->flush();
 
         if (EntryKind::Payment->key() === $entry->getKind()) {
-            $account->paidAt($this->entries->lastPayment($account->getUser(), $leaving));
+            $account->paidAt($this->entries->lastPayment($account->getUser(), $entry->getCurrency(), $leaving), $entry->getCurrency());
             $this->em->flush();
         }
     }

@@ -37,6 +37,9 @@ class LedgerEntry
     #[ORM\Column(type: Types::DECIMAL, precision: 12, scale: 2)]
     private string $amount;
 
+    #[ORM\Column(length: 3, options: ['default' => Money::CURRENCY])]
+    private string $currency;
+
     #[ORM\Column(length: 32)]
     private string $kind;
 
@@ -62,10 +65,12 @@ class LedgerEntry
         ?Payment $payment = null,
         bool $manual = false,
         ?int $subject = null,
+        string $currency = Money::CURRENCY,
     ) {
         $this->user = $user;
         $this->kind = $kind->key();
         $this->amount = Money::normalize($amount);
+        $this->currency = $currency;
         $this->description = self::fitted($description);
         $this->occurredAt = $at ?? now();
         $this->payment = $payment;
@@ -91,6 +96,11 @@ class LedgerEntry
     public function getAmount(): string
     {
         return $this->amount;
+    }
+
+    public function getCurrency(): string
+    {
+        return $this->currency;
     }
 
     public function getKind(): string

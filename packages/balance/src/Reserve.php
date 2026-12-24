@@ -10,5 +10,5 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 #[AutoconfigureTag]
 interface Reserve
 {
-    public function heldOf(User $user): string;
+    public function heldOf(User $user, string $currency): string;
 }

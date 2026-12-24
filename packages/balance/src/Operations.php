@@ -9,6 +9,7 @@ use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Core\Ui\Labels;
+use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Core\Ui\Period;
 use AdzerCMS\Core\Ui\State;
 use AdzerCMS\Core\Ui\Table;
@@ -103,13 +104,13 @@ final readonly class Operations
     private static function union(): string
     {
         return 'SELECT * FROM ('
-            .'SELECT e.occurred_at AS at, \''.self::ENTRY.'\' AS source, e.id AS ordinal, e.kind, e.description, e.amount,'
+            .'SELECT e.occurred_at AS at, \''.self::ENTRY.'\' AS source, e.id AS ordinal, e.kind, e.description, e.amount, e.currency,'
             .' c.number AS payment, \''.self::DONE.'\' AS status, e.manual,'
             .' a.number, s.comment AS owner_comment, s.id AS owner_id, c.method AS method, c.operation_id AS operation_id'
             .' FROM ledger_entry e JOIN users s ON s.id = e.user_id JOIN balance_account a ON a.user_id = s.id'
             .' LEFT JOIN payment c ON c.id = e.payment_id'
             .' UNION ALL '
-            .'SELECT p.created_at, \''.self::ORDER.'\', p.id, \''.EntryKind::Payment->value.'\', \'\', p.amount,'
+            .'SELECT p.created_at, \''.self::ORDER.'\', p.id, \''.EntryKind::Payment->value.'\', \'\', p.amount, \''.Money::CURRENCY.'\','
             .' p.number, p.status, FALSE, a.number, s.comment, s.id, p.method, p.operation_id'
             .' FROM payment p JOIN balance_account a ON a.number = p.payer JOIN users s ON s.id = a.user_id'
             .' WHERE p.method <> \''.Payment::BINDING.'\' AND NOT EXISTS (SELECT 1 FROM ledger_entry l WHERE l.payment_id = p.id)'
@@ -160,6 +161,7 @@ final readonly class Operations
             $this->kinds->of((string) $row['kind']),
             (string) $row['description'],
             (string) $row['amount'],
+            (string) $row['currency'],
             $done ? null : PaymentStatus::from((string) $row['status']),
             null !== $row['payment'] ? (string) $row['payment'] : null,
             (string) $row['number'],

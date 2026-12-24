@@ -10,7 +10,7 @@
             <td class="{{ table.aside('kind') }}">{{ row.kind.label|trans }}</td>
             {% set note = row.description ?: (row.operationId ? 'balance.operation.payment_note'|trans({id: row.operationId})) %}
             <td class="{{ table.aside('description') }}">{{ clip(note, 34) }}</td>
-            <td class="{{ table.aside('amount') }}">{{ amount(row.amount) }}</td>
+            <td class="{{ table.aside('amount') }}">{{ amount(row.amount, currency = row.currency) }}</td>
             <td class="{{ table.aside('status') }}">{{ badge(row.state) }}</td>
         </tr>
     {% endblock %}

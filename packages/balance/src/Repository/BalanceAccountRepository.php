@@ -9,6 +9,8 @@ use AdzerCMS\Balance\Numbering;
 use AdzerCMS\Contracts\Account\Identifier;
 use AdzerCMS\Core\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\LockMode;
+use Doctrine\ORM\Query;
 use Doctrine\Persistence\ManagerRegistry;
 
 /** @extends ServiceEntityRepository<BalanceAccount> */
@@ -60,11 +62,31 @@ class BalanceAccountRepository extends ServiceEntityRepository implements Identi
 
         if (false === $held) {
             $users = [$user, ...array_map(intval(...), array_keys($records->getIdentityMap()[User::class] ?? []))];
-            $this->findBy(['user' => array_values(array_unique(array_filter($users, static fn (int $id): bool => false === $records->tryGetById($id, BalanceAccount::class))))]);
+            $this->createQueryBuilder('a')
+                ->addSelect('b')
+                ->leftJoin('a.balances', 'b')
+                ->where('a.user IN (:users)')
+                ->setParameter('users', array_values(array_unique(array_filter($users, static fn (int $id): bool => false === $records->tryGetById($id, BalanceAccount::class)))))
+                ->getQuery()
+                ->getResult();
             $held = $records->tryGetById($user, BalanceAccount::class);
         }
 
         return $held instanceof BalanceAccount ? $held : null;
+    }
+
+    public function lock(BalanceAccount $account): void
+    {
+        $this->getEntityManager()->refresh($account, LockMode::PESSIMISTIC_WRITE);
+        $this->createQueryBuilder('a')
+            ->addSelect('b')
+            ->join('a.balances', 'b')
+            ->where('a.user = :user')
+            ->setParameter('user', $account->getUser())
+            ->getQuery()
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->setHint(Query::HINT_REFRESH, true)
+            ->getResult();
     }
 
     public function findByNumber(string $number): ?User

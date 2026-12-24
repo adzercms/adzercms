@@ -48,6 +48,14 @@ final class BalanceAccounts
             ?? $this->late($user);
     }
 
+    public function lock(User $user): BalanceAccount
+    {
+        $account = $this->of($user);
+        $this->accounts->lock($account);
+
+        return $account;
+    }
+
     public function findByNumber(string $number): ?User
     {
         return $this->accounts->findByNumber($number);

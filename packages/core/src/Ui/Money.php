@@ -74,6 +74,11 @@ final class Money
         return self::normalize((string) new \BcMath\Number(self::numeric($value))->mul(self::numeric($factor))->round(self::SCALE));
     }
 
+    public static function portion(string $value, string $part, string $whole, \RoundingMode $rounding = \RoundingMode::HalfAwayFromZero): string
+    {
+        return self::normalize((string) new \BcMath\Number(self::numeric($value))->mul(self::numeric($part))->div(self::numeric($whole))->round(self::SCALE, $rounding));
+    }
+
     public static function percent(string $value, string $percent): string
     {
         return self::normalize(bcdiv(bcmul(self::numeric($value), self::numeric($percent), self::SCALE + 2), '100', self::SCALE));
@@ -105,6 +110,11 @@ final class Money
     public static function rubles(string|float|int $value): Sum
     {
         return new Sum($value);
+    }
+
+    public static function of(string|float|int $value, string $currency): Sum
+    {
+        return new Sum($value, self::CURRENCY !== $currency, $currency);
     }
 
     public static function precise(string|float|int $value, string $currency = self::CURRENCY): Sum

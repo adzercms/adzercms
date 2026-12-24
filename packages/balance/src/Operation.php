@@ -17,6 +17,7 @@ final readonly class Operation
         public LedgerKind $kind,
         public string $description,
         public string $amount,
+        public string $currency,
         public ?PaymentStatus $status,
         public ?string $payment,
         public string $number,

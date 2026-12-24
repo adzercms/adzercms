@@ -40,12 +40,12 @@ final readonly class BalancePolicy implements AccountPolicy
 
     public function deletionRefusal(User $user): ?Refusal
     {
-        $balance = $this->accounts->of($user)->getBalance();
+        $balances = $this->accounts->of($user)->getBalances();
 
         return match (true) {
-            Money::isZero($balance) => null,
-            Money::isPositive($balance) => new Refusal(t('balance.refusal.has_balance'), BalanceController::PAGE),
-            default => new Refusal(t('balance.refusal.has_debt'), BalanceController::PAGE),
+            [] === $balances => null,
+            array_any($balances, static fn (string $balance): bool => !Money::isPositive($balance)) => new Refusal(t('balance.refusal.has_debt'), BalanceController::PAGE),
+            default => new Refusal(t('balance.refusal.has_balance'), BalanceController::PAGE),
         };
     }
 

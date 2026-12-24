@@ -14,9 +14,9 @@ final readonly class Sums
     }
 
     #[AsTwigFilter('money')]
-    public function rubles(string|float|int $value): string
+    public function of(string|float|int $value, string $currency = Money::CURRENCY): string
     {
-        return Money::rubles($value)->trans($this->translator);
+        return Money::of($value, $currency)->trans($this->translator);
     }
 
     #[AsTwigFilter('precise')]

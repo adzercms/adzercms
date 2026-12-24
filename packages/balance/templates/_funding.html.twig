@@ -1,10 +1,12 @@
 {% set account = balance_account(user) %}
 {% set operator = operator|default(false) %}
 <div class="stats" id="live-funding" data-live>
-    <div class="stat-card">
-        <span class="stat-value {{ account.balance < 0 ? 'minus' : 'plus' }}">{{ account.balance|money }}</span>
-        <span class="stat-label">{{ 'balance.title'|trans }}</span>
-    </div>
+    {% for currency, balance in {(constant('AdzerCMS\\Core\\Ui\\Money::CURRENCY')): account.balance}|merge(account.balances) %}
+        <div class="stat-card">
+            <span class="stat-value {{ balance < 0 ? 'minus' : 'plus' }}">{{ balance|money(currency) }}</span>
+            <span class="stat-label">{{ 'balance.title'|trans }}</span>
+        </div>
+    {% endfor %}
     {% for part in fragments(constant('AdzerCMS\\Balance\\Places::FUNDING'), user.id) %}{% include part.template with part.context only %}{% endfor %}
     {% if operator %}
         {% for part in fragments(constant('AdzerCMS\\Balance\\Places::ACCOUNT'), user.id) %}{% include part.template with part.context only %}{% endfor %}

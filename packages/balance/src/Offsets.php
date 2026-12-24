@@ -24,7 +24,7 @@ final readonly class Offsets
     {
         $uncounted = $this->kinds->uncounted();
         $query = $this->connection->createQueryBuilder()
-            ->select('e.user_id', 'e.kind', 'e.subject', 'e.amount', 'CASE WHEN p.advance = TRUE THEN p.id END AS payment')
+            ->select('e.user_id', 'e.currency', 'e.kind', 'e.subject', 'e.amount', 'CASE WHEN p.advance = TRUE THEN p.id END AS payment')
             ->from('ledger_entry', 'e')
             ->leftJoin('e', 'payment', 'p', 'p.id = e.payment_id')
             ->where('e.user_id IN (:users)')
@@ -41,7 +41,7 @@ final readonly class Offsets
 
         $offsets = [];
         foreach ($query->executeQuery()->iterateAssociative() as $row) {
-            $offset = $offsets[(int) $row['user_id']] ??= new Offset();
+            $offset = $offsets[$row['user_id'].$row['currency']] ??= new Offset();
             $kind = (string) $row['kind'];
             $subject = null === $row['subject'] ? null : (int) $row['subject'];
             $amount = Money::normalize((string) $row['amount']);

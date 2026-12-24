@@ -73,7 +73,7 @@ final class FinanceController extends AbstractController
     #[Route('/entry/{id}/revoke', name: 'admin_finance_revoke', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function revoke(LedgerEntry $entry, Request $request, TopUps $topUps, Once $once): Response
     {
-        $done = t('balance.operation.revoked', ['id' => $entry->getId(), 'amount' => Money::rubles($entry->getAmount())]);
+        $done = t('balance.operation.revoked', ['id' => $entry->getId(), 'amount' => Money::of($entry->getAmount(), $entry->getCurrency())]);
 
         return $this->said($request, $once->act('balance.entry.revoke', [$entry->getId()], static fn (): ?Refusal => $topUps->revoke($entry)), $done);
     }

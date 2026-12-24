@@ -102,7 +102,7 @@ final class ThemeExtension extends AbstractExtension
         );
     }
 
-    public function amount(string|float|int $value, bool $signed = true, bool $precise = false): string
+    public function amount(string|float|int $value, bool $signed = true, bool $precise = false, string $currency = Money::CURRENCY): string
     {
         $number = (float) $value;
         $class = match (true) {
@@ -111,7 +111,7 @@ final class ThemeExtension extends AbstractExtension
             $number < 0 => ' class="minus"',
             default => '',
         };
-        $sum = $precise ? Money::precise($value) : Money::rubles($value);
+        $sum = $precise ? Money::precise($value, $currency) : Money::of($value, $currency);
 
         return sprintf('<strong%s>%s</strong>', $class, htmlspecialchars($sum->trans($this->translator), \ENT_QUOTES));
     }

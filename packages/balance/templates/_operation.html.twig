@@ -49,7 +49,7 @@
             </div>
             <div class="info-item">
                 <span class="info-label">{{ 'balance.column.amount'|trans }}</span>
-                <span class="info-value">{{ amount(operation.amount) }}</span>
+                <span class="info-value">{{ amount(operation.amount, currency = operation.currency) }}</span>
             </div>
             <div class="info-item">
                 <span class="info-label">{{ 'balance.column.comment'|trans }}</span>
@@ -73,12 +73,12 @@
         <div class="button-row">
             <button type="submit">{{ 'core.action.save'|trans }}</button>
             <button type="submit" name="drop" value="1" class="danger"
-                    data-confirm="{{ 'balance.operation.drop_confirm'|trans({id: operation.id, amount: operation.amount|money}) }}">{{ 'balance.operation.drop'|trans }}</button>
+                    data-confirm="{{ 'balance.operation.drop_confirm'|trans({id: operation.id, amount: operation.amount|money(operation.currency)}) }}">{{ 'balance.operation.drop'|trans }}</button>
         </div>
     {% elseif revocable %}
         <div class="button-row">
             <button type="submit" class="danger"
-                    data-confirm="{{ 'balance.operation.revoke_confirm'|trans({id: operation.id, amount: operation.amount|money, number: operation.number}) }}">{{ 'balance.operation.revoke'|trans }}</button>
+                    data-confirm="{{ 'balance.operation.revoke_confirm'|trans({id: operation.id, amount: operation.amount|money(operation.currency), number: operation.number}) }}">{{ 'balance.operation.revoke'|trans }}</button>
         </div>
     {% endif %}
 </form>

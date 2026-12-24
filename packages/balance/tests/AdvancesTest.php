@@ -12,6 +12,7 @@ use AdzerCMS\Balance\Tests\Fixture\PurchaseKind;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\SchemaTestCase;
+use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Payments\Closings;
 use AdzerCMS\Payments\Entity\Closing;
 use AdzerCMS\Payments\Entity\Payment;
@@ -50,6 +51,28 @@ final class AdvancesTest extends SchemaTestCase
             [$first->getId(), 'purchase', '7', '300.00', [['Mug', 1, '150.00', 'goods'], ['Mug', 1, '150.00', 'goods']]],
             [$second->getId(), 'purchase', '7', '450.00', [['Mug', 1, '100.00', 'goods'], ['Plate', 3, '100.00', 'goods'], ['Delivery', 1, '50.00', 'service']]],
         ], $this->closings(), 'the money without an advance receipt takes its part of the items without a closing');
+    }
+
+    #[Group('ACMS-BAL-0018')]
+    #[Group('ACMS-BILL-0195')]
+    #[Group('ACMS-SHOP-0301')]
+    #[Group('ACMS-US-0108')]
+    public function testPurchaseInAnotherCurrencyClosesItsPartOfTheRublesPaid(): void
+    {
+        $user = $this->record('79990000010');
+        $rubles = $this->advance($user, '900', '2026-10-01');
+        $payment = $this->advance($user, '1000', '2026-10-02', '30');
+        $this->move($user, PurchaseKind::Purchase, '-10', '2026-10-03', subject: 7, currency: 'USD');
+        $this->move($user, PurchaseKind::Purchase, '-20', '2026-10-04', subject: 8, currency: 'USD');
+
+        self::assertNull($this->handOver($user, 7, [['name' => 'Mug', 'quantity' => 3, 'price' => '3.00'], ['name' => 'Spoon', 'quantity' => 1, 'price' => '1.00']]));
+        self::assertNull($this->handOver($user, 8, [['name' => 'Plate', 'quantity' => 2, 'price' => '10.00']]));
+
+        self::assertSame([
+            [$payment->getId(), 'purchase', '7', '333.33', [['Mug', 3, '100.00', null], ['Spoon', 1, '33.33', null]]],
+            [$payment->getId(), 'purchase', '8', '666.67', [['Plate', 1, '333.34', null], ['Plate', 1, '333.33', null]]],
+        ], $this->closings(), 'the closings of a wholly spent payment make its sum to a kopeck');
+        self::assertNotSame($rubles->getId(), $payment->getId(), 'rubles of the user pay for no purchase in dollars');
     }
 
     #[Group('ACMS-BAL-0015')]
@@ -129,20 +152,20 @@ final class AdvancesTest extends SchemaTestCase
         return self::service(Advances::class)->handOver($user, PurchaseKind::Purchase, $subject, $items, self::PHONE, null);
     }
 
-    private function advance(User $user, string $amount, string $at): Payment
+    private function advance(User $user, string $amount, string $at, ?string $dollars = null): Payment
     {
         $payment = (new Payment([], $amount, 'page', 'Top-up', self::PHONE, null, null, 'https://village.example.org/', new \DateInterval('P1D')))
             ->confirm($amount, null)
             ->markAdvance(true);
         $this->em->persist($payment);
-        $this->move($user, EntryKind::Payment, $amount, $at, $payment);
+        $this->move($user, EntryKind::Payment, $dollars ?? $amount, $at, $payment, currency: null === $dollars ? Money::CURRENCY : 'USD');
 
         return $payment;
     }
 
-    private function move(User $user, LedgerKind $kind, string $amount, string $at, ?Payment $payment = null, ?int $subject = null): void
+    private function move(User $user, LedgerKind $kind, string $amount, string $at, ?Payment $payment = null, ?int $subject = null, string $currency = Money::CURRENCY): void
     {
-        $this->em->persist(new LedgerEntry($user, $kind, $amount, 'Movement', new \DateTimeImmutable($at), $payment, subject: $subject));
+        $this->em->persist(new LedgerEntry($user, $kind, $amount, 'Movement', new \DateTimeImmutable($at), $payment, subject: $subject, currency: $currency));
         $this->em->flush();
     }
 
