@@ -4,7 +4,7 @@ In the [AdzerCMS extension catalog](https://adzercms.com/extensions) you can pub
 
 ## Prepare the package
 
-An extension is a Composer package of the `adzercms-module` type in a git repository. A free one needs a public repository, for a paid one a private repository will do. Start from the module skeleton and fill in `composer.json` as the [Writing a module](https://github.com/adzercms/adzercms/blob/main/docs/module-development.md#package) guide shows.
+An extension is a Composer package of the `adzercms-module` type in a git repository. A free one needs a public repository, for a paid one a private repository will do. Start from the module skeleton and fill in `composer.json` as the [Writing a module](https://github.com/adzercms/adzercms/blob/main/docs/module-development.md#composerjson-of-a-module) guide shows.
 
 The catalog shows what the package says: the title and the description in the reader's language, the categories, the version, the `homepage` link and the source repository. If there are several stable versions, the catalog shows the latest one. If there is no stable version yet, it shows the default branch.
 

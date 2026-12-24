@@ -6,7 +6,7 @@ You can write a module of your own for the `adzercms/shop` shop: add a filter to
 
 1. Create a module by the [Writing a module](../../../docs/module-development.md) guide.
 2. Add `adzercms/shop` to `require` in `composer.json` of your module.
-3. Find the interface for your task in the table and write a class that implements it in `src/` of your module. The bundle from the module template registers classes of `src/` by itself. If you wrote the bundle by hand, register the class in [`loadExtension()`](../../../docs/module-development.md#bundle): the shop doesn't see an unregistered class and reports no error.
+3. Find the interface for your task in the table and write a class that implements it in `src/` of your module. The bundle from the module template registers classes of `src/` by itself. If you wrote the bundle by hand, register the class in [`loadExtension()`](../../../docs/module-development/reference.md#bundle): the shop doesn't see an unregistered class and reports no error.
 
 | Task | Interface or class |
 |---|---|
@@ -97,7 +97,7 @@ Return simple values from `stored()`: numbers, strings and arrays. Get them with
 
 ### Show your own block
 
-A module can show a block of its own on a page of the shop. How to do it is described in [Admin and cabinet pages](../../../docs/module-development.md#admin-and-cabinet-pages) of the module guide. A constant of the `Places` class sets the place of the block:
+A module can show a block of its own on a page of the shop. How to do it is described in [Admin and cabinet pages](../../../docs/module-development/reference.md#admin-and-cabinet-pages) of the module guide. A constant of the `Places` class sets the place of the block:
 
 - `PRODUCT` — on the product page between the description and the price, `PRODUCT_AFTER` — at the bottom of the product page
 - `PRODUCT_GALLERY` — in the gallery, after the product photos. For example, you can show a video or a 3D model here. Pass `label`, the name of the frame, and `thumbnail`, the address of a small picture, to the template: a site design needs them for the button that opens the frame. If there is no picture, pass `null`
