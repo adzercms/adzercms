@@ -192,13 +192,76 @@ All the methods below belong to `AdzerCMS\Core\Notice\Notifier`:
 
 What to remember when you send a notification:
 
-- Send it after you have saved the record. If the saving fails, a sent message can't be taken back
+- Send it after you have saved the record. If the saving fails, a sent message can't be taken back. When the site saves the record after your code has run, [leave the message for later](#tell-about-a-record-the-site-hasnt-saved-yet)
 - The site sends the message at once, and the page waits for the mail server or the messenger. If there are hundreds of recipients, write to them from a scheduled command and not from a page
 - The last arguments of `notify()`, `each()`, `notifyMail()` and `mail()` are `item`, the subject of the notification, and `window`, a date. With `item` alone the notification goes once a day. To send it only once ever, pass a date that doesn't change as `window`, for example the date of the order. Without `item` it goes every time
 - Wrap a code, a password or a link that opens something without signing in: `['code' => new Secret($code)]`, the class is `AdzerCMS\Core\Notice\Secret`. The person gets the code, the journal shows dots instead of it, and quiet hours don't hold the message back
 - The methods return a `Notice`, and `getStatus()` tells whether the message has been sent. `null` means that nobody has been written to: the person has no suitable contact or has already got this notification. `each()` returns a list of such objects
 
 The site tries the ways in this order: bots, the ways added by modules, SMS, email. It takes the first one that is set up on the site and connected by the person. If the service refuses, the message goes the next way. The person turns off unwanted ways in "Profile", on the "Notices" tab.
+
+### Tell about a record the site hasn't saved yet
+
+Suppose you give the customer a gift code for a published review. When the administrator presses "Publish", the site first calls [your listener of the `Decided` event](moderation.md#act-on-a-decision-in-another-module) and then saves the review and the gift together. If the saving fails, there is no gift, and a message sent from the listener has already promised it.
+
+Pass the message to `AdzerCMS\Core\Notice\LateNotices`: the site sends it once the gift is saved. Create `modules/hours/src/ReviewGift.php`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Acme\Hours;
+
+use Acme\Hours\Entity\Gift;
+use Acme\Hours\Entity\Review;
+use AdzerCMS\Core\Moderation\Decided;
+use AdzerCMS\Core\Moderation\Decision;
+use AdzerCMS\Core\Notice\LateNotices;
+use AdzerCMS\Core\Notice\Notifier;
+use AdzerCMS\Core\Notice\Secret;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+final readonly class ReviewGift
+{
+    public function __construct(
+        private EntityManagerInterface $em,
+        private LateNotices $notices,
+        private Notifier $notifier,
+    ) {
+    }
+
+    #[AsEventListener]
+    public function give(Decided $decided): void
+    {
+        $review = $decided->subject;
+        if (!$review instanceof Review || Decision::Published !== $review->getDecision()) {
+            return;
+        }
+
+        $customer = $review->getAuthor();
+        if (null !== $this->em->getRepository(Gift::class)->findOneBy(['customer' => $customer])) {
+            return;
+        }
+
+        $gift = new Gift($customer, bin2hex(random_bytes(4)));
+        $this->em->persist($gift);
+        $this->notices->about([$gift], function (array $gifts): void {
+            $this->notifier->notify($gifts[0]->getCustomer(), HoursEvent::Gift, ['code' => new Secret($gifts[0]->getCode())]);
+        });
+    }
+}
+```
+
+`Gift` is a table of your module with the customer and the code, made like [the table of short days](data.md#keep-records-in-your-own-table). `HoursEvent::Gift` is one more event with two templates, as in steps 1 and 2 above.
+
+- The first argument of `about()` is a list of the records your listener has just created, all of the same class. The second one is a function that sends the message
+- The site calls the function when the administrator already sees the next page, so nobody waits for the mail server. In a command it does so when the command has finished
+- The function gets the same records, read from the database again. If none of them has been saved, the site doesn't call it
+- Don't pass a record that existed before the event. It stays in the database even if its change hasn't been saved, so the message goes anyway
+- Do the same in listeners of [the order events](../../packages/shop/docs/extending.md#order-events) and of `AdzerCMS\Balance\BalanceCrediting`, which comes when a payment tops up the balance
+- If a test calls the listener without opening a page, call `self::service(LateNotices::class)->release()` after it, and the messages go
 
 ## Send advertising
 
