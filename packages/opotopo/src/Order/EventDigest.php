@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Opotopo\Order;
 
-use AdzerCMS\Contracts\Ui\AdminEntry;
-use AdzerCMS\Core\Module\Registry;
-use AdzerCMS\Core\Ui\Entries;
-use AdzerCMS\Opotopo\OpotopoBundle;
+use AdzerCMS\Opotopo\SettingsPage;
 use AdzerCMS\Support\DigestLine;
 use AdzerCMS\Support\DigestSection;
 use Symfony\Contracts\Translation\TranslatableInterface;
@@ -21,7 +18,7 @@ final readonly class EventDigest implements DigestSection
     public function __construct(
         private Connection $connection,
         private TranslatorInterface $translator,
-        private Entries $entries,
+        private SettingsPage $page,
     ) {
     }
 
@@ -29,10 +26,7 @@ final readonly class EventDigest implements DigestSection
     {
         $failure = $this->connection->failure();
 
-        return null === $failure ? [] : [new DigestLine(
-            $failure->trans($this->translator),
-            $this->entries->url(AdminEntry::ModuleSettings, ['key' => Registry::lowerKey(OpotopoBundle::class)], true),
-        )];
+        return null === $failure ? [] : [new DigestLine($failure->trans($this->translator), $this->page->url())];
     }
 
     public function summary(int $count): TranslatableInterface

@@ -6,8 +6,7 @@ namespace AdzerCMS\Opotopo\Order;
 
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Contracts\Ui\Fragment;
-use AdzerCMS\Core\Module\Registry;
-use AdzerCMS\Opotopo\OpotopoBundle;
+use AdzerCMS\Opotopo\SettingsPage;
 
 // ACMS-OTO-0018
 final readonly class EventState implements Fragment
@@ -18,7 +17,7 @@ final readonly class EventState implements Fragment
 
     public function place(): string
     {
-        return self::ADMIN_SETTINGS_MODULE.Registry::lowerKey(OpotopoBundle::class);
+        return SettingsPage::place();
     }
 
     public function fragment(?int $subject): ?array

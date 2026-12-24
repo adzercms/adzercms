@@ -1,0 +1,8 @@
+{% embed '@Theme/_table.html.twig' with {heading: 'opotopo.refused.title'} %}
+    {% block row %}
+        <tr{% if row.page.url %} class="clickable-row" data-href="{{ row.page.url }}"{% endif %}>
+            <td><strong>{{ clip(row.page.name) }}</strong>{% if row.page.name != row.item.sku %}{{ caption(row.item.sku) }}{% endif %}</td>
+            <td>{{ clip(row.item.refusal) }}</td>
+        </tr>
+    {% endblock %}
+{% endembed %}

@@ -8,8 +8,11 @@ use AdzerCMS\Core\Attachment\AttachmentRecord;
 use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Opotopo\Catalog as OpotopoCatalog;
+use AdzerCMS\Opotopo\ItemPage;
+use AdzerCMS\Opotopo\ItemPages;
 use AdzerCMS\Opotopo\Records;
 use AdzerCMS\Shop\Categories;
+use AdzerCMS\Shop\Controller\Admin\ProductController;
 use AdzerCMS\Shop\Entity\Category;
 use AdzerCMS\Shop\Entity\Parcel;
 use AdzerCMS\Shop\Entity\Photo;
@@ -21,9 +24,10 @@ use Doctrine\ORM\EntityManagerInterface;
 use Opotopo\SellerApi\Catalog\ItemRecord;
 use Opotopo\SellerApi\Catalog\KeyedCatalogSource;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-final readonly class ShopListings implements OpotopoCatalog, KeyedCatalogSource
+final readonly class ShopListings implements OpotopoCatalog, KeyedCatalogSource, ItemPages
 {
     public const string NAME = 'shop';
     public const int PHOTOS = 10;
@@ -41,6 +45,7 @@ final readonly class ShopListings implements OpotopoCatalog, KeyedCatalogSource
         private Records $records,
         private EntityManagerInterface $em,
         private TranslatorInterface $translator,
+        private UrlGeneratorInterface $urls,
         #[AutowireIterator(ListingDetails::class)]
         private iterable $owners,
     ) {
@@ -84,7 +89,30 @@ final readonly class ShopListings implements OpotopoCatalog, KeyedCatalogSource
      */
     public function recordsOf(array $keys): iterable
     {
-        return $this->of(array_values(array_unique(array_map(static fn (string $key): int => Offer::ids($key)[0], $keys))));
+        return $this->of(self::products($keys));
+    }
+
+    public function pages(array $keys): array
+    {
+        $pages = [];
+        foreach ($this->products->ranked(self::products($keys)) as $product) {
+            $url = $this->urls->generate(ProductController::PRODUCT, ['id' => $product->getId()]);
+            foreach ([new Offer($product, null), ...Offers::positions($product)] as $offer) {
+                $pages[$offer->key()] = new ItemPage($offer->name(), $url);
+            }
+        }
+
+        return $pages;
+    }
+
+    /**
+     * @param array<string> $keys
+     *
+     * @return list<int>
+     */
+    private static function products(array $keys): array
+    {
+        return array_values(array_unique(array_map(static fn (string $key): int => Offer::ids($key)[0], $keys)));
     }
 
     /**

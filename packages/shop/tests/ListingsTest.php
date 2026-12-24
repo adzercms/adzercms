@@ -26,6 +26,7 @@ use AdzerCMS\Shop\Tests\Fixture\Ration;
 use AdzerCMS\Shop\Tests\Stand\Markdown;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Translation\StaticMessage;
 
@@ -181,6 +182,23 @@ final class ListingsTest extends ShopTestCase
 
         self::assertCount(ShopListings::PHOTOS, $this->uploads);
         self::assertSame([str_repeat('Ж', 134).', '.str_repeat('Щ', Variant::NAME)], array_column(self::items($this->synced[0]['body']), 'title'));
+    }
+
+    #[Group('ACMS-US-0038')]
+    #[Group('ACMS-OTO-0027')]
+    public function testProductRefusedByOpotopoIsNamedAndLinkedOnTheSettingsPage(): void
+    {
+        $this->admin();
+        $shirt = $this->product($this->cups, 'Shirt', null, ['S' => '100', 'M' => '200']);
+        [$small, $medium] = array_map(static fn (Variant $variant): string => 'shop-'.$shirt->getId().'.'.$variant->getId(), $shirt->getVariants());
+        $this->refusals[$medium] = ['error' => 'VALIDATION_ERROR', 'errorDetails' => ['category' => 'SHOP_CATEGORY_UNMAPPED:Kitchen > Cups']];
+
+        self::assertSame(Command::SUCCESS, self::command('adzercms:opotopo')->execute([]));
+
+        $row = $this->client->request('GET', '/admin/settings/modules/opotopo')->filter('#refused tbody tr');
+        self::assertSame(['Shirt, M', $medium, 'category: SHOP_CATEGORY_UNMAPPED:Kitchen > Cups'], $row->filter('.clip')->each(static fn (Crawler $cell): string => $cell->text()));
+        self::assertSame('/admin/shop/products/'.$shirt->getId(), $row->attr('data-href'));
+        self::assertArrayHasKey($small, $this->ads);
     }
 
     private function export(string $summary, string $command = 'adzercms:opotopo'): void

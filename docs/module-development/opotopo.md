@@ -173,7 +173,7 @@ On a server the [scheduler](../installation.md#scheduler) runs the command once 
 
 ## If OPOTOPO refuses an item
 
-The command prints the name of the list, the number of the item and the reason. With the `support` module the reason also gets into the daily to-do list of the operators. The site sends the item again an hour later, until OPOTOPO accepts it.
+The owner of the site sees the refused items and the reasons in "Settings" → "OPOTOPO", in the "Refused by OPOTOPO" table, and with the `support` module also in the daily to-do list of the operators. The command prints the name of the list, the number of the item and the reason. The site sends the item again an hour later, until OPOTOPO accepts it.
 
 ```text
 refused rent rent-2: VALIDATION_ERROR {"photos":"PHOTO_REQUIRED"}
@@ -187,6 +187,8 @@ refused rent rent-2: VALIDATION_ERROR {"photos":"PHOTO_REQUIRED"}
 - `ATTRIBUTE_INVALID_TYPE`: the characteristic has no such value, its key is in the message. See the values the category knows at `https://api.opotopo.com/rest/v1/catalog/public/categories/<category>/attributes/<key>/values`
 
 `OPOTOPO unavailable: 401 Unauthorized` means that the key is wrong or has been revoked. Nothing has been sent.
+
+The table shows the number of the item, `rent-2`. To show the name of the tool with a link to its page, add the `AdzerCMS\Opotopo\ItemPages` interface to `RentListings`. Its only method, `pages()`, gets the keys of the refused items and returns an array: the key of the item and `new ItemPage($name, $url)`. If the tool has no page in the admin panel, pass only the name.
 
 ## 5. Write a test
 

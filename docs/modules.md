@@ -177,7 +177,7 @@ bin/console adzercms:setting opotopo.publish 1
 
 OPOTOPO publishes goods only with a photo and an address. Add the address to your OPOTOPO account on the ["Addresses" tab](https://opotopo.com/en/profile/settings?tab=addresses).
 
-When you edit a product of the shop, start a sale or sell the last piece, the listing changes within a minute. Other changes, such as a new name of a category or an item of the extension catalog, go to the marketplace once an hour. The [scheduler](installation.md#scheduler) does both. If you change the key or the organization, the site sends all items again. If OPOTOPO doesn't accept an item, the output of the job shows the reason, and with the `support` module the reason also gets into the daily to-do list of the operators.
+When you edit a product of the shop, start a sale or sell the last piece, the listing changes within a minute. Other changes, such as a new name of a category or an item of the extension catalog, go to the marketplace once an hour. The [scheduler](installation.md#scheduler) does both. If you change the key or the organization, the site sends all items again. If OPOTOPO doesn't accept an item, the item and the reason stand in "Settings" → "OPOTOPO", in the "Refused by OPOTOPO" table, and with the `support` module also in the daily to-do list of the operators.
 
 ### Products of the shop
 

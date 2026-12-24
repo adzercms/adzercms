@@ -46,7 +46,7 @@
     <unit id="opotopo.digest.line">
       <segment>
         <source>opotopo.digest.line</source>
-        <target>Опотопо отклонило {catalog} {sku}: {error} {details}</target>
+        <target>Опотопо отклонило «{name}» ({sku}): {reason}</target>
       </segment>
     </unit>
     <unit id="opotopo.digest.summary">
@@ -271,6 +271,24 @@
         <target>Проверить код</target>
       </segment>
     </unit>
+    <unit id="opotopo.position">
+      <segment>
+        <source>opotopo.position</source>
+        <target>Позиция</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.refused.reason">
+      <segment>
+        <source>opotopo.refused.reason</source>
+        <target>Причина</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.refused.title">
+      <segment>
+        <source>opotopo.refused.title</source>
+        <target>Отклонённые Опотопо</target>
+      </segment>
+    </unit>
     <unit id="opotopo.setting.key">
       <segment>
         <source>opotopo.setting.key</source>
@@ -293,12 +311,6 @@
       <segment>
         <source>opotopo.sources.key</source>
         <target>Ключ развёртывания</target>
-      </segment>
-    </unit>
-    <unit id="opotopo.sources.position">
-      <segment>
-        <source>opotopo.sources.position</source>
-        <target>Позиция</target>
       </segment>
     </unit>
     <unit id="opotopo.sources.repository">

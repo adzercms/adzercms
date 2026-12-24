@@ -147,8 +147,10 @@ final class ExportTest extends SchemaTestCase
 
     #[Group('ACMS-US-0038')]
     #[Group('ACMS-OTO-0008')]
-    public function testRefusedItemStaysInStaffDigestUntilSentSuccessfully(): void
+    #[Group('ACMS-OTO-0027')]
+    public function testRefusedItemStaysOnTheSettingsPageAndInTheStaffDigestUntilSentSuccessfully(): void
     {
+        $this->admin();
         self::shelf()->rows = ['b' => ['sku' => 'B-2', 'title' => 'Blog module', 'price' => '900.00', 'category' => self::CATEGORY]];
         $this->refusals['B-2'] = ['error' => 'VALIDATION_ERROR', 'errorDetails' => ['title' => 'REQUIRED']];
 
@@ -156,14 +158,16 @@ final class ExportTest extends SchemaTestCase
         self::assertSame(Command::SUCCESS, $job->execute([]), $job->getDisplay());
 
         self::assertStringContainsString('refused shelf B-2: VALIDATION_ERROR {"title":"REQUIRED"}', $job->getDisplay());
-        $line = self::phrase('opotopo.digest.line', ['catalog' => ShelfCatalog::NAME, 'sku' => 'B-2', 'error' => 'VALIDATION_ERROR', 'details' => '{"title":"REQUIRED"}']);
+        $line = self::phrase('opotopo.digest.line', ['name' => 'B-2', 'sku' => 'B-2', 'reason' => 'title: REQUIRED']);
         self::assertContains($line, self::digest());
+        self::assertSame(['B-2', 'title: REQUIRED'], $this->client->request('GET', self::SETTINGS)->filter('#refused td')->each(static fn (Crawler $cell): string => $cell->text()));
 
         $this->refusals = [];
         self::assertSame(Command::SUCCESS, self::command('adzercms:opotopo')->execute([]));
 
         self::assertCount(2, $this->synced);
         self::assertNotContains($line, self::digest());
+        self::assertCount(0, $this->client->request('GET', self::SETTINGS)->filter('#refused'));
     }
 
     #[Group('ACMS-US-0038')]

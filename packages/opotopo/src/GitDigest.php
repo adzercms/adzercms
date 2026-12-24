@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Opotopo;
 
-use AdzerCMS\Contracts\Ui\AdminEntry;
-use AdzerCMS\Core\Module\Registry;
-use AdzerCMS\Core\Ui\Entries;
 use AdzerCMS\Support\DigestLine;
 use AdzerCMS\Support\DigestSection;
 use Symfony\Contracts\Translation\TranslatableInterface;
@@ -19,13 +16,13 @@ final readonly class GitDigest implements DigestSection
     public function __construct(
         private ItemRegistry $items,
         private TranslatorInterface $translator,
-        private Entries $entries,
+        private SettingsPage $page,
     ) {
     }
 
     public function lines(): array
     {
-        $page = $this->entries->url(AdminEntry::ModuleSettings, ['key' => Registry::lowerKey(OpotopoBundle::class), '_fragment' => PackageSources::TABLE], true);
+        $page = $this->page->url(PackageSources::TABLE);
         $lines = [];
         foreach ($this->items->sourced() as $source) {
             foreach ($source->getFailures() as $failure) {

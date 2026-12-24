@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Opotopo;
 
+use AdzerCMS\Core\Ui\Table;
 use AdzerCMS\Opotopo\Entity\GitSource;
 use AdzerCMS\Opotopo\Entity\Item;
 use Doctrine\DBAL\ArrayParameterType;
@@ -155,6 +156,15 @@ final class ItemRegistry implements ItemStore, ResetInterface
     public function failed(): array
     {
         return $this->em->createQuery(\sprintf('SELECT i FROM %s i WHERE i.error IS NOT NULL ORDER BY i.catalog, i.sku', Item::class))->getResult();
+    }
+
+    /** @return list<Item> */
+    public function refused(Table $table): array
+    {
+        $builder = $this->em->createQueryBuilder()->select('i')->from(Item::class, 'i')->where('i.error IS NOT NULL');
+        $table->apply($builder);
+
+        return $table->paginate($builder->getQuery());
     }
 
     /** @return list<GitSource> */

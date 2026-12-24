@@ -6,6 +6,7 @@ namespace AdzerCMS\Opotopo\Entity;
 
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Opotopo\SellerApi\Problem;
 use Opotopo\SellerApi\Sync\ItemState;
 
 #[ORM\Entity]
@@ -76,14 +77,8 @@ class Item
         return $this->sku;
     }
 
-    public function getError(): ?string
+    public function refusal(): string
     {
-        return $this->error;
-    }
-
-    /** @return array<string, mixed> */
-    public function getErrorDetails(): array
-    {
-        return $this->errorDetails ?? [];
+        return [] === ($this->errorDetails ?? []) ? (string) $this->error : Problem::details($this->errorDetails);
     }
 }
