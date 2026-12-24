@@ -79,6 +79,13 @@
                 <span class="info-value">{{ 'core.moment.day_time'|trans({at: user.deletedAt}) }}</span>
             </div>
         {% endif %}
+        {% if advertising %}
+            <div class="info-item">
+                <span class="info-label">{{ advertising.kind.label|trans }}</span>
+                <span class="info-value">{{ (advertising.withdrawnAt ? 'admin.user.advertising_withdrawn' : 'admin.user.advertising_given')|trans({given: advertising.createdAt, withdrawn: advertising.withdrawnAt}) }}</span>
+                <span class="muted">{{ advertising.text }}</span>
+            </div>
+        {% endif %}
         {% for part in fragments('admin.user', user.id) %}{% include part.template with part.context only %}{% endfor %}
     </div>
     </div>

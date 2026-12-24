@@ -23,6 +23,7 @@
             <input type="{{ active.value == 'phone' ? 'tel' : 'email' }}" name="contact" value="{{ contact }}"
                    autocomplete="{{ active.value == 'phone' ? 'tel' : 'email' }}" required autofocus>
         </label>
+        {{ advertising_mark() }}
         {{ form_guard() }}
         <button class="wide" type="submit">{{ 'cabinet.register.send'|trans }}</button>
     </form>

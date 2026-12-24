@@ -48,6 +48,9 @@ class Notice
     #[ORM\Column(type: Types::JSON, nullable: true)]
     private ?array $attachments = null;
 
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $unsubscribe = null;
+
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
 
@@ -122,6 +125,7 @@ class Notice
             'mime' => $attachment->mime,
             'body' => base64_encode($attachment->body),
         ], $letter->attachments);
+        $this->unsubscribe = $letter->unsubscribe;
 
         return $this;
     }
@@ -131,7 +135,7 @@ class Notice
         return new Letter((string) $this->subject, $this->body, (string) $this->html, array_map(
             static fn (array $attachment): Attachment => new Attachment($attachment['name'], $attachment['mime'], (string) base64_decode($attachment['body'], true)),
             $this->attachments ?? [],
-        ));
+        ), $this->unsubscribe);
     }
 
     public function sent(): self
@@ -159,6 +163,7 @@ class Notice
         $this->subject = null;
         $this->html = null;
         $this->attachments = null;
+        $this->unsubscribe = null;
 
         return $this;
     }

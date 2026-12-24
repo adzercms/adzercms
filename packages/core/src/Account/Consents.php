@@ -26,8 +26,10 @@ final class Consents implements Owner
     public const EDITIONS = 'legal.editions';
     public const OFFER_URL = 'legal.offer_url';
     public const PRIVACY_URL = 'legal.privacy_url';
+    public const ADVERTISING_URL = 'legal.advertising_url';
     public const EFFECTIVE = 'effective';
     public const PUBLISHED = 'published';
+    public const ADVERTISING = 'advertising';
     private const OFFER = 'offer';
     private const PRIVACY = 'privacy';
 
@@ -45,6 +47,7 @@ final class Consents implements Owner
             self::editionsField(),
             new Field(self::OFFER_URL, t('core.setting.offer_url'), section: self::section(), page: Page::General),
             new Field(self::PRIVACY_URL, t('core.setting.privacy_url'), section: self::section(), page: Page::General),
+            new Field(self::ADVERTISING_URL, t('core.setting.advertising_url'), section: self::section(), page: Page::General),
         ];
     }
 
@@ -77,6 +80,7 @@ final class Consents implements Owner
         return array_filter([
             self::OFFER => trim($this->settings->get(self::OFFER_URL)),
             self::PRIVACY => trim($this->settings->get(self::PRIVACY_URL)),
+            self::ADVERTISING => trim($this->settings->get(self::ADVERTISING_URL)),
         ]);
     }
 
@@ -91,9 +95,9 @@ final class Consents implements Owner
             : sprintf('<a href="%s" target="_blank" rel="noopener">%s</a>', htmlspecialchars($url, \ENT_QUOTES), $name);
     }
 
-    public function accept(User $user): void
+    public function accept(User $user, ConsentKind $kind = ConsentKind::Offer, ?string $text = null): void
     {
-        $this->em->persist(new Consent($user, ConsentKind::Offer, $this->revision(), $this->requests->getCurrentRequest()?->getClientIp()));
+        $this->em->persist(new Consent($user, $kind, $this->revision(), $this->requests->getCurrentRequest()?->getClientIp(), text: $text));
         $this->em->flush();
     }
 

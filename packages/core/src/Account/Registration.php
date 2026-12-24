@@ -18,6 +18,7 @@ final readonly class Registration
         #[AutowireIterator(AccountPolicy::class)]
         private iterable $policies,
         private EntityManagerInterface $em,
+        private AdvertisingConsent $advertising,
     ) {
     }
 
@@ -46,6 +47,7 @@ final readonly class Registration
         $this->em->persist($user);
         $this->em->flush();
         $this->consents->accept($user);
+        $this->advertising->registered($user);
 
         foreach ($this->policies as $policy) {
             $policy->registered($user);

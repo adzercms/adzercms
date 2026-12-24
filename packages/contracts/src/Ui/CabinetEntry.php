@@ -21,6 +21,7 @@ enum CabinetEntry: string
     case ContactRelease = 'contact_release';
     case ContactRevert = 'contact_revert';
     case ContactVerify = 'contact_verify';
+    case Unsubscribe = 'unsubscribe';
 
     public function route(): string
     {
@@ -38,6 +39,7 @@ enum CabinetEntry: string
             self::ContactRelease => 'cabinet_contact_release',
             self::ContactRevert => 'cabinet_contact_revert',
             self::ContactVerify => 'cabinet_contact_verify',
+            self::Unsubscribe => 'cabinet_unsubscribe',
         };
     }
 

@@ -13,6 +13,7 @@ use AdzerCMS\Contracts\Ui\CabinetEntry;
 use AdzerCMS\Contracts\Ui\Fragment;
 use AdzerCMS\Contracts\Ui\Tabs;
 use AdzerCMS\Core\Account\AccountDeletion;
+use AdzerCMS\Core\Account\AdvertisingConsent;
 use AdzerCMS\Core\Account\Avatars;
 use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Account\ContactOutcome;
@@ -31,6 +32,7 @@ use AdzerCMS\Core\Notice\Channel;
 use AdzerCMS\Core\Notice\Channels;
 use AdzerCMS\Core\Notice\Notifier;
 use AdzerCMS\Core\Repository\ConnectedServiceRepository;
+use AdzerCMS\Core\Repository\UserRepository;
 use AdzerCMS\Core\Security\CsrfGuard;
 use AdzerCMS\Core\Security\KeyedAddress;
 use AdzerCMS\Core\Session\Logins;
@@ -455,8 +457,9 @@ final class AccountController extends AbstractController
 
     #[Route('/profile/notices', name: 'cabinet_profile_notices', methods: ['POST'])]
     #[IsGranted(Role::USER)]
-    public function notices(#[CurrentUser] User $user, Request $request, Channels $channels, EntityManagerInterface $em): Response
+    public function notices(#[CurrentUser] User $user, Request $request, Channels $channels, EntityManagerInterface $em, AdvertisingConsent $advertising): Response
     {
+        $advertising->choose($user, $request);
         $wanted = $request->request->all('channels');
         $muted = [];
 
@@ -471,6 +474,20 @@ final class AccountController extends AbstractController
         $this->addFlash('success', t('cabinet.notices.saved'));
 
         return $this->redirectToRoute('cabinet_profile', [self::TAB => self::NOTICES]);
+    }
+
+    #[Route('/unsubscribe/{user}/{key}', name: 'cabinet_unsubscribe', requirements: ['user' => '\d+', 'key' => '[0-9a-f]+'], defaults: [KeyedAddress::ROUTE => true, CsrfGuard::OWN => true], methods: ['GET', 'POST'])]
+    public function unsubscribe(Request $request, int $user, string $key, UserRepository $users, AdvertisingConsent $advertising): Response
+    {
+        $addressee = $advertising->opens($user, $key) ? $users->find($user) : null;
+        if (null === $addressee) {
+            throw $this->createNotFoundException();
+        }
+        if ($request->isMethod('POST')) {
+            $advertising->withdraw($addressee);
+        }
+
+        return $this->render('@Cabinet/cabinet/unsubscribe.html.twig', ['given' => $advertising->given($addressee)]);
     }
 
     #[Route('/profile/theme', name: 'cabinet_profile_theme', defaults: [CsrfGuard::OWN => true], methods: ['POST'])]

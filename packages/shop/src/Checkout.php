@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Shop;
 
 use AdzerCMS\Contracts\Refusal;
+use AdzerCMS\Core\Account\AdvertisingConsent;
 use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Ui\Money;
@@ -46,6 +47,7 @@ final readonly class Checkout
         private PaymentWays $ways,
         private Settlement $settlement,
         private ManagerRegistry $managers,
+        private AdvertisingConsent $advertising,
     ) {
     }
 
@@ -192,6 +194,9 @@ final readonly class Checkout
             return [self::PAYMENT => $refusal];
         }
         $this->orders->announce($order);
+        if (null !== $user) {
+            $this->advertising->sent($user, $request);
+        }
 
         return $order;
     }

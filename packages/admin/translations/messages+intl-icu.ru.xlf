@@ -499,6 +499,18 @@
         <target>Текст</target>
       </segment>
     </unit>
+    <unit id="admin.user.advertising_given">
+      <segment>
+        <source>admin.user.advertising_given</source>
+        <target>Согласие {given, date, ::yMMddjmm}</target>
+      </segment>
+    </unit>
+    <unit id="admin.user.advertising_withdrawn">
+      <segment>
+        <source>admin.user.advertising_withdrawn</source>
+        <target>Согласие {given, date, ::yMMddjmm}, отказ {withdrawn, date, ::yMMddjmm}</target>
+      </segment>
+    </unit>
     <unit id="admin.user.archive">
       <segment>
         <source>admin.user.archive</source>

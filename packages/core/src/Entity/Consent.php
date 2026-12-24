@@ -36,12 +36,17 @@ class Consent
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
 
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $withdrawnAt = null;
+
     public function __construct(
         User $user,
         ConsentKind $kind,
         string $revision,
         ?string $address,
         ?\DateTimeImmutable $at = null,
+        #[ORM\Column(type: Types::TEXT, nullable: true)]
+        private ?string $text = null,
     ) {
         $this->user = $user;
         $this->kind = $kind;
@@ -78,5 +83,20 @@ class Consent
     public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    public function getText(): ?string
+    {
+        return $this->text;
+    }
+
+    public function getWithdrawnAt(): ?\DateTimeImmutable
+    {
+        return $this->withdrawnAt;
+    }
+
+    public function withdraw(): void
+    {
+        $this->withdrawnAt ??= now();
     }
 }

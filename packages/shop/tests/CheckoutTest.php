@@ -7,12 +7,14 @@ namespace AdzerCMS\Shop\Tests;
 use AdzerCMS\Balance\Repository\LedgerEntryRepository;
 use AdzerCMS\Balance\Tests\Balances;
 use AdzerCMS\Contracts\Refusal;
+use AdzerCMS\Core\Account\AdvertisingConsent;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Account\Status;
 use AdzerCMS\Core\Entity\Notice;
 use AdzerCMS\Core\Repository\NoticeRepository;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\Delivery;
+use AdzerCMS\Core\Tests\Notice\Fixture\HouseAdvertiser;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Core\Ui\PublicForm;
 use AdzerCMS\Payments\PaymentStatus;
@@ -446,6 +448,28 @@ final class CheckoutTest extends ShopTestCase
         $this->fill(1);
 
         self::assertSame(self::phrase('shop.refusal.balance'), $this->arrive(self::CART)->filter('.flash-warning a[href="/payment"]')->text());
+    }
+
+    #[Group('ACMS-CORE-1307')]
+    #[Group('ACMS-US-0105')]
+    public function testSignedInBuyerAgreesToAdvertisingOnceByTheMarkOfTheOrder(): void
+    {
+        self::service(HouseAdvertiser::class)->subject = 'sales';
+        $this->configure([ShopSettings::PICKUP => '1', ShopSettings::ON_RECEIPT => '1']);
+        $mark = 'input[name="advertising"]';
+        $this->fill(1);
+        self::assertCount(0, $this->arrive(self::CART)->filter($mark), 'a visitor has no record to keep the consent');
+
+        $buyer = $this->record('79990000021');
+        $this->client->loginUser($buyer);
+        $this->submitWith($this->arrive(self::CART)->filter(self::FORM)->form(), ['name' => 'Анна', 'phone' => '89991234567']);
+        self::assertFalse(self::service(AdvertisingConsent::class)->given($buyer), 'an order without the mark gives no consent');
+
+        $this->fill(1);
+        $this->submitWith($this->arrive(self::CART)->filter(self::FORM)->form(), ['name' => 'Анна', 'phone' => '89991234567', 'advertising' => '1']);
+        self::assertTrue(self::service(AdvertisingConsent::class)->given($buyer));
+        $this->fill(1);
+        self::assertCount(0, $this->arrive(self::CART)->filter($mark), 'the consent is given already');
     }
 
     /** @return list<string> */

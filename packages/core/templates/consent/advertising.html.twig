@@ -1,0 +1,2 @@
+{% set label %}<span>{{ text|raw }}</span>{% endset %}
+{% include '@Theme/_check.html.twig' with {name: name, on: on, label: label} only %}

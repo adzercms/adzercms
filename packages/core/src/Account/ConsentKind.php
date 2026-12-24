@@ -13,6 +13,7 @@ enum ConsentKind: string implements Titled
 {
     case Offer = 'offer';
     case Personal = 'personal';
+    case Advertising = 'advertising';
 
     public function label(): TranslatableInterface
     {

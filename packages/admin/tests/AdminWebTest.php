@@ -333,6 +333,31 @@ final class AdminWebTest extends SchemaTestCase
         );
     }
 
+    #[Group('ACMS-CORE-1305')]
+    #[Group('ACMS-US-0105')]
+    public function testProfileProvesTheConsentToAdvertisingAndItsRefusal(): void
+    {
+        $given = new \DateTimeImmutable('2026-10-16 10:00');
+        $user = $this->record('79990000010');
+        $consent = new Consent($user, ConsentKind::Advertising, '2026-10-01', null, $given, 'Receive advertising messages: sales');
+        $this->em->persist($consent);
+        $this->em->flush();
+        $this->client->loginUser($this->admin);
+        $page = \sprintf('/admin/users/%d', $user->getId());
+
+        $info = $this->client->request('GET', $page)->filter('.info-grid')->text();
+        self::assertStringContainsString(self::phrase('admin.user.advertising_given', ['given' => $given]), $info);
+        self::assertStringContainsString('Receive advertising messages: sales', $info);
+
+        self::mockTime('2026-10-17 11:00');
+        ($this->em->find(Consent::class, $consent->getId()) ?? self::fail('the consent is kept'))->withdraw();
+        $this->em->flush();
+        self::assertStringContainsString(
+            self::phrase('admin.user.advertising_withdrawn', ['given' => $given, 'withdrawn' => new \DateTimeImmutable('2026-10-17 11:00')]),
+            $this->client->request('GET', $page)->filter('.info-grid')->text(),
+        );
+    }
+
     #[Group('ACMS-UI-0021')]
     #[Group('ACMS-CORE-0069')]
     #[Group('ACMS-US-0003')]

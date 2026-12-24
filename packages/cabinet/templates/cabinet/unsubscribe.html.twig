@@ -1,0 +1,15 @@
+{% extends '@Cabinet/cabinet/auth.html.twig' %}
+
+{% block title %}{{ 'cabinet.advertising.title'|trans }}{% endblock %}
+
+{% block auth %}
+{% if given %}
+<form method="post">
+    <p class="hint">{{ 'cabinet.advertising.hint'|trans }}</p>
+    <button class="wide" type="submit">{{ 'cabinet.advertising.refuse'|trans }}</button>
+</form>
+{% else %}
+<p class="flash flash-success">{{ 'cabinet.advertising.off'|trans }}</p>
+<p class="auth-links"><a href="{{ path('cabinet_profile', {tab: 'notices'}) }}">{{ 'cabinet.advertising.back'|trans }}</a></p>
+{% endif %}
+{% endblock %}

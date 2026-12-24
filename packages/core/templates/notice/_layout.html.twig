@@ -17,7 +17,7 @@
                     <td class="content">{% block content %}{% endblock %}</td>
                 </tr>
                 <tr>
-                    <td class="foot"><a href="{{ absolute_url('/') }}">{{ absolute_url('/') }}</a></td>
+                    <td class="foot"><a href="{{ absolute_url('/') }}">{{ absolute_url('/') }}</a>{% if unsubscribe ?? null %}<br><a href="{{ unsubscribe }}">{{ 'core.notice.unsubscribe.action'|trans }}</a>{% endif %}</td>
                 </tr>
             </table>
         </td>

@@ -81,6 +81,7 @@
                         {{ refusal.of(refusals, 'comment') }}
                     </label>
                 </div>
+                {% if app.user %}{{ advertising_mark(app.user) }}{% endif %}
                 {{ form_guard() }}
                 <button class="button" type="submit">{{ 'shop.order.send'|trans }}</button>
                 {{ privacy_note() }}

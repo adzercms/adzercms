@@ -93,6 +93,11 @@ final class MailChannel extends ContactChannel implements Owner
         foreach ($letter->attachments as $attachment) {
             $email->attach($attachment->body, $attachment->name, $attachment->mime);
         }
+        if (null !== $letter->unsubscribe) {
+            $email->getHeaders()
+                ->addTextHeader('List-Unsubscribe', '<'.$letter->unsubscribe.'>')
+                ->addTextHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
+        }
 
         $envelope = null;
         $sender = null === $notice ? null : $this->bounces->sender($notice);

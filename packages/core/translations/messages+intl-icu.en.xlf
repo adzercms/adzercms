@@ -73,6 +73,18 @@
         <target>← Back to list</target>
       </segment>
     </unit>
+    <unit id="core.advertising.consent">
+      <segment>
+        <source>core.advertising.consent</source>
+        <target>consent to the use of my contacts for them</target>
+      </segment>
+    </unit>
+    <unit id="core.advertising.mark">
+      <segment>
+        <source>core.advertising.mark</source>
+        <target>Receive advertising messages: {subjects}. The mark is {consent}</target>
+      </segment>
+    </unit>
     <unit id="core.attachment.limit">
       <segment>
         <source>core.attachment.limit</source>
@@ -287,6 +299,12 @@
       <segment>
         <source>core.consent.title</source>
         <target>Cookies and statistics</target>
+      </segment>
+    </unit>
+    <unit id="core.consent_kind.advertising">
+      <segment>
+        <source>core.consent_kind.advertising</source>
+        <target>Advertising messages</target>
       </segment>
     </unit>
     <unit id="core.consent_kind.offer">
@@ -1333,6 +1351,18 @@
         <target>Sent</target>
       </segment>
     </unit>
+    <unit id="core.notice.unsubscribe.action">
+      <segment>
+        <source>core.notice.unsubscribe.action</source>
+        <target>Unsubscribe from advertising</target>
+      </segment>
+    </unit>
+    <unit id="core.notice.unsubscribe.text">
+      <segment>
+        <source>core.notice.unsubscribe.text</source>
+        <target>Unsubscribe from advertising: {url}</target>
+      </segment>
+    </unit>
     <unit id="core.once.repeat">
       <segment>
         <source>core.once.repeat</source>
@@ -1409,6 +1439,12 @@
       <segment>
         <source>core.role.user</source>
         <target>User</target>
+      </segment>
+    </unit>
+    <unit id="core.setting.advertising_url">
+      <segment>
+        <source>core.setting.advertising_url</source>
+        <target>Link to the consent to advertising</target>
       </segment>
     </unit>
     <unit id="core.setting.bounce_address">

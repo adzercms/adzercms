@@ -1,6 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="en">
   <file id="messages.en">
+    <unit id="cabinet.advertising.back">
+      <segment>
+        <source>cabinet.advertising.back</source>
+        <target>Notice settings</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.advertising.hint">
+      <segment>
+        <source>cabinet.advertising.hint</source>
+        <target>You will stop receiving advertising messages, the other notices go on.</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.advertising.off">
+      <segment>
+        <source>cabinet.advertising.off</source>
+        <target>Advertising messages are off</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.advertising.refuse">
+      <segment>
+        <source>cabinet.advertising.refuse</source>
+        <target>Unsubscribe</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.advertising.title">
+      <segment>
+        <source>cabinet.advertising.title</source>
+        <target>Advertising messages</target>
+      </segment>
+    </unit>
     <unit id="cabinet.avatar.choose">
       <segment>
         <source>cabinet.avatar.choose</source>

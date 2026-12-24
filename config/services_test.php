@@ -10,6 +10,7 @@ use AdzerCMS\Core\Tests\HttpAnswers;
 use AdzerCMS\Core\Tests\Login\Fixture\CatchListener;
 use AdzerCMS\Core\Tests\Notice\Fixture\EchoListener;
 use AdzerCMS\Core\Tests\Notice\Fixture\Flare\FlareChannel;
+use AdzerCMS\Core\Tests\Notice\Fixture\HouseAdvertiser;
 use AdzerCMS\Core\Tests\Notice\Fixture\NoticeController;
 use AdzerCMS\Core\Tests\Notice\Fixture\Relay\RelaySettings;
 use AdzerCMS\Core\Tests\Schedule\Fixture\Dormant;
@@ -40,6 +41,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(Pager::class)->autoconfigure();
     $services->set(Desk::class)->autoconfigure()->public();
     $services->set(EchoListener::class)->autoconfigure();
+    $services->set(HouseAdvertiser::class)->autoconfigure()->public();
     $services->set(CatchListener::class)->autoconfigure();
     $services->set(FlareChannel::class)->autoconfigure()->autowire()->public();
     $services->set(Shop::class)->autoconfigure();

@@ -22,5 +22,15 @@
         </div>
     </div>
 
+    {% set advertising = advertising_choice(user) %}
+    {% if advertising %}
+        <div class="section">
+            <div class="section-head">
+                <h3>{{ 'cabinet.advertising.title'|trans }}</h3>
+            </div>
+            {{ advertising|raw }}
+        </div>
+    {% endif %}
+
     <button type="submit">{{ 'cabinet.notices.save'|trans }}</button>
 </form>

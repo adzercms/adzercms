@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Core\Notice;
 
 use AdzerCMS\Contracts\Notice\Event;
+use AdzerCMS\Core\Account\AdvertisingConsent;
 use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Entity\Notice;
 use AdzerCMS\Core\Entity\User;
@@ -28,6 +29,7 @@ final class Notifier
         private readonly Environment $twig,
         private readonly Language $language,
         private readonly TextPlaces $places,
+        private readonly AdvertisingConsent $advertising,
     ) {
     }
 
@@ -66,8 +68,9 @@ final class Notifier
     public function each(array $users, Event $event, array $context, ?string $item = null, ?Channel $only = null, ?\DateTimeImmutable $window = null): array
     {
         $notices = [];
+        $unsubscribes = $this->advertising->unsubscribes($event, $users);
         foreach ($this->channels->reachingEach($users, $only) as $at => $reaching) {
-            $notice = $this->reach($users[$at], $reaching, $event, $context, self::idempotency($event, (string) $users[$at]->getId(), $item, $window), $event->awaited());
+            $notice = $this->reach($users[$at], $reaching, $event, $context, self::idempotency($event, (string) $users[$at]->getId(), $item, $window), $event->awaited(), unsubscribes: $unsubscribes);
             if (null !== $notice) {
                 $notices[] = $notice;
             }
@@ -120,10 +123,14 @@ final class Notifier
         $deferred = $this->notices->deferred();
         foreach ($deferred as $notice) {
             $channel = $this->channels->ready($notice->getChannel());
+            $letter = $notice->letter();
+            $user = $notice->getUser();
             if (null === $channel) {
                 $notice->fail(\sprintf('channel %s is not ready', $notice->getChannel()));
+            } elseif (null !== $letter->unsubscribe && (null === $user || !$this->advertising->given($user))) {
+                $notice->fail('the consent to advertising is withdrawn');
             } else {
-                $this->send($channel, $notice, $notice->letter());
+                $this->send($channel, $notice, $letter);
             }
             $this->em->flush();
         }
@@ -143,10 +150,17 @@ final class Notifier
      * @param list<array{Channel, string}> $reaching
      * @param array<string, mixed>         $context
      * @param list<Attachment>             $attachments
+     * @param array<int, string>|null      $unsubscribes
      */
-    private function reach(?User $user, array $reaching, Event $event, array $context, ?string $idempotency, bool $awaited, array $attachments = []): ?Notice
+    private function reach(?User $user, array $reaching, Event $event, array $context, ?string $idempotency, bool $awaited, array $attachments = [], ?array $unsubscribes = null): ?Notice
     {
         if ([] === $reaching || (null !== $idempotency && $this->notices->settled($idempotency))) {
+            return null;
+        }
+
+        $unsubscribes ??= $this->advertising->unsubscribes($event, [$user]);
+        $unsubscribe = $unsubscribes[(int) $user?->getId()] ?? null;
+        if (null !== $unsubscribes && null === $unsubscribe) {
             return null;
         }
 
@@ -157,7 +171,7 @@ final class Notifier
             $letter = $this->language->speak($user, fn (): Letter => $this->places->notice(
                 $event->key(),
                 $channel->markup(),
-                fn (): Letter => $this->letter($channel, $event, $secrets + $context + ['user' => $user], $attachments),
+                fn (): Letter => $this->letter($channel, $event, $secrets + $context + ['user' => $user], $attachments, $unsubscribe),
             ));
             $last = new Notice($user, $event->key(), $channel->key(), $recipient, strtr($letter->text, array_fill_keys($secrets, self::HIDDEN)));
             $this->em->persist($last);
@@ -191,19 +205,22 @@ final class Notifier
      * @param array<string, mixed> $context
      * @param list<Attachment>     $attachments
      */
-    private function letter(Channel $channel, Event $event, array $context, array $attachments): Letter
+    private function letter(Channel $channel, Event $event, array $context, array $attachments, ?string $unsubscribe): Letter
     {
+        $refusal = null === $unsubscribe ? '' : "\n\n".trim($this->twig->render('@Core/notice/unsubscribe.txt.twig', ['unsubscribe' => $unsubscribe]));
         if (!$channel->markup()) {
-            return new Letter('', trim($this->twig->render($event->template().'.txt.twig', $context)), '');
+            return new Letter('', trim($this->twig->render($event->template().'.txt.twig', $context)).$refusal, '', unsubscribe: $unsubscribe);
         }
 
+        $context += ['unsubscribe' => $unsubscribe];
         $template = $this->twig->load($event->template().'.html.twig');
 
         return new Letter(
             self::plain($template->renderBlock('subject', $context)),
-            self::plain($template->renderBlock('text', $context)),
+            self::plain($template->renderBlock('text', $context)).$refusal,
             $template->render($context),
             $attachments,
+            $unsubscribe,
         );
     }
 

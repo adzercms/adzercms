@@ -200,6 +200,30 @@ What to remember when you send a notification:
 
 The site tries the ways in this order: bots, the ways added by modules, SMS, email. It takes the first one that is set up on the site and connected by the person. If the service refuses, the message goes the next way. The person turns off unwanted ways in "Profile", on the "Notices" tab.
 
+## Send advertising
+
+News of a sale is advertising, and in many countries it goes only to people who have agreed to it. The site asks for the consent itself: in the sign-up form, in the order form of the shop and in "Profile", on the "Notices" tab. Your module tells what it sends and which events are advertising.
+
+1. Name what you send in a class that implements `AdzerCMS\Contracts\Notice\Advertiser`. The text becomes a part of the mark, "Receive advertising messages: sales of the shop". Return `null` while the feature is off: the site doesn't ask for a consent it doesn't need
+
+```php
+public function advertises(): ?TranslatableInterface
+{
+    return t('hours.advertises');
+}
+```
+
+2. Implement `AdzerCMS\Contracts\Notice\Advertising` instead of `Event` in the list of events, and return `true` from its `advertising()` method for the events with advertising
+
+```php
+public function advertising(): bool
+{
+    return self::Sale === $this;
+}
+```
+
+Send the notification as usual. People without the consent are left out, and `Notifier` returns `null` for them. The site adds the link that turns advertising off to each message, and the mail program shows its own "Unsubscribe" button next to the email.
+
 ## Deliver notifications through another service
 
 Which interface to implement depends on the service:

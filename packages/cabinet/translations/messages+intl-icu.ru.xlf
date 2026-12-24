@@ -1,6 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="ru">
   <file id="messages.ru">
+    <unit id="cabinet.advertising.back">
+      <segment>
+        <source>cabinet.advertising.back</source>
+        <target>Настройки уведомлений</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.advertising.hint">
+      <segment>
+        <source>cabinet.advertising.hint</source>
+        <target>Рекламные сообщения перестанут приходить, остальные уведомления останутся.</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.advertising.off">
+      <segment>
+        <source>cabinet.advertising.off</source>
+        <target>Рекламные сообщения отключены</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.advertising.refuse">
+      <segment>
+        <source>cabinet.advertising.refuse</source>
+        <target>Отказаться</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.advertising.title">
+      <segment>
+        <source>cabinet.advertising.title</source>
+        <target>Рекламные сообщения</target>
+      </segment>
+    </unit>
     <unit id="cabinet.avatar.choose">
       <segment>
         <source>cabinet.avatar.choose</source>

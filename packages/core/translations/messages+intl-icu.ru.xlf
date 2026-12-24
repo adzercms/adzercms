@@ -73,6 +73,18 @@
         <target>← К списку</target>
       </segment>
     </unit>
+    <unit id="core.advertising.consent">
+      <segment>
+        <source>core.advertising.consent</source>
+        <target>согласие на использование моих контактов для них</target>
+      </segment>
+    </unit>
+    <unit id="core.advertising.mark">
+      <segment>
+        <source>core.advertising.mark</source>
+        <target>Получать рекламные сообщения: {subjects}. Отметка — {consent}</target>
+      </segment>
+    </unit>
     <unit id="core.attachment.limit">
       <segment>
         <source>core.attachment.limit</source>
@@ -287,6 +299,12 @@
       <segment>
         <source>core.consent.title</source>
         <target>Cookie и статистика</target>
+      </segment>
+    </unit>
+    <unit id="core.consent_kind.advertising">
+      <segment>
+        <source>core.consent_kind.advertising</source>
+        <target>Рекламные сообщения</target>
       </segment>
     </unit>
     <unit id="core.consent_kind.offer">
@@ -1333,6 +1351,18 @@
         <target>Отправлено</target>
       </segment>
     </unit>
+    <unit id="core.notice.unsubscribe.action">
+      <segment>
+        <source>core.notice.unsubscribe.action</source>
+        <target>Отказаться от рекламы</target>
+      </segment>
+    </unit>
+    <unit id="core.notice.unsubscribe.text">
+      <segment>
+        <source>core.notice.unsubscribe.text</source>
+        <target>Отказаться от рекламы: {url}</target>
+      </segment>
+    </unit>
     <unit id="core.once.repeat">
       <segment>
         <source>core.once.repeat</source>
@@ -1409,6 +1439,12 @@
       <segment>
         <source>core.role.user</source>
         <target>Пользователь</target>
+      </segment>
+    </unit>
+    <unit id="core.setting.advertising_url">
+      <segment>
+        <source>core.setting.advertising_url</source>
+        <target>Ссылка на согласие на рекламу</target>
       </segment>
     </unit>
     <unit id="core.setting.bounce_address">

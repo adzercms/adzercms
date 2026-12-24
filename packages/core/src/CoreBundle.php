@@ -15,6 +15,7 @@ use AdzerCMS\Contracts\Module\CoreKind;
 use AdzerCMS\Contracts\Module\Module;
 use AdzerCMS\Contracts\Module\ModuleManagement;
 use AdzerCMS\Contracts\Module\Switchable;
+use AdzerCMS\Contracts\Notice\Advertiser;
 use AdzerCMS\Contracts\Notice\BotListener;
 use AdzerCMS\Contracts\Seo\Pages;
 use AdzerCMS\Contracts\Seo\PageTexts;
@@ -231,7 +232,7 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
         $builder->register(self::MIGRATION_MARKS, \Closure::class)
             ->setFactory([\Closure::class, 'fromCallable'])
             ->setArguments([[MigrationMarks::class, 'of']]);
-        foreach ([Owner::class, Rule::class, Guided::class, Identifier::class, UserPlaces::class, UserCreation::class, Traffic::class, Switchable::class, ModuleManagement::class, ContentSource::class, Fragment::class, Menu::class, SiteSections::class, SiteMenu::class, Tabs::class, Columns::class, Palette::class, BotListener::class, LoginListener::class, ProfileSender::class, ProfileReceiver::class, Channel::class, Pages::class, PageTexts::class, ValueSection::class] as $contract) {
+        foreach ([Owner::class, Rule::class, Guided::class, Identifier::class, UserPlaces::class, UserCreation::class, Traffic::class, Switchable::class, ModuleManagement::class, ContentSource::class, Fragment::class, Menu::class, SiteSections::class, SiteMenu::class, Tabs::class, Columns::class, Palette::class, BotListener::class, Advertiser::class, LoginListener::class, ProfileSender::class, ProfileReceiver::class, Channel::class, Pages::class, PageTexts::class, ValueSection::class] as $contract) {
             $builder->registerForAutoconfiguration($contract)->addTag($contract);
         }
         Schedule::declare($builder);

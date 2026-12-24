@@ -12,6 +12,7 @@ final readonly class Letter
         public string $html,
         /** @var list<Attachment> */
         public array $attachments = [],
+        public ?string $unsubscribe = null,
     ) {
     }
 }

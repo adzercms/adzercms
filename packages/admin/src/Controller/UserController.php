@@ -9,6 +9,7 @@ use AdzerCMS\Contracts\Account\UserCreation;
 use AdzerCMS\Contracts\Account\UserPlaces;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Contracts\Ui\Tabs;
+use AdzerCMS\Core\Account\ConsentKind;
 use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Account\Contacts;
 use AdzerCMS\Core\Account\Password;
@@ -22,6 +23,7 @@ use AdzerCMS\Core\Notice\CoreEvent;
 use AdzerCMS\Core\Notice\Notifier;
 use AdzerCMS\Core\Notice\Secret;
 use AdzerCMS\Core\Notice\Status as NoticeStatus;
+use AdzerCMS\Core\Repository\ConsentRepository;
 use AdzerCMS\Core\Repository\UserRepository;
 use AdzerCMS\Core\Setting\Toggle;
 use AdzerCMS\Core\Ui\Back;
@@ -64,6 +66,7 @@ final class UserController extends AbstractController
         private readonly Roles $roles,
         private readonly EntityManagerInterface $em,
         private readonly GuardedSave $saves,
+        private readonly ConsentRepository $consents,
         #[AutowireIterator(UserPlaces::class)]
         iterable $places,
         #[AutowireIterator(UserCreation::class)]
@@ -171,6 +174,7 @@ final class UserController extends AbstractController
             'kept' => self::PROFILE === $tab && $user !== $operator ? $this->removal->kept($user) : null,
             'fragment' => $fragment,
             'roles' => $this->roles->chosen(),
+            'advertising' => self::PROFILE === $tab ? $this->consents->latest(ConsentKind::Advertising, $user) : null,
         ], new Response(status: null === $error ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY));
     }
 
