@@ -6,7 +6,7 @@ English | [Русский](README.ru.md)
 
 A PHP and Symfony engine for websites, online shops and customer accounts. Free, under the MIT license.
 
-An AdzerCMS site is a regular Symfony application. The core holds users, sign-in, settings and notifications; pages, the shop, payments and the rest are separate Composer packages. If you don't need the shop, don't install its package, and the project will have neither its code nor its tables.
+An AdzerCMS site is a Symfony application put together from Composer packages. The core holds users, sign-in, settings and notifications; pages, the shop, payments and the rest are installed as separate packages. If you don't need the shop, don't install its package, and the project will have neither its code nor its tables.
 
 There is no version 1.0 yet. Until then the interfaces for modules may change, and you may have to fix your own module after an update.
 
@@ -35,7 +35,7 @@ A site works without the rest, but with `imagick` it processes uploaded photos, 
 - An administrator can sign in to the site as a user.
 - Settings in the admin panel and in the console. Keys and passwords of external services are stored encrypted in the database.
 - Notifications. They aren't sent during quiet hours, everything sent is logged, and bounced emails are tracked.
-- Installing, updating and disabling modules right from the admin panel.
+- Installing, updating and disabling modules from the admin panel.
 - Sitemap, meta tags and structured data for search engines.
 - English and Russian interface. Site texts are edited in the admin panel.
 
@@ -54,7 +54,7 @@ The admin panel, the customer account area and the theme are modules too, and yo
 | Customer balance: online top-ups and operation history | `balance` |
 | Invoices and acts for companies: company details are found by INN, payments are marked from the bank statement | `organizations`, `invoices`, `dadata`, `sber`, `tbank-business` |
 | Sign-in with VK ID, Yandex ID, Sber ID and Telegram | `vk-id`, `yandex-id`, `sber-id`, `telegram` |
-| Customer account right in Telegram, as a mini app of the bot | `telegram-app` |
+| Customer account in Telegram, as a mini app of the bot | `telegram-app` |
 | SMS through SMSPilot and MTS Marketolog | `sms-pilot`, `mts-marketolog` |
 | Notifications from a bot in Telegram and MAX | `telegram-bot`, `max-bot` |
 | Mailing to chosen users by email, SMS and bots | `mailing` |
