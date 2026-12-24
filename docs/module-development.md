@@ -313,10 +313,10 @@ If you want to share or sell the module, run the [module check](#module-check), 
 - [Open sign-up, create users from code, restrict the administrator](module-development/users.md)
 - [Send notifications to customers and administrators, deliver them your own way, answer messages sent to a bot](module-development/notifications.md)
 - [Publish what customers send, such as reviews, only after a check](module-development/moderation.md)
+- [Make invoices, tickets and other PDF documents, print them and send them by email](module-development/pdf.md)
 
 The other tasks are described on one page for now, [Module reference](module-development/reference.md):
 
-- [Create PDF documents](module-development/reference.md#pdf-documents)
 - [Change the look of the site](module-development/reference.md#site-design)
 
 ## What's in a module

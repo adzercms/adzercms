@@ -412,7 +412,7 @@ return [
 
 ## Создавайте PDF другим способом
 
-Счета и другие документы превращает в PDF модуль `dompdf`. Допустим, ваши документы свёрстаны на flexbox и grid. Dompdf их не поддерживает, а WeasyPrint поддерживает. Создайте модуль `acme/weasyprint`. Его `kind()` возвращает `CoreKind::Pdf`, в `provide` стоит `adzercms/pdf-implementation`, а класс лежит в файле `modules/weasyprint/src/WeasyPrint.php`:
+Счета и [документы других модулей](pdf.ru.md) превращает в PDF модуль `dompdf`. Допустим, ваши документы свёрстаны на flexbox и grid. Dompdf их не поддерживает, а WeasyPrint поддерживает. Создайте модуль `acme/weasyprint`. Его `kind()` возвращает `CoreKind::Pdf`, в `provide` стоит `adzercms/pdf-implementation`, а класс лежит в файле `modules/weasyprint/src/WeasyPrint.php`:
 
 ```php
 <?php

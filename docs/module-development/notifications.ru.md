@@ -186,7 +186,7 @@ final class RemindTest extends SchemaTestCase
 - `notify($user, $event, $context)` пишет одному человеку, например клиенту, заказ которого готов
 - `each($users, $event, $context)` пишет нескольким людям. Всех администраторов возвращает `UserRepository::admins()`
 - `message($user, $subject, $text)` отправляет текст, который набрал человек, например сообщение администратора клиенту. Событие и шаблоны не нужны
-- `notifyMail($user, $event, $context, [new Attachment('act.pdf', 'application/pdf', $pdf)])` всегда отправляет письмо, здесь — с файлом: SMS и мессенджеры файлов не принимают. Шаблон `.txt.twig` этому методу не нужен
+- `notifyMail($user, $event, $context, [new Attachment('act.pdf', 'application/pdf', $pdf)])` всегда отправляет письмо, здесь — с [документом PDF](pdf.ru.md): SMS и мессенджеры файлов не принимают. Шаблон `.txt.twig` этому методу не нужен
 - `mail($address, $event, $context)` пишет на адрес почты, если у человека нет аккаунта на сайте, например гостю, который оформил заказ
 - `contact($contact, $event, $context)` отправляет SMS на номер телефона или письмо на адрес почты — смотря что ввёл человек. Метод подходит для кодов подтверждения: он работает и в тихие часы, и если человек отключил SMS или почту в профиле
 

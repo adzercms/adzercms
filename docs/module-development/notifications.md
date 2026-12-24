@@ -186,7 +186,7 @@ All the methods below belong to `AdzerCMS\Core\Notice\Notifier`:
 - `notify($user, $event, $context)` writes to one person, for example to the customer whose order is ready
 - `each($users, $event, $context)` writes to several people. `UserRepository::admins()` returns all the administrators
 - `message($user, $subject, $text)` sends a text that a person has typed, such as a message of the administrator to a customer. It needs neither an event nor templates
-- `notifyMail($user, $event, $context, [new Attachment('act.pdf', 'application/pdf', $pdf)])` always sends an email, here with a file: SMS and messengers don't take files. This method doesn't need the `.txt.twig` template
+- `notifyMail($user, $event, $context, [new Attachment('act.pdf', 'application/pdf', $pdf)])` always sends an email, here with a [PDF document](pdf.md): SMS and messengers don't take files. This method doesn't need the `.txt.twig` template
 - `mail($address, $event, $context)` writes to an email address if the person has no account on the site, as a guest who has placed an order
 - `contact($contact, $event, $context)` sends SMS to a phone number or an email to an email address, whatever the person has entered. It suits confirmation codes: it works during quiet hours and even if the person has turned SMS or email off in the profile
 

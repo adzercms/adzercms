@@ -412,7 +412,7 @@ A complete example is [the report of Yandex Metrica](../../packages/yandex-metri
 
 ## Create PDF files another way
 
-Invoices and other documents are turned into PDF by the `dompdf` module. Suppose your documents use flexbox and grid, which Dompdf doesn't support, and WeasyPrint does. Create the `acme/weasyprint` module. Its `kind()` returns `CoreKind::Pdf`, `provide` contains `adzercms/pdf-implementation`, and the class is in `modules/weasyprint/src/WeasyPrint.php`:
+Invoices and [documents of other modules](pdf.md) are turned into PDF by the `dompdf` module. Suppose your documents use flexbox and grid, which Dompdf doesn't support, and WeasyPrint does. Create the `acme/weasyprint` module. Its `kind()` returns `CoreKind::Pdf`, `provide` contains `adzercms/pdf-implementation`, and the class is in `modules/weasyprint/src/WeasyPrint.php`:
 
 ```php
 <?php
