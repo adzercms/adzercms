@@ -2,111 +2,163 @@
 
 English | [Русский](extending.ru.md)
 
-You can extend the `adzercms/shop` shop with a module of your own: add a filter to the catalog, a discount, fields to the product card, a way to pay. The code of the shop doesn't have to change for this.
+You can write a module of your own for the `adzercms/shop` shop: add a filter to the catalog, a discount, a field to the product card or a way to pay. The code of the shop doesn't have to change.
 
-How to create a module is described in the [Writing a module](../../../docs/module-development.md) guide. Then add `adzercms/shop` to its requirements and write a class with the interface you need, Symfony registers it by itself.
+1. Create a module by the [Writing a module](../../../docs/module-development.md) guide.
+2. Add `adzercms/shop` to `require` in `composer.json` of your module.
+3. Find the interface for your task in the table and write a class that implements it. You don't have to register the class, Symfony finds it by itself.
 
-| What to do | Interface or class |
+| Task | Interface or class |
 |---|---|
-| A filter or an order of products in the catalog | [`Catalog\CatalogFilter`](#catalog-filters) |
-| Your own price, a quantity limit, a ban on selling | [`Sale\SaleRule`](#sale-rules) |
-| Fields in the product card of the admin panel | [`Form\ProductSection`](#product-card-of-the-admin-area) |
-| Fields in the category form | [`Form\CategorySection`](#category-form-of-the-admin-area) |
-| A block on the product, cart or order page | [`Place\Places`](#pages) |
-| A watermark or other processing of photos | [`Photo\PhotoDisplay`](#product-photos) |
-| A "Buy now" button | [`Checkout`](#checkout-past-the-cart) |
-| A way to pay | [`Payment\PaymentWay`](#ways-of-payment) |
-| An action after an order, a payment or a cancellation | [order events](#order-events) |
+| Add a filter or a sort order to the catalog | [`Catalog\CatalogFilter`](#catalog-filters) |
+| Change the price, limit the quantity, forbid the purchase | [`Sale\SaleRule`](#sale-rules) |
+| Add fields to the product card in the admin panel | [`Form\ProductSection`](#product-card-in-the-admin-panel) |
+| Add fields to the category form | [`Form\CategorySection`](#category-form-in-the-admin-panel) |
+| Show a block of your own on the product, cart or order page | [`Place\Places`](#pages) |
+| Put a watermark on photos | [`Photo\PhotoDisplay`](#product-photos) |
+| Make a "Buy now" button | [`Checkout`](#buying-without-the-cart) |
+| Add a way to pay | [`Payment\PaymentWay`](#ways-of-payment) |
+| Run your code after an order, a payment or a cancellation | [order events](#order-events) |
 
-All names in the table are from the `AdzerCMS\Shop` namespace.
+All classes in the table are in the `AdzerCMS\Shop` namespace.
 
-Keep the data of the module in its own tables that refer to a category, a product, a variant or an order item. Don't change the tables of the shop.
+Keep the data of the module in separate tables. These tables can refer to a product, a product variant, a category or an order item. Don't add columns to the tables of the shop itself.
 
-A complete example is the `adzercms/stock` module in `packages/stock`. It has a sale rule, a catalog filter, a section of the product card and listeners of the order events.
+Below, a position is what the buyer puts into the cart: the whole product if it has no variants, or one variant, such as a T-shirt of size M.
+
+A complete example is the `adzercms/stock` module, its code is in `packages/stock`. The module adds a Stock section to the product card and an "In stock" filter to the catalog, doesn't let anyone order more than there is in stock, and reduces the stock after an order.
 
 ## Catalog filters
 
-`CatalogFilter` adds a filter to the shop page and the category pages. The chosen value is kept in an address parameter, `key()` returns its name.
+`CatalogFilter` adds a filter to the shop page and the category pages. The buyer's choice is kept in the page address, so a link to the filtered products can be sent to someone else.
 
-- `accept()` checks the value from the address. It gets the list of pages `$pages`: the key is the category ID, `0` is the shop page. Return a value for each page where the filter applies. The shop calls the method once for the open page and the links to nested categories
-- `narrow()` adds conditions to the product query. The product is called `CatalogFilter::PRODUCT` in the query, the category `CatalogFilter::CATEGORY`. Start your own aliases and parameters with the key of the filter, and write conditions on your tables as subqueries, or products repeat in the list. To set the order of products, return a `CatalogOrder`. If several filters set an order, the one whose service has the lowest priority applies
-- `panel()` returns the template with the filter fields, the page title and the list of chosen conditions. For each condition give the value that is left once the visitor removes it. Put the order field into a separate `order` template: a site design can place it apart from the filters
+The interface has four methods:
+
+- `key()` returns the name of the filter. The buyer's choice is written in the address under this name: with the name `stock` the address ends with `?stock=1`
+- `accept($value, $pages)` checks the value from the address. The `$pages` array holds the open page and the categories nested in it, the key is the category ID, the main page of the shop has the key `0`. Return an array with the same keys that gives the filter value for each page. If a page doesn't need the filter, leave the page out of the answer
+- `narrow($products, $value)` adds a condition to the query that selects products for the page
+- `panel($category, $value)` returns a `CatalogPanel`, everything the buyer sees in the filter
+
+In the `narrow()` method:
+
+- The product in the query is named by the `CatalogFilter::PRODUCT` constant, the category by `CatalogFilter::CATEGORY`
+- Start the names of your aliases and parameters with the name of the filter, so that they don't clash with names from another filter
+- For a condition on your own table use an `EXISTS` subquery. If you attach the table with a `JOIN`, one product can appear on the page several times
+- To make the filter sort products as well, return a `CatalogOrder`, and without sorting return `null`. When two filters set a sort order, the shop uses the one whose service has the lower priority
+
+In `CatalogPanel` set:
+
+- `template` and `context` — the template with the filter fields and its variables
+- `conditions` — the conditions the buyer has chosen, such as "under $50". Each condition is shown next to the filter as a link with a cross, and a click on the link removes the condition. If other conditions should stay in the filter after that, put their value into `rest`
+- `title` — the title of the page with this filter, if you need one
+- `order` — a separate template for the sort field. A site design can show sorting apart from the filters, for example above the products
 
 ## Sale rules
 
-`SaleRule` changes the terms of a sale: the price, the quantity limit, the item type in the receipt, the need for delivery. A rule can also forbid the sale, with a reason and a link for the buyer.
+`SaleRule` changes the terms on which a product is sold. For example, a module can show a wholesale buyer another price or not let anyone order more than there is in stock.
 
-The `terms()` method gets all the positions of a page or of the cart at once and the signed-in user. Return `Terms` objects by `Offer::key()` and leave out positions with the usual terms. The product page, the cart and the checkout show the same.
+The `terms()` method gets a list of positions and the user, if they are signed in. Return an array: the key is `$offer->key()`, the value is a `Terms` object with the new terms. Leave out positions for which nothing changes.
 
-If several rules apply to a position:
+```php
+return [$offer->key() => new Terms(limit: 3, price: '990.00')];
+```
 
-- the lowest quantity limit is taken
-- delivery isn't needed if at least one rule says so
-- the price, the refusal and the item type come from the rule whose service has the highest priority
+- `limit` — how many pieces can be bought in one order
+- `price` — the price
+- `refusal` — the reason why the product can't be bought. The buyer sees it instead of the cart button, and the reason can have a link
+- `delivered` — set it to `false` if the product doesn't need delivery, such as an e-book
+- `subject` — the item type in the receipt
 
-## Product card of the admin area
+The new terms apply everywhere: in the catalog, on the product page, in the cart and at checkout.
 
-`ProductSection` adds a section to the product page and fields to the rows of its variants.
+Several modules can change the same position. The shop then takes the lowest `limit`, and removes delivery if at least one module has turned it off. The price, the refusal reason and the item type come from the module whose service has the higher priority.
 
-- `key()` is the name of the section. Field names in the template start with it, read them with `ProductForm::input()` and `ProductForm::uploads()`
-- `panel()` returns the title and the template of the section, `row` is the template of the variant fields
-- `check()` returns errors by field names
-- `save()` saves the data in the same transaction as the product. Variants come by the row numbers of the form
-- `stored()` returns the data the section keeps for the product in a form suitable for `json_encode()`. If another administrator has changed it while the form was open, the shop doesn't let the form be saved over it. Read the data with a query to the table, not through entities related to variants: saving may remove a variant
+## Product card in the admin panel
 
-## Category form of the admin area
+`ProductSection` adds a section with fields to the product page in the admin panel. You can also add fields to each variant of the product.
 
-`CategorySection` works the same way as the product section, only its fields are read with `CategoryForm::input()` and `CategoryForm::uploads()`. `save()` gets the category, a new one already has its ID.
+- `key()` returns the name of the section. Field names in the template start with it: `stock[quantity]`
+- `panel($form)` returns the title of the section, the template with fields and the variables for the template. Put the fields for variants into a separate template and set it in `row`
+- `check($form)` checks what the administrator has entered. Return an array of errors where the key is the field name. If there are no errors, return an empty array
+- `save($form, $variants)` saves the data of the section. The product and your data are saved in one transaction: if `save()` fails, the product stays as it was too
+- `stored($product)` returns the data of the section that is in the database now
+
+`$form->input('<section name>')` returns the entered values, `$form->uploads('<section name>')` returns the uploaded files.
+
+The `stored()` method is for the case when two administrators have opened the same product. The first one has saved changes, and the second one still has the old data on the screen. The shop compares the answers of `stored()` at the moment the form was opened and at the moment it is saved, sees the difference and doesn't let the second administrator erase the work of the first.
+
+Return simple values from `stored()`: numbers, strings and arrays. Get them with a query to your table. Don't load entities related to product variants here: a variant may be deleted by the same save.
+
+## Category form in the admin panel
+
+`CategorySection` adds the same kind of section to the category form, and its methods are the same. The entered values and files come from the category form, `CategoryForm`. The `save($form, $category)` method gets the category itself, a new category already has its ID by then.
 
 ## Pages
 
-To put a block of your own on a page, add a module fragment at one of the `Places`:
+### Show your own block
 
-- `PRODUCT` is the product page, `PRODUCT_AFTER` is below the product
-- `PRODUCT_GALLERY` is a frame after the product photos. Pass `label`, the translatable name of the frame, and `thumbnail`, the address of a small picture or `null`, in the context: the gallery makes the frame button from them
-- `PRODUCT_BUY` is next to the cart button in the product form
-- `CART` is the cart page, `CART_HEAD` is the heading of a cart with products
-- `ORDER` is the order page of the buyer, `ADMIN_ORDER` is the one in the admin panel
-- `ADMIN_PRODUCTS` is the tabs of the product list in the admin panel
+A module can show a block of its own on a page of the shop. How to do it is described in [Admin and cabinet pages](../../../docs/module-development.md#admin-and-cabinet-pages) of the module guide. A constant of the `Places` class sets the place of the block:
 
-Interfaces from `AdzerCMS\Shop\Place` add data to product cards and lists. Each of them gets all the products of the page at once, so one database query is enough:
+- `PRODUCT` — on the product page between the description and the price, `PRODUCT_AFTER` — at the bottom of the product page
+- `PRODUCT_GALLERY` — in the gallery, after the product photos. For example, you can show a video or a 3D model here. Pass `label`, the name of the frame, and `thumbnail`, the address of a small picture, to the template: a site design needs them for the button that opens the frame. If there is no picture, pass `null`
+- `PRODUCT_BUY` — next to the "Add to cart" button
+- `CART` — on the cart page, `CART_HEAD` — next to the heading of a cart that has products in it
+- `ORDER` — on the buyer's order page, `ADMIN_ORDER` — on the order page in the admin panel
+- `ADMIN_PRODUCTS` — a tab above the product list in the admin panel
 
-- `ProductCards` adds parts to the catalog cards
-- `ProductRows` writes a note under the product name in the list of the admin panel, for example what it lacks to go on sale
+### Add to product lists
 
-`ProductSchema` adds to the JSON-LD markup of a product. It doesn't replace properties the shop has filled in.
+- `ProductCards` adds your data to the product cards of the catalog, such as a rating
+- `ProductRows` adds a note under the product name in the list of the admin panel, such as "No weight set"
+- `ProductSchema` adds properties to the JSON-LD markup that search engines use to show the product. Properties the shop has already filled in can't be changed
 
-There are ready-made parts of the shop for your templates:
+`ProductCards` and `ProductRows` get all the products of the page at once. Load the data for all of them with one query, not with a separate query for each product.
 
-- `@Shop/_cards.html.twig` draws the cards of `products`, `level` is the level of their headings. If a site design overrides this template, the cards change everywhere
-- `@Shop/_buy.html.twig` draws the purchase of a card: the cart button, a link to choose a variant, or the reason why the product isn't sold. In a list pass it `offers`, or the sale rules are called for each product separately
-- `shop_offers(products)` returns the positions of a product with prices and refusals by product ID
-- `product.popular` is `true` for the best-selling products
-- `cart_holds(offer.key)` shows whether the position is in the visitor's cart. You can use it to replace the button with a link to the cart
-- `shop_item_products(items)` returns the products of order items with their photos by ID. Removed and hidden products aren't in the answer
+### Use the templates of the shop
+
+You can show the same cards and buttons on your page as in the catalog:
+
+- `@Shop/_cards.html.twig` shows product cards. Pass the list of products as `products` and the heading level as `level`, for example `2` for `<h2>`. If a site design changes this template, the cards change on your page too
+- `@Shop/_buy.html.twig` shows the "Add to cart" button. If the product has variants, there is a link to choose one instead of the button, and if the product can't be bought, there is the reason. On a page with a list of products also pass `offers` from the `shop_offers()` function, otherwise each product takes separate database queries
+
+Functions for templates:
+
+- `shop_offers(products)` returns positions with prices and refusal reasons, grouped by product ID
+- `cart_holds(offer.key)` tells whether the position is in the buyer's cart. If it is, you can show a link to the cart instead of the "Add to cart" button
+- `shop_item_products(items)` returns the products of order items, with photos. If the owner has deleted or hidden a product, the product isn't in the answer
+
+For the best-selling products `product.popular` is `true`: this is how the catalog knows where to put the "Popular" mark.
 
 ## Product photos
 
-`PhotoDisplay` shows a file of the module instead of a product photo, for example one with a watermark.
+`PhotoDisplay` lets you show processed photos on the site instead of the original ones, for example with a watermark. The original files stay on the server.
 
-- `path()` gets the path of the original file and returns the path of the file to show
-- `version()` returns the version of the processing, which is a part of the photo address. Browsers keep a photo for a year, so return a new version after you change the watermark. `null` leaves the photos unprocessed
+- `path($original)` gets the path of the original file and returns the path of the processed one
+- `version()` returns the number or the name of the current processing, such as `watermark-2`. When you change the watermark, change the version too. Browsers keep a photo for a year and go on showing the old one without a new version. To turn the processing off, return `null`
 
-While the processing is on, visitors can't get the original file: old addresses lead to the processed one. If several modules want to process photos, the one whose service has the highest priority applies.
+While the processing is on, the original photo can't be opened by a direct link: the site shows the processed one. If several modules process photos, the module whose service has the higher priority applies.
 
-In your template, `@Shop/_photo.html.twig` draws a photo:
+### Show a photo in your template
 
-- `file` is the photo, `alt` is its caption, `class` is an optional class
-- `sizes` is the width of the place on the page for the attribute of the same name. The browser chooses the file size by it, and the shop creates the file at the first request
-- `lazy: false` is for a photo on the first screen. The others load when the visitor scrolls to them
+Include the `@Shop/_photo.html.twig` template and pass:
 
-If you only need an address, `shop_photo(product.photo)` returns the address of the full photo, `shop_photo(product.photo, true)` returns it with the domain, and `shop_photo_thumbnail(product.photo)` returns the address of a thumbnail.
+- `file` — the photo, such as `photo.file` from `product.photos`
+- `alt` — the caption of the photo
+- `sizes` — the width of the photo on the page, as in the `sizes` attribute of the `<img>` tag. The browser uses it to load a file of the right size
+- `class` — a CSS class, if you need one
+- `lazy: false` — if the photo is visible right after the page opens. Other photos load when the visitor scrolls to them
 
-## Checkout past the cart
+If you need only the address of a photo and not a tag:
 
-This is how to make a "Buy now" button, for example: the buyer fills in the usual order form, and their cart doesn't change.
+- `shop_photo(product.photo)` — the address of the photo
+- `shop_photo(product.photo, true)` — the address with the domain of the site, for example for an email
+- `shop_photo_thumbnail(product.photo)` — the address of a reduced photo
 
-Put the button at `Places::PRODUCT_BUY`. It is inside the product form, so the address in `formaction` gets `product`, `variant` and `quantity`. The controller of that address:
+## Buying without the cart
+
+This is how to make a "Buy now" button. The buyer clicks it on the product page and goes straight to checkout, and the products already in the cart stay there.
+
+Show the button at `Places::PRODUCT_BUY`, inside the product form. Set the address of your controller in the `formaction` attribute of the button, the form sends `product`, `variant` and `quantity` there. The code of the controller:
 
 ```php
 $placed = $this->checkout->placed($request);
@@ -129,32 +181,42 @@ return $this->render('@MyModule/buy.html.twig', [
 ] + $this->checkout->form([$line], $user, $request->isMethod('POST') ? $request->request : null, $order));
 ```
 
-- `Checkout::placed()` finds the order if the buyer has sent the same form again. Call it first: the order may have taken the last product, and `pick()` would already refuse
-- `Cart::pick()` checks the position by the rules of the cart but doesn't put it there
-- `Checkout::take()` places the order and returns it. If the form has errors, it returns them by field names, and for a robot it returns `null`
-- `Checkout::form()` prepares the variables of the `@Shop/_checkout.html.twig` template, `action` is the address the form is sent to
-- `OrderPage::taken()` and `OrderPage::open()` take the buyer to the payment, or to the order page if there is nothing left to pay
+What happens here:
 
-Three more `Cart` methods work with the whole cart:
+1. `Checkout::placed()` checks whether the buyer has sent the same form twice, for example with a double click. If the order already exists, `OrderPage::open()` shows it. This check goes first: the first order may have taken the last product in stock, and then `Cart::pick()` returns a refusal instead of the order.
+2. `Cart::pick()` checks whether the product can be bought in this quantity. The product isn't added to the cart.
+3. `Checkout::take()` creates the order. If the buyer has filled in the form with errors, the method returns an array of errors, and the form opens again. If a robot has sent the form, the method returns `null` and there is no order.
+4. `OrderPage::taken()` sends the buyer to the payment, or to the order page if nothing has to be paid now.
+5. `Checkout::form()` prepares the variables for the order form. In your `buy.html.twig` template include the form of the shop, `@Shop/_checkout.html.twig`.
 
-- `held()` returns quantities by position keys
-- `read()` turns such a list into lines with prices and refusals, the cart doesn't change
-- `join()` adds lines to the cart. If a position is already there, the larger quantity stays
+If the module needs the cart itself, the `Cart` class has three more methods:
+
+- `held()` returns the contents of the cart: position keys and quantities
+- `read($held)` finds the products, prices and refusal reasons for such a list. The cart doesn't change
+- `join($lines)` adds products to the cart. If there are already 2 pieces in the cart and you add 3, there will be 3, not 5
 
 ## Ways of payment
 
-`PaymentWay` adds a way to pay to the checkout. Payment online, from the balance and on receipt work in the shop through the same interface.
+`PaymentWay` adds a way to pay to the checkout page. The ways the shop has from the start work the same way: online, from the balance and on receipt.
 
-- `key()` is the name of the way, up to 16 characters, it is stored with the order
-- `label()` is the name for the buyer and the owner
-- `prepaid()` tells whether the order has to be paid before it is handed over. A way without prepayment isn't available if the cart has positions without delivery
-- `choices()` returns the options for the checkout form. If this buyer can't use the way, return a `Refusal` with a reason and a link, and if the owner hasn't turned the way on, an empty list
-- `pledge()` checks the entered data when the buyer places the order. `Pledge::of()` accepts the order, `Pledge::refused()` refuses it, `Pledge::mistyped()` returns errors by field names
-- `cancel()` cancels the payment together with the order, more about it below
+- `key()` — a short name of the way, up to 16 characters. The name is written into the order, so don't change it later
+- `label()` — the name the buyer and the shop owner see
+- `prepaid()` — return `true` if the order has to be paid in advance, and `false` if the buyer pays on receipt. A way with payment on receipt isn't offered when the cart has products without delivery
+- `choices($purchase)` — the options of this way on the checkout page. If the way is turned off in the settings, return an empty array. If the way doesn't suit this particular buyer, return a `Refusal`: the buyer sees the reason and a link to where it can be fixed
+- `pledge($purchase, $option)` — the shop calls this method when the buyer has clicked "Place the order"
+- `cancel($order, $write)` — the shop calls this method when an order is cancelled, see [below](#cancel-an-order)
 
-An option can add its own fields to the form. Name them by the key of the way, as in `voucher[code]`, and read them with `Purchase::input()`. The template gets the errors in the `refusals` variable.
+A way can add its own fields to the order form, such as a gift card code. Set the template with the fields in `PaymentChoice` and start field names with the name of the way: `voucher[code]`. `Purchase::input()` returns the entered value. The errors you have found in the fields come to the template in the `refusals` variable.
 
-If you need to write a document of your own together with the order, such as a bill, pass a function to `Pledge::of()`. It opens a transaction, calls `$write()`, which saves the order, and writes the document:
+### Accept an order
+
+The `pledge()` method returns one of three answers:
+
+- `Pledge::of()` — everything is fine, the order can be created
+- `Pledge::refused($refusal)` — the order can't be paid this way, for example there isn't enough money on the balance
+- `Pledge::mistyped($refusals)` — the buyer has made a mistake in the fields of the way. Return an array of errors where the key is the field name
+
+Sometimes you need to save a record of your own together with the order, such as a bill. Then pass a function to `Pledge::of()`. Open a transaction in it, call `$write()` so that the shop saves the order, and save the bill:
 
 ```php
 return Pledge::of(function (Order $order, \Closure $write) use ($purchase): ?Refusal {
@@ -169,40 +231,55 @@ return Pledge::of(function (Order $order, \Closure $write) use ($purchase): ?Ref
 });
 ```
 
-`waitUntil()` sets your own payment term instead of the term of the shop. If the way locks money first and that fails, return a refusal without calling `$write()`, and there is no order.
+`Order::waitUntil()` sets the time by which the buyer has to pay for the order. Without this call the term from the shop settings applies.
 
-### Payment, cancellation and return
+If you need to hold the buyer's money before the order, do it before calling `$write()`. When the money can't be held, return a `Refusal` and don't call `$write()`, then the order isn't created.
 
-Use `Settlement` to tell the shop what happened to the payment. Call it in the same transaction where you change your document, and lock the document before the order.
+### Payment, cancellation and refund
 
-- `pay()` marks the order as paid. If the order is cancelled or already paid, it returns `false`: return the money to the buyer. To restore a cancelled order instead, pass `true` as the second argument
-- `refund()` is called after the money has been returned, a cancelled order can't go back to work after that
-- `revoke()` takes the payment back, and the order awaits it again
-- `lapse()` cancels an unpaid order, for example when your bill has expired. Orders past their payment term are cancelled by the shop itself, by the `adzercms:shop` job
+When money has come or has been returned, tell the shop about it through the `Settlement` class:
 
-After the transaction call `Orders::announce()`, it sends notifications to the buyer or the owner.
+- `pay($order)` marks the order as paid. If the order has been cancelled or paid by this time, the method returns `false`, and the money has to be returned to the buyer. The call `pay($order, true)` brings a cancelled order back to work instead
+- `refund($order)` marks that the money for a cancelled order has been returned. The order can't go back to work after that
+- `revoke($order)` removes the payment mark, for example if the bank has reversed the payment. The order awaits payment again
+- `lapse($order)` cancels an order that hasn't been paid, for example when your bill has expired. If the term of the order itself has expired, the shop cancels the order without your help
 
-The shop calls `cancel()` of your way on every cancellation of an order. Cancel your document and call `$write()` in one transaction. If you have returned the money, call `$write(true)`, such a cancellation is final. The answer `false` means that the order can't be cancelled any more, don't return the money in this case. Return a `Cancellation` with messages for the owner: `returned` about the returned money, `reminder` about what is left to do by hand.
+Change the order and your payment record in one transaction. Lock your record first and call `Settlement` after that: in the other order, two payments at the same time can block each other.
 
-Two more interfaces are implemented if needed:
+When the transaction is over, call `Orders::announce($order)`. The buyer gets an email that the order is paid or cancelled, and the owner is told about a new order.
 
-- `PaidFromPage` — the way has a payment page. The buyer gets there after the checkout and by the button on the order page
-- `ClosedByReceipt` — a receipt is needed when the order is handed over. The way issues it at that moment and cancels it if the handover is cancelled
+### Cancel an order
+
+The `cancel($order, $write)` method of your way runs on every cancellation: the order may have been cancelled by the owner, by the shop itself or by your module.
+
+1. Open a transaction and lock your payment record.
+2. Call `$write()` so that the shop cancels the order. If the buyer has already paid and your module returns the money by itself, call `$write(true)`. Such an order can't go back to work.
+3. Check the answer of `$write()`. If it is `false`, the order must not be cancelled: for example, the buyer has managed to pay for it, or the money has already been returned. Then change nothing and return an empty `Cancellation`.
+4. If it is `true`, cancel your bill and return the money.
+5. Return a `Cancellation` with a message for the owner. In `returned` write that the money is being returned to the buyer, in `reminder` what is left for the owner to do, such as transferring the money by hand.
+
+### Payment page and receipt
+
+If the way has a payment page of its own, implement `PaidFromPage`. The `offer($order)` method returns the address of this page. The buyer goes there right after checkout and can open it later with a button in the order. While the payment isn't set up, return `false` from the `ready()` method, and there is no button in the order.
+
+If a receipt is needed when an order is handed over, implement `ClosedByReceipt`. The `handOver($order)` method is called when the owner has marked the order as handed over, or when an order without delivery is paid. The `reopen($order)` method is called when the owner has returned a handed over order to work.
 
 ## Order events
 
-Listen to events of the `AdzerCMS\Shop` namespace to do something together with an order:
+To run your code when something has happened to an order, listen to an event:
 
 - `OrderTaken` — the buyer has placed the order
-- `OrderPaid` — the order is paid. If money has come for a cancelled order and it stays cancelled, there is no event
-- `OrderCancelled` — the order is cancelled by the owner, by the way of payment or by an expired payment term
-- `OrderResumed` — a cancelled order is back in work: the owner has changed its status, or a late payment has come. After a late payment `OrderPaid` comes too
+- `OrderPaid` — the order is paid
+- `OrderCancelled` — the order is cancelled
+- `OrderResumed` — a cancelled order is back in work. This happens if the owner has changed the order status, or if the buyer has paid after the cancellation. In the second case `OrderPaid` comes next
 
-An event comes before the transaction of the order ends, the order items already have IDs. If a listener throws an exception, the change of the order is undone.
+A listener works in the same transaction as the order. If an error happens in the listener, the change of the order isn't saved either.
 
-To refuse an order, throw `OrderRefused` from a listener of `OrderTaken` or `OrderResumed`. The buyer sees the reason above the checkout form, the owner on the order page.
+### Refuse an order
 
-This is how to check something there may not be enough of for everyone, such as stock. A sale rule works earlier, and another buyer may have taken the product since. So reduce the stock in the listener with a conditional query:
+Suppose there is one mug left in stock, and two buyers click "Place the order" at the same time. Both still see the mug on the page, so the stock has to be checked once more, in a listener of `OrderTaken`. The second buyer has to be refused: throw an `OrderRefused` exception. The order isn't created, and the buyer sees the reason above the order form.
+
+To keep both buyers from getting the same mug, check and reduce the stock with one query:
 
 ```php
 #[AsEventListener]
@@ -220,6 +297,12 @@ public function take(OrderTaken $taken): void
 }
 ```
 
-Don't refuse after a late payment: the money has already been received, and `OrderRefused` would undo the payment itself. `OrderResumed::$byPayment` marks this case: take the product from stock even if there isn't enough.
+The same exception works in a listener of `OrderResumed` when the owner returns a cancelled order to work: the owner sees the reason on the order page.
 
-Write how much each item has taken into your own table, and return that quantity on a cancellation. The order itself may hold a different one: for example, the owner started tracking stock after the order was placed.
+If a late payment has returned the order to work, `OrderResumed::$byPayment` is `true`. Don't throw `OrderRefused` in this case: the buyer has already paid, and the exception would undo the payment record. Take the product from stock even if the stock becomes negative.
+
+### Return products to stock
+
+A buyer has ordered three mugs, and the module has taken them from stock. If the order is cancelled, the mugs have to go back. To do this, save the ID of the order item and the number of pieces taken in a table of the module every time you take something from stock, and in a listener of `OrderCancelled` return as many pieces as this table says.
+
+Don't take the quantity to return from the order. The owner may have started tracking stock when the order for three mugs had already been placed. The module took nothing from stock for that order, and after the cancellation there would be three extra mugs in stock.
