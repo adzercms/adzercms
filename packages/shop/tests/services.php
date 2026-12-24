@@ -5,6 +5,7 @@ declare(strict_types=1);
 use AdzerCMS\Payments\Tests\Fixture\Till;
 use AdzerCMS\Shop\Catalog\CatalogFilter;
 use AdzerCMS\Shop\Photo\PhotoDisplay;
+use AdzerCMS\Shop\Place\Marks;
 use AdzerCMS\Shop\Place\ProductActions;
 use AdzerCMS\Shop\Sale\SaleRule;
 use AdzerCMS\Shop\Tests\Fixture\Buttons;
@@ -25,6 +26,7 @@ return static function (ContainerConfigurator $container): void {
     $container->services()->set(Voucher::class)->autowire()->autoconfigure()->public();
     $container->services()->set(Weights::class)->autoconfigure()->public();
     $container->services()->set(WeightsTab::class)->autowire()->autoconfigure();
+    $container->services()->set(Marks::class)->autowire()->public();
     $container->services()->set(Buttons::JUNIOR, Buttons::class)->args([Buttons::JUNIOR])->tag(ProductActions::class)->public();
     $container->services()->set(Buttons::SENIOR, Buttons::class)->args([Buttons::SENIOR])->tag(ProductActions::class, ['priority' => 1])->public();
     $container->services()->set(PriceLimit::SECOND, PriceLimit::class)->args([PriceLimit::SECOND])->tag(CatalogFilter::class)->public();

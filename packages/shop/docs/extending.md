@@ -15,6 +15,7 @@ You can write a module of your own for the `adzercms/shop` shop: add a filter to
 | Add fields to the product card in the admin panel | [`Form\ProductSection`](#product-card-in-the-admin-panel) |
 | Add fields to the category form | [`Form\CategorySection`](#category-form-in-the-admin-panel) |
 | Show a block of your own on the product, cart or order page | [`Place\Places`](#pages) |
+| Let a visitor mark products, as in favorites | [`Place\Marks`](#let-a-visitor-mark-products) |
 | Put a watermark on photos | [`Photo\PhotoDisplay`](#product-photos) |
 | Make a "Buy now" button | [`Checkout`](#buying-without-the-cart) |
 | Add a way to pay | [`Payment\PaymentWay`](#ways-of-payment) |
@@ -115,6 +116,54 @@ A module can show a block of its own on a page of the shop. How to do it is desc
 - `ProductSchema` adds properties to the JSON-LD markup that search engines use to show the product. Properties the shop has already filled in can't be changed
 
 `ProductCards`, `ProductActions` and `ProductRows` get all the products of the page at once. Load the data for all of them with one query, not with a separate query for each product.
+
+### Let a visitor mark products
+
+In a wish list or a comparison the visitor clicks a button of a product, the button changes its color at once, and the page doesn't reload. The shop has the button and the script for this. Your module remembers which products are marked.
+
+1. Return the `@Shop/_mark.html.twig` template from the `actions()` method of `ProductActions` with these variables:
+   - `product` — the product
+   - `marked` — `true` if the visitor has already marked the product
+   - `action` — the address the button sends the click to, with the product ID in it
+   - `list` — the address that returns the IDs of all the marked products
+   - `glyph` — an icon from `@Theme/_icons.html.twig`, such as `heart`
+   - `label` — the tooltip of the button with the name of the product, such as "Wish list: Mug"
+2. Add the script to the pages of the site. Show a template with this tag at `Fragment::HEAD`:
+
+   ```twig
+   <script type="module" src="{{ asset('bundles/shop/marks.js') }}"></script>
+   ```
+
+3. Write a controller for both addresses. The `Marks` service comes through the constructor and prepares the answers, `$this->wishes` is your class that keeps the marked products:
+
+```php
+#[Route('/shop/wishes', name: 'my_module_wishes', methods: ['GET'])]
+public function list(): Response
+{
+    return $this->json($this->wishes->ids());
+}
+
+#[Route('/shop/wishes/{id}', name: 'my_module_wish', defaults: [CsrfGuard::OWN => true], methods: ['POST'])]
+public function mark(int $id, Request $request): Response
+{
+    $this->wishes->put($id, Marks::asked($request));
+
+    return $this->marks->marked($request, $this->wishes->ids());
+}
+```
+
+`Marks::asked()` returns `true` if the visitor wants to mark the product, and `false` if they want to remove the mark. When the visitor goes back in the browser, the script asks the first address and shows the present marks.
+
+Instead of `marked()` return another answer if the product can't be marked:
+
+- `refused($request, $refusal)` — the visitor sees the reason from the `Refusal`, such as "You can compare up to 4 products", and the button goes back to its former state
+- `guest($request)` — the visitor has to sign in first. The sign-in window opens over the page
+
+You can also show how many products are marked, for example in a link to the page of the module. Put the address of `list` into the `data-marked` attribute, and the number from which the link is visible into `data-least`:
+
+```twig
+<a href="{{ path('my_module_page') }}" data-marked="{{ path('my_module_wishes') }}" data-least="1"{{ count < 1 ? ' hidden' }}>Wish list <b data-count>{{ count }}</b></a>
+```
 
 ### Pick products of the catalog
 

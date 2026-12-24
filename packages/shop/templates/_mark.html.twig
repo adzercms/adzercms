@@ -1,0 +1,6 @@
+{% import '@Theme/_icons.html.twig' as icon %}
+<form class="product-mark" method="post" action="{{ action }}" data-mark="{{ list }}" data-product="{{ product.id }}">
+    {{ back_field() }}
+    <input type="hidden" name="marked" value="{{ marked ? 0 : 1 }}">
+    <button type="submit" class="icon-act" aria-pressed="{{ marked ? 'true' : 'false' }}" aria-label="{{ label }}" title="{{ label }}">{{ icon.glyph(glyph) }}</button>
+</form>

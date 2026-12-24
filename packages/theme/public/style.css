@@ -895,6 +895,9 @@ tbody tr:hover { background: var(--tint-faint); }
 .product-actions { display: flex; gap: 0.25rem; }
 .offer-card > .product-actions { position: absolute; top: 0.6rem; right: 0.6rem; }
 .offer-card > .product-actions .icon-act { background: var(--surface); box-shadow: var(--shadow-sm); }
+.product-mark { display: flex; margin: 0; }
+.product-mark [aria-pressed="true"] { color: var(--primary-text); }
+.product-mark [aria-pressed="true"] svg { fill: currentColor; }
 .offer-head { padding-bottom: 1.35rem; margin-bottom: 0.6rem; border-bottom: 2px solid var(--border-light); }
 .offer-title { margin: 0 0 0.7rem; font-size: 1.25rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
 .offer-price { display: flex; align-items: baseline; flex-wrap: wrap; font-size: 1.7rem; font-weight: 700; letter-spacing: -0.02em; }
