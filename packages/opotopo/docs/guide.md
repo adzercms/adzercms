@@ -50,6 +50,8 @@ Look at the reason in "Settings" → "OPOTOPO", in the "Refused by OPOTOPO" tabl
 - `SHOP_CATEGORY_UNMAPPED`. No OPOTOPO category is chosen for the category of the product
 - `PHOTO_REQUIRED`. Add a photo to the product
 - `ADDRESS_REQUIRED`. Add an address to the OPOTOPO account
+- `REQUIRED` with the name of a characteristic. The OPOTOPO category requires it. Add a characteristic with the same name to the shop and give the product a value from the list of OPOTOPO. If the shop has no characteristics, fill it in in the listing on OPOTOPO
+- `VARIANT_INDISTINCT`. Two variants of a digital product have files of the same formats, and a buyer on OPOTOPO can't tell them apart. Leave one variant or upload files of different formats to them
 
 If there is neither a listing nor a row in the table:
 
