@@ -23,7 +23,7 @@ final class UnroutedLanguageTest extends SchemaTestCase
         yield 'cabinet host speaks the browser language to a guest' => [self::CABINET, 'en', 'ru', 'ru'];
     }
 
-    #[Group('ACMS-CORE-0168')]
+    #[Group('ACMS-CORE-1363')]
     #[Group('ACMS-CORE-1094')]
     #[DataProvider('hosts')]
     public function testAddressRoutedNowhereSpeaksLanguageOfItsHost(string $host, string $instance, string $accepted, string $spoken): void

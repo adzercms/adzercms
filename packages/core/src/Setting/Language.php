@@ -136,6 +136,7 @@ final class Language implements Owner
         $locale = match (true) {
             $site => $this->instance(),
             $user instanceof User => $this->known($user->getLanguage()) ?? $this->instance(),
+            [] !== $this->hosts->zones() && $this->hosts->joined($request->getHost()) => $this->instance(),
             default => (string) $request->getPreferredLanguage([$this->instance(), ...$this->locales]),
         };
 

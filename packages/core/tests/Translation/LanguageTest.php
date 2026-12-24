@@ -39,6 +39,7 @@ final class LanguageTest extends SchemaTestCase
     }
 
     #[Group('ACMS-CORE-0168')]
+    #[Group('ACMS-CORE-1363')]
     #[Group('ACMS-CORE-1094')]
     #[DataProvider('requests')]
     public function testRequestSpeaksLanguageOfRecordElseOfBrowserElseOfInstance(bool $record, ?string $chosen, string $accepted, string $spoken, string $path): void
