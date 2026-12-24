@@ -64,7 +64,7 @@ final class CheckoutController extends AbstractController
     {
         $order = $this->found($key);
 
-        return $this->render('@Shop/order.html.twig', ['order' => $order, 'payable' => $this->page->payable($order)]);
+        return $this->render('@Shop/order.html.twig', ['order' => $order, 'charge' => $this->page->charge($order)]);
     }
 
     #[Route('/order/{key}/pay', name: 'shop_order_pay', requirements: ['key' => '[0-9a-f]{32}'], methods: ['POST'])]

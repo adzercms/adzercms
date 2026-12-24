@@ -9,7 +9,7 @@ use AdzerCMS\Shop\Entity\Order;
 
 interface PaidFromPage extends PaymentWay
 {
-    public function ready(): bool;
+    public function charge(Order $order): ?string;
 
     public function offer(Order $order): string|Refusal;
 }

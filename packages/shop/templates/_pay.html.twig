@@ -1,0 +1,7 @@
+{% if charge %}
+    <form method="post" action="{{ path('shop_order_pay', {key: order.key}) }}">
+        {{ csrf_field() }}
+        <button class="button" type="submit">{{ 'shop.order.pay'|trans }}</button>
+        {% if order.currency != constant('AdzerCMS\\Core\\Ui\\Money::CURRENCY') %}<span class="muted">{{ 'shop.payment.charge'|trans({sum: charge|precise}) }}</span>{% endif %}
+    </form>
+{% endif %}

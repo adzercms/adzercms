@@ -6,10 +6,12 @@ namespace AdzerCMS\Shop\Payment;
 
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Ui\Money;
+use AdzerCMS\Payments\Entity\Payment;
 use AdzerCMS\Shop\Cart;
 use AdzerCMS\Shop\CartLine;
 use Symfony\Component\HttpFoundation\InputBag;
 
+/** @phpstan-import-type Item from Payment */
 final readonly class Purchase
 {
     /**
@@ -34,6 +36,15 @@ final readonly class Purchase
         }, $this->lines);
 
         return new self($this->buyer, $lines, Money::sub($this->total, Money::sub(Cart::total($this->lines), Cart::total($lines))), $this->sent);
+    }
+
+    /** @return list<Item> */
+    public function items(): array
+    {
+        $items = array_map(static fn (CartLine $line): array => ['name' => $line->offer->name(), 'quantity' => $line->quantity, 'price' => $line->offer->price()], $this->lines);
+        $rest = Money::sub($this->total, Cart::total($this->lines));
+
+        return Money::isPositive($rest) ? [...$items, ['name' => '', 'quantity' => 1, 'price' => $rest]] : $items;
     }
 
     public function handsOver(): bool

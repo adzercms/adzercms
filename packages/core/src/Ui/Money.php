@@ -69,6 +69,11 @@ final class Money
         return bcmul(self::numeric($value), (string) $times, self::SCALE);
     }
 
+    public static function times(string $value, string $factor): string
+    {
+        return self::normalize((string) new \BcMath\Number(self::numeric($value))->mul(self::numeric($factor))->round(self::SCALE));
+    }
+
     public static function percent(string $value, string $percent): string
     {
         return self::normalize(bcdiv(bcmul(self::numeric($value), self::numeric($percent), self::SCALE + 2), '100', self::SCALE));

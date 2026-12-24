@@ -20,7 +20,7 @@ final class Dollars implements PriceList, CurrencyRates
     private const string VARIANT = 'dollars';
 
     public bool $open = false;
-    public bool $quoted = true;
+    public ?string $rate = '10';
 
     public function currency(): ?string
     {
@@ -29,7 +29,7 @@ final class Dollars implements PriceList, CurrencyRates
 
     public function rate(string $currency): ?string
     {
-        return $this->open && $this->quoted && self::CURRENCY === $currency ? (string) self::RATE : null;
+        return $this->open && self::CURRENCY === $currency ? $this->rate : null;
     }
 
     public function prices(array $products): array

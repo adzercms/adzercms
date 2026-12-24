@@ -757,6 +757,12 @@
         <target>С баланса, доступно {sum}</target>
       </segment>
     </unit>
+    <unit id="shop.payment.charge">
+      <segment>
+        <source>shop.payment.charge</source>
+        <target>Банк спишет {sum}</target>
+      </segment>
+    </unit>
     <unit id="shop.payment.online">
       <segment>
         <source>shop.payment.online</source>

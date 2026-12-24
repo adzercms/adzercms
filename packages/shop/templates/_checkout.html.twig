@@ -68,7 +68,7 @@
                         <fieldset class="choices">
                             <legend>{{ 'shop.field.payment'|trans }}</legend>
                             {% for payment in payments %}
-                                <label>{% if payments|length > 1 %}<input type="radio" name="payment" value="{{ payment.value }}" {{ (input.payment ?? payments|first.value) == payment.value ? 'checked' }}>{% endif %} <span>{{ payment.choice.label|trans }}</span></label>
+                                <label>{% if payments|length > 1 %}<input type="radio" name="payment" value="{{ payment.value }}" {{ (input.payment ?? payments|first.value) == payment.value ? 'checked' }}>{% endif %} <span>{{ payment.choice.label|trans }}</span>{% if payment.choice.note %} <span class="muted">{{ payment.choice.note|trans }}</span>{% endif %}</label>
                             {% endfor %}
                             {% for reason in unavailable|filter(reason => reason != (refusals.payment ?? null)) %}<p class="muted">{{ refusal.linked(reason) }}</p>{% endfor %}
                             {{ refusal.of(refusals, 'payment') }}

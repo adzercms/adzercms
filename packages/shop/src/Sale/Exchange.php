@@ -28,6 +28,13 @@ final readonly class Exchange
         return null === $rate ? null : Money::wholeUp(Money::divide($rubles, $rate));
     }
 
+    public function rubles(string $currency, string $sum): ?string
+    {
+        $rate = Money::CURRENCY === $currency ? '1' : $this->rate($currency);
+
+        return null === $rate ? null : Money::times($sum, $rate);
+    }
+
     private function rate(string $currency): ?string
     {
         foreach ($this->sources as $source) {

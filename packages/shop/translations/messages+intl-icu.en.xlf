@@ -757,6 +757,12 @@
         <target>From the balance, {sum} available</target>
       </segment>
     </unit>
+    <unit id="shop.payment.charge">
+      <segment>
+        <source>shop.payment.charge</source>
+        <target>The bank will charge {sum}</target>
+      </segment>
+    </unit>
     <unit id="shop.payment.online">
       <segment>
         <source>shop.payment.online</source>

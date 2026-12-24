@@ -7,6 +7,7 @@ namespace AdzerCMS\Shop\Payment;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Setting\Settings;
 use AdzerCMS\Core\Ui\Money;
+use AdzerCMS\Core\Ui\Sum;
 use AdzerCMS\Payments\Closings;
 use AdzerCMS\Payments\Entity\Payment;
 use AdzerCMS\Payments\OwnerPayments;
@@ -20,6 +21,8 @@ use AdzerCMS\Shop\Entity\Order;
 use AdzerCMS\Shop\Entity\OrderPayment;
 use AdzerCMS\Shop\OrderReceipts;
 use AdzerCMS\Shop\Orders;
+use AdzerCMS\Shop\Sale\Exchange;
+use AdzerCMS\Shop\Sale\ShownPrices;
 use AdzerCMS\Shop\Settlement;
 use AdzerCMS\Shop\ShopSettings;
 use Doctrine\ORM\EntityManagerInterface;
@@ -31,6 +34,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function Symfony\Component\Translation\t;
 
+// ACMS-SHOP-0300
+/** @phpstan-import-type Item from Payment */
 #[AsTaggedItem(priority: 30)]
 final readonly class OnlineWay implements PaidFromPage, ClosedByReceipt
 {
@@ -46,6 +51,8 @@ final readonly class OnlineWay implements PaidFromPage, ClosedByReceipt
         private Settlement $settlement,
         private Orders $orders,
         private OrderBalance $balance,
+        private ShownPrices $prices,
+        private Exchange $exchange,
         private ?PaymentService $acquiring = null,
         private ?OwnerPayments $payments = null,
         private ?Closings $closings = null,
@@ -67,23 +74,36 @@ final readonly class OnlineWay implements PaidFromPage, ClosedByReceipt
         return true;
     }
 
-    public function choices(Purchase $purchase): array
+    public function choices(Purchase $purchase): array|Refusal
     {
         $methods = $this->settings->on(ShopSettings::ONLINE) ? $this->acquiring?->methods() ?? [] : [];
-        $part = [] === $methods ? null : $this->part($purchase);
+        if ([] === $methods) {
+            return [];
+        }
+        $charge = $this->charged($purchase);
+        if (null === $charge) {
+            return self::off();
+        }
+        $part = $this->part($purchase);
         $context = null === $part ? [] : [
             'part' => $part,
             'due' => Money::sub($purchase->total, $part),
+            'note' => $this->note($this->charged($purchase, $part)),
             'on' => '' !== ($purchase->input(self::KEY)[self::FROM_BALANCE] ?? null),
         ];
+        $note = $this->note($charge);
 
-        return array_map(static fn (string $method, TranslatableInterface $label): PaymentChoice => new PaymentChoice($label, $method, null === $part ? null : '@Shop/_part.html.twig', $context), array_keys($methods), array_values($methods));
+        return array_map(static fn (string $method, TranslatableInterface $label): PaymentChoice => new PaymentChoice($label, $method, null === $part ? null : '@Shop/_part.html.twig', $context, $note), array_keys($methods), array_values($methods));
     }
 
     public function pledge(Purchase $purchase, ?string $option): Pledge
     {
         $floor = $this->floor();
-        if (Money::compare($purchase->total, $floor) < 0) {
+        $charge = $this->charged($purchase);
+        if (null === $charge) {
+            return Pledge::refused(self::off());
+        }
+        if (Money::compare($charge, $floor) < 0) {
             return Pledge::refused(new Refusal(t('shop.refusal.floor', ['floor' => Money::precise($floor)])));
         }
         $asked = $purchase->input(self::KEY)[self::FROM_BALANCE] ?? null;
@@ -99,7 +119,7 @@ final readonly class OnlineWay implements PaidFromPage, ClosedByReceipt
                 return null;
             });
         }
-        $due = Money::sub($purchase->total, $part);
+        $due = $this->charged($purchase, $part) ?? '0';
         $refusal = Money::isPositive($due) && Money::compare($due, $floor) >= 0 ? $this->balance->shortage($buyer, $part) : new Refusal(t('shop.refusal.part'));
 
         return null === $refusal
@@ -109,15 +129,24 @@ final readonly class OnlineWay implements PaidFromPage, ClosedByReceipt
             : Pledge::refused($refusal);
     }
 
-    public function ready(): bool
+    public function charge(Order $order): ?string
     {
-        return true === $this->acquiring?->ready();
+        if (!$this->ready()) {
+            return null;
+        }
+        $payment = $this->payments?->current($order->getPaymentIds());
+        if (true === $payment?->isPayable()) {
+            return $payment->getAmount();
+        }
+        $items = $this->rubles($order);
+
+        return null === $items ? null : PaymentService::sum($items);
     }
 
     public function offer(Order $order): string|Refusal
     {
         if (null === $this->payments || !$this->ready()) {
-            return new Refusal(t('shop.refusal.online'));
+            return self::off();
         }
 
         return $this->payments->open($order->getPaymentIds(), fn (string $method): Payment|Refusal => $this->bill($order, $method));
@@ -129,9 +158,11 @@ final readonly class OnlineWay implements PaidFromPage, ClosedByReceipt
             return $this->cancelSplit($order, $write);
         }
 
+        $paid = $this->paid($order);
+
         return match ($this->withdraw($order, $write, false)) {
-            Withdrawal::Returned => new Cancellation(self::flash('refunding', $order, $order->getDue()), $order->isSplit() ? self::flash('return_money', $order, $order->getFromBalance()) : null),
-            Withdrawal::Owed => new Cancellation(reminder: self::flash('return_money', $order, $order->getTotal())),
+            Withdrawal::Returned => new Cancellation(self::flash('refunding', $order, $paid), $order->isSplit() ? self::flash('return_money', $order, self::covered($order)) : null),
+            Withdrawal::Owed => new Cancellation(reminder: self::flash('return_money', $order, $order->isSplit() ? Money::precise($order->getTotal(), $order->getCurrency()) : $paid)),
             default => new Cancellation(),
         };
     }
@@ -139,7 +170,7 @@ final readonly class OnlineWay implements PaidFromPage, ClosedByReceipt
     public function handOver(Order $order): ?Refusal
     {
         $payment = $this->payments?->current($order->getPaymentIds());
-        $items = array_values(array_filter($this->receipts->due($order), static fn (array $item): bool => !isset($item['settled'])));
+        $items = array_values(array_filter($payment?->getItems() ?? [], static fn (array $item): bool => !isset($item['settled'])));
         $refusal = true === $payment?->isAdvance() && [] !== $items
             ? $this->closings?->record($payment, OrderReceipts::SERIES, (string) $order->getId(), $items, $order->getPhone(), $order->getEmail())
             : null;
@@ -184,9 +215,38 @@ final readonly class OnlineWay implements PaidFromPage, ClosedByReceipt
         }
     }
 
+    private static function off(): Refusal
+    {
+        return new Refusal(t('shop.refusal.online'));
+    }
+
+    private function ready(): bool
+    {
+        return true === $this->acquiring?->ready();
+    }
+
     private function floor(): string
     {
         return $this->acquiring?->floor() ?? '0';
+    }
+
+    private function charged(Purchase $purchase, string $part = '0'): ?string
+    {
+        $items = $purchase->items();
+        $rubles = $this->receipts->rubles(PaymentService::cut($items, Money::sub($purchase->total, $part)), $this->prices->currency());
+
+        return null === $rubles ? null : PaymentService::sum($rubles);
+    }
+
+    private function note(?string $charge): ?TranslatableInterface
+    {
+        return null === $charge || Money::CURRENCY === $this->prices->currency() ? null : t('shop.payment.charge', ['sum' => Money::precise($charge)]);
+    }
+
+    /** @return list<Item>|null */
+    private function rubles(Order $order): ?array
+    {
+        return $this->receipts->rubles($this->receipts->due($order), $order->getCurrency());
     }
 
     private function part(Purchase $purchase): ?string
@@ -195,7 +255,8 @@ final readonly class OnlineWay implements PaidFromPage, ClosedByReceipt
             return null;
         }
         $available = $this->balance->available($purchase->buyer);
-        $part = Money::least($available, Money::sub($purchase->total, $this->floor()));
+        $floor = $this->exchange->into($this->prices->currency(), $this->floor()) ?? $purchase->total;
+        $part = Money::least($available, Money::sub($purchase->total, $floor));
 
         return Money::isPositive($part) && Money::compare($available, $purchase->total) < 0 ? $part : null;
     }
@@ -204,6 +265,8 @@ final readonly class OnlineWay implements PaidFromPage, ClosedByReceipt
     private function cancelSplit(Order $order, \Closure $write): Cancellation|Refusal
     {
         $outcome = null;
+        $paid = $this->paid($order);
+        $covered = self::covered($order);
         $refusal = $this->balance->refund($order, function () use ($order, $write, &$outcome): bool {
             $written = false;
             $outcome = $this->withdraw($order, static function () use ($write, &$written): bool {
@@ -215,19 +278,31 @@ final readonly class OnlineWay implements PaidFromPage, ClosedByReceipt
 
         return $refusal ?? new Cancellation(
             Withdrawal::Returned === $outcome
-                ? t('shop.flash.refunding_parts', ['number' => $order->getId(), 'sum' => Money::precise($order->getDue(), $order->getCurrency()), 'part' => Money::precise($order->getFromBalance(), $order->getCurrency())])
-                : self::flash('refunded', $order, $order->getFromBalance()),
+                ? t('shop.flash.refunding_parts', ['number' => $order->getId(), 'sum' => $paid, 'part' => $covered])
+                : self::flash('refunded', $order, $covered),
             match (true) {
-                Withdrawal::Owed === $outcome => self::flash('return_money', $order, $order->getDue()),
+                Withdrawal::Owed === $outcome => self::flash('return_money', $order, $paid),
                 $this->receipts->returned($order) => t('shop.flash.return_receipt', ['number' => $order->getId()]),
                 default => null,
             },
         );
     }
 
-    private static function flash(string $message, Order $order, string $sum): TranslatableInterface
+    private function paid(Order $order): Sum
     {
-        return t('shop.flash.'.$message, ['number' => $order->getId(), 'sum' => Money::precise($sum, $order->getCurrency())]);
+        $payment = $this->payments?->current($order->getPaymentIds());
+
+        return null === $payment ? Money::precise($order->getDue(), $order->getCurrency()) : Money::precise($payment->getAmount());
+    }
+
+    private static function covered(Order $order): Sum
+    {
+        return Money::precise($order->getFromBalance(), $order->getCurrency());
+    }
+
+    private static function flash(string $message, Order $order, Sum $sum): TranslatableInterface
+    {
+        return t('shop.flash.'.$message, ['number' => $order->getId(), 'sum' => $sum]);
     }
 
     /** @param \Closure(bool $returned=): bool $write */
@@ -262,12 +337,13 @@ final readonly class OnlineWay implements PaidFromPage, ClosedByReceipt
 
     private function bill(Order $order, string $method): Payment|Refusal
     {
-        if (null === $this->acquiring) {
-            return new Refusal(t('shop.refusal.online'));
+        $items = $this->rubles($order);
+        if (null === $this->acquiring || null === $items) {
+            return self::off();
         }
 
         $payment = $this->acquiring->order(
-            $this->receipts->due($order),
+            $items,
             $method,
             $this->translator->trans('shop.order.title', ['number' => $order->getId()]),
             $order->getPhone(),

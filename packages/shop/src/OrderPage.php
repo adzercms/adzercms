@@ -23,9 +23,9 @@ final readonly class OrderPage
     {
     }
 
-    public function payable(Order $order): bool
+    public function charge(Order $order): ?string
     {
-        return true === $this->way($order)?->ready();
+        return $this->way($order)?->charge($order);
     }
 
     public function taken(?Order $order): RedirectResponse

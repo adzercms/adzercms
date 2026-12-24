@@ -14,6 +14,7 @@ final readonly class PaymentChoice
         public ?string $option = null,
         public ?string $template = null,
         public array $context = [],
+        public ?TranslatableInterface $note = null,
     ) {
     }
 }

@@ -65,7 +65,7 @@ final class ZoneReceiptTest extends ShopTestCase
         self::assertSame('7.50', $this->em->getRepository(Order::class)->findOneBy([])?->getDeliveryPrice());
 
         $this->unconfigure(Field::key(ShopSettings::DELIVERY_PRICE, 'en'));
-        self::service(Dollars::class)->quoted = false;
+        self::service(Dollars::class)->rate = null;
         self::assertSame([['Baker St., 221B'], []], $this->offered($mug), 'nothing is delivered for a price the currency has no rate for');
     }
 

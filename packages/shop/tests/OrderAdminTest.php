@@ -23,6 +23,7 @@ use AdzerCMS\Shop\Entity\Order;
 use AdzerCMS\Shop\LiveOrders;
 use AdzerCMS\Shop\OrderCancelled;
 use AdzerCMS\Shop\OrderPaid;
+use AdzerCMS\Shop\OrderReceipts;
 use AdzerCMS\Shop\OrderRefused;
 use AdzerCMS\Shop\OrderResumed;
 use AdzerCMS\Shop\Orders;
@@ -47,6 +48,7 @@ use Symfony\Component\Translation\StaticMessage;
 
 use function Symfony\Component\Translation\t;
 
+/** @phpstan-import-type Item from Payment */
 final class OrderAdminTest extends ShopTestCase
 {
     use Balances;
@@ -261,7 +263,7 @@ final class OrderAdminTest extends ShopTestCase
     {
         $order = $this->order('Анна', OnlineWay::KEY);
         $order->hold(null, 'Модель', null, '100.00', 1, delivered: false);
-        $order->bill((int) $this->paid('550.00')->markAdvance($advance)->getId());
+        $order->bill((int) $this->paid('550.00', self::service(OrderReceipts::class)->due($order))->markAdvance($advance)->getId());
         $order->settle();
         $this->em->flush();
 
@@ -411,9 +413,10 @@ final class OrderAdminTest extends ShopTestCase
         self::assertSame(OrderStatus::Cancelled, $this->em->find(Order::class, $order->getId())?->getStatus());
     }
 
-    private function paid(string $amount): Payment
+    /** @param list<Item> $items */
+    private function paid(string $amount, array $items = []): Payment
     {
-        $payment = (new Payment([], $amount, 'card', 'Оплата', '79991234567', null, null, 'http://localhost/', new \DateInterval('P1D')))
+        $payment = (new Payment($items, $amount, 'card', 'Оплата', '79991234567', null, null, 'http://localhost/', new \DateInterval('P1D')))
             ->confirm($amount, null)
             ->markAdvance(true);
         $this->em->persist($payment);

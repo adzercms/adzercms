@@ -101,7 +101,7 @@ When your prices change for a reason of your own, such as a new rate, call `reco
 
 The shop itself also has sums in rubles, such as the price of delivery. If the owner hasn't set the price of delivery for the address with dollars, the shop converts the one in rubles. For that your module implements `Sale\CurrencyRates`: its `rate('USD')` method returns how many rubles one dollar costs, or `null` if you don't know the rate. Without a rate the shop doesn't offer paid delivery at this address.
 
-In your own module call `into('USD', '3000')` of the `Sale\Exchange` class: it converts rubles by this rate and rounds the sum up to a whole dollar.
+In your own module call `into('USD', '3000')` of the `Sale\Exchange` class: it converts rubles by this rate and rounds the sum up to a whole dollar. `rubles('USD', '38')` converts back to rubles, to the kopeck: the shop uses it to tell how many rubles the bank charges for an order in dollars.
 
 ## Product discounts
 
@@ -412,7 +412,7 @@ If the module needs the cart itself, the `Cart` class has three more methods:
 - `pledge($purchase, $option)` — the shop calls this method when the buyer has clicked "Place the order"
 - `cancel($order, $write)` — the shop calls this method when an order is cancelled, see [below](#cancel-an-order)
 
-A way can add its own fields to the order form, such as a gift card code. Set the template with the fields in `PaymentChoice` and start field names with the name of the way: `voucher[code]`. `Purchase::input()` returns the entered value. The errors you have found in the fields come to the template in the `refusals` variable.
+A way can add its own fields to the order form, such as a gift card code. Set the template with the fields in `PaymentChoice` and start field names with the name of the way: `voucher[code]`. `Purchase::input()` returns the entered value. The errors you have found in the fields come to the template in the `refusals` variable. Pass a short note next to the name, such as the sum to be charged, in `note`.
 
 ### Accept an order
 
@@ -466,7 +466,7 @@ The `cancel($order, $write)` method of your way runs on every cancellation: the 
 
 ### Payment page and receipt
 
-If the way has a payment page of its own, implement `PaidFromPage`. The `offer($order)` method returns the address of this page. The buyer goes there right after checkout and can open it later with a button in the order. While the payment isn't set up, return `false` from the `ready()` method, and there is no button in the order.
+If the way has a payment page of its own, implement `PaidFromPage`. The `offer($order)` method returns the address of this page. The buyer goes there right after checkout and can open it later with a button in the order. The `charge($order)` method returns how many rubles the buyer will be charged: an order in another currency shows this sum next to the button. While the payment isn't set up, return `null`, and there is no button in the order.
 
 If a receipt is needed when an order is handed over, implement `ClosedByReceipt`. The `handOver($order)` method is called when the owner has marked the order as handed over, or when an order without delivery is paid. The `reopen($order)` method is called when the owner has returned a handed over order to work.
 
