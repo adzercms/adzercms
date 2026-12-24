@@ -617,32 +617,37 @@ const pendingRow = form => {
     return {row, bar};
 };
 
-const fail = input => {
-    input.setCustomValidity(input.parentElement.dataset.failed);
+const fail = (input, reason = input.parentElement.dataset.failed) => {
+    input.setCustomValidity(reason);
     if (!waiting.has(input.form)) {
         input.reportValidity();
     }
+};
+
+const renew = input => {
+    const names = input.parentElement.querySelector('.file-names');
+    if (names) {
+        names.textContent = [...input.files].map(file => file.name).join(', ');
+    }
+    input.parentElement.querySelector('.file-progress').hidden = true;
+    input.setCustomValidity('');
+    input.parentElement.querySelectorAll(`input[name="${UPLOAD_KEY}"]`).forEach(key => key.remove());
+    uploads.get(input)?.forEach(work => work.abort());
+    uploads.delete(input);
 };
 
 const pick = input => {
     const field = input.parentElement;
     const progress = field.querySelector('.file-progress');
     const files = [...input.files];
-    const names = field.querySelector('.file-names');
 
-    if (names) {
-        names.textContent = files.map(file => file.name).join(', ');
-    }
+    renew(input);
     if (!field.dataset.upload) {
         return;
     }
 
     input.dataset.name ??= input.name;
     input.removeAttribute('name');
-    input.setCustomValidity('');
-    field.querySelectorAll(`input[name="${UPLOAD_KEY}"]`).forEach(key => key.remove());
-    uploads.get(input)?.forEach(request => request.abort());
-    uploads.delete(input);
     progress.value = 0;
     progress.hidden = files.length === 0;
     if (files.length === 0) {
@@ -690,9 +695,41 @@ const pick = input => {
     uploads.set(input, requests);
 };
 
+const prepared = new WeakSet();
+
+const prepare = async (input, task) => {
+    const progress = input.parentElement.querySelector('.file-progress');
+    const work = new AbortController();
+    renew(input);
+    uploads.set(input, [work]);
+    progress.removeAttribute('value');
+    progress.hidden = false;
+
+    let refusal = null;
+    const transfer = new DataTransfer();
+    try {
+        (await task([...input.files], work.signal)).forEach(file => transfer.items.add(file));
+    } catch (error) {
+        refusal = error;
+    }
+    if (work.signal.aborted) {
+        return;
+    }
+
+    uploads.delete(input);
+    progress.hidden = true;
+    if (refusal) {
+        fail(input, refusal.message);
+    } else {
+        input.files = transfer.files;
+        prepared.add(input);
+        input.dispatchEvent(new Event('change', {bubbles: true}));
+    }
+    settle();
+};
+
 const CROP_SIDE = 4096;
 const CROP_QUALITY = 0.92;
-const framed = new WeakSet();
 
 const dataUrl = file => new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -747,31 +784,41 @@ const frame = async (dialog, file, at, count) => {
     return blob ? new File([blob], file.name, {type: blob.type}) : file;
 };
 
-const crop = async input => {
+const crop = async files => {
     const dialog = document.getElementById('crop');
-    const files = [...input.files];
-    const transfer = new DataTransfer();
+    const cut = [];
     try {
         await import('cropperjs');
         for (const [at, file] of files.entries()) {
-            transfer.items.add(await frame(dialog, file, at, files.length));
+            cut.push(await frame(dialog, file, at, files.length));
         }
-        input.files = transfer.files;
     } catch {
         dialog.close();
+
+        return files;
     }
-    framed.add(input);
-    input.dispatchEvent(new Event('change', {bubbles: true}));
+
+    return cut;
 };
+
+document.addEventListener('file:prepare', event => {
+    if (event.target.parentElement.matches('[data-crop]') && document.getElementById('crop')) {
+        event.detail.task = crop;
+    }
+});
 
 document.addEventListener('change', event => {
     const input = event.target;
     if (!input.matches('.file-field > input[type="file"]')) {
         return;
     }
-    if (!framed.delete(input) && input.files.length > 0 && input.parentElement.matches('[data-crop]') && document.getElementById('crop')) {
+    const offer = {files: [...input.files], task: null};
+    if (!prepared.delete(input) && offer.files.length > 0) {
+        input.dispatchEvent(new CustomEvent('file:prepare', {bubbles: true, detail: offer}));
+    }
+    if (offer.task) {
         event.stopImmediatePropagation();
-        crop(input);
+        prepare(input, offer.task);
 
         return;
     }

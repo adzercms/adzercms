@@ -32,6 +32,8 @@ use AdzerCMS\Contracts\Ui\SiteSections;
 use AdzerCMS\Contracts\Ui\Tabs;
 use AdzerCMS\Core\Account\Password;
 use AdzerCMS\Core\Account\Role;
+use AdzerCMS\Core\Asset\LibraryResolver;
+use AdzerCMS\Core\Asset\LibraryStorage;
 use AdzerCMS\Core\Asset\ModuleImportMap;
 use AdzerCMS\Core\Confirmation\Confirmations;
 use AdzerCMS\Core\Module\Registry;
@@ -94,6 +96,9 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
     private const TRANSLATOR_DEFAULT = 'translator.default';
     private const IMPORTMAP_READER = 'asset_mapper.importmap.config_reader';
     private const IMPORTMAPS = 'adzercms.importmaps';
+    private const IMPORTMAP_FILES = 'adzercms.importmap_files';
+    private const IMPORTMAP_STORAGE = 'asset_mapper.importmap.remote_package_storage';
+    private const IMPORTMAP_RESOLVER = 'asset_mapper.importmap.resolver';
     private const IMPORTMAP_VENDOR = 'assets/vendor';
     private const IMPORTMAP_HTTP = 'asset_mapper.http_client';
     private const HTTP_MOCK = 'http_client.mock_client';
@@ -114,12 +119,18 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
         $site = [];
         $overrides = [];
         $importmaps = [];
+        $files = [];
         foreach (self::engineBundles($builder) as $name => ['class' => $class, 'path' => $path, 'namespace' => $namespace]) {
             if (is_dir($path.'/src/Entity')) {
                 $mappings[$name] = ['type' => 'attribute', 'is_bundle' => false, 'dir' => $path.'/src/Entity', 'prefix' => $namespace.'\\Entity'];
             }
             if ($builder->fileExists($path.'/importmap.php')) {
                 $importmaps[$name] = $path.'/importmap.php';
+            }
+            if ($builder->fileExists($path.'/importmap-files.php')) {
+                foreach (require $path.'/importmap-files.php' as $library => $paths) {
+                    $files[$library] = array_values(array_unique([...$files[$library] ?? [], ...$paths]));
+                }
             }
             if (is_dir($path.Registry::MIGRATIONS)) {
                 $migrations[$namespace.'\\Migrations'] = $path.Registry::MIGRATIONS;
@@ -162,6 +173,7 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
         $test = array_any($builder->getExtensionConfig('framework'), static fn (array $config): bool => true === ($config['test'] ?? null));
 
         $builder->setParameter(self::IMPORTMAPS, $importmaps);
+        $builder->setParameter(self::IMPORTMAP_FILES, $files);
         $builder->setParameter('adzercms.files_default', '%kernel.project_dir%/var/files/%kernel.environment%');
         $builder->setParameter('adzercms.files_dir', '%env(default:adzercms.files_default:FILES_DIR)%');
         $builder->setParameter('adzercms.session_files', 'file://%adzercms.files_dir%/sessions');
@@ -251,6 +263,10 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
         $container->register(ModuleImportMap::class, ModuleImportMap::class)
             ->setDecoratedService(self::IMPORTMAP_READER)
             ->setArguments([$reader->getArgument(0), $reader->getArgument(1), '%'.self::IMPORTMAPS.'%']);
+        $container->getDefinition(self::IMPORTMAP_STORAGE)->setClass(LibraryStorage::class)->addArgument('%'.self::IMPORTMAP_FILES.'%');
+        $container->register(LibraryResolver::class, LibraryResolver::class)
+            ->setDecoratedService(self::IMPORTMAP_RESOLVER)
+            ->setArguments([new Reference('.inner'), new Reference(self::IMPORTMAP_HTTP), '%'.self::IMPORTMAP_FILES.'%']);
 
         $client = $container->hasDefinition(self::HTTP_MOCK)
             ? (new Definition(HttpClientInterface::class))->setFactory([HttpClient::class, 'create'])

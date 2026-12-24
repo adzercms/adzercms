@@ -16,6 +16,29 @@ test('[ACMS-UI-0106] the picked file goes to the server at once and the form car
     await expect(field.locator('input[type="file"]')).not.toHaveAttribute('name');
 });
 
+for (const [outcome, answer] of [['the prepared file is uploaded', 'ready'], ['the refusal is shown at the field', 'refused']]) {
+    test(`[ACMS-UI-0218] a module prepares the picked file before the upload: ${outcome}`, async ({ page }) => {
+        await page.goto('/admin/settings/brand');
+        await page.evaluate((result) => document.addEventListener('file:prepare', (event) => {
+            event.detail.task = ([file]) => new Promise((resolve, reject) => {
+                window.finish = () => (result === 'ready' ? resolve([new File([file], 'prepared.png', { type: 'image/png' })]) : reject(new Error('no way')));
+            });
+        }), answer);
+        const field = page.locator('.file-field').first();
+        const input = field.locator('input[type="file"]');
+        await input.setInputFiles({ name: 'mark.png', mimeType: 'image/png', buffer: Buffer.from('mark') });
+        await expect(field.locator('.file-names')).toHaveText('mark.png');
+        await expect(field.locator('.file-progress')).toBeVisible();
+        await expect(field.locator('input[name="_uploads[]"]')).toHaveCount(0);
+
+        await page.evaluate(() => window.finish());
+        await expect(field.locator('.file-progress')).toBeHidden();
+        await expect(field.locator('.file-names')).toHaveText(answer === 'ready' ? 'prepared.png' : 'mark.png');
+        await expect(field.locator('input[name="_uploads[]"]')).toHaveCount(answer === 'ready' ? 1 : 0);
+        expect(await input.evaluate((element) => element.validationMessage)).toBe(answer === 'ready' ? '' : 'no way');
+    });
+}
+
 const picture = async (page, width, height) => Buffer.from((await page.evaluate(([w, h]) => {
     const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h });
     const context = canvas.getContext('2d');

@@ -29,7 +29,7 @@ vendor/bin/adzercms-check
 - `contracts` is a `library` versioned by SemVer, `morphology` and its dictionary `morphology-ru` are libraries too, `core` is a `symfony-bundle`, `skeleton` is the project template. Every other package is an `adzercms-module`.
 - The development application takes the packages from `packages/*` as from a path repository.
 - All `symfony/*` packages stay on one LTS version, set by `extra.symfony.require`.
-- `composer install` and `composer update` put the JavaScript libraries from each package's `importmap.php` into `assets/vendor/`.
+- `composer install` and `composer update` put the JavaScript libraries from each package's `importmap.php` into `assets/vendor/`, along with the files of these libraries that aren't scripts, listed in `importmap-files.php`.
 - A release is a SemVer tag `v<version>` on `main`, shared by all packages. In `extra.branch-alias`, the `main` branch of each package is aliased to `<major>.<minor>.x-dev` of the next release.
 - Each package is published to its own read-only repository `adzercms/<name>` and to Packagist. For a new package, both are set up on the first push to `main` that includes it.
 
@@ -55,7 +55,7 @@ vendor/bin/adzercms-check
 - The current time comes only from the Symfony Clock: `now()` and `DatePoint` in code, `now()` in templates, the clock's `sleep()` for waiting.
 - Any text a person sees is a key in its package's translation catalog in ICU MessageFormat; English is the fallback. Contracts accept `TranslatableInterface`. Messages for developers, console output and gate texts are in English and aren't translated.
 - A request that changes something sends the CSRF token in the `_token` field. Form field names contain no dots.
-- The Content Security Policy allows only the site's own origin; a module adds its sources through `ContentSource`. Event handlers live in script files and find elements by data attributes. Scripts are ES modules in the package's `public/`, third-party libraries come through the package's `importmap.php`.
+- The Content Security Policy allows only the site's own origin; a module adds its sources through `ContentSource`. Event handlers live in script files and find elements by data attributes. Scripts are ES modules in the package's `public/`, third-party libraries come through the package's `importmap.php`. A file of a library that isn't a script, such as `.wasm`, is listed in the package's `importmap-files.php` — `['<import name>' => ['<path in the npm package>']]` — and its address is `asset('vendor/<npm package>/<path>')`.
 - Files the application creates go to the directory in the `adzercms.files_dir` parameter; the application only reads its code tree.
 - A module keeps the photos of its records through the core `Photos` and puts one into a PDF document by `Photos::dataUri()`; a file whose name changes with its content goes out as `ImmutableFileResponse`.
 - A console command takes a text or a secret only through stdin behind its own flag, never as an argument.
