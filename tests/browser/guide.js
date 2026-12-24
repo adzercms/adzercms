@@ -1,11 +1,17 @@
 const { execFileSync } = require('child_process');
+const { existsSync } = require('fs');
+const { join } = require('path');
 const { expect } = require('@playwright/test');
 
 const language = process.env.ADZERCMS_LANGUAGE;
 const FRAME = 12;
 const MARK = '3px solid #e5484d';
 
-const title = (name) => require(`../../packages/${name}/composer.json`).extra.adzercms.title[language];
+const title = (name) => {
+    const manifest = [join(process.env.ADZERCMS_SPECS, '../../..'), join(__dirname, '../../packages')].map((packages) => join(packages, name, 'composer.json')).find(existsSync);
+
+    return require(manifest).extra.adzercms.title[language];
+};
 const card = (page) => page.locator('main .card');
 const section = (page, field) => page.locator('.section').filter({ has: page.locator(field) });
 const run = (command) => execFileSync('sh', ['-c', command], { stdio: 'inherit' });
@@ -41,7 +47,7 @@ const opened = async (page, name) => {
 const installed = async (page, name, seen = async () => {}) => {
     await page.goto(`/admin/modules?q=${encodeURIComponent(title(name))}`, { waitUntil: 'networkidle' });
     const row = page.locator('[data-package]').filter({ has: page.getByText(title(name), { exact: true }) });
-    const button = row.locator('form button');
+    const button = row.locator('form:is([action*="/install?"], [action*="/enable?"]) button');
     await seen(row, button);
     await button.click();
     const agreed = page.locator('#confirm button[value="yes"]');
