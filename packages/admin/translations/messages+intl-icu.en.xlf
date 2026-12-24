@@ -709,6 +709,30 @@
         <target>User #{id} deleted</target>
       </segment>
     </unit>
+    <unit id="admin.user.restrict">
+      <segment>
+        <source>admin.user.restrict</source>
+        <target>Restrict activity</target>
+      </segment>
+    </unit>
+    <unit id="admin.user.restrict_hint">
+      <segment>
+        <source>admin.user.restrict_hint</source>
+        <target>The user will not be able to send tickets, requests, reviews and questions. Signing in and buying stay as they are</target>
+      </segment>
+    </unit>
+    <unit id="admin.user.restrict_term">
+      <segment>
+        <source>admin.user.restrict_term</source>
+        <target>Term</target>
+      </segment>
+    </unit>
+    <unit id="admin.user.restricted">
+      <segment>
+        <source>admin.user.restricted</source>
+        <target>The activity is restricted</target>
+      </segment>
+    </unit>
     <unit id="admin.user.role">
       <segment>
         <source>admin.user.role</source>
@@ -737,6 +761,18 @@
       <segment>
         <source>admin.user.undeliverable</source>
         <target>Letters bounce since {at, date, ::yMMddjmm}: {reason}</target>
+      </segment>
+    </unit>
+    <unit id="admin.user.unrestrict">
+      <segment>
+        <source>admin.user.unrestrict</source>
+        <target>Lift the restriction</target>
+      </segment>
+    </unit>
+    <unit id="admin.user.unrestricted">
+      <segment>
+        <source>admin.user.unrestricted</source>
+        <target>The restriction is lifted</target>
       </segment>
     </unit>
     <unit id="admin.users.add">

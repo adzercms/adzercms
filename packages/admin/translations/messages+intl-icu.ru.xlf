@@ -709,6 +709,30 @@
         <target>Пользователь #{id} удалён</target>
       </segment>
     </unit>
+    <unit id="admin.user.restrict">
+      <segment>
+        <source>admin.user.restrict</source>
+        <target>Ограничить активность</target>
+      </segment>
+    </unit>
+    <unit id="admin.user.restrict_hint">
+      <segment>
+        <source>admin.user.restrict_hint</source>
+        <target>Пользователь не сможет отправлять обращения, заявки, отзывы и вопросы. Вход и покупки остаются</target>
+      </segment>
+    </unit>
+    <unit id="admin.user.restrict_term">
+      <segment>
+        <source>admin.user.restrict_term</source>
+        <target>Срок</target>
+      </segment>
+    </unit>
+    <unit id="admin.user.restricted">
+      <segment>
+        <source>admin.user.restricted</source>
+        <target>Активность ограничена</target>
+      </segment>
+    </unit>
     <unit id="admin.user.role">
       <segment>
         <source>admin.user.role</source>
@@ -737,6 +761,18 @@
       <segment>
         <source>admin.user.undeliverable</source>
         <target>Письма не доходят с {at, date, ::yMMddjmm}: {reason}</target>
+      </segment>
+    </unit>
+    <unit id="admin.user.unrestrict">
+      <segment>
+        <source>admin.user.unrestrict</source>
+        <target>Снять ограничение</target>
+      </segment>
+    </unit>
+    <unit id="admin.user.unrestricted">
+      <segment>
+        <source>admin.user.unrestricted</source>
+        <target>Ограничение снято</target>
       </segment>
     </unit>
     <unit id="admin.users.add">

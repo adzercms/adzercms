@@ -7,6 +7,9 @@
 {% endblock %}
 
 {% block page %}
+{% if app.user.restriction %}
+<p class="flash flash-warning">{{ app.user.restriction.refusal.reason|trans }}</p>
+{% else %}
 <form method="post" enctype="multipart/form-data">
     {{ csrf_field() }}
 
@@ -30,4 +33,5 @@
 
     <button type="submit">{{ 'support.ticket.send'|trans }}</button>
 </form>
+{% endif %}
 {% endblock %}

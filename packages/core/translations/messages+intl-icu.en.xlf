@@ -1441,6 +1441,66 @@
         <target>Preview of theme {theme}</target>
       </segment>
     </unit>
+    <unit id="core.restriction.endless">
+      <segment>
+        <source>core.restriction.endless</source>
+        <target>Restricted</target>
+      </segment>
+    </unit>
+    <unit id="core.restriction.refusal.endless">
+      <segment>
+        <source>core.restriction.refusal.endless</source>
+        <target>You are not allowed to send messages</target>
+      </segment>
+    </unit>
+    <unit id="core.restriction.refusal.until">
+      <segment>
+        <source>core.restriction.refusal.until</source>
+        <target>You are not allowed to send messages until {until, date, ::yMMddjmm}</target>
+      </segment>
+    </unit>
+    <unit id="core.restriction.term.day">
+      <segment>
+        <source>core.restriction.term.day</source>
+        <target>A day</target>
+      </segment>
+    </unit>
+    <unit id="core.restriction.term.endless">
+      <segment>
+        <source>core.restriction.term.endless</source>
+        <target>No end date</target>
+      </segment>
+    </unit>
+    <unit id="core.restriction.term.hour">
+      <segment>
+        <source>core.restriction.term.hour</source>
+        <target>An hour</target>
+      </segment>
+    </unit>
+    <unit id="core.restriction.term.month">
+      <segment>
+        <source>core.restriction.term.month</source>
+        <target>A month</target>
+      </segment>
+    </unit>
+    <unit id="core.restriction.term.three_days">
+      <segment>
+        <source>core.restriction.term.three_days</source>
+        <target>Three days</target>
+      </segment>
+    </unit>
+    <unit id="core.restriction.term.week">
+      <segment>
+        <source>core.restriction.term.week</source>
+        <target>A week</target>
+      </segment>
+    </unit>
+    <unit id="core.restriction.until">
+      <segment>
+        <source>core.restriction.until</source>
+        <target>Restricted until {until, date, ::yMMddjmm}</target>
+      </segment>
+    </unit>
     <unit id="core.role.admin">
       <segment>
         <source>core.role.admin</source>

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Leads\Tests;
 
 use AdzerCMS\Core\Account\Consents;
+use AdzerCMS\Core\Account\RestrictionTerm;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Account\Status;
 use AdzerCMS\Core\Entity\Notice;
@@ -46,6 +47,19 @@ final class WindowTest extends SchemaTestCase
     private const PAGE = '/fixture/frame?view=card';
     private const POLICY = 'https://site.test/privacy';
     private const TOPIC = 'Кран КС-45717';
+
+    #[Group('ACMS-CORE-1336')]
+    #[Group('ACMS-US-0003')]
+    public function testRestrictedUserSendsNoRequest(): void
+    {
+        $user = $this->record('79990000001')->restrict(RestrictionTerm::Endless);
+        $this->em->flush();
+        $this->client->loginUser($user);
+
+        $window = $this->take([Intake::PHONE => '79990000005']);
+        self::assertSame(self::phrase('core.restriction.refusal.endless'), $window->filter('.flash-error')->text());
+        self::assertNull(self::service(LeadRepository::class)->findOneBy(['phone' => '79990000005']));
+    }
 
     #[Group('ACMS-LEAD-0009')]
     #[Group('ACMS-UI-0140')]

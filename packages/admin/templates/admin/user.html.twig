@@ -4,12 +4,20 @@
 
 {% block title %}{{ 'admin.user.title'|trans({id: user.id}) }}{% endblock %}
 
-{% block heading %}<span class="record-title">{{ login(user) }} {{ badge(user.status) }}</span>{% endblock %}
+{% block heading %}<span class="record-title">{{ login(user) }} {{ badge(user.status) }}{% if user.restriction %} {{ badge(user.restriction) }}{% endif %}</span>{% endblock %}
 
 {% block actions %}
     <button type="button" class="secondary" hx-get="{{ path('admin_user_password_form', {id: user.id}) }}" hx-target="#record">{{ 'admin.user.new_password'|trans }}</button>
     {% if user.role.value != 'admin' and user.status.value == 'active' %}
         {% if cabinet('home') %}<a class="button secondary" href="{{ cabinet('home', {_switch_user: user.id}) }}">{{ 'admin.user.switch'|trans }}</a>{% endif %}
+    {% endif %}
+    {% if user.restriction %}
+        <form method="post" action="{{ path('admin_user_unrestrict', {id: user.id}) }}">
+            {{ csrf_field() }}
+            <button type="submit" class="secondary">{{ 'admin.user.unrestrict'|trans }}</button>
+        </form>
+    {% elseif user.role.value != 'admin' and user.status.value != 'archived' %}
+        <button type="button" class="secondary" hx-get="{{ path('admin_user_restrict', {id: user.id}) }}" hx-target="#record">{{ 'admin.user.restrict'|trans }}</button>
     {% endif %}
     <a class="button secondary" href="{{ path('admin_users') }}">{{ 'core.action.to_list'|trans }}</a>
 {% endblock %}

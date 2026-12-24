@@ -7,7 +7,7 @@
             {% for column in extra %}
                 <td class="{{ table.aside(column.key) }}">{{ cell(cells[row.id][column.key] ?? null) }}</td>
             {% endfor %}
-            <td class="{{ table.aside('state') }}">{{ badge(row.status) }}</td>
+            <td class="{{ table.aside('state') }}">{{ badge(row.status) }}{% if row.restriction %} {{ badge(row.restriction) }}{% endif %}</td>
             <td class="{{ table.aside('created') }}">{{ 'core.moment.day'|trans({at: row.createdAt}) }}</td>
         </tr>
     {% endblock %}

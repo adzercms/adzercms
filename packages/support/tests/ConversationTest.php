@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace AdzerCMS\Support\Tests;
 
 use AdzerCMS\Core\Account\LoginNames;
+use AdzerCMS\Core\Account\RestrictionTerm;
 use AdzerCMS\Core\Security\CsrfGuard;
+use AdzerCMS\Support\Repository\TicketRepository;
 use AdzerCMS\Support\SupportSettings;
 use AdzerCMS\Support\Tests\Fixture\SubjectFixture;
 use AdzerCMS\Support\TicketStatus;
@@ -52,6 +54,29 @@ final class ConversationTest extends SupportTestCase
             self::assertSelectorExists('.toast-error');
             self::assertNull($this->ticketOf($user));
         }
+    }
+
+    #[Group('ACMS-CORE-1336')]
+    #[Group('ACMS-US-0003')]
+    public function testRestrictedUserNeitherOpensATicketNorReplies(): void
+    {
+        $user = $this->member();
+        $ticket = $this->ticket($user, 'Subject');
+        $user->restrict(RestrictionTerm::Endless);
+        $this->em->flush();
+        $this->client->loginUser($user);
+        $reason = self::phrase('core.restriction.refusal.endless');
+
+        $new = $this->client->request('GET', '/support/new');
+        self::assertSame([$reason, 0], [$new->filter('.flash')->text(), $new->filter('form[enctype="multipart/form-data"]')->count()]);
+        $page = $this->client->request('GET', \sprintf('/support/%d', $ticket->getId()));
+        self::assertSame([$reason, 0], [$page->filter('.chat-closed')->text(), $page->filter('form.chat-reply')->count()]);
+
+        $this->open(['subject' => 'Another', 'body' => 'text']);
+        self::assertSelectorTextContains('.toast-error', $reason);
+        $this->client->request('POST', \sprintf('/support/%d/reply', $ticket->getId()), ['body' => 'text', CsrfGuard::FIELD => $this->formToken(CsrfGuard::TOKEN_ID)]);
+        self::assertCount(1, self::service(TicketRepository::class)->findBy(['user' => $user]));
+        self::assertCount(1, $this->messagesOf($ticket));
     }
 
     #[Group('ACMS-SUP-0011')]

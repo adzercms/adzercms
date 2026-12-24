@@ -132,6 +132,40 @@ final class AdminWebTest extends SchemaTestCase
         }
     }
 
+    #[Group('ACMS-CORE-1335')]
+    #[Group('ACMS-US-0003')]
+    public function testActivityIsRestrictedForATermAndEndsByItselfOrByTheOperator(): void
+    {
+        self::mockTime('2026-12-01 10:00');
+        $user = $this->record('79990000010');
+        $this->client->loginUser($this->admin);
+        $page = '/admin/users/'.$user->getId();
+        self::assertCount(1, $this->arrive($page)->filter('[hx-get="'.$page.'/restrict"]'));
+        self::assertSame(['hour', 'day', 'three_days', 'week', 'month', 'endless'], $this->fragment($page.'/restrict')->filter('option')->extract(['value']));
+
+        $this->post($page.'/restrict', ['term' => 'day']);
+        self::assertResponseHeaderSame('HX-Redirect', $page);
+        $mark = self::phrase('core.restriction.until', ['until' => new \DateTimeImmutable('2026-12-02 10:00')]);
+        self::assertStringContainsString($mark, $this->arrive($page)->filter('h1')->text());
+        self::assertStringContainsString($mark, $this->arrive('/admin/users')->filter('tr[data-href="'.$page.'"]')->text());
+        self::assertCount(1, $this->switchLinks($this->reread($user)), 'the record stays in service');
+
+        self::mockTime('2026-12-02 10:00');
+        self::assertNull($this->reread($user)->getRestriction(), 'the term is over');
+
+        $this->post($page.'/restrict', ['term' => 'endless']);
+        $endless = $this->arrive($page);
+        self::assertStringContainsString(self::phrase('core.restriction.endless'), $endless->filter('h1')->text());
+        $this->client->submit($endless->filter('form[action="'.$page.'/unrestrict"]')->form());
+        self::assertResponseRedirects($page);
+        self::assertNull($this->reread($user)->getRestriction());
+
+        $own = '/admin/users/'.$this->admin->getId();
+        self::assertCount(0, $this->arrive($own)->filter('[hx-get="'.$own.'/restrict"]'));
+        $this->client->request('GET', $own.'/restrict');
+        self::assertResponseStatusCodeSame(404);
+    }
+
     #[Group('ACMS-CORE-0183')]
     #[Group('ACMS-CORE-0086')]
     #[Group('ACMS-US-0003')]

@@ -245,6 +245,16 @@ final class EmployeesOnly implements UserCreation
 
 The "+ User" button disappears from the "Users" section. If the site has a list of [other sites](#create-users-on-other-sites), the button stays, but "This site" is no longer in the list. Your own code can still create users.
 
+## Respect a restriction of activity
+
+The administrator can restrict the activity of a user for an hour, a day, a month or with no end date. The user still signs in and buys but doesn't send tickets, requests, reviews and questions. If customers write something in a form of your module too, check the restriction before you save it:
+
+```php
+$refusal = $user->getRestriction()?->refusal();
+```
+
+`null` means that the user isn't restricted or the term is over. Otherwise show the `reason` of the refusal: it says until when the restriction lasts. For the administrator, `badge(user.restriction)` in a template draws the same mark as the list of users.
+
 ## Choose a role for a new user
 
 The form of a user has the "Role" field with the values "User" and "Administrator" only when there is something for a customer to do on the site: at least one module adds [a page to the account area](admin-and-account.md#add-a-page-to-the-customer-account-area). Without such modules the field isn't there, and every user the administrator creates is an administrator too.

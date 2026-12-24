@@ -1,0 +1,16 @@
+{% include '@Theme/_modal_header.html.twig' with {title: 'admin.user.restrict'|trans} only %}
+
+<div class="modal-body">
+    <form hx-post="{{ path('admin_user_restrict', {id: user.id}) }}" hx-target="#record">
+        {{ csrf_field() }}
+        <div class="fields">
+            <label class="field-wide">{{ 'admin.user.restrict_term'|trans }}
+                <select name="term">
+                    {% for term in terms %}<option value="{{ term.value }}">{{ term.label|trans }}</option>{% endfor %}
+                </select>
+                <p class="hint">{{ 'admin.user.restrict_hint'|trans }}</p>
+            </label>
+        </div>
+        <button type="submit">{{ 'admin.user.restrict'|trans }}</button>
+    </form>
+</div>

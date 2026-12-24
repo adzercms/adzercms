@@ -99,7 +99,7 @@ final class SupportController extends AbstractController
     public function create(#[CurrentUser] User $user, Request $request): Response
     {
         if ($request->isMethod('POST')) {
-            $outcome = $this->subjects->check($user, $request) ?? $this->service->open(
+            $outcome = $user->getRestriction()?->refusal() ?? $this->subjects->check($user, $request) ?? $this->service->open(
                 $user,
                 $request->request->getString('subject'),
                 $request->request->getString('department'),
@@ -159,10 +159,11 @@ final class SupportController extends AbstractController
     public function reply(#[CurrentUser] User $user, Request $request, int $id): Response
     {
         $ticket = $this->found($this->tickets->reachable($id, $this->owner($user)));
-        $refusal = $this->service->reply(
+        $staff = $this->staff($user);
+        $refusal = ($staff ? null : $user->getRestriction()?->refusal()) ?? $this->service->reply(
             $ticket,
             $user,
-            $this->staff($user),
+            $staff,
             (string) $request->request->get('body'),
             $request->files->all('files'),
         );
