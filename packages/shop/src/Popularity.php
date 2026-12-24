@@ -22,20 +22,20 @@ final readonly class Popularity
     {
         return $this->connection->transactional(function (): int {
             $products = $this->connection->fetchAllAssociative(
-                \sprintf(<<<'SQL'
+                <<<'SQL'
                     SELECT p.id, p.active, p.sold, p.popular, COALESCE(s.units, 0) AS units
                     FROM shop_product p
                     LEFT JOIN (
                         SELECT i.product_id, SUM(i.quantity - i.returned) AS units
                         FROM shop_order_item i
                         INNER JOIN shop_order o ON o.id = i.order_id
-                        WHERE o.arrived >= :since AND %s
+                        WHERE o.sold_at >= :since
                         GROUP BY i.product_id
                     ) s ON s.product_id = p.id
                     WHERE p.sold > 0 OR s.units > 0
                     ORDER BY units DESC, p.id DESC
-                    SQL, Orders::SOLD),
-                ['since' => now(self::WINDOW)] + Orders::sold(),
+                    SQL,
+                ['since' => now(self::WINDOW)],
                 ['since' => Types::DATETIME_IMMUTABLE],
             );
 

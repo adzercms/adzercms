@@ -2,7 +2,7 @@
 
 {% block title %}{{ 'shop.order.title'|trans({number: order.id}) }}{% endblock %}
 
-{% block heading %}<span class="record-title">{{ 'shop.order.title'|trans({number: order.id}) }} {{ badge(order.status) }}</span>{% endblock %}
+{% block heading %}<span class="record-title">{{ 'shop.order.title'|trans({number: order.id}) }} {{ badge(order.status) }}{% for reason in order_unpaid([order]) %}<small class="muted">{{ reason|trans }}</small>{% endfor %}</span>{% endblock %}
 
 {% block actions %}<a class="button secondary" href="{{ path('admin_shop_orders') }}">{{ 'core.action.to_list'|trans }}</a>{% endblock %}
 
@@ -14,6 +14,12 @@
             <span class="info-label">{{ 'shop.field.name'|trans }}</span>
             <span class="info-value">{{ order.name }}</span>
         </div>
+        {% if order.buyer %}
+            <div class="info-item">
+                <span class="info-label">{{ 'core.role.user'|trans }}</span>
+                <span class="info-value">{% include '@Theme/_user.html.twig' with {user: order.buyer} only %}</span>
+            </div>
+        {% endif %}
         {% for contact in contacts %}
             {% set kind = contact[0] %}
             <div class="info-item">

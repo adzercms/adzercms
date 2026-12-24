@@ -22,6 +22,7 @@ use function Symfony\Component\Clock\now;
 #[ORM\UniqueConstraint(name: 'uniq_shop_order_fulfillment', columns: ['fulfillment_id'])]
 #[ORM\Index(name: 'idx_shop_order_status_arrived', columns: ['status', 'arrived'])]
 #[ORM\Index(name: 'idx_shop_order_buyer', columns: ['buyer_id'])]
+#[ORM\Index(name: 'idx_shop_order_sold', columns: ['sold_at'])]
 class Order
 {
     public const KEY = 32;
@@ -58,6 +59,12 @@ class Order
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $deadline = null;
+
+    #[ORM\Column(options: ['default' => false])]
+    private bool $lapsed = false;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $soldAt = null;
 
     /** @var Collection<int, OrderItem> */
     #[ORM\OneToMany(targetEntity: OrderItem::class, mappedBy: 'order', cascade: ['persist'])]
@@ -224,7 +231,17 @@ class Order
 
     public function isSold(): bool
     {
-        return OrderStatus::Cancelled !== $this->status && ($this->paid || OrderStatus::Done === $this->status);
+        return null !== $this->soldAt;
+    }
+
+    public function getSoldAt(): ?\DateTimeImmutable
+    {
+        return $this->soldAt;
+    }
+
+    public function isLapsed(): bool
+    {
+        return $this->lapsed;
     }
 
     public function getArrived(): \DateTimeImmutable
@@ -297,6 +314,7 @@ class Order
         if (OrderStatus::AwaitingPayment === $this->status || ($resume && OrderStatus::Cancelled === $this->status && !$this->isSplit())) {
             $this->status = OrderStatus::New;
         }
+        $this->turn();
     }
 
     public function unsettle(): void
@@ -305,19 +323,30 @@ class Order
         if (OrderStatus::Cancelled !== $this->status) {
             $this->status = OrderStatus::AwaitingPayment;
         }
+        $this->turn();
     }
 
-    public function cancel(bool $returned): void
+    public function cancel(bool $returned, bool $unpaid = false): void
     {
         $this->status = OrderStatus::Cancelled;
         if ($returned) {
             $this->paid = false;
             $this->refunded = true;
         }
+        $this->turn();
+        $this->lapsed = $unpaid && null !== $this->deadline && $this->deadline <= now();
     }
 
     public function stage(OrderStatus $status): void
     {
         $this->status = $status;
+        $this->turn();
+    }
+
+    private function turn(): void
+    {
+        $sold = OrderStatus::Cancelled !== $this->status && ($this->paid || OrderStatus::Done === $this->status);
+        $this->soldAt = $sold ? $this->soldAt ?? now() : null;
+        $this->lapsed = $this->lapsed && OrderStatus::Cancelled === $this->status;
     }
 }

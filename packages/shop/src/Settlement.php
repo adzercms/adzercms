@@ -145,20 +145,20 @@ final readonly class Settlement
 
     public function lapse(Order $order): bool
     {
-        return $this->withdraw($order, static fn (): bool => OrderStatus::AwaitingPayment === $order->getStatus()) instanceof Cancellation;
+        return $this->withdraw($order, static fn (): bool => OrderStatus::AwaitingPayment === $order->getStatus(), true) instanceof Cancellation;
     }
 
     /** @param \Closure(): bool $open */
-    private function withdraw(Order $order, \Closure $open): Cancellation|Refusal|null
+    private function withdraw(Order $order, \Closure $open, bool $unpaid = false): Cancellation|Refusal|null
     {
         $written = false;
-        $write = function (bool $returned = false) use ($order, $open, &$written): bool {
-            return $written = $this->em->wrapInTransaction(function () use ($order, $open, $returned): bool {
+        $write = function (bool $returned = false) use ($order, $open, $unpaid, &$written): bool {
+            return $written = $this->em->wrapInTransaction(function () use ($order, $open, $unpaid, $returned): bool {
                 $this->em->refresh($order, LockMode::PESSIMISTIC_WRITE);
                 if (!$open()) {
                     return false;
                 }
-                $this->close($order, $returned);
+                $this->close($order, $returned, $unpaid);
 
                 return true;
             });
@@ -174,11 +174,11 @@ final readonly class Settlement
         return $written || $outcome instanceof Refusal ? $outcome : null;
     }
 
-    private function close(Order $order, bool $returned): void
+    private function close(Order $order, bool $returned, bool $unpaid = false): void
     {
         $repeated = OrderStatus::Cancelled === $order->getStatus();
         $sold = $order->isSold();
-        $order->cancel($returned);
+        $order->cancel($returned, $unpaid);
         if (!$repeated) {
             $this->events->dispatch(new OrderCancelled($order));
         }

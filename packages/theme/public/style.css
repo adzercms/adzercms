@@ -1165,7 +1165,7 @@ td.row-handle:hover { color: var(--text); }
 .row-actions > form { display: inline-block; }
 .row-actions > * + * { margin-left: 0.4rem; }
 .row-actions > .icon-act + *, .row-actions > * + .icon-act { margin-left: 0.1rem; }
-.row-actions :is(button, .button) { white-space: nowrap; }
+.row-actions :is(button, .button) { white-space: nowrap; hyphens: manual; }
 
 .icon-act { min-height: var(--control-height-sm); padding: 0 0.4rem; color: var(--text-muted); background: none; }
 .icon-act svg { width: 1rem; height: 1rem; }
@@ -1650,6 +1650,7 @@ form[data-steps] [data-step]:not(.current) { display: none; }
     th { font-size: 10px; letter-spacing: 0; white-space: normal; hyphens: auto; }
     td .badge { white-space: normal; }
     td.row-actions, .row-actions :is(button, .button) { white-space: normal; }
+    .row-actions :is(button, .button):not(.icon-act) { padding-inline: 0.4rem; }
     .hide-sm { display: none; }
 
     .ticket-layout { flex-direction: column; }
@@ -1690,7 +1691,7 @@ form[data-steps] [data-step]:not(.current) { display: none; }
 .chart-legend { display: flex; flex-wrap: wrap; align-content: start; gap: 0.2rem 0.9rem; font-size: 0.8rem; color: var(--text-muted); }
 .chart-toggle { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; }
 
-.chart-area { --chart-axis: 2.4rem; position: relative; padding: 0 0.9rem 0 var(--chart-axis); container-type: inline-size; }
+.chart-area { --chart-axis: max(2.4rem, var(--chart-digits) * 6.5px + 0.4rem); position: relative; padding: 0 0.9rem 0 var(--chart-axis); container-type: inline-size; }
 .chart-axis { position: absolute; top: 0; left: 0; width: calc(var(--chart-axis) - 0.4rem); height: var(--chart-height); }
 
 .chart-level {

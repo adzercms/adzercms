@@ -121,6 +121,18 @@ final readonly class OwnerPayments
         });
     }
 
+    /**
+     * @param list<int> $ids
+     *
+     * @return list<int>
+     */
+    public function rejected(array $ids): array
+    {
+        $rejected = array_filter($this->repository->known($ids), static fn (Payment $payment): bool => PaymentStatus::Rejected === $payment->getStatus());
+
+        return array_map(static fn (Payment $payment): int => (int) $payment->getId(), array_values($rejected));
+    }
+
     private static function confirmed(Payment $payment): bool
     {
         return PaymentStatus::Confirmed === $payment->getStatus();

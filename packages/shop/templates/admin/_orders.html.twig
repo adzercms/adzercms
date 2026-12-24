@@ -1,4 +1,4 @@
-{% embed '@Theme/_table.html.twig' with {live: true} %}
+{% embed '@Theme/_table.html.twig' with {live: true, unpaid: order_unpaid(rows)} %}
     {% block row %}
         <tr class="clickable-row" data-href="{{ path('admin_shop_order', {id: row.id}) }}">
             <td class="{{ table.aside('number') }}"><strong>{{ row.id }}</strong>{{ caption(row.name) }}</td>
@@ -7,7 +7,7 @@
             <td class="{{ table.aside('receipt') }}">{{ row.receipt.label|trans }}</td>
             <td class="{{ table.aside('payment') }}">{{ order_payment(row)|trans }}</td>
             <td class="{{ table.aside('arrived') }}">{{ moment(row.arrived) }}</td>
-            <td class="{{ table.aside('status') }}">{{ badge(row.status) }}</td>
+            <td class="{{ table.aside('status') }}">{{ badge(row.status) }}{{ caption(unpaid[row.id] ?? null) }}</td>
         </tr>
     {% endblock %}
 {% endembed %}

@@ -1,6 +1,7 @@
 {%- set w = 600 -%}
 {%- set h = 120 -%}
 {%- set levels = chart.levels|reverse -%}
+{%- set marks = levels|map(level => 'core.number'|trans({value: level})) -%}
 <figure class="chart">
     <figcaption class="chart-head">
         <span class="chart-title">{{ chart.title|trans }}</span>
@@ -8,19 +9,17 @@
     </figcaption>
 
     <div class="chart-legend">
-        {% for line in chart.lines %}
+        {% for line in chart.lines|filter(line => line.label) %}
             <label class="chart-toggle">
                 <input type="checkbox" checked data-line="{{ id }}-{{ line.key }}">{{ line.label|trans }}
             </label>
         {% endfor %}
     </div>
 
-    <div class="chart-area">
+    <div class="chart-area" style="--chart-digits: {{ max(marks|map(mark => mark|length)) }}">
         <div class="chart-axis">
             {% for level in levels %}
-                <span class="chart-level" style="top: {{ ((1 - level / chart.ceiling) * 100)|round(2) }}%">
-                    {{- level|round(chart.ceiling < 10 ? 1 : 0) -}}
-                </span>
+                <span class="chart-level" style="top: {{ ((1 - level / chart.ceiling) * 100)|round(2) }}%">{{ marks[loop.index0] }}</span>
             {% endfor %}
         </div>
 
@@ -48,7 +47,7 @@
                     <strong class="chart-moment"></strong>
                     {% for line in chart.lines %}
                         <span class="chart-value" data-of="{{ id }}-{{ line.key }}">
-                            {{- line.label|trans }} <output></output> {{ chart.unit|trans -}}
+                            {{- line.label ? line.label|trans : '' }} <output></output> {{ chart.unit|trans -}}
                         </span>
                     {% endfor %}
                 </div>

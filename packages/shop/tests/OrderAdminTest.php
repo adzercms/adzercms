@@ -159,6 +159,23 @@ final class OrderAdminTest extends ShopTestCase
         self::assertSame(OrderStatus::InProgress, $this->reread($order)->getStatus());
     }
 
+    #[Group('ACMS-SHOP-0315')]
+    #[Group('ACMS-US-0043')]
+    public function testCardOfTheUserListsAllOrdersAndTheOrderLeadsBack(): void
+    {
+        $buyer = $this->record('79990000002');
+        $done = $this->order('Анна', OnReceiptWay::KEY, OrderStatus::Done, buyer: $buyer);
+        $this->order('Анна', OnReceiptWay::KEY, buyer: $buyer);
+        $this->order('Борис', OnReceiptWay::KEY);
+        $card = '/admin/users/'.$buyer->getId();
+
+        $orders = $this->fragment($card.'?tab=orders');
+
+        self::assertSame(['Анна', 'Анна'], self::names($orders));
+        self::assertContains(self::LIST.'/'.$done->getId(), $orders->filter('tbody tr')->each(static fn (Crawler $row): ?string => $row->attr('data-href')));
+        self::assertCount(1, $this->arrive(self::LIST.'/'.$done->getId())->filter('.info-value a[href="'.$card.'"]'));
+    }
+
     #[Group('ACMS-SHOP-0031')]
     #[Group('ACMS-US-0043')]
     public function testCancelledOrderReturnsMoneyToTheBalanceOnceAndForGood(): void

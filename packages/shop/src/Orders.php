@@ -31,7 +31,6 @@ use function Symfony\Component\Translation\t;
 final readonly class Orders
 {
     public const SLICE = 'slice';
-    public const string SOLD = 'o.status <> :cancelled AND (o.paid = TRUE OR o.status = :done)';
 
     public function __construct(
         private EntityManagerInterface $em,
@@ -43,12 +42,6 @@ final readonly class Orders
         private LocaleSwitcher $switcher,
         private ManagerRegistry $managers,
     ) {
-    }
-
-    /** @return array{cancelled: string, done: string} */
-    public static function sold(): array
-    {
-        return ['cancelled' => OrderStatus::Cancelled->value, 'done' => OrderStatus::Done->value];
     }
 
     public function purchased(User $buyer, Product $product): bool
@@ -74,16 +67,11 @@ final readonly class Orders
 
     private function purchases(User $buyer): QueryBuilder
     {
-        $builder = $this->em->createQueryBuilder()
+        return $this->em->createQueryBuilder()
             ->from(OrderItem::class, 'i')
             ->join('i.order', 'o')
-            ->where('o.buyer = :buyer', self::SOLD)
+            ->where('o.buyer = :buyer', 'o.soldAt IS NOT NULL')
             ->setParameter('buyer', $buyer);
-        foreach (self::sold() as $name => $status) {
-            $builder->setParameter($name, $status);
-        }
-
-        return $builder;
     }
 
     /** @return array<string, int> */
@@ -115,6 +103,41 @@ final readonly class Orders
         $tabs = Filter::tabs(self::SLICE, OrderSlice::Fresh->label($counts), $labels);
         $slice = OrderSlice::tryFrom(Table::values($request, [$tabs])[self::SLICE] ?? '') ?? OrderSlice::Fresh;
 
+        return $this->received($request, $route, [$tabs], [], $this->em->createQueryBuilder()
+            ->where('o.status IN (:statuses)')
+            ->setParameter('statuses', array_map(static fn (OrderStatus $status): string => $status->value, $slice->statuses())));
+    }
+
+    public function countOf(int $buyer): int
+    {
+        return (int) $this->em->createQueryBuilder()
+            ->select('COUNT(o.id)')
+            ->from(Order::class, 'o')
+            ->where('o.buyer = :buyer')
+            ->setParameter('buyer', $buyer)
+            ->getQuery()->getSingleScalarResult();
+    }
+
+    /**
+     * @param array<string, mixed> $sticky
+     *
+     * @return array{table: Table, rows: list<Order>}
+     */
+    public function of(int $buyer, Request $request, string $route, array $sticky): array
+    {
+        return $this->received($request, $route, [], $sticky, $this->em->createQueryBuilder()
+            ->where('o.buyer = :buyer')
+            ->setParameter('buyer', $buyer));
+    }
+
+    /**
+     * @param list<Filter>         $tabs
+     * @param array<string, mixed> $sticky
+     *
+     * @return array{table: Table, rows: list<Order>}
+     */
+    private function received(Request $request, string $route, array $tabs, array $sticky, QueryBuilder $builder): array
+    {
         $table = Table::of($request, $route, [
             Column::of('number', t('shop.column.number'), 'o.id'),
             Column::of('phone', t('shop.field.phone'), 'o.phone')->aside(),
@@ -123,14 +146,9 @@ final readonly class Orders
             Column::of('payment', t('shop.field.payment'), 'o.payment')->aside(),
             Column::of('arrived', t('shop.column.arrived'), 'o.arrived')->aside(),
             Column::of('status', t('core.column.status'), 'o.status'),
-        ], 'arrived', t('shop.orders.empty'), false, filters: [$tabs, Filter::search()]);
+        ], 'arrived', t('shop.orders.empty'), false, filters: [...$tabs, Filter::search()], sticky: $sticky);
 
-        $builder = $this->em->createQueryBuilder()
-            ->select('o')
-            ->from(Order::class, 'o')
-            ->where('o.status IN (:statuses)')
-            ->setParameter('statuses', array_map(static fn (OrderStatus $status): string => $status->value, $slice->statuses()));
-
+        $builder->select('o')->from(Order::class, 'o');
         $term = trim($table->term());
         if ('' !== $term) {
             $match = Filter::matching($builder, $term, ['o.name', 'o.email']);

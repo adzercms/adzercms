@@ -99,9 +99,20 @@ Open an order. Its page has the phone number and the email address of the buyer,
 - "Done": the buyer has received the products. Don't set this status in advance: if the order was paid for on the site and the site sends receipts to buyers, a receipt for the handed-over products may go out at this moment
 - "Cancelled": there will be no purchase
 
-The site itself sets the status "Awaiting payment" when the buyer has chosen online payment and has not paid yet. After the payment the site makes the order new. Until then the order stays on the "Awaiting payment" tab, and it is too early to pack it.
+The site itself sets the status "Awaiting payment" when the buyer has chosen online payment and has not paid yet. After the payment the site makes the order new. Until then the order stays on the "Awaiting payment" tab, and it is too early to pack it. If the payment has not gone through, the list says why under the status: "Payment declined" or "Payment deadline passed".
 
 The site doesn't write to the buyer when you set "In progress" or "Done". When the order is ready for pickup, call the buyer.
+
+To see everything a buyer has ordered after signing in, open "Users", choose the buyer and go to the "Orders" tab.
+
+## See how much you have sold
+
+Open the first page of the admin panel. The tiles at the top show the revenue of today and of the current month, with the number of orders under each. Press a tile to get to the "Sales" tab. There you choose a month, a year or your own dates and see:
+
+- the revenue of the period and a chart by day. Point at a day on the chart to see its sum
+- the products, the ones that have brought the most money first. Press a product to open its page
+
+An order paid online or from the balance counts on the day of the payment. An order paid on receipt counts on the day you set "Done". So if a buyer orders a mug on Friday and picks it up on Monday, the money is in the revenue of Monday. When you cancel an order, its sum leaves the revenue. The price of delivery is in the revenue, but not in the sum of the products.
 
 ## Cancel an order and return the money
 

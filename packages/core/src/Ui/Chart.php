@@ -1,0 +1,179 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AdzerCMS\Core\Ui;
+
+use Symfony\Contracts\Translation\TranslatableInterface;
+
+use function Symfony\Component\Clock\now;
+use function Symfony\Component\Translation\t;
+
+/**
+ * @phpstan-type Points list<array{float, float}>
+ * @phpstan-type Line array{key: string, label: TranslatableInterface|null, points: Points}
+ * @phpstan-type Drawn array{key: string, label: TranslatableInterface|null, segments: list<Points>, values: list<float|null>}
+ * @phpstan-type Tick array{share: float, label: TranslatableInterface}
+ */
+final readonly class Chart
+{
+    private const float GAP = 1.5;
+    private const int MARKS = 4;
+    private const array ROUND = [1, 2, 2.5, 5, 10];
+
+    public float $ceiling;
+
+    /**
+     * @param list<float>                 $levels
+     * @param list<Tick>                  $ticks
+     * @param list<TranslatableInterface> $moments
+     * @param list<float>                 $shares
+     * @param list<Drawn>                 $lines
+     */
+    private function __construct(
+        public TranslatableInterface $title,
+        public string|TranslatableInterface $unit,
+        public float $from,
+        public float $span,
+        public array $levels,
+        public array $ticks,
+        public array $moments,
+        public array $shares,
+        public array $lines,
+    ) {
+        $this->ceiling = $levels[\count($levels) - 1];
+    }
+
+    /**
+     * @param list<Line> $lines
+     * @param list<Tick> $ticks
+     */
+    public static function of(TranslatableInterface $title, string|TranslatableInterface $unit, array $lines, float $from, float $span, array $ticks, string $moment, ?float $limit = null): self
+    {
+        $moments = self::moments($lines);
+
+        return new self(
+            $title,
+            $unit,
+            $from,
+            $span,
+            self::levels(self::peak($lines), $limit),
+            $ticks,
+            array_map(static fn (float $at): TranslatableInterface => t($moment, ['at' => now()->setTimestamp((int) $at)]), $moments),
+            array_map(static fn (float $at): float => ($at - $from) / $span, $moments),
+            array_map(static fn (array $line): array => [
+                'key' => $line['key'],
+                'label' => $line['label'],
+                'segments' => self::segments($line['points']),
+                'values' => self::values($line['points'], $moments),
+            ], $lines),
+        );
+    }
+
+    /** @return list<Tick> */
+    public static function ticks(\DateTimeImmutable $start, float $from, float $span, string $step, string $moment): array
+    {
+        $ticks = [];
+        for ($at = $start; $at->getTimestamp() < $from + $span; $at = $at->modify($step)) {
+            if ($at->getTimestamp() >= $from) {
+                $ticks[] = ['share' => ($at->getTimestamp() - $from) / $span, 'label' => t($moment, ['at' => $at])];
+            }
+        }
+
+        return $ticks;
+    }
+
+    /** @param list<Line> $lines */
+    public static function peak(array $lines): float
+    {
+        $peak = 0.0;
+        foreach ($lines as $line) {
+            foreach ($line['points'] as $point) {
+                $peak = max($peak, $point[1]);
+            }
+        }
+
+        return $peak;
+    }
+
+    /** @return non-empty-list<float> */
+    private static function levels(float $peak, ?float $limit): array
+    {
+        if ($peak <= 0.0) {
+            return [0.0, 1.0];
+        }
+
+        $rough = $peak / self::MARKS;
+        $power = 10 ** floor(log10($rough));
+        $step = $power * array_find(self::ROUND, static fn (float|int $multiple): bool => $multiple * $power >= $rough);
+        $marks = (int) ceil($peak / $step);
+        if (null !== $limit && $marks * $step > $limit) {
+            $step = $limit / self::MARKS;
+            $marks = self::MARKS;
+        }
+
+        return array_map(static fn (int $mark): float => $mark * $step, range(0, $marks));
+    }
+
+    /**
+     * @param list<Line> $lines
+     *
+     * @return list<float>
+     */
+    private static function moments(array $lines): array
+    {
+        $moments = [];
+        foreach ($lines as $line) {
+            foreach ($line['points'] as $point) {
+                $moments[(string) $point[0]] = $point[0];
+            }
+        }
+        sort($moments);
+
+        return $moments;
+    }
+
+    /**
+     * @param Points      $points
+     * @param list<float> $moments
+     *
+     * @return list<float|null>
+     */
+    private static function values(array $points, array $moments): array
+    {
+        $values = [];
+        foreach ($points as $point) {
+            $values[(string) $point[0]] = $point[1];
+        }
+
+        return array_map(static fn (float $at): ?float => $values[(string) $at] ?? null, $moments);
+    }
+
+    /**
+     * @param Points $points
+     *
+     * @return list<Points>
+     */
+    private static function segments(array $points): array
+    {
+        $step = \INF;
+        foreach ($points as $at => $point) {
+            if ($at > 0) {
+                $step = min($step, $point[0] - $points[$at - 1][0]);
+            }
+        }
+
+        $segments = [];
+        $segment = [];
+        foreach ($points as $at => $point) {
+            if ($at > 0 && $point[0] - $points[$at - 1][0] > $step * self::GAP) {
+                $segments[] = $segment;
+                $segment = [];
+            }
+            $segment[] = $point;
+        }
+        $segments[] = $segment;
+
+        return $segments;
+    }
+}

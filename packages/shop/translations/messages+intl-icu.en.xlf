@@ -955,6 +955,60 @@
         <target>A variant needs a name of up to {limit} characters and a positive price</target>
       </segment>
     </unit>
+    <unit id="shop.sales.by_day">
+      <segment>
+        <source>shop.sales.by_day</source>
+        <target>Revenue by day</target>
+      </segment>
+    </unit>
+    <unit id="shop.sales.empty">
+      <segment>
+        <source>shop.sales.empty</source>
+        <target>No sales</target>
+      </segment>
+    </unit>
+    <unit id="shop.sales.month">
+      <segment>
+        <source>shop.sales.month</source>
+        <target>Revenue this month</target>
+      </segment>
+    </unit>
+    <unit id="shop.sales.orders">
+      <segment>
+        <source>shop.sales.orders</source>
+        <target>{count, plural, one {# order} other {# orders}}</target>
+      </segment>
+    </unit>
+    <unit id="shop.sales.revenue">
+      <segment>
+        <source>shop.sales.revenue</source>
+        <target>Revenue</target>
+      </segment>
+    </unit>
+    <unit id="shop.sales.title">
+      <segment>
+        <source>shop.sales.title</source>
+        <target>Sales</target>
+      </segment>
+    </unit>
+    <unit id="shop.sales.today">
+      <segment>
+        <source>shop.sales.today</source>
+        <target>Revenue today</target>
+      </segment>
+    </unit>
+    <unit id="shop.sales.unit">
+      <segment>
+        <source>shop.sales.unit</source>
+        <target>₽</target>
+      </segment>
+    </unit>
+    <unit id="shop.sales.units">
+      <segment>
+        <source>shop.sales.units</source>
+        <target>Sold</target>
+      </segment>
+    </unit>
     <unit id="shop.setting.balance">
       <segment>
         <source>shop.setting.balance</source>
@@ -1109,6 +1163,18 @@
       <segment>
         <source>shop.tab.products</source>
         <target>Products</target>
+      </segment>
+    </unit>
+    <unit id="shop.unpaid.lapsed">
+      <segment>
+        <source>shop.unpaid.lapsed</source>
+        <target>Payment deadline passed</target>
+      </segment>
+    </unit>
+    <unit id="shop.unpaid.rejected">
+      <segment>
+        <source>shop.unpaid.rejected</source>
+        <target>Payment declined</target>
       </segment>
     </unit>
   </file>

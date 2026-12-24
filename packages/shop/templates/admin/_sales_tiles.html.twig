@@ -1,0 +1,7 @@
+{% for tile in tiles %}
+    <a class="stat-card" href="{{ admin('dashboard', {tab: tab}) }}">
+        <span class="stat-value">{{ tile.total.sum|precise }}</span>
+        <span class="stat-label">{{ tile.label|trans }}</span>
+        <span class="stat-sub">{{ 'shop.sales.orders'|trans({count: tile.total.orders}) }}</span>
+    </a>
+{% endfor %}

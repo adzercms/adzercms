@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AdzerCMS\Core\Tests\Ui;
+
+use AdzerCMS\Core\Ui\Chart;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Translation\StaticMessage;
+
+final class ChartTest extends TestCase
+{
+    private const string DAY = 'core.moment.day';
+
+    /** @param list<float> $levels */
+    #[Group('ACMS-UI-0231')]
+    #[DataProvider('peaks')]
+    public function testCeilingIsARoundStepAboveThePeakWithinTheLimit(float $peak, ?float $limit, array $levels): void
+    {
+        $chart = self::chart(['sum' => [[0.0, $peak]]], $limit);
+
+        self::assertSame([$levels, $levels[\count($levels) - 1]], [$chart->levels, $chart->ceiling]);
+    }
+
+    /** @return iterable<string, array{float, ?float, list<float>}> */
+    public static function peaks(): iterable
+    {
+        yield 'nothing' => [0.0, null, [0.0, 1.0]];
+        yield 'round step' => [125000.0, null, [0.0, 50000.0, 100000.0, 150000.0]];
+        yield 'limit' => [100.4, 100.0, [0.0, 25.0, 50.0, 75.0, 100.0]];
+    }
+
+    #[Group('ACMS-LOAD-0006')]
+    #[Group('ACMS-LOAD-0007')]
+    public function testLineBreaksOnAMissedPointAndItsValuesFollowTheMomentsOfAllLines(): void
+    {
+        $chart = self::chart(['disk' => [[1000.0, 1.0], [1100.0, 2.0], [1200.0, 3.0], [2000.0, 4.0]], 'ram' => [[1500.0, 5.0], [2000.0, 6.0]]]);
+
+        self::assertSame([0.0, 0.1, 0.2, 0.5, 1.0], $chart->shares);
+        self::assertCount(5, $chart->moments);
+        self::assertSame([[1.0, 2.0, 3.0, null, 4.0], [null, null, null, 5.0, 6.0]], array_column($chart->lines, 'values'));
+        self::assertSame([[[1000.0, 1.0], [1100.0, 2.0], [1200.0, 3.0]], [[2000.0, 4.0]]], $chart->lines[0]['segments']);
+        self::assertCount(1, $chart->lines[1]['segments']);
+    }
+
+    #[Group('ACMS-UI-0231')]
+    public function testTicksGoByTheStepOfTheCalendarInsideTheWindow(): void
+    {
+        $from = new \DateTimeImmutable('2026-01-15');
+        $span = 60.0 * 86400;
+
+        self::assertSame(
+            [17.0, 45.0],
+            array_map(static fn (array $tick): float => round($tick['share'] * 60), Chart::ticks($from->modify('first day of this month'), (float) $from->getTimestamp(), $span, '+1 month', self::DAY)),
+        );
+    }
+
+    /** @param array<string, list<array{float, float}>> $lines */
+    private static function chart(array $lines, ?float $limit = null): Chart
+    {
+        return Chart::of(
+            new StaticMessage('Load'),
+            '%',
+            array_map(static fn (string $key, array $points): array => ['key' => $key, 'label' => null, 'points' => $points], array_keys($lines), $lines),
+            1000.0,
+            1000.0,
+            [],
+            self::DAY,
+            $limit,
+        );
+    }
+}

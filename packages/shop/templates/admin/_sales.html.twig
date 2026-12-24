@@ -1,0 +1,22 @@
+{% embed '@Theme/_table.html.twig' %}
+    {% block above %}
+        {% if chart %}
+            <div class="stats">
+                <div class="stat-card">
+                    <span class="stat-value">{{ total.sum|precise }}</span>
+                    <span class="stat-label">{{ 'shop.sales.revenue'|trans }}</span>
+                    <span class="stat-sub">{{ 'shop.sales.orders'|trans({count: total.orders}) }}</span>
+                </div>
+            </div>
+            {% include '@Theme/_chart.html.twig' with {chart: chart, id: table.id ~ '-chart'} only %}
+        {% endif %}
+    {% endblock %}
+
+    {% block row %}
+        <tr{% if row.product %} class="clickable-row" data-href="{{ path('admin_shop_product', {id: row.product}) }}"{% endif %}>
+            <td class="{{ table.aside('name') }}"><strong>{{ row.name }}</strong></td>
+            <td class="{{ table.aside('units') }}">{{ row.units }}</td>
+            <td class="{{ table.aside('revenue') }}">{{ row.revenue|precise }}</td>
+        </tr>
+    {% endblock %}
+{% endembed %}

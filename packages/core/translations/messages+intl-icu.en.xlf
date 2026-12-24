@@ -1369,6 +1369,12 @@
         <target>Unsubscribe from advertising: {url}</target>
       </segment>
     </unit>
+    <unit id="core.number">
+      <segment>
+        <source>core.number</source>
+        <target>{value, number, ::.#}</target>
+      </segment>
+    </unit>
     <unit id="core.once.repeat">
       <segment>
         <source>core.once.repeat</source>

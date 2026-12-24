@@ -25,7 +25,10 @@ use AdzerCMS\Shop\ShopEvent;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+
+use function Symfony\Component\Clock\now;
 
 final class OnlinePaymentTest extends ShopTestCase
 {
@@ -96,6 +99,46 @@ final class OnlinePaymentTest extends ShopTestCase
         self::assertSame([OrderStatus::New, true, false], [$this->reread($order)->getStatus(), $order->isPaid(), $order->isRefunded()]);
         self::assertSame([PaymentStatus::Confirmed, PaymentStatus::Refunding], [$this->reread($former)->getStatus(), $this->reread($latter)->getStatus()]);
         self::assertSame(1, $paid);
+    }
+
+    #[Group('ACMS-SHOP-0316')]
+    #[Group('ACMS-US-0043')]
+    public function testUnpaidOrderNamesTheRefusedPaymentOrThePassedDeadline(): void
+    {
+        self::mockTime('2026-08-10 10:00');
+        [$waiting, $refused, $retried, $dropped, $lapsed, $both] = array_map(fn (): Order => $this->taken(), range(1, 6));
+        foreach ([$refused, $retried, $both] as $order) {
+            self::service(PaymentService::class)->conclude(new PaymentCallback($this->billed($order)->getNumber(), PaymentStatus::Rejected));
+        }
+        self::service(OnlineWay::class)->offer($retried);
+        self::service(Settlement::class)->cancel($dropped);
+        foreach ([$lapsed, $both] as $order) {
+            $order->waitUntil(now());
+        }
+        $this->em->flush();
+        $this->round();
+
+        [$rejected, $overdue] = [self::phrase('shop.unpaid.rejected'), self::phrase('shop.unpaid.lapsed')];
+        self::assertSame(
+            [$waiting->getId() => null, $refused->getId() => $rejected, $retried->getId() => null, $dropped->getId() => null, $lapsed->getId() => $overdue, $both->getId() => $rejected],
+            $this->reasons('awaiting') + $this->reasons('closed'),
+        );
+        $this->signInOwner();
+        self::assertSame($overdue, $this->arrive('/admin/shop/orders/'.$lapsed->getId())->filter('.record-title small')->text());
+    }
+
+    /** @return array<int, ?string> */
+    private function reasons(string $slice): array
+    {
+        $this->signInOwner();
+        $reasons = [];
+        foreach ($this->fragment('/admin/shop/orders?sort=number&order=asc&slice='.$slice)->filter('tbody tr') as $node) {
+            $row = new Crawler($node);
+            $reason = $row->filter('td:last-child .muted');
+            $reasons[(int) $row->filter('td strong')->first()->text()] = 0 === $reason->count() ? null : $reason->text();
+        }
+
+        return $reasons;
     }
 
     private function taken(?string $email = null): Order

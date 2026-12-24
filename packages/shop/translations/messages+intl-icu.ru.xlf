@@ -955,6 +955,60 @@
         <target>У варианта — название до {limit} знаков и положительная цена</target>
       </segment>
     </unit>
+    <unit id="shop.sales.by_day">
+      <segment>
+        <source>shop.sales.by_day</source>
+        <target>Выручка по дням</target>
+      </segment>
+    </unit>
+    <unit id="shop.sales.empty">
+      <segment>
+        <source>shop.sales.empty</source>
+        <target>Продаж нет</target>
+      </segment>
+    </unit>
+    <unit id="shop.sales.month">
+      <segment>
+        <source>shop.sales.month</source>
+        <target>Выручка за месяц</target>
+      </segment>
+    </unit>
+    <unit id="shop.sales.orders">
+      <segment>
+        <source>shop.sales.orders</source>
+        <target>{count, plural, one {# заказ} few {# заказа} many {# заказов} other {# заказа}}</target>
+      </segment>
+    </unit>
+    <unit id="shop.sales.revenue">
+      <segment>
+        <source>shop.sales.revenue</source>
+        <target>Выручка</target>
+      </segment>
+    </unit>
+    <unit id="shop.sales.title">
+      <segment>
+        <source>shop.sales.title</source>
+        <target>Продажи</target>
+      </segment>
+    </unit>
+    <unit id="shop.sales.today">
+      <segment>
+        <source>shop.sales.today</source>
+        <target>Выручка сегодня</target>
+      </segment>
+    </unit>
+    <unit id="shop.sales.unit">
+      <segment>
+        <source>shop.sales.unit</source>
+        <target>₽</target>
+      </segment>
+    </unit>
+    <unit id="shop.sales.units">
+      <segment>
+        <source>shop.sales.units</source>
+        <target>Продано</target>
+      </segment>
+    </unit>
     <unit id="shop.setting.balance">
       <segment>
         <source>shop.setting.balance</source>
@@ -1109,6 +1163,18 @@
       <segment>
         <source>shop.tab.products</source>
         <target>Товары</target>
+      </segment>
+    </unit>
+    <unit id="shop.unpaid.lapsed">
+      <segment>
+        <source>shop.unpaid.lapsed</source>
+        <target>Истёк срок оплаты</target>
+      </segment>
+    </unit>
+    <unit id="shop.unpaid.rejected">
+      <segment>
+        <source>shop.unpaid.rejected</source>
+        <target>Оплата отклонена</target>
       </segment>
     </unit>
   </file>
