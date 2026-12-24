@@ -28,7 +28,8 @@ final class OrderTicketsTest extends ShopTestCase
 
         $form = $this->client->click($this->client->request('GET', self::page($order))->selectLink(self::phrase('shop.order.contact'))->link())->filter(self::FORM)->form();
         $title = self::phrase('shop.order.title', ['number' => $order->getId()]);
-        self::assertSame([$title, (string) $order->getId()], [$form['subject']->getValue(), $form[OrderContact::FIELD]->getValue()]);
+        $filled = $form->getPhpValues();
+        self::assertSame([$title, (string) $order->getId()], [$filled['subject'], $filled[OrderContact::FIELD]]);
         $this->client->submit($form, ['body' => 'Не открывается файл']);
 
         $ticket = $this->em->getRepository(Ticket::class)->findOneBy(['user' => $buyer]) ?? self::fail('no ticket was opened');
@@ -57,9 +58,9 @@ final class OrderTicketsTest extends ShopTestCase
         $this->client->loginUser($stranger);
         self::assertCount(0, $this->client->request('GET', self::page($order))->selectLink($contact));
 
-        $form = $this->client->request('GET', '/support/new?'.OrderContact::FIELD.'='.$order->getId())->filter(self::FORM)->form();
-        self::assertSame('', $form[OrderContact::FIELD]->getValue());
-        $this->client->request('POST', '/support/new', [...$form->getPhpValues(), 'subject' => 'Заказ', 'body' => 'Чужой', OrderContact::FIELD => (string) $order->getId()]);
+        $filled = $this->client->request('GET', '/support/new?'.OrderContact::FIELD.'='.$order->getId())->filter(self::FORM)->form()->getPhpValues();
+        self::assertSame('', $filled[OrderContact::FIELD]);
+        $this->client->request('POST', '/support/new', [...$filled, 'subject' => 'Заказ', 'body' => 'Чужой', OrderContact::FIELD => (string) $order->getId()]);
 
         self::assertSelectorTextContains('.toast-error', self::phrase('shop.refusal.foreign_order'));
         self::assertSame(0, $this->em->getRepository(Ticket::class)->count(['user' => $stranger]));
