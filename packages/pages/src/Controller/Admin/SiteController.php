@@ -130,6 +130,7 @@ final class SiteController extends AbstractController
             'title' => $this->site->title($page),
             'open' => $page->isPublished() ? $this->site->url($page) : $this->generateUrl(PageController::PREVIEW, ['id' => $page->getId()]),
             'refusals' => $refusals,
+            'stored' => $this->form->stored($page),
             'input' => $input ?? $this->form->settings($page),
             'blocks' => $this->blocks->listing($page, $request),
         ], new Response(status: [] === $refusals ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY));

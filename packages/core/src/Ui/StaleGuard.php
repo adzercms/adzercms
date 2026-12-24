@@ -46,6 +46,18 @@ final readonly class StaleGuard
         return null;
     }
 
+    /**
+     * @template T of array|object
+     *
+     * @param T|Refusal $outcome
+     *
+     * @return T|array<string, Refusal>
+     */
+    public static function fields(array|object $outcome): array|object
+    {
+        return $outcome instanceof Refusal ? [self::FIELD => $outcome] : $outcome;
+    }
+
     private static function passed(Stored $stored): string
     {
         return self::FIELD.'.'.$stored->record;

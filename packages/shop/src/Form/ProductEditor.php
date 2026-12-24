@@ -6,6 +6,7 @@ namespace AdzerCMS\Shop\Form;
 
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Photo\Photos;
+use AdzerCMS\Core\Ui\GuardedSave;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Core\Ui\Order;
 use AdzerCMS\Core\Ui\StaleGuard;
@@ -14,7 +15,6 @@ use AdzerCMS\Shop\Entity\Category;
 use AdzerCMS\Shop\Entity\Photo;
 use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Entity\Variant;
-use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 
 use function Symfony\Component\Translation\t;
@@ -28,7 +28,7 @@ final readonly class ProductEditor
     public const PHOTOS = 'photos';
     public const VARIANT = 'variant.';
 
-    public function __construct(private EntityManagerInterface $em, private Photos $photos, private ProductSections $sections, private StaleGuard $guard)
+    public function __construct(private EntityManagerInterface $em, private Photos $photos, private ProductSections $sections, private GuardedSave $saves)
     {
     }
 
@@ -63,7 +63,16 @@ final readonly class ProductEditor
     /** @return array<string, array<string, Refusal>> */
     public function save(ProductForm $form): array
     {
-        [$refusals, $gone] = $this->em->wrapInTransaction(fn (): array => $this->apply($form));
+        $product = $form->product;
+        $id = $product->getId();
+        $apply = fn (): array => $this->apply($form);
+        $saved = null === $id
+            ? $this->em->wrapInTransaction($apply)
+            : $this->saves->record($product, $form->isSent() ? fn (): Stored => $this->stored($product) : null, $apply, 'admin_shop_product', ['id' => $id]);
+        if ($saved instanceof Refusal) {
+            return [self::OWN => [StaleGuard::FIELD => $saved]];
+        }
+        [$refusals, $gone] = $saved;
         $this->photos->drop(Photo::PLACE, $gone);
 
         return $refusals;
@@ -92,11 +101,6 @@ final readonly class ProductEditor
     /** @return array{array<string, array<string, Refusal>>, list<string>} */
     private function apply(ProductForm $form): array
     {
-        $stale = $this->stale($form);
-        if (null !== $stale) {
-            return [[self::OWN => [StaleGuard::FIELD => $stale]], []];
-        }
-
         $price = self::amount($form->price);
         $rows = [];
         $broken = [];
@@ -127,17 +131,6 @@ final readonly class ProductEditor
         $this->sections->save($form, $this->write($form, $form->category, $price, $rows));
 
         return [[], $gone];
-    }
-
-    private function stale(ProductForm $form): ?Refusal
-    {
-        $id = $form->product->getId();
-        if (null === $id) {
-            return null;
-        }
-        $this->em->refresh($form->product, LockMode::PESSIMISTIC_WRITE);
-
-        return $form->isSent() ? $this->guard->refusal($this->stored($form->product), 'admin_shop_product', ['id' => $id]) : null;
     }
 
     /**

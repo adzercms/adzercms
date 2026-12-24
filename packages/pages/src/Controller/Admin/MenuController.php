@@ -91,6 +91,7 @@ final class MenuController extends AbstractController
 
         return $this->render('@Pages/admin/_menu_entry.html.twig', [
             'entry' => $entry,
+            'stored' => null === $entry ? null : MenuForm::stored($entry),
             'choices' => $this->form->choices($entry),
             'target' => $posted ? $request->request->getString(MenuForm::TARGET) : MenuForm::target($entry),
             'label' => $posted ? $request->request->getString(MenuForm::LABEL) : $entry?->getLabel(),

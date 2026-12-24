@@ -112,6 +112,7 @@ final class BlockController extends AbstractController
         return $this->render(self::DIALOG, [
             'page' => $page,
             'action' => null === $block ? $this->generateUrl(self::NEW, ['id' => $page->getId()]) : $this->generateUrl(self::EDIT, ['id' => $block->getId()]),
+            'stored' => null === $block ? null : BlockForm::opened($block),
             'type' => $type,
             'types' => $types,
             'values' => BlockForm::shown($type, $values),

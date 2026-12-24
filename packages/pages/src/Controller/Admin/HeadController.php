@@ -63,6 +63,6 @@ final class HeadController extends AbstractController
             }
         }
 
-        return $this->render('@Pages/admin/_head.html.twig', ['page' => $page, 'input' => $input, 'refusals' => $refusals]);
+        return $this->render('@Pages/admin/_head.html.twig', ['page' => $page, 'stored' => $this->heads->stored($page), 'input' => $input, 'refusals' => $refusals]);
     }
 }

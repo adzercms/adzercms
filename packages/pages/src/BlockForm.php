@@ -10,8 +10,10 @@ use AdzerCMS\Contracts\Setting\Type;
 use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Core\Setting\Values;
 use AdzerCMS\Core\Text\TextValues;
+use AdzerCMS\Core\Ui\GuardedSave;
 use AdzerCMS\Core\Ui\Once;
 use AdzerCMS\Core\Ui\Order;
+use AdzerCMS\Core\Ui\Stored;
 use AdzerCMS\Pages\Entity\Page;
 use AdzerCMS\Pages\Entity\PageBlock;
 use AdzerCMS\Pages\Repository\PageBlockRepository;
@@ -36,6 +38,7 @@ final readonly class BlockForm
         private Once $once,
         private Pictures $pictures,
         private TextValues $values,
+        private GuardedSave $saves,
     ) {
     }
 
@@ -115,16 +118,28 @@ final readonly class BlockForm
     public function fill(PageBlock $block, Block $type, Request $request): array
     {
         $before = $block->getValues();
-        [$values, $refusals] = $this->posted($type, $request, $this->pictures);
-        if ([] !== $refusals) {
-            return $refusals;
+        $refusals = $this->saves->record($block, static fn (): Stored => self::opened($block), fn (): array => $this->write($block, $type, $request));
+        if ([] === $refusals) {
+            $this->pictures->drop(array_diff(PhotoAlbum::names($before), PhotoAlbum::names($block->getValues())));
         }
 
-        $block->fill($values);
-        $this->em->flush();
-        $this->pictures->drop(array_diff(PhotoAlbum::names($before), PhotoAlbum::names($values)));
+        return $refusals instanceof Refusal ? [$refusals] : $refusals;
+    }
 
-        return [];
+    public static function opened(PageBlock $block): Stored
+    {
+        return new Stored('page_block/'.$block->getId(), $block->getValues());
+    }
+
+    /** @return list<Refusal> */
+    private function write(PageBlock $block, Block $type, Request $request): array
+    {
+        [$values, $refusals] = $this->posted($type, $request, $this->pictures);
+        if ([] === $refusals) {
+            $block->fill($values);
+        }
+
+        return $refusals;
     }
 
     public function drop(PageBlock $block): void

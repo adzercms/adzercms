@@ -115,6 +115,23 @@ trait Browser
         return [StaleGuard::FIELD => $opened];
     }
 
+    /** @param \Closure(string): array<string, mixed> $fields */
+    protected function assertStaleFormRefused(string $address, \Closure $fields, string $name, ?string $page = null): void
+    {
+        $text = static function (Crawler $form) use ($name): string {
+            $field = $form->filter(\sprintf('input[name="%1$s"], textarea[name="%1$s"]', $name));
+
+            return 'textarea' === $field->nodeName() ? $field->text(null, false) : (string) $field->attr('value');
+        };
+        $opened = $this->openedAt($page ?? $address);
+        $this->post($address, $fields('Second') + $opened);
+
+        $refused = $this->post($address, $fields('First') + $opened);
+
+        self::assertSame([self::phrase('core.form.stale'), 'First'], [trim($refused->filter('.flash-error')->text()), $text($refused)], $address);
+        self::assertSame('Second', $text($this->arrive($page ?? $address)), $address);
+    }
+
     /** @param array<string, mixed> $values */
     protected function submitWith(Form $form, array $values): Crawler
     {

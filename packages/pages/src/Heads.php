@@ -11,6 +11,9 @@ use AdzerCMS\Contracts\Seo\PageTexts;
 use AdzerCMS\Core\Http\RouteKey;
 use AdzerCMS\Core\Seo\PageMap;
 use AdzerCMS\Core\Text\TextValues;
+use AdzerCMS\Core\Ui\GuardedSave;
+use AdzerCMS\Core\Ui\StaleGuard;
+use AdzerCMS\Core\Ui\Stored;
 use AdzerCMS\Pages\Controller\PageController;
 use AdzerCMS\Pages\Entity\Page;
 use AdzerCMS\Pages\Entity\PageHead;
@@ -31,6 +34,7 @@ final readonly class Heads implements PageTexts
         private PageMap $pages,
         private TextValues $values,
         private EntityManagerInterface $em,
+        private GuardedSave $saves,
     ) {
     }
 
@@ -65,8 +69,19 @@ final readonly class Heads implements PageTexts
         return $this->heads->findOneBy(['page' => self::key($page)]);
     }
 
+    public function stored(SeoPage $page): Stored
+    {
+        return new Stored(self::name($page), $this->heads->texts(self::key($page)));
+    }
+
     /** @return array<string, Refusal> */
     public function save(SeoPage $page, string $title, string $description): array
+    {
+        return StaleGuard::fields($this->saves->named(self::name($page), fn (): Stored => $this->stored($page), fn (): array => $this->write($page, $title, $description)));
+    }
+
+    /** @return array<string, Refusal> */
+    private function write(SeoPage $page, string $title, string $description): array
     {
         $title = trim($title);
         $description = trim($description);
@@ -90,7 +105,6 @@ final readonly class Heads implements PageTexts
             $head->edit('' === $title ? null : $title, '' === $description ? null : $description);
             $this->em->persist($head);
         }
-        $this->em->flush();
 
         return [];
     }
@@ -103,6 +117,11 @@ final readonly class Heads implements PageTexts
     private static function own(SeoPage $page): bool
     {
         return \in_array($page->route, self::OWN, true);
+    }
+
+    private static function name(SeoPage $page): string
+    {
+        return 'page_head/'.self::key($page);
     }
 
     private static function key(SeoPage $page): string

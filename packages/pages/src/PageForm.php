@@ -8,7 +8,11 @@ use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Core\Site\Hosts;
 use AdzerCMS\Core\Text\TextValues;
+use AdzerCMS\Core\Ui\GuardedSave;
 use AdzerCMS\Core\Ui\Order;
+use AdzerCMS\Core\Ui\StaleGuard;
+use AdzerCMS\Core\Ui\Stored;
+use AdzerCMS\Pages\Controller\Admin\SiteController;
 use AdzerCMS\Pages\Controller\PageController;
 use AdzerCMS\Pages\Entity\Page;
 use AdzerCMS\Pages\Entity\PagePath;
@@ -50,6 +54,7 @@ final readonly class PageForm
         private Hosts $hosts,
         private EntityManagerInterface $em,
         private TextValues $values,
+        private GuardedSave $saves,
     ) {
     }
 
@@ -111,12 +116,38 @@ final readonly class PageForm
      */
     public function save(Page $page, InputBag $input, ?UploadedFile $card): array
     {
+        $before = (string) $page->getCard();
+        $refusals = StaleGuard::fields($this->saves->record(
+            $page,
+            fn (): Stored => $this->stored($page),
+            fn (): array => $this->write($page, $input, $card),
+            SiteController::PAGE,
+            ['id' => (int) $page->getId()],
+        ));
+        if ([] === $refusals) {
+            $this->pictures->drop(array_diff([$before], [(string) $page->getCard()]));
+        }
+
+        return $refusals;
+    }
+
+    public function stored(Page $page): Stored
+    {
+        return new Stored('page/'.$page->getId(), $this->settings($page));
+    }
+
+    /**
+     * @param InputBag<string> $input
+     *
+     * @return array<string, Refusal>
+     */
+    private function write(Page $page, InputBag $input, ?UploadedFile $card): array
+    {
         $unfit = null === $card ? null : Photos::refusal([$card]);
         if (null !== $unfit) {
             return [self::CARD => $unfit];
         }
 
-        $before = (string) $page->getCard();
         $entered = [];
         foreach (self::SETTINGS as $field) {
             $entered[$field] = $input->getString($field);
@@ -128,8 +159,6 @@ final readonly class PageForm
         if (null !== $card) {
             $page->picture($this->pictures->store($card));
         }
-        $this->em->flush();
-        $this->pictures->drop(array_diff([$before], [(string) $page->getCard()]));
 
         return [];
     }

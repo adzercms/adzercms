@@ -6,8 +6,11 @@ namespace AdzerCMS\Pages;
 
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Http\RouteKey;
+use AdzerCMS\Core\Ui\GuardedSave;
 use AdzerCMS\Core\Ui\Order;
 use AdzerCMS\Core\Ui\SiteNav;
+use AdzerCMS\Core\Ui\StaleGuard;
+use AdzerCMS\Core\Ui\Stored;
 use AdzerCMS\Pages\Controller\PageController;
 use AdzerCMS\Pages\Entity\MenuEntry;
 use AdzerCMS\Pages\Entity\Page;
@@ -35,6 +38,7 @@ final readonly class MenuForm
         private SiteNav $nav,
         private Site $site,
         private EntityManagerInterface $em,
+        private GuardedSave $saves,
     ) {
     }
 
@@ -78,6 +82,23 @@ final readonly class MenuForm
      * @return MenuEntry|array<string, Refusal>
      */
     public function save(?MenuEntry $entry, InputBag $input): MenuEntry|array
+    {
+        $save = fn (): MenuEntry|array => $this->write($entry, $input);
+
+        return null === $entry ? $save() : StaleGuard::fields($this->saves->record($entry, static fn (): Stored => self::stored($entry), $save));
+    }
+
+    public static function stored(MenuEntry $entry): Stored
+    {
+        return new Stored('page_menu/'.$entry->getId(), [self::target($entry), $entry->getLabel(), $entry->getAddress()]);
+    }
+
+    /**
+     * @param InputBag<string> $input
+     *
+     * @return MenuEntry|array<string, Refusal>
+     */
+    private function write(?MenuEntry $entry, InputBag $input): MenuEntry|array
     {
         $target = $input->getString(self::TARGET);
         $choices = $this->choices($entry);

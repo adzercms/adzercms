@@ -1,5 +1,7 @@
 {% extends '@Theme/panel.html.twig' %}
 
+{% import '@Theme/_refusal.html.twig' as refusal %}
+
 {% block title %}{{ title }}{% endblock %}
 
 {% block heading %}<span class="record-title">{{ title }}</span>{% endblock %}
@@ -14,9 +16,10 @@
 {% endblock %}
 
 {% block page %}
+{{ refusal.stale(refusals) }}
 <div class="section">
     <form method="post" enctype="multipart/form-data" action="{{ path('admin_page_save', {id: page.id}) }}">
-        {{ csrf_field() }}
+        {{ csrf_field() }}{{ opened_field(stored) }}
         {% include '@Pages/admin/_fields.html.twig' with {input: input, refusals: refusals} only %}
         <button type="submit">{{ 'core.action.save'|trans }}</button>
     </form>

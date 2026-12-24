@@ -75,11 +75,11 @@ final class AdminTest extends SchemaTestCase
 
         $dialog = $this->client->request('GET', self::LIST.'/blocks/'.$blocks[0]->getId());
         self::assertSame(['Fiber', '', ''], $dialog->filter('input[name^="value[points]"][name$="[title]"]')->each(static fn (Crawler $input): string => (string) $input->attr('value')), 'filled rows go first, blank rows follow');
-        $this->post(self::LIST.'/blocks/'.$blocks[0]->getId(), ['value' => ['title' => 'Why us', 'points' => [['title' => 'Fiber', 'text' => 'To the house'], ['title' => 'Support', 'text' => 'Around the clock']]]]);
+        $this->edit(self::LIST.'/blocks/'.$blocks[0]->getId(), ['value' => ['title' => 'Why us', 'points' => [['title' => 'Fiber', 'text' => 'To the house'], ['title' => 'Support', 'text' => 'Around the clock']]]]);
         $listing = $this->post($record.'/blocks/order', [Order::FIELD => [(string) $blocks[1]->getId(), (string) $blocks[0]->getId()]]);
         self::assertSame(['Internet · Plans · #lead', 'Why us · Fiber · Support'], $listing->filter('tbody tr td:nth-child(3)')->each(static fn (Crawler $cell): string => trim($cell->text())));
 
-        $this->post($record, ['title' => 'Tariffs', 'path' => '/tariffs', 'description' => 'Plans of the network', 'published' => '1']);
+        $this->edit($record, ['title' => 'Tariffs', 'path' => '/tariffs', 'description' => 'Plans of the network', 'published' => '1']);
         self::assertResponseRedirects($record);
         $visit = $this->client->request('GET', '/tariffs');
         self::assertSame(['Internet'], $visit->filter('.site-main h1')->each(static fn (Crawler $node): string => trim($node->text())));
@@ -122,16 +122,16 @@ final class AdminTest extends SchemaTestCase
         self::assertSame(['Internet'], $this->arrive($record)->filter('tbody tr td:nth-child(3)')->each(static fn (Crawler $cell): string => trim($cell->text())), 'the summary carries no file name');
 
         $edit = self::LIST.'/blocks/'.$hero->getId();
-        $refused = $this->post($edit, ['value' => ['title' => 'Internet', 'picture' => $first]], ['value' => ['picture' => $this->scratchFile('fake.png', 'not a picture')]]);
+        $refused = $this->edit($edit, ['value' => ['title' => 'Internet', 'picture' => $first]], ['value' => ['picture' => $this->scratchFile('fake.png', 'not a picture')]]);
         self::assertSame(self::phrase(t('core.photo.type', ['name' => 'fake.png'])), trim($refused->filter('.flash-error')->text()));
         self::assertSame($first, $refused->filter('input[type="hidden"][name="value[picture]"]')->attr('value'), 'a refused file leaves the stored picture');
 
-        $this->post($edit, ['value' => ['title' => 'Internet']], ['value' => ['picture' => $this->picture('next.png')]]);
+        $this->edit($edit, ['value' => ['title' => 'Internet']], ['value' => ['picture' => $this->picture('next.png')]]);
         $next = $this->reread($hero)->getValues()['picture'];
         self::assertNotSame($first, $next);
         self::assertNull(self::service(Pictures::class)->path($first), 'a replaced picture takes its file');
 
-        $this->post($edit, ['value' => ['title' => 'Internet', 'picture' => '']]);
+        $this->edit($edit, ['value' => ['title' => 'Internet', 'picture' => '']]);
         self::assertSame(['title' => 'Internet'], $this->reread($hero)->getValues());
         self::assertNull(self::service(Pictures::class)->path($next), 'a dropped picture takes its file');
 
@@ -183,7 +183,7 @@ final class AdminTest extends SchemaTestCase
         $edit = self::LIST.'/blocks/'.$cards->getId();
         self::assertSame($first, $this->client->request('GET', $edit)->filter('input[type="hidden"][name="value[cards][0][picture]"]')->attr('value'));
         $rows = [['picture' => $first, 'title' => 'Board'], ['picture' => $other, 'title' => 'Plans'], ['picture' => 'gone.webp', 'title' => 'Gone']];
-        $this->post($edit, ['value' => ['title' => 'Works', 'cards' => $rows]], ['value' => ['cards' => [['picture' => $this->picture('next.png')]]]]);
+        $this->edit($edit, ['value' => ['title' => 'Works', 'cards' => $rows]], ['value' => ['cards' => [['picture' => $this->picture('next.png')]]]]);
         $pictures = self::pictures($this->reread($cards));
         $next = $pictures[0] ?? self::fail('the replacing picture is not stored');
         self::assertNotSame($first, $next);
@@ -191,11 +191,11 @@ final class AdminTest extends SchemaTestCase
         self::assertNull(self::service(Pictures::class)->path($first), 'a replaced picture takes its file');
         self::assertNotNull(self::service(Pictures::class)->path($other), 'a foreign name keeps its file');
 
-        $this->post($edit, ['value' => ['title' => 'Works', 'cards' => [['picture' => '', 'title' => 'Board']]]]);
+        $this->edit($edit, ['value' => ['title' => 'Works', 'cards' => [['picture' => '', 'title' => 'Board']]]]);
         self::assertEquals(['title' => 'Works', 'cards' => '[{"title":"Board"}]'], $this->reread($cards)->getValues());
         self::assertNull(self::service(Pictures::class)->path($next), 'a dropped picture takes its file');
 
-        $this->post($edit, ['value' => ['title' => 'Works', 'cards' => [['title' => 'Board']]]], ['value' => ['cards' => [['picture' => $this->picture('last.png')]]]]);
+        $this->edit($edit, ['value' => ['title' => 'Works', 'cards' => [['title' => 'Board']]]], ['value' => ['cards' => [['picture' => $this->picture('last.png')]]]]);
         $last = self::pictures($this->reread($cards))[0] ?? self::fail('the new card picture is not stored');
         $this->post($edit.'/drop');
         self::assertNull(self::service(Pictures::class)->path($last), 'a dropped block takes the files of its cells');
@@ -213,17 +213,17 @@ final class AdminTest extends SchemaTestCase
         $card = fn (): string => (string) $this->reread($page)->getCard();
         $head = fn (string $name): ?string => $this->client->request('GET', '/plans')->filter($name)->attr('content', '');
 
-        $this->post($record, $settings, ['card' => $this->picture('card.png')]);
+        $this->edit($record, $settings, ['card' => $this->picture('card.png')]);
         $first = $card();
         self::assertSame('summary_large_image', $head('meta[name="twitter:card"]'));
         $this->client->request('GET', (string) $head('meta[property="og:image"]'));
         self::assertResponseHeaderSame('Content-Type', 'image/jpeg');
         self::assertSame([Photos::CARD_WIDTH, Photos::CARD_HEIGHT], \array_slice(getimagesizefromstring((string) $this->client->getResponse()->getContent()) ?: [], 0, 2), 'networks take the picture of their size');
 
-        $refused = $this->post($record, ['card' => $first] + $settings, ['card' => $this->scratchFile('fake.png', 'not a picture')]);
+        $refused = $this->edit($record, ['card' => $first] + $settings, ['card' => $this->scratchFile('fake.png', 'not a picture')]);
         self::assertSame(self::phrase(t('core.photo.type', ['name' => 'fake.png'])), trim($refused->filter('.field-refusal')->text()));
         self::assertSame($first, $refused->filter('input[type="hidden"][name="card"]')->attr('value'), 'a refused file leaves the stored picture');
-        $this->post($record, ['card' => 'gone.webp'] + $settings);
+        $this->edit($record, ['card' => 'gone.webp'] + $settings);
         self::assertResponseStatusCodeSame(422, 'a name out of the photos is not saved');
 
         $hero = new PageBlock($this->reread($page), 'hero', ['title' => 'Plans', 'picture' => $first]);
@@ -232,14 +232,14 @@ final class AdminTest extends SchemaTestCase
         $this->post(self::LIST.'/blocks/'.$hero->getId().'/drop');
         self::assertNotNull(self::service(Pictures::class)->path($first), 'a dropped block leaves the picture of the page');
 
-        $this->post($record, $settings, ['card' => $this->picture('next.png')]);
+        $this->edit($record, $settings, ['card' => $this->picture('next.png')]);
         $next = $card();
         self::assertNull(self::service(Pictures::class)->path($first), 'a replaced picture takes its file');
-        $this->post($record, ['card' => ''] + $settings);
+        $this->edit($record, ['card' => ''] + $settings);
         self::assertNull(self::service(Pictures::class)->path($next), 'a dropped picture takes its file');
         self::assertSame('summary', $head('meta[name="twitter:card"]'));
 
-        $this->post($record, $settings, ['card' => $this->picture('last.png')]);
+        $this->edit($record, $settings, ['card' => $this->picture('last.png')]);
         $last = $card();
         $this->post($record.'/drop');
         self::assertNull(self::service(Pictures::class)->path($last), 'a dropped page takes its file');
@@ -263,13 +263,13 @@ final class AdminTest extends SchemaTestCase
         };
         $listed = fn (): bool => str_contains((string) $this->client->request('GET', '/sitemap.xml')->text(), '/plans');
 
-        $this->post($record, $settings);
+        $this->edit($record, $settings);
         self::assertSame([1, 1, false], $frame());
         self::assertTrue($listed());
 
-        $this->post($record, ['header_hidden' => '1'] + $settings);
+        $this->edit($record, ['header_hidden' => '1'] + $settings);
         self::assertSame([0, 1, false], $frame());
-        $this->post($record, ['footer_hidden' => '1', 'unindexed' => '1'] + $settings);
+        $this->edit($record, ['footer_hidden' => '1', 'unindexed' => '1'] + $settings);
         self::assertSame([1, 0, true], $frame());
         self::assertFalse($listed(), 'a page closed to search is out of the page list');
         self::assertSame(['footer_hidden', 'unindexed'], $this->arrive($record)->filter('form[enctype] input[type="checkbox"][checked]:not([name="published"])')->each(static fn (Crawler $box): string => (string) $box->attr('name')));
@@ -310,13 +310,13 @@ final class AdminTest extends SchemaTestCase
         $record = self::LIST.'/'.$page->getId();
         self::assertCount(1, $this->arrive($record)->filter('.text-values'), 'the page record lists the values');
 
-        $refused = $this->post($record, ['title' => 'Cabinet {{core.nowhere}}', 'path' => '/', 'description' => 'Enter {{core.elsewhere}}', 'published' => '1']);
+        $refused = $this->edit($record, ['title' => 'Cabinet {{core.nowhere}}', 'path' => '/', 'description' => 'Enter {{core.elsewhere}}', 'published' => '1']);
         $refusals = $refused->filter('.field-refusal')->each(static fn (Crawler $refusal): string => $refusal->text());
         self::assertCount(2, $refusals, 'an unknown value refuses the title and the description');
         self::assertStringContainsString('{{core.nowhere}}', $refusals[0]);
         self::assertStringContainsString('{{core.elsewhere}}', $refusals[1]);
 
-        $this->post($record, ['title' => 'Cabinet {{core.home}}', 'path' => '/', 'description' => 'Enter {{core.home}}', 'published' => '1']);
+        $this->edit($record, ['title' => 'Cabinet {{core.home}}', 'path' => '/', 'description' => 'Enter {{core.home}}', 'published' => '1']);
         $home = self::service(ValueSections::class)->section(ValueSections::CORE)['home'] ?? null;
         self::assertIsString($home);
         $visit = $this->client->request('GET', '/');
@@ -354,18 +354,18 @@ final class AdminTest extends SchemaTestCase
         $record = (string) $rows->reduce(static fn (Crawler $row): bool => '/shop' === trim($row->filter('td')->eq(1)->text()))->attr('data-record');
         self::assertCount(1, $this->client->request('GET', $record)->filter('.text-values'), 'the dialog lists the values');
 
-        $refused = $this->post($record, ['title' => str_repeat('t', Page::TITLE + 1), 'description' => 'Enter {{core.nowhere}}']);
+        $refused = $this->edit($record, ['title' => str_repeat('t', Page::TITLE + 1), 'description' => 'Enter {{core.nowhere}}']);
         self::assertCount(2, $refused->filter('.field-refusal'));
         self::assertSame($default, $head(), 'refused texts are not saved');
 
-        $this->post($record, ['title' => 'Mugs & "cups" {{core.home}}', 'description' => '']);
+        $this->edit($record, ['title' => 'Mugs & "cups" {{core.home}}', 'description' => '']);
         self::assertResponseHeaderSame('HX-Redirect', self::HEADS);
         $home = self::service(ValueSections::class)->section(ValueSections::CORE)['home'] ?? null;
         self::assertIsString($home);
         $title = 'Mugs & "cups" '.$home;
         self::assertSame([$title, $title, $default[2]], $head(), 'an empty field leaves the text of the module');
 
-        $this->post($record, ['title' => '', 'description' => '']);
+        $this->edit($record, ['title' => '', 'description' => '']);
         self::assertSame($default, $head());
         self::assertCount(0, self::service(PageHeadRepository::class)->findAll(), 'a record without texts is dropped');
     }
@@ -396,7 +396,7 @@ final class AdminTest extends SchemaTestCase
         $this->em->flush();
         $record = self::LIST.'/'.$tariffs->getId();
 
-        $this->post($record, ['title' => 'Tariffs', 'path' => '/plans', 'former' => "/prices\n/Rates\n/Old_Site/Prices.html", 'published' => '1']);
+        $this->edit($record, ['title' => 'Tariffs', 'path' => '/plans', 'former' => "/prices\n/Rates\n/Old_Site/Prices.html", 'published' => '1']);
         self::assertResponseRedirects($record);
         foreach (['/tariffs', '/prices', '/rates', '/old_site/prices.html', '/Old_Site/Prices.html'] as $former) {
             $this->client->request('GET', $former);
@@ -404,9 +404,9 @@ final class AdminTest extends SchemaTestCase
         }
         self::assertSame("/prices\n/rates\n/old_site/prices.html\n/tariffs", trim($this->arrive($record)->filter('textarea[name="former"]')->text(null, false)));
 
-        $refused = $this->post($record, ['title' => 'Tariffs', 'path' => '/plans', 'former' => '/admin/pages', 'published' => '1']);
+        $refused = $this->edit($record, ['title' => 'Tariffs', 'path' => '/plans', 'former' => '/admin/pages', 'published' => '1']);
         self::assertSame(self::phrase(t('pages.refusal.path_route', ['path' => '/admin/pages'])), trim($refused->filter('.field-refusal')->text()));
-        $refused = $this->post($record, ['title' => 'Tariffs', 'path' => '/plans', 'former' => '/prices.php?id=1', 'published' => '1']);
+        $refused = $this->edit($record, ['title' => 'Tariffs', 'path' => '/plans', 'former' => '/prices.php?id=1', 'published' => '1']);
         self::assertSame(self::phrase(t('pages.refusal.former', ['path' => '/prices.php?id=1'])), trim($refused->filter('.field-refusal')->text()));
 
         $this->post(self::LIST.'/new', ['title' => 'Prices', 'path' => '/prices']);
@@ -459,7 +459,7 @@ final class AdminTest extends SchemaTestCase
         $entries = self::service(MenuEntryRepository::class)->ordered();
         [$lounge, $group, $store, $cart, $plans, $draft, $channel] = array_map(static fn (MenuEntry $entry): string => (string) $entry->getId(), $entries);
         $this->post($menu.'/order', [Order::FIELD => [$channel, $lounge, $plans, $draft, $group, $store, $cart]]);
-        $this->post($menu.'/'.$lounge, [MenuForm::TARGET => MenuForm::LINK, MenuForm::LABEL => 'Plans below', MenuForm::ADDRESS => '/#tariffs']);
+        $this->edit($menu.'/'.$lounge, [MenuForm::TARGET => MenuForm::LINK, MenuForm::LABEL => 'Plans below', MenuForm::ADDRESS => '/#tariffs']);
         foreach ([$channel, $store, $cart] as $removed) {
             $this->post($menu.'/'.$removed.'/drop');
         }
@@ -490,6 +490,25 @@ final class AdminTest extends SchemaTestCase
         $this->client->submit($list->filter('form[action="'.$menu.'/settle"]')->form());
         $list = $this->client->followRedirect();
         self::assertSame([[$labels[0], $labels[1].', '.$labels[2], $labels[3], $labels[4]], 4, 0], [$listed($list), $list->filter('tr[data-record]')->count(), $list->filter('form[action="'.$menu.'/settle"]')->count()], 'arranged, they are items of the owner');
+    }
+
+    #[Group('ACMS-UI-0221')]
+    #[Group('ACMS-US-0071')]
+    public function testFormOpenedBeforeAnotherEditIsRefused(): void
+    {
+        $page = new Page('Plans', '/plans');
+        $block = new PageBlock($page, 'text', ['title' => 'Plans', 'text' => 'Fiber']);
+        $entry = MenuEntry::ofLink('Plans', '/plans');
+        foreach ([$page, $block, $entry] as $record) {
+            $this->em->persist($record);
+        }
+        $this->em->flush();
+        $head = (string) $this->fragment(self::HEADS)->filter('tbody tr')->first()->attr('data-record');
+
+        $this->assertStaleFormRefused(self::LIST.'/'.$page->getId(), static fn (string $title): array => ['title' => $title, 'path' => '/plans'], 'title');
+        $this->assertStaleFormRefused(self::LIST.'/blocks/'.$block->getId(), static fn (string $title): array => ['value' => ['title' => $title, 'text' => 'Fiber']], 'value[title]');
+        $this->assertStaleFormRefused(self::LIST.'/menu/'.$entry->getId(), static fn (string $label): array => [MenuForm::TARGET => MenuForm::LINK, MenuForm::LABEL => $label, MenuForm::ADDRESS => '/plans'], MenuForm::LABEL);
+        $this->assertStaleFormRefused($head, static fn (string $title): array => ['title' => $title, 'description' => ''], 'title');
     }
 
     /** @return iterable<string, array{string, string}> */

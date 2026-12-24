@@ -1,3 +1,4 @@
 {% macro linked(refusal) %}{% if refusal.route %}<a href="{{ path(refusal.route, refusal.params) }}">{{ refusal.reason|trans }}</a>{% else %}{{ refusal.reason|trans }}{% endif %}{% endmacro %}
 {% macro of(refusals, name) %}{% if refusals[name] is defined %}<span class="field-refusal">{{ _self.linked(refusals[name]) }}</span>{% endif %}{% endmacro %}
 {% macro reason(refusal) %}<p class="flash flash-error">{{ _self.linked(refusal) }}</p>{% endmacro %}
+{% macro stale(refusals) %}{% set stale = refusals[constant('AdzerCMS\\Core\\Ui\\StaleGuard::FIELD')] ?? null %}{% if stale %}{{ _self.reason(stale) }}{% endif %}{% endmacro %}

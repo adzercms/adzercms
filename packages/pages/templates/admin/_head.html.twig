@@ -2,8 +2,9 @@
 {% include '@Theme/_modal_header.html.twig' with {title: page.label|trans} only %}
 
 <div class="modal-body">
+    {{ refusal.stale(refusals) }}
     <form hx-post="{{ path('admin_pages_head', {route: page.route, of: page.parameters}) }}" hx-target="#record">
-        {{ csrf_field() }}{{ back_field() }}
+        {{ csrf_field() }}{{ back_field() }}{{ opened_field(stored) }}
         <div class="fields">
             <label class="field-wide">{{ 'pages.field.title'|trans }}
                 <input type="text" name="title" maxlength="{{ constant('AdzerCMS\\Pages\\Entity\\Page::TITLE') }}" value="{{ input.title }}" placeholder="{{ 'pages.seo.default'|trans }}">

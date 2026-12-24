@@ -26,4 +26,10 @@ class PageHeadRepository extends ServiceEntityRepository
 
         return $heads;
     }
+
+    /** @return array{title: ?string, description: ?string}|array{} */
+    public function texts(string $page): array
+    {
+        return $this->createQueryBuilder('h')->select('h.title', 'h.description')->where('h.page = :page')->setParameter('page', $page)->getQuery()->getOneOrNullResult() ?? [];
+    }
 }
