@@ -9,7 +9,9 @@ use AdzerCMS\Contracts\Ui\AdminEntry;
 use AdzerCMS\Core\Account\LoginNames;
 use AdzerCMS\Core\Account\UserRemoval;
 use AdzerCMS\Core\Attachment\StaleFiles;
+use AdzerCMS\Core\Moderation\Decided;
 use AdzerCMS\Core\Moderation\Decision;
+use AdzerCMS\Core\Moderation\Moderation;
 use AdzerCMS\Core\Photo\SentPhotos;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\Delivery;
@@ -23,6 +25,7 @@ use AdzerCMS\Extensions\ExtensionState;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 final class CatalogAdminTest extends CatalogTestCase
@@ -188,6 +191,25 @@ final class CatalogAdminTest extends CatalogTestCase
         self::assertStringContainsString('vendor/tool', (string) $this->letter()->getSubject());
         self::assertStringContainsString(self::phrase($entry->state()->label()), $this->letterText());
         self::assertStringContainsString($reason, $this->letterText());
+    }
+
+    #[Group('ACMS-CORE-1302')]
+    public function testListenerOfTheDecisionTakesItBack(): void
+    {
+        $entry = $this->entry('vendor/tool', author: $this->author('79990000002', 'author@example.org'));
+        $this->em->flush();
+        self::service(EventDispatcherInterface::class, 'event_dispatcher')->addListener(Decided::class, static function (Decided $event): never {
+            throw new \RuntimeException($event->subject->getDecision()->value);
+        });
+
+        try {
+            self::service(Moderation::class)->decide($entry, Decision::Published, '');
+            self::fail('the listener fails the decision');
+        } catch (\RuntimeException $failure) {
+            self::assertSame(Decision::Published->value, $failure->getMessage());
+        }
+
+        self::assertSame(Decision::Pending->value, $this->em->getConnection()->fetchOne('SELECT decision FROM extension WHERE id = ?', [$entry->getId()]));
     }
 
     /** @return iterable<string, array{Decision, Decision, string}> */

@@ -7,6 +7,7 @@ namespace AdzerCMS\Core\Moderation;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Notice\Notifier;
 use AdzerCMS\Core\Ui\GuardedSave;
+use Psr\EventDispatcher\EventDispatcherInterface;
 
 use function Symfony\Component\Translation\t;
 
@@ -18,12 +19,13 @@ final readonly class Moderation
     public function __construct(
         private GuardedSave $saves,
         private Notifier $notifier,
+        private EventDispatcherInterface $events,
     ) {
     }
 
     public function decide(Moderated $subject, ?Decision $decision, string $reason): ?Refusal
     {
-        $refusal = $this->saves->record($subject, $subject->submission(...), static fn (): ?Refusal => self::settle($subject, $decision, $reason));
+        $refusal = $this->saves->record($subject, $subject->submission(...), fn (): ?Refusal => $this->settle($subject, $decision, $reason));
         if (null !== $refusal) {
             return $refusal;
         }
@@ -35,7 +37,7 @@ final readonly class Moderation
         return null;
     }
 
-    private static function settle(Moderated $subject, ?Decision $decision, string $reason): ?Refusal
+    private function settle(Moderated $subject, ?Decision $decision, string $reason): ?Refusal
     {
         if (null === $decision || !\in_array($decision, $subject->decisions(), true)) {
             return new Refusal(t('core.moderation.refusal.decision'));
@@ -47,6 +49,7 @@ final readonly class Moderation
         }
 
         $subject->decide($decision, Decision::Published === $decision ? null : $reason);
+        $this->events->dispatch(new Decided($subject));
 
         return null;
     }

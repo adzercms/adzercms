@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- `Decided` event of the core moderation: a module hears of the operator's decision on a record of another module in the transaction of the decision, an exception of the listener takes the decision back
 - Files of a record in the core: a record that implements `PhotoRecord` names its columns with photos, and `StaleFiles` deletes a photo or an attachment once the edit that took it off the record is committed; a rolled back edit keeps the file. The `FileGone` event lets a module delete what it has made of the file. `SentPhotos` reads the photo field of a form: the kept photos in their order, the new ones after them, the limit
 - `Orders::purchasedProducts()` of `adzercms/shop` gives a module all the products the user has bought, the latest purchase first, as for recommendations. `@Shop/_cover.html.twig` draws the cover of a product in a list of the account area
 - Pages of a module for a product of `adzercms/shop`: `Trail` gives the breadcrumbs down to the product, `Orders::purchased()` tells whether the user has bought it. `Entries::shared()` of the core tells whether the visitor of the site signs in on its own host
