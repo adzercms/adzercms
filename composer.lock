@@ -1136,7 +1136,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/leads",
-                "reference": "6de1bdc4a6d1dc6449e743a611a96299e754e49e"
+                "reference": "f3119fd65649f62f77a004adfb5a93a8c40cb2c9"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1152,6 +1152,7 @@
                 "php": ">=8.4",
                 "symfony/clock": "7.4.*",
                 "symfony/dependency-injection": "7.4.*",
+                "symfony/event-dispatcher": "7.4.*",
                 "symfony/framework-bundle": "7.4.*",
                 "symfony/http-foundation": "7.4.*",
                 "symfony/polyfill-php86": "^1.43",
@@ -1164,11 +1165,13 @@
                 "adzercms/admin": "^1.0",
                 "adzercms/dompdf": "^1.0",
                 "adzercms/pages": "^1.0",
+                "adzercms/payments": "^1.0",
                 "adzercms/support": "^1.0"
             },
             "suggest": {
                 "adzercms/dompdf": "commercial offer of a lead as a PDF document",
                 "adzercms/pages": "request form as a block of site pages",
+                "adzercms/payments": "online payment of a lead by a link",
                 "adzercms/realtime": "leads and their feed as live entities",
                 "adzercms/support": "overdue leads in the staff digest"
             },

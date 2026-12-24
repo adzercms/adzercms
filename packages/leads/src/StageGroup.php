@@ -52,6 +52,14 @@ enum StageGroup: string implements Badged
         };
     }
 
+    public function payable(): bool
+    {
+        return match ($this) {
+            self::Fresh, self::Work, self::Done => true,
+            self::Refused, self::Spam => false,
+        };
+    }
+
     public function rank(): int
     {
         return (int) array_search($this, self::cases(), true);

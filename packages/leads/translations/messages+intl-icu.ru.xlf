@@ -7,6 +7,24 @@
         <target>+ Заявка</target>
       </segment>
     </unit>
+    <unit id="leads.bill.awaiting">
+      <segment>
+        <source>leads.bill.awaiting</source>
+        <target>Ждёт оплаты</target>
+      </segment>
+    </unit>
+    <unit id="leads.bill.paid">
+      <segment>
+        <source>leads.bill.paid</source>
+        <target>Оплачено</target>
+      </segment>
+    </unit>
+    <unit id="leads.bill.refunded">
+      <segment>
+        <source>leads.bill.refunded</source>
+        <target>Деньги возвращены</target>
+      </segment>
+    </unit>
     <unit id="leads.block.lead">
       <segment>
         <source>leads.block.lead</source>
@@ -79,6 +97,12 @@
         <target>Заявок нет</target>
       </segment>
     </unit>
+    <unit id="leads.event.lead_paid">
+      <segment>
+        <source>leads.event.lead_paid</source>
+        <target>Оплаченная заявка</target>
+      </segment>
+    </unit>
     <unit id="leads.event.new_lead">
       <segment>
         <source>leads.event.new_lead</source>
@@ -101,6 +125,12 @@
       <segment>
         <source>leads.field.arrived</source>
         <target>Поступила</target>
+      </segment>
+    </unit>
+    <unit id="leads.field.bill">
+      <segment>
+        <source>leads.field.bill</source>
+        <target>Оплата</target>
       </segment>
     </unit>
     <unit id="leads.field.due">
@@ -181,6 +211,12 @@
         <target>Заявка {number} заведена</target>
       </segment>
     </unit>
+    <unit id="leads.flash.billed">
+      <segment>
+        <source>leads.flash.billed</source>
+        <target>Оплата выставлена: отправьте клиенту ссылку</target>
+      </segment>
+    </unit>
     <unit id="leads.flash.closed">
       <segment>
         <source>leads.flash.closed</source>
@@ -197,6 +233,18 @@
       <segment>
         <source>leads.flash.noted</source>
         <target>Заметка добавлена</target>
+      </segment>
+    </unit>
+    <unit id="leads.flash.refunding">
+      <segment>
+        <source>leads.flash.refunding</source>
+        <target>{sum} вернутся клиенту тем же способом, каким он платил</target>
+      </segment>
+    </unit>
+    <unit id="leads.flash.return_money">
+      <segment>
+        <source>leads.flash.return_money</source>
+        <target>Верните клиенту {sum}: сам сайт эту оплату не возвращает</target>
       </segment>
     </unit>
     <unit id="leads.flash.saved">
@@ -325,6 +373,18 @@
         <target>Открыть заявку</target>
       </segment>
     </unit>
+    <unit id="leads.notice.paid">
+      <segment>
+        <source>leads.notice.paid</source>
+        <target>Заявка {number} оплачена</target>
+      </segment>
+    </unit>
+    <unit id="leads.notice.paid_subject">
+      <segment>
+        <source>leads.notice.paid_subject</source>
+        <target>{brand}: оплачена заявка {number}</target>
+      </segment>
+    </unit>
     <unit id="leads.notice.subject">
       <segment>
         <source>leads.notice.subject</source>
@@ -367,16 +427,52 @@
         <target>Предложение действительно до {until, date, ::yMMdd}</target>
       </segment>
     </unit>
+    <unit id="leads.payment.address">
+      <segment>
+        <source>leads.payment.address</source>
+        <target>Ссылка на оплату</target>
+      </segment>
+    </unit>
+    <unit id="leads.payment.issue">
+      <segment>
+        <source>leads.payment.issue</source>
+        <target>Выставить оплату {sum}</target>
+      </segment>
+    </unit>
+    <unit id="leads.payment.off">
+      <segment>
+        <source>leads.payment.off</source>
+        <target>Онлайн-оплата сейчас недоступна</target>
+      </segment>
+    </unit>
+    <unit id="leads.payment.sum">
+      <segment>
+        <source>leads.payment.sum</source>
+        <target>К оплате {sum}</target>
+      </segment>
+    </unit>
     <unit id="leads.refusal.amount">
       <segment>
         <source>leads.refusal.amount</source>
         <target>Сумма не распознана</target>
       </segment>
     </unit>
+    <unit id="leads.refusal.bill">
+      <segment>
+        <source>leads.refusal.bill</source>
+        <target>Оплату этой заявки выставить нельзя</target>
+      </segment>
+    </unit>
     <unit id="leads.refusal.contact">
       <segment>
         <source>leads.refusal.contact</source>
         <target>Укажите телефон или почту</target>
+      </segment>
+    </unit>
+    <unit id="leads.refusal.drop">
+      <segment>
+        <source>leads.refusal.drop</source>
+        <target>По заявке начата оплата: удалить её нельзя</target>
       </segment>
     </unit>
     <unit id="leads.refusal.due">
@@ -395,6 +491,12 @@
       <segment>
         <source>leads.refusal.files</source>
         <target>Не больше {limit, number} файлов</target>
+      </segment>
+    </unit>
+    <unit id="leads.refusal.floor">
+      <segment>
+        <source>leads.refusal.floor</source>
+        <target>Онлайн-оплата — от {floor}</target>
       </segment>
     </unit>
     <unit id="leads.refusal.manager">
@@ -461,6 +563,12 @@
       <segment>
         <source>leads.refusal.stage_last</source>
         <target>Последняя стадия группы остаётся</target>
+      </segment>
+    </unit>
+    <unit id="leads.refusal.unawaited">
+      <segment>
+        <source>leads.refusal.unawaited</source>
+        <target>Оплату по этой ссылке больше не ждут</target>
       </segment>
     </unit>
     <unit id="leads.setting.attachment_max_mb">

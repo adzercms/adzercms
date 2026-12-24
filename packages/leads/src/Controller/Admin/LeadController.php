@@ -12,6 +12,7 @@ use AdzerCMS\Core\Ui\Fragment;
 use AdzerCMS\Core\Ui\GuardedSave;
 use AdzerCMS\Core\Ui\StaleGuard;
 use AdzerCMS\Core\Ui\Stored;
+use AdzerCMS\Leads\Billing;
 use AdzerCMS\Leads\Entity\Lead;
 use AdzerCMS\Leads\Entity\LeadAttachment;
 use AdzerCMS\Leads\Handling;
@@ -48,6 +49,7 @@ final class LeadController extends AbstractController
         private readonly LeadPage $page,
         private readonly Handling $handling,
         private readonly Offer $offer,
+        private readonly Billing $billing,
         private readonly EntityManagerInterface $em,
         private readonly GuardedSave $saves,
     ) {
@@ -151,10 +153,25 @@ final class LeadController extends AbstractController
         return $this->offer->response($lead);
     }
 
+    #[Route('/{id}/bill', name: 'admin_lead_bill', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function bill(Lead $lead, #[CurrentUser] User $user): Response
+    {
+        $refusal = $this->saves->record($lead, static fn (): Stored => Billing::stored($lead), fn (): ?Refusal => $this->billing->issue($lead, $user), self::LEAD, ['id' => (int) $lead->getId()]);
+        $this->addFlash(...null === $refusal ? ['success', t('leads.flash.billed')] : ['error', $refusal->reason]);
+
+        return $this->redirectToRoute(self::LEAD, ['id' => $lead->getId()]);
+    }
+
     #[Route('/{id}/drop', name: 'admin_lead_drop', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function drop(Lead $lead): Response
     {
         $number = $lead->getId();
+        if ([] !== $lead->getPaymentIds()) {
+            $this->addFlash('error', t('leads.refusal.drop'));
+
+            return $this->redirectToRoute(self::LEAD, ['id' => $number]);
+        }
+
         $this->em->remove($lead);
         $this->em->flush();
         $this->addFlash('success', t('leads.flash.dropped', ['number' => $number]));
@@ -170,7 +187,7 @@ final class LeadController extends AbstractController
      */
     private function guarded(Lead $lead, \Closure $stored, \Closure $save): array
     {
-        return StaleGuard::fields($this->saves->record($lead, static fn (): Stored => $stored($lead), $save, self::LEAD, ['id' => (int) $lead->getId()]));
+        return StaleGuard::fields($this->billing->held($lead, fn (): array|Refusal => $this->saves->record($lead, static fn (): Stored => $stored($lead), $save, self::LEAD, ['id' => (int) $lead->getId()])));
     }
 
     /**

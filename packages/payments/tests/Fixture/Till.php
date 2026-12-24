@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace AdzerCMS\Shop\Tests\Fixture;
+namespace AdzerCMS\Payments\Tests\Fixture;
 
 use AdzerCMS\Payments\Acquiring\AcquiringService;
 use AdzerCMS\Payments\Acquiring\Addresses;

@@ -31,6 +31,29 @@ class PaymentRepository extends ServiceEntityRepository
         return $this->findOneBy(['operationId' => $operationId]);
     }
 
+    /**
+     * @param list<int> $ids
+     *
+     * @return list<Payment>
+     */
+    public function known(array $ids, bool $locked = false): array
+    {
+        if ([] === $ids) {
+            return [];
+        }
+
+        $query = $this->createQueryBuilder('p')
+            ->where('p.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->orderBy('p.id', \SortDirection::Descending)
+            ->getQuery();
+        if ($locked) {
+            $query->setLockMode(LockMode::PESSIMISTIC_WRITE)->setHint(Query::HINT_REFRESH, true);
+        }
+
+        return $query->getResult();
+    }
+
     /** @param list<string> $operations */
     public function confirmedOf(array $operations): ?Payment
     {

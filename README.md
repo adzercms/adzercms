@@ -47,7 +47,7 @@ You can use your own admin panel, account area and theme instead of the default 
 | What it adds | Packages |
 |---|---|
 | Pages put together from blocks and a visual editor for them | `pages`, `builder` |
-| A request form on any page. In the admin panel a request has a stage, a manager and a deadline | `leads` |
+| A request form on any page. In the admin panel a request has a stage, a manager and a deadline; with a payment module the client pays for it by a link | `leads` |
 | Online shop: products with photos and variants, a cart, delivery and pickup | `shop` |
 | Product stock: nobody can order more than there is | `stock` |
 | Payment on the site through T-Bank and YooKassa or by bank transfer | `payments`, `tbank`, `yookassa`, `bank-transfer` |

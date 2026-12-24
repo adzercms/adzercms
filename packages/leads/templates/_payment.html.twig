@@ -1,0 +1,22 @@
+{% embed '@Theme/_section.html.twig' with {heading: heading, level: 1} %}
+    {% block content %}
+        {% set awaiting = lead.bill == constant('AdzerCMS\\Leads\\Bill::Awaiting') %}
+        <div class="pay">
+            <h2>{{ awaiting ? 'leads.payment.sum'|trans({sum: lead.amount|money}) : lead.amount|money }}</h2>
+            {% if not awaiting %}
+                <p>{{ badge(lead.bill) }}</p>
+            {% elseif methods %}
+                <form method="post" action="{{ path('lead_payment_open', {key: lead.payKey}) }}">
+                    {{ csrf_field() }}
+                    <div class="pay-methods">
+                        {% for key, label in methods %}
+                            <button class="button" type="submit" name="{{ constant('AdzerCMS\\Leads\\Controller\\PaymentController::METHOD') }}" value="{{ key }}">{{ label|trans }}</button>
+                        {% endfor %}
+                    </div>
+                </form>
+            {% else %}
+                <p>{{ 'leads.payment.off'|trans }}</p>
+            {% endif %}
+        </div>
+    {% endblock %}
+{% endembed %}

@@ -1,0 +1,11 @@
+{% extends '@Design/layout.html.twig' %}
+
+{% set heading = lead.topic ?? 'leads.lead.title'|trans({number: lead.id}) %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block meta %}{% include '@Theme/_seo.html.twig' with {title: heading, description: ''} only %}{% endblock %}
+
+{% block page %}
+{% include '@Leads/_payment.html.twig' %}
+{% endblock %}

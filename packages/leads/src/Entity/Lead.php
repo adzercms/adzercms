@@ -6,6 +6,7 @@ namespace AdzerCMS\Leads\Entity;
 
 use AdzerCMS\Core\Entity\Origin;
 use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Leads\Bill;
 use AdzerCMS\Leads\Repository\LeadRepository;
 use AdzerCMS\Leads\Slice;
 use AdzerCMS\Leads\StageGroup;
@@ -18,6 +19,7 @@ use function Symfony\Component\Clock\now;
 
 #[ORM\Entity(repositoryClass: LeadRepository::class)]
 #[ORM\Table(name: 'leads')]
+#[ORM\UniqueConstraint(name: 'uniq_leads_pay_key', columns: ['pay_key'])]
 #[ORM\Index(name: 'idx_leads_stage_arrived', columns: ['stage_id', 'arrived'])]
 #[ORM\Index(name: 'idx_leads_arrived', columns: ['arrived'])]
 #[ORM\Index(name: 'idx_leads_phone', columns: ['phone'])]
@@ -33,6 +35,7 @@ class Lead
     public const MESSAGE = 5000;
     public const PAGE = 255;
     public const REASON = 255;
+    public const PAY_KEY = 32;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -67,6 +70,16 @@ class Lead
     #[ORM\OrderBy(['id' => 'ASC'])]
     private Collection $attachments;
 
+    #[ORM\Column(length: 16, nullable: true, enumType: Bill::class)]
+    private ?Bill $bill = null;
+
+    #[ORM\Column(length: self::PAY_KEY, nullable: true)]
+    private ?string $payKey = null;
+
+    /** @var Collection<int, LeadPayment> */
+    #[ORM\OneToMany(targetEntity: LeadPayment::class, mappedBy: 'lead', cascade: ['persist'])]
+    private Collection $payments;
+
     #[ORM\Embedded(class: Origin::class, columnPrefix: 'origin_')]
     private Origin $origin;
 
@@ -89,6 +102,7 @@ class Lead
         $this->arrived = now();
         $this->staged = $this->arrived;
         $this->attachments = new ArrayCollection();
+        $this->payments = new ArrayCollection();
         $this->origin = new Origin();
     }
 
@@ -183,6 +197,62 @@ class Lead
             $this->staged = now();
         }
         $this->reason = StageGroup::Refused === $stage->getGroup() ? $reason : null;
+    }
+
+    public function getBill(): ?Bill
+    {
+        return $this->bill;
+    }
+
+    public function getPayKey(): ?string
+    {
+        return $this->payKey;
+    }
+
+    /** @return list<int> */
+    public function getPaymentIds(): array
+    {
+        return array_values($this->payments->map(static fn (LeadPayment $payment): int => $payment->getPaymentId())->toArray());
+    }
+
+    public function issue(): void
+    {
+        $this->payKey ??= bin2hex(random_bytes(self::PAY_KEY / 2));
+        $this->bill = Bill::Awaiting;
+    }
+
+    public function pay(int $payment): void
+    {
+        $this->payments->add(new LeadPayment($this, $payment));
+    }
+
+    public function settle(bool $resume): bool
+    {
+        if (Bill::Paid === $this->bill || (Bill::Awaiting !== $this->bill && !$resume)) {
+            return false;
+        }
+        $this->bill = Bill::Paid;
+
+        return true;
+    }
+
+    public function unsettle(): void
+    {
+        $this->bill = $this->stage->getGroup()->payable() ? Bill::Awaiting : null;
+    }
+
+    public function withdraw(bool $returned): void
+    {
+        $this->bill = match (true) {
+            $returned => Bill::Refunded,
+            Bill::Awaiting === $this->bill => null,
+            default => $this->bill,
+        };
+    }
+
+    public function refund(): void
+    {
+        $this->bill = Bill::Paid === $this->bill ? $this->bill : Bill::Refunded;
     }
 
     public function getReason(): ?string

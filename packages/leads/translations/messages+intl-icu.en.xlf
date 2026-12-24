@@ -7,6 +7,24 @@
         <target>+ Lead</target>
       </segment>
     </unit>
+    <unit id="leads.bill.awaiting">
+      <segment>
+        <source>leads.bill.awaiting</source>
+        <target>Awaiting payment</target>
+      </segment>
+    </unit>
+    <unit id="leads.bill.paid">
+      <segment>
+        <source>leads.bill.paid</source>
+        <target>Paid</target>
+      </segment>
+    </unit>
+    <unit id="leads.bill.refunded">
+      <segment>
+        <source>leads.bill.refunded</source>
+        <target>Money returned</target>
+      </segment>
+    </unit>
     <unit id="leads.block.lead">
       <segment>
         <source>leads.block.lead</source>
@@ -79,6 +97,12 @@
         <target>No leads</target>
       </segment>
     </unit>
+    <unit id="leads.event.lead_paid">
+      <segment>
+        <source>leads.event.lead_paid</source>
+        <target>Paid lead</target>
+      </segment>
+    </unit>
     <unit id="leads.event.new_lead">
       <segment>
         <source>leads.event.new_lead</source>
@@ -101,6 +125,12 @@
       <segment>
         <source>leads.field.arrived</source>
         <target>Arrived</target>
+      </segment>
+    </unit>
+    <unit id="leads.field.bill">
+      <segment>
+        <source>leads.field.bill</source>
+        <target>Payment</target>
       </segment>
     </unit>
     <unit id="leads.field.due">
@@ -181,6 +211,12 @@
         <target>Lead {number} added</target>
       </segment>
     </unit>
+    <unit id="leads.flash.billed">
+      <segment>
+        <source>leads.flash.billed</source>
+        <target>The payment is requested: send the link to the client</target>
+      </segment>
+    </unit>
     <unit id="leads.flash.closed">
       <segment>
         <source>leads.flash.closed</source>
@@ -197,6 +233,18 @@
       <segment>
         <source>leads.flash.noted</source>
         <target>Note added</target>
+      </segment>
+    </unit>
+    <unit id="leads.flash.refunding">
+      <segment>
+        <source>leads.flash.refunding</source>
+        <target>{sum} returns to the client the way it was paid</target>
+      </segment>
+    </unit>
+    <unit id="leads.flash.return_money">
+      <segment>
+        <source>leads.flash.return_money</source>
+        <target>Return {sum} to the client: the site does not refund this payment itself</target>
       </segment>
     </unit>
     <unit id="leads.flash.saved">
@@ -325,6 +373,18 @@
         <target>Open the lead</target>
       </segment>
     </unit>
+    <unit id="leads.notice.paid">
+      <segment>
+        <source>leads.notice.paid</source>
+        <target>Lead {number} is paid</target>
+      </segment>
+    </unit>
+    <unit id="leads.notice.paid_subject">
+      <segment>
+        <source>leads.notice.paid_subject</source>
+        <target>{brand}: lead {number} is paid</target>
+      </segment>
+    </unit>
     <unit id="leads.notice.subject">
       <segment>
         <source>leads.notice.subject</source>
@@ -367,16 +427,52 @@
         <target>The offer is valid until {until, date, ::yMMdd}</target>
       </segment>
     </unit>
+    <unit id="leads.payment.address">
+      <segment>
+        <source>leads.payment.address</source>
+        <target>Payment link</target>
+      </segment>
+    </unit>
+    <unit id="leads.payment.issue">
+      <segment>
+        <source>leads.payment.issue</source>
+        <target>Request payment of {sum}</target>
+      </segment>
+    </unit>
+    <unit id="leads.payment.off">
+      <segment>
+        <source>leads.payment.off</source>
+        <target>Online payment is unavailable now</target>
+      </segment>
+    </unit>
+    <unit id="leads.payment.sum">
+      <segment>
+        <source>leads.payment.sum</source>
+        <target>To pay {sum}</target>
+      </segment>
+    </unit>
     <unit id="leads.refusal.amount">
       <segment>
         <source>leads.refusal.amount</source>
         <target>Amount not recognized</target>
       </segment>
     </unit>
+    <unit id="leads.refusal.bill">
+      <segment>
+        <source>leads.refusal.bill</source>
+        <target>This lead takes no payment</target>
+      </segment>
+    </unit>
     <unit id="leads.refusal.contact">
       <segment>
         <source>leads.refusal.contact</source>
         <target>Enter a phone number or an email</target>
+      </segment>
+    </unit>
+    <unit id="leads.refusal.drop">
+      <segment>
+        <source>leads.refusal.drop</source>
+        <target>The payment of the lead has started: it can't be deleted</target>
       </segment>
     </unit>
     <unit id="leads.refusal.due">
@@ -395,6 +491,12 @@
       <segment>
         <source>leads.refusal.files</source>
         <target>No more than {limit, number} files</target>
+      </segment>
+    </unit>
+    <unit id="leads.refusal.floor">
+      <segment>
+        <source>leads.refusal.floor</source>
+        <target>Online payment starts from {floor}</target>
       </segment>
     </unit>
     <unit id="leads.refusal.manager">
@@ -461,6 +563,12 @@
       <segment>
         <source>leads.refusal.stage_last</source>
         <target>The last stage of a group stays</target>
+      </segment>
+    </unit>
+    <unit id="leads.refusal.unawaited">
+      <segment>
+        <source>leads.refusal.unawaited</source>
+        <target>The payment by this link is no longer awaited</target>
       </segment>
     </unit>
     <unit id="leads.setting.attachment_max_mb">

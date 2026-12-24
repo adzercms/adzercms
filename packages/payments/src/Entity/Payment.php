@@ -231,6 +231,11 @@ class Payment
         return $this->status;
     }
 
+    public function isPayable(): bool
+    {
+        return PaymentStatus::Pending === $this->status && $this->expiresAt > now();
+    }
+
     public function setStatus(PaymentStatus $status): self
     {
         $this->status = $status;

@@ -15,15 +15,17 @@
         <a class="button secondary" href="{{ path('admin_lead_offer', {id: lead.id}) }}" target="_blank" rel="noopener">{{ 'leads.offer.title'|trans }}</a>
     {% endif %}
     <a class="button secondary" href="{{ path('admin_leads') }}">{{ 'core.action.to_list'|trans }}</a>
-    <details class="menu">
-        <summary class="button secondary">{{ 'core.action.more'|trans }}</summary>
-        <nav>
-            <form method="post" action="{{ path('admin_lead_drop', {id: lead.id}) }}"
-                  data-confirm="{{ 'leads.lead.drop_confirm'|trans({number: lead.id}) }}">
-                {{ csrf_field() }}<button type="submit">{{ 'leads.lead.drop'|trans }}</button>
-            </form>
-        </nav>
-    </details>
+    {% if lead.paymentIds is empty %}
+        <details class="menu">
+            <summary class="button secondary">{{ 'core.action.more'|trans }}</summary>
+            <nav>
+                <form method="post" action="{{ path('admin_lead_drop', {id: lead.id}) }}"
+                      data-confirm="{{ 'leads.lead.drop_confirm'|trans({number: lead.id}) }}">
+                    {{ csrf_field() }}<button type="submit">{{ 'leads.lead.drop'|trans }}</button>
+                </form>
+            </nav>
+        </details>
+    {% endif %}
 {% endblock %}
 
 {% block page %}
@@ -118,13 +120,45 @@
                 {{ refusal.of(refusals, 'due') }}
             </label>
             <label>{{ 'leads.field.amount'|trans }}
-                <input type="text" name="amount" inputmode="decimal" value="{{ input.amount ?? (lead.amount is null ? '' : lead.amount|plain) }}">
+                <input type="text" name="amount" inputmode="decimal" value="{{ input.amount ?? (lead.amount is null ? '' : lead.amount|plain) }}"{{ lead.bill == constant('AdzerCMS\\Leads\\Bill::Paid') ? ' readonly' }}>
                 {{ refusal.of(refusals, 'amount') }}
             </label>
             {{ staging.reason(stages, input.reason ?? lead.reason, reasons, refusals, 'lead-reasons') }}
         </div>
         <button type="submit">{{ 'core.action.save'|trans }}</button>
     </form>
+</div>
+
+<div class="section" id="live-lead-bill" data-live {{ billing ? '' : 'hidden' }}>
+    {% if billing %}
+        <div class="section-head">
+            <h3>{{ 'leads.field.bill'|trans }}{% if lead.bill %} {{ badge(lead.bill) }}{% endif %}</h3>
+        </div>
+        {% set paid = billing.payment.confirmedAt ?? null %}
+        {% if paid or billing.address %}
+            <div class="info-grid">
+                {% if paid %}
+                    <div class="info-item">
+                        <span class="info-label">{{ 'core.moment.day_time'|trans({at: paid}) }}</span>
+                        <span class="info-value">{{ billing.payment.amount|money }}</span>
+                    </div>
+                {% endif %}
+                {% if billing.address %}
+                    <div class="info-item">
+                        <span class="info-label">{{ 'leads.payment.address'|trans }}</span>
+                        <a class="info-value" id="lead-payment-address" href="{{ billing.address }}" target="_blank" rel="noopener">{{ billing.address }}</a>
+                        {% include '@Theme/_copy.html.twig' with {target: '#lead-payment-address', small: true} only %}
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+        {% if billing.issuable %}
+            <form method="post" action="{{ path('admin_lead_bill', {id: lead.id}) }}">
+                {{ csrf_field() }}{{ opened_field(billing.stored) }}
+                <button type="submit">{{ 'leads.payment.issue'|trans({sum: lead.amount|money}) }}</button>
+            </form>
+        {% endif %}
+    {% endif %}
 </div>
 
 <div class="section">

@@ -22,6 +22,7 @@ final readonly class LeadPage
         private LeadSettings $settings,
         private LoginNames $logins,
         private Offer $offer,
+        private Billing $billing,
     ) {
     }
 
@@ -53,6 +54,7 @@ final readonly class LeadPage
             'managers' => $this->handling->managers(),
             'reasons' => $this->settings->reasons(),
             'offer' => $this->offer->available(),
+            'billing' => $this->billing->card($lead),
             'stored' => Handling::stored($lead),
             'refusals' => $refusals,
             'input' => $input,

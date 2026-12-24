@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use AdzerCMS\Payments\Tests\Fixture\Till;
 use AdzerCMS\Shop\Catalog\CatalogFilter;
 use AdzerCMS\Shop\Photo\PhotoDisplay;
 use AdzerCMS\Shop\Sale\SaleRule;
@@ -10,7 +11,6 @@ use AdzerCMS\Shop\Tests\Fixture\PriceLimit;
 use AdzerCMS\Shop\Tests\Fixture\Ration;
 use AdzerCMS\Shop\Tests\Fixture\Shelves;
 use AdzerCMS\Shop\Tests\Fixture\Stamp;
-use AdzerCMS\Shop\Tests\Fixture\Till;
 use AdzerCMS\Shop\Tests\Fixture\Voucher;
 use AdzerCMS\Shop\Tests\Fixture\Weights;
 use AdzerCMS\Shop\Tests\Fixture\WeightsTab;

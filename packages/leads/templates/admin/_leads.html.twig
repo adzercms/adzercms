@@ -7,7 +7,7 @@
             {% for column in extra %}
                 <td class="{{ table.aside(column.key) }}">{{ cell(cells[row.id][column.key] ?? null) }}</td>
             {% endfor %}
-            <td class="{{ table.aside('amount') }}">{{ cell(row.amount is null ? null : row.amount|money) }}</td>
+            <td class="{{ table.aside('amount') }}">{{ cell(row.amount is null ? null : row.amount|money) }}{% if row.bill %} {{ badge(row.bill) }}{% endif %}</td>
             <td class="{{ table.aside('manager') }}">{{ cell(row.manager ? managers[row.manager.id] : null) }}</td>
             <td class="{{ table.aside('due') }} {{ row.isOverdue ? 'minus' }}">{{ moment(row.due) }}</td>
             <td class="{{ table.aside('arrived') }}">{{ moment(row.arrived) }}</td>

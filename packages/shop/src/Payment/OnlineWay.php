@@ -9,11 +9,12 @@ use AdzerCMS\Core\Setting\Settings;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Payments\Closings;
 use AdzerCMS\Payments\Entity\Payment;
+use AdzerCMS\Payments\OwnerPayments;
 use AdzerCMS\Payments\PaymentConfirmed;
 use AdzerCMS\Payments\PaymentConfirming;
 use AdzerCMS\Payments\PaymentRevoking;
 use AdzerCMS\Payments\PaymentService;
-use AdzerCMS\Payments\PaymentStatus;
+use AdzerCMS\Payments\Withdrawal;
 use AdzerCMS\Shop\Controller\CheckoutController;
 use AdzerCMS\Shop\Entity\Order;
 use AdzerCMS\Shop\Entity\OrderPayment;
@@ -21,9 +22,7 @@ use AdzerCMS\Shop\OrderReceipts;
 use AdzerCMS\Shop\Orders;
 use AdzerCMS\Shop\Settlement;
 use AdzerCMS\Shop\ShopSettings;
-use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Query;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -46,6 +45,7 @@ final readonly class OnlineWay implements PaidFromPage, ClosedByReceipt
         private Settlement $settlement,
         private Orders $orders,
         private ?PaymentService $acquiring = null,
+        private ?OwnerPayments $payments = null,
         private ?Closings $closings = null,
     ) {
     }
@@ -96,51 +96,40 @@ final readonly class OnlineWay implements PaidFromPage, ClosedByReceipt
 
     public function offer(Order $order): string|Refusal
     {
-        if (null === $this->acquiring || !$this->ready()) {
+        if (null === $this->payments || !$this->ready()) {
             return new Refusal(t('shop.refusal.online'));
         }
 
-        $payment = $this->payment($order);
-        if (PaymentStatus::Pending !== $payment?->getStatus()) {
-            $methods = $this->acquiring->methods();
-            $payment = $this->bill($order, null !== $payment && isset($methods[$payment->getMethod()]) ? $payment->getMethod() : (string) array_key_first($methods));
-            if ($payment instanceof Refusal) {
-                return $payment;
-            }
-        }
-
-        return $this->urls->generate('payment_code', ['number' => $payment->getNumber()]);
+        return $this->payments->open($order->getPaymentIds(), fn (string $method): Payment|Refusal => $this->bill($order, $method));
     }
 
     public function cancel(Order $order, \Closure $write): Cancellation
     {
-        return $this->em->wrapInTransaction(function () use ($order, $write): Cancellation {
-            $payments = $this->payments($order, true);
-            $paid = array_filter($payments, self::confirmed(...));
-            $returned = [] !== $paid && array_all($paid, fn (Payment $payment): bool => true === $this->acquiring?->refundable($payment));
-            if (!$write($returned)) {
-                return new Cancellation();
+        $cancel = function (bool $returned = false) use ($order, $write): bool {
+            $written = $write($returned);
+            if ($written) {
+                $this->reopen($order);
             }
-            foreach ($payments as $payment) {
-                $this->acquiring?->cancel($payment);
-                if ($returned) {
-                    $this->acquiring?->refund($payment);
-                }
-            }
-            $this->reopen($order);
-            $money = ['number' => $order->getId(), 'sum' => Money::precise($order->getTotal())];
 
-            return match (true) {
-                $returned => new Cancellation(t('shop.flash.refunding', $money)),
-                [] !== $paid => new Cancellation(reminder: t('shop.flash.return_money', $money)),
-                default => new Cancellation(),
-            };
-        });
+            return $written;
+        };
+        if (null === $this->payments) {
+            $cancel();
+
+            return new Cancellation();
+        }
+        $money = ['number' => $order->getId(), 'sum' => Money::precise($order->getTotal())];
+
+        return match ($this->payments->withdraw($order->getPaymentIds(), $cancel)) {
+            Withdrawal::Returned => new Cancellation(t('shop.flash.refunding', $money)),
+            Withdrawal::Owed => new Cancellation(reminder: t('shop.flash.return_money', $money)),
+            default => new Cancellation(),
+        };
     }
 
     public function handOver(Order $order): ?Refusal
     {
-        $payment = $this->payment($order);
+        $payment = $this->payments?->current($order->getPaymentIds());
         $items = array_values(array_filter($this->receipts->items($order), static fn (array $item): bool => !isset($item['settled'])));
 
         return true === $payment?->isAdvance() && [] !== $items
@@ -158,15 +147,7 @@ final readonly class OnlineWay implements PaidFromPage, ClosedByReceipt
     {
         $payment = $confirming->payment;
         $order = $this->billed($payment);
-        if (null === $order || null === $this->acquiring) {
-            return;
-        }
-        foreach ($this->payments($order) as $other) {
-            if ($other !== $payment) {
-                $this->acquiring->cancel($other);
-            }
-        }
-        if (!$this->settlement->pay($order, !$this->acquiring->refundable($payment)) && $this->acquiring->refund($payment)) {
+        if (null !== $order && false === $this->payments?->settle($payment, $order->getPaymentIds(), fn (bool $resume): bool => $this->settlement->pay($order, $resume))) {
             $this->settlement->refund($order);
         }
     }
@@ -185,7 +166,7 @@ final readonly class OnlineWay implements PaidFromPage, ClosedByReceipt
     {
         $payment = $revoking->payment;
         $order = $this->billed($payment);
-        if (null !== $order && !array_any($this->payments($order), static fn (Payment $other): bool => $other !== $payment && self::confirmed($other))) {
+        if (null !== $order && true === $this->payments?->unpaid($order->getPaymentIds(), $payment)) {
             $this->settlement->revoke($order);
         }
     }
@@ -212,42 +193,8 @@ final readonly class OnlineWay implements PaidFromPage, ClosedByReceipt
         return $payment;
     }
 
-    private function payment(Order $order): ?Payment
-    {
-        $payments = $this->payments($order);
-
-        return array_find($payments, self::confirmed(...)) ?? $payments[0] ?? null;
-    }
-
-    /** @return list<Payment> */
-    private function payments(Order $order, bool $locked = false): array
-    {
-        $known = $order->getPaymentIds();
-        if ([] === $known) {
-            return [];
-        }
-
-        $query = $this->em->createQueryBuilder()
-            ->select('p')
-            ->from(Payment::class, 'p')
-            ->where('p.id IN (:known)')
-            ->setParameter('known', $known)
-            ->orderBy('p.id', \SortDirection::Descending)
-            ->getQuery();
-        if ($locked) {
-            $query->setLockMode(LockMode::PESSIMISTIC_WRITE)->setHint(Query::HINT_REFRESH, true);
-        }
-
-        return $query->getResult();
-    }
-
     private function billed(Payment $payment): ?Order
     {
         return $this->em->find(OrderPayment::class, $payment->getId())?->getOrder();
-    }
-
-    private static function confirmed(Payment $payment): bool
-    {
-        return PaymentStatus::Confirmed === $payment->getStatus();
     }
 }

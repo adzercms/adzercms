@@ -16,7 +16,6 @@ use AdzerCMS\Leads\Entity\Stage;
 use AdzerCMS\Leads\Repository\StageRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\ParameterBag;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function Symfony\Component\Translation\t;
 
@@ -34,7 +33,8 @@ final readonly class Handling
         private StageRepository $stages,
         private UserRepository $users,
         private LoginNames $logins,
-        private TranslatorInterface $translator,
+        private Feed $feed,
+        private Billing $billing,
         private EntityManagerInterface $em,
     ) {
     }
@@ -65,7 +65,7 @@ final readonly class Handling
         $chosen = array_find($this->users->admins(), static fn (User $admin): bool => $admin->getId() === $manager);
         $due = trim($input->getString(self::DUE));
         $at = \DateTimeImmutable::createFromFormat('!'.self::DUE_FORMAT, $due);
-        $amount = trim($input->getString(self::AMOUNT));
+        $amount = Bill::Paid === $lead->getBill() ? (string) $lead->getAmount() : trim($input->getString(self::AMOUNT));
         $reason = trim($input->getString(self::REASON));
 
         $refusals = array_filter([
@@ -129,18 +129,12 @@ final readonly class Handling
     /** @param \Closure(): void $change */
     private function record(Lead $lead, User $author, \Closure $change): void
     {
-        $was = $this->shown($lead);
-        $change();
-        $changes = [];
-        foreach ($this->shown($lead) as $field => $now) {
-            if ($was[$field] !== $now) {
-                $changes[] = ['field' => $field, 'was' => $was[$field], 'now' => $now];
-            }
-        }
-        if ([] !== $changes) {
-            $this->em->persist(new LeadEntry($lead, $author, changes: $changes));
-        }
-        $this->em->flush();
+        $this->feed->record($lead, $author, function () use ($lead, $change): void {
+            $amount = $lead->getAmount();
+            $group = $lead->getStage()->getGroup();
+            $change();
+            $this->billing->follow($lead, $amount, $group);
+        });
     }
 
     /** @param list<Stage> $stages */
@@ -156,21 +150,5 @@ final readonly class Handling
         return StageGroup::Refused === $stage?->getGroup() && ('' === $reason || mb_strlen($reason) > Lead::REASON)
             ? new Refusal(t('leads.refusal.reason', ['limit' => Lead::REASON]))
             : null;
-    }
-
-    /** @return array<string, ?string> */
-    private function shown(Lead $lead): array
-    {
-        $manager = $lead->getManager();
-        $due = $lead->getDue();
-        $amount = $lead->getAmount();
-
-        return [
-            self::STAGE => $lead->getStage()->label()->trans($this->translator),
-            self::MANAGER => null === $manager ? null : $this->logins->of($manager),
-            self::DUE => null === $due ? null : $this->translator->trans('core.moment.day_time', ['at' => $due]),
-            self::AMOUNT => null === $amount ? null : Money::rubles($amount)->trans($this->translator),
-            self::REASON => $lead->getReason(),
-        ];
     }
 }
