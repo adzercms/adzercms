@@ -68,9 +68,11 @@ final class AdvertisingTest extends SchemaTestCase
         self::service(OpenPolicy::class)->registration = true;
         self::service(HouseAdvertiser::class)->subject = 'sales & news';
 
+        $russian = ['HTTP_ACCEPT_LANGUAGE' => 'ru'];
         foreach (['marked@example.org' => 1, 'plain@example.org' => 0] as $contact => $given) {
-            $form = $this->client->request('GET', '/register')->filter('form[method="post"]')->form();
-            $this->client->submit($form, ['contact' => $contact] + (1 === $given ? ['advertising' => '1'] : []));
+            $page = $this->client->request('GET', '/register', server: $russian);
+            $mark = $page->filter(self::MARK)->closest('label')?->text();
+            $this->client->submit($page->filter('form[method="post"]')->form(), ['contact' => $contact] + (1 === $given ? ['advertising' => '1'] : []), $russian);
             self::assertSame(1, preg_match('#https?://[^/\s]+(/register/\S+)#', $this->letterText(), $link));
             $this->client->restart();
 
@@ -79,7 +81,7 @@ final class AdvertisingTest extends SchemaTestCase
             $consents = $this->consents($user);
 
             self::assertCount($given, $consents);
-            self::assertStringContainsString('sales & news', $given ? (string) $consents[0]->getText() : 'sales & news', 'the consent keeps the text of the mark');
+            self::assertSame($mark, $given ? $consents[0]->getText() : $mark, 'the consent keeps the text of the mark whatever the language of the browser that opens the link');
             $this->client->restart();
         }
     }

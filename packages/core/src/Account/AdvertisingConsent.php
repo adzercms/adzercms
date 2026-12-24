@@ -14,9 +14,11 @@ use AdzerCMS\Core\Repository\ConsentRepository;
 use AdzerCMS\Core\Setting\Secrets;
 use AdzerCMS\Core\Ui\Entries;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Attribute\AsTwigFunction;
 use Twig\Environment;
@@ -26,7 +28,10 @@ final readonly class AdvertisingConsent implements RegistrationLink
     public const FIELD = 'advertising';
     private const SIGNATURE = 16;
 
-    /** @param iterable<Advertiser> $advertisers */
+    /**
+     * @param iterable<Advertiser> $advertisers
+     * @param list<string>         $locales
+     */
     public function __construct(
         #[AutowireIterator(Advertiser::class)]
         private iterable $advertisers,
@@ -36,6 +41,8 @@ final readonly class AdvertisingConsent implements RegistrationLink
         private Entries $entries,
         private Secrets $secrets,
         private TranslatorInterface $translator,
+        private LocaleSwitcher $switcher,
+        #[Autowire(param: 'kernel.enabled_locales')] private array $locales,
         private EntityManagerInterface $em,
     ) {
     }
@@ -61,13 +68,14 @@ final readonly class AdvertisingConsent implements RegistrationLink
 
     public function parameters(): array
     {
-        return true === $this->requests->getMainRequest()?->request->getBoolean(self::FIELD) ? [self::FIELD => '1'] : [];
+        return true === $this->requests->getMainRequest()?->request->getBoolean(self::FIELD) ? [self::FIELD => $this->switcher->getLocale()] : [];
     }
 
     public function registered(User $user): void
     {
-        if (true === $this->requests->getMainRequest()?->query->getBoolean(self::FIELD)) {
-            $this->give($user);
+        $language = $this->requests->getMainRequest()?->query->getString(self::FIELD);
+        if (\in_array($language, $this->locales, true)) {
+            $this->switcher->runWithLocale($language, fn () => $this->give($user));
         }
     }
 
