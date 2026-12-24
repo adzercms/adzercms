@@ -266,12 +266,12 @@ abstract class Kernel extends BaseKernel
     {
         $this->configuredContainer($container);
 
-        if (self::TEST !== $this->environment || isset($_SERVER[self::SURFACE])) {
+        if (self::TEST !== $this->environment) {
             return;
         }
 
         $prefixes = array_merge(...array_map(static fn (ClassLoader $loader): array => $loader->getPrefixesPsr4(), array_values(ClassLoader::getRegisteredLoaders())));
-        foreach ($this->getBundles() as $bundle) {
+        foreach (isset($_SERVER[self::SURFACE]) ? [$this->getBundle('CoreBundle')] : $this->getBundles() as $bundle) {
             if (CoreBundle::engine($bundle::class) && isset($prefixes[$bundle->getNamespace().'\\Tests\\']) && is_file($bundle->getPath().self::TEST_SERVICES)) {
                 $container->import($bundle->getPath().self::TEST_SERVICES);
             }

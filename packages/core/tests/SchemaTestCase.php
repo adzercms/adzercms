@@ -40,7 +40,7 @@ abstract class SchemaTestCase extends WebTestCase
 
         self::service(CacheClearerInterface::class, 'cache.app_clearer')->clear($this->client->getKernel()->getCacheDir());
         (new Filesystem())->remove(self::parameter('adzercms.files_dir'));
-        $this->em->getConnection()->beginTransaction();
+        RowLocks::enclose($this->em->getConnection());
     }
 
     protected static function remigrate(): void

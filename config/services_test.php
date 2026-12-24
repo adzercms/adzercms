@@ -6,7 +6,6 @@ use AdzerCMS\Cabinet\Tests\Fixture\Pager;
 use AdzerCMS\Core\Module\Staging;
 use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Core\Tests\Account\Fixture\OpenPolicy;
-use AdzerCMS\Core\Tests\HttpAnswers;
 use AdzerCMS\Core\Tests\Login\Fixture\CatchListener;
 use AdzerCMS\Core\Tests\Notice\Fixture\EchoListener;
 use AdzerCMS\Core\Tests\Notice\Fixture\Flare\FlareChannel;
@@ -34,7 +33,6 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 
 return static function (ContainerConfigurator $container): void {
     $services = $container->services();
-    $services->set(HttpAnswers::class)->public();
     $services->set(OpenPolicy::class)->autoconfigure()->public();
     $services->set(Ledger::class)->autoconfigure()->public();
     $services->set(Masthead::class)->autoconfigure();
