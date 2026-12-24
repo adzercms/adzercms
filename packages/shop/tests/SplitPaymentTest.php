@@ -164,10 +164,14 @@ final class SplitPaymentTest extends ShopTestCase
         $page = $this->arrive(self::CART);
         self::assertContains('balance', self::ways($page));
         self::assertCount(2, $page->filter('fieldset[hx-post="'.self::ORDER.'"][hx-target="#order-discounts"] input[name="receipt"]'));
+        self::assertStringContainsString(self::sum('200'), (string) $page->filter('input[name="receipt"][value="delivery"]')->closest('label')?->text());
+        $total = static fn (Crawler $page): string => $page->filter('#order-totals tr')->last()->text();
+        self::assertStringContainsString(self::sum('450'), $total($page));
 
-        foreach (['delivery' => [0, '500.00', '150'], 'pickup' => [1, null, null]] as $receipt => [$whole, $part, $due]) {
+        foreach (['delivery' => [0, '500.00', '150', '650'], 'pickup' => [1, null, null, '450']] as $receipt => [$whole, $part, $due, $sum]) {
             $page = $this->post(self::ORDER, [...self::TYPED, 'receipt' => $receipt, Checkout::RECOUNT => '1']);
             self::assertResponseIsSuccessful();
+            self::assertStringContainsString(self::sum($sum), $total($page));
             self::assertCount($whole, array_keys(self::ways($page), 'balance', true));
             $mark = $page->filter(self::PART);
             self::assertSame($part, $mark->count() > 0 ? $mark->attr('value') : null);

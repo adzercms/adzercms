@@ -73,14 +73,14 @@ final readonly class Checkout
         $receipt = self::chosen($receipts, $input?->getString(self::RECEIPT) ?? '', static fn (Receipt $receipt): string => $receipt->value);
         $discounted = $this->discounts->apply($this->purchase($user, $lines, $input, $receipt));
         $offers = $this->ways->offer($discounted->purchase);
-        $priced = \count($receipts) > 1 && null !== $this->settings->deliveryPrice();
+        $delivery = \count($receipts) > 1 ? $this->settings->deliveryPrice() : null;
 
         return [
             'lines' => $lines,
-            'totals' => $this->totals($lines, $discounted, $receipts),
+            'totals' => self::totals($lines, $discounted, $this->delivery($lines, $receipt)),
             'closed' => $this->closed($lines, $offers),
-            'recounted' => [] !== $discounted->offers || ($priced && Receipt::Delivery === $receipt),
-            'priced' => $priced,
+            'recounted' => [] !== $discounted->offers || (null !== $delivery && Receipt::Delivery === $receipt),
+            'delivery' => $delivery,
             'discounts' => $discounted->offers,
             'receipts' => $receipts,
             'payments' => $offers->payments,
@@ -241,16 +241,20 @@ final readonly class Checkout
         return array_any($lines, static fn (CartLine $line): bool => $line->offer->terms->delivered) ? $this->settings->receipts() : [Receipt::None];
     }
 
+    /** @param list<CartLine> $lines */
+    private function delivery(array $lines, ?Receipt $receipt): ?string
+    {
+        return Receipt::Delivery === ($receipt ?? $this->receipts($lines)[0] ?? null) ? $this->settings->deliveryPrice() : null;
+    }
+
     /**
      * @param list<CartLine> $lines
-     * @param list<Receipt>  $receipts
      *
      * @return list<Total>
      */
-    private function totals(array $lines, DiscountedPurchase $discounted, array $receipts): array
+    private static function totals(array $lines, DiscountedPurchase $discounted, ?string $delivery): array
     {
         $totals = Cart::totals($lines, $discounted->cuts);
-        $delivery = \in_array(Receipt::Delivery, $receipts, true) ? $this->settings->deliveryPrice() : null;
 
         return null === $delivery ? $totals : [
             ...$totals,
@@ -265,9 +269,7 @@ final readonly class Checkout
      */
     private function purchase(?User $user, array $lines, ?InputBag $input, ?Receipt $receipt = null): Purchase
     {
-        $delivery = Receipt::Delivery === ($receipt ?? $this->receipts($lines)[0] ?? null) ? $this->settings->deliveryPrice() : null;
-
-        return new Purchase($user, $lines, Money::add(Cart::total($lines), $delivery ?? '0'), $input);
+        return new Purchase($user, $lines, Money::add(Cart::total($lines), $this->delivery($lines, $receipt) ?? '0'), $input);
     }
 
     /** @param InputBag<bool|float|int|string> $input */

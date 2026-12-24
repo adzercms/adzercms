@@ -30,10 +30,10 @@
                     </label>
                 </div>
                 {% if receipts|length > 1 %}
-                    <fieldset class="choices" {{ priced ? recount }}>
+                    <fieldset class="choices" {{ delivery is not null ? recount }}>
                         <legend>{{ 'shop.field.receipt'|trans }}</legend>
                         {% for receipt in receipts %}
-                            <label><input type="radio" name="receipt" value="{{ receipt.value }}" {{ (input.receipt ?? receipts|first.value) == receipt.value ? 'checked' }}> <span>{{ receipt.label|trans }}</span></label>
+                            <label><input type="radio" name="receipt" value="{{ receipt.value }}" {{ (input.receipt ?? receipts|first.value) == receipt.value ? 'checked' }}> <span>{{ receipt.label|trans }}</span>{% if delivery is not null and receipt == constant('AdzerCMS\\Shop\\Receipt::Delivery') %} <span class="muted">{{ delivery|precise }}</span>{% endif %}</label>
                         {% endfor %}
                         {{ refusal.of(refusals, 'receipt') }}
                     </fieldset>
