@@ -15,6 +15,7 @@
         "adzercms/contracts": "^1.0",
         "adzercms/realtime": "^1.0",
         "firebase/php-jwt": "^7.2",
+        "psr/log": "^3.0",
         "symfony/clock": "7.4.*",
         "symfony/dependency-injection": "7.4.*",
         "symfony/http-client-contracts": "^3.7",

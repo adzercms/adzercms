@@ -6,6 +6,7 @@ namespace AdzerCMS\Centrifugo;
 
 use AdzerCMS\Realtime\RealtimeHub;
 use Firebase\JWT\JWT;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 use Symfony\Component\HttpFoundation\Request;
@@ -29,6 +30,7 @@ final class CentrifugoHub implements RealtimeHub
         #[Autowire('%env(string:default::REALTIME_TOKEN_SECRET)%')] #[\SensitiveParameter] private readonly string $secret,
         #[Autowire('%env(string:default::REALTIME_API_KEY)%')] #[\SensitiveParameter] private readonly string $key,
         #[AutowireServiceClosure('http_client')] private readonly \Closure $http,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -56,14 +58,19 @@ final class CentrifugoHub implements RealtimeHub
         }
 
         try {
-            ($this->http)()->request('POST', rtrim($this->url, '/').'/api/broadcast', [
+            $refusal = self::refusal(($this->http)()->request('POST', rtrim($this->url, '/').'/api/broadcast', [
                 'headers' => ['X-API-Key' => $this->key],
                 'json' => ['channels' => $channels, 'data' => $data],
                 'timeout' => self::PUBLISH_TIMEOUT,
                 'max_duration' => self::PUBLISH_TIMEOUT,
-            ])->getStatusCode();
-        } catch (ExceptionInterface) {
-            return;
+            ])->toArray());
+        } catch (ExceptionInterface $failure) {
+            $refusal = $failure->getMessage();
+        }
+
+        // ACMS-UI-0136
+        if ('' !== $refusal) {
+            $this->logger->error('Page updates not delivered: {reason}', ['reason' => $refusal]);
         }
     }
 
@@ -80,6 +87,19 @@ final class CentrifugoHub implements RealtimeHub
     public function client(): string
     {
         return self::CLIENT;
+    }
+
+    /** @param array<mixed> $answer */
+    private static function refusal(array $answer): string
+    {
+        $messages = [];
+        array_walk_recursive($answer, static function (mixed $value, int|string $name) use (&$messages): void {
+            if ('message' === $name && \is_string($value)) {
+                $messages[] = $value;
+            }
+        });
+
+        return implode(', ', array_unique($messages));
     }
 
     /** @param array<string, string> $claims */

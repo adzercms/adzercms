@@ -4,11 +4,13 @@ English | [Русский](modules.ru.md)
 
 How to install and set up the modules of an AdzerCMS site: a shop, payments, mailings, sign-in with social networks, a theme and others. You don't have to be a programmer or have any other special skills, access to the admin area of the site is enough. A site that is run from the console has [a section of its own](#install-a-module-from-the-console).
 
-The shop and the posts in channels have their own guides:
+Some modules have their own guides:
 
 - [Starting an online shop](../packages/shop/docs/guide.md)
 - [Running the shop](../packages/shop/docs/manage.md)
 - [Posting products in Telegram, MAX and VK](../packages/posts/docs/guide.md)
+- [Pages that update without reloading](../packages/realtime/docs/guide.md)
+- [Mobile app of the site](../packages/mobile/docs/guide.md)
 
 ## Install a module
 

@@ -53,7 +53,7 @@ AdzerCMS работает с бесплатной программой Centrifug
 centrifugo -c centrifugo.json
 ```
 
-На сайте, куда уже ходят посетители, браузер подключается к Centrifugo [через веб-сервер](../installation.ru.md#обновление-страниц-в-реальном-времени).
+На сайте, куда уже ходят посетители, браузер подключается к Centrifugo [через веб-сервер](../../packages/realtime/docs/guide.ru.md#настроить-веб-сервер).
 
 ## 2. Подключите сервер к сайту
 
@@ -159,7 +159,7 @@ final readonly class LiveReviews implements LiveEntities
 - В консоли браузера видно, что соединение WebSocket отклонено с кодом 403, а Centrifugo выводит `request Origin is not authorized`. Добавьте адрес сайта в `allowed_origins`
 - Centrifugo выводит `invalid connection token`. `REALTIME_TOKEN_SECRET` не совпадает с `hmac_secret_key`
 - Браузер даже не пытается подключиться. Одна из четырёх переменных `REALTIME_…` пустая, или на странице нет блоков с `data-live`
-- Браузер подключён, но страница прежняя. Найдите `api/broadcast` в `var/log/dev.log`. Код 401 означает, что `REALTIME_API_KEY` не совпадает с `key`. Если после изменения такой строки нет, изменённого поля нет в `fields()`
+- Браузер подключён, но страница прежняя. Найдите `Page updates not delivered` в `var/log/dev.log`, там же названа причина. `HTTP/1.1 401` означает, что `REALTIME_API_KEY` не совпадает с `key`. Если после изменения в журнале нет запроса к `api/broadcast`, изменённого поля нет в `fields()`
 
 Для теста сервер не нужен: в модуле `realtime` есть замена для тестов, `HeraldHub`, которая запоминает сигналы. Сообщите сайту, где она лежит: добавьте строку в `autoload-dev` в `composer.json` сайта и выполните `composer dump-autoload`:
 

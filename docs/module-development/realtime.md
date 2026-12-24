@@ -53,7 +53,7 @@ Start the server and leave it running:
 centrifugo -c centrifugo.json
 ```
 
-On a site that has visitors, the browser connects to Centrifugo [through the web server](../installation.md#real-time-page-updates).
+On a site that has visitors, the browser connects to Centrifugo [through the web server](../../packages/realtime/docs/guide.md#set-up-the-web-server).
 
 ## 2. Connect the server to the site
 
@@ -159,7 +159,7 @@ If the pages don't change:
 - The console of the browser shows that the WebSocket connection failed with the code 403, and Centrifugo prints `request Origin is not authorized`. Add the address of the site to `allowed_origins`
 - Centrifugo prints `invalid connection token`. `REALTIME_TOKEN_SECRET` differs from `hmac_secret_key`
 - The browser doesn't even try to connect. One of the four `REALTIME_…` variables is empty, or the page has no blocks with `data-live`
-- The browser is connected, but the page stays the same. Look for `api/broadcast` in `var/log/dev.log`. The code 401 means that `REALTIME_API_KEY` differs from `key`. If there is no such line after the change, the changed field isn't in `fields()`
+- The browser is connected, but the page stays the same. Look for `Page updates not delivered` in `var/log/dev.log`, the reason follows. `HTTP/1.1 401` means that `REALTIME_API_KEY` differs from `key`. If there is no `api/broadcast` request in the log after the change, the changed field isn't in `fields()`
 
 The test doesn't need the server: `realtime` comes with a replacement for tests, `HeraldHub`, which remembers the signals. Tell the site where to find it: add a line to `autoload-dev` in `composer.json` of the site and run `composer dump-autoload`:
 

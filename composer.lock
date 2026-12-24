@@ -464,13 +464,14 @@
             "dist": {
                 "type": "path",
                 "url": "packages/centrifugo",
-                "reference": "99ef1913830e398ed83af06b67e52da113c99b1a"
+                "reference": "391f7c44d63960119588ac8e13cebdf86cb9f386"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
                 "adzercms/realtime": "^1.0",
                 "firebase/php-jwt": "^7.2",
                 "php": ">=8.4",
+                "psr/log": "^3.0",
                 "symfony/clock": "7.4.*",
                 "symfony/dependency-injection": "7.4.*",
                 "symfony/http-client-contracts": "^3.7",

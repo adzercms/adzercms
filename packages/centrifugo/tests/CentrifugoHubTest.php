@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Centrifugo\Tests;
 
+use AdzerCMS\Centrifugo\CentrifugoHub;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Account\Status;
 use AdzerCMS\Core\Tests\Accounts;
@@ -13,8 +14,11 @@ use AdzerCMS\Realtime\Tests\Live;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
+use Symfony\Component\ErrorHandler\BufferingLogger;
 use Symfony\Component\HttpClient\Exception\TransportException;
+use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
 use function Symfony\Component\Clock\now;
@@ -132,6 +136,23 @@ final class CentrifugoHubTest extends SchemaTestCase
 
         $this->em->clear();
         self::assertSame(Status::Stopped, $this->reread($user)->getStatus());
+    }
+
+    #[Group('ACMS-UI-0136')]
+    #[TestWith(['', 401, 'HTTP 401 returned for "http://hub.example.org:8006/api/broadcast".'])]
+    #[TestWith(['{"result":{"responses":[{"error":{"code":102,"message":"unknown channel"}},{"error":{"code":102,"message":"unknown channel"}}]}}', 200, 'unknown channel'])]
+    public function testRefusalOfTheHubGoesToTheLog(string $body, int $status, string $reason): void
+    {
+        $logger = new BufferingLogger();
+        $client = new MockHttpClient(new MockResponse($body, ['http_code' => $status]));
+        $hub = new CentrifugoHub(
+            self::HUB['REALTIME_URL'], self::HUB['REALTIME_WS_PATH'], self::HUB['REALTIME_TOKEN_SECRET'], self::HUB['REALTIME_API_KEY'],
+            static fn (): MockHttpClient => $client, $logger,
+        );
+
+        $hub->publish([self::STAFF, 'personal:#1@localhost'], ['event' => 'changed']);
+
+        self::assertSame([['error', 'Page updates not delivered: {reason}', ['reason' => $reason]]], $logger->cleanLogs());
     }
 
     private function claims(mixed $token): \stdClass
