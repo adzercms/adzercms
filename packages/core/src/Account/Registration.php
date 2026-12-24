@@ -4,16 +4,26 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Core\Account;
 
+use AdzerCMS\Contracts\Setting\Field;
+use AdzerCMS\Contracts\Setting\Owner;
+use AdzerCMS\Contracts\Setting\Page;
+use AdzerCMS\Contracts\Setting\Type;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Repository\UserRepository;
+use AdzerCMS\Core\Setting\Settings;
 use AdzerCMS\Core\Site\Zones;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
-final readonly class Registration
+use function Symfony\Component\Translation\t;
+
+final readonly class Registration implements Owner
 {
+    public const NAME = 'account.registration';
+
     /** @param iterable<AccountPolicy> $policies */
     public function __construct(
+        private Settings $settings,
         private UserRepository $users,
         private Consents $consents,
         #[AutowireIterator(AccountPolicy::class)]
@@ -24,15 +34,14 @@ final readonly class Registration
     ) {
     }
 
+    public function settingFields(): array
+    {
+        return $this->granted() ? [] : [new Field(self::NAME, t('core.setting.registration'), Type::Toggle, page: Page::General)];
+    }
+
     public function offered(): bool
     {
-        foreach ($this->policies as $policy) {
-            if ($policy->registration()) {
-                return true;
-            }
-        }
-
-        return false;
+        return $this->settings->on(self::NAME) || $this->granted();
     }
 
     public function open(?string $phone = null, ?string $email = null): User
@@ -56,5 +65,16 @@ final readonly class Registration
         }
 
         return $user;
+    }
+
+    private function granted(): bool
+    {
+        foreach ($this->policies as $policy) {
+            if ($policy->registration()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

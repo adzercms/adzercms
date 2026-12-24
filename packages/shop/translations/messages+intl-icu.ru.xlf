@@ -1291,12 +1291,6 @@
         <target>Точки самовывоза</target>
       </segment>
     </unit>
-    <unit id="shop.setting.registration">
-      <segment>
-        <source>shop.setting.registration</source>
-        <target>Регистрация покупателей</target>
-      </segment>
-    </unit>
     <unit id="shop.slice.awaiting">
       <segment>
         <source>shop.slice.awaiting</source>

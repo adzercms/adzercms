@@ -6,7 +6,7 @@ Instructions for the sign-up of visitors, the transfer of customers from another
 
 ## Let visitors sign up
 
-On a new site only the administrator creates users. If your module needs customers to come by themselves, it opens sign-up. To let customers open [an account with the opening hours](admin-and-account.md#add-a-page-to-the-customer-account-area) by themselves, create `modules/hours/src/HoursPolicy.php`:
+On a new site only the administrator creates users. The administrator can let visitors sign up with "Users sign up themselves" in "Settings" → "General". If your module makes no sense without sign-up, it opens sign-up itself, and the setting disappears. To let customers open [an account with the opening hours](admin-and-account.md#add-a-page-to-the-customer-account-area) by themselves, create `modules/hours/src/HoursPolicy.php`:
 
 ```php
 <?php

@@ -8,6 +8,7 @@ Some modules have their own guides. Once a module is installed, its guide opens 
 
 - [Building a site](../packages/pages/docs/guide.md)
 - [Working with the pages of the site](../packages/pages/docs/manage.md)
+- [A site builder for your clients](../packages/builder-projects/docs/guide.md)
 - [Starting an online shop](../packages/shop/docs/guide.md)
 - [Running the shop](../packages/shop/docs/manage.md)
 - [Taking payments on the site](../packages/payments/docs/guide.md)

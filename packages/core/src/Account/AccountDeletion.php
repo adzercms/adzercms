@@ -10,6 +10,7 @@ use AdzerCMS\Core\Confirmation\ConfirmationService;
 use AdzerCMS\Core\Entity\Confirmation;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Notice\Notifier;
+use AdzerCMS\Core\Setting\Settings;
 use AdzerCMS\Core\Ui\Entries;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
@@ -22,6 +23,7 @@ final readonly class AccountDeletion
     public function __construct(
         #[AutowireIterator(AccountPolicy::class)]
         private iterable $policies,
+        private Settings $settings,
         private ConfirmationService $confirmations,
         private Notifier $notifier,
         private Entries $entries,
@@ -37,7 +39,7 @@ final readonly class AccountDeletion
             }
         }
 
-        return false;
+        return $this->settings->on(Registration::NAME);
     }
 
     public function blocked(User $user): ?Refusal

@@ -60,7 +60,32 @@ const installed = async (page, name, seen = async () => {}) => {
     run(process.env.ADZERCMS_OPERATE);
 };
 
+const registered = async (page, fields) => {
+    await page.goto('/admin/users');
+    await page.locator('.card-actions button').click();
+    const user = page.locator('#record');
+    for (const [name, value] of Object.entries(fields)) {
+        await user.locator(`input[name="${name}"]`).fill(value);
+    }
+    await user.locator('button[type="submit"]').last().click();
+    const enter = page.locator('a[href*="_switch_user"]');
+    await expect(enter).toBeVisible();
+
+    return enter;
+};
+
 const guest = async (browser) => (await browser.newContext({ storageState: { cookies: [], origins: [] } })).newPage();
+
+const entered = async (browser, { email, password }) => {
+    const page = await guest(browser);
+    await page.goto('/login');
+    await page.locator('input[name="_username"]').fill(email);
+    await page.locator('input[name="_password"]').fill(password);
+    await page.locator('form:has(input[name="_password"]) button[type="submit"]').click();
+    await expect(page).not.toHaveURL(/\/login/);
+
+    return page;
+};
 
 const marked = (marks, outline) => Promise.all(marks.map((mark) => mark.evaluate((element, line) => {
     element.style.outline = line;
@@ -104,4 +129,4 @@ const shot = async (page, name, parts, marks = []) => {
     await marked(marks, '');
 };
 
-module.exports = { language, card, section, configured, opened, saved, installed, scheduled, guest, shot };
+module.exports = { language, card, section, configured, opened, saved, installed, scheduled, registered, guest, entered, shot };

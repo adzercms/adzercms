@@ -62,7 +62,7 @@ The balance is money that a customer puts on the site in advance and then pays f
 
 1. Install "User balance" in "Extensions". "Balance" appears in the account area of every user, "Finance" in the menu of the admin area.
 2. Open "Settings" → "User balance". Enter the smallest top-up and, separated by commas, the amounts to offer as buttons.
-3. For customers to sign up themselves, turn on "Buyers register themselves" in "Settings" → "Online shop". Without the shop add them yourself: "Users" → "+ User".
+3. For customers to sign up themselves, turn on "Users sign up themselves" in "Settings" → "General". Without it add them yourself: "Users" → "+ User".
 4. For customers to pay for orders from the balance, turn on "Payment from the balance" in "Settings" → "Online shop".
 
 ## Take the first payment

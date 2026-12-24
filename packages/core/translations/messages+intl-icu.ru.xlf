@@ -1975,6 +1975,12 @@
         <target>Ссылка на политику данных</target>
       </segment>
     </unit>
+    <unit id="core.setting.registration">
+      <segment>
+        <source>core.setting.registration</source>
+        <target>Регистрация пользователей</target>
+      </segment>
+    </unit>
     <unit id="core.setting.rows">
       <segment>
         <source>core.setting.rows</source>

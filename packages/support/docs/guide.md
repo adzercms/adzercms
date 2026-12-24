@@ -37,7 +37,7 @@ While there are no published articles, the site has no "Knowledge base".
 
 ## Give clients an account
 
-Only a client with an account can write to support. Add clients yourself in "Users" with the "+ User" button. On a site with the "Online shop" module clients can sign up themselves, turn on "Buyers register themselves" in its settings.
+Only a client with an account can write to support. Add clients yourself in "Users" with the "+ User" button or turn on "Users sign up themselves" in "Settings" → "General".
 
 ## Open a test ticket
 

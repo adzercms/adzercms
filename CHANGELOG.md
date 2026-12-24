@@ -6,6 +6,8 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- Sign-up of users in `adzercms/core`: the "Users sign up themselves" setting on the General page opens the sign-up and the deletion of one's own account on any site. It takes the place and the value of "Buyers register themselves" of `adzercms/shop`: `ShopSettings::REGISTRATION` and `ShopSettings::registered()` are gone, the key is `account.registration`. A site where a module opens sign-up by `AccountPolicy::registration()` doesn't show the setting
+- Number of the records that wait for a decision in the menu of the admin panel: next to "Templates" of `adzercms/builder-projects` and "Extension catalog" of `adzercms/extensions`
 - Guide of a module in the admin panel: the "Guide" link in the row of a module, on its card and on the page of its settings opens the guide of the installed package with its screenshots in the language of the administrator. A module described by the guide of another one names its package in `extra.adzercms.guide`. `Document::read()` of `adzercms/core` turns a Markdown page of a package into HTML
 - "Suspicious" tab of the Journal section: the days when one user signed in from more IP addresses than the norm set on the General page of the settings. A module adds rows of its own there by the `Watch` interface of `adzercms/core`, as `LoginWatch` does
 - Rows of a form that grow by themselves: a field of `Type::Rows` and the variants of a product get the next empty row as soon as the last one is filled in, without saving. A template of a module takes the same by the `data-rows` attribute with the markup of an empty row and `data-row` with the number of a row

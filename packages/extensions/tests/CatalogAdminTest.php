@@ -115,11 +115,12 @@ final class CatalogAdminTest extends CatalogTestCase
     #[Group('ACMS-EXT-0001')]
     #[Group('ACMS-UI-0089')]
     #[Group('ACMS-US-0035')]
-    public function testPendingEntriesLeadTheListAndNameTheirAuthor(): void
+    public function testPendingEntriesLeadTheListNameTheirAuthorAndAreCountedInTheMenu(): void
     {
         $this->entry('acme/first', package: self::package('First'));
         $author = $this->author('79990000002');
         $this->entry('vendor/waiting', author: $author);
+        self::assertSame('1', $this->client->request('GET', self::LIST)->filter('a.nav-item[href="'.self::LIST.'"] .badge')->text());
 
         $listing = $this->fragment(self::LIST);
 

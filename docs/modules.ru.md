@@ -8,6 +8,7 @@
 
 - [Создание сайта](../packages/pages/docs/guide.ru.md)
 - [Работа со страницами сайта](../packages/pages/docs/manage.ru.md)
+- [Конструктор сайтов для ваших клиентов](../packages/builder-projects/docs/guide.ru.md)
 - [Запуск интернет-магазина](../packages/shop/docs/guide.ru.md)
 - [Работа с магазином](../packages/shop/docs/manage.ru.md)
 - [Приём оплаты на сайте](../packages/payments/docs/guide.ru.md)

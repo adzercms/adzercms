@@ -79,4 +79,4 @@ const kept = async (page, values = {}, seen = async () => {}) => {
     await ready(page);
 };
 
-module.exports = { canvas, blocks, element, tool, tile, trait, property, settings, edited, chosen, dropped, placed, filled, uploaded, kept };
+module.exports = { canvas, blocks, element, tool, tile, trait, property, settings, ready, edited, chosen, dropped, placed, filled, uploaded, kept };

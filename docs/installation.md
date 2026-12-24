@@ -190,7 +190,7 @@ The site is installed. While it has no home page, `https://example.com` opens th
 - [Start an online shop](../packages/shop/docs/guide.md)
 - [Make backups and update the site](maintenance.md)
 
-You create accounts of customers in the "Users" section. Customers sign up themselves only in an online shop with "Buyers register themselves" turned on in its settings.
+You create accounts of customers in the "Users" section. For customers to sign up themselves, turn on "Users sign up themselves" in "Settings" → "General".
 
 ## If something doesn't work
 

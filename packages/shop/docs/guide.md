@@ -23,7 +23,7 @@ To open the catalog on the home page of the site, choose "Shop" in "Settings" â†
 
    ![The New product window with the category, the name and the price, the Create button is outlined](images/en/new-product.png)
 
-3. Type a description and add photos with "Choose files": JPEG, PNG or WebP, several at once if you like. Each photo opens in a window: crop it with the frame and press "Done", or press "Keep as is". The catalog shows the first photo, drag the photos to change their order.
+3. Type a description and add photos with "Choose files": JPEG, PNG or WebP, several at once if you like. Each photo opens in a window: frame the part to keep and press "Crop", or press "Keep as is". The catalog shows the first photo, drag the photos to change their order.
 4. Check "Active" and press "Save" at the bottom of the page.
 
    ![The page of the product with its description, the Active checkbox is outlined](images/en/product.png)
@@ -50,7 +50,7 @@ Ways to pay:
 | On receipt | none | "Payment on receipt" |
 | By card or by QR code | "YooKassa" or "T-Bank" | "Online payment" |
 | By a transfer to your card or phone number | "Payment by transfer" | "Online payment" |
-| From the balance on the site | "User balance" | "Payment from the balance" and "Buyers register themselves" |
+| From the balance on the site | "User balance" | "Payment from the balance" and "Users sign up themselves" in "Settings" â†’ "General" |
 
 - Only one of "YooKassa", "T-Bank" and "Payment by transfer" works at a time
 - Enter the keys of YooKassa or T-Bank, the card and the phone number for transfers in "Settings", in the "Integrations" group. "Getting access" on the same page tells you where to get the keys

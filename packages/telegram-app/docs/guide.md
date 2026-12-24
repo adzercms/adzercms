@@ -34,7 +34,7 @@ To have the button in the chat with the bot too, next to the message field, open
 
 Those who have already signed in to the site with Telegram or connected the bot to their account get into the account area at once. For the others Telegram opens a page with two buttons:
 
-- "Create an account": the site creates an account with the name and the photo from Telegram. The button is there only if users may register themselves. In a shop turn on "Settings" → "Online shop" → "Buyers register themselves"
+- "Create an account": the site creates an account with the name and the photo from Telegram. The button is there only if "Users sign up themselves" is on in "Settings" → "General"
 - "I have an account": the user signs in as usual and presses "Connect"
 
 The next time the account area opens at once. Its colors follow the theme chosen in Telegram.

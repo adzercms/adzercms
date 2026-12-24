@@ -54,6 +54,8 @@ final class TemplatesTest extends SchemaTestCase
         self::assertSame(self::phrase(Decision::Pending->label()), trim(self::cell($listing, 'Fiber', self::phrase('core.column.status'))->text()));
         self::assertSame(['Bakery'], $this->client->request('GET', self::SECTION.'?decision=published')->filter('tbody tr td:nth-child(2)')->each(static fn (Crawler $name): string => $name->text()), 'the section filters the versions by decision');
 
+        self::assertSame('1', $listing->filter('a.nav-item[href="'.self::SECTION.'"] .badge')->text(), 'the menu counts the versions waiting for a decision');
+
         $record = self::SECTION.'/'.$waiting->getId();
         $pages = (string) $this->client->request('GET', $record)->filter('[data-pages]')->attr('href');
         $page = $this->client->request('GET', $pages);

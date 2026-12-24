@@ -10,6 +10,7 @@ use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Account\ContactOutcome;
 use AdzerCMS\Core\Account\DisposableMail;
 use AdzerCMS\Core\Account\LoginNames;
+use AdzerCMS\Core\Account\Registration;
 use AdzerCMS\Core\Account\Status;
 use AdzerCMS\Core\Confirmation\ConfirmationService;
 use AdzerCMS\Core\Confirmation\Kind;
@@ -20,6 +21,7 @@ use AdzerCMS\Core\Notice\CoreEvent;
 use AdzerCMS\Core\Repository\ConsentRepository;
 use AdzerCMS\Core\Repository\NoticeRepository;
 use AdzerCMS\Core\Repository\UserRepository;
+use AdzerCMS\Core\Setting\Catalog;
 use AdzerCMS\Core\Tests\Account\Fixture\OpenPolicy;
 use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Configuration;
@@ -28,6 +30,7 @@ use AdzerCMS\Core\Tests\HttpAnswers;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Core\Ui\PublicForm;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -49,16 +52,20 @@ final class RegistrationTest extends SchemaTestCase
     }
 
     #[Group('ACMS-CORE-0073')]
+    #[Group('ACMS-CORE-1364')]
     #[Group('ACMS-US-0001')]
-    public function testRegistrationLivesOnlyByPermissionOfModule(): void
+    #[TestWith([false, '0', 404])]
+    #[TestWith([false, '1', 200])]
+    #[TestWith([true, '0', 200])]
+    public function testRegistrationLivesOnlyByChoiceOfOwnerOrPermissionOfModule(bool $granted, string $chosen, int $status): void
     {
-        foreach ([[false, 404], [true, 200]] as [$offered, $status]) {
-            self::service(OpenPolicy::class)->registration = $offered;
+        $this->configure([Registration::NAME => $chosen]);
+        self::service(OpenPolicy::class)->registration = $granted;
 
-            self::assertCount((int) $offered, $this->client->request('GET', '/login')->filter('a[href="/register"]'));
-            $this->client->request('GET', '/register');
-            self::assertResponseStatusCodeSame($status);
-        }
+        self::assertCount(200 === $status ? 1 : 0, $this->client->request('GET', '/login')->filter('a[href="/register"]'));
+        $this->client->request('GET', '/register');
+        self::assertResponseStatusCodeSame($status);
+        self::assertSame(!$granted, isset(self::service(Catalog::class)->fields()[Registration::NAME]), 'the owner chooses only what no module has decided');
     }
 
     #[Group('ACMS-CORE-0102')]

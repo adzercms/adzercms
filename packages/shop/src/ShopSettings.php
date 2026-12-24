@@ -27,7 +27,6 @@ final readonly class ShopSettings implements Owner
     public const BALANCE = 'shop.balance';
     public const ON_RECEIPT = 'shop.on_receipt';
     public const PAYMENT_DAYS = 'shop.payment_days';
-    public const REGISTRATION = 'shop.registration';
     private const DEFAULT_PAYMENT_DAYS = 3;
 
     /** @param iterable<PickupPoints> $sources */
@@ -53,13 +52,7 @@ final readonly class ShopSettings implements Owner
             null === $this->spending ? null : new Field(self::BALANCE, t('shop.setting.balance'), Type::Toggle, zoned: true),
             new Field(self::ON_RECEIPT, t('shop.setting.on_receipt'), Type::Toggle, zoned: true),
             new Field(self::PAYMENT_DAYS, t('shop.setting.payment_days'), zoned: true),
-            new Field(self::REGISTRATION, t('shop.setting.registration'), Type::Toggle),
         ]));
-    }
-
-    public function registered(): bool
-    {
-        return $this->settings->on(self::REGISTRATION);
     }
 
     /** @return list<PickupPoint> */

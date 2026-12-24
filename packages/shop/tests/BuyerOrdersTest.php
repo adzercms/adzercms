@@ -111,21 +111,6 @@ final class BuyerOrdersTest extends ShopTestCase
         self::assertSame([$mug->getId(), $plate->getId()], self::service(Orders::class)->purchasedProducts($buyer));
     }
 
-    #[Group('ACMS-SHOP-0182')]
-    #[Group('ACMS-US-0042')]
-    #[TestWith(['1', 200, 1])]
-    #[TestWith(['0', 404, 0])]
-    public function testOwnerLetsBuyersRegisterAndDeleteTheirRecords(string $allowed, int $status, int $deletion): void
-    {
-        $this->configure([...self::MAIL, ShopSettings::REGISTRATION => $allowed]);
-
-        $this->client->request('GET', '/register');
-        self::assertResponseStatusCodeSame($status);
-
-        $this->client->loginUser($this->record('79990000021', self::EMAIL));
-        self::assertCount($deletion, $this->arrive('/profile?tab=security')->filter('form[action="/profile/delete"]'));
-    }
-
     #[Group('ACMS-SHOP-0015')]
     #[Group('ACMS-US-0042')]
     public function testCheckoutOpensWithContactsOfTheBuyer(): void

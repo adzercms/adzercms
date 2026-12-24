@@ -39,7 +39,7 @@ Optional:
 
 ## What every site has
 
-Customers sign in with email or phone and recover a forgotten password themselves. An administrator creates the accounts, and in an online shop buyers can also sign up themselves. In the account customers see the devices they are signed in on and can sign out on any of them.
+Customers sign in with email or phone and recover a forgotten password themselves. An administrator creates the accounts or lets visitors sign up themselves. In the account customers see the devices they are signed in on and can sign out on any of them.
 
 Administrators manage users, change settings and site texts, install and update modules. They can sign in as a customer and see that customer's account.
 
@@ -88,6 +88,7 @@ The package `adzercms/<name>` is in the directory `packages/<name>`. Besides the
 - [Maintaining a site: updates, backups, the scheduler](docs/maintenance.md)
 - [Modules: enabling and settings](docs/modules.md)
 - [Building a site: pages, the menu, documents](packages/pages/docs/guide.md)
+- [Giving clients a site builder](packages/builder-projects/docs/guide.md)
 - [Running an online shop](packages/shop/docs/guide.md)
 - [Taking payments on the site](packages/payments/docs/guide.md)
 - [Issuing invoices and acts to companies](packages/invoices/docs/guide.md)

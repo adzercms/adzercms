@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Cabinet\Tests;
 
 use AdzerCMS\Contracts\Refusal;
+use AdzerCMS\Core\Account\Registration;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Account\Status;
 use AdzerCMS\Core\Tests\Account\Fixture\OpenPolicy;
@@ -14,6 +15,7 @@ use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\Delivery;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\DomCrawler\Crawler;
 
 use function Symfony\Component\Translation\t;
@@ -35,20 +37,22 @@ final class DeletionTest extends SchemaTestCase
     }
 
     #[Group('ACMS-CORE-0073')]
+    #[Group('ACMS-CORE-1364')]
     #[Group('ACMS-US-0002')]
-    public function testDeletionLivesOnlyByPermissionOfModule(): void
+    #[TestWith([false, '0', 404])]
+    #[TestWith([false, '1', 302])]
+    #[TestWith([true, '0', 302])]
+    public function testDeletionLivesOnlyByChoiceOfOwnerOrPermissionOfModule(bool $granted, string $chosen, int $status): void
     {
+        $this->configure([Registration::NAME => $chosen]);
+        self::service(OpenPolicy::class)->deletion = $granted;
         $this->client->loginUser($this->record('79990000010', self::MAILBOX));
 
-        foreach ([[false, 404], [true, 302]] as [$offered, $status]) {
-            self::service(OpenPolicy::class)->deletion = $offered;
-
-            self::assertCount((int) $offered, $this->client->request('GET', self::SECURITY)->filter('form[action="/profile/delete"]'));
-            $this->post('/profile/delete');
-            self::assertResponseStatusCodeSame($status);
-            $this->client->request('GET', '/delete/'.str_repeat('0', 64));
-            self::assertResponseStatusCodeSame($status);
-        }
+        self::assertCount(302 === $status ? 1 : 0, $this->client->request('GET', self::SECURITY)->filter('form[action="/profile/delete"]'));
+        $this->post('/profile/delete');
+        self::assertResponseStatusCodeSame($status);
+        $this->client->request('GET', '/delete/'.str_repeat('0', 64));
+        self::assertResponseStatusCodeSame($status);
     }
 
     #[Group('ACMS-CORE-0074')]

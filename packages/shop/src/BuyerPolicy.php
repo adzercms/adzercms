@@ -15,13 +15,13 @@ use function Symfony\Component\Translation\t;
 
 final readonly class BuyerPolicy implements AccountPolicy
 {
-    public function __construct(private ShopSettings $settings, private EntityManagerInterface $em)
+    public function __construct(private EntityManagerInterface $em)
     {
     }
 
     public function registration(): bool
     {
-        return $this->settings->registered();
+        return false;
     }
 
     public function registered(User $user): void
@@ -30,7 +30,7 @@ final readonly class BuyerPolicy implements AccountPolicy
 
     public function deletion(): bool
     {
-        return $this->settings->registered();
+        return false;
     }
 
     public function deletionRefusal(User $user): ?Refusal
