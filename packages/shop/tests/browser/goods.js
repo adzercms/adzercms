@@ -8,12 +8,7 @@ const opened = async (page, path) => {
     return page.locator('#record');
 };
 
-const created = async (page, { category, name, price }, seen = async () => {}) => {
-    const section = await opened(page, '/admin/shop/categories');
-    await section.locator('input[name="name"]').fill(category);
-    await section.locator('button[type="submit"]').click();
-    await expect(page.locator('tr.clickable-row')).toHaveCount(1);
-
+const added = async (page, { name, price }, seen = async () => {}) => {
     const product = await opened(page, '/admin/shop/products');
     await product.locator('input[name="name"]').fill(name);
     await product.locator('input[name="price"]').fill(price);
@@ -22,6 +17,15 @@ const created = async (page, { category, name, price }, seen = async () => {}) =
     await create.click();
 
     return page.locator('form:has(textarea[name="description"])');
+};
+
+const created = async (page, goods, seen) => {
+    const section = await opened(page, '/admin/shop/categories');
+    await section.locator('input[name="name"]').fill(goods.category);
+    await section.locator('button[type="submit"]').click();
+    await expect(page.locator('tr.clickable-row')).toHaveCount(1);
+
+    return added(page, goods, seen);
 };
 
 const described = async (page, form, description, photo = path.join(__dirname, 'mug.jpg')) => {
@@ -47,4 +51,4 @@ const checkout = async (buyer, name) => {
     return buyer.locator('form:has(input[name="phone"]) button[type="submit"]').last();
 };
 
-module.exports = { created, described, divided, checkout };
+module.exports = { created, added, described, divided, checkout };

@@ -118,13 +118,15 @@ const shot = async (page, name, parts, marks = []) => {
     await steadied(page);
     await marked(marks, MARK);
     const boxes = await Promise.all(parts.map((part) => part.boundingBox()));
-    const frame = await parts[0].evaluate((element) => element.closest('dialog, [data-builder]') !== null) ? 0 : FRAME;
-    const edge = (side, size) => Math.max(...boxes.map((box) => box[side] + box[size])) + frame;
-    const x = Math.max(0, Math.min(...boxes.map((box) => box.x)) - frame);
-    const y = Math.max(0, Math.min(...boxes.map((box) => box.y)) - frame);
+    const frame = await parts[0].evaluate((element) => element.closest('[data-builder]') !== null) ? 0 : FRAME;
+    const dialog = parts[0].locator('xpath=ancestor-or-self::dialog');
+    const held = await dialog.count() ? await dialog.boundingBox() : { x: 0, y: 0, width: Infinity, height: Infinity };
+    const near = (side) => Math.max(held[side], Math.min(...boxes.map((box) => box[side])) - frame);
+    const far = (side, size) => Math.min(held[side] + held[size], Math.max(...boxes.map((box) => box[side] + box[size])) + frame);
+    const [x, y] = [near('x'), near('y')];
     await expect(page).toHaveScreenshot([language, `${name}.png`], {
         fullPage: true,
-        clip: { x, y, width: edge('x', 'width') - x, height: edge('y', 'height') - y },
+        clip: { x, y, width: far('x', 'width') - x, height: far('y', 'height') - y },
     });
     await marked(marks, '');
 };
