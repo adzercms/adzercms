@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "57f76fb58db4840ee04802113f7b7b71",
+    "content-hash": "d41f9fa8456705253b0e8b58eb9399d5",
     "packages": [
         {
             "name": "adzercms/admin",
@@ -6350,16 +6350,16 @@
         },
         {
             "name": "league/commonmark",
-            "version": "2.11.2",
+            "version": "2.11.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/commonmark.git",
-                "reference": "e1721303431039810a04f0adab57fa1f84524bd7"
+                "reference": "40183ae4b7f5c89f504adce530d2f3925faff961"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/e1721303431039810a04f0adab57fa1f84524bd7",
-                "reference": "e1721303431039810a04f0adab57fa1f84524bd7",
+                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/40183ae4b7f5c89f504adce530d2f3925faff961",
+                "reference": "40183ae4b7f5c89f504adce530d2f3925faff961",
                 "shasum": ""
             },
             "require": {
@@ -6449,8 +6449,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-23T22:35:43+00:00",
-            "published-time": "2026-12-23T22:37:23+00:00"
+            "time": "2026-12-24T17:52:04+00:00",
+            "published-time": "2026-12-24T17:59:10+00:00"
         },
         {
             "name": "league/config",
@@ -16659,16 +16659,16 @@
         },
         {
             "name": "psalm/plugin-laravel",
-            "version": "v4.31.1",
+            "version": "v4.32.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/psalm/psalm-plugin-laravel.git",
-                "reference": "9b84c7733efa50dbaaeaafc874f1f65d20395b9d"
+                "reference": "90b22b7db097e7e10ad05efcf8d4405ea7a3ee17"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/psalm/psalm-plugin-laravel/zipball/9b84c7733efa50dbaaeaafc874f1f65d20395b9d",
-                "reference": "9b84c7733efa50dbaaeaafc874f1f65d20395b9d",
+                "url": "https://api.github.com/repos/psalm/psalm-plugin-laravel/zipball/90b22b7db097e7e10ad05efcf8d4405ea7a3ee17",
+                "reference": "90b22b7db097e7e10ad05efcf8d4405ea7a3ee17",
                 "shasum": ""
             },
             "require": {
@@ -16680,7 +16680,7 @@
                 "psalm/psalm-plugin-api": "^0.4.5 || ^0.5",
                 "sebastian/diff": "^4.0 || ^5.0 || ^6.0 || ^7.0 || ^8.0 || ^9.0",
                 "symfony/console": "^6.4 || ^7.0 || ^8.0",
-                "vimeo/psalm": "^7.49.0@stable"
+                "vimeo/psalm": "^7.51.0@stable"
             },
             "conflict": {
                 "laravel/framework": "<12.27 || 13.0.0 || >=13.1 <13.20",
@@ -16747,8 +16747,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-23T21:45:50+00:00",
-            "published-time": "2026-12-23T21:47:01+00:00"
+            "time": "2026-12-24T21:45:16+00:00",
+            "published-time": "2026-12-24T21:46:27+00:00"
         },
         {
             "name": "psalm/plugin-mockery",
@@ -19113,16 +19113,16 @@
         },
         {
             "name": "vimeo/psalm",
-            "version": "7.49.0",
+            "version": "7.51.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/vimeo/psalm.git",
-                "reference": "a6df18c79367912ecf71c9cf8f2d44e033e8b872"
+                "reference": "1d7a2a79319fbfdeece1f197088d4c3279c40254"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/vimeo/psalm/zipball/a6df18c79367912ecf71c9cf8f2d44e033e8b872",
-                "reference": "a6df18c79367912ecf71c9cf8f2d44e033e8b872",
+                "url": "https://api.github.com/repos/vimeo/psalm/zipball/1d7a2a79319fbfdeece1f197088d4c3279c40254",
+                "reference": "1d7a2a79319fbfdeece1f197088d4c3279c40254",
                 "shasum": ""
             },
             "require": {
@@ -19145,14 +19145,14 @@
                 "ext-simplexml": "*",
                 "ext-tokenizer": "*",
                 "felixfbecker/language-server-protocol": "^1.5.3",
-                "fidry/cpu-core-counter": "^1.2",
+                "fidry/cpu-core-counter": "^1.4.1",
                 "netresearch/jsonmapper": "^5.0",
                 "nikic/php-parser": "^5.9",
                 "php-64bit": "~8.2.27 || ~8.3.16 || ~8.4.3 || ~8.5.0 || ~8.6.0",
                 "psalm/plugin-laravel": "^4.22.7",
                 "psalm/plugin-mockery": "^1.3.2",
                 "psalm/plugin-phpunit": "^1.3.6",
-                "psalm/plugin-symfony": "^5.14",
+                "psalm/plugin-symfony": "^5.19",
                 "psalm/psalm-plugin-api": "0.5.10",
                 "sebastian/diff": "^4.0 || ^5.0 || ^6.0 || ^7.0 || ^8.0 || ^9.0",
                 "spatie/array-to-xml": "^2.17.0 || ^3.0",
@@ -19245,8 +19245,8 @@
                 "issues": "https://github.com/vimeo/psalm/issues",
                 "source": "https://github.com/vimeo/psalm"
             },
-            "time": "2026-12-23T12:42:54+00:00",
-            "published-time": "2026-12-23T12:56:17+00:00"
+            "time": "2026-12-24T15:44:03+00:00",
+            "published-time": "2026-12-24T15:53:08+00:00"
         },
         {
             "name": "webmozart/assert",
