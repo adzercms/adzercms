@@ -16,6 +16,7 @@ use Twig\Attribute\AsTwigFunction;
 final class CsrfGuard
 {
     public const TOKEN_ID = 'panel';
+    public const LOGIN_ID = 'authenticate';
     public const FIELD = '_token';
     public const OWN = '_csrf_own';
 

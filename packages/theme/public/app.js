@@ -445,6 +445,26 @@ document.addEventListener('htmx:beforeSwap', event => {
     }
 });
 
+// ACMS-UI-0118
+let typed = null;
+
+document.addEventListener('htmx:beforeSwap', event => {
+    const input = document.activeElement;
+    typed = input?.type === 'search' && input.id && event.detail.target?.contains(input) ? {id: input.id, value: input.value} : null;
+});
+document.addEventListener('htmx:afterSwap', () => {
+    const input = typed && document.getElementById(typed.id);
+    if (input?.form && input.value !== typed.value) {
+        input.value = typed.value;
+        typed.form = input.form;
+    }
+});
+document.addEventListener('htmx:afterSettle', () => {
+    const form = typed?.form;
+    typed = null;
+    form?.requestSubmit();
+});
+
 const ORDER_FIELD = 'ids[]';
 const ORDER_ANIMATION = 150;
 

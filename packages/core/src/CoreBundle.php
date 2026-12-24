@@ -44,6 +44,7 @@ use AdzerCMS\Core\Notice\MailTransport;
 use AdzerCMS\Core\Schedule\Schedule;
 use AdzerCMS\Core\Schema\MigrationMarks;
 use AdzerCMS\Core\Schema\MigrationOrder;
+use AdzerCMS\Core\Security\CsrfGuard;
 use AdzerCMS\Core\Security\LoginTarget;
 use AdzerCMS\Core\Security\RecordProvider;
 use AdzerCMS\Core\Security\UserChecker;
@@ -190,6 +191,7 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
         $builder->setParameter('adzercms.session_files', 'file://%adzercms.files_dir%/sessions');
         $builder->prependExtensionConfig('framework', [
             'trusted_hosts' => TrustedHosts::PATTERN,
+            'csrf_protection' => ['stateless_token_ids' => [CsrfGuard::TOKEN_ID, CsrfGuard::LOGIN_ID]],
             'session' => [
                 'handler_id' => '%env(default:adzercms.session_files:SESSION_DSN)%',
                 'cookie_lifetime' => Logins::LIFETIME,

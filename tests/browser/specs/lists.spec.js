@@ -66,3 +66,21 @@ test('[ACMS-TEST-0113][ACMS-FLOW-0001] every column of a list sorts both ways an
     expect.soft(asked.size, 'the walk meets no list').toBeGreaterThan(0);
     expect(faults, 'list defects').toEqual([]);
 });
+
+test('[ACMS-UI-0118][ACMS-FLOW-0001] the text typed while the list reloads stays and narrows it', async ({ page }) => {
+    await page.goto('/admin/users');
+    const search = page.locator('form.table-filters input[type="search"]');
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    await page.route('**/admin/users?*', async (route) => {
+        await held;
+        await route.continue();
+    }, { times: 1 });
+
+    await page.locator('form.table-filters select').first().selectOption({ index: 1 });
+    await search.fill(SEARCH);
+    release();
+
+    await expect(page).toHaveURL(new RegExp(`[?&]q=${SEARCH}(&|$)`));
+    await expect(search).toHaveValue(SEARCH);
+});

@@ -74,6 +74,7 @@ final class ZonePaymentTest extends ShopTestCase
         $closing = self::service(ClosingRepository::class)->findOneBy([]) ?? self::fail('the advance is closed');
         self::assertSame(['24660.00', self::lines($payment->getItems())], [$closing->getAmount(), self::lines($closing->getItems())]);
 
+        $this->client->getCookieJar()->clear();
         $this->signInOwner();
         $this->post(self::CABINET.'/admin/shop/orders/'.$order->getId(), [OrderController::STATUS => OrderStatus::Cancelled->value]);
         self::assertSame(self::phrase('shop.flash.refunding', ['number' => $order->getId(), 'sum' => Money::precise('24660')]), self::toast($this->client->followRedirect(), 'success'));

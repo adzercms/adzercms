@@ -10,14 +10,10 @@ use AdzerCMS\Core\Setting\Catalog;
 use AdzerCMS\Core\Setting\Keychain;
 use AdzerCMS\Core\Ui\StaleGuard;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
-use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Form;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpFoundation\Session\SessionFactoryInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 trait Browser
@@ -26,27 +22,9 @@ trait Browser
 
     protected function formToken(string $id, ?KernelBrowser $browser = null): string
     {
-        $browser ??= $this->client;
-        $session = self::service(SessionFactoryInterface::class, 'session.factory')->createSession();
-        $cookie = $browser->getCookieJar()->get($session->getName());
-        if (null !== $cookie) {
-            $session->setId($cookie->getValue());
-        }
+        ($browser ?? $this->client)->setServerParameter('HTTP_SEC_FETCH_SITE', 'same-origin');
 
-        $request = new Request();
-        $request->setSession($session);
-        $stack = self::service(RequestStack::class);
-        $stack->push($request);
-        try {
-            $token = self::service(CsrfTokenManagerInterface::class, 'security.csrf.token_manager')->getToken($id)->getValue();
-        } finally {
-            $stack->pop();
-        }
-
-        $session->save();
-        $browser->getCookieJar()->set(new Cookie($session->getName(), $session->getId()));
-
-        return $token;
+        return self::service(CsrfTokenManagerInterface::class, 'security.csrf.token_manager')->getToken($id)->getValue();
     }
 
     protected function signIn(string $login, string $password, ?KernelBrowser $browser = null): void

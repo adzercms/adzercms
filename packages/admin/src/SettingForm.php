@@ -139,6 +139,10 @@ final class SettingForm
 
     private function store(Field $field, ?string $value): void
     {
+        if (Type::Toggle === $field->type && null === $field->main && Toggle::Off->value === $value && '' === $this->settings->get($field->name)) {
+            return;
+        }
+
         $refusal = null === $value ? null : $this->settings->save($field, $value);
         if (null !== $refusal) {
             $this->faults[] = $refusal->reason;
