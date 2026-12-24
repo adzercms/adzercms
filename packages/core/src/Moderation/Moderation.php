@@ -37,7 +37,7 @@ final readonly class Moderation
 
     private static function settle(Moderated $subject, ?Decision $decision, string $reason): ?Refusal
     {
-        if (null === $decision || !\in_array($decision, $subject->getDecision()->next(), true)) {
+        if (null === $decision || !\in_array($decision, $subject->decisions(), true)) {
             return new Refusal(t('core.moderation.refusal.decision'));
         }
 

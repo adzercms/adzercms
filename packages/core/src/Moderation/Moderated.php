@@ -10,6 +10,9 @@ interface Moderated
 {
     public function getDecision(): Decision;
 
+    /** @return list<Decision> */
+    public function decisions(): array;
+
     public function getReason(): ?string;
 
     public function submission(): Stored;

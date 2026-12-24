@@ -1,6 +1,6 @@
 {% set published = constant('AdzerCMS\\Core\\Moderation\\Decision::Published') %}
-{% set reasoned = subject.decision.next|filter(decision => decision != published)|first %}
-{% if subject.decision.next %}
+{% set reasoned = subject.decisions|filter(decision => decision != published)|first %}
+{% if subject.decisions %}
     <form hx-post="{{ action }}" hx-target="#record">
         {{ csrf_field() }}{{ opened_field(subject.submission) }}
         {% if reasoned %}
@@ -11,7 +11,7 @@
                 </label>
             </div>
         {% endif %}
-        {% for decision in subject.decision.next %}
+        {% for decision in subject.decisions %}
             <button type="submit" name="{{ constant('AdzerCMS\\Core\\Moderation\\Moderation::DECISION') }}" value="{{ decision.value }}"{% if decision == published %} formnovalidate{% else %} class="secondary"{% endif %}>{{ decision.action|trans }}</button>
         {% endfor %}
     </form>

@@ -1241,6 +1241,7 @@ html:has(dialog[open]:modal) { overflow: hidden; }
 .modal-body { flex: 1 1 auto; padding: 1.25rem; overflow-y: auto; overscroll-behavior: contain; }
 .modal-body .fields { grid-template-columns: 1fr; }
 .modal-body .fields label { max-width: none; }
+.modal-body > form + form { margin-top: 1.25rem; }
 
 .countdown {
     margin: 0.75rem 0;

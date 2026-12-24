@@ -134,6 +134,11 @@ class Extension implements Placed, Moderated, PhotoRecord
         return $this->decision;
     }
 
+    public function decisions(): array
+    {
+        return $this->decision->next();
+    }
+
     public function getReason(): ?string
     {
         return $this->reason;
