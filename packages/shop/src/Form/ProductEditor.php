@@ -13,9 +13,11 @@ use AdzerCMS\Core\Ui\Order;
 use AdzerCMS\Core\Ui\StaleGuard;
 use AdzerCMS\Core\Ui\Stored;
 use AdzerCMS\Shop\Entity\Category;
+use AdzerCMS\Shop\Entity\Parcel;
 use AdzerCMS\Shop\Entity\Photo;
 use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Entity\Variant;
+use AdzerCMS\Shop\Gtin;
 use AdzerCMS\Shop\OffersChanged;
 use AdzerCMS\Shop\Sale\Offer;
 use AdzerCMS\Shop\Sale\Offers;
@@ -124,6 +126,7 @@ final readonly class ProductEditor
         $broken = [];
         foreach ($form->variants as $index => $row) {
             $broken += $this->languages->refusals(Variant::class, $row['translations'] ?? [], self::VARIANT.$index);
+            $broken += self::unpacked($row['barcode'] ?? '', $row['parcel'] ?? [], self::VARIANT.$index.'.');
             $amount = self::amount($row['price']);
             if ('' === $row['name'] || mb_strlen($row['name']) > Variant::NAME || null === $amount) {
                 $broken[self::VARIANT.$index] = new Refusal(t('shop.refusal.variant', ['limit' => Variant::NAME]));
@@ -140,8 +143,9 @@ final readonly class ProductEditor
                 [] === $form->variants => new Refusal(t('shop.refusal.unpriced')),
                 default => null,
             },
+            ProductForm::BRAND => mb_strlen($form->brand) > Product::BRAND ? new Refusal(t('shop.refusal.brand', ['limit' => Product::BRAND])) : null,
             self::PHOTOS => Photos::refusal($form->photos->added),
-        ]) + $broken + $this->languages->refusals(Product::class, $form->translations)] + $this->sections->check($form));
+        ]) + self::unpacked($form->barcode, $form->parcel) + $broken + $this->languages->refusals(Product::class, $form->translations)] + $this->sections->check($form));
         if ([] !== $refusals || null === $form->category) {
             return $refusals;
         }
@@ -169,9 +173,13 @@ final readonly class ProductEditor
         $this->em->persist($product);
         $product->change($category, $form->name, '' === $form->description ? null : $form->description, $form->active);
         $product->translate($form->translations);
+        $product->brandAs('' === $form->brand ? null : $form->brand);
         $variants = $product->vary($price, $rows);
+        $product->pack([] === $variants ? Gtin::parse($form->barcode) : null, Parcel::parse($form->parcel));
         foreach ($variants as $index => $variant) {
-            $variant->translate($form->variants[$index]['translations'] ?? []);
+            $row = $form->variants[$index];
+            $variant->translate($row['translations'] ?? []);
+            $variant->pack(Gtin::parse($row['barcode'] ?? ''), Parcel::parse($row['parcel'] ?? []));
         }
         foreach ($form->photos->added as $photo) {
             $product->show($this->photos->store($photo, Photo::PLACE, Photo::SIDE));
@@ -184,6 +192,19 @@ final readonly class ProductEditor
     private static function unnamed(string $name): ?Refusal
     {
         return '' === $name || mb_strlen($name) > Product::NAME ? new Refusal(t('shop.refusal.name', ['limit' => Product::NAME])) : null;
+    }
+
+    /**
+     * @param array<string, string> $parcel
+     *
+     * @return array<string, Refusal>
+     */
+    private static function unpacked(string $barcode, array $parcel, string $place = ''): array
+    {
+        return array_filter([
+            $place.ProductForm::BARCODE => '' !== $barcode && null === Gtin::parse($barcode) ? new Refusal(t('shop.refusal.barcode')) : null,
+            $place.ProductForm::PARCEL => [] !== $parcel && null === Parcel::parse($parcel) ? new Refusal(t('shop.refusal.parcel', ['limit' => Parcel::LIMIT])) : null,
+        ]);
     }
 
     private static function amount(string $price): ?string

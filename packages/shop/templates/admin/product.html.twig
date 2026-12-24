@@ -14,6 +14,7 @@
 
 {% block page %}
 {% set own = refusals[constant('AdzerCMS\\Shop\\Form\\ProductEditor::OWN')] ?? {} %}
+{% set barcode = constant('AdzerCMS\\Shop\\Form\\ProductForm::BARCODE') %}
 {% if own[constant('AdzerCMS\\Core\\Ui\\StaleGuard::FIELD')] is defined %}{{ refusal.stale(own) }}{% elseif refusals is not empty %}<p class="flash flash-error">{{ 'shop.product.refused'|trans }}</p>{% endif %}
 <form method="post" action="{{ path('admin_shop_product', {id: product.id}) }}" enctype="multipart/form-data">
     {{ csrf_field() }}{{ opened_field(stored) }}
@@ -32,17 +33,27 @@
                 <input type="text" name="price" value="{{ form.price|plain }}" inputmode="decimal">
                 {{ refusal.of(own, constant('AdzerCMS\\Shop\\Form\\ProductEditor::PRICE')) }}
             </label>
+            <label>{{ 'shop.field.brand'|trans }}
+                <input type="text" name="{{ constant('AdzerCMS\\Shop\\Form\\ProductForm::BRAND') }}" value="{{ form.brand }}" maxlength="{{ constant('AdzerCMS\\Shop\\Entity\\Product::BRAND') }}">
+                {{ refusal.of(own, constant('AdzerCMS\\Shop\\Form\\ProductForm::BRAND')) }}
+            </label>
+            <label>{{ 'shop.field.barcode'|trans }}
+                <input type="text" name="{{ barcode }}" value="{{ form.barcode }}" inputmode="numeric" autocomplete="off">
+                {{ refusal.of(own, barcode) }}
+            </label>
             <label class="field-wide">{{ 'shop.field.description'|trans }}
                 <textarea name="description" rows="6">{{ form.description }}</textarea>
             </label>
             {% include '@Theme/_translations.html.twig' with {field: 'description', label: 'shop.field.description', rows: 6, translations: form.translations, refusals: own} only %}
             <div class="field-wide">{% include '@Theme/_check.html.twig' with {name: 'active', on: form.active, label: 'core.state.active'|trans} only %}</div>
         </div>
+        {% include '@Shop/admin/_parcel.html.twig' with {parcel: form.parcel, refusals: own} only %}
     </div>
 
     <div class="section">
         <div class="section-head"><h3>{{ 'shop.field.variants'|trans }}</h3></div>
         {% for index, row in form.rows %}
+            {% set place = constant('AdzerCMS\\Shop\\Form\\ProductEditor::VARIANT') ~ index ~ '.' %}
             <div class="fields">
                 {% if row.id %}<input type="hidden" name="variants[{{ index }}][id]" value="{{ row.id }}">{% endif %}
                 <label>{{ 'shop.field.variant'|trans }}
@@ -61,10 +72,15 @@
                 <label>{{ 'shop.field.variant_price'|trans }}
                     <input type="text" name="variants[{{ index }}][price]" value="{{ row.price|plain }}" inputmode="decimal">
                 </label>
+                <label>{{ 'shop.field.barcode'|trans }}
+                    <input type="text" name="variants[{{ index }}][{{ barcode }}]" value="{{ row.barcode ?? '' }}" inputmode="numeric" autocomplete="off">
+                    {{ refusal.of(own, place ~ barcode) }}
+                </label>
                 {% for key, panel in panels|filter(panel => panel.row) %}
                     {% include panel.row with panel.context|merge({index: index, row: row, refusals: refusals[key] ?? {}}) only %}
                 {% endfor %}
             </div>
+            {% include '@Shop/admin/_parcel.html.twig' with {row: 'variants[' ~ index ~ ']', place: place, parcel: row.parcel ?? {}, common: form.parcel, refusals: own} only %}
         {% endfor %}
     </div>
 

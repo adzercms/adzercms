@@ -3,6 +3,7 @@
 {% set sold = offers|map(offer => {
     '@type': 'Offer',
     name: offer.variant ? offer.variant.name : null,
+    gtin: offer.variant ? offer.variant.barcode : null,
     price: offer.price,
     priceCurrency: currency,
     priceSpecification: offer.was ? {'@type': 'UnitPriceSpecification', priceType: 'https://schema.org/StrikethroughPrice', price: offer.was, priceCurrency: currency} : null,
@@ -16,6 +17,8 @@
     description: product.description,
     url: page,
     category: product.category.name,
+    brand: product.brand ? {'@type': 'Brand', name: product.brand} : null,
+    gtin: product.barcode,
     image: product.photos|map(photo => shop_photo(photo.file, true)),
     offers: product.variants is empty ? sold|first : sold,
 }|filter(value => value is not empty) %}

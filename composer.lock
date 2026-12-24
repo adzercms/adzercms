@@ -2267,7 +2267,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/shop",
-                "reference": "e6103156da52e71b5f4f385d8a717b44221133d1"
+                "reference": "57c0426f8ce024029b91ff4084498d0c09a457c7"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2279,6 +2279,7 @@
                 "doctrine/orm": "^3.7",
                 "doctrine/persistence": "^4.2",
                 "ext-ctype": "*",
+                "ext-filter": "*",
                 "ext-imagick": "*",
                 "ext-mbstring": "*",
                 "php": ">=8.4",

@@ -11,6 +11,7 @@ use AdzerCMS\Opotopo\Catalog as OpotopoCatalog;
 use AdzerCMS\Opotopo\Records;
 use AdzerCMS\Shop\Categories;
 use AdzerCMS\Shop\Entity\Category;
+use AdzerCMS\Shop\Entity\Parcel;
 use AdzerCMS\Shop\Entity\Photo;
 use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Products;
@@ -53,7 +54,17 @@ final readonly class ShopListings implements OpotopoCatalog, KeyedCatalogSource
     public function mapping(): array
     {
         return [
-            'fields' => ['sku' => 'sku', 'title' => 'title', 'description' => 'description', 'offerType' => 'offer', 'price' => 'price', 'quantity' => 'quantity'],
+            'fields' => [
+                'sku' => 'sku',
+                'title' => 'title',
+                'description' => 'description',
+                'offerType' => 'offer',
+                'price' => 'price',
+                'quantity' => 'quantity',
+                'brand' => 'brand',
+                'barcode' => 'barcode',
+            ],
+            'parcel' => array_combine(Parcel::SIZES, Parcel::SIZES),
             'shop_category' => 'category',
             'attributes' => 'attributes',
             'images' => ['cover' => 'photos', 'gallery' => 'photos'],
@@ -149,6 +160,7 @@ final readonly class ShopListings implements OpotopoCatalog, KeyedCatalogSource
     private function record(Offer $offer, string $price, int $quantity, array $attributes, array $variants = []): ItemRecord
     {
         $product = $offer->product;
+        $parcel = [] === $variants ? $offer->parcel() : null;
 
         return $this->records->record($offer->key(), [
             'sku' => self::PREFIX.$offer->key(),
@@ -157,6 +169,9 @@ final readonly class ShopListings implements OpotopoCatalog, KeyedCatalogSource
             'offer' => self::OFFER,
             'price' => $price,
             'quantity' => $quantity,
+            'brand' => $product->getBrand(),
+            'barcode' => $offer->barcode(),
+            ...null === $parcel ? [] : [Parcel::WEIGHT => $parcel->grams()] + $parcel->typed(),
             'category' => array_map(static fn (Category $step): string => $step->getName(), $product->getCategory()->path()),
             'attributes' => $attributes,
             'photos' => array_map(static fn (Photo $photo): string => Photos::relative(Photo::PLACE, $photo->getFile()), \array_slice($product->getPhotos(), 0, self::PHOTOS)),

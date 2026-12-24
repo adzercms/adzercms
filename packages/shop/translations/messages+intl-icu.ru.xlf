@@ -217,6 +217,18 @@
         <target>Адрес доставки</target>
       </segment>
     </unit>
+    <unit id="shop.field.barcode">
+      <segment>
+        <source>shop.field.barcode</source>
+        <target>Штрихкод</target>
+      </segment>
+    </unit>
+    <unit id="shop.field.brand">
+      <segment>
+        <source>shop.field.brand</source>
+        <target>Бренд</target>
+      </segment>
+    </unit>
     <unit id="shop.field.comment">
       <segment>
         <source>shop.field.comment</source>
@@ -245,6 +257,18 @@
       <segment>
         <source>shop.field.name</source>
         <target>Имя</target>
+      </segment>
+    </unit>
+    <unit id="shop.field.parcel">
+      <segment>
+        <source>shop.field.parcel</source>
+        <target>Упаковка</target>
+      </segment>
+    </unit>
+    <unit id="shop.field.parcel_size">
+      <segment>
+        <source>shop.field.parcel_size</source>
+        <target>{size, select, weight {Вес, кг} length {Длина, см} width {Ширина, см} other {Высота, см}}</target>
       </segment>
     </unit>
     <unit id="shop.field.parent">
@@ -751,6 +775,18 @@
         <target>Модуль баланса выключен: списать или вернуть деньги за заказ нельзя</target>
       </segment>
     </unit>
+    <unit id="shop.refusal.barcode">
+      <segment>
+        <source>shop.refusal.barcode</source>
+        <target>В штрихкоде опечатка: проверьте цифры под штрихами на упаковке</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.brand">
+      <segment>
+        <source>shop.refusal.brand</source>
+        <target>Бренд — до {limit} знаков</target>
+      </segment>
+    </unit>
     <unit id="shop.refusal.buyer">
       <segment>
         <source>shop.refusal.buyer</source>
@@ -863,6 +899,12 @@
       <segment>
         <source>shop.refusal.opotopo</source>
         <target>Статус этого заказа ведёт OPOTOPO: поменяйте его там</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.parcel">
+      <segment>
+        <source>shop.refusal.parcel</source>
+        <target>Впишите вес, длину, ширину и высоту упаковки: каждое число больше 0 и не больше {limit, number}</target>
       </segment>
     </unit>
     <unit id="shop.refusal.part">

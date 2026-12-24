@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop\Sale;
 
+use AdzerCMS\Shop\Entity\Parcel;
 use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Entity\Variant;
 
@@ -41,6 +42,16 @@ final readonly class Offer
         $variant = null === $this->variant ? '' : ', '.$this->variant->getName();
 
         return mb_substr($this->product->getName(), 0, null === $limit ? null : $limit - mb_strlen($variant)).$variant;
+    }
+
+    public function barcode(): ?string
+    {
+        return ($this->variant ?? $this->product)->getBarcode();
+    }
+
+    public function parcel(): ?Parcel
+    {
+        return $this->variant?->getParcel() ?? $this->product->getParcel();
     }
 
     public function price(): string

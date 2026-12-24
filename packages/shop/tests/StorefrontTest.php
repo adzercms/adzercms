@@ -398,6 +398,7 @@ final class StorefrontTest extends ShopTestCase
 
     #[Group('ACMS-SHOP-0007')]
     #[Group('ACMS-SHOP-0008')]
+    #[Group('ACMS-SHOP-0317')]
     #[Group('ACMS-SEO-0031')]
     #[Group('ACMS-US-0042')]
     public function testPagesDescribeProductsForSearch(): void
@@ -406,6 +407,9 @@ final class StorefrontTest extends ShopTestCase
         $low = $this->product($this->mugs, $name, '300');
         $tall = $this->product($this->mugs, 'Высокая', null, ['250 мл' => '450', '400 мл' => '590.50'], position: 2);
         $tall->show(self::file('a'));
+        $tall->getVariants()[0]->pack('96385074', null);
+        $low->brandAs('Гжель');
+        $low->pack('4006381333931', null);
         $this->em->flush();
 
         [$shop, $trail] = self::graph($this->arrive(self::SHOP));
@@ -427,12 +431,13 @@ final class StorefrontTest extends ShopTestCase
         self::assertSame(['Product', 'Высокая', 'Кружки', [self::absolute('shop_photo', ['name' => self::file('a')])]], [$product['@type'], $product['name'], $product['category'], $product['image']]);
         self::assertSame($product['image'], $page->filter('meta[property="og:image"]')->extract(['content']), 'the link card shows the first photo');
         self::assertSame(
-            [['250 мл', '450.00', Money::CURRENCY], ['400 мл', '590.50', Money::CURRENCY]],
-            array_map(static fn (array $offer): array => [$offer['name'], $offer['price'], $offer['priceCurrency']], $product['offers']),
+            [['250 мл', '450.00', Money::CURRENCY, '96385074'], ['400 мл', '590.50', Money::CURRENCY, null]],
+            array_map(static fn (array $offer): array => [$offer['name'], $offer['price'], $offer['priceCurrency'], $offer['gtin'] ?? null], $product['offers']),
         );
         $page = $this->arrive('/shop/'.$low->getId());
-        $single = self::graph($page)[0]['offers'];
-        self::assertSame(['Offer', '300.00'], [$single['@type'], $single['price']]);
+        $single = self::graph($page)[0];
+        self::assertSame(['Offer', '300.00'], [$single['offers']['@type'], $single['offers']['price']]);
+        self::assertSame([['@type' => 'Brand', 'name' => 'Гжель'], '4006381333931'], [$single['brand'], $single['gtin']]);
         self::assertSame([$name, $name], [$page->filter('title')->text(), $page->filter('meta[property="og:title"]')->attr('content')], 'the link card takes the name as it is typed');
     }
 

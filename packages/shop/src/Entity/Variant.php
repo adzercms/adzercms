@@ -15,6 +15,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(name: 'idx_shop_variant_product', columns: ['product_id'])]
 class Variant implements TranslatedRecord
 {
+    use TradeItem;
     use TranslatedTexts;
 
     public const int NAME = 64;

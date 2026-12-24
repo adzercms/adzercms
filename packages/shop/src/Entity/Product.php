@@ -20,9 +20,11 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(name: 'idx_shop_product_active_lowest', columns: ['active', 'lowest'])]
 class Product implements Placed, TranslatedRecord
 {
+    use TradeItem;
     use TranslatedTexts;
 
     public const int NAME = 190;
+    public const int BRAND = 100;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -31,6 +33,9 @@ class Product implements Placed, TranslatedRecord
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $description = null;
+
+    #[ORM\Column(length: self::BRAND, nullable: true)]
+    private ?string $brand = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 12, scale: 2, nullable: true)]
     private ?string $price = null;
@@ -94,6 +99,11 @@ class Product implements Placed, TranslatedRecord
     public function getDescription(): ?string
     {
         return $this->translation('description') ?? $this->description;
+    }
+
+    public function getBrand(): ?string
+    {
+        return $this->brand;
     }
 
     public function getPrice(): ?string
@@ -162,6 +172,11 @@ class Product implements Placed, TranslatedRecord
         $this->name = $name;
         $this->description = $description;
         $this->active = $active;
+    }
+
+    public function brandAs(?string $brand): void
+    {
+        $this->brand = $brand;
     }
 
     public function place(int $position): void

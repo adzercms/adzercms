@@ -8,6 +8,7 @@ use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Entity\StoredFile;
 use AdzerCMS\Opotopo\Tests\Marketplace;
 use AdzerCMS\Shop\Entity\Category;
+use AdzerCMS\Shop\Entity\Parcel;
 use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Entity\Variant;
 use AdzerCMS\Shop\Form\ProductEditor;
@@ -103,6 +104,35 @@ final class ListingsTest extends ShopTestCase
         $this->export('created 0, updated 0, unchanged 5, archived 1');
         self::assertSame([$this->ads['shop-'.$cup->getId()]], $this->archived);
         self::assertSame([5, 4], self::service(Passports::class)->asked, 'the modules are asked once for all products');
+    }
+
+    #[Group('ACMS-US-0038')]
+    #[Group('ACMS-SHOP-0318')]
+    #[Group('ACMS-SHOP-0319')]
+    public function testListingHasTheBrandTheBarcodeAndTheParcelOfItsPosition(): void
+    {
+        (new Filesystem())->dumpFile(self::parameter('adzercms.files_dir').'/manuals/stored.txt', 'how to glue');
+        $parcel = static fn (string $weight): ?Parcel => Parcel::parse(['weight' => $weight, 'length' => '12.51', 'width' => '10', 'height' => '9']);
+        $shirt = $this->product($this->cups, 'Shirt', null, ['S' => '100', 'M' => '200']);
+        $shirt->brandAs('Weaver');
+        $shirt->pack(null, $parcel('0,35'));
+        $shirt->getVariants()[0]->pack('4006381333931', null);
+        $shirt->getVariants()[1]->pack(null, $parcel('0.4'));
+        $guide = $this->product($this->cups, 'Guide', '90');
+        $guide->pack('96385074', $parcel('1'));
+        $this->em->flush();
+        self::service(Passports::class)->given = [
+            'Guide' => new Details(files: [(string) $guide->getId() => [new Manual(new StoredFile('Guide.txt', 'stored.txt', 'text/plain', 11))]]),
+        ];
+
+        $this->export('created 3, updated 0, unchanged 0, archived 0');
+
+        $sizes = ['lengthCm' => 13, 'widthCm' => 10, 'heightCm' => 9];
+        self::assertEquals([
+            ['Shirt, S', 'Weaver', '4006381333931', ['weightGrams' => 350] + $sizes],
+            ['Shirt, M', 'Weaver', null, ['weightGrams' => 400] + $sizes],
+            ['Guide', null, '96385074', null],
+        ], array_map(static fn (array $item): array => [$item['title'], $item['brand'] ?? null, $item['barcode'] ?? null, $item['parcel'] ?? null], self::items($this->synced[0]['body'])));
     }
 
     #[Group('ACMS-US-0038')]

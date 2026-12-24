@@ -10,6 +10,7 @@ use AdzerCMS\Core\Ui\Order;
 use AdzerCMS\Core\Upload\Uploads;
 use AdzerCMS\Shop\Categories;
 use AdzerCMS\Shop\Entity\Category;
+use AdzerCMS\Shop\Entity\Parcel;
 use AdzerCMS\Shop\Entity\Photo;
 use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Form\ProductEditor;
@@ -75,18 +76,48 @@ final class ProductAdminTest extends ShopTestCase
         self::assertFalse($product->isPriceFrom());
     }
 
+    #[Group('ACMS-SHOP-0317')]
+    #[Group('ACMS-SHOP-0318')]
+    #[Group('ACMS-US-0043')]
+    public function testOwnerKeepsBrandBarcodeAndParcel(): void
+    {
+        $address = self::LIST.'/'.$this->product($this->mugs, 'Кружка', '100')->getId();
+        $parcel = ['weight' => '0,35', 'length' => '12.51', 'width' => '10', 'height' => '9'];
+        $typed = static fn (Crawler $page, string $name): ?string => $page->filter('input[name="'.$name.'"]')->attr('value');
+
+        $this->edit($address, $this->fields(['brand' => ' Гжель ', 'barcode' => '4 006381 333931', 'parcel' => $parcel]));
+        self::assertResponseRedirects($address, 303);
+        $page = $this->arrive($address);
+        self::assertSame(
+            ['Гжель', '4006381333931', '0.35', '12.6', '10', '9'],
+            array_map(static fn (string $name): ?string => $typed($page, $name), ['brand', 'barcode', 'parcel[weight]', 'parcel[length]', 'parcel[width]', 'parcel[height]']),
+        );
+
+        $this->edit($address, $this->fields(['price' => '', 'barcode' => '4006381333931', 'parcel' => $parcel, 'variants' => [
+            ['name' => '250 мл', 'price' => '450', 'barcode' => '96385074'],
+            ['name' => '400 мл', 'price' => '590', 'parcel' => ['weight' => '0.5'] + $parcel],
+        ]]));
+        self::assertNull($this->only()->getBarcode(), 'a product with variants has no barcode of its own');
+        $page = $this->arrive($address);
+        self::assertSame(['96385074', '', '0.5'], [$typed($page, 'variants[0][barcode]'), $typed($page, 'variants[0][parcel][weight]'), $typed($page, 'variants[1][parcel][weight]')]);
+        self::assertSame('0.35', $page->filter('input[name="variants[0][parcel][weight]"]')->attr('placeholder'), 'a variant shows the parcel it takes from the product');
+
+        $this->edit($address, $this->fields());
+        self::assertNull($this->only()->getParcel());
+    }
+
     /** @param array<string, mixed> $override */
     #[DataProvider('refusals')]
     #[Group('ACMS-SHOP-0108')]
     #[Group('ACMS-US-0043')]
-    public function testRefusalStaysAtItsField(array $override, string $reason): void
+    public function testRefusalStaysAtItsField(array $override, string $reason, int $limit = 64): void
     {
         $product = $this->product($this->mugs, 'Прежняя', '100');
 
         $page = $this->edit(self::LIST.'/'.$product->getId(), $this->fields($override));
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSame([self::phrase($reason, ['limit' => 64])], $page->filter('.field-refusal')->each(static fn (Crawler $refusal): string => trim($refusal->text())));
+        self::assertSame([self::phrase($reason, ['limit' => $limit])], $page->filter('.field-refusal')->each(static fn (Crawler $refusal): string => trim($refusal->text())));
         self::assertSame('Кружка', $page->filter('input[name="name"]')->attr('value'));
         self::assertSame('Прежняя', $this->only()->getName());
     }
@@ -239,13 +270,21 @@ final class ProductAdminTest extends ShopTestCase
         self::assertSame('tab', $page->filter('input[name="part"]')->attr('value'));
     }
 
-    /** @return iterable<string, array{array<string, mixed>, string}> */
+    /** @return iterable<string, array{0: array<string, mixed>, 1: string, 2?: int}> */
     public static function refusals(): iterable
     {
         yield 'without price and variants' => [['price' => ''], 'shop.refusal.unpriced'];
         yield 'negative price' => [['price' => '-5'], 'shop.refusal.price'];
         yield 'variant without price' => [['price' => '', 'variants' => [['name' => 'XL', 'price' => '']]], 'shop.refusal.variant'];
         yield 'variant without name' => [['price' => '', 'variants' => [['name' => '', 'price' => '100']]], 'shop.refusal.variant'];
+        yield 'long brand' => [['brand' => str_repeat('Г', Product::BRAND + 1)], 'shop.refusal.brand', Product::BRAND];
+        yield 'barcode with a wrong digit' => [['barcode' => '4006381333932'], 'shop.refusal.barcode'];
+        yield 'parcel without a height' => [['parcel' => ['weight' => '1', 'length' => '10', 'width' => '10']], 'shop.refusal.parcel', Parcel::LIMIT];
+        yield 'parcel of a variant beyond the limit' => [
+            ['price' => '', 'variants' => [['name' => 'XL', 'price' => '100', 'parcel' => ['weight' => '1', 'length' => '10', 'width' => '10', 'height' => (string) (Parcel::LIMIT + 1)]]]],
+            'shop.refusal.parcel',
+            Parcel::LIMIT,
+        ];
     }
 
     #[Group('ACMS-SHOP-0005')]

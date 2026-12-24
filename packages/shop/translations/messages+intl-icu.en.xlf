@@ -217,6 +217,18 @@
         <target>Delivery address</target>
       </segment>
     </unit>
+    <unit id="shop.field.barcode">
+      <segment>
+        <source>shop.field.barcode</source>
+        <target>Barcode</target>
+      </segment>
+    </unit>
+    <unit id="shop.field.brand">
+      <segment>
+        <source>shop.field.brand</source>
+        <target>Brand</target>
+      </segment>
+    </unit>
     <unit id="shop.field.comment">
       <segment>
         <source>shop.field.comment</source>
@@ -245,6 +257,18 @@
       <segment>
         <source>shop.field.name</source>
         <target>Name</target>
+      </segment>
+    </unit>
+    <unit id="shop.field.parcel">
+      <segment>
+        <source>shop.field.parcel</source>
+        <target>Package</target>
+      </segment>
+    </unit>
+    <unit id="shop.field.parcel_size">
+      <segment>
+        <source>shop.field.parcel_size</source>
+        <target>{size, select, weight {Weight, kg} length {Length, cm} width {Width, cm} other {Height, cm}}</target>
       </segment>
     </unit>
     <unit id="shop.field.parent">
@@ -751,6 +775,18 @@
         <target>The balance module is off: money for the order can be neither charged nor returned</target>
       </segment>
     </unit>
+    <unit id="shop.refusal.barcode">
+      <segment>
+        <source>shop.refusal.barcode</source>
+        <target>The barcode has a mistake: check the digits under the bars on the package</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.brand">
+      <segment>
+        <source>shop.refusal.brand</source>
+        <target>The brand is up to {limit} characters</target>
+      </segment>
+    </unit>
     <unit id="shop.refusal.buyer">
       <segment>
         <source>shop.refusal.buyer</source>
@@ -863,6 +899,12 @@
       <segment>
         <source>shop.refusal.opotopo</source>
         <target>The status of this order comes from OPOTOPO: change it there</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.parcel">
+      <segment>
+        <source>shop.refusal.parcel</source>
+        <target>Enter the weight, the length, the width and the height of the package, each number above 0 and up to {limit, number}</target>
       </segment>
     </unit>
     <unit id="shop.refusal.part">

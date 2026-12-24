@@ -58,9 +58,18 @@ Suppose a T-shirt costs 900 ₽ in size S and 950 ₽ in size M. You don't need 
 
 In "Variants" on the page of the product type "S" and 900 in the first row, "M" and 950 in the second one. The buyer sees "from 900 ₽" in the catalog and chooses the size on the page of the product.
 
-- A product with variants needs no price of its own, and the site erases that price when you save the product
+- A product with variants needs no price and no barcode of its own, and the site erases them when you save the product. Type the barcode in the row of each variant
 - There are always three empty rows. If you need more variants, save the product, and three more rows appear
 - To remove a variant, erase its name and price and save the product
+
+### Brand, barcode and package
+
+You can leave these fields empty. Fill them in if you also sell your products [on OPOTOPO](../../../docs/modules.md#sell-on-opotopo): the site puts them in the listing.
+
+- "Barcode" is the 8, 12, 13 or 14 digits under the bars. OPOTOPO finds the product in its directory by them. If one digit is wrong, the site does not save the product and asks you to check the barcode
+- "Package" is the weight of the product packed for shipping and the dimensions of the package. Press the word "Package" under the "Active" checkbox and fill in all four fields. Without them OPOTOPO doesn't offer the buyer delivery by a carrier
+
+Suppose a T-shirt of any size goes in the same bag, and a set of three T-shirts needs a box. Type the weight and the dimensions of the bag for the product. The variants show them in gray, and the site takes them for every variant with empty fields. Fill in "Package" only for the variant "Set of 3".
 
 ## Count the stock
 

@@ -1,0 +1,13 @@
+{% import '@Theme/_refusal.html.twig' as refusal %}
+{% set field = constant('AdzerCMS\\Shop\\Form\\ProductForm::PARCEL') %}
+<details class="setup-more"{% if parcel is not empty %} open{% endif %}>
+    <summary>{{ 'shop.field.parcel'|trans }}</summary>
+    <div class="fields">
+        {% for size in constant('AdzerCMS\\Shop\\Entity\\Parcel::SIZES') %}
+            <label>{{ 'shop.field.parcel_size'|trans({size: size}) }}
+                <input type="text" name="{{ row is defined ? row ~ '[' ~ field ~ ']' : field }}[{{ size }}]" value="{{ parcel[size] ?? '' }}" placeholder="{{ common[size] ?? '' }}" inputmode="decimal">
+            </label>
+        {% endfor %}
+    </div>
+    {{ refusal.of(refusals, place|default('') ~ field) }}
+</details>

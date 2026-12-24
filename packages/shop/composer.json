@@ -13,6 +13,7 @@
     "require": {
         "php": ">=8.4",
         "ext-ctype": "*",
+        "ext-filter": "*",
         "ext-imagick": "*",
         "ext-mbstring": "*",
         "adzercms/contracts": "^1.0",

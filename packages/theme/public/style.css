@@ -1496,6 +1496,7 @@ fieldset.choices label .muted { grid-column: 2; margin: 0; font-size: 12px; line
 fieldset.choices label img { grid-column: 2; max-width: 20rem; aspect-ratio: 1; }
 
 .setup-more { margin: 0.4rem 0; }
+.setup-more:has(+ .fields) { margin: -0.4rem 0 1.2rem; }
 .setup-more > summary { cursor: pointer; padding: 0.3rem 0; font-size: 13px; font-weight: 500; }
 .setup-more > summary::after { content: " ▾"; color: var(--text-muted); }
 .setup-more[open] > summary::after { content: " ▴"; }
