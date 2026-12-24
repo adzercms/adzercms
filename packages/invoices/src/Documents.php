@@ -24,6 +24,9 @@ final readonly class Documents
     public const STATEMENT = '@Invoices/document/statement.html.twig';
     public const PAGE = '@Invoices/document/_page.html.twig';
 
+    private const SEPARATOR = '|';
+    private const PURPOSE = 210;
+
     public function __construct(
         private QrImage $qr,
         private Facsimiles $facsimiles,
@@ -100,8 +103,9 @@ final readonly class Documents
     public function payment(Invoice $invoice): string
     {
         $seller = $invoice->getSellerRequisites();
+        $purpose = $this->translator->trans('invoices.document.payment', ['number' => $invoice->getNumber(), 'purpose' => $invoice->getPurpose()]);
 
-        return implode('|', [
+        return implode(self::SEPARATOR, array_map(static fn (string $field): string => str_replace(self::SEPARATOR, ' ', $field), [
             'ST00012',
             'Name='.$seller->getName(),
             'PersonalAcc='.$seller->getBankAccount(),
@@ -111,8 +115,8 @@ final readonly class Documents
             'PayeeINN='.$seller->getInn(),
             'KPP='.$seller->getKpp(),
             'Sum='.Money::toMinorUnits($invoice->getAmount()),
-            'Purpose='.$this->translator->trans('invoices.document.payment', ['number' => $invoice->getNumber(), 'purpose' => $invoice->getPurpose()]),
-        ]);
+            'Purpose='.mb_substr($purpose, 0, self::PURPOSE),
+        ]));
     }
 
     public static function signer(?string $name): string

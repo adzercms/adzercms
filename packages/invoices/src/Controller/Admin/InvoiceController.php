@@ -91,6 +91,7 @@ final class InvoiceController extends AbstractController
             'params' => ['id' => $user->getId()],
             'payers' => $this->invoices->payers($user),
             'sellers' => $this->invoices->sellers(),
+            'named' => $this->invoices->asksPurpose(),
             'amount' => null,
             'suggested' => $this->invoices->suggested($user),
         ]);
@@ -99,7 +100,7 @@ final class InvoiceController extends AbstractController
     #[Route('/users/{id}/invoice', name: 'admin_user_invoice', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function issue(User $user, Request $request, Once $once, Entries $entries): Response
     {
-        $outcome = CabinetInvoices::issued($this->invoices, $user, $request, $once);
+        $outcome = CabinetInvoices::issued($this->invoices, $user, $request, $once, $this->invoices->asksPurpose());
 
         if ($outcome instanceof Invoice) {
             $this->addFlash('success', t('invoices.flash.issued', ['number' => $outcome->getNumber()]));

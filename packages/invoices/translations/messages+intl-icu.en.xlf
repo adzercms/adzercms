@@ -601,6 +601,18 @@
         <target>Payer</target>
       </segment>
     </unit>
+    <unit id="invoices.form.purpose">
+      <segment>
+        <source>invoices.form.purpose</source>
+        <target>Service</target>
+      </segment>
+    </unit>
+    <unit id="invoices.form.purpose_hint">
+      <segment>
+        <source>invoices.form.purpose_hint</source>
+        <target>Website support, January 2027</target>
+      </segment>
+    </unit>
     <unit id="invoices.form.seller">
       <segment>
         <source>invoices.form.seller</source>
@@ -869,6 +881,12 @@
       <segment>
         <source>invoices.refusal.paid</source>
         <target>The invoice is already paid</target>
+      </segment>
+    </unit>
+    <unit id="invoices.refusal.purpose">
+      <segment>
+        <source>invoices.refusal.purpose</source>
+        <target>Name the service: the text becomes the line of the invoice and the act</target>
       </segment>
     </unit>
     <unit id="invoices.refusal.settled">

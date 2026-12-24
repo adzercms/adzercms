@@ -562,7 +562,7 @@
     <unit id="invoices.flash.cancelled">
       <segment>
         <source>invoices.flash.cancelled</source>
-        <target>Счёт № {number} снят</target>
+        <target>Счёт № {number} отменён</target>
       </segment>
     </unit>
     <unit id="invoices.flash.inflow_bound">
@@ -599,6 +599,18 @@
       <segment>
         <source>invoices.form.payer</source>
         <target>Плательщик</target>
+      </segment>
+    </unit>
+    <unit id="invoices.form.purpose">
+      <segment>
+        <source>invoices.form.purpose</source>
+        <target>За что</target>
+      </segment>
+    </unit>
+    <unit id="invoices.form.purpose_hint">
+      <segment>
+        <source>invoices.form.purpose_hint</source>
+        <target>Поддержка сайта, январь 2027</target>
       </segment>
     </unit>
     <unit id="invoices.form.seller">
@@ -869,6 +881,12 @@
       <segment>
         <source>invoices.refusal.paid</source>
         <target>Счёт уже оплачен</target>
+      </segment>
+    </unit>
+    <unit id="invoices.refusal.purpose">
+      <segment>
+        <source>invoices.refusal.purpose</source>
+        <target>Напишите, за что счёт: текст идёт строкой счёта и акта</target>
       </segment>
     </unit>
     <unit id="invoices.refusal.settled">

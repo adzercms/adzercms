@@ -81,14 +81,20 @@ final class Invoices implements ResetInterface
         return $this->organizations->ofUser($user, true);
     }
 
+    public function asksPurpose(): bool
+    {
+        return null === $this->keeper;
+    }
+
     public function issue(
         User $user,
         Organization $payer,
         Organization $seller,
         string $amount,
         ?\DateTimeImmutable $day = null,
+        ?string $purpose = null,
     ): Invoice {
-        $invoice = $this->create($user, $payer, $seller, $amount, $this->purpose($user, $payer), $day ?? now());
+        $invoice = $this->create($user, $payer, $seller, $amount, $this->purpose($user, $payer, $purpose), $day ?? now());
         $this->send($invoice);
 
         return $invoice;
@@ -309,9 +315,10 @@ final class Invoices implements ResetInterface
         return null;
     }
 
-    private function purpose(User $user, Organization $payer): string
+    private function purpose(User $user, Organization $payer, ?string $named = null): string
     {
         return $this->keeper?->purpose($user, $payer)
+            ?? $named
             ?? t('invoices.purpose', ['inn' => $payer->getRequisites()->getInn()])->trans($this->translator);
     }
 }

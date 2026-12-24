@@ -222,9 +222,9 @@ final class InvoiceTest extends SchemaTestCase
         $connection = $this->em->getConnection();
         $keeper = new KeeperFixture($connection);
         $invoices = $this->kept($keeper);
-        $invoice = $invoices->issue($this->user, $this->payer, $this->seller, '1500', new \DateTimeImmutable('2026-03-02'));
+        $invoice = $invoices->issue($this->user, $this->payer, $this->seller, '1500', new \DateTimeImmutable('2026-03-02'), 'Site support');
 
-        self::assertSame('Top-up of account '.$this->user->getId(), $invoice->getPurpose(), 'the keeper names the purpose at issue');
+        self::assertSame([false, 'Top-up of account '.$this->user->getId()], [$invoices->asksPurpose(), $invoice->getPurpose()], 'the keeper names the purpose at issue');
 
         $outer = $connection->getTransactionNestingLevel();
         self::assertNull($invoices->pay($invoice, new \DateTimeImmutable('2026-03-05')));
@@ -434,6 +434,8 @@ final class InvoiceTest extends SchemaTestCase
             'Sum=123405',
             'Purpose='.self::phrase('invoices.document.payment', ['number' => $invoice->getNumber(), 'purpose' => $invoice->getPurpose()], 'ru'),
         ], explode('|', $documents->payment($invoice)), 'the payment code of the bank standard carries the payee, the amount in kopecks and the invoice the inflow is matched by');
+        $fields = explode('|', $documents->payment($invoices->issue($this->user, $this->payer, $this->seller, '100', purpose: str_repeat('Support | ', 25))));
+        self::assertSame([10, 210], [\count($fields), mb_strlen(substr($fields[9], \strlen('Purpose=')))], 'the text of the operator keeps the fields of the standard and its limit');
         self::assertSame('Ivanov I. P.', Documents::signer($this->seller->getRequisites()->getDirector()));
         self::assertStringStartsWith('%PDF', $documents->pdf(Documents::INVOICE, $context));
 

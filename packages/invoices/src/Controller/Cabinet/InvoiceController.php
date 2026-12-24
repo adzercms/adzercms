@@ -61,6 +61,7 @@ final class InvoiceController extends AbstractController
             'params' => [],
             'payers' => $this->invoices->payers($user),
             'sellers' => $this->invoices->sellers(),
+            'named' => false,
             'amount' => null !== $amount && Money::isPositive($amount) ? $amount : null,
             'suggested' => $this->invoices->suggested($user),
         ]);
@@ -96,8 +97,9 @@ final class InvoiceController extends AbstractController
         return $this->redirect(Back::of($request, $this->generateUrl('cabinet_invoices')));
     }
 
-    public static function issued(Invoices $invoices, User $user, Request $request, Once $once): Invoice|Refusal
+    public static function issued(Invoices $invoices, User $user, Request $request, Once $once, bool $named = false): Invoice|Refusal
     {
+        $purpose = $named ? mb_substr(trim($request->request->getString('purpose')), 0, Invoice::PURPOSE) : null;
         $payer = self::pick($invoices->payers($user), $request->request->getInt('payer'));
         $seller = self::pick($invoices->sellers(), $request->request->getInt('seller'));
         $amount = Money::parse($request->request->getString('amount'));
@@ -105,8 +107,9 @@ final class InvoiceController extends AbstractController
         return match (true) {
             null === $payer => new Refusal(t('invoices.refusal.no_payer')),
             null === $seller => new Refusal(t('invoices.refusal.no_seller')),
+            '' === $purpose => new Refusal(t('invoices.refusal.purpose')),
             null === $amount || !Money::isPositive($amount) => new Refusal(t('invoices.refusal.amount')),
-            default => $once->act('invoice.issue', [$user->getId(), $payer->getId(), $amount], static fn () => $invoices->issue($user, $payer, $seller, $amount)),
+            default => $once->act('invoice.issue', [$user->getId(), $payer->getId(), $amount, $purpose], static fn () => $invoices->issue($user, $payer, $seller, $amount, purpose: $purpose)),
         };
     }
 

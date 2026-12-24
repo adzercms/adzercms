@@ -23,6 +23,7 @@ use function Symfony\Component\Clock\now;
 #[ORM\Index(name: 'idx_invoice_user', columns: ['user_id', 'issued_at'])]
 class Invoice
 {
+    public const PURPOSE = 255;
     public const SUBJECT = 32;
 
     #[ORM\Id]
@@ -57,7 +58,7 @@ class Invoice
     #[ORM\Column(type: Types::SMALLINT)]
     private int $vatPercent;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: self::PURPOSE)]
     private string $purpose;
 
     #[ORM\Column(length: self::SUBJECT, nullable: true)]

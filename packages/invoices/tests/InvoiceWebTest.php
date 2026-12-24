@@ -97,6 +97,7 @@ final class InvoiceWebTest extends SchemaTestCase
 
         $form = $this->fragment('/invoices/new');
         self::assertCount(0, $form->filter('select'), 'the only payer and the only payee are not asked');
+        self::assertCount(0, $form->filter('[name="purpose"]'), 'the service is named by the operator only');
 
         $this->post('/invoices/new', ['amount' => '0']);
         self::assertSame(self::phrase('invoices.refusal.amount'), self::toast($this->client->followRedirect(), 'error'));
@@ -107,8 +108,9 @@ final class InvoiceWebTest extends SchemaTestCase
         $this->post('/invoices/new', ['amount' => '3000', 'seller' => (string) $payer->getId()]);
         self::assertSame(self::phrase('invoices.refusal.no_seller'), self::toast($this->client->followRedirect(), 'error'), 'the payee is an organization of the instance');
 
-        $this->post('/invoices/new', ['amount' => '3000']);
+        $this->post('/invoices/new', ['amount' => '3000', 'purpose' => 'Free of charge']);
         $invoice = self::service(InvoiceRepository::class)->pending($this->user) ?? self::fail('the invoice is not issued');
+        self::assertSame(self::phrase('invoices.purpose', ['inn' => '7712345678']), $invoice->getPurpose());
         self::assertResponseRedirects(\sprintf('/invoices/%d', $invoice->getId()));
         $preview = $this->client->followRedirect();
 
@@ -243,9 +245,16 @@ final class InvoiceWebTest extends SchemaTestCase
         $form = $this->fragment(\sprintf('/admin/users/%d/invoice', $id));
         self::assertCount(2, $form->filter('select[name="payer"] option'), 'the payer comes from the organizations of the record');
 
-        $this->post(\sprintf('/admin/users/%d/invoice', $id), ['amount' => '1200', 'payer' => (string) $second->getId()]);
-        $issued = self::service(InvoiceRepository::class)->findOneBy(['amount' => '1200.00']) ?? self::fail('the operator issues no invoice');
+        self::assertCount(1, $form->filter('input[name="purpose"][required]'));
+
+        $issue = fn (string $purpose) => $this->post(\sprintf('/admin/users/%d/invoice', $id), ['amount' => '1200.50', 'payer' => (string) $second->getId(), 'purpose' => $purpose]);
+        $issue(' ');
+        self::assertSame(self::phrase('invoices.refusal.purpose'), self::toast($this->client->followRedirect(), 'error'));
+
+        $issue('Site support');
+        $issued = self::service(InvoiceRepository::class)->findOneBy(['amount' => '1200.50']) ?? self::fail('the operator issues no invoice');
         self::assertResponseRedirects(\sprintf('/invoices/%d', $issued->getId()));
+        self::assertStringContainsString('Site support', self::sheet($this->client->followRedirect())->filter('.doc-table')->text(), 'the document names the service of the operator');
         self::assertSame($second->getId(), $issued->getPayer()?->getId());
         self::assertSame($id, $issued->getUser()->getId());
     }

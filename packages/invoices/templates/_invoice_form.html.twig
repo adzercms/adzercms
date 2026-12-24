@@ -25,11 +25,16 @@
                         </select>
                     </label>
                 {% endif %}
+                {% if named %}
+                    <label class="field-wide">{{ 'invoices.form.purpose'|trans }}
+                        <input type="text" name="purpose" maxlength="{{ constant('AdzerCMS\\Invoices\\Entity\\Invoice::PURPOSE') }}" placeholder="{{ 'invoices.form.purpose_hint'|trans }}" required autofocus>
+                    </label>
+                {% endif %}
                 {% if amount %}
                     <input type="hidden" name="amount" value="{{ amount }}">
                 {% else %}
                     <label>{{ 'invoices.form.amount'|trans }}
-                        <input type="number" name="amount" min="1" step="1" value="{{ suggested }}" required autofocus>
+                        <input type="number" name="amount" min="0.01" step="0.01" value="{{ suggested > 0 ? suggested|plain : '' }}" required{{ named ? '' : ' autofocus' }}>
                     </label>
                 {% endif %}
             </div>
