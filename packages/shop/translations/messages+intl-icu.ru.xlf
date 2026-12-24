@@ -613,6 +613,12 @@
         <target>На сайте</target>
       </segment>
     </unit>
+    <unit id="shop.product.popular">
+      <segment>
+        <source>shop.product.popular</source>
+        <target>Популярный</target>
+      </segment>
+    </unit>
     <unit id="shop.product.refused">
       <segment>
         <source>shop.product.refused</source>

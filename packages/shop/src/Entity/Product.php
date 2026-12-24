@@ -34,6 +34,12 @@ class Product implements Placed
     #[ORM\Column(type: Types::DECIMAL, precision: 12, scale: 2)]
     private string $lowest = '0';
 
+    #[ORM\Column(options: ['default' => 0])]
+    private int $sold = 0;
+
+    #[ORM\Column(options: ['default' => false])]
+    private bool $popular = false;
+
     #[ORM\Column]
     private bool $active = true;
 
@@ -118,6 +124,11 @@ class Product implements Placed
     public function lowest(): string
     {
         return $this->lowest;
+    }
+
+    public function isPopular(): bool
+    {
+        return $this->popular;
     }
 
     public function isPriceFrom(): bool
