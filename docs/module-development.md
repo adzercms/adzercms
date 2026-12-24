@@ -307,13 +307,11 @@ If you want to share or sell the module, run the [module check](#module-check), 
 
 - [Add a page, a tab or a block to the admin panel and the customer account area](module-development/admin-and-account.md)
 - [Show dates and prices, accept a file, connect styles and a map](module-development/page-elements.md)
+- [Add settings of any type, keep records in the database, run code on a schedule](module-development/data.md)
 
 The other tasks are described on one page for now, [Module reference](module-development/reference.md):
 
 - [Send SMS, add a captcha or a bot](module-development/reference.md#kind-module-with-a-list)
-- [Store data in the database](module-development/reference.md#migrations)
-- [Add settings of other types](module-development/reference.md#settings)
-- [Run code on a schedule](module-development/reference.md#scheduled-jobs)
 - [Let people sign in through a social network](module-development/reference.md#login-service)
 - [Deliver notifications your own way](module-development/reference.md#notification-channel) and [answer messages sent to a bot](module-development/reference.md#bot-messages)
 - [Create PDF documents](module-development/reference.md#pdf-documents)

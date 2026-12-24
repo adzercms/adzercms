@@ -193,6 +193,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- `TranslationScope` of `adzercms/admin` works as soon as a module implements it: before, the Translations tab ignored the class until the module registered it under the name of the interface. A module that did so adds `autoconfigure()` to that service
 - The Extensions section of a new site lists the modules of Packagist again: a Composer repository without packages, such as an empty collection on OPOTOPO, was taken for an unavailable one and stopped the search in the repositories after it
 - A module made from `adzercms/module-skeleton` registers the classes of its `src/` as services by itself. In a module made earlier, add `loadExtension()` to the bundle as in the template, otherwise the core doesn't see the classes
 - The free block of `adzercms/builder` keeps its layout in a site design that goes without the styles of the theme: the block brings its own styles and script, a page takes them only with such a block. A block type implements `Equipped` of `adzercms/pages` to name its template for the head of the page, a design includes `@Theme/_components.html.twig` for the gallery, the enlarged photo and the tooltip of the theme

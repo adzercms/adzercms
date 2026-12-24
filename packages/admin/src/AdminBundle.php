@@ -18,6 +18,11 @@ final class AdminBundle extends Module
         return CoreKind::Admin;
     }
 
+    public function build(ContainerBuilder $container): void
+    {
+        $container->registerForAutoconfiguration(TranslationScope::class)->addTag(TranslationScope::class);
+    }
+
     /** @param array<string, mixed> $config */
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {

@@ -307,13 +307,11 @@ final class HoursPageTest extends SchemaTestCase
 
 - [Добавить страницу, вкладку или блок в админку и личный кабинет](module-development/admin-and-account.ru.md)
 - [Вывести дату и сумму, принять файл, подключить стили и карту](module-development/page-elements.ru.md)
+- [Добавить настройки любого типа, хранить записи в базе данных, выполнять код по расписанию](module-development/data.ru.md)
 
 Остальные задачи пока описаны на одной странице, в [справочнике по модулям](module-development/reference.ru.md):
 
 - [Отправлять SMS, добавить капчу или бота](module-development/reference.ru.md#модуль-вида-со-списком)
-- [Хранить данные в базе](module-development/reference.ru.md#миграции)
-- [Добавить настройки других типов](module-development/reference.ru.md#настройки)
-- [Выполнять код по расписанию](module-development/reference.ru.md#задания-по-расписанию)
 - [Пускать на сайт через соцсеть](module-development/reference.ru.md#сервис-входа)
 - [Доставлять уведомления своим способом](module-development/reference.ru.md#канал-уведомлений) и [отвечать на сообщения боту](module-development/reference.ru.md#сообщения-ботам)
 - [Создавать документы PDF](module-development/reference.ru.md#документы-pdf)

@@ -4,12 +4,19 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Admin;
 
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
 final readonly class TranslationEditor
 {
-    public function __construct(private ?TranslationScope $scope = null)
-    {
+    private ?TranslationScope $scope;
+
+    /** @param iterable<TranslationScope> $scopes */
+    public function __construct(
+        #[AutowireIterator(TranslationScope::class)]
+        iterable $scopes,
+    ) {
+        $this->scope = [...$scopes][0] ?? null;
     }
 
     /** @return array{label: TranslatableInterface, route?: string, parameters?: array<string, string|int>}|array{}|null */

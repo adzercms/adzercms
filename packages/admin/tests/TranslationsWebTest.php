@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Admin\Tests;
 
+use AdzerCMS\Admin\AdminBundle;
 use AdzerCMS\Admin\Controller\TranslationsController;
 use AdzerCMS\Admin\TranslationEditor;
 use AdzerCMS\Admin\TranslationScope;
@@ -17,6 +18,7 @@ use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Browser;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use PHPUnit\Framework\Attributes\Group;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DomCrawler\Crawler;
 
 use function Symfony\Component\Translation\t;
@@ -68,6 +70,7 @@ final class TranslationsWebTest extends SchemaTestCase
         self::assertSame($built, array_map(fileinode(...), $files), 'the edits leave the catalogs of the build alone');
     }
 
+    #[Group('ACMS-CORE-1264')]
     #[Group('ACMS-US-0004')]
     public function testScopedEditorListsPlainMessagesByPlaceAndChecksDirectEdits(): void
     {
@@ -79,7 +82,12 @@ final class TranslationsWebTest extends SchemaTestCase
                     : null;
             }
         };
-        self::getContainer()->set(TranslationEditor::class, new TranslationEditor($scope));
+        $container = new ContainerBuilder();
+        (new AdminBundle())->build($container);
+        $container->register('scope', $scope::class)->setAutoconfigured(true);
+        $container->register(TranslationEditor::class)->setAutowired(true)->setPublic(true);
+        $container->compile();
+        self::getContainer()->set(TranslationEditor::class, $container->get(TranslationEditor::class));
         $locale = self::service(Language::class)->instance();
         $label = self::phrase(t('admin.menu.dashboard'));
         $page = $this->client->request('GET', '/admin/references?'.http_build_query(['q' => $label]));

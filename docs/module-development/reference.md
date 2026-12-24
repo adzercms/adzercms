@@ -178,8 +178,6 @@ One bot can open the accounts of several sites: the site of the bot checks the l
 
 The core wires up the entities, migrations and routes of an enabled module by itself.
 
-To let a site owner edit only plain public copy, register a service for `AdzerCMS\Admin\TranslationScope`. For each domain and message key, return a translated location label and optionally a route with its parameters in `route` and `parameters`. Return `null` to exclude the key. The admin applies the selection to the list and editor, including direct requests. Messages with ICU arguments are excluded. Without a scope, the editor uses the full catalog and recorded locations.
-
 ## Tests
 
 A module's tests run in an instance that keeps the module in `modules/`. Composer reads `autoload-dev` and `require-dev` of the root package only, so the instance maps the module's test namespace and requires the modules of its `require-dev` itself, and adds a suite named after the module key to `phpunit.dist.xml`. A module installed only by `require-dev` is visible to the test environment only.
@@ -238,38 +236,6 @@ jobs:
 It creates an instance from `adzercms/skeleton` with every engine module and the module from the repository and runs the check on PostgreSQL, MySQL and MariaDB. If Composer can't resolve the module's requirements, the check fails as `install`.
 
 Once a version is published on Packagist or in the AdzerCMS collection on OPOTOPO, the engine checks it the same way within a day; a paid version — once the engine has access to its archive. A version that passes gets the verified mark in the module catalog of every site. Each commit is checked once, and the mark stays while the version is published.
-
-## Migrations
-
-```sh
-bin/console doctrine:migrations:generate --namespace='Acme\Shop\Migrations'
-```
-
-The generated class won't run until you fill it in. Describe tables with DBAL `Table` objects and the `$this->platform` SQL instead of SQL strings — then the module works on MySQL, MariaDB and PostgreSQL. Migrations don't use the module's classes.
-
-An applied migration is remembered by its class name. If the module changes its namespace or a migration moves to another set, it won't run again: the migrations console moves the mark to the migration with the same version number. A committed migration is never changed: an instance that has already applied it won't run it again. So a schema change is always a new migration, and the `pre-commit` hook rejects edits to a committed one. An edit that keeps the SQL the migration runs, such as one for a new release of a library, goes through when the commit names the file by its path from the project root: `ADZERCMS_MIGRATION_EDIT='modules/acme/migrations/Version20260101000000.php' git commit`, several files separated by spaces.
-
-A migration changes only the tables of its own module. When a module hands a table or its rows over to another module it requires, the migration stays in the set of the module that gives them away, and the commit names the file in `ADZERCMS_MIGRATION_HANDOVER`.
-
-## Settings
-
-A service implementing `AdzerCMS\Contracts\Setting\Owner` declares setting fields. Keys of a feature module start with its key in lower case and a dot, keys of a kind module with `<kind>.<module>.`; if a key lacks its prefix or two owners declare the same key, the settings catalog won't build. Values are changed with `bin/console adzercms:setting`.
-
-A module reads values through `AdzerCMS\Core\Setting\Settings`. `within()` tells whether a moment falls in the window of two `Type::Time` fields: from the start up to the end, across midnight when the start is later, and no window when a bound is unset or both are equal.
-
-`settingFields()` reads no data: the static checks call it without a database. A `Type::Choice` field whose variants come from data passes `choices:` a closure; the form and the value check call it.
-
-The settings section of the admin has a menu on the left: the System pages, then a page for each enabled module with fields, titled by the module title in title order. A feature module's page goes under Modules, a kind module's page under Integrations in the group of its kind. The module card in the Extensions section and the heading of the module's admin sections link to its page. `section:` puts fields under a heading, and fields without a section open the page without one. A label fits one line of a column: the setting's name, then the unit after a comma.
-
-A field with `page:` goes to that System page instead of the module page, after the core fields there, such as a choice of a theme's look next to the brand colors on Branding.
-
-## Scheduled jobs
-
-A console command of the module becomes a job of the [scheduler](../installation.md#scheduler) with the `AdzerCMS\Contracts\Schedule\Scheduled` attribute next to `AsCommand`: its argument is a cron expression, and the command takes no arguments. A job runs in its own process; the next run skips it while it's still going, so it needs no lock against itself. Monitoring sees its exit code: return an error only when the work failed; a job of a module that is switched off or not set up yet has nothing to do and succeeds. An invalid expression stops the container build.
-
-## Values in texts
-
-A `Type::Markup` text shows the current value of `{{module.key}}` wherever it's written outside code, and a text with an unknown value isn't saved. The `core` section holds the absolute addresses of the cabinet home, registration, password reset and profile and the date of the documents' edition in force. A module adds its own section with a service implementing `AdzerCMS\Contracts\Text\ValueSection` in its bundle namespace: `values()` returns public values only — a string, a number or a list of them, which the text joins with commas; addresses are absolute and only of the pages open with the current settings, sums are decimal strings. The section goes under the module key in lower case.
 
 ## Real-time page updates
 

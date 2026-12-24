@@ -88,7 +88,7 @@ When an action can't be done, return an `AdzerCMS\Contracts\Refusal` object. For
 - Check the length of values in the form. If a value doesn't fit into a column, any of the three databases returns an error instead of cutting the value
 - On a page with a list, load the data with one query for the whole page. A separate query for each row slows the page down when there are many rows
 - Keep money in `DECIMAL` columns and calculate it with the `bcmath` functions: `float` numbers lose cents in rounding. There are ready functions of the core to display sums
-- Put a migration into the package that owns the table. The version number of a migration must not repeat a number in another package. Don't use constants and classes of the engine in a migration, write the values themselves: a class will change later, but the migration has to work as before. The other rules are in [Migrations](module-development/reference.md#migrations)
+- Put a migration into the package that owns the table. The version number of a migration must not repeat a number in another package. Don't use constants and classes of the engine in a migration, write the values themselves: a class will change later, but the migration has to work as before. The other rules are in [Create the table](module-development/data.md#2-create-the-table) and [Change a table later](module-development/data.md#change-a-table-later)
 
 ### Texts and pages
 
