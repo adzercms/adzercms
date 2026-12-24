@@ -2,9 +2,9 @@
 
 English | [Русский](admin-and-account.ru.md)
 
-This guide is for developers of modules. You'll add a page to the admin panel and a page to the customer account area, and then show data of your module on pages that the site already has: on the dashboard, in the list of users, on the home page of the customer.
+Instructions for adding pages of a module to the admin panel and the customer account area, and its data to ready-made pages: the dashboard, the list of users, the home page of the customer. You need to know PHP and Symfony and have the `Hours` module from [Writing a module](../module-development.md).
 
-The examples continue the `Hours` module from [Writing a module](../module-development.md). A company sometimes closes for a day. The administrator will announce a day off with a button, and visitors and customers will see it on the site.
+The example is a day off: the administrator announces it with a button, visitors and customers see the notice on the site.
 
 ## Add a page to the admin panel
 
@@ -263,7 +263,7 @@ The site calls `items()` twice: for the menu of the admin panel, `Area::Admin`, 
 
 ### 6. Add the texts
 
-Add these keys to both translation files, the same way as in [the first module](../module-development.md#6-write-the-texts):
+Add these keys to both translation files, the same way as in [the first module](../module-development.md#write-the-texts):
 
 | Key | Text |
 |---|---|
@@ -397,7 +397,7 @@ The menu of the public site takes the same `MenuItem`, but from a class with the
 
 ## Add a tab to a page of the site
 
-Suppose the administrator wants to see the opening hours right on the dashboard. Create `modules/hours/src/HoursTab.php`:
+To show the opening hours right on the dashboard, create `modules/hours/src/HoursTab.php`:
 
 ```php
 <?php
@@ -513,7 +513,7 @@ Other modules have places of their own. For example, the shop lets you add a blo
 
 ## Add the "Edit" button to a page of the site
 
-An administrator who opens the public site sees a panel above it: links to the sections of the admin panel and, on a page made from a record, the "Edit" button. On the page of a product the button opens this product in the admin panel. Suppose the administrator has noticed a mistake on the page with the opening hours and wants to get from it straight to the hours in the admin panel. Create `modules/hours/src/HoursEditor.php`:
+An administrator who opens the public site sees a panel above it: links to the sections of the admin panel and, on a page made from a record, the "Edit" button. On the page of a product the button opens this product in the admin panel. To take the administrator from the page with the opening hours straight to the hours in the admin panel, create `modules/hours/src/HoursEditor.php`:
 
 ```php
 <?php
@@ -546,7 +546,7 @@ The site calls `address()` on every public page an administrator opens. `$route`
 
 ## Add a column to the list of users
 
-Suppose the administrator wants to see in the list of users who hasn't signed in for a long time. Create `modules/hours/src/LastLogin.php`:
+To show in the list of users who hasn't signed in for a long time, create `modules/hours/src/LastLogin.php`:
 
 ```php
 <?php

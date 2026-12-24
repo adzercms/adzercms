@@ -2,13 +2,11 @@
 
 English | [Русский](users.ru.md)
 
-This guide is for module developers. You will let visitors sign up, transfer customers from another system, change how the administrator creates users and keep the administrator from installing modules.
-
-The examples continue the `Hours` module from [Writing a module](../module-development.md).
+Instructions for the sign-up of visitors, the transfer of customers from another system and the limits of the administrator: how they create users and whether they can install modules. You need to know PHP and Symfony and have the `Hours` module from [Writing a module](../module-development.md).
 
 ## Let visitors sign up
 
-On a new site only the administrator creates users. If your module needs customers to come by themselves, it opens sign-up. Suppose customers should see the opening hours [in their account area](admin-and-account.md#add-a-page-to-the-customer-account-area). Create `modules/hours/src/HoursPolicy.php`:
+On a new site only the administrator creates users. If your module needs customers to come by themselves, it opens sign-up. To let customers open [an account with the opening hours](admin-and-account.md#add-a-page-to-the-customer-account-area) by themselves, create `modules/hours/src/HoursPolicy.php`:
 
 ```php
 <?php
@@ -76,7 +74,7 @@ If several modules have such a class, one `true` is enough to open sign-up, and 
 
 ## Create users from code
 
-Suppose the customers of the company are in another program, and it can export them to a file with the phone, the email, the last name and the first name:
+Export the customers from the other program to a file with the phone, the email, the last name and the first name:
 
 ```text
 +7 900 111-22-33,anna@company.example,Lebedeva,Anna
@@ -156,7 +154,7 @@ If customers sign up in a form of your own module, call `AdzerCMS\Core\Account\R
 
 ## Create users on other sites
 
-Suppose a company has a separate site in every city, and the administrator works on the main one. When the administrator presses "+ User", the form should offer a choice of the city, and the user should appear on the site of that city. Create `modules/hours/src/Branches.php`. The addresses are made up for this example:
+The example: a company has a separate site in every city, and the administrator works on the main one. When the administrator presses "+ User", the form should offer a choice of the city, and the user should appear on the site of that city. Create `modules/hours/src/Branches.php`. The addresses are made up for this example:
 
 ```php
 <?php
@@ -223,7 +221,7 @@ Add the texts: `hours.branch.label` is `Branch`, `hours.branch.silent` is `The s
 
 ## Forbid creating users by hand
 
-Suppose all employees come [with the company account](sign-in.md#add-a-sign-in-button), and nobody should create users by hand. Add a class to the `acme/keycloak` module, `modules/keycloak/src/EmployeesOnly.php`:
+If all employees come [with the company account](sign-in.md#add-a-sign-in-button) and nobody should create users by hand, add a class to the `acme/keycloak` module, `modules/keycloak/src/EmployeesOnly.php`:
 
 ```php
 <?php
@@ -261,7 +259,7 @@ The form of a user has the "Role" field with the values "User" and "Administrato
 
 ## Forbid installing modules
 
-Suppose your studio looks after the site of a client. The client works in the admin panel, but only you install and remove modules. Create `modules/hours/src/StudioOnly.php`:
+The example: a studio looks after the site of a client. The client works in the admin panel, but only the studio installs and removes modules. Create `modules/hours/src/StudioOnly.php`:
 
 ```php
 <?php

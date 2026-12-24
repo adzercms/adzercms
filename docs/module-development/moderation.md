@@ -2,9 +2,11 @@
 
 English | [Русский](moderation.ru.md)
 
-This guide is for module developers. Customers will write reviews in the account area, the administrator will publish or reject each of them, the customer will learn the decision and its reason, and visitors will see only the published reviews. Listings, photos, questions and anything else a customer sends for everyone to see are checked the same way.
+Instructions for checking what customers send for everyone to see: reviews, listings, photos, questions. You need to know PHP and Symfony and have the `Hours` module from [Writing a module](../module-development.md).
 
-The examples continue the `Hours` module from [Writing a module](../module-development.md). How to create a table, a form and a list in the admin panel is explained in [Settings, tables and scheduled tasks](data.md), how to write to a customer, in [Notifications and bots](notifications.md).
+The example is reviews: a customer writes a review in the account area, the administrator publishes or rejects it, the customer learns the decision and its reason, visitors see only what is published.
+
+How to create a table, a form and a list in the admin panel is explained in [Settings, tables and scheduled tasks](data.md), how to write to a customer, in [Notifications and bots](notifications.md).
 
 The core has the states of a record, the buttons "Publish", "Reject" and "Withdraw", the field for the reason and the notification of the author. Your module has the record itself, its pages and the texts.
 
@@ -692,7 +694,7 @@ final class ReviewTest extends SchemaTestCase
 
 ## Act on a decision in another module
 
-Suppose a loyalty module gives the author bonuses for a published review. After each decision the core sends the `AdzerCMS\Core\Moderation\Decided` event. Listen to it like to any Symfony event, with a method marked `#[AsEventListener]`. `$event->subject` is the record with its new state. The event comes for the records of all modules, so first check that `subject` is a `Review` and that its `getDecision()` returns `Decision::Published`.
+Another module can learn about the decision too, for example to give the author bonuses for a published review. After each decision the core sends the `AdzerCMS\Core\Moderation\Decided` event. Listen to it like to any Symfony event, with a method marked `#[AsEventListener]`. `$event->subject` is the record with its new state. The event comes for the records of all modules, so first check that `subject` is a `Review` and that its `getDecision()` returns `Decision::Published`.
 
 The bonuses are saved in one transaction with the decision. If your method throws an exception, the review stays as it was and nobody writes to the author.
 

@@ -2,9 +2,9 @@
 
 English | [Русский](services.ru.md)
 
-This guide is for developers whose site needs a service that AdzerCMS has no module for: a company that sends SMS, a captcha, an analytics counter, a PDF converter. You will write a module for such a service. The administrator will enter the keys of the service in the settings, and the site will start to use it.
+Instructions for connecting a service that AdzerCMS has no module for: an SMS company, a captcha, an analytics counter, a PDF converter. You need to know PHP and Symfony and have [the first module](../module-development.md): how to create a module, add texts and run tests isn't repeated here.
 
-First look through the "Extensions" section of the admin panel: the module you need may already exist. If you haven't written a single module yet, start with [the first module](../module-development.md#your-first-module). It explains how to create a module, add texts and run tests, and this guide doesn't repeat that.
+First look through the "Extensions" section of the admin panel: the module you need may already exist.
 
 ## Find your service
 
@@ -24,17 +24,17 @@ The site talks to all services of one kind in the same way. When the owner repla
 | [delivers push notifications](mobile-app.md#connect-another-push-service) | [`PushDelivery`](../../packages/mobile/src/PushDelivery.php) | `PushKind::Delivery` | `PUSH_MODULE` | [`expo`](../../packages/expo/src) |
 | [tells open pages about changes](realtime.md#connect-another-real-time-server) | [`RealtimeHub`](../../packages/realtime/src/RealtimeHub.php) | `HubKind::Hub` | `HUB_MODULE` | [`centrifugo`](../../packages/centrifugo/src) |
 
-The last five interfaces belong to the `payments`, `invoices`, `organizations`, `mobile` and `realtime` modules, so add the package of that module to `require` of yours. `AcquiringService`, `BankService` and `PushDelivery` take the fields for the keys from `settingFields()`, as [the first module](../module-development.md#4-add-a-setting) does. The name of such a field consists of the kind, the module and the field itself, for example `payment.yookassa.shop_id`.
+The last five interfaces belong to the `payments`, `invoices`, `organizations`, `mobile` and `realtime` modules, so add the package of that module to `require` of yours. `AcquiringService`, `BankService` and `PushDelivery` take the fields for the keys from `settingFields()`, as [the first module](../module-development.md#add-a-setting) does. The name of such a field consists of the kind, the module and the field itself, for example `payment.yookassa.shop_id`.
 
 Your service may be of none of these kinds, for example a CRM that must receive every order. Then write a usual module, like `Hours`, and call the service from it. The page shouldn't make people wait for the answer of the service: see [Data from an outside service](page-elements.md#data-from-an-outside-service).
 
 ## Send SMS through another company
 
-Suppose your company has a contract with the SMS company Pigeon. Pigeon, its addresses and its answers are made up for this example. Take the real ones from the documentation of your service.
+The example is Pigeon, a made-up SMS company. Take the real addresses and answers from the documentation of your service.
 
 ### 1. Create a module
 
-Create the `acme/pigeon` module from the template, as in [the first module](../module-development.md#1-create-a-module-from-the-template). Name it `Pigeon SMS`. The template creates a module that adds a feature to the site, so state in two places that this one sends SMS.
+Create the `acme/pigeon` module from the template, as in [the first module](../module-development.md#create-the-module). Name it `Pigeon SMS`. The template creates a module that adds a feature to the site, so state in two places that this one sends SMS.
 
 In `modules/pigeon/src/PigeonBundle.php` change what `kind()` returns:
 
@@ -229,11 +229,11 @@ final class PigeonGatewayTest extends TestCase
 }
 ```
 
-Tell the site about the tests of the new module, [as you did for the first one](../module-development.md#9-write-a-test), and run `vendor/bin/adzercms-check`. It names the packages to add to `require` of the module: `symfony/http-client-contracts` and `symfony/translation`.
+Tell the site about the tests of the new module, [as you did for the first one](../module-development.md#write-a-test), and run `vendor/bin/adzercms-check`. It names the packages to add to `require` of the module: `symfony/http-client-contracts` and `symfony/translation`.
 
 ## Add a captcha
 
-Suppose robots sign up on your site and send requests, and you want to stop them with Google reCAPTCHA. The captcha will appear in all forms open to everyone: sign-up, password recovery, requests, orders in the shop.
+The example is Google reCAPTCHA, it keeps robots from signing up and sending requests. The captcha will appear in all forms open to everyone: sign-up, password recovery, requests, orders in the shop.
 
 Create the `acme/recaptcha` module. Its `kind()` returns `CoreKind::Captcha`, `provide` contains `adzercms/captcha-implementation`, and the class is in `modules/recaptcha/src/RecaptchaService.php`:
 
@@ -320,7 +320,7 @@ Add the package, write `CAPTCHA_MODULES=Recaptcha` in `.env` and enter the keys 
 
 ## Count visits
 
-Suppose you want to see in GoatCounter how many people visit the site. Create the `acme/goatcounter` module. Its `kind()` returns `CoreKind::Analytics`, `provide` contains `adzercms/analytics-implementation`, and the class is in `modules/goatcounter/src/GoatCounter.php`:
+The example is the GoatCounter counter. Create the `acme/goatcounter` module. Its `kind()` returns `CoreKind::Analytics`, `provide` contains `adzercms/analytics-implementation`, and the class is in `modules/goatcounter/src/GoatCounter.php`:
 
 ```php
 <?php
@@ -413,7 +413,7 @@ A complete example is [the report of Yandex Metrica](../../packages/yandex-metri
 
 ## Create PDF files another way
 
-Invoices and [documents of other modules](pdf.md) are turned into PDF by the `dompdf` module. Suppose your documents use flexbox and grid, which Dompdf doesn't support, and WeasyPrint does. Create the `acme/weasyprint` module. Its `kind()` returns `CoreKind::Pdf`, `provide` contains `adzercms/pdf-implementation`, and the class is in `modules/weasyprint/src/WeasyPrint.php`:
+Invoices and [documents of other modules](pdf.md) are turned into PDF by the `dompdf` module. Dompdf doesn't support flexbox and grid, and WeasyPrint does. Create the `acme/weasyprint` module. Its `kind()` returns `CoreKind::Pdf`, `provide` contains `adzercms/pdf-implementation`, and the class is in `modules/weasyprint/src/WeasyPrint.php`:
 
 ```php
 <?php
@@ -444,7 +444,7 @@ Install WeasyPrint on the server and write `PDF_MODULE=Weasyprint` in `.env` ins
 
 ## Let other developers connect services to your module
 
-Suppose the `Hours` module shows public holidays, and sites in different countries take them from different calendars. You don't have to write all of them yourself. Describe what a calendar must be able to do, and anyone will be able to write a module for theirs, the way you wrote one for Pigeon.
+The example: the `Hours` module shows public holidays, and sites in different countries take them from different calendars. Describe what a calendar must be able to do, and anyone will be able to write a module for theirs.
 
 Describe the new kind of modules in `modules/hours/src/HolidayKind.php`:
 
@@ -552,4 +552,4 @@ final readonly class HolidayCalendars
 - `Switchable` gives a calendar the `credentials()` method. The site draws its fields and the switch by itself, as it did for Pigeon
 - `Switches::first()` returns the first module that is switched on together with its filled-in fields, or `null` if there is none. `Switches::enabled()` returns all of them
 
-The author of a calendar adds `acme/hours` to `require`, returns `HolidayKind::Calendar` from `kind()` and implements `HolidayCalendar`. When you change this interface later, [other people's modules may break](../module-development.md#compatibility).
+The author of a calendar adds `acme/hours` to `require`, returns `HolidayKind::Calendar` from `kind()` and implements `HolidayCalendar`. When you change this interface later, [other people's modules may break](../module-development.md#dependencies).

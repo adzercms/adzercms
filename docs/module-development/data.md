@@ -2,9 +2,9 @@
 
 English | [Русский](data.ru.md)
 
-This guide is for developers of modules that keep data of their own. You will add settings of different types, create a table in the database with a list in the admin panel, run code every night, and let the owner of the site insert values of your module into texts.
+Instructions for the data of a module: settings of different types, a table in the database with a list in the admin panel, a scheduled task, values of the module in texts of the site owner. You need to know PHP and Symfony and have the `Hours` module from [Pages in the admin panel and the customer account area](admin-and-account.md).
 
-The examples continue the `Hours` module from [Pages in the admin panel and the customer account area](admin-and-account.md). Add the texts for the new keys to both translation files, as in [the first module](../module-development.md#6-write-the-texts).
+Add the texts for the new keys to both translation files, as in [the first module](../module-development.md#write-the-texts).
 
 ## Choose where to keep the data
 
@@ -15,7 +15,7 @@ The examples continue the `Hours` module from [Pages in the admin panel and the 
 
 ## Add settings of other types
 
-Suppose visitors want to know whether the company is open right now. The administrator will fill in the opening and the closing time, and the site will compare them with the clock.
+The example is a mark that tells whether the company is open right now. The administrator will fill in the opening and the closing time, and the site will compare them with the clock.
 
 Add two constants, two fields and a method to `modules/hours/src/HoursSettings.php`:
 
@@ -90,7 +90,7 @@ bin/console adzercms:setting hours.open_from 10:00
 
 ### Several columns in one setting
 
-Suppose the company has three offices, each with an address and a phone. A field of the `Type::Rows` type holds them all. Add the field to `settingFields()` as `$this->officesField()` and write two methods in the same class:
+One field of the `Type::Rows` type holds the addresses and the phones of several offices. Add the field to `settingFields()` as `$this->officesField()` and write two methods in the same class:
 
 ```php
 /** @return list<array<string, string>> */
@@ -709,7 +709,7 @@ Add [the test of migrations](../module-development.md#tests) to the test suite t
 
 ## Show who changed a record
 
-Suppose two administrators run the site, and one of them wants to know who shortened a day. The site has a Journal section in the admin panel: every row tells the date, the administrator, the record, the field and its value before and after the edit. Your records get there when you mark their entity:
+The "Journal" section of the admin panel shows which administrator has shortened a day: every row tells the date, the administrator, the record, the field and its value before and after the edit. Your records get there when you mark their entity:
 
 ```php
 use AdzerCMS\Contracts\Journal\Journaled;
@@ -735,7 +735,7 @@ The site writes to the journal when Doctrine saves the entity. A query such as `
 
 ## Change a table later
 
-Suppose the administrator also wants to write down why the day is short. Add a property to the entity:
+To let the administrator write down why the day is short, add a property to the entity:
 
 ```php
 #[ORM\Column(length: 255, nullable: true)]
@@ -769,7 +769,7 @@ foreach ($this->platform->getAlterTableSQL($this->sm->createComparator()->compar
 
 ## Translate the texts of a record
 
-Suppose the site also opens in English at an address of its own from [`SITE_ZONES`](../installation.md#extra-settings). The administrator should be able to type the note of a short day in English, and visitors of the English address should see that text.
+If the site also opens in English at an address of its own from [`SITE_ZONES`](../installation.md#extra-settings), the administrator types the note of a short day in English too.
 
 Name the texts to translate in the entity. `TranslatedRecord` and `TranslatedTexts` are in `AdzerCMS\Core\Site`:
 

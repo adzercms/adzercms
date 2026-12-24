@@ -2,9 +2,11 @@
 
 English | [Русский](page-elements.ru.md)
 
-This guide is for developers of modules who already have a page. It shows how to print dates and prices, accept a file, mark a state with a color, add your own styles and a map from another site. Done this way, the page speaks the language of the reader and keeps the look of the site, even when the owner picks another theme or a customer turns on the dark one.
+Instructions for dates, prices, files, states, styles and a map on a page of a module. You need to know PHP and Symfony and have the `Hours` module from [Pages in the admin panel and the customer account area](admin-and-account.md).
 
-The examples add details to the `Hours` module from [Pages in the admin panel and the customer account area](admin-and-account.md). Add the texts for the new keys to both translation files, as in [the first module](../module-development.md#6-write-the-texts), and run `vendor/bin/adzercms-check` at the end: it names the packages you need to add to `require` of the module.
+Done this way, the page speaks the language of the reader and keeps the look of the site, even when the owner picks another theme or a customer turns on the dark one.
+
+Add the texts for the new keys to both translation files, as in [the first module](../module-development.md#write-the-texts), and run `vendor/bin/adzercms-check` at the end: it names the packages you need to add to `require` of the module.
 
 ## Dates
 
@@ -85,7 +87,7 @@ return new Refusal(t('hours.refusal.empty'), DayOffController::PAGE);
 
 ## Files
 
-Suppose the administrator wants to attach a PDF notice about the holidays, and visitors download it from the site. Add a form to the `page` block of `modules/hours/templates/admin/hours.html.twig`:
+To let the administrator attach a PDF notice about the holidays and visitors download it from the site, add a form to the `page` block of `modules/hours/templates/admin/hours.html.twig`:
 
 ```twig
 <form method="post" action="{{ path('hours_admin_notice') }}" enctype="multipart/form-data">
@@ -250,7 +252,7 @@ Put your own script into `public/` and connect it the same way as the styles:
 
 The site forbids the browser to run scripts written right in a page and to load anything from other sites. If someone manages to insert their code into a page, it won't work. That's why `onclick="…"` doesn't work either, and a script inside a page needs a permission: `<script nonce="{{ script_nonce() }}">`.
 
-Suppose visitors need a map with the way to your office. Add it to `modules/hours/templates/page.html.twig`:
+Add a map with the way to the office to `modules/hours/templates/page.html.twig`:
 
 ```twig
 <iframe class="hours-map" src="https://yandex.ru/map-widget/v1/?ll=37.6177%2C55.7558&amp;z=16" title="{{ 'hours.map'|trans }}"></iframe>

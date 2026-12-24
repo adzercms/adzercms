@@ -2,9 +2,9 @@
 
 English | [Русский](pdf.ru.md)
 
-This guide is for module developers. You will make a page of the admin panel with a document that the administrator prints or downloads as a PDF file. Invoices, tickets, contracts and reports are made the same way.
+Instructions for documents that the administrator prints or downloads as a PDF file: invoices, tickets, contracts, reports. You need to know PHP and Symfony and have the `Hours` module from [Writing a module](../module-development.md).
 
-The example continues the `Hours` module from [Writing a module](../module-development.md). Suppose the company hangs its opening hours on the door. When the administrator adds a short day on the site, the sheet changes too, and all that's left is to print it.
+The example is a sheet with the opening hours for the door of the company. When the administrator adds a short day on the site, the sheet changes too.
 
 You write the document as a Twig template with HTML and CSS. A separate module, the converter, makes a PDF file of it. The site has one converter for all documents, and AdzerCMS offers `dompdf` for this.
 
@@ -218,7 +218,7 @@ The text inside a PDF file is compressed, so the test looks for the opening hour
 
 The converter doesn't download pictures: instead of `<img src="https://…">` the file gets the text from `alt`. Put the picture itself into `src`, as a `data:` address. The core makes such addresses.
 
-Suppose the sheet needs the logo of the company and a QR code that opens the page with the opening hours. The logo is already in the settings, on the "Branding" page. Add it to `modules/hours/templates/sheet.html.twig` above the heading, and the QR code below the table:
+Add to the sheet the logo of the company and a QR code that opens the page with the opening hours. The logo is already in the settings, on the "Branding" page. Add it to `modules/hours/templates/sheet.html.twig` above the heading, and the QR code below the table:
 
 ```twig
 {% if brand.paperLogo %}<img class="logo" src="{{ brand.paperLogo }}" alt="">{% endif %}
@@ -311,7 +311,7 @@ Dompdf applies this rule too if the sheet without its margins is narrower than 6
 
 ## Send the document by email
 
-Suppose the company has several offices, and the administrator of each one hangs the sheet on their own door. Add a "Send to administrators" button. First [name the event](notifications.md#1-name-the-event) in `HoursEvent`:
+If there are several offices, the administrator of each one needs the sheet. Add a "Send to administrators" button. First [name the event](notifications.md#1-name-the-event) in `HoursEvent`:
 
 ```php
 case Sheet = 'hours.event.sheet';
@@ -391,7 +391,7 @@ The button goes to the `actions` block of `modules/hours/templates/admin/sheet.h
 
 A customer opens a ticket or an invoice at an address with its number, such as `/cabinet/tickets/15.pdf`. Compare the owner of the record with the user who has opened the page, and throw `createNotFoundException()` for anyone else. Otherwise a customer changes 15 to 16 and reads the document of another person.
 
-A document that has been given out must not change. Suppose an invoice was issued in March, and in April the company moved. If the template takes the address from the settings, the March invoice comes out with the new address. When you issue a document, save everything that's printed in it in the record. The [invoice of the `invoices` module](../../packages/invoices/src/Entity/Invoice.php) keeps the details of both sides this way.
+A document that has been given out must not change. For example, an invoice was issued in March, and in April the company moved. If the template takes the address from the settings, the March invoice comes out with the new address. When you issue a document, save everything that's printed in it in the record. The [invoice of the `invoices` module](../../packages/invoices/src/Entity/Invoice.php) keeps the details of both sides this way.
 
 ## If the module can work without PDF
 

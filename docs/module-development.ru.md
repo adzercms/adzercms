@@ -2,273 +2,282 @@
 
 [English](module-development.md) | Русский
 
-Если на сайте не хватает функции, её можно добавить своим модулем, а код AdzerCMS не трогать. Это руководство для разработчика, который знает PHP и Symfony. Пройдите первый раздел по шагам, и у вас будет работающий модуль: администратор впишет в настройках часы работы компании, а посетители увидят их на странице сайта.
+Инструкция по созданию модуля — своей функции для сайта на AdzerCMS. Нужны знание PHP и Symfony и [сайт на своём компьютере](installation.ru.md#сайт-на-своём-компьютере).
+
+Пример — модуль с часами работы компании: администратор вписывает их в настройках, посетители видят на странице сайта. Команды запускайте в каталоге сайта.
 
-## Первый модуль
+## Создать модуль
 
-Понадобится сайт AdzerCMS на вашем компьютере. Если сайта ещё нет, [установите его](installation.ru.md#сайт-на-своём-компьютере). Все команды запускайте в каталоге сайта.
+1. Создайте модуль из шаблона:
 
-### 1. Создайте модуль из шаблона
+   ```sh
+   composer create-project adzercms/module-skeleton modules/hours --stability=dev --no-install
+   ```
 
-```sh
-composer create-project adzercms/module-skeleton modules/hours --stability=dev --no-install
-```
+   Ответьте на вопросы:
 
-Команда задаст несколько вопросов. Ответьте так:
+   - `Package name`: `acme/hours`, ваша компания и имя модуля
+   - `Namespace`: нажмите Enter
+   - `Bundle class`: нажмите Enter
+   - `Module title, in English`: `Opening hours`
+   - `Module title, in Russian`: `Часы работы`
+   - `What the module does, in English`: `Shows the opening hours on a page of the site`
+   - `What the module does, in Russian`: `Показывает часы работы на странице сайта`
 
-- `Package name` — `acme/hours`. Это имя пакета Composer: до косой черты стоит ваша компания, после неё — модуль
-- `Namespace` и `Bundle class` — нажмите Enter, чтобы согласиться на `Acme\Hours` и `HoursBundle`
-- `Module title, in English` — `Opening hours`, `Module title, in Russian` — `Часы работы`. Название администратор увидит в настройках
-- `What the module does, in English` — `Shows the opening hours on a page of the site`, `What the module does, in Russian` — `Показывает часы работы на странице сайта`. Этот текст администратор увидит в списке расширений
+   Если ошиблись, удалите `modules/hours` и создайте модуль ещё раз.
 
-В каталоге `modules/hours` появится модуль, который уже работает, но пока ничего не делает. Если вы прервали вопросы, запустите в этом каталоге `php setup.php`, и команда задаст их снова.
+2. Установите модуль и включите его:
 
-### 2. Подключите модуль
+   ```sh
+   composer require acme/hours:@dev
+   echo 'MODULES=Hours' >> .env
+   ```
+
+   `Hours` — класс бандла без слова `Bundle`. Если в `.env` уже есть список `MODULES`, допишите имя в него через запятую.
 
-Composer найдёт пакет в каталоге `modules/` вашего сайта:
+3. Запустите сайт в режиме разработки:
 
-```sh
-composer require acme/hours:@dev
-```
+   ```sh
+   APP_ENV=dev vendor/bin/adzercms-serve 127.0.0.1:8080
+   ```
 
-Затем допишите модуль в список `MODULES` в файле `.env`. Имя модуля — это класс его бандла без слова `Bundle`:
+4. Откройте `http://127.0.0.1:8080/admin`, войдите и перейдите в «Расширения». Ваш модуль — в конце списка, его состояние — «Активен».
 
-```dotenv
-MODULES=Hours
-```
+В режиме разработки правка кода видна сразу после обновления страницы, а ошибка показана с местом в коде. Без `APP_ENV=dev` сайт работает из сборки и получает правки только при [следующей](maintenance.ru.md#изменить-сайт), поэтому на сервере с посетителями модуль не правьте.
 
-### 3. Запустите сайт в режиме разработки
+## Написать тексты
 
-```sh
-APP_ENV=dev vendor/bin/adzercms-serve 127.0.0.1:8080
-```
+Сайт говорит на русском и английском, поэтому в коде стоят только ключи текстов, а сами тексты лежат в файлах перевода.
 
-Откройте `http://127.0.0.1:8080/admin` и войдите. В разделе «Расширения» ваш модуль стоит в конце списка, его состояние — «Активен».
+1. Создайте `modules/hours/translations/messages+intl-icu.en.xlf`:
 
-В режиме разработки вы меняете файл, обновляете страницу и сразу видите результат. Если в коде ошибка, страница покажет, в каком месте. Без `APP_ENV=dev` сайт работает из готовой сборки: новые страницы и тексты не появятся до [следующей сборки](maintenance.ru.md#изменить-сайт), а если вы изменили конструктор класса, страницы с этим классом сломаются. Поэтому не правьте модуль прямо на сайте, который открыт посетителям.
+   ```xml
+   <?xml version="1.0" encoding="utf-8"?>
+   <xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="en">
+     <file id="messages.en">
+       <unit id="hours.setting.lines">
+         <segment>
+           <source>hours.setting.lines</source>
+           <target>Opening hours, each day on a new line</target>
+         </segment>
+       </unit>
+       <unit id="hours.title">
+         <segment>
+           <source>hours.title</source>
+           <target>Opening hours</target>
+         </segment>
+       </unit>
+     </file>
+   </xliff>
+   ```
 
-### 4. Добавьте настройку
+2. Создайте `modules/hours/translations/messages+intl-icu.ru.xlf` с теми же ключами:
 
-Создайте файл `modules/hours/src/HoursSettings.php`:
+   ```xml
+   <?xml version="1.0" encoding="utf-8"?>
+   <xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="ru">
+     <file id="messages.ru">
+       <unit id="hours.setting.lines">
+         <segment>
+           <source>hours.setting.lines</source>
+           <target>Часы работы, каждый день с новой строки</target>
+         </segment>
+       </unit>
+       <unit id="hours.title">
+         <segment>
+           <source>hours.title</source>
+           <target>Часы работы</target>
+         </segment>
+       </unit>
+     </file>
+   </xliff>
+   ```
 
-```php
-<?php
+Начинайте ключи с имени модуля: они общие для всех модулей сайта.
 
-declare(strict_types=1);
+## Добавить настройку
 
-namespace Acme\Hours;
+1. Создайте `modules/hours/src/HoursSettings.php`:
 
-use AdzerCMS\Contracts\Setting\Field;
-use AdzerCMS\Contracts\Setting\Owner;
-use AdzerCMS\Contracts\Setting\Type;
-use AdzerCMS\Core\Setting\Settings;
+   ```php
+   <?php
 
-use function Symfony\Component\Translation\t;
+   declare(strict_types=1);
 
-final readonly class HoursSettings implements Owner
-{
-    private const LINES = 'hours.lines';
+   namespace Acme\Hours;
 
-    public function __construct(private Settings $settings)
-    {
-    }
+   use AdzerCMS\Contracts\Setting\Field;
+   use AdzerCMS\Contracts\Setting\Owner;
+   use AdzerCMS\Contracts\Setting\Type;
+   use AdzerCMS\Core\Setting\Settings;
 
-    public function settingFields(): array
-    {
-        return [new Field(self::LINES, t('hours.setting.lines'), Type::Lines)];
-    }
+   use function Symfony\Component\Translation\t;
 
-    /** @return list<string> */
-    public function lines(): array
-    {
-        return $this->settings->lines(self::LINES);
-    }
-}
-```
+   final readonly class HoursSettings implements Owner
+   {
+       private const LINES = 'hours.lines';
 
-- `settingFields()` перечисляет поля модуля. Сайт найдёт этот класс по интерфейсу `Owner` и сам нарисует поля в админке
-- `hours.lines` — имя настройки. Оно должно начинаться с имени модуля строчными буквами и точки, иначе вместо раздела настроек откроется ошибка
-- `Type::Lines` — поле из нескольких строк. `Settings::lines()` возвращает эти строки списком
-- `hours.setting.lines` — ключ перевода. Сам текст вы напишете на шаге 6
+       public function __construct(private Settings $settings)
+       {
+       }
 
-Регистрировать класс не нужно. Бандл из шаблона делает сервисом каждый класс из `src/`, кроме классов из `src/Entity/`.
+       public function settingFields(): array
+       {
+           return [new Field(self::LINES, t('hours.setting.lines'), Type::Lines)];
+       }
 
-### 5. Добавьте страницу
+       /** @return list<string> */
+       public function lines(): array
+       {
+           return $this->settings->lines(self::LINES);
+       }
+   }
+   ```
 
-Создайте контроллер `modules/hours/src/Controller/HoursController.php`:
+   Имя настройки `hours.lines` начинается с имени модуля строчными буквами и точки, иначе вместо настроек откроется ошибка.
 
-```php
-<?php
+2. Откройте в админке «Настройки». В группе «Модули» появился пункт «Часы работы».
+3. Впишите `Пн–пт 10:00–20:00` и `Сб 11:00–18:00`, каждый день с новой строки, и сохраните.
 
-declare(strict_types=1);
+Регистрировать классы из `src/` не нужно. Этот класс сайт находит по интерфейсу `Owner` и сам рисует поле. Поля для числа, пароля, выбора из списка и другие описаны на странице [«Настройки, таблицы и задания по расписанию»](module-development/data.ru.md).
 
-namespace Acme\Hours\Controller;
-
-use Acme\Hours\HoursSettings;
-use AdzerCMS\Core\Site\Hosts;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
+## Добавить страницу
 
-final class HoursController extends AbstractController
-{
-    public const PAGE = 'hours';
+1. Создайте контроллер `modules/hours/src/Controller/HoursController.php`:
 
-    #[Route('/hours', name: self::PAGE, defaults: [Hosts::ROLE => Hosts::SITE], methods: ['GET'])]
-    public function page(HoursSettings $settings): Response
-    {
-        return $this->render('@Hours/page.html.twig', ['hours' => $settings]);
-    }
-}
-```
-
-`Hosts::SITE` означает, что это страница публичного сайта. Если личный кабинет открывается на другом домене, страница откроется только на домене сайта.
-
-Создайте шаблон `modules/hours/templates/page.html.twig`:
-
-```twig
-{% extends '@Design/layout.html.twig' %}
-
-{% block title %}{{ 'hours.title'|trans }}{% endblock %}
-
-{% block page %}
-{% embed '@Theme/_section.html.twig' with {heading: 'hours.title'|trans, level: 1} %}
-    {% block content %}
-        <ul>
-            {% for line in hours.lines %}<li>{{ line }}</li>{% endfor %}
-        </ul>
-    {% endblock %}
-{% endembed %}
-{% endblock %}
-```
+   ```php
+   <?php
 
-Шапку, меню и подвал страницы рисует `@Design/layout.html.twig`, раздел с заголовком — `@Theme/_section.html.twig`. Когда владелец сайта выберет другую тему, ваша страница изменится вместе с остальным сайтом. `@Hours` — это каталог `templates/` вашего модуля.
+   declare(strict_types=1);
 
-### 6. Напишите тексты
+   namespace Acme\Hours\Controller;
 
-Посетитель видит сайт на русском или на английском, поэтому в коде стоят только ключи, а сами тексты лежат в файлах перевода. Создайте файл `modules/hours/translations/messages+intl-icu.en.xlf`:
+   use Acme\Hours\HoursSettings;
+   use AdzerCMS\Core\Site\Hosts;
+   use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+   use Symfony\Component\HttpFoundation\Response;
+   use Symfony\Component\Routing\Attribute\Route;
 
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="en">
-  <file id="messages.en">
-    <unit id="hours.setting.lines">
-      <segment>
-        <source>hours.setting.lines</source>
-        <target>Opening hours, each day on a new line</target>
-      </segment>
-    </unit>
-    <unit id="hours.title">
-      <segment>
-        <source>hours.title</source>
-        <target>Opening hours</target>
-      </segment>
-    </unit>
-  </file>
-</xliff>
-```
+   final class HoursController extends AbstractController
+   {
+       public const PAGE = 'hours';
 
-Скопируйте его в `messages+intl-icu.ru.xlf`. В копии замените `trgLang="en"` на `trgLang="ru"`, `messages.en` на `messages.ru`, а тексты внутри `<target>` переведите: «Часы работы, каждый день с новой строки» и «Часы работы». Ключи в обоих файлах должны совпадать.
+       #[Route('/hours', name: self::PAGE, defaults: [Hosts::ROLE => Hosts::SITE], methods: ['GET'])]
+       public function page(HoursSettings $settings): Response
+       {
+           return $this->render('@Hours/page.html.twig', ['hours' => $settings]);
+       }
+   }
+   ```
 
-### 7. Добавьте ссылку в меню
+   `Hosts::SITE` отмечает страницу публичного сайта: если личный кабинет на другом домене, там она не откроется.
 
-Создайте файл `modules/hours/src/HoursLink.php`:
+2. Создайте шаблон `modules/hours/templates/page.html.twig`:
 
-```php
-<?php
+   ```twig
+   {% extends '@Design/layout.html.twig' %}
 
-declare(strict_types=1);
+   {% block title %}{{ 'hours.title'|trans }}{% endblock %}
 
-namespace Acme\Hours;
+   {% block page %}
+   {% embed '@Theme/_section.html.twig' with {heading: 'hours.title'|trans, level: 1} %}
+       {% block content %}
+           <ul>
+               {% for line in hours.lines %}<li>{{ line }}</li>{% endfor %}
+           </ul>
+       {% endblock %}
+   {% endembed %}
+   {% endblock %}
+   ```
 
-use Acme\Hours\Controller\HoursController;
-use AdzerCMS\Contracts\Ui\MenuItem;
-use AdzerCMS\Contracts\Ui\SiteSections;
+   Шапку, меню и подвал рисует `@Design/layout.html.twig`, раздел с заголовком — `@Theme/_section.html.twig`. С другой темой ваша страница изменится вместе со всем сайтом.
 
-use function Symfony\Component\Translation\t;
+3. Откройте `http://127.0.0.1:8080/hours`. На странице — обе строки из настроек.
 
-final readonly class HoursLink implements SiteSections
-{
-    public function __construct(private HoursSettings $settings)
-    {
-    }
+## Добавить ссылку в меню
 
-    public function sections(): array
-    {
-        return [] === $this->settings->lines() ? [] : [new MenuItem(HoursController::PAGE, t('hours.title'), 500)];
-    }
-}
-```
+1. Создайте `modules/hours/src/HoursLink.php`:
 
-`500` — вес ссылки: чем он меньше, тем раньше ссылка стоит в меню. Пока часы работы не заполнены, метод не возвращает ни одной ссылки, и посетитель не попадёт на пустую страницу.
+   ```php
+   <?php
 
-Теперь проверьте модуль. Откройте в админке «Настройки» и в группе «Модули» выберите «Часы работы». Впишите две строки, `Пн–пт 10:00–20:00` и `Сб 11:00–18:00`, и сохраните. В меню сайта появится ссылка «Часы работы», а страница `http://127.0.0.1:8080/hours` покажет обе строки.
+   declare(strict_types=1);
 
-### 8. Укажите зависимости
+   namespace Acme\Hours;
 
-Код использует пакеты, которых ещё нет в `composer.json` модуля. Их найдёт проверка сайта:
+   use Acme\Hours\Controller\HoursController;
+   use AdzerCMS\Contracts\Ui\MenuItem;
+   use AdzerCMS\Contracts\Ui\SiteSections;
 
-```sh
-vendor/bin/adzercms-check
-```
+   use function Symfony\Component\Translation\t;
 
-В выводе проверки такие пакеты называются shadow dependencies. Допишите их в `require` файла `modules/hours/composer.json`:
+   final readonly class HoursLink implements SiteSections
+   {
+       public function __construct(private HoursSettings $settings)
+       {
+       }
 
-```json
-"require": {
-    "php": ">=8.4",
-    "adzercms/contracts": "^1.0",
-    "adzercms/core": "^1.0",
-    "adzercms/theme-implementation": "^1.0",
-    "symfony/dependency-injection": "7.4.*",
-    "symfony/framework-bundle": "7.4.*",
-    "symfony/http-foundation": "7.4.*",
-    "symfony/routing": "7.4.*",
-    "symfony/translation": "7.4.*"
-}
-```
+       public function sections(): array
+       {
+           return [] === $this->settings->lines() ? [] : [new MenuItem(HoursController::PAGE, t('hours.title'), 500)];
+       }
+   }
+   ```
 
-`adzercms/theme-implementation` означает «любая тема». Шаблоны проверка не читает, поэтому об этой строке она не напомнит. Без неё тесты модуля запустятся без темы, и страница в них не откроется.
+   `500` — вес: ссылки с меньшим весом стоят раньше. Пока часы работы не заполнены, ссылки нет.
 
-Передайте изменение в `composer.lock` сайта, иначе хук не пропустит коммит:
+2. Обновите страницу сайта. В меню появилась ссылка «Часы работы».
 
-```sh
-composer update acme/hours
-```
+## Указать зависимости
 
-### 9. Напишите тест
+1. Проверьте код. Пакеты, которые модуль использует, но не назвал в своём `composer.json`, проверка перечислит как shadow dependencies:
 
-Создайте файл `modules/hours/tests/HoursPageTest.php`:
+   ```sh
+   vendor/bin/adzercms-check
+   ```
 
-```php
-<?php
+2. Добавьте их в `composer.json` модуля и в `composer.lock` сайта:
 
-declare(strict_types=1);
+   ```sh
+   composer require --working-dir=modules/hours --no-update 'adzercms/core:^1.0' 'adzercms/theme-implementation:^1.0' 'symfony/framework-bundle:7.4.*' 'symfony/http-foundation:7.4.*' 'symfony/routing:7.4.*' 'symfony/translation:7.4.*'
+   composer update acme/hours
+   ```
 
-namespace Acme\Hours\Tests;
+   `adzercms/theme-implementation` означает любую тему. Шаблоны проверка не читает и об этой строке не скажет.
 
-use Acme\Hours\HoursSettings;
-use AdzerCMS\Core\Setting\Settings;
-use AdzerCMS\Core\Tests\SchemaTestCase;
+3. Проверьте код ещё раз. Теперь ошибок нет.
 
-final class HoursPageTest extends SchemaTestCase
-{
-    public function testPageShowsHoursFromSettings(): void
-    {
-        [$field] = self::service(HoursSettings::class)->settingFields();
-        self::service(Settings::class)->save($field, "Mon–Fri 10:00–20:00\nSat 11:00–18:00");
+## Написать тест
 
-        $page = $this->client->request('GET', '/hours');
+1. Создайте `modules/hours/tests/HoursPageTest.php`:
 
-        self::assertResponseIsSuccessful();
-        self::assertSame(['Mon–Fri 10:00–20:00', 'Sat 11:00–18:00'], $page->filter('main li')->extract(['_text']));
-    }
-}
-```
+   ```php
+   <?php
 
-Тесты запускаются на сайте, поэтому один раз для каждого модуля расскажите о них сайту:
+   declare(strict_types=1);
 
-1. В `composer.json` сайта добавьте в `autoload-dev` пространство имён тестов:
+   namespace Acme\Hours\Tests;
+
+   use Acme\Hours\HoursSettings;
+   use AdzerCMS\Core\Setting\Settings;
+   use AdzerCMS\Core\Tests\SchemaTestCase;
+
+   final class HoursPageTest extends SchemaTestCase
+   {
+       public function testPageShowsHoursFromSettings(): void
+       {
+           [$field] = self::service(HoursSettings::class)->settingFields();
+           self::service(Settings::class)->save($field, "Mon–Fri 10:00–20:00\nSat 11:00–18:00");
+
+           $page = $this->client->request('GET', '/hours');
+
+           self::assertResponseIsSuccessful();
+           self::assertSame(['Mon–Fri 10:00–20:00', 'Sat 11:00–18:00'], $page->filter('main li')->extract(['_text']));
+       }
+   }
+   ```
+
+2. Добавьте пространство имён тестов в `autoload-dev` файла `composer.json` сайта:
 
    ```json
    "autoload-dev": {
@@ -279,7 +288,7 @@ final class HoursPageTest extends SchemaTestCase
    }
    ```
 
-2. В `phpunit.dist.xml` сайта перед `<extensions>` добавьте набор тестов. Имя набора — это имя модуля:
+3. Добавьте набор тестов в `phpunit.dist.xml` сайта перед `<extensions>`. Имя набора — это имя модуля:
 
    ```xml
    <testsuites>
@@ -289,19 +298,34 @@ final class HoursPageTest extends SchemaTestCase
    </testsuites>
    ```
 
-3. Создайте для тестов пустую базу данных и запишите её адрес в [`.env.test.local`](maintenance.ru.md#проверять-обновления-тестами). Базу сайта здесь не указывайте: перед каждым запуском тесты удаляют все таблицы.
-4. Запустите тесты:
+4. Создайте базу данных для тестов. Базу сайта им не давайте: перед каждым запуском тесты удаляют все таблицы:
+
+   ```sh
+   createdb --template=template0 --encoding=UTF8 --locale-provider=icu --icu-locale=und my-site-test
+   echo "DATABASE_URL=\"postgresql://$USER@localhost/my-site-test?host=/run/postgresql&charset=utf8\"" > .env.test.local
+   ```
+
+5. Запустите тесты:
 
    ```sh
    composer dump-autoload
    bin/phpunit --testsuite Hours
    ```
 
-### 10. Опубликуйте модуль
+   Последняя строка — `OK`.
 
-Если модуль нужен только вашему сайту, закоммитьте `modules/hours` вместе с остальными изменениями сайта. Хук проверит модуль, запустит его тесты и соберёт сайт. На сервер модуль попадёт [так же, как любое другое изменение](maintenance.ru.md#изменить-сайт).
+## Опубликовать модуль
 
-Если вы хотите поделиться модулем или продавать его, запустите [проверку модуля](#проверка-модуля), положите содержимое `modules/hours` в отдельный git-репозиторий и [разместите модуль в каталоге расширений](../packages/extensions/docs/publishing.ru.md).
+Модуль только для своего сайта коммитят вместе с сайтом. Хук проверит его, запустит тесты и соберёт сайт:
+
+```sh
+git add -A
+git commit -m 'Opening hours'
+```
+
+На сервер модуль попадёт [как любое другое изменение](maintenance.ru.md#изменить-сайт).
+
+Чтобы поделиться модулем или продавать его, положите содержимое `modules/hours` в отдельный git-репозиторий, запустите [проверку модуля](#проверка-модуля) и [разместите модуль в каталоге расширений](../packages/extensions/docs/publishing.ru.md).
 
 ## Другие задачи
 
@@ -323,44 +347,45 @@ final class HoursPageTest extends SchemaTestCase
 
 ## Что лежит в модуле
 
+Эти каталоги сайт находит сам:
+
 | Путь | Зачем нужен |
 |---|---|
-| `composer.json` | имя, описание и зависимости модуля |
+| `composer.json` | имя, описание и зависимости |
 | `src/<Имя>Bundle.php` | бандл, класс, который подключает модуль к сайту |
-| `src/Controller/` | контроллеры. Маршруты сайт берёт из атрибутов `#[Route]` |
-| `src/Entity/` | сущности Doctrine. Имена таблиц начинайте с имени модуля |
+| `src/Controller/` | контроллеры, маршруты сайт берёт из атрибутов `#[Route]` |
+| `src/Entity/` | сущности Doctrine |
 | `migrations/` | миграции, которые создают таблицы |
 | `templates/` | шаблоны Twig, в коде — `@<Имя>` |
 | `translations/` | тексты на английском и русском |
-| `public/` | стили, скрипты и картинки. Адрес файла шаблон получает функцией `asset('bundles/<имя>/<файл>')`, имя модуля в нём пишется строчными буквами |
+| `public/` | стили, скрипты и картинки. Их адрес в шаблоне — `asset('bundles/<имя>/<файл>')`, имя модуля в нём пишется строчными буквами |
 | `tests/` | тесты PHPUnit |
 
-Подключать эти каталоги не нужно: когда модуль включён, сайт находит их сам.
-
-Имена маршрутов, таблиц, настроек и ключей перевода общие для всех модулей сайта. Начинайте их с имени своего модуля, и они не совпадут с чужими.
+Имена маршрутов, таблиц, настроек и ключей перевода начинайте с имени модуля, иначе они могут совпасть с именами другого модуля.
 
 ## `composer.json` модуля
 
-Шаблон заполняет этот файл вашими ответами. Вот что сайт берёт из него:
+Шаблон заполняет эти поля вашими ответами:
 
-- `type` — всегда `adzercms-module`. По этому типу сайт отличает модули от других пакетов
-- `extra.adzercms.bundle` — класс бандла. Два модуля с одинаковым именем бандла на один сайт не поставить: сборка остановится с ошибкой
-- `extra.adzercms.title` — название модуля на английском и русском
-- `description` и `extra.adzercms.description` — что делает модуль. В первом поле текст на английском, во втором — перевод
-- `extra.adzercms.categories` — до трёх категорий, по которым модуль найдут в каталоге, например `["commerce", "marketing"]`. Все категории перечислены в [`AdzerCMS\Contracts\Module\Category`](../packages/contracts/src/Module/Category.php). Модуль без категории попадёт в «Прочее»
+- `type` — всегда `adzercms-module`, по нему сайт отличает модули от других пакетов
+- `description` и `extra.adzercms.description` — что делает модуль, на английском и на русском
+- `extra.adzercms.title` — название модуля на обоих языках
+- `extra.adzercms.bundle` — класс бандла. Два модуля с одинаковым именем класса на одном сайте не работают, даже если у них разные пространства имён
 
-Если названия или описания нет на одном из языков, `vendor/bin/adzercms-check` сообщит об ошибке.
+Перед публикацией добавьте сами до трёх категорий для каталога: `"categories": ["commerce", "marketing"]` в `extra.adzercms`. Все они перечислены в [`AdzerCMS\Contracts\Module\Category`](../packages/contracts/src/Module/Category.php). Модуль без категории попадёт в «Прочее».
 
 ### Зависимости
 
-В `require` перечислите каждый пакет и каждое расширение PHP, которые использует код модуля, даже если их уже установил другой пакет. Когда тот пакет перестанет ими пользоваться, Composer их удалит, и ваш модуль сломается.
+В `require` перечислите каждый пакет и каждое расширение PHP, которые использует код, даже если их уже установил другой пакет. Иначе модуль сломается, когда тот пакет перестанет ими пользоваться.
 
-- Если модуль работает только вместе с другим модулем, добавьте в `require` пакет того модуля. Когда администратор установит или обновит ваш модуль из админки, сайт включит оба. Если модули включают вручную, в `.env` должны быть оба имени, иначе сборка остановится
-- Если нужен любой модуль какого-то вида, добавьте в `require` этот вид. Например, странице нужна тема, но всё равно какая: `"adzercms/theme-implementation": "^1.0"`. Другие виды называются так же: `adzercms/sms-implementation`, `adzercms/pdf-implementation`
-- Если модуль умеет работать с другим пакетом, но может обойтись и без него, добавьте пакет в `suggest`
-- Если модуль нужен только тестам, добавьте его в `require-dev` своего модуля. У установленного пакета Composer этот раздел не читает, поэтому запустите на сайте ещё и `composer require --dev <пакет>`
+- Если модулю нужен другой модуль, добавьте в `require` его пакет. Установка из админки включит оба. В `.env` оба имени вписывают вручную, иначе сборка остановится
+- Если подойдёт любой модуль какого-то вида, добавьте в `require` вид: `"adzercms/theme-implementation": "^1.0"`, `"adzercms/sms-implementation": "^1.0"`, `"adzercms/pdf-implementation": "^1.0"`
+- Если модуль обойдётся и без пакета, добавьте пакет в `suggest`
+- Если модуль нужен только тестам, добавьте его пакет в `require-dev` своего модуля и запустите на сайте `composer require --dev <пакет>`: у установленного пакета Composer этот раздел не читает
 
-Проверка смотрит только на классы PHP. Если пакет нужен лишь шаблону или настройке бандла, проверка назовёт его лишним. Тогда создайте в корне модуля файл `composer-dependency-analyser.php`:
+`"adzercms/contracts": "^1.0"` защищает модуль от несовместимых изменений в интерфейсах движка: они выходят только в новой мажорной версии. Если интерфейсами вашего модуля пользуются другие модули, выпускайте несовместимые изменения так же.
+
+Если пакет нужен только шаблону или настройке бандла, проверка назовёт его лишним. Создайте в корне модуля `composer-dependency-analyser.php`:
 
 ```php
 <?php
@@ -375,16 +400,11 @@ return (new Configuration())->ignoreErrorsOnPackages(['symfony/asset'], [ErrorTy
 
 ## Тесты
 
-`bin/phpunit --testsuite Hours` включает ваш модуль, модули из его `require` и `require-dev` и по одному модулю каждого вида, который ему нужен. Остальные модули сайта выключены, поэтому вы заметите, если ваш модуль не работает без какого-то из них.
+`bin/phpunit --testsuite Hours` включает только ваш модуль, модули из его `require` и `require-dev` и по одному модулю каждого нужного ему вида. Если модулей одного вида несколько, например две темы, тесты берут тот, который указан в `.env`.
 
-Если установлено несколько модулей одного вида, например две темы, тесты возьмут ту, которая включена в `.env`.
+Классы для входа на сайт, отправки форм, ответов чужих сервисов и другие перечислены в разделе [«Написать тест»](engine-development.ru.md#написать-тест) инструкции по движку.
 
-В ядре есть готовые классы для тестов, их пространство имён — `AdzerCMS\Core\Tests`:
-
-- `SchemaTestCase` — основа для теста с базой данных. Класс создаёт таблицы и отменяет изменения каждого теста. `$this->client` открывает страницы, `self::service()` возвращает сервис, `$this->em` — менеджер сущностей Doctrine
-- `HttpAnswers` отвечает вместо внешних сервисов: передайте ответы в метод `respond()`, и код модуля получит их, а запрос никуда не уйдёт
-
-Если в модуле есть сущности, добавьте в набор тест ядра, который сравнивает их с миграциями. Он не пройдёт, если вы изменили сущность и забыли про миграцию:
+Если в модуле есть сущности, добавьте в набор тест ядра. Он не пройдёт, если вы изменили сущность и забыли про миграцию:
 
 ```xml
 <testsuite name="Hours">
@@ -393,35 +413,29 @@ return (new Configuration())->ignoreErrorsOnPackages(['symfony/asset'], [ErrorTy
 </testsuite>
 ```
 
-Если тесту нужен сервис, которого на сайте нет, например замена платёжной системы, опишите его в файле `modules/hours/tests/services.php`. Сайт читает этот файл только в тестах.
+Если тесту нужен сервис, которого на сайте нет, например замена платёжной системы, опишите его в `modules/hours/tests/services.php`. Сайт читает этот файл только в тестах.
 
 ## Проверка модуля
 
-`vendor/bin/adzercms-check` быстро проверяет код всего сайта. Перед публикацией запустите ещё и полную проверку модуля. Базу данных она берёт из `.env.test.local` и, как и тесты, удаляет в ней все таблицы:
+Перед публикацией проверьте модуль полностью. Проверка, как и тесты, удаляет все таблицы в базе из `.env.test.local`:
 
 ```sh
 bin/php vendor/bin/adzercms-module-check acme/hours
 ```
 
-Проверка идёт по списку ниже и останавливается на первой ошибке. Место ошибки названо в последней строке вывода: `module check failed: routes`.
+Если всё хорошо, последняя строка — `module check passed`. Иначе в ней назван шаг с ошибкой, например `module check failed: routes`:
 
-- `build` — сайт с модулем собирается
-- `catalogs` — у каждого ключа в коде есть текст, тексты есть на обоих языках, а в `composer.json` есть название и описание
-- `routes` — модуль не называет маршруты админки и личного кабинета напрямую. Владелец сайта может заменить и админку, и кабинет, поэтому [делайте ссылки по-другому](module-development/admin-and-account.ru.md#ссылки-на-страницы-админки-и-личного-кабинета)
-- `audit` — в пакетах, которые приходят на сайт вместе с вашим модулем, нет известных уязвимостей
-- `phpstan` — PHPStan не находит ошибок в `src/`
-- `psalm` — Psalm следит, чтобы данные из запроса не попали без проверки в SQL, в команду оболочки или в путь к файлу. В двух случаях нужен класс ядра. Простой текст возвращайте через `AdzerCMS\Core\Http\TextResponse`: тело обычного `Response` Psalm считает кодом HTML. Адрес сервера, который ввёл человек, пропускайте через `AdzerCMS\Core\Account\Hostname::host()`: метод вернёт доменное имя или IP-адрес, а для всего остального — `null`
-- `boundary` — модуль не подменяет сервисы, маршруты, команды консоли и переводы других пакетов, а его миграции меняют только его таблицы
-- `theme` — только для тем: в теме есть все шаблоны и стили, которыми пользуются страницы модулей
+- `build` — сайт с модулем не собирается
+- `catalogs` — у ключа нет текста или текст есть не на обоих языках, или в `composer.json` нет названия или описания
+- `routes` — модуль называет маршруты админки или личного кабинета. Владелец сайта может заменить и то и другое, [делайте такие ссылки по-другому](module-development/admin-and-account.ru.md#ссылки-на-страницы-админки-и-личного-кабинета)
+- `audit` — в пакете, который приходит вместе с модулем, есть известная уязвимость
+- `phpstan` — PHPStan нашёл ошибку в `src/`
+- `psalm` — данные из запроса попадают в SQL, команду оболочки, путь к файлу или HTML без проверки. Простой текст возвращайте через `AdzerCMS\Core\Http\TextResponse`: обычный `Response` Psalm считает кодом HTML. Адрес сервера, который ввёл человек, пропускайте через `AdzerCMS\Core\Account\Hostname::host()`: метод вернёт `null`, если это не доменное имя и не IP-адрес
+- `boundary` — модуль подменяет сервис, маршрут, команду консоли или перевод другого пакета, или его миграция меняет чужую таблицу
+- `theme` — в теме нет шаблона или стиля, которым пользуются страницы модулей
 
-Чтобы проверить таблицы на нескольких серверах баз данных, перечислите их адреса через пробел в переменной окружения `TEST_DATABASES`.
+Чтобы проверить миграции на нескольких серверах, перечислите адреса их баз через пробел в переменной окружения `TEST_DATABASES`.
 
-### В CI
+Если модуль лежит в своём репозитории на GitHub, та же проверка запускается на каждый push и работает с PostgreSQL, MySQL и MariaDB: в шаблоне есть `.github/workflows/ci.yml`. У неё есть ещё одна ошибка, `install`: Composer не может поставить модуль рядом с модулями движка.
 
-В шаблоне есть файл `.github/workflows/ci.yml`. Когда модуль лежит в своём репозитории на GitHub, проверка запускается на каждый push. Она ставит новый сайт со всеми модулями движка и вашим модулем и работает с PostgreSQL, MySQL и MariaDB. Если Composer не может поставить ваш модуль рядом с модулями движка, проверка заканчивается ошибкой `install`.
-
-Когда вы опубликуете версию, AdzerCMS в течение суток проверит её ещё раз. Если ошибок нет, версия получит отметку «проверен» в списке расширений каждого сайта.
-
-## Совместимость
-
-Интерфейсы для модулей лежат в пакете `adzercms/contracts`. Несовместимые изменения в них выходят только в новой мажорной версии, поэтому строка `"adzercms/contracts": "^1.0"` защищает от них ваш модуль. Если вашим модулем пользуются другие модули, соблюдайте то же правило для своих интерфейсов.
+Опубликованную версию AdzerCMS в течение суток проверит ещё раз. Если ошибок нет, версия получит отметку «проверен» в списке расширений каждого сайта.

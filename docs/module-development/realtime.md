@@ -2,9 +2,9 @@
 
 English | [Русский](realtime.ru.md)
 
-This guide is for module developers. The administrator will open the list of reviews, and a new review will appear in it a second after a customer sends it. The customer will see the decision about the review just as fast. Nobody has to reload the page, and you don't have to write JavaScript.
+Instructions for updating open pages without reloading and without JavaScript of your own. You need to know PHP and Symfony and have the module with reviews from [Check what customers send before it's published](moderation.md).
 
-The example continues the reviews from [Check what customers send before it's published](moderation.md).
+The example: the administrator has the list of reviews open, and a new review appears in it a second after a customer sends it. The customer sees the decision about the review just as fast.
 
 When a review changes, the site sends a signal to the real-time server, a separate program that keeps a connection with every open page. The server passes the signal to the browsers, and each browser requests its page again and replaces the parts you have marked. The signal carries no data, so a customer sees only what their own page shows.
 
@@ -209,7 +209,7 @@ The window with a review isn't updated while it's open. If the customer rewrites
 
 ## Change many records at once
 
-Suppose a command imports a thousand reviews and calls `flush()` after each of them. The site sends a thousand signals, and the command waits for the server every time. Do the import in one transaction, with `wrapInTransaction()` of the entity manager, and the site sends one signal when the command ends.
+If a command imports a thousand reviews and calls `flush()` after each of them, the site sends a thousand signals, and the command waits for the server every time. Do the import in one transaction, with `wrapInTransaction()` of the entity manager, and the site sends one signal when the command ends.
 
 The site notices only the changes that Doctrine makes when it saves entities. After an `UPDATE` query in SQL or DQL there is no signal, and the open pages stay the same. If people have to see the change at once, load the entities, change them and call `flush()`.
 
@@ -246,7 +246,7 @@ The templates stay as they are: without `Realtime` the browser ignores `data-liv
 
 ## Connect another real-time server
 
-Suppose your company already has a real-time server, and you don't want to run Centrifugo next to it. The server will do if it delivers a message to a chosen channel and lets a browser in by a token that the site has signed. Pusher and the servers compatible with it won't do: they want a signature for the number of each connection, and the site doesn't know this number.
+Another real-time server will do instead of Centrifugo if it delivers a message to a chosen channel and lets a browser in by a token that the site has signed. Pusher and the servers compatible with it won't do: they want a signature for the number of each connection, and the site doesn't know this number.
 
 Create a module for the server like [the module for SMS](services.md#1-create-a-module). Its `kind()` returns `HubKind::Hub`, `provide` contains `adzercms/hub-implementation`, `require` contains `adzercms/realtime`. Write the name of the module in `HUB_MODULE` instead of `Centrifugo`. The module has a class and a script, take both from the `centrifugo` module as an example: [`packages/centrifugo/src/CentrifugoHub.php`](../../packages/centrifugo/src/CentrifugoHub.php) and [`packages/centrifugo/public/client.js`](../../packages/centrifugo/public/client.js).
 

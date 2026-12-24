@@ -2,7 +2,9 @@
 
 English | [Русский](opotopo.ru.md)
 
-This guide is for module developers. You need it if your module has goods or services with prices, and the owner of the site wants to sell them on the [OPOTOPO](https://opotopo.com/en) marketplace too. You'll write one class, and every item of the module will get a listing on OPOTOPO. Once an hour the site sends the changes: a new price appears in the listing, and the listing of an item that is no longer on sale goes to the archive. If you need it faster, see [If an hour is too long to wait](#if-an-hour-is-too-long-to-wait).
+Instructions for selling the goods and services of a module on the [OPOTOPO](https://opotopo.com/en) marketplace. You need to know PHP and Symfony and have a module that has items with prices.
+
+You'll write one class, and every item of the module will get a listing on OPOTOPO. Once an hour the site sends the changes: a new price appears in the listing, and the listing of an item that is no longer on sale goes to the archive. If you need it faster, see [If an hour is too long to wait](#if-an-hour-is-too-long-to-wait).
 
 People order and pay on OPOTOPO, and the seller handles the orders there. If your module has to know about the orders too, see [If the module has to know about orders](#if-the-module-has-to-know-about-orders).
 
@@ -270,7 +272,7 @@ A ready example is [`packages/extensions/src/ExtensionsListings.php`](../../pack
 
 ## If an hour is too long to wait
 
-Say somebody has rented the only hammer drill in the shop. You mark it as unavailable, but the site sends the changes once an hour, and buyers on OPOTOPO can still order the drill. Your module can tell the site which tool has changed, then the change goes out within a minute.
+The site sends the changes once an hour. If somebody has rented the only hammer drill, buyers on OPOTOPO can still order it until the next hour. Your module can tell the site which tool has changed, then the change goes out within a minute.
 
 1. Add a line to `require` in `modules/rent/composer.json` and run `composer update acme/rent`:
 
@@ -316,7 +318,7 @@ The products of the `shop` module already go this way. If your module changes th
 
 ## If the module has to know about orders
 
-Say the module counts how many items are left, and an item sold on OPOTOPO has to come off that number. Write a class that implements [`OrderListener`](../../packages/opotopo/src/Order/OrderListener.php). The site calls its methods as soon as something happens on OPOTOPO:
+If the module counts how many items are left, an item sold on OPOTOPO has to come off that number. Write a class that implements [`OrderListener`](../../packages/opotopo/src/Order/OrderListener.php). The site calls its methods as soon as something happens on OPOTOPO:
 
 - `changed()` is called when a buyer pays for an order, after every change of its status and after a purchase is returned. The method gets the order. Its `status` is `PENDING` while the seller hasn't handed the goods over, `RECEIVED` once the buyer has them, and `CANCELLED` if the order is cancelled. `items` lists the goods: `sku` is the one the module gave in `records()`, `quantity` is how many the buyer took, `returnedQuantity` is how many the buyer has given back, `id` is the number of the purchase. If the whole purchase is returned, `revokedAt` holds the time
 - `fulfillment()` is called when a buyer has returned a purchase: OPOTOPO tells the site only the number of the purchase. Find the order it is in and return the `id` of this order, the site calls `changed()` with it. If the purchase isn't yours, return `null`
@@ -327,7 +329,7 @@ The key of the administrator needs two more permissions, "Orders and sales" and 
 
 If the site was down when an order came, your class gets the order within an hour after the site is up again. To get it at once, run `bin/console adzercms:opotopo-events`.
 
-Say an order has a page in the admin panel of your module, and the administrator would rather hand the goods over right there than in the OPOTOPO account. Take the [`Fulfillments`](../../packages/opotopo/src/Order/Fulfillments.php) service through the constructor and call `fragment()` with the `id` of the order. The method returns an array: `template` is the template, `context` is the data for it. Pass this array to the page as `opotopo` and include the template:
+To let the administrator hand the goods over on the page of the order in your module and not in the OPOTOPO account, take the [`Fulfillments`](../../packages/opotopo/src/Order/Fulfillments.php) service through the constructor and call `fragment()` with the `id` of the order. The method returns an array: `template` is the template, `context` is the data for it. Pass this array to the page as `opotopo` and include the template:
 
 ```twig
 {% if opotopo %}{% include opotopo.template with opotopo.context only %}{% endif %}

@@ -2,11 +2,9 @@
 
 English | [Русский](mobile-app.ru.md)
 
-This guide is for module developers. You need it if the site has a mobile app or is about to get one. The app will show the opening hours from the site. When the administrator adds a short day, everyone who has the app will get a notification on the phone.
+Instructions for the data of the site in its mobile app and for push notifications. You need to know PHP and Symfony and have the `Hours` module with the short days from [Settings, tables and scheduled tasks](data.md#keep-records-in-your-own-table).
 
-AdzerCMS doesn't make the app itself. It gives the app the data of the site and sends the notifications, and the screens are up to the people who write the app.
-
-The example continues the short days from [Settings, tables and scheduled tasks](data.md#keep-records-in-your-own-table).
+The example: the app shows the opening hours from the site, and when the administrator adds a short day, everyone who has the app gets a notification on the phone. The people who write the app make the screens, the site gives the data and sends the notifications.
 
 ## 1. Give the data to the app
 
@@ -297,7 +295,7 @@ $this->push?->send(
 
 ## Connect another push service
 
-Suppose your app is written without Expo and gets notifications straight from Google. The app sends the site the token it has got from Google, and the `expo` module answers 422 to such a token.
+An app without Expo gets notifications straight from Google. Such an app sends the site the token it has got from Google, and the `expo` module answers 422 to such a token.
 
 Create a module for the service like [the module for SMS](services.md#1-create-a-module). Its `kind()` returns `PushKind::Delivery`, `provide` contains `adzercms/push-implementation`, `require` contains `adzercms/mobile`. Write the name of the module in `PUSH_MODULE` instead of `Expo`. The module needs one class, take [`packages/expo/src/ExpoPush.php`](../../packages/expo/src/ExpoPush.php) as an example. It implements [`PushDelivery`](../../packages/mobile/src/PushDelivery.php):
 

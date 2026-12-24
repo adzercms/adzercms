@@ -2,19 +2,19 @@
 
 English | [Русский](sign-in.ru.md)
 
-This guide is for module developers. After it people will sign in to your site with an account they already have: in a social network, on the server of their company, in a messenger. You will also learn to fill in a form with the name and the email from such an account.
+Instructions for signing in to the site with an account people already have: in a social network, on the server of their company, in a messenger. You need to know PHP and Symfony and have [the first module](../module-development.md): how to create a module, add texts and run tests isn't repeated here.
 
-Modules for Yandex ID, VK ID, Sber ID and Telegram already exist, look for them in the "Extensions" section of the admin panel. If you haven't written a single module yet, start with [the first module](../module-development.md#your-first-module). It explains how to create a module, add texts and run tests, and this guide doesn't repeat that.
+Modules for Yandex ID, VK ID, Sber ID and Telegram already exist, look for them in the "Extensions" section of the admin panel.
 
 ## Add a sign-in button
 
-Suppose the employees of a company have accounts on its [Keycloak](https://www.keycloak.org) server and open mail and documents with them. They should get into your site with the same account.
+The example is the employees of a company who sign in to the site with accounts of its [Keycloak](https://www.keycloak.org) server.
 
 Keycloak works by the OpenID Connect standard. Many other services follow it too, for example Google. For such a service take the code from this guide and change the addresses.
 
 ### 1. Create a module
 
-Create the `acme/keycloak` module from the template, as in [the first module](../module-development.md#1-create-a-module-from-the-template). Name it `Company account`. The template creates a module that adds a feature to the site, so state in two places that this one signs people in.
+Create the `acme/keycloak` module from the template, as in [the first module](../module-development.md#create-the-module). Name it `Company account`. The template creates a module that adds a feature to the site, so state in two places that this one signs people in.
 
 In `modules/keycloak/src/KeycloakBundle.php` change what `kind()` returns:
 
@@ -179,7 +179,7 @@ The button appears on the sign-in page and on the sign-up page. A person who has
 
 ### How the site finds the account
 
-Suppose Anna presses the button for the first time.
+For example, Anna presses the button for the first time.
 
 - The site has an account with Anna's email, and Keycloak has verified the email. Anna gets into this account. Next time the site recognizes her by her Keycloak account, even if the email changes
 - The site has an account with Anna's email, but Keycloak hasn't verified it. The site doesn't let Anna in and asks her to sign in with a password and connect the service in the profile
@@ -230,7 +230,7 @@ final class KeycloakLoginTest extends TestCase
 }
 ```
 
-Tell the site about the tests of the new module, [as you did for the first one](../module-development.md#9-write-a-test), and run `vendor/bin/adzercms-check`. It names the packages to add to `require` of the module: `symfony/translation` and `symfony/translation-contracts`.
+Tell the site about the tests of the new module, [as you did for the first one](../module-development.md#write-a-test), and run `vendor/bin/adzercms-check`. It names the packages to add to `require` of the module: `symfony/translation` and `symfony/translation-contracts`.
 
 ### If your service works differently
 
@@ -244,7 +244,7 @@ Tell the site about the tests of the new module, [as you did for the first one](
 
 ## Fill in a form from an account
 
-Suppose the `Hours` module has a page where a visitor books a visit and types a name and an email. Employees will press a button and get both fields filled in. They don't have to sign in to your site for that.
+The example: the `Hours` module has a page where a visitor books a visit and types a name and an email. Employees will press a button and get both fields filled in. They don't have to sign in to your site for that.
 
 Create `modules/hours/src/VisitorProfile.php`:
 
@@ -378,7 +378,7 @@ If the visitor changes their mind and presses "Cancel" at the service, `entered(
 
 ## Open the account area in a messenger
 
-Suppose customers write to the bot of your company in the MAX messenger. They will press a button in the chat, and the account area will open right there, without a password. For Telegram the [`telegram-app`](../../packages/telegram-app/docs/guide.md) module does this. For MAX you will write the `acme/max-app` module, named `Account in MAX`.
+A customer will press a button in the chat with the bot of your company, and the account area will open right there, without a password. For Telegram the [`telegram-app`](../../packages/telegram-app/docs/guide.md) module does this. For MAX you will write the `acme/max-app` module, named `Account in MAX`.
 
 When a customer presses the button, the messenger opens a page of your site and passes a line with the ID and the name of the customer. The line is signed with the token of the bot. Your module checks the signature and signs the customer in.
 
@@ -718,7 +718,7 @@ final class EntryTest extends SchemaTestCase
 
 ## Share one Telegram bot between several sites
 
-Suppose a company has a separate site in every city and one Telegram bot. A bot opens only one address, so it belongs to the main site. The customer follows the link `https://t.me/acme_bot?startapp=kazan`, Telegram opens the main site, and the main site passes the customer on to the site in Kazan.
+The example: a company has a separate site in every city and one Telegram bot. A bot opens only one address, so it belongs to the main site. The customer follows the link `https://t.me/acme_bot?startapp=kazan`, Telegram opens the main site, and the main site passes the customer on to the site in Kazan.
 
 Install [`telegram-app`](../../packages/telegram-app/docs/guide.md) on all these sites, and put the same class on each of them, for example `modules/hours/src/SharedBot.php`:
 

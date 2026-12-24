@@ -2,15 +2,15 @@
 
 English | [Русский](site-design.ru.md)
 
-This guide is for web designers and developers who know HTML, CSS and Twig. You will write a module that changes the look of the public site: the header, the footer, the fonts, the pages of other modules and the blocks the owner builds pages from. In the customer account area you will replace [the header](#keep-the-header-in-the-account-area). The rest of the account area and the admin panel keep their look, it's described [at the end](#change-the-look-of-the-admin-panel-too).
+Instructions for a design of your own for the public site: the header, the footer, the fonts, the pages of other modules and the blocks the owner builds pages from. You need to know HTML, CSS and Twig and have [the first module](../module-development.md): how to create a module, add texts and run tests isn't repeated here.
 
-Some things need no module. The owner changes the name, the logo, the main color and the text of the footer in "Settings", "Branding", and builds pages from ready-made blocks in the "Site" section. If this is enough, stop here.
+In the customer account area you will replace [the header](#keep-the-header-in-the-account-area). The rest of the account area and the admin panel keep their look, it's described [at the end](#change-the-look-of-the-admin-panel-too).
 
-If you haven't written a single module yet, look through [the first module](../module-development.md#your-first-module): it explains how to create a module, add texts and run tests.
+Some things need no module. The owner changes the name, the logo, the main color and the text of the footer in "Settings", "Branding", and builds pages from ready-made blocks in the "Site" section. If this is enough, you don't need a module.
 
 ## Create the module
 
-Create the `acme/coral` module from the template, as in [the first module](../module-development.md#1-create-a-module-from-the-template), and name it `Coral design`. The template creates a module that adds a feature to the site, so state in two places that this one is a design.
+Create the `acme/coral` module from the template, as in [the first module](../module-development.md#create-the-module), and name it `Coral design`. The template creates a module that adds a feature to the site, so state in two places that this one is a design.
 
 In `modules/coral/src/CoralBundle.php` change what `kind()` returns:
 
@@ -127,7 +127,7 @@ Put the styles into `modules/coral/public/coral.css`:
 .coral-footer .prose { max-width: none; }
 ```
 
-Open the site in [development mode](../module-development.md#3-start-the-site-in-development-mode). Every public page has got the coral header: the home page, the shop, the opening hours and even the "Page not found" page. You didn't change their templates, because each of them takes the header from the design.
+Open the site in [development mode](../module-development.md#create-the-module). Every public page has got the coral header: the home page, the shop, the opening hours and even the "Page not found" page. You didn't change their templates, because each of them takes the header from the design.
 
 The styles of a page follow a few variables, and the design sets them:
 
@@ -185,7 +185,7 @@ The admin panel keeps the header of the theme. So does the account area when [`S
 
 ## Change a page of another module
 
-Suppose the owner has added the "Advantages" block to the home page. The `pages` module draws it as cards, and you want a numbered list. Copy the path of the original template, [`packages/pages/templates/blocks/advantages.html.twig`](../../packages/pages/templates/blocks/advantages.html.twig), into `templates/bundles/` of your module, after the name of the bundle. You get `modules/coral/templates/bundles/PagesBundle/blocks/advantages.html.twig`:
+The example is the "Advantages" block on the home page. The `pages` module draws it as cards, and you want a numbered list. Copy the path of the original template, [`packages/pages/templates/blocks/advantages.html.twig`](../../packages/pages/templates/blocks/advantages.html.twig), into `templates/bundles/` of your module, after the name of the bundle. You get `modules/coral/templates/bundles/PagesBundle/blocks/advantages.html.twig`:
 
 ```twig
 <section class="coral-steps" id="{{ id }}">
@@ -220,7 +220,7 @@ A template of a block follows two more rules:
 
 ## Add a block of your own
 
-Suppose the design has a row of large figures, "14 kinds of bread, 3,400 loaves a day", and no ready-made block looks like it. Add your own, and the owner will enter the figures in the page builder. Create `modules/coral/src/Figures.php`:
+The example is a row of large figures, "14 kinds of bread, 3,400 loaves a day", there is no ready-made block for it. Add your own, and the owner will enter the figures in the page builder. Create `modules/coral/src/Figures.php`:
 
 ```php
 <?php
@@ -340,7 +340,7 @@ And the styles, `modules/coral/public/figures.css`:
 .coral-figures strong { display: block; color: var(--primary-text); font: 700 48px var(--font-display); }
 ```
 
-[Add the texts](../module-development.md#6-write-the-texts): `coral.figures.name` is `Figures`, `coral.figures.title` is `Title`, `coral.figures.list` is `Figures`, `coral.figures.number` is `Number`, `coral.figures.caption` is `Caption`. In the admin panel open "Site", choose a page and add the "Figures" block to it. If the `builder` module is on, the block is also in the page builder, among the blocks of the "Content" group.
+[Add the texts](../module-development.md#write-the-texts): `coral.figures.name` is `Figures`, `coral.figures.title` is `Title`, `coral.figures.list` is `Figures`, `coral.figures.number` is `Number`, `coral.figures.caption` is `Caption`. In the admin panel open "Site", choose a page and add the "Figures" block to it. If the `builder` module is on, the block is also in the page builder, among the blocks of the "Content" group.
 
 ## Test it
 
@@ -379,11 +379,11 @@ final class CoralTest extends SchemaTestCase
 }
 ```
 
-[Tell the site about the tests](../module-development.md#9-write-a-test) and run `bin/phpunit --testsuite Coral`. Then look at the pages with your eyes: on a wide screen, on a phone, in the dark theme and with a long menu.
+[Tell the site about the tests](../module-development.md#write-a-test) and run `bin/phpunit --testsuite Coral`. Then look at the pages with your eyes: on a wide screen, on a phone, in the dark theme and with a long menu.
 
 ## Give a page a menu of its own
 
-Suppose a page of your module describes one service, and the menu of the whole site only distracts from it. Hand the page other links in its controller, before `render()`:
+On a page about one service the menu of the whole site only distracts. Hand such a page other links in its controller, before `render()`:
 
 ```php
 SiteNav::replace($request, [
@@ -393,7 +393,7 @@ SiteNav::replace($request, [
 
 The classes are `AdzerCMS\Core\Ui\SiteNav` and `AdzerCMS\Contracts\Ui\SiteLink`. `site_menu()` returns these links on this page, so the menu changes in any design. The other pages keep the menu of the site.
 
-If the site doesn't have the `pages` module, nobody sets the order of the menu, and the links of modules stand by [their weight](../module-development.md#7-add-a-link-to-the-menu). To set another order, implement `AdzerCMS\Contracts\Ui\SiteMenu`. Its `arrange()` method gets the links of all modules and returns them in your order. The key of a link is the name of its route. If the link has parameters and an anchor, they follow the name: `shop_category?id=5#new`.
+If the site doesn't have the `pages` module, nobody sets the order of the menu, and the links of modules stand by [their weight](../module-development.md#add-a-link-to-the-menu). To set another order, implement `AdzerCMS\Contracts\Ui\SiteMenu`. Its `arrange()` method gets the links of all modules and returns them in your order. The key of a link is the name of its route. If the link has parameters and an anchor, they follow the name: `shop_category?id=5#new`.
 
 ## Draw the page from scratch
 

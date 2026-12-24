@@ -2,13 +2,11 @@
 
 English | [Русский](notifications.ru.md)
 
-This guide is for module developers. You will send customers and administrators a notification from your module, deliver notifications through a service of your choice, answer messages that people write to the bot of the company and learn what a module for another messenger consists of.
-
-The examples continue the `Hours` module from [Writing a module](../module-development.md) and use the short days from [Keep records in your own table](data.md#keep-records-in-your-own-table).
+Instructions for notifications to customers and administrators from your module, their delivery through a service of your choice, answers of a bot to messages and a module for another messenger. You need to know PHP and Symfony and have the `Hours` module with the short days from [Keep records in your own table](data.md#keep-records-in-your-own-table).
 
 ## Send a notification
 
-The administrator adds short days to the list long before they come and then forgets about them. Let the site remind the administrators the day before, at noon.
+The example is a reminder of a short day to the administrators the day before, at noon.
 
 You write one notification, and the site chooses the way for each person: a bot in a messenger, SMS or email. So first set up at least one of them, for example [mail](../installation.md#first-settings).
 
@@ -203,7 +201,7 @@ The site tries the ways in this order: bots, the ways added by modules, SMS, ema
 
 ### Tell about a record the site hasn't saved yet
 
-Suppose you give the customer a gift code for a published review. When the administrator presses "Publish", the site first calls [your listener of the `Decided` event](moderation.md#act-on-a-decision-in-another-module) and then saves the review and the gift together. If the saving fails, there is no gift, and a message sent from the listener has already promised it.
+For example, the customer gets a gift code for a published review. When the administrator presses "Publish", the site first calls [your listener of the `Decided` event](moderation.md#act-on-a-decision-in-another-module) and then saves the review and the gift together. If the saving fails, there is no gift, and a message sent from the listener has already promised it.
 
 Pass the message to `AdzerCMS\Core\Notice\LateNotices`: the site sends it once the gift is saved. Create `modules/hours/src/ReviewGift.php`:
 
@@ -471,11 +469,11 @@ Which interface to implement depends on the service:
 - a messenger where a bot writes to people: [`BotGateway`](#connect-the-bot-of-another-messenger)
 - anything else, such as an app for push messages or the company chat: `Channel`, described here
 
-Suppose the customers want to get notifications in [ntfy](https://ntfy.sh). It's a free app for a phone, and you can run its server yourself. A person subscribes to an address in the app, and everything sent to this address appears on the phone.
+The example is notifications in [ntfy](https://ntfy.sh). It's a free app for a phone, and you can run its server yourself. A person subscribes to an address in the app, and everything sent to this address appears on the phone.
 
 ### 1. Create a module
 
-Create the `acme/ntfy` module from the template, as in [the first module](../module-development.md#1-create-a-module-from-the-template), and name it `ntfy notifications`. Such a module doesn't differ from a usual one: `kind()` stays as it is, the name of the module goes to `MODULES`.
+Create the `acme/ntfy` module from the template, as in [the first module](../module-development.md#create-the-module), and name it `ntfy notifications`. Such a module doesn't differ from a usual one: `kind()` stays as it is, the name of the module goes to `MODULES`.
 
 ### 2. Write the class that delivers the messages
 
@@ -782,7 +780,7 @@ final class NtfyChannelTest extends SchemaTestCase
 
 ## Answer messages sent to the bot
 
-Suppose the company has a bot in MAX. It sends notifications, but people also write to it themselves. Let the bot answer the word "hours" with the opening hours, `modules/hours/src/HoursBot.php`:
+The bot of a company sends notifications, but people also write to it themselves. To make the bot in MAX answer the word "hours" with the opening hours, create `modules/hours/src/HoursBot.php`:
 
 ```php
 <?php

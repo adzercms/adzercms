@@ -2,9 +2,7 @@
 
 English | [Русский](search-engines.ru.md)
 
-This guide is for module developers whose module has a page on the public site. You will let search engines index the page, give it a title and a description for search results, show its place on the site, and close the pages that must stay out of search.
-
-The examples continue the `Hours` module from [Writing a module](../module-development.md) and use the short days from [Keep records in your own table](data.md#keep-records-in-your-own-table).
+Instructions for the pages of a module in search engines: how to open a page to search, give it a title and a description, show its place on the site and close the rest. You need to know PHP and Symfony and have the `Hours` module with the short days from [Keep records in your own table](data.md#keep-records-in-your-own-table).
 
 ## Let search engines index the page
 
@@ -119,7 +117,7 @@ final class HoursSearchTest extends SchemaTestCase
 
 ## Keep a page out of search
 
-`robots.txt` closes addresses by their beginning. Suppose each branch of the company has a page, `/branches/5`, and the administrator sees its draft at `/branches/5/draft`. Both addresses begin with `/branches/`, so the file leaves both open, and the draft gets into search. Add a mark to the route of the draft:
+`robots.txt` closes addresses by their beginning. For example, each branch of the company has a page, `/branches/5`, and the administrator sees its draft at `/branches/5/draft`. Both addresses begin with `/branches/`, so the file leaves both open, and the draft gets into search. Add a mark to the route of the draft:
 
 ```php
 #[Route('/branches/{id}/draft', name: 'hours_branch_draft', defaults: [Unindexed::ROUTE => true], methods: ['GET'])]
@@ -127,7 +125,7 @@ final class HoursSearchTest extends SchemaTestCase
 
 The class is `AdzerCMS\Core\Seo\Unindexed`. The site adds the `X-Robots-Tag: noindex, nofollow` header to the answer, so the mark works for a PDF file too. If only some of the records must stay out of search, set the same mark in the controller: `$request->attributes->set(Unindexed::ROUTE, true)`.
 
-Links in emails need more care. Suppose the link `/hours/cancel/3f9a…` cancels a visit, and whoever knows the address can do it without signing in. Mark such a route with `AdzerCMS\Core\Security\KeyedAddress`:
+Links in emails need more care. For example, the link `/hours/cancel/3f9a…` cancels a visit, and whoever knows the address can do it without signing in. Mark such a route with `AdzerCMS\Core\Security\KeyedAddress`:
 
 ```php
 #[Route('/hours/cancel/{key}', name: 'hours_cancel', defaults: [KeyedAddress::ROUTE => true], methods: ['GET', 'POST'])]
