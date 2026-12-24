@@ -22,6 +22,22 @@ const saved = async (page, form) => {
     await expect(page.locator('.toast-success').first()).toBeVisible();
 };
 
+const dialog = async (page, button) => {
+    await button.click();
+    const record = page.locator('#record');
+    await expect(record.locator('form button[type="submit"]').last()).toBeVisible();
+
+    return record;
+};
+
+const sent = async (page, record) => {
+    const answered = page.waitForEvent('load');
+    await record.locator('form button[type="submit"]').last().click();
+    await answered;
+    await expect(page.locator('.toast-success').first()).toBeVisible();
+    await expect(page.locator('.toast-error')).toHaveCount(0);
+};
+
 const configured = async (page, group, values) => {
     await page.goto(`/admin/settings/${group}`);
     const field = (name) => page.locator(`[name="value${name}"]`);
@@ -131,4 +147,4 @@ const shot = async (page, name, parts, marks = []) => {
     await marked(marks, '');
 };
 
-module.exports = { language, card, section, configured, opened, saved, installed, scheduled, registered, guest, entered, shot };
+module.exports = { language, card, section, dialog, sent, configured, opened, saved, installed, scheduled, registered, guest, entered, shot };
