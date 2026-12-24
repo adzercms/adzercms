@@ -165,11 +165,13 @@ final class NotifierTest extends SchemaTestCase
         $this->relay()->refusal = 'balance is exhausted';
         $user = $this->record('+7 900 111-22-33', 'owner@example.org');
 
-        self::service(Notifier::class)->notify($user, CoreEvent::Message, ['subject' => 'Invoice', 'text' => 'The invoice is mailed'], besides: ContactKind::Email);
+        $context = ['subject' => 'Invoice', 'text' => 'The invoice is mailed'];
+        self::service(Notifier::class)->notify($user, CoreEvent::Message, $context, besides: ContactKind::Email);
+        self::service(Notifier::class)->each([$user], CoreEvent::Message, $context, besides: ContactKind::Email);
 
         self::assertEmailCount(0);
         self::assertSame(
-            [[ContactKind::Phone->channel(), Status::Failed]],
+            array_fill(0, 2, [ContactKind::Phone->channel(), Status::Failed]),
             array_map(static fn (Notice $notice): array => [$notice->getChannel(), $notice->getStatus()], $this->journal($user)),
         );
     }

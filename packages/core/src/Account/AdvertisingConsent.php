@@ -85,6 +85,12 @@ final readonly class AdvertisingConsent implements RegistrationLink
         }
     }
 
+    /** @return list<int> */
+    public function addressees(): array
+    {
+        return $this->given->agreed(ConsentKind::Advertising);
+    }
+
     public function given(User $user): bool
     {
         return [] !== $this->standing([$user]);

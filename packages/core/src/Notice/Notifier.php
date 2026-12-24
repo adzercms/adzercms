@@ -36,10 +36,7 @@ final class Notifier
     /** @param array<string, mixed> $context */
     public function notify(User $user, Event $event, array $context = [], ?string $item = null, ?\DateTimeImmutable $window = null, ?ContactKind $besides = null): ?Notice
     {
-        $reached = null === $besides ? null : $this->channels->of($besides);
-        $reaching = array_values(array_filter($this->channels->reaching($user), static fn (array $pair): bool => $pair[0] !== $reached));
-
-        return $this->reach($user, $reaching, $event, $context, self::idempotency($event, (string) $user->getId(), $item, $window), $event->awaited());
+        return $this->reach($user, $this->past($besides, $this->channels->reaching($user)), $event, $context, self::idempotency($event, (string) $user->getId(), $item, $window), $event->awaited());
     }
 
     /**
@@ -65,12 +62,12 @@ final class Notifier
      *
      * @return list<Notice>
      */
-    public function each(array $users, Event $event, array $context, ?string $item = null, ?Channel $only = null, ?\DateTimeImmutable $window = null): array
+    public function each(array $users, Event $event, array $context, ?string $item = null, ?Channel $only = null, ?\DateTimeImmutable $window = null, ?ContactKind $besides = null): array
     {
         $notices = [];
         $unsubscribes = $this->advertising->unsubscribes($event, $users);
         foreach ($this->channels->reachingEach($users, $only) as $at => $reaching) {
-            $notice = $this->reach($users[$at], $reaching, $event, $context, self::idempotency($event, (string) $users[$at]->getId(), $item, $window), $event->awaited(), unsubscribes: $unsubscribes);
+            $notice = $this->reach($users[$at], $this->past($besides, $reaching), $event, $context, self::idempotency($event, (string) $users[$at]->getId(), $item, $window), $event->awaited(), unsubscribes: $unsubscribes);
             if (null !== $notice) {
                 $notices[] = $notice;
             }
@@ -136,6 +133,18 @@ final class Notifier
         }
 
         return $deferred;
+    }
+
+    /**
+     * @param list<array{Channel, string}> $reaching
+     *
+     * @return list<array{Channel, string}>
+     */
+    private function past(?ContactKind $besides, array $reaching): array
+    {
+        $reached = null === $besides ? null : $this->channels->of($besides);
+
+        return null === $reached ? $reaching : array_values(array_filter($reaching, static fn (array $pair): bool => $pair[0] !== $reached));
     }
 
     /** @return list<array{Channel, string}> */

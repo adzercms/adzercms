@@ -9,8 +9,7 @@ use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Notice\Channel;
 use AdzerCMS\Core\Notice\Channels;
 use AdzerCMS\Core\Notice\Notifier;
-use AdzerCMS\Core\Notice\QuietHours;
-use AdzerCMS\Core\Notice\Status;
+use AdzerCMS\Core\Notice\Rounds;
 use AdzerCMS\Core\Repository\UserRepository;
 use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Mailing\Entity\Broadcast;
@@ -25,15 +24,13 @@ final readonly class Broadcasts
     public const EVERYONE = 'all';
     public const LIMIT = 536;
 
-    private const BATCH = 50;
-
     /** @param iterable<Audience> $audiences */
     public function __construct(
         private BroadcastRepository $queue,
         private UserRepository $users,
         private Channels $channels,
         private Notifier $notifier,
-        private QuietHours $quiet,
+        private Rounds $rounds,
         private EntityManagerInterface $em,
         #[AutowireIterator(Audience::class)]
         private iterable $audiences,
@@ -129,39 +126,30 @@ final readonly class Broadcasts
     /** @return array{sent: int, failed: int}|null */
     private function deliver(int $number): ?array
     {
-        $broadcast = $this->sendable($number);
-        if (null === $broadcast) {
-            return null;
-        }
-
-        $users = $this->reachable($broadcast->getScope(), $broadcast->getSelection(), $this->channels->ready($broadcast->getChannel()));
-        $counts = ['sent' => 0, 'failed' => 0];
-        foreach (array_chunk(array_map(static fn (User $user): ?int => $user->getId(), $users), self::BATCH) as $batch) {
-            $this->em->clear();
+        return $this->rounds->each(function () use ($number): ?array {
             $broadcast = $this->sendable($number);
-            if (null === $broadcast) {
-                return null;
-            }
 
-            $notices = $this->notifier->each(
-                $this->users->findBy(['id' => $batch], ['id' => 'ASC']),
+            return null === $broadcast ? null : array_map(
+                static fn (User $user): int => (int) $user->getId(),
+                $this->reachable($broadcast->getScope(), $broadcast->getSelection(), $this->channels->ready($broadcast->getChannel())),
+            );
+        }, function (array $users) use ($number): ?array {
+            $broadcast = $this->sendable($number);
+
+            return null === $broadcast ? null : $this->notifier->each(
+                $users,
                 MailingEvent::Broadcast,
                 ['body' => $broadcast->getBody()],
                 'mailing.'.$number,
                 $this->channels->ready($broadcast->getChannel()),
                 $broadcast->getCreatedAt(),
             );
-            foreach ($notices as $notice) {
-                ++$counts[Status::Failed === $notice->getStatus() ? 'failed' : 'sent'];
-            }
-        }
-
-        return $counts;
+        });
     }
 
     private function sendable(int $number): ?Broadcast
     {
-        $broadcast = $this->quiet->holds() ? null : $this->queue->find($number);
+        $broadcast = $this->queue->find($number);
         $channel = $broadcast?->getChannel() ?? '';
 
         return '' === $channel || null !== $this->channels->ready($channel) ? $broadcast : null;

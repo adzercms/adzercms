@@ -30,6 +30,7 @@ final class QuietHours implements Owner
         ];
     }
 
+    /** @phpstan-impure */
     public function holds(): bool
     {
         return $this->settings->within(self::FROM, self::TO, now());
