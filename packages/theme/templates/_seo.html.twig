@@ -4,6 +4,8 @@
 <meta name="description" content="{{ description }}">
 {% if not head.indexed %}<meta name="robots" content="noindex, nofollow">{% endif %}
 <link rel="canonical" href="{{ head.canonical }}">
+{% for language, address in head.indexed ? head.alternates : [] %}<link rel="alternate" hreflang="{{ language }}" href="{{ address }}">
+{% endfor %}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{ brand.title }}">
 <meta property="og:locale" content="{{ 'theme.seo.locale'|trans }}">

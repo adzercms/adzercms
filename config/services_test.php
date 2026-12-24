@@ -21,6 +21,7 @@ use AdzerCMS\Core\Tests\Security\Fixture\AccountNumbers;
 use AdzerCMS\Core\Tests\Seo\Fixture\GuideController;
 use AdzerCMS\Core\Tests\Seo\Fixture\GuidePages;
 use AdzerCMS\Core\Tests\Setting\Fixture\Shop;
+use AdzerCMS\Core\Tests\Site\Fixture\Signpost;
 use AdzerCMS\Core\Tests\Translation\Fixture\LocaleController;
 use AdzerCMS\Core\Tests\Translation\Fixture\PlacesController;
 use AdzerCMS\Core\Tests\Ui\Fixture\Desk;
@@ -53,6 +54,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(ListController::class)->autoconfigure()->autowire();
     $services->set(GuidePages::class)->autoconfigure();
     $services->set(GuideController::class)->autoconfigure()->autowire();
+    $services->set(Signpost::class)->autoconfigure()->autowire();
     $services->set(Tick::class)->autoconfigure();
     $services->set(Dormant::class)->autoconfigure();
     $services->set(Fault::class)->autoconfigure();

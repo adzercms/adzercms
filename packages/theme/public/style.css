@@ -1779,6 +1779,9 @@ form[data-steps] [data-step]:not(.current) { display: none; }
 .site-nav a > svg { width: 1.15em; height: 1.15em; margin-right: 0.4em; vertical-align: -0.2em; }
 .site-nav a:hover, .site-nav a[aria-current] { color: var(--primary-text); text-decoration: none; }
 .site-entry { margin-left: auto; }
+@media (min-width: 901px) {
+    .site-language:first-child, .site-nav > :not(.site-language) + .site-language { margin-left: auto; }
+}
 .site-section { display: flex; justify-content: center; padding: 2.5rem 20px; }
 .site:has(> .site-header) { --pinned: var(--header-height); }
 .site:has(> .site-header) .site-section { scroll-margin-top: var(--pinned); }

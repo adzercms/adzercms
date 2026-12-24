@@ -39,6 +39,15 @@ final class Logins
 
     public function open(Request $request, User $user): void
     {
+        $handle = self::current($request);
+        if (null !== $handle) {
+            $current = $this->logins->findOneBy(['handle' => $handle, 'user' => $user, 'live' => true]);
+            if (null !== $current && self::keeps($user, $current)) {
+                return;
+            }
+            $this->logins->close($handle);
+        }
+
         $address = $request->getClientIp();
         $login = new Login($user, $this->device->label((string) $request->headers->get('User-Agent')), $this->place->of($address), $address);
         $this->em->persist($login);
@@ -105,13 +114,12 @@ final class Logins
 
     public function settle(User $user): int
     {
-        $outdated = self::outdated();
         $live = 0;
         foreach ($this->logins->live($user) as $login) {
-            if ($login->getSeenAt() < $outdated || !$user->keeps($login->mark())) {
-                $login->end();
-            } else {
+            if (self::keeps($user, $login)) {
                 ++$live;
+            } else {
+                $login->end();
             }
         }
         $this->em->flush();
@@ -147,6 +155,11 @@ final class Logins
         $handle = $request->hasSession() ? $request->getSession()->get(self::HANDLE) : null;
 
         return \is_string($handle) ? $handle : null;
+    }
+
+    private static function keeps(User $user, Login $login): bool
+    {
+        return $login->getSeenAt() >= self::outdated() && $user->keeps($login->mark());
     }
 
     private static function outdated(): \DateTimeImmutable

@@ -38,7 +38,6 @@ final readonly class ForeignHost
             return;
         }
 
-        $query = $request->getQueryString();
-        $event->setResponse(new RedirectResponse(Hosts::url($other, $request->getPathInfo().(null === $query ? '' : '?'.$query)), Response::HTTP_MOVED_PERMANENTLY));
+        $event->setResponse(new RedirectResponse(Hosts::same($other, $request), Response::HTTP_MOVED_PERMANENTLY));
     }
 }

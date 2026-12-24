@@ -61,6 +61,7 @@ DESIGN_MODULE=Coral
         {% for link in site_menu() %}
             <a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}{% if link.external %} target="_blank" rel="noopener"{% endif %}>{{ link.label }}{% if link.count %} ({{ link.count }}){% endif %}</a>
         {% endfor %}
+        {% include '@Theme/_languages.html.twig' with {links: zone_links(), class: 'coral-language'} only %}
     </nav>
     {% if brand.cabinetUrl %}
         <a class="button" href="{{ brand.cabinetUrl }}" target="_blank" rel="noopener">{{ 'theme.site.cabinet'|trans }}</a>
@@ -80,6 +81,7 @@ DESIGN_MODULE=Coral
 
 - `@Theme/_brand.html.twig` показывает логотип и название сайта. Наша шапка тёмная и в светлой, и в тёмной теме, поэтому `scheme` просит логотип для тёмной. Если фон вашей шапки меняется вместе с темой, не передавайте `scheme`
 - `site_menu()` возвращает ссылки меню в том порядке, который владелец задал в разделе «Сайт», на вкладке «Меню». У ссылки есть `label`, `url`, `current` у открытой сейчас страницы, `external` у другого сайта, `count`, например число товаров в корзине, и `icon`. Чтобы нарисовать значок, напишите `{% import '@Theme/_icons.html.twig' as icon %}` и `{{ icon.glyph(link.icon) }}`
+- `@Theme/_languages.html.twig` показывает ссылки на другие языки, если в [`SITE_ZONES`](../installation.ru.md#окружение) у сайта несколько адресов. Ссылка открывает ту же страницу на адресе этого языка, и вошедший клиент остаётся там вошедшим. На сайте с одним адресом шаблон ничего не выводит. Чтобы поставить перед названием языка значок глобуса, передайте `glyph: true`
 - `@Theme/_entry.html.twig` показывает посетителю кнопку «Войти», а клиенту — меню с аватаром. Чтобы нарисовать их по-своему, подключите шаблон через `embed` и замените его блоки `login` и `account`
 - `brand.cabinetUrl` заполнен, когда клиенты входят на другом сайте компании. Тогда кнопка ведёт туда
 - `brand.footer` — текст из настройки «Подвал сайта», `brand.years` — текущий год или годы, начиная с заданного владельцем

@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Pages\Tests;
 
+use AdzerCMS\Contracts\Setting\Field;
+use AdzerCMS\Core\Seo\Indexing;
+use AdzerCMS\Core\Setting\Language;
 use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Browser;
+use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Core\Tests\SplitHosts;
 use AdzerCMS\Pages\Entity\Page;
 use AdzerCMS\Pages\Repository\PageRepository;
 use PHPUnit\Framework\Attributes\Group;
+use Symfony\Component\DomCrawler\Crawler;
 
 use function Symfony\Component\Translation\t;
 
@@ -18,6 +23,7 @@ final class SiteHostTest extends SchemaTestCase
 {
     use Accounts;
     use Browser;
+    use Configuration;
     use SplitHosts;
 
     private const LIST = '/admin/pages';
@@ -63,5 +69,28 @@ final class SiteHostTest extends SchemaTestCase
 
         $this->client->request('GET', self::CABINET.'/');
         self::assertResponseRedirects('/cabinet', null, 'the root of the cabinet host stays the cabinet');
+    }
+
+    #[Group('ACMS-CORE-1321')]
+    #[Group('ACMS-UI-0230')]
+    #[Group('ACMS-US-0107')]
+    public function testMenuOfTheSiteEndsWithTheLinkOfTheOtherLanguage(): void
+    {
+        $this->configure([Language::NAME => 'ru', Field::key(Language::NAME, 'en') => 'en', Indexing::NAME => '1']);
+        $about = new Page('About', '/about');
+        $about->edit('About', '/about', null, true, null);
+        $this->em->persist($about);
+        $this->em->flush();
+
+        $page = $this->arrive(self::SITE.'/about?from=mail');
+        $link = $page->filter('.site-nav > :last-child');
+        self::assertSame([self::ZONE.'/about?from=mail', 'en', 'English'], [$link->attr('href'), $link->attr('hreflang'), $link->text()]);
+        self::assertCount(1, $page->filter('.menu-toggle'));
+        self::assertEqualsCanonicalizing(
+            [['ru', self::SITE.'/about'], ['en', self::ZONE.'/about'], ['x-default', self::SITE.'/about']],
+            $page->filter('link[rel="alternate"][hreflang]')->each(static fn (Crawler $address): array => [$address->attr('hreflang'), $address->attr('href')]),
+        );
+
+        self::assertSame('Русский', $this->arrive(self::ZONE.'/about')->filter('.site-nav > :last-child')->text());
     }
 }

@@ -62,6 +62,17 @@ final class Language implements Owner
         return $this->known($this->settings->get(self::NAME)) ?? $this->default;
     }
 
+    /** @return array<string, ?string> */
+    public function zones(): array
+    {
+        $zones = [];
+        foreach ([$this->zones->current(), null, ...$this->hosts->zones()] as $zone) {
+            $zones += [$this->zones->within($zone, $this->instance(...)) => $zone];
+        }
+
+        return $zones;
+    }
+
     public function of(User $user): string
     {
         return $this->known($user->getLanguage()) ?? $this->zones->within($user->getZone(), $this->instance(...));
@@ -109,7 +120,7 @@ final class Language implements Owner
         $user = $site || $request->attributes->getBoolean('_stateless') ? null : $this->security->getUser();
         $locale = match (true) {
             $site => $this->instance(),
-            $user instanceof User => $this->of($user),
+            $user instanceof User => $this->known($user->getLanguage()) ?? $this->instance(),
             default => (string) $request->getPreferredLanguage([$this->instance(), ...$this->locales]),
         };
 

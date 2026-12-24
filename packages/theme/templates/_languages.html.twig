@@ -1,0 +1,2 @@
+{% import '@Theme/_icons.html.twig' as icon %}
+{% for link in links %}<a class="{{ class }}" href="{{ link.address }}" hreflang="{{ link.language.locale }}" lang="{{ link.language.locale }}">{% if glyph|default(false) %}{{ icon.glyph('globe') }}{% endif %}<span>{{ link.language|trans }}</span></a>{% endfor %}

@@ -47,6 +47,7 @@ use AdzerCMS\Core\Security\LoginTarget;
 use AdzerCMS\Core\Security\RecordProvider;
 use AdzerCMS\Core\Security\UserChecker;
 use AdzerCMS\Core\Security\UserProvider;
+use AdzerCMS\Core\Security\ZoneArrival;
 use AdzerCMS\Core\Session\Logins;
 use AdzerCMS\Core\Setting\Brand;
 use AdzerCMS\Core\Site\Home;
@@ -210,6 +211,15 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
                 'provider' => 'users',
                 'user_checker' => UserChecker::class,
                 'form_login' => ['login_path' => 'login', 'check_path' => 'login', 'enable_csrf' => true, 'success_handler' => LoginTarget::class],
+                'login_link' => [
+                    'check_route' => ZoneArrival::ROUTE,
+                    'signature_properties' => ['password'],
+                    'lifetime' => ZoneArrival::LIFETIME,
+                    'max_uses' => 1,
+                    'provider' => 'records',
+                    'success_handler' => ZoneArrival::class,
+                    'failure_handler' => ZoneArrival::class,
+                ],
                 'logout' => ['path' => '/logout'],
                 'switch_user' => ['provider' => 'records'],
             ]],

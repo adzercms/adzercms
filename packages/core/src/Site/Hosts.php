@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace AdzerCMS\Core\Site;
 
 use AdzerCMS\Core\Account\Hostname;
+use AdzerCMS\Core\Ui\Back;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Routing\RouterInterface;
@@ -95,6 +97,15 @@ final readonly class Hosts
         return $this->zones[$zone ?? ''] ?? $this->default;
     }
 
+    public function own(string $url): ?string
+    {
+        $host = parse_url($url, \PHP_URL_HOST);
+        $path = Back::local($url);
+        $own = array_find(array_filter([$this->default, $this->site, ...array_values($this->zones)]), static fn (RequestContext $known): bool => $known->getHost() === $host);
+
+        return null === $own || null === $path ? null : self::url((clone $own)->setBaseUrl(''), $path);
+    }
+
     public function joined(string $host): bool
     {
         return null === $this->site || null !== $this->zone($host);
@@ -175,6 +186,13 @@ final readonly class Hosts
         };
 
         return $host->getScheme().'://'.$host->getHost().$port.$host->getBaseUrl().$path;
+    }
+
+    public static function same(RequestContext $host, Request $request): string
+    {
+        $query = $request->getQueryString();
+
+        return self::url($host, $request->getPathInfo().(null === $query ? '' : '?'.$query));
     }
 
     private static function with(RequestContext $host, RequestContext $current): RequestContext

@@ -61,6 +61,7 @@ Every page of the public site is drawn inside the `@Design/layout.html.twig` tem
         {% for link in site_menu() %}
             <a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}{% if link.external %} target="_blank" rel="noopener"{% endif %}>{{ link.label }}{% if link.count %} ({{ link.count }}){% endif %}</a>
         {% endfor %}
+        {% include '@Theme/_languages.html.twig' with {links: zone_links(), class: 'coral-language'} only %}
     </nav>
     {% if brand.cabinetUrl %}
         <a class="button" href="{{ brand.cabinetUrl }}" target="_blank" rel="noopener">{{ 'theme.site.cabinet'|trans }}</a>
@@ -80,6 +81,7 @@ Every page of the public site is drawn inside the `@Design/layout.html.twig` tem
 
 - `@Theme/_brand.html.twig` shows the logo and the name of the site. Our header is dark in both color themes, so `scheme` asks for the logo made for the dark theme. If the background of your header changes with the theme, leave `scheme` out
 - `site_menu()` returns the links of the menu in the order the owner has set in "Site", on the "Menu" tab. A link has `label`, `url`, `current` for the page that is open now, `external` for another site, `count`, such as the number of products in the cart, and `icon`. To draw the icon, write `{% import '@Theme/_icons.html.twig' as icon %}` and `{{ icon.glyph(link.icon) }}`
+- `@Theme/_languages.html.twig` shows the links to the other languages when the site has several addresses in [`SITE_ZONES`](../installation.md#environment). A link opens the same page on the address of that language, and a customer who has signed in stays signed in there. On a site with one address the template shows nothing. To put a globe before the name of the language, pass `glyph: true`
 - `@Theme/_entry.html.twig` shows the "Log in" button to a visitor and the menu with the avatar to a customer. To draw them your own way, include the template with `embed` and replace its `login` and `account` blocks
 - `brand.cabinetUrl` is filled in when customers sign in on another site of the company. Then the button leads there
 - `brand.footer` is the text from the "Site footer" setting, `brand.years` is the current year or the years since the one the owner has set

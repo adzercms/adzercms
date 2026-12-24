@@ -47,6 +47,7 @@ final readonly class Indexing implements Owner
         private RequestStack $requests,
         private RouterInterface $router,
         private Hosts $hosts,
+        private ZonePages $zones,
         #[AutowireIterator(PageTexts::class)]
         iterable $texts,
     ) {
@@ -100,6 +101,7 @@ final readonly class Indexing implements Owner
             $this->on(),
             $text?->title,
             $text?->description,
+            null === $page ? [] : $this->zones->of($page),
         );
     }
 

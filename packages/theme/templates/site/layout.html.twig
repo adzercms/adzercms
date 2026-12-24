@@ -10,16 +10,17 @@
 {% block header %}
 {% import '@Theme/_icons.html.twig' as icon %}
 {% set nav = site_menu() %}
+{% set languages = zone_links() %}
 <!--noindex--><header class="site-header" data-nosnippet>
     <div class="site-header-inner">
         <a class="header-logo" href="{{ site_root() }}">{% include '@Theme/_brand.html.twig' %}</a>
-        <nav class="site-nav" id="site-menu" popover>{% for item in nav %}<a href="{{ item.url }}"{{ item.current ? ' aria-current="page"' }}{{ item.external ? ' target="_blank" rel="noopener"' }}>{% if item.icon %}{{ icon.glyph(item.icon) }}{% endif %}{{ item.label }}{% if item.count %} ({{ item.count }}){% endif %}</a>{% endfor %}</nav>
+        <nav class="site-nav" id="site-menu" popover>{% for item in nav %}<a href="{{ item.url }}"{{ item.current ? ' aria-current="page"' }}{{ item.external ? ' target="_blank" rel="noopener"' }}>{% if item.icon %}{{ icon.glyph(item.icon) }}{% endif %}{{ item.label }}{% if item.count %} ({{ item.count }}){% endif %}</a>{% endfor %}{% include '@Theme/_languages.html.twig' with {links: languages, class: 'site-language', glyph: true} only %}</nav>
         {% if brand.cabinetUrl %}
             <a class="button site-entry" href="{{ brand.cabinetUrl }}" target="_blank" rel="noopener">{{ 'theme.site.cabinet'|trans }}</a>
         {% else %}
             {% include '@Theme/_entry.html.twig' with {class: 'site-entry'} %}
         {% endif %}
-        {% if nav %}
+        {% if nav or languages %}
             <button class="menu-toggle" type="button" popovertarget="site-menu" aria-label="{{ 'theme.menu'|trans }}">{{ icon.glyph('menu') }}</button>
         {% endif %}
     </div>

@@ -103,6 +103,21 @@ final class LoginsTest extends SchemaTestCase
         self::assertTrue($this->visit($laptop)->isRedirect('http://localhost/login'));
     }
 
+    #[Group('ACMS-CORE-1331')]
+    public function testLoginOfAnotherRecordEndsTheOneOfTheSession(): void
+    {
+        $user = $this->record('+7 900 111-22-33');
+        $this->signIn(self::LOGIN, self::PASSWORD);
+        $first = Logins::current($this->client->getRequest());
+        $this->signIn(self::LOGIN, self::PASSWORD);
+        self::assertSame([$first], array_map(static fn (Login $login): string => $login->getHandle(), $this->logins($user)), 'a login of the same record is the same one');
+
+        $other = $this->record('+7 900 444-55-66');
+        $this->signIn('89004445566', self::PASSWORD);
+
+        self::assertSame([[], 1], [$this->logins($user), \count($this->logins($other))]);
+    }
+
     #[Group('ACMS-CORE-0923')]
     #[Group('ACMS-CORE-1084')]
     #[Group('ACMS-CORE-1232')]

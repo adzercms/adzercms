@@ -20,7 +20,7 @@ final readonly class RecordLanguages
 {
     public const string FIELD = 'translations';
 
-    public function __construct(private Hosts $hosts, private Zones $zones, private Language $language)
+    public function __construct(private Zones $zones, private Language $language)
     {
     }
 
@@ -41,14 +41,9 @@ final readonly class RecordLanguages
     #[AsTwigFunction('record_languages')]
     public function offered(): array
     {
-        $languages = [];
-        foreach ($this->hosts->zones() as $zone) {
-            $language = $this->zones->within($zone, $this->language->instance(...));
-            $languages[$language] = new LanguageName($language);
-        }
-        unset($languages[$this->zones->within(null, $this->language->instance(...))]);
+        $languages = \array_slice(array_keys($this->zones->within(null, $this->language->zones(...))), 1);
 
-        return $languages;
+        return array_combine($languages, array_map(static fn (string $language): LanguageName => new LanguageName($language), $languages));
     }
 
     /**
