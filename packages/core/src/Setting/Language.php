@@ -11,6 +11,7 @@ use AdzerCMS\Contracts\Setting\Type;
 use AdzerCMS\Core\Account\LanguageName;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Site\Hosts;
+use AdzerCMS\Core\Site\ZonedRecord;
 use AdzerCMS\Core\Site\Zones;
 use Doctrine\DBAL\Exception as DatabaseFailure;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -75,7 +76,7 @@ final class Language implements Owner
 
     public function of(User $user): string
     {
-        return $this->known($user->getLanguage()) ?? $this->zones->within($user->getZone(), $this->instance(...));
+        return $this->heard($user, $user);
     }
 
     /**
@@ -85,9 +86,11 @@ final class Language implements Owner
      *
      * @return T
      */
-    public function speak(?User $user, callable $callback): mixed
+    public function speak(?User $user, callable $callback, ?ZonedRecord $subject = null): mixed
     {
-        return null === $user ? $callback() : $this->switcher->runWithLocale($this->of($user), $callback);
+        $record = $subject ?? $user;
+
+        return null === $record ? $callback() : $this->switcher->runWithLocale($this->heard($user, $record), $callback);
     }
 
     /**
@@ -150,6 +153,11 @@ final class Language implements Owner
         }
 
         $this->switcher->setLocale($locale);
+    }
+
+    private function heard(?User $user, ZonedRecord $record): string
+    {
+        return $this->known($user?->getLanguage()) ?? $this->zones->within($record->getZone(), $this->instance(...));
     }
 
     private function known(?string $locale): ?string

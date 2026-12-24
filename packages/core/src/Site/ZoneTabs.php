@@ -31,6 +31,18 @@ final readonly class ZoneTabs
         };
     }
 
+    #[AsTwigFunction('zone_name')]
+    public function name(?string $zone): ?string
+    {
+        $zones = $this->hosts->zones();
+
+        return match (true) {
+            null !== $zone && !\in_array($zone, $zones, true) => $zone,
+            [] === $zones => null,
+            default => $this->hosts->name($zone),
+        };
+    }
+
     /** @return array<string, string> */
     #[AsTwigFunction('zone_query')]
     public function query(?string $zone = null): array

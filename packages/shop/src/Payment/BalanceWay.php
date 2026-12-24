@@ -77,7 +77,7 @@ final readonly class BalanceWay implements ClosedByReceipt
         if (null === $order->getBuyer()) {
             $write();
 
-            return new Cancellation(reminder: t('shop.flash.return_money', ['number' => $order->getId(), 'sum' => Money::precise($order->getTotal())]));
+            return new Cancellation(reminder: t('shop.flash.return_money', ['number' => $order->getId(), 'sum' => Money::precise($order->getTotal(), $order->getCurrency())]));
         }
         $refusal = $this->balance->refund($order, function () use ($order, $write): bool {
             $written = $write(true);
@@ -89,7 +89,7 @@ final readonly class BalanceWay implements ClosedByReceipt
         });
 
         return $refusal ?? new Cancellation(
-            t('shop.flash.refunded', ['number' => $order->getId(), 'sum' => Money::precise($order->getFromBalance())]),
+            t('shop.flash.refunded', ['number' => $order->getId(), 'sum' => Money::precise($order->getFromBalance(), $order->getCurrency())]),
             $this->receipts->returned($order) ? t('shop.flash.return_receipt', ['number' => $order->getId()]) : null,
         );
     }

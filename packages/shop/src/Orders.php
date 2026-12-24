@@ -8,7 +8,6 @@ use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Notice\Notifier;
 use AdzerCMS\Core\Repository\UserRepository;
-use AdzerCMS\Core\Setting\Language;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Core\Ui\Table;
@@ -23,7 +22,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Translation\LocaleSwitcher;
 
 use function Symfony\Component\Clock\now;
 use function Symfony\Component\Translation\t;
@@ -38,8 +36,6 @@ final readonly class Orders
         private UserRepository $users,
         private Settlement $settlement,
         private PaymentWays $ways,
-        private Language $language,
-        private LocaleSwitcher $switcher,
         private ManagerRegistry $managers,
     ) {
     }
@@ -259,10 +255,7 @@ final readonly class Orders
             $order->isPaid() => ShopEvent::OrderPaid,
             default => ShopEvent::OrderTaken,
         };
-        $this->switcher->runWithLocale(
-            $this->language->instance(),
-            fn () => $this->notifier->mail($order->getEmail(), $event, $context, $item.($order->isRefunded() ? ' refunded' : ''), $order->getArrived(), $order->getBuyer()),
-        );
+        $this->notifier->mail($order->getEmail(), $event, $context, $item.($order->isRefunded() ? ' refunded' : ''), $order->getArrived(), $order->getBuyer(), $order);
     }
 
     /** @return array{table: Table, rows: list<Order>} */

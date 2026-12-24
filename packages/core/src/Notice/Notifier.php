@@ -12,6 +12,7 @@ use AdzerCMS\Core\Entity\Notice;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Repository\NoticeRepository;
 use AdzerCMS\Core\Setting\Language;
+use AdzerCMS\Core\Site\ZonedRecord;
 use AdzerCMS\Core\Site\Zones;
 use AdzerCMS\Core\Text\TextPlaces;
 use Doctrine\ORM\EntityManagerInterface;
@@ -98,14 +99,14 @@ final class Notifier
     }
 
     /** @param array<string, mixed> $context */
-    public function mail(?string $address, Event $event, array $context = [], ?string $item = null, ?\DateTimeImmutable $window = null, ?User $user = null): ?Notice
+    public function mail(?string $address, Event $event, array $context = [], ?string $item = null, ?\DateTimeImmutable $window = null, ?User $user = null, ?ZonedRecord $subject = null): ?Notice
     {
         $address = null === $address ? null : ContactKind::Email->normalize($address);
         $addressee = $address ?? $user?->getId();
 
         return null === $addressee
             ? null
-            : $this->reach($user, $this->toward(ContactKind::Email, $address), $event, $context, self::idempotency($event, (string) $addressee, $item, $window), $event->awaited());
+            : $this->reach($user, $this->toward(ContactKind::Email, $address), $event, $context, self::idempotency($event, (string) $addressee, $item, $window), $event->awaited(), subject: $subject);
     }
 
     public function reachable(ContactKind $kind): bool
@@ -169,16 +170,16 @@ final class Notifier
      * @param array<string, mixed>         $context
      * @param list<Attachment>             $attachments
      */
-    private function reach(?User $user, array $reaching, Event $event, array $context, ?string $idempotency, bool $awaited, array $attachments = [], bool $recorded = true): ?Notice
+    private function reach(?User $user, array $reaching, Event $event, array $context, ?string $idempotency, bool $awaited, array $attachments = [], bool $recorded = true, ?ZonedRecord $subject = null): ?Notice
     {
         if ([] !== $this->notices->known(self::named([$idempotency]))) {
             return null;
         }
         if ($recorded && null !== $user) {
-            $this->keep([$user], $event, $context, [$idempotency]);
+            $this->keep([$user], $event, $context, [$idempotency], $subject);
         }
 
-        return $this->deliver($user, $reaching, $event, $context, $idempotency, $awaited, $attachments);
+        return $this->deliver($user, $reaching, $event, $context, $idempotency, $awaited, $attachments, subject: $subject);
     }
 
     /**
@@ -186,7 +187,7 @@ final class Notifier
      * @param array<string, mixed> $context
      * @param list<string|null>    $keys
      */
-    private function keep(array $users, Event $event, array $context, array $keys): void
+    private function keep(array $users, Event $event, array $context, array $keys, ?ZonedRecord $subject = null): void
     {
         if ([] !== self::secrets($context)) {
             return;
@@ -196,7 +197,7 @@ final class Notifier
         $records = [];
         foreach ($users as $at => $user) {
             if (!\in_array($keys[$at], $held, true)) {
-                $records[] = $this->spoken($user, $user->getZone(), $event, true, fn (): CabinetNotice => $this->record($user, $event, $context + ['user' => $user], $keys[$at]));
+                $records[] = $this->spoken($user, $subject, $event, true, fn (): CabinetNotice => $this->record($user, $event, $context + ['user' => $user], $keys[$at]));
             }
         }
         $this->inbox->put($records);
@@ -208,7 +209,7 @@ final class Notifier
      * @param list<Attachment>             $attachments
      * @param array<int, string>|null      $unsubscribes
      */
-    private function deliver(?User $user, array $reaching, Event $event, array $context, ?string $idempotency, bool $awaited, array $attachments = [], ?array $unsubscribes = null): ?Notice
+    private function deliver(?User $user, array $reaching, Event $event, array $context, ?string $idempotency, bool $awaited, array $attachments = [], ?array $unsubscribes = null, ?ZonedRecord $subject = null): ?Notice
     {
         if ([] === $reaching) {
             return null;
@@ -221,12 +222,12 @@ final class Notifier
         }
 
         $secrets = self::secrets($context);
-        $zone = null === $user ? $this->zones->current() : $user->getZone();
+        $zone = $this->zone($subject ?? $user);
         $context += ['user' => $user];
         $quiet = !$awaited && [] === $secrets && $this->quiet->holds();
         $last = null;
         foreach ($reaching as [$channel, $recipient]) {
-            $letter = $this->spoken($user, $zone, $event, $channel->markup(), fn (): Letter => $this->letter($channel, $event, $secrets + $context, $attachments, $unsubscribe));
+            $letter = $this->spoken($user, $subject, $event, $channel->markup(), fn (): Letter => $this->letter($channel, $event, $secrets + $context, $attachments, $unsubscribe));
             $last = new Notice($user, $event->key(), $channel->key(), $recipient, strtr($letter->text, array_fill_keys($secrets, self::HIDDEN)), $zone);
             $this->em->persist($last);
             if ($quiet) {
@@ -286,9 +287,17 @@ final class Notifier
      *
      * @return T
      */
-    private function spoken(?User $user, ?string $zone, Event $event, bool $markup, \Closure $render): mixed
+    private function spoken(?User $user, ?ZonedRecord $subject, Event $event, bool $markup, \Closure $render): mixed
     {
-        return $this->zones->within($zone, fn (): mixed => $this->language->speak($user, fn (): mixed => $this->places->notice($event->key(), $markup, $render)));
+        return $this->zones->within(
+            $this->zone($subject ?? $user),
+            fn (): mixed => $this->language->speak($user, fn (): mixed => $this->places->notice($event->key(), $markup, $render), $subject),
+        );
+    }
+
+    private function zone(?ZonedRecord $record): ?string
+    {
+        return null === $record ? $this->zones->current() : $record->getZone();
     }
 
     /** @param array<string, mixed> $context */

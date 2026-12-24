@@ -9,13 +9,13 @@
 {% endif %}
 {% if order.email %}{{ 'shop.field.email'|trans }}: {{ order.email }}
 {% endif %}
-{% for item in order.items %}{{ item.name }}{% if item.variant %}, {{ item.variant }}{% endif %} × {{ item.quantity }}: {{ item.sum|precise }}
+{% for item in order.items %}{{ item.name }}{% if item.variant %}, {{ item.variant }}{% endif %} × {{ item.quantity }}: {{ item.sum|precise(order.currency) }}
 {% endfor %}
 {% set place = order.pointAddress ?? order.address %}{% if place %}{{ order.receipt.label|trans }}: {{ place }}
 {% endif %}
 {{ 'shop.field.payment'|trans }}: {{ order_payment(order)|trans }}{% if order.paid %}, {{ 'shop.order.paid'|trans }}{% endif %}
 
-{{ 'shop.cart.total'|trans }}: {{ order.total|precise }}
+{{ 'shop.cart.total'|trans }}: {{ order.total|precise(order.currency) }}
 {% if order.comment %}{{ 'shop.field.comment'|trans }}: {{ order.comment }}
 {% endif %}
 {% endblock %}

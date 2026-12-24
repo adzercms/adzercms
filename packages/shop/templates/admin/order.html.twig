@@ -31,6 +31,13 @@
             <span class="info-label">{{ 'shop.column.arrived'|trans }}</span>
             <span class="info-value">{{ 'core.moment.day_time'|trans({at: order.arrived}) }}</span>
         </div>
+        {% set zone = zone_name(order.zone) %}
+        {% if zone %}
+            <div class="info-item">
+                <span class="info-label">{{ 'shop.order.site'|trans }}</span>
+                <span class="info-value">{{ zone }}</span>
+            </div>
+        {% endif %}
     </div>
 </div>
 

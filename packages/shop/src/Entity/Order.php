@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace AdzerCMS\Shop\Entity;
 
 use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Site\Hosts;
+use AdzerCMS\Core\Site\TranslatedRecord;
+use AdzerCMS\Core\Site\ZonedRecord;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Payments\ItemSubject;
 use AdzerCMS\Shop\OrderStatus;
@@ -16,6 +19,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 use function Symfony\Component\Clock\now;
 
+/** @phpstan-import-type Translations from TranslatedRecord */
 #[ORM\Entity]
 #[ORM\Table(name: 'shop_order')]
 #[ORM\UniqueConstraint(name: 'uniq_shop_order_key', columns: ['page_key'])]
@@ -23,7 +27,7 @@ use function Symfony\Component\Clock\now;
 #[ORM\Index(name: 'idx_shop_order_status_arrived', columns: ['status', 'arrived'])]
 #[ORM\Index(name: 'idx_shop_order_buyer', columns: ['buyer_id'])]
 #[ORM\Index(name: 'idx_shop_order_sold', columns: ['sold_at'])]
-class Order
+class Order implements ZonedRecord
 {
     public const KEY = 32;
     public const NAME = 190;
@@ -33,6 +37,7 @@ class Order
     public const ADDRESS = 255;
     public const COMMENT = 2000;
     public const PAYMENT = 16;
+    public const CURRENCY = 3;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -105,6 +110,10 @@ class Order
         ?string $key = null,
         #[ORM\Column(type: Types::GUID, nullable: true)]
         private ?string $fulfillmentId = null,
+        #[ORM\Column(length: self::CURRENCY, options: ['default' => Money::CURRENCY])]
+        private string $currency = Money::CURRENCY,
+        #[ORM\Column(length: Hosts::ZONE, nullable: true)]
+        private ?string $zone = null,
     ) {
         $this->key = $key ?? self::newKey();
         $this->status = $prepaid ? OrderStatus::AwaitingPayment : OrderStatus::New;
@@ -131,6 +140,16 @@ class Order
     public function getFulfillmentId(): ?string
     {
         return $this->fulfillmentId;
+    }
+
+    public function getCurrency(): string
+    {
+        return $this->currency;
+    }
+
+    public function getZone(): ?string
+    {
+        return $this->zone;
     }
 
     public function getName(): string
@@ -260,9 +279,12 @@ class Order
         return array_values($this->items->toArray());
     }
 
-    public function hold(?Product $product, string $name, ?string $variant, string $price, int $quantity, ?Variant $chosen = null, bool $delivered = true, ?ItemSubject $subject = null, ?string $purchaseId = null): void
+    /** @param Translations $translations */
+    public function hold(?Product $product, string $name, ?string $variant, string $price, int $quantity, ?Variant $chosen = null, bool $delivered = true, ?ItemSubject $subject = null, ?string $purchaseId = null, array $translations = []): void
     {
-        $this->items->add(new OrderItem($this, $product, $name, $variant, $price, $quantity, $chosen, $delivered, $subject?->value, $purchaseId));
+        $item = new OrderItem($this, $product, $name, $variant, $price, $quantity, $chosen, $delivered, $subject?->value, $purchaseId);
+        $item->translate($translations);
+        $this->items->add($item);
     }
 
     /**

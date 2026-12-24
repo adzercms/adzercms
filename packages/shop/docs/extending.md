@@ -278,7 +278,7 @@ Functions for templates:
 - `shop_products(8)` returns the first eight products of the shop page, in the order the owner has set
 - `shop_offers(products)` returns positions with prices and refusal reasons, grouped by product ID
 - `shop_prices(products)` returns the price of each product by its ID. To show it, include `@Shop/_price.html.twig` and pass it as `price`. The price of a position is `offer.shown`
-- `shop_currency()` returns the code of the currency of these prices. Pass it to the `precise` filter when you show a sum: `{{ sum|precise(shop_currency()) }}`
+- `shop_currency()` returns the code of the currency of these prices. Pass it to the `precise` filter when you show a sum: `{{ sum|precise(shop_currency()) }}`. An order keeps the currency it was placed in, so show its sums by `order.currency`: `{{ order.total|precise(order.currency) }}`. In PHP these are `Order::getCurrency()` and `Money::precise()`
 - `cart_holds(offer.key)` tells whether the position is in the buyer's cart. If it is, you can show a link to the cart instead of the "Add to cart" button
 - `shop_item_products(items)` returns the products of order items, with photos. If the owner has deleted or hidden a product, the product isn't in the answer
 

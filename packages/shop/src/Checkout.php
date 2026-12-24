@@ -8,6 +8,7 @@ use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Account\AdvertisingConsent;
 use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Site\Zones;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Core\Ui\PublicForm;
 use AdzerCMS\Shop\Entity\Order;
@@ -51,6 +52,7 @@ final readonly class Checkout
         private ManagerRegistry $managers,
         private AdvertisingConsent $advertising,
         private ShownPrices $prices,
+        private Zones $zones,
     ) {
     }
 
@@ -189,11 +191,15 @@ final readonly class Checkout
             $user,
             $payment->way->prepaid(),
             self::key($input),
+            currency: $this->prices->currency(),
+            zone: $this->zones->current(),
         );
-        foreach ($sold as $line) {
-            $offer = $line->offer;
-            $order->hold($offer->product, $offer->product->getName(), $offer->variant?->getName(), $offer->price(), $line->quantity, $offer->variant, $offer->terms->delivered, $offer->terms->subject);
-        }
+        $this->zones->within(null, static function () use ($order, $sold): void {
+            foreach ($sold as $line) {
+                $offer = $line->offer;
+                $order->hold($offer->product, $offer->product->getName(), $offer->variant?->getName(), $offer->price(), $line->quantity, $offer->variant, $offer->terms->delivered, $offer->terms->subject, translations: $offer->translations());
+            }
+        });
         try {
             $refusal = $this->settlement->take($order, $pledge, $discounted->settle(...));
         } catch (OrderRefused $refused) {

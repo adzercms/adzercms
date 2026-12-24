@@ -4,16 +4,16 @@
 {% block lead %}{% endblock %}
 
 {% block fields %}
-{% for item in order.items %}{{ item.name }}{% if item.variant %}, {{ item.variant }}{% endif %} × {{ item.quantity }}: {{ item.sum|precise }}
+{% for item in order.items %}{{ item.name }}{% if item.variant %}, {{ item.variant }}{% endif %} × {{ item.quantity }}: {{ item.sum|precise(order.currency) }}
 {% endfor %}
-{% if order.deliveryPrice %}{{ 'shop.cart.delivery'|trans }}: {{ order.deliveryPrice|precise }}
+{% if order.deliveryPrice %}{{ 'shop.cart.delivery'|trans }}: {{ order.deliveryPrice|precise(order.currency) }}
 {% endif %}
-{{ 'shop.cart.total'|trans }}: {{ order.total|precise }}
+{{ 'shop.cart.total'|trans }}: {{ order.total|precise(order.currency) }}
 {% if order.pointAddress %}{{ order.receipt.label|trans }}: {{ order.pointAddress }}
 {% endif %}
 {{ 'shop.field.payment'|trans }}: {{ order_payment(order)|trans }}
-{% if order.split %}{{ 'shop.payment.balance'|trans }}: {{ order.fromBalance|precise }}
-{{ 'shop.payment.online'|trans }}: {{ order.due|precise }}
+{% if order.split %}{{ 'shop.payment.balance'|trans }}: {{ order.fromBalance|precise(order.currency) }}
+{{ 'shop.payment.online'|trans }}: {{ order.due|precise(order.currency) }}
 {% endif %}
 {% endblock %}
 

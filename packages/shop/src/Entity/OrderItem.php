@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop\Entity;
 
+use AdzerCMS\Core\Site\TranslatedRecord;
+use AdzerCMS\Core\Site\TranslatedTexts;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Payments\ItemSubject;
 use Doctrine\DBAL\Types\Types;
@@ -15,8 +17,10 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(name: 'idx_shop_order_item_product', columns: ['product_id'])]
 #[ORM\Index(name: 'idx_shop_order_item_variant', columns: ['variant_id'])]
 #[ORM\Index(name: 'idx_shop_order_item_purchase', columns: ['purchase_id'])]
-class OrderItem
+class OrderItem implements TranslatedRecord
 {
+    use TranslatedTexts;
+
     public const SUBJECT = 32;
 
     #[ORM\Id]
@@ -54,6 +58,11 @@ class OrderItem
     ) {
     }
 
+    public static function translated(): array
+    {
+        return ['name' => Product::NAME, 'variant' => Variant::NAME];
+    }
+
     public function getId(): ?int
     {
         return $this->id;
@@ -71,17 +80,17 @@ class OrderItem
 
     public function getName(): string
     {
-        return $this->name;
+        return $this->translation('name') ?? $this->name;
     }
 
     public function getVariant(): ?string
     {
-        return $this->variant;
+        return $this->translation('variant') ?? $this->variant;
     }
 
     public function title(): string
     {
-        return null === $this->variant ? $this->name : $this->name.', '.$this->variant;
+        return implode(', ', array_filter([$this->getName(), $this->getVariant()], is_string(...)));
     }
 
     public function getPrice(): string

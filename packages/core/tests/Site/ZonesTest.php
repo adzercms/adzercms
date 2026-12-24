@@ -90,6 +90,26 @@ final class ZonesTest extends SchemaTestCase
         self::assertSame([self::ZONE, self::CABINET, self::CABINET], $linked);
     }
 
+    #[Group('ACMS-CORE-1316')]
+    #[Group('ACMS-CORE-1317')]
+    public function testMessageAboutARecordGoesFromTheZoneOfTheRecord(): void
+    {
+        $this->configure([...self::MAIL, Language::NAME => 'ru', Field::key(Language::NAME, 'en') => 'en']);
+        $record = (new User())->setZone('en');
+        $reader = $this->record('79990000001', 'reader@example.org');
+        $speaker = $this->record('79990000002', 'speaker@example.org')->setLanguage('ru');
+        $this->em->flush();
+
+        $sent = [];
+        foreach ([null, $reader, $speaker] as $user) {
+            self::service(Notifier::class)->mail('guest@example.org', CoreEvent::Message, ['subject' => 'Backup', 'text' => 'Backup is done'], user: $user, subject: $record);
+            preg_match('#<html lang="(\w+)".*<a href="(http://[^/"]+)/"#s', (string) $this->letter()->getHtmlBody(), $frame);
+            $sent[] = \array_slice($frame, 1);
+        }
+
+        self::assertSame([['en', self::ZONE], ['en', self::ZONE], ['ru', self::ZONE]], $sent, 'the reader without a choice hears the language of the record');
+    }
+
     #[Group('ACMS-CORE-1319')]
     #[Group('ACMS-UI-0203')]
     public function testSettingOfZoneReplacesTheMainOneInItsZoneAndAnEmptyOneGivesItBack(): void

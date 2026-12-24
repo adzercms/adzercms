@@ -26,8 +26,8 @@ final readonly class SalesTiles implements Fragment
         $tomorrow = $today->modify('+1 day');
 
         return ['template' => '@Shop/admin/_sales_tiles.html.twig', 'context' => ['tab' => SalesTab::KEY, 'tiles' => [
-            ['label' => t('shop.sales.today'), 'total' => $this->revenue->total($today, $tomorrow)],
-            ['label' => t('shop.sales.month'), 'total' => $this->revenue->total($today->modify('first day of this month'), $tomorrow)],
+            ['label' => t('shop.sales.today'), 'totals' => $this->revenue->totals($today, $tomorrow)],
+            ['label' => t('shop.sales.month'), 'totals' => $this->revenue->totals($today->modify('first day of this month'), $tomorrow)],
         ]]];
     }
 }

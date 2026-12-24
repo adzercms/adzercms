@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop\Sale;
 
+use AdzerCMS\Core\Site\TranslatedRecord;
 use AdzerCMS\Shop\Entity\Parcel;
 use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Entity\Variant;
 
+/** @phpstan-import-type Translations from TranslatedRecord */
 final readonly class Offer
 {
     private const GLUE = '.';
@@ -43,6 +45,19 @@ final readonly class Offer
         $variant = null === $this->variant ? '' : ', '.$this->variant->getName();
 
         return mb_substr($this->product->getName(), 0, null === $limit ? null : $limit - mb_strlen($variant)).$variant;
+    }
+
+    /** @return Translations */
+    public function translations(): array
+    {
+        $translations = [];
+        foreach (['name' => $this->product, 'variant' => $this->variant] as $field => $record) {
+            foreach ($record?->getTranslations() ?? [] as $language => $texts) {
+                $translations[$language][$field] = $texts['name'] ?? '';
+            }
+        }
+
+        return $translations;
     }
 
     public function barcode(): ?string

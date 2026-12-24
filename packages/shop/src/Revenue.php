@@ -26,24 +26,29 @@ final readonly class Revenue
         return \is_string($first) ? new \DateTimeImmutable($first)->setTime(0, 0) : null;
     }
 
-    /** @return array{orders: int, sum: string} */
-    public function total(\DateTimeImmutable $since, \DateTimeImmutable $until): array
+    /** @return non-empty-array<string, array{orders: int, sum: string}> */
+    public function totals(\DateTimeImmutable $since, \DateTimeImmutable $until): array
     {
-        $total = $this->connection->fetchAssociative(
-            \sprintf('SELECT COUNT(*) AS orders, COALESCE(%s, 0) AS revenue FROM shop_order o WHERE o.sold_at >= :since AND o.sold_at < :until', self::SUM),
+        /** @var list<array{currency: string, orders: int|string, revenue: int|string}> $rows */
+        $rows = $this->connection->fetchAllAssociative(
+            \sprintf('SELECT o.currency, COUNT(*) AS orders, %s AS revenue FROM shop_order o WHERE o.sold_at >= :since AND o.sold_at < :until GROUP BY o.currency ORDER BY o.currency', self::SUM),
             ['since' => $since, 'until' => $until],
             ['since' => Types::DATETIME_IMMUTABLE, 'until' => Types::DATETIME_IMMUTABLE],
         );
+        $totals = [];
+        foreach ($rows as $row) {
+            $totals[$row['currency']] = ['orders' => (int) $row['orders'], 'sum' => Money::normalize((string) $row['revenue'])];
+        }
 
-        return ['orders' => (int) ($total['orders'] ?? 0), 'sum' => Money::normalize((string) ($total['revenue'] ?? '0'))];
+        return [] === $totals ? [Money::CURRENCY => ['orders' => 0, 'sum' => Money::normalize('0')]] : array_intersect_key($totals, [Money::CURRENCY => true]) + $totals;
     }
 
     /** @return list<array{\DateTimeImmutable, string}> */
-    public function days(\DateTimeImmutable $since, \DateTimeImmutable $until): array
+    public function days(string $currency, \DateTimeImmutable $since, \DateTimeImmutable $until): array
     {
         $sums = $this->connection->fetchAllKeyValue(
-            \sprintf('SELECT DATE(o.sold_at) AS day, %s AS revenue FROM shop_order o WHERE o.sold_at >= :since AND o.sold_at < :until GROUP BY day', self::SUM),
-            ['since' => $since, 'until' => $until],
+            \sprintf('SELECT DATE(o.sold_at) AS day, %s AS revenue FROM shop_order o WHERE o.currency = :currency AND o.sold_at >= :since AND o.sold_at < :until GROUP BY day', self::SUM),
+            ['currency' => $currency, 'since' => $since, 'until' => $until],
             ['since' => Types::DATETIME_IMMUTABLE, 'until' => Types::DATETIME_IMMUTABLE],
         );
 
@@ -55,7 +60,7 @@ final readonly class Revenue
         return $days;
     }
 
-    public function products(): QueryBuilder
+    public function products(string $currency): QueryBuilder
     {
         return $this->em->createQueryBuilder()
             ->select(
@@ -68,6 +73,8 @@ final readonly class Revenue
             ->from(OrderItem::class, 'i')
             ->join('i.order', 'o')
             ->leftJoin('i.product', 'p')
+            ->where('o.currency = :currency')
+            ->setParameter('currency', $currency)
             ->groupBy('i.product', 'gone')
             ->having('SUM(i.quantity - i.returned) > 0');
     }

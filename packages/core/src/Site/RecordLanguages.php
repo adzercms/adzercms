@@ -9,6 +9,7 @@ use AdzerCMS\Core\Account\LanguageName;
 use AdzerCMS\Core\Setting\Language;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\Event\PostLoadEventArgs;
+use Doctrine\ORM\Event\PrePersistEventArgs;
 use Doctrine\ORM\Events;
 use Twig\Attribute\AsTwigFunction;
 
@@ -16,6 +17,7 @@ use function Symfony\Component\Translation\t;
 
 /** @phpstan-import-type Translations from TranslatedRecord */
 #[AsDoctrineListener(event: Events::postLoad)]
+#[AsDoctrineListener(event: Events::prePersist)]
 final readonly class RecordLanguages
 {
     public const string FIELD = 'translations';
@@ -26,7 +28,16 @@ final readonly class RecordLanguages
 
     public function postLoad(PostLoadEventArgs $args): void
     {
-        $record = $args->getObject();
+        $this->teach($args->getObject());
+    }
+
+    public function prePersist(PrePersistEventArgs $args): void
+    {
+        $this->teach($args->getObject());
+    }
+
+    private function teach(object $record): void
+    {
         if ($record instanceof TranslatedRecord) {
             $record->speak($this);
         }

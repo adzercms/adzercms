@@ -215,7 +215,7 @@ final readonly class OnlineWay implements PaidFromPage, ClosedByReceipt
 
         return $refusal ?? new Cancellation(
             Withdrawal::Returned === $outcome
-                ? t('shop.flash.refunding_parts', ['number' => $order->getId(), 'sum' => Money::precise($order->getDue()), 'part' => Money::precise($order->getFromBalance())])
+                ? t('shop.flash.refunding_parts', ['number' => $order->getId(), 'sum' => Money::precise($order->getDue(), $order->getCurrency()), 'part' => Money::precise($order->getFromBalance(), $order->getCurrency())])
                 : self::flash('refunded', $order, $order->getFromBalance()),
             match (true) {
                 Withdrawal::Owed === $outcome => self::flash('return_money', $order, $order->getDue()),
@@ -227,7 +227,7 @@ final readonly class OnlineWay implements PaidFromPage, ClosedByReceipt
 
     private static function flash(string $message, Order $order, string $sum): TranslatableInterface
     {
-        return t('shop.flash.'.$message, ['number' => $order->getId(), 'sum' => Money::precise($sum)]);
+        return t('shop.flash.'.$message, ['number' => $order->getId(), 'sum' => Money::precise($sum, $order->getCurrency())]);
     }
 
     /** @param \Closure(bool $returned=): bool $write */

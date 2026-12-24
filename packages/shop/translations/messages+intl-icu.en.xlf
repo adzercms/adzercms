@@ -655,6 +655,12 @@
         <target>Place the order</target>
       </segment>
     </unit>
+    <unit id="shop.order.site">
+      <segment>
+        <source>shop.order.site</source>
+        <target>Site</target>
+      </segment>
+    </unit>
     <unit id="shop.order.title">
       <segment>
         <source>shop.order.title</source>
@@ -1073,12 +1079,6 @@
       <segment>
         <source>shop.sales.today</source>
         <target>Revenue today</target>
-      </segment>
-    </unit>
-    <unit id="shop.sales.unit">
-      <segment>
-        <source>shop.sales.unit</source>
-        <target>₽</target>
       </segment>
     </unit>
     <unit id="shop.sales.units">

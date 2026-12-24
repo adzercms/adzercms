@@ -98,14 +98,45 @@ final class SalesTest extends ShopTestCase
         self::assertSame(['Тарелка'], self::firstCells($this->fragment(self::SALES.'&q='.rawurlencode('тарел'))));
     }
 
+    #[Group('ACMS-SHOP-0288')]
+    #[Group('ACMS-SHOP-0328')]
+    #[Group('ACMS-US-0108')]
+    #[Group('ACMS-US-0110')]
+    public function testSalesInSeveralCurrenciesAreNeverAddedTogether(): void
+    {
+        $this->sell($this->product($this->shelf, 'Кружка'));
+        self::assertCount(0, $this->fragment(self::SALES)->filter('.tabs'), 'one currency leaves nothing to choose');
+        $order = new Order('Anna', '79991234567', null, Receipt::Delivery, null, null, 'Main st, 1', null, OnReceiptWay::KEY, null, '90.00', currency: 'USD');
+        $order->hold($this->product($this->shelf, 'Тарелка'), 'Тарелка', null, '45.00', 2);
+        $order->settle();
+        $this->em->persist($order);
+        $this->em->flush();
+
+        $tile = $this->arrive(self::DASHBOARD)->filter('a.stat-card')->first();
+        self::assertSame(
+            [[self::sum('900'), self::sum('90', 'USD')], self::phrase('shop.sales.orders', ['count' => 2])],
+            [$tile->filter('.stat-value')->each(static fn (Crawler $sum): string => $sum->text()), $tile->filter('.stat-sub')->text()],
+        );
+
+        $shown = [];
+        foreach ([self::SALES, self::SALES.'&currency=USD'] as $address) {
+            $sales = $this->fragment($address);
+            $shown[] = [$sales->filter('.tabs .active')->text(), self::tile($sales, self::phrase('shop.sales.revenue')), $sales->filter('.chart-unit')->text(), self::firstCells($sales), $sales->filter('tbody td')->eq(2)->text()];
+        }
+        self::assertSame([
+            ['RUB', self::sum('900'), '₽', ['Кружка'], self::sum('100')],
+            ['USD', self::sum('90', 'USD'), '$', ['Тарелка'], self::sum('90', 'USD')],
+        ], $shown);
+    }
+
     /** @return list<string> */
     private static function values(Crawler $sales): array
     {
         return explode(',', (string) $sales->filter('.chart-line')->attr('data-values'));
     }
 
-    private static function sum(string $amount): string
+    private static function sum(string $amount, string $currency = Money::CURRENCY): string
     {
-        return self::phrase(Money::precise($amount));
+        return self::phrase(Money::precise($amount, $currency));
     }
 }

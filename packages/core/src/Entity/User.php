@@ -13,6 +13,7 @@ use AdzerCMS\Core\Photo\PhotoRecord;
 use AdzerCMS\Core\Repository\UserRepository;
 use AdzerCMS\Core\Security\Mark;
 use AdzerCMS\Core\Site\Hosts;
+use AdzerCMS\Core\Site\ZonedRecord;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\EquatableInterface;
@@ -26,7 +27,7 @@ use function Symfony\Component\Clock\now;
 #[ORM\UniqueConstraint(name: 'uniq_users_phone', columns: ['phone'])]
 #[ORM\UniqueConstraint(name: 'uniq_users_email', columns: ['email'])]
 #[ORM\Index(name: 'idx_users_role_status', columns: ['role', 'status'])]
-class User implements UserInterface, PasswordAuthenticatedUserInterface, EquatableInterface, PhotoRecord
+class User implements UserInterface, PasswordAuthenticatedUserInterface, EquatableInterface, PhotoRecord, ZonedRecord
 {
     public const COMMENT_LIMIT = 64;
     public const NAME_LIMIT = 60;

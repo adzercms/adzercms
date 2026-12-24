@@ -9,10 +9,12 @@ use AdzerCMS\Contracts\Ui\Tab;
 use AdzerCMS\Contracts\Ui\Tabs;
 use AdzerCMS\Core\Ui\Chart;
 use AdzerCMS\Core\Ui\Column;
+use AdzerCMS\Core\Ui\CurrencySign;
 use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Core\Ui\Period;
 use AdzerCMS\Core\Ui\Table;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Translation\StaticMessage;
 
 use function Symfony\Component\Clock\now;
 use function Symfony\Component\Translation\t;
@@ -20,6 +22,7 @@ use function Symfony\Component\Translation\t;
 final readonly class SalesTab implements Tabs
 {
     public const string KEY = 'sales';
+    private const string CURRENCY = 'currency';
     private const int TICKS = 12;
     private const int DAYS = 92;
     private const int MONTH = 31;
@@ -45,15 +48,19 @@ final readonly class SalesTab implements Tabs
         $period = Period::of($request, $now);
         $since = max($period->since(), $first ?? $now);
         $until = min($period->until(), $now->setTime(0, 0)->modify('+1 day'));
-        $total = $this->revenue->total($since, $until);
+        $totals = $this->revenue->totals($since, $until);
+        $labels = array_map(static fn (string $currency): StaticMessage => new StaticMessage($currency), array_combine(array_keys($totals), array_keys($totals)));
+        $own = array_key_first($totals);
+        $choice = \count($totals) > 1 ? [Filter::tabs(self::CURRENCY, $labels[$own], \array_slice($labels, 1))] : [];
+        $currency = Table::values($request, $choice)[self::CURRENCY] ?? $own;
 
         $table = Table::of($request, AdminEntry::Dashboard->route(), [
             Column::of('name', t('shop.column.name'), 'name'),
             Column::of('units', t('shop.sales.units'), 'units'),
             Column::of('revenue', t('shop.sales.revenue'), 'revenue'),
-        ], 'revenue', t('shop.sales.empty'), false, filters: [...$period->filters((int) ($first ?? $now)->format('Y'), $now), Filter::search()], sticky: $sticky);
+        ], 'revenue', t('shop.sales.empty'), false, filters: [...$choice, ...$period->filters((int) ($first ?? $now)->format('Y'), $now), Filter::search()], sticky: $sticky);
 
-        $products = $period->narrow($this->revenue->products(), 'o.soldAt');
+        $products = $period->narrow($this->revenue->products($currency), 'o.soldAt');
         if ('' !== $table->term()) {
             $products->andWhere(Filter::matching($products, $table->term(), ['p.name', 'i.name']));
         }
@@ -62,13 +69,14 @@ final readonly class SalesTab implements Tabs
         return ['template' => '@Shop/admin/_sales.html.twig', 'context' => [
             'table' => $table,
             'rows' => $table->paginate($products->addOrderBy('product', \SortDirection::Descending)->getQuery()),
-            'total' => $total,
-            'chart' => $total['orders'] > 0 ? self::chart($this->revenue->days($since, $until)) : null,
+            'currency' => $currency,
+            'total' => $totals[$currency],
+            'chart' => $totals[$currency]['orders'] > 0 ? self::chart($currency, $this->revenue->days($currency, $since, $until)) : null,
         ]];
     }
 
     /** @param list<array{\DateTimeImmutable, string}> $days */
-    private static function chart(array $days): ?Chart
+    private static function chart(string $currency, array $days): ?Chart
     {
         $count = \count($days);
         if (0 === $count) {
@@ -83,7 +91,7 @@ final readonly class SalesTab implements Tabs
 
         return Chart::of(
             t('shop.sales.by_day'),
-            t('shop.sales.unit'),
+            new CurrencySign($currency),
             [['key' => self::KEY, 'label' => null, 'points' => array_map(static fn (array $day): array => [(float) $day[0]->getTimestamp(), (float) $day[1]], $days)]],
             $from,
             $span,
