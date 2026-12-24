@@ -441,6 +441,20 @@ final class ProductAdminTest extends ShopTestCase
         self::assertSame(self::CATEGORIES.'/'.$this->mugs->getId(), $this->arrive($address)->filter('dialog#record')->attr('data-open'), 'the list opens the window of the category');
     }
 
+    #[Group('ACMS-SHOP-0334')]
+    #[Group('ACMS-US-0071')]
+    public function testOwnerOpensTheRecordOfAProductFromItsCardAndFromItsPage(): void
+    {
+        $product = $this->product($this->mugs, 'Кружка');
+        $buttons = fn (string $path): array => $this->arrive($path)->filter('.product-actions a')->each(static fn (Crawler $link): ?string => $link->attr('href'));
+
+        self::assertSame([self::LIST.'/'.$product->getId()], $buttons('/shop'));
+        self::assertSame([self::LIST.'/'.$product->getId()], $buttons('/shop/'.$product->getId()));
+
+        $this->client->loginUser($this->record('79990000031'));
+        self::assertSame([], $buttons('/shop'), 'a buyer');
+    }
+
     /** @return list<string> */
     private function titles(): array
     {

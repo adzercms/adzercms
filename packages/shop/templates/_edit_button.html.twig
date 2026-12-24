@@ -1,0 +1,3 @@
+{% import '@Theme/_icons.html.twig' as icon %}
+{% set label = 'core.action.edit'|trans %}
+<a class="button icon-act" href="{{ path('admin_shop_product', {id: product.id}) }}" aria-label="{{ label }}: {{ product.name }}" title="{{ label }}">{{ icon.edit() }}</a>
