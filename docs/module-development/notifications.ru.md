@@ -265,27 +265,202 @@ final readonly class ReviewGift
 
 ## Отправляйте рекламу
 
-Сообщение о распродаже — реклама, а рекламу можно присылать только тем, кто на неё согласился. Согласие сайт спрашивает сам: в форме регистрации, в форме заказа магазина и в разделе «Профиль», на вкладке «Уведомления». Ваш модуль сообщает, что он присылает и какие события — реклама.
+В короткие дни компания даёт всем скидку 20%. Пусть сайт расскажет об этом клиентам накануне.
 
-1. Назовите, что вы присылаете, в классе с интерфейсом `AdzerCMS\Contracts\Notice\Advertiser`. Текст станет частью отметки: «Получать рекламные сообщения: распродажи магазина». Пока функция выключена, возвращайте `null`: лишнего согласия сайт не спросит
+Сообщение о скидке — реклама, а рекламу можно присылать только тем, кто на неё согласился. Согласие сайт спрашивает сам: в форме регистрации, в форме заказа магазина и в разделе «Профиль», на вкладке «Уведомления». Вашему модулю остаётся сказать, что он будет присылать и какие сообщения — реклама.
+
+### 1. Скажите, что вы будете присылать
+
+Создайте файл `modules/hours/src/ShortDayOffers.php`:
 
 ```php
-public function advertises(): ?TranslatableInterface
+<?php
+
+declare(strict_types=1);
+
+namespace Acme\Hours;
+
+use AdzerCMS\Contracts\Notice\Advertiser;
+use Symfony\Contracts\Translation\TranslatableInterface;
+
+use function Symfony\Component\Translation\t;
+
+final class ShortDayOffers implements Advertiser
 {
-    return t('hours.advertises');
+    public function advertises(): TranslatableInterface
+    {
+        return t('hours.advertises');
+    }
 }
 ```
 
-2. В перечне событий замените интерфейс `Event` на `AdzerCMS\Contracts\Notice\Advertising` и верните `true` из его метода `advertising()` для событий с рекламой
+Добавьте в файлы перевода текст ключа `hours.advertises`: «скидки в короткие дни». Откройте страницу регистрации — в форме появилась отметка: «Получать рекламные сообщения: скидки в короткие дни. Отметка — согласие на использование моих контактов для них». Если рекламу присылают несколько модулей, отметка всё равно одна, и в ней перечислены тексты всех модулей.
+
+Если администратор может отключить скидки в настройках вашего модуля, возвращайте `null`, пока они отключены. Иначе сайт будет спрашивать у людей согласие, которое никому не нужно.
+
+### 2. Отметьте событие как рекламу
+
+В файле `modules/hours/src/HoursEvent.php` замените интерфейс `Event` на `Advertising`:
+
+```php
+use AdzerCMS\Contracts\Notice\Advertising;
+```
+
+```php
+enum HoursEvent: string implements Advertising
+```
+
+Добавьте событие, путь к его шаблонам и ещё один метод:
+
+```php
+case Discount = 'hours.event.discount';
+```
+
+```php
+self::Discount => '@Hours/notice/discount',
+```
 
 ```php
 public function advertising(): bool
 {
-    return self::Sale === $this;
+    return self::Discount === $this;
 }
 ```
 
-Отправляйте уведомление как обычно. Тем, кто не согласился, оно не уйдёт, и `Notifier` вернёт для них `null`. В каждое сообщение сайт добавит ссылку, которая отключает рекламу, а почтовая программа покажет рядом с письмом свою кнопку «Отписаться».
+Метод возвращает `true` для событий, о которых сайт пишет только согласившимся. Напоминание администраторам — не реклама, поэтому его по-прежнему получат все.
+
+Добавьте текст ключа `hours.event.discount`, «Завтра скидка 20%», и напишите два шаблона, `discount.txt.twig` и `discount.html.twig`, так же, как [для напоминания](#2-напишите-шаблоны). Ссылку для отказа в них не вставляйте: «Отказаться от рекламы» сайт сам добавляет в каждое такое сообщение, а почтовая программа показывает рядом с письмом свою кнопку.
+
+### 3. Отправьте всем, кто согласился
+
+Создайте файл `modules/hours/src/Command/AdvertiseCommand.php`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Acme\Hours\Command;
+
+use Acme\Hours\HoursEvent;
+use Acme\Hours\Repository\ShortDayRepository;
+use AdzerCMS\Contracts\Schedule\Scheduled;
+use AdzerCMS\Core\Account\AdvertisingConsent;
+use AdzerCMS\Core\Account\ContactKind;
+use AdzerCMS\Core\Entity\Notice;
+use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Notice\Notifier;
+use AdzerCMS\Core\Notice\Rounds;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Output\OutputInterface;
+
+use function Symfony\Component\Clock\now;
+
+#[AsCommand(name: 'hours:advertise', description: 'Tells the customers about the discount of a short day')]
+#[Scheduled('0 12-20 * * *')]
+final class AdvertiseCommand
+{
+    public function __construct(
+        private readonly ShortDayRepository $days,
+        private readonly AdvertisingConsent $consent,
+        private readonly Rounds $rounds,
+        private readonly Notifier $notifier,
+    ) {
+    }
+
+    public function __invoke(OutputInterface $output): int
+    {
+        $counts = $this->rounds->each($this->consent->addressees(...), $this->tell(...));
+        if (null !== $counts) {
+            $output->writeln(\sprintf('sent: %d, failed: %d', $counts['sent'], $counts['failed']));
+        }
+
+        return Command::SUCCESS;
+    }
+
+    /**
+     * @param list<User> $customers
+     *
+     * @return list<Notice>|null
+     */
+    private function tell(array $customers): ?array
+    {
+        $day = $this->days->findOneBy(['day' => now()->modify('tomorrow')]);
+
+        return null === $day
+            ? null
+            : $this->notifier->each($customers, HoursEvent::Discount, ['day' => $day], 'hours '.$day->getId(), besides: ContactKind::Phone);
+    }
+}
+```
+
+- `addressees()` возвращает номера клиентов, которые согласились на рекламу и с тех пор от неё не отказались
+- `Rounds` берёт этих клиентов группами по 50 и вызывает `tell()` для каждой группы, поэтому команде хватает памяти, даже если клиентов тысячи
+- Загружайте короткий день внутри `tell()`, а не до рассылки. После каждой группы `Rounds` очищает всё, что было загружено из базы данных, и запись, загруженная раньше, больше не работает
+- Когда `tell()` возвращает `null`, рассылка останавливается. Здесь это значит, что завтра не короткий день или что администратор удалил его, пока сообщения уходили
+- В тихие часы рассылка не начинается, а если они наступили посреди неё — останавливается. Поэтому команда запускается каждый час с 12:00 до 20:00: следующий запуск напишет оставшимся клиентам. Остальные второго сообщения не получат, потому что `each()` принимает предмет уведомления — слово `hours` и номер дня
+- `besides: ContactKind::Phone` исключает SMS, и компания не платит за каждое сообщение. Клиент, который указал только телефон и не подключил бота, ничего не узнает. Уберите этот аргумент, если хотите отправлять и SMS
+
+Включите в своём профиле «Получать рекламные сообщения», добавьте завтрашний день в короткие и запустите `APP_ENV=dev bin/console hours:advertise`. Команда ответит `sent: 1, failed: 0`. Запустите её ещё раз, и она ответит `sent: 0, failed: 0`.
+
+### 4. Проверьте рекламу тестом
+
+От рекламы клиент отказывается в личном кабинете. На сайте без кабинета ссылка для отказа никуда бы не вела, поэтому рекламу такой сайт не отправляет совсем. Остальному модулю кабинет не нужен. Добавьте его для тестов и объясните владельцу сайта, зачем он, в файле `modules/hours/composer.json`:
+
+```json
+"require-dev": {
+    "adzercms/cabinet": "^1.0"
+},
+"suggest": {
+    "adzercms/cabinet": "customers agree to news about discounts and refuse them; without it nobody gets them"
+},
+```
+
+Выполните `composer update acme/hours` и напишите `modules/hours/tests/AdvertiseTest.php`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Acme\Hours\Tests;
+
+use Acme\Hours\Entity\ShortDay;
+use AdzerCMS\Core\Account\ConsentKind;
+use AdzerCMS\Core\Account\Consents;
+use AdzerCMS\Core\Tests\Accounts;
+use AdzerCMS\Core\Tests\Configuration;
+use AdzerCMS\Core\Tests\Delivery;
+use AdzerCMS\Core\Tests\SchemaTestCase;
+
+final class AdvertiseTest extends SchemaTestCase
+{
+    use Accounts;
+    use Configuration;
+    use Delivery;
+
+    public function testOnlyTheCustomerWhoAgreedLearnsAboutTheDiscountOnce(): void
+    {
+        self::mockTime('2026-12-30 12:00');
+        $this->configure(self::MAIL);
+        $this->record('79991112233', 'anna@company.example');
+        $agreed = $this->record('79991112244', 'boris@company.example');
+        self::service(Consents::class)->accept($agreed, ConsentKind::Advertising, 'discounts on short days');
+        $this->em->persist(new ShortDay(new \DateTimeImmutable('2026-12-31'), '10:00–15:00'));
+        $this->em->flush();
+
+        self::command('hours:advertise')->execute([]);
+        self::command('hours:advertise')->execute([]);
+
+        self::assertEmailCount(1);
+        self::assertEmailAddressContains($this->letter(), 'To', 'boris@company.example');
+        self::assertStringContainsString('Unsubscribe from advertising', $this->letterText());
+    }
+}
+```
+
+`record()` создаёт клиента с телефоном и адресом почты, а `accept()` делает то же, что отметка в форме. Анна не согласилась и ничего не получает. Борису приходит одно письмо, хотя команда запускалась дважды.
 
 ## Доставляйте уведомления через другой сервис
 

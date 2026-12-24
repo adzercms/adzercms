@@ -265,27 +265,202 @@ final readonly class ReviewGift
 
 ## Send advertising
 
-News of a sale is advertising, and in many countries it goes only to people who have agreed to it. The site asks for the consent itself: in the sign-up form, in the order form of the shop and in "Profile", on the "Notices" tab. Your module tells what it sends and which events are advertising.
+On short days the company gives everyone 20% off. Let the site tell the customers about it the day before.
 
-1. Name what you send in a class that implements `AdzerCMS\Contracts\Notice\Advertiser`. The text becomes a part of the mark, "Receive advertising messages: sales of the shop". Return `null` while the feature is off: the site doesn't ask for a consent it doesn't need
+News of a discount is advertising, and in many countries it goes only to people who have agreed to it. The site asks for the consent itself: in the sign-up form, in the order form of the shop and in "Profile", on the "Notices" tab. Your module only says what it's going to send and which messages are advertising.
+
+### 1. Say what you are going to send
+
+Create `modules/hours/src/ShortDayOffers.php`:
 
 ```php
-public function advertises(): ?TranslatableInterface
+<?php
+
+declare(strict_types=1);
+
+namespace Acme\Hours;
+
+use AdzerCMS\Contracts\Notice\Advertiser;
+use Symfony\Contracts\Translation\TranslatableInterface;
+
+use function Symfony\Component\Translation\t;
+
+final class ShortDayOffers implements Advertiser
 {
-    return t('hours.advertises');
+    public function advertises(): TranslatableInterface
+    {
+        return t('hours.advertises');
+    }
 }
 ```
 
-2. Implement `AdzerCMS\Contracts\Notice\Advertising` instead of `Event` in the list of events, and return `true` from its `advertising()` method for the events with advertising
+Add the text of `hours.advertises` to the translation files: `discounts on short days`. Open the sign-up page, and the form has a new mark: "Receive advertising messages: discounts on short days. The mark is consent to the use of my contacts for them". If several modules send advertising, there is still one mark, and it lists the texts of all of them.
+
+If the administrator can turn the discounts off in the settings of your module, return `null` while they're off. Otherwise the site asks people for a consent that nobody needs.
+
+### 2. Mark the event as advertising
+
+In `modules/hours/src/HoursEvent.php` replace the `Event` interface with `Advertising`:
+
+```php
+use AdzerCMS\Contracts\Notice\Advertising;
+```
+
+```php
+enum HoursEvent: string implements Advertising
+```
+
+Add the event with the path to its templates and one more method:
+
+```php
+case Discount = 'hours.event.discount';
+```
+
+```php
+self::Discount => '@Hours/notice/discount',
+```
 
 ```php
 public function advertising(): bool
 {
-    return self::Sale === $this;
+    return self::Discount === $this;
 }
 ```
 
-Send the notification as usual. People without the consent are left out, and `Notifier` returns `null` for them. The site adds the link that turns advertising off to each message, and the mail program shows its own "Unsubscribe" button next to the email.
+The method returns `true` for the events that go only to people who have agreed. The reminder to the administrators isn't advertising, so everyone still gets it.
+
+Add the text of `hours.event.discount`, `20% off tomorrow`, and write two templates, `discount.txt.twig` and `discount.html.twig`, in the same way as [for the reminder](#2-write-the-templates). Don't put a link for refusing into them: the site adds "Unsubscribe from advertising" to every such message itself, and the mail program shows its own button next to the email.
+
+### 3. Send it to everyone who has agreed
+
+Create `modules/hours/src/Command/AdvertiseCommand.php`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Acme\Hours\Command;
+
+use Acme\Hours\HoursEvent;
+use Acme\Hours\Repository\ShortDayRepository;
+use AdzerCMS\Contracts\Schedule\Scheduled;
+use AdzerCMS\Core\Account\AdvertisingConsent;
+use AdzerCMS\Core\Account\ContactKind;
+use AdzerCMS\Core\Entity\Notice;
+use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Notice\Notifier;
+use AdzerCMS\Core\Notice\Rounds;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Output\OutputInterface;
+
+use function Symfony\Component\Clock\now;
+
+#[AsCommand(name: 'hours:advertise', description: 'Tells the customers about the discount of a short day')]
+#[Scheduled('0 12-20 * * *')]
+final class AdvertiseCommand
+{
+    public function __construct(
+        private readonly ShortDayRepository $days,
+        private readonly AdvertisingConsent $consent,
+        private readonly Rounds $rounds,
+        private readonly Notifier $notifier,
+    ) {
+    }
+
+    public function __invoke(OutputInterface $output): int
+    {
+        $counts = $this->rounds->each($this->consent->addressees(...), $this->tell(...));
+        if (null !== $counts) {
+            $output->writeln(\sprintf('sent: %d, failed: %d', $counts['sent'], $counts['failed']));
+        }
+
+        return Command::SUCCESS;
+    }
+
+    /**
+     * @param list<User> $customers
+     *
+     * @return list<Notice>|null
+     */
+    private function tell(array $customers): ?array
+    {
+        $day = $this->days->findOneBy(['day' => now()->modify('tomorrow')]);
+
+        return null === $day
+            ? null
+            : $this->notifier->each($customers, HoursEvent::Discount, ['day' => $day], 'hours '.$day->getId(), besides: ContactKind::Phone);
+    }
+}
+```
+
+- `addressees()` returns the numbers of the customers who have agreed to advertising and haven't refused it since
+- `Rounds` takes these customers in groups of 50 and calls `tell()` for each group, so the command doesn't run out of memory when there are thousands of them
+- Load the short day inside `tell()` and not before the round. After each group `Rounds` clears everything loaded from the database, and a record loaded earlier no longer works
+- When `tell()` returns `null`, the round stops. Here it means that tomorrow isn't a short day, or that the administrator has deleted it while the messages were going out
+- During quiet hours the round doesn't start, and if they begin in the middle, it stops. That's why the command runs every hour from noon to 8 p.m.: the next run writes to the customers who are left. The others don't get a second message, because `each()` receives the subject, the word `hours` and the number of the day
+- `besides: ContactKind::Phone` leaves SMS out, so the company doesn't pay for each message. A customer who has given only a phone number and hasn't connected a bot learns nothing. Remove this argument if you want to send SMS too
+
+Turn on "Receive advertising messages" in your profile, add tomorrow to the short days and run `APP_ENV=dev bin/console hours:advertise`. The command answers `sent: 1, failed: 0`. Run it again, and it answers `sent: 0, failed: 0`.
+
+### 4. Test the advertising
+
+A customer refuses advertising in the account area. On a site without it the link for refusing would lead nowhere, so the site sends no advertising at all. The rest of your module doesn't need the account area. Add it for the tests and tell the owner of the site what it's for, in `modules/hours/composer.json`:
+
+```json
+"require-dev": {
+    "adzercms/cabinet": "^1.0"
+},
+"suggest": {
+    "adzercms/cabinet": "customers agree to news about discounts and refuse them; without it nobody gets them"
+},
+```
+
+Run `composer update acme/hours` and write `modules/hours/tests/AdvertiseTest.php`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Acme\Hours\Tests;
+
+use Acme\Hours\Entity\ShortDay;
+use AdzerCMS\Core\Account\ConsentKind;
+use AdzerCMS\Core\Account\Consents;
+use AdzerCMS\Core\Tests\Accounts;
+use AdzerCMS\Core\Tests\Configuration;
+use AdzerCMS\Core\Tests\Delivery;
+use AdzerCMS\Core\Tests\SchemaTestCase;
+
+final class AdvertiseTest extends SchemaTestCase
+{
+    use Accounts;
+    use Configuration;
+    use Delivery;
+
+    public function testOnlyTheCustomerWhoAgreedLearnsAboutTheDiscountOnce(): void
+    {
+        self::mockTime('2026-12-30 12:00');
+        $this->configure(self::MAIL);
+        $this->record('79991112233', 'anna@company.example');
+        $agreed = $this->record('79991112244', 'boris@company.example');
+        self::service(Consents::class)->accept($agreed, ConsentKind::Advertising, 'discounts on short days');
+        $this->em->persist(new ShortDay(new \DateTimeImmutable('2026-12-31'), '10:00–15:00'));
+        $this->em->flush();
+
+        self::command('hours:advertise')->execute([]);
+        self::command('hours:advertise')->execute([]);
+
+        self::assertEmailCount(1);
+        self::assertEmailAddressContains($this->letter(), 'To', 'boris@company.example');
+        self::assertStringContainsString('Unsubscribe from advertising', $this->letterText());
+    }
+}
+```
+
+`record()` creates a customer with a phone number and an email address, and `accept()` does what the mark in the form does. Anna hasn't agreed and gets nothing. Boris gets one email, even though the command has run twice.
 
 ## Deliver notifications through another service
 
