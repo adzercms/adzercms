@@ -11,6 +11,7 @@ use Opotopo\SellerApi\Api\BookmarkApi;
 use Opotopo\SellerApi\Api\IdentityApi;
 use Opotopo\SellerApi\Api\OrderApi;
 use StandardWebhooks\Webhook;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
@@ -32,6 +33,11 @@ trait Marketplace
     private const EVENTS = OpotopoSettings::API.IdentityApi::WEBHOOK_GET_EVENTS;
     private const EVENTS_PAGE = 2;
     private const FULFILLMENTS = OpotopoSettings::API.OrderApi::FULFILLMENT_LIST;
+    private const ORDER = '0199a000-0000-7000-8000-00000000e001';
+    private const PURCHASE = '0199a000-0000-7000-8000-00000000b001';
+    protected const CREATED = 'order.purchase.created';
+    protected const REVOKED = 'order.purchase.revoked';
+    protected const STATUS = 'order.fulfillment.status.changed';
 
     /** @var list<array{key: string, body: array<string, mixed>}> */
     private array $synced = [];
@@ -78,6 +84,45 @@ trait Marketplace
             OpotopoSettings::PUBLISH => '1',
         ]);
         self::service(HttpAnswers::class)->respond($this->platform(...));
+    }
+
+    private function keep(): void
+    {
+        $job = self::command('adzercms:opotopo-events');
+        self::assertSame(Command::SUCCESS, $job->execute([]), $job->getDisplay());
+    }
+
+    /**
+     * @param list<array<string, mixed>> $items
+     * @param array<string, mixed>       $details
+     */
+    private function place(string $id, string $status, array $items = [], array $details = []): void
+    {
+        $this->fulfillments[$id] = $details + [
+            'id' => $id, 'orderId' => self::ORDER, 'organizationId' => self::ORGANIZATION, 'method' => 'COURIER', 'status' => $status,
+            'createdAt' => gmdate(\DATE_ATOM, time() + 1), 'items' => $items,
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private static function purchase(string $fulfillment): array
+    {
+        return [
+            'purchaseId' => self::PURCHASE, 'orderId' => self::ORDER, 'fulfillmentId' => $fulfillment,
+            'advertisementId' => '0199a000-0000-7000-8000-00000000d001', 'quantity' => 1, 'amount' => 1500, 'delivery' => 'GOODS', 'purchasedAt' => '2026-12-24T10:00:00Z',
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private static function transition(string $fulfillment, string $status): array
+    {
+        return ['fulfillmentId' => $fulfillment, 'orderId' => self::ORDER, 'status' => $status, 'changedAt' => '2026-12-24T10:00:00Z'];
+    }
+
+    /** @return array<string, mixed> */
+    private static function revocation(string $purchase = self::PURCHASE): array
+    {
+        return ['purchaseId' => $purchase, 'orderId' => self::ORDER, 'advertisementId' => '0199a000-0000-7000-8000-00000000d001', 'revokedAt' => '2026-12-24T10:00:00Z'];
     }
 
     /**

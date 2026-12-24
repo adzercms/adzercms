@@ -6,11 +6,13 @@ namespace AdzerCMS\Shop;
 
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Shop\Entity\Order;
+use AdzerCMS\Shop\Entity\OrderItem;
 use AdzerCMS\Shop\Payment\Cancellation;
 use AdzerCMS\Shop\Payment\PaymentWays;
 use AdzerCMS\Shop\Payment\Pledge;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
 use function Symfony\Component\Translation\t;
@@ -38,6 +40,43 @@ final readonly class Settlement
                     $step($order);
                 }
             });
+        });
+    }
+
+    public function receive(Order $order): void
+    {
+        $this->em->wrapInTransaction(function () use ($order): void {
+            $this->em->persist($order);
+            $this->em->flush();
+            $this->events->dispatch(new OrderTaken($order, true));
+            $this->pay($order);
+        });
+    }
+
+    /** @param array<string, int> $returned */
+    public function follow(Order $order, OrderStatus $status, array $returned): void
+    {
+        $this->em->wrapInTransaction(function () use ($order, $status, $returned): void {
+            $this->em->refresh($order, LockMode::PESSIMISTIC_WRITE);
+            if (OrderStatus::Cancelled === $order->getStatus()) {
+                return;
+            }
+            if (OrderStatus::Cancelled === $status) {
+                $this->close($order, true);
+
+                return;
+            }
+            $this->em->createQuery(\sprintf('SELECT i FROM %s i WHERE i.order = :order', OrderItem::class))
+                ->setParameter('order', $order)
+                ->setHint(Query::HINT_REFRESH, true)
+                ->getResult();
+            $quantities = $order->giveBack($returned);
+            if ([] !== $quantities) {
+                $this->events->dispatch(new ItemsReturned($order, $quantities));
+            }
+            if ($status !== $order->getStatus()) {
+                $this->stage($order, $status);
+            }
         });
     }
 
@@ -119,13 +158,7 @@ final readonly class Settlement
                 if (!$open()) {
                     return false;
                 }
-                $repeated = OrderStatus::Cancelled === $order->getStatus();
-                $sold = $order->isSold();
-                $order->cancel($returned);
-                if (!$repeated) {
-                    $this->events->dispatch(new OrderCancelled($order));
-                }
-                $this->tell($order, $sold);
+                $this->close($order, $returned);
 
                 return true;
             });
@@ -139,6 +172,17 @@ final readonly class Settlement
         }
 
         return $written || $outcome instanceof Refusal ? $outcome : null;
+    }
+
+    private function close(Order $order, bool $returned): void
+    {
+        $repeated = OrderStatus::Cancelled === $order->getStatus();
+        $sold = $order->isSold();
+        $order->cancel($returned);
+        if (!$repeated) {
+            $this->events->dispatch(new OrderCancelled($order));
+        }
+        $this->tell($order, $sold);
     }
 
     private function tell(Order $order, bool $sold): void

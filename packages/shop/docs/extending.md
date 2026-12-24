@@ -425,9 +425,10 @@ If a receipt is needed when an order is handed over, implement `ClosedByReceipt`
 
 To run your code when something has happened to an order, listen to an event:
 
-- `OrderTaken` — the buyer has placed the order
+- `OrderTaken` — the buyer has placed the order on the site, or an order paid on OPOTOPO has come
 - `OrderPaid` — the order is paid
 - `OrderCancelled` — the order is cancelled
+- `ItemsReturned` — the buyer has returned a part of an order placed on OPOTOPO. In `$event->quantities` the key is the ID of the order item, the value is how many pieces have come back this time
 - `OrderResumed` — a cancelled order is back in work. This happens if the owner has changed the order status, or if the buyer has paid after the cancellation. In the second case `OrderPaid` comes next
 - `SaleChanged` — the order has become sold or is no longer sold, `$event->order->isSold()` tells which. An order is sold once it is paid, and with payment on receipt once it is handed over. Give a reward for a purchase on this event and take it back if the order is no longer sold: a cancellation, a payment taken back or a handed over order returned to work all come here
 
@@ -457,11 +458,13 @@ public function take(OrderTaken $taken): void
 
 The same exception works in a listener of `OrderResumed` when the owner returns a cancelled order to work: the owner sees the reason on the order page.
 
-If a late payment has returned the order to work, `OrderResumed::$byPayment` is `true`. Don't throw `OrderRefused` in this case: the buyer has already paid, and the exception would undo the payment record. Take the product from stock even if the stock becomes negative.
+If a late payment has returned the order to work, `OrderResumed::$byPayment` is `true`. For an order paid on OPOTOPO `OrderTaken::$byPayment` is `true`. Don't throw `OrderRefused` in these cases: the buyer has already paid, and the exception would undo the payment record or keep the order from appearing on the site. Take the product from stock even if the stock becomes negative.
 
 ### Return products to stock
 
 A buyer has ordered three mugs, and the module has taken them from stock. If the order is cancelled, the mugs have to go back. To do this, save the ID of the order item and the number of pieces taken in a table of the module every time you take something from stock, and in a listener of `OrderCancelled` return as many pieces as this table says.
+
+The buyer can return one mug out of three. Then `ItemsReturned` comes: put one mug back and write down that two are still taken. If the order is cancelled later, only these two go back.
 
 Don't take the quantity to return from the order. The owner may have started tracking stock when the order for three mugs had already been placed. The module took nothing from stock for that order, and after the cancellation there would be three extra mugs in stock.
 

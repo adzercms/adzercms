@@ -13,7 +13,7 @@
                 <tr>
                     <td>{{ item.name }}{% if item.variant %}<br><span class="muted">{{ item.variant }}</span>{% endif %}</td>
                     <td>{{ item.price|precise }}</td>
-                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.quantity }}{% if item.returned %}<br><span class="muted">{{ 'shop.order.returned'|trans({quantity: item.returned}) }}</span>{% endif %}</td>
                     <td>{{ item.sum|precise }}</td>
                 </tr>
             {% endfor %}

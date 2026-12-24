@@ -65,7 +65,7 @@ final class OrderController extends AbstractController
     {
         return $this->render('@Shop/admin/order.html.twig', [
             'order' => $order,
-            'contacts' => array_filter([[ContactKind::Phone, $order->getPhone()], [ContactKind::Email, $order->getEmail()]], static fn (array $contact): bool => null !== $contact[1]),
+            'contacts' => array_filter([[ContactKind::Phone, $order->getPhone()], [ContactKind::Email, $order->getEmail()]], static fn (array $contact): bool => '' !== (string) $contact[1]),
             'statuses' => OrderStatus::MANUAL,
             'refusal' => $refusal,
         ], new Response(status: null === $refusal ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY));

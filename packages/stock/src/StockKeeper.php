@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace AdzerCMS\Stock;
 
 use AdzerCMS\Contracts\Refusal;
+use AdzerCMS\Shop\Entity\Order;
+use AdzerCMS\Shop\ItemsReturned;
 use AdzerCMS\Shop\OrderCancelled;
 use AdzerCMS\Shop\OrderRefused;
 use AdzerCMS\Shop\OrderResumed;
@@ -36,10 +38,9 @@ final readonly class StockKeeper
             }
         }
 
-        $byPayment = $event instanceof OrderResumed && $event->byPayment;
         foreach ($this->levels->of($products) as $key => $level) {
             foreach ($sold[$key] ?? [] as $item) {
-                if ($byPayment) {
+                if ($event->byPayment) {
                     $this->levels->add($level, -$item->getQuantity());
                 } elseif (!$this->levels->take($level, $item->getQuantity())) {
                     throw new OrderRefused(new Refusal(t('stock.refusal.short', ['name' => $item->title()])));
@@ -53,11 +54,25 @@ final readonly class StockKeeper
     #[AsEventListener]
     public function release(OrderCancelled $event): void
     {
-        $holds = $this->em->getRepository(Hold::class)->findBy(['item' => $event->order->getItems()], ['level' => 'ASC']);
-        foreach ($holds as $hold) {
+        foreach ($this->holds($event->order) as $hold) {
             $this->levels->add($hold->getLevel(), $hold->getQuantity());
             $this->em->remove($hold);
         }
         $this->em->flush();
+    }
+
+    #[AsEventListener]
+    public function giveBack(ItemsReturned $event): void
+    {
+        foreach ($this->holds($event->order) as $hold) {
+            $this->levels->add($hold->getLevel(), $hold->release($event->quantities[(int) $hold->getItem()->getId()] ?? 0));
+        }
+        $this->em->flush();
+    }
+
+    /** @return list<Hold> */
+    private function holds(Order $order): array
+    {
+        return $this->em->getRepository(Hold::class)->findBy(['item' => $order->getItems()], ['level' => 'ASC']);
     }
 }

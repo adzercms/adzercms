@@ -14,6 +14,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(name: 'idx_shop_order_item_order', columns: ['order_id'])]
 #[ORM\Index(name: 'idx_shop_order_item_product', columns: ['product_id'])]
 #[ORM\Index(name: 'idx_shop_order_item_variant', columns: ['variant_id'])]
+#[ORM\Index(name: 'idx_shop_order_item_purchase', columns: ['purchase_id'])]
 class OrderItem
 {
     public const SUBJECT = 32;
@@ -22,6 +23,9 @@ class OrderItem
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
+
+    #[ORM\Column(options: ['default' => 0])]
+    private int $returned = 0;
 
     public function __construct(
         #[ORM\ManyToOne(inversedBy: 'items')]
@@ -45,6 +49,8 @@ class OrderItem
         private bool $delivered = true,
         #[ORM\Column(length: self::SUBJECT, nullable: true)]
         private ?string $subject = null,
+        #[ORM\Column(type: Types::GUID, nullable: true)]
+        private ?string $purchaseId = null,
     ) {
     }
 
@@ -86,6 +92,24 @@ class OrderItem
     public function getQuantity(): int
     {
         return $this->quantity;
+    }
+
+    public function getReturned(): int
+    {
+        return $this->returned;
+    }
+
+    public function giveBack(int $returned): int
+    {
+        $fresh = max(0, $returned - $this->returned);
+        $this->returned += $fresh;
+
+        return $fresh;
+    }
+
+    public function getPurchaseId(): ?string
+    {
+        return $this->purchaseId;
     }
 
     public function getChosen(): ?Variant

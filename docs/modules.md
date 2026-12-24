@@ -161,7 +161,7 @@ BANK_MODULE=TBankBusiness
 
 ## Sell on OPOTOPO
 
-The `opotopo` module puts the goods of the site on the [OPOTOPO](https://opotopo.com/en) marketplace as listings: the products of the `shop` module, the modules and themes of the `extensions` catalog and the goods of [modules you've written yourself](module-development/opotopo.md). Buyers order and pay on OPOTOPO, these orders don't appear on your site.
+The `opotopo` module puts the goods of the site on the [OPOTOPO](https://opotopo.com/en) marketplace as listings: the products of the `shop` module, the modules and themes of the `extensions` catalog and the goods of [modules you've written yourself](module-development/opotopo.md). Buyers order and pay on OPOTOPO. The orders for products of the shop also appear [on your site](#orders-of-the-shop), the other orders stay in your OPOTOPO account.
 
 The module creates a listing for every new item. If you change the item on the site, the listing changes too. If you delete the item or turn off its module, the listing goes to the archive.
 
@@ -171,7 +171,7 @@ bin/console adzercms:setting opotopo.organization "$OPOTOPO_ORGANIZATION_ID"
 bin/console adzercms:setting opotopo.publish 1
 ```
 
-- `opotopo.key` is a key from the ["API and MCP"](https://opotopo.com/en/profile/developers) section of your OPOTOPO account with the "Edit listings" permission
+- `opotopo.key` is a key from the ["API and MCP"](https://opotopo.com/en/profile/developers) section of your OPOTOPO account with the "Edit listings" permission. If the site has a shop, also tick "Orders and sales" and "Event webhooks"
 - `opotopo.organization` is the organization you sell on behalf of. If you don't set one, the seller is the organization that owns the key, or the owner of a personal key
 - `opotopo.publish` publishes the listings at once. While this setting is off, new listings stay drafts. If you turn it on later, the site publishes the drafts too
 
@@ -193,7 +193,16 @@ What gets into the listing:
 - The quantity from the `stock` module. When the product is sold out, the listing stays and shows that the product is out of stock. If you don't track the stock of a product, the site sends the quantity 9999
 - The files of a digital product and the characteristics, if the shop has modules for them. OPOTOPO gives the files to the buyer after payment. It finds a characteristic by its name and skips the ones the category doesn't have
 
-The site doesn't know about sales on OPOTOPO and doesn't reduce the stock after them. If you have few pieces of a product, change its quantity on the site yourself.
+### Orders of the shop
+
+When a buyer pays for your product on OPOTOPO, the order appears in the "Orders" section of the admin panel, and the administrators get a message about it. In the "Payment" column such an order has "OPOTOPO". The site starts to get orders within an hour after you save the key. If the orders can't come, the settings page of the module tells why.
+
+- The `stock` module takes the sold pieces off, as with an order placed on the site. Say one cup is left, and two people buy it at the same time, one on the site and one on OPOTOPO. Both have paid, so both orders stay, and the quantity in the product card becomes −1: you're one cup short
+- The status changes after the one on OPOTOPO, you can't change it on the site. To hand the goods over or to cancel the order, press "Open on OPOTOPO" on the order page
+- When a buyer returns the goods, the pieces go back to the stock. If the buyer has returned everything, the order becomes cancelled
+- OPOTOPO takes the money, returns it, issues the receipt and writes to the buyer. The site does none of this for such an order
+
+If the site was down when somebody bought your product, the order appears within an hour after the site is up again.
 
 ## A module for one site
 

@@ -67,54 +67,64 @@ final readonly class Events
         } while (null !== $cursor);
     }
 
-    // ACMS-OTO-0017
+    // ACMS-OTO-0015, ACMS-OTO-0017
     public function placed(SellerApiClient $client, \DateTimeImmutable $since): void
     {
         $orders = new OrderApi($client);
         $number = 0;
         do {
-            $page = $orders->fulfillmentList($client->config->organizationId, $since, page: $number++);
-            foreach ($page->content as $fulfillment) {
-                $this->changed($fulfillment);
-            }
-        } while ($page->hasNext);
+            $further = $this->deliveries->alone(function () use ($client, $orders, $since, $number): bool {
+                $page = $orders->fulfillmentList($client->config->organizationId, $since, page: $number);
+                foreach ($page->content as $fulfillment) {
+                    $this->changed($fulfillment);
+                }
+
+                return $page->hasNext;
+            });
+            ++$number;
+        } while ($further);
     }
 
     private function once(string $id, \Closure $tell): void
     {
-        $this->deliveries->acquire($id);
-        try {
+        $this->deliveries->alone(function () use ($id, $tell): void {
             if (!$this->deliveries->processed($id)) {
                 $tell();
                 $this->deliveries->markProcessed($id);
             }
-        } finally {
-            $this->deliveries->release($id);
+        });
+    }
+
+    private function bought(string $purchaseId): ?string
+    {
+        foreach ($this->listeners as $listener) {
+            $id = $listener->fulfillment($purchaseId);
+            if (null !== $id) {
+                return $id;
+            }
         }
+
+        return null;
     }
 
     private function tell(SellerApiClient $client, PurchaseCreated|PurchaseRevoked|FulfillmentStatusChanged $event): void
     {
-        if ($event instanceof PurchaseRevoked) {
-            foreach ($this->listeners as $listener) {
-                $listener->revoked($event->purchaseId);
-            }
-
-            return;
-        }
-        if (null === $event->fulfillmentId) {
+        $id = $event instanceof PurchaseRevoked ? $this->bought($event->purchaseId) : $event->fulfillmentId;
+        if (null === $id) {
             return;
         }
 
         try {
-            $fulfillment = (new OrderApi($client))->fulfillmentGetById($event->fulfillmentId);
+            $fulfillment = (new OrderApi($client))->fulfillmentGetById($id);
         } catch (ApiException $failure) {
             if (Response::HTTP_NOT_FOUND === $failure->status()) {
                 return;
             }
             throw $failure;
         }
-        $this->changed($fulfillment);
+        if (\in_array($client->config->organizationId, [null, $fulfillment->organizationId], true)) {
+            $this->changed($fulfillment);
+        }
     }
 
     private function changed(FulfillmentResponseDto $fulfillment): void

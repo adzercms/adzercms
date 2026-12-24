@@ -469,10 +469,34 @@
         <target>Refund for order #{number}</target>
       </segment>
     </unit>
+    <unit id="shop.listing.address">
+      <segment>
+        <source>shop.listing.address</source>
+        <target>https://opotopo.com/en/profile/sales/{id}</target>
+      </segment>
+    </unit>
+    <unit id="shop.listing.buyer">
+      <segment>
+        <source>shop.listing.buyer</source>
+        <target>OPOTOPO buyer</target>
+      </segment>
+    </unit>
     <unit id="shop.listing.files">
       <segment>
         <source>shop.listing.files</source>
         <target>Set of files</target>
+      </segment>
+    </unit>
+    <unit id="shop.listing.installation">
+      <segment>
+        <source>shop.listing.installation</source>
+        <target>Installation</target>
+      </segment>
+    </unit>
+    <unit id="shop.listing.open">
+      <segment>
+        <source>shop.listing.open</source>
+        <target>Open on OPOTOPO</target>
       </segment>
     </unit>
     <unit id="shop.menu.orders">
@@ -581,6 +605,12 @@
       <segment>
         <source>shop.order.refunded</source>
         <target>refund issued</target>
+      </segment>
+    </unit>
+    <unit id="shop.order.returned">
+      <segment>
+        <source>shop.order.returned</source>
+        <target>returned: {quantity}</target>
       </segment>
     </unit>
     <unit id="shop.order.send">
@@ -839,6 +869,12 @@
       <segment>
         <source>shop.refusal.online</source>
         <target>Online payment is unavailable now</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.opotopo">
+      <segment>
+        <source>shop.refusal.opotopo</source>
+        <target>The status of this order comes from OPOTOPO: change it there</target>
       </segment>
     </unit>
     <unit id="shop.refusal.part">

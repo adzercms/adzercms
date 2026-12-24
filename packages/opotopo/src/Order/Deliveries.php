@@ -39,6 +39,23 @@ final class Deliveries implements DeliveryStore
         $this->lock = null;
     }
 
+    /**
+     * @template T
+     *
+     * @param \Closure(): T $step
+     *
+     * @return T
+     */
+    public function alone(\Closure $step): mixed
+    {
+        $this->acquire('');
+        try {
+            return $step();
+        } finally {
+            $this->release('');
+        }
+    }
+
     public function processed(string $webhookId): bool
     {
         return [] !== $this->em->createQuery(\sprintf('SELECT d.webhookId FROM %s d WHERE d.webhookId = :id', Delivery::class))

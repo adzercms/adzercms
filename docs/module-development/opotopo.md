@@ -270,10 +270,10 @@ A ready example is [`packages/extensions/src/ExtensionsListings.php`](../../pack
 
 Say the module counts how many items are left, and an item sold on OPOTOPO has to come off that number. Write a class that implements [`OrderListener`](../../packages/opotopo/src/Order/OrderListener.php). The site calls its methods as soon as something happens on OPOTOPO:
 
-- `changed()` is called when a buyer pays for an order and after every change of its status. The method gets the order. Its `status` is `PENDING` while the seller hasn't handed the goods over, `RECEIVED` once the buyer has them, and `CANCELLED` if the order is cancelled. `items` lists the goods: `sku` is the one the module gave in `records()`, `quantity` is how many the buyer took, `id` is the number of the purchase
-- `revoked()` is called when the buyer has returned a purchase and got the money back. The method gets the number of the purchase, the same as `id` in `items`
+- `changed()` is called when a buyer pays for an order, after every change of its status and after a purchase is returned. The method gets the order. Its `status` is `PENDING` while the seller hasn't handed the goods over, `RECEIVED` once the buyer has them, and `CANCELLED` if the order is cancelled. `items` lists the goods: `sku` is the one the module gave in `records()`, `quantity` is how many the buyer took, `returnedQuantity` is how many the buyer has given back, `id` is the number of the purchase. If the whole purchase is returned, `revokedAt` holds the time
+- `fulfillment()` is called when a buyer has returned a purchase: OPOTOPO tells the site only the number of the purchase. Find the order it is in and return the `id` of this order, the site calls `changed()` with it. If the purchase isn't yours, return `null`
 
-The site can call `changed()` twice for the same order in the same status. Save the `id` of the order together with what you did for it, or the second call takes the item off once more. The method also gets orders for goods of other modules, so skip each `sku` that isn't yours.
+The site can call `changed()` twice for the same order in the same status. For each order save its `id`, the numbers of its purchases and what you did for them, or the second call takes the item off once more. The method also gets orders for goods of other modules, so skip each `sku` that isn't yours.
 
 The key of the administrator needs two more permissions, "Orders and sales" and "Event webhooks". The settings page of the `opotopo` module names them as soon as your class is on the site. Within an hour after the key is saved, the site subscribes to the orders by itself. If the key lacks a permission, the same page says so.
 

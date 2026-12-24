@@ -469,10 +469,34 @@
         <target>Возврат за заказ №{number}</target>
       </segment>
     </unit>
+    <unit id="shop.listing.address">
+      <segment>
+        <source>shop.listing.address</source>
+        <target>https://opotopo.com/profile/sales/{id}</target>
+      </segment>
+    </unit>
+    <unit id="shop.listing.buyer">
+      <segment>
+        <source>shop.listing.buyer</source>
+        <target>Покупатель OPOTOPO</target>
+      </segment>
+    </unit>
     <unit id="shop.listing.files">
       <segment>
         <source>shop.listing.files</source>
         <target>Комплект файлов</target>
+      </segment>
+    </unit>
+    <unit id="shop.listing.installation">
+      <segment>
+        <source>shop.listing.installation</source>
+        <target>Монтаж</target>
+      </segment>
+    </unit>
+    <unit id="shop.listing.open">
+      <segment>
+        <source>shop.listing.open</source>
+        <target>Открыть на OPOTOPO</target>
       </segment>
     </unit>
     <unit id="shop.menu.orders">
@@ -581,6 +605,12 @@
       <segment>
         <source>shop.order.refunded</source>
         <target>возврат оформлен</target>
+      </segment>
+    </unit>
+    <unit id="shop.order.returned">
+      <segment>
+        <source>shop.order.returned</source>
+        <target>возвращено: {quantity}</target>
       </segment>
     </unit>
     <unit id="shop.order.send">
@@ -839,6 +869,12 @@
       <segment>
         <source>shop.refusal.online</source>
         <target>Онлайн-оплата сейчас недоступна</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.opotopo">
+      <segment>
+        <source>shop.refusal.opotopo</source>
+        <target>Статус этого заказа ведёт OPOTOPO: поменяйте его там</target>
       </segment>
     </unit>
     <unit id="shop.refusal.part">

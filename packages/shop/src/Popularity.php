@@ -26,7 +26,7 @@ final readonly class Popularity
                     SELECT p.id, p.active, p.sold, p.popular, COALESCE(s.units, 0) AS units
                     FROM shop_product p
                     LEFT JOIN (
-                        SELECT i.product_id, SUM(i.quantity) AS units
+                        SELECT i.product_id, SUM(i.quantity - i.returned) AS units
                         FROM shop_order_item i
                         INNER JOIN shop_order o ON o.id = i.order_id
                         WHERE o.arrived >= :since AND %s

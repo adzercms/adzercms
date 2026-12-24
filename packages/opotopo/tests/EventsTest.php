@@ -29,11 +29,7 @@ final class EventsTest extends SchemaTestCase
 
     private const FIRST = '0199a000-0000-7000-8000-00000000f001';
     private const SECOND = '0199a000-0000-7000-8000-00000000f002';
-    private const PURCHASE = '0199a000-0000-7000-8000-00000000b001';
-    private const ORDER = '0199a000-0000-7000-8000-00000000e001';
-    private const CREATED = 'order.purchase.created';
-    private const REVOKED = 'order.purchase.revoked';
-    private const STATUS = 'order.fulfillment.status.changed';
+    private const BOUGHT = [['id' => self::PURCHASE]];
 
     protected function setUp(): void
     {
@@ -61,11 +57,15 @@ final class EventsTest extends SchemaTestCase
 
         self::assertSame(Response::HTTP_NO_CONTENT, $this->deliver('msg_1', self::CREATED, self::purchase(self::FIRST)));
         self::assertSame(Response::HTTP_NO_CONTENT, $this->deliver('msg_1', self::CREATED, self::purchase(self::FIRST)));
-        $this->place(self::FIRST, 'SHIPPED');
+        $this->place(self::FIRST, 'SHIPPED', self::BOUGHT);
         self::assertSame(Response::HTTP_NO_CONTENT, $this->deliver('msg_2', self::STATUS, self::transition(self::FIRST, 'PENDING')));
+        $this->place(self::FIRST, 'CANCELLED', self::BOUGHT);
         self::assertSame(Response::HTTP_NO_CONTENT, $this->deliver('msg_3', self::REVOKED, self::revocation()));
+        self::assertSame(Response::HTTP_NO_CONTENT, $this->deliver('msg_4', self::REVOKED, self::revocation('0199a000-0000-7000-8000-00000000b404')));
+        $this->place(self::SECOND, 'PENDING', details: ['organizationId' => '0199a000-0000-7000-8000-00000000a002']);
+        self::assertSame(Response::HTTP_NO_CONTENT, $this->deliver('msg_5', self::CREATED, self::purchase(self::SECOND)));
 
-        self::assertSame([self::FIRST.' PENDING', self::FIRST.' SHIPPED', 'revoked '.self::PURCHASE], self::book()->heard);
+        self::assertSame([self::FIRST.' PENDING', self::FIRST.' SHIPPED', self::FIRST.' CANCELLED'], self::book()->heard);
     }
 
     #[Group('ACMS-US-0106')]
@@ -89,7 +89,7 @@ final class EventsTest extends SchemaTestCase
     public function testJobPassesTheMissedEventsWithoutTheDeliveredOnes(): void
     {
         $this->keep();
-        $this->place(self::FIRST, 'RECEIVED');
+        $this->place(self::FIRST, 'RECEIVED', self::BOUGHT);
         $this->place(self::SECOND, 'PENDING');
         $this->deliver('msg_1', self::CREATED, self::purchase(self::FIRST));
         $this->happen('msg_1', self::CREATED, self::purchase(self::FIRST));
@@ -101,7 +101,7 @@ final class EventsTest extends SchemaTestCase
         $this->keep();
         $this->keep();
 
-        self::assertSame([self::SECOND.' PENDING', 'revoked '.self::PURCHASE], self::book()->heard);
+        self::assertSame([self::SECOND.' PENDING', self::FIRST.' RECEIVED'], self::book()->heard);
     }
 
     #[Group('ACMS-US-0106')]
@@ -169,42 +169,10 @@ final class EventsTest extends SchemaTestCase
         self::assertSame([], $this->webhooks);
     }
 
-    private function keep(): void
-    {
-        $job = self::command('adzercms:opotopo-events');
-        self::assertSame(Command::SUCCESS, $job->execute([]), $job->getDisplay());
-    }
-
-    private function place(string $id, string $status): void
-    {
-        $this->fulfillments[$id] = ['id' => $id, 'orderId' => self::ORDER, 'status' => $status, 'createdAt' => gmdate(\DATE_ATOM, time() + 1), 'items' => []];
-    }
-
     /** @param array<string, mixed> $data */
     private function happen(string $id, string $type, array $data): void
     {
         $this->events[] = ['id' => $id, 'type' => $type, 'timestamp' => gmdate(\DATE_ATOM, time() + 1), 'data' => $data];
-    }
-
-    /** @return array<string, mixed> */
-    private static function purchase(string $fulfillment): array
-    {
-        return [
-            'purchaseId' => self::PURCHASE, 'orderId' => self::ORDER, 'fulfillmentId' => $fulfillment,
-            'advertisementId' => '0199a000-0000-7000-8000-00000000d001', 'quantity' => 1, 'amount' => 1500, 'delivery' => 'GOODS', 'purchasedAt' => '2026-12-24T10:00:00Z',
-        ];
-    }
-
-    /** @return array<string, mixed> */
-    private static function transition(string $fulfillment, string $status): array
-    {
-        return ['fulfillmentId' => $fulfillment, 'orderId' => self::ORDER, 'status' => $status, 'changedAt' => '2026-12-24T10:00:00Z'];
-    }
-
-    /** @return array<string, mixed> */
-    private static function revocation(): array
-    {
-        return ['purchaseId' => self::PURCHASE, 'orderId' => self::ORDER, 'advertisementId' => '0199a000-0000-7000-8000-00000000d001', 'revokedAt' => '2026-12-24T10:00:00Z'];
     }
 
     private static function book(): OrderBook

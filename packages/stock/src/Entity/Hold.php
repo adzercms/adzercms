@@ -39,4 +39,12 @@ class Hold
     {
         return $this->quantity;
     }
+
+    public function release(int $quantity): int
+    {
+        $released = min($this->quantity, $quantity);
+        $this->quantity -= $released;
+
+        return $released;
+    }
 }

@@ -13,5 +13,5 @@ interface OrderListener
 {
     public function changed(FulfillmentResponseDto $fulfillment): void;
 
-    public function revoked(string $purchaseId): void;
+    public function fulfillment(string $purchaseId): ?string;
 }

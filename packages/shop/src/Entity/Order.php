@@ -19,6 +19,7 @@ use function Symfony\Component\Clock\now;
 #[ORM\Entity]
 #[ORM\Table(name: 'shop_order')]
 #[ORM\UniqueConstraint(name: 'uniq_shop_order_key', columns: ['page_key'])]
+#[ORM\UniqueConstraint(name: 'uniq_shop_order_fulfillment', columns: ['fulfillment_id'])]
 #[ORM\Index(name: 'idx_shop_order_status_arrived', columns: ['status', 'arrived'])]
 #[ORM\Index(name: 'idx_shop_order_buyer', columns: ['buyer_id'])]
 class Order
@@ -95,6 +96,8 @@ class Order
         private ?User $buyer = null,
         bool $prepaid = false,
         ?string $key = null,
+        #[ORM\Column(type: Types::GUID, nullable: true)]
+        private ?string $fulfillmentId = null,
     ) {
         $this->key = $key ?? self::newKey();
         $this->status = $prepaid ? OrderStatus::AwaitingPayment : OrderStatus::New;
@@ -116,6 +119,11 @@ class Order
     public function getKey(): string
     {
         return $this->key;
+    }
+
+    public function getFulfillmentId(): ?string
+    {
+        return $this->fulfillmentId;
     }
 
     public function getName(): string
@@ -235,9 +243,33 @@ class Order
         return array_values($this->items->toArray());
     }
 
-    public function hold(?Product $product, string $name, ?string $variant, string $price, int $quantity, ?Variant $chosen = null, bool $delivered = true, ?ItemSubject $subject = null): void
+    public function hold(?Product $product, string $name, ?string $variant, string $price, int $quantity, ?Variant $chosen = null, bool $delivered = true, ?ItemSubject $subject = null, ?string $purchaseId = null): void
     {
-        $this->items->add(new OrderItem($this, $product, $name, $variant, $price, $quantity, $chosen, $delivered, $subject?->value));
+        $this->items->add(new OrderItem($this, $product, $name, $variant, $price, $quantity, $chosen, $delivered, $subject?->value, $purchaseId));
+    }
+
+    /**
+     * @param array<string, int> $returned
+     *
+     * @return array<int, int>
+     */
+    public function giveBack(array $returned): array
+    {
+        $quantities = [];
+        foreach ($this->items as $item) {
+            $purchase = $item->getPurchaseId();
+            $part = min($item->getQuantity(), $returned[$purchase] ?? 0);
+            if (null === $purchase || 0 === $part) {
+                continue;
+            }
+            $returned[$purchase] -= $part;
+            $fresh = $item->giveBack($part);
+            if ($fresh > 0) {
+                $quantities[(int) $item->getId()] = $fresh;
+            }
+        }
+
+        return $quantities;
     }
 
     public function bill(int $payment): void

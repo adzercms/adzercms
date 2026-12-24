@@ -5,7 +5,8 @@
 
 {% block fields %}
 {{ 'shop.field.name'|trans }}: {{ order.name }}
-{{ 'shop.field.phone'|trans }}: {{ order.phone|contact }}
+{% if order.phone %}{{ 'shop.field.phone'|trans }}: {{ order.phone|contact }}
+{% endif %}
 {% if order.email %}{{ 'shop.field.email'|trans }}: {{ order.email }}
 {% endif %}
 {% for item in order.items %}{{ item.name }}{% if item.variant %}, {{ item.variant }}{% endif %} × {{ item.quantity }}: {{ item.sum|precise }}

@@ -169,6 +169,9 @@ final readonly class Orders
 
     public function stage(Order $order, OrderStatus $status): Cancellation|Refusal|null
     {
+        if (null !== $order->getFulfillmentId()) {
+            return new Refusal(t('shop.refusal.opotopo'));
+        }
         if (OrderStatus::Cancelled === $status) {
             $outcome = $this->settlement->cancel($order);
             if ($outcome instanceof Cancellation) {

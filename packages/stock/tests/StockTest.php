@@ -12,6 +12,7 @@ use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Orders;
 use AdzerCMS\Shop\OrderStatus;
 use AdzerCMS\Shop\Products;
+use AdzerCMS\Shop\Receipt;
 use AdzerCMS\Shop\Sale\Offer;
 use AdzerCMS\Shop\Sale\Offers;
 use AdzerCMS\Shop\Settlement;
@@ -101,6 +102,31 @@ final class StockTest extends ShopTestCase
         self::assertInstanceOf(Refusal::class, $refusal);
         self::assertStringStartsWith('Mug, S', self::phrase($refusal->reason));
         self::assertSame(OrderStatus::Cancelled, $order->getStatus());
+    }
+
+    #[Group('ACMS-SHOP-0148')]
+    #[Group('ACMS-SHOP-0199')]
+    #[Group('ACMS-SHOP-0200')]
+    #[Group('ACMS-SHOP-0309')]
+    #[Group('ACMS-US-0106')]
+    public function testOrderOfOpotopoTakesMoreThanIsLeftAndGivesBackWhatIsReturned(): void
+    {
+        $purchase = '0199a000-0000-7000-8000-00000000b001';
+        $mug = $this->product($this->mugs, 'Mug', '100');
+        $level = $this->stock($mug, 1);
+        $order = new Order('Anna', '79991234567', null, Receipt::Delivery, null, null, 'Lenina, 1', null, 'OPOTOPO', null, '300.00', fulfillmentId: '0199a000-0000-7000-8000-00000000f001');
+        $order->hold($this->reread($mug), 'Mug', null, '100.00', 3, purchaseId: $purchase);
+        $settlement = self::service(Settlement::class);
+
+        $settlement->receive($order);
+        self::assertSame([-2], $this->left($level));
+
+        $settlement->follow($order, OrderStatus::New, [$purchase => 2]);
+        $settlement->follow($order, OrderStatus::New, [$purchase => 2]);
+        self::assertSame([0], $this->left($level), 'the same state changes nothing');
+
+        $settlement->follow($order, OrderStatus::Cancelled, [$purchase => 3]);
+        self::assertSame([1], $this->left($level));
     }
 
     #[Group('ACMS-SHOP-0200')]

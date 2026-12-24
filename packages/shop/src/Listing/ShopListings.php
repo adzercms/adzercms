@@ -26,8 +26,8 @@ final readonly class ShopListings implements OpotopoCatalog
     public const string NAME = 'shop';
     public const int PHOTOS = 10;
     public const int UNCOUNTED = 9999;
+    public const string PREFIX = 'shop-';
     private const int TITLE = 200;
-    private const string PREFIX = 'shop-';
     private const string OFFER = 'PRODUCT';
     private const int PORTION = 100;
 
