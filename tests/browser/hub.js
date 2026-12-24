@@ -28,4 +28,6 @@ const publish = (hub, times) => {
     }
 };
 
-module.exports = { tap, publish };
+const live = async (page) => await page.locator('head script[data-channels]').count() > 0;
+
+module.exports = { tap, publish, live };

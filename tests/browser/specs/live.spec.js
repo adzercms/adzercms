@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { WALK, crawl } = require('../crawl');
-const { tap, publish } = require('../hub');
+const { tap, publish, live } = require('../hub');
 
 const pair = () => {
     const blocks = [...document.querySelectorAll('[data-live][id]')]
@@ -45,6 +45,7 @@ test('[ACMS-TEST-0016][ACMS-TEST-0018][ACMS-UI-0058][ACMS-UI-0063][ACMS-UI-0072]
     test.setTimeout(900000);
 
     await crawl(page, '/admin', [], { ...WALK, visit: async () => await page.evaluate(pair) !== null });
+    test.skip(!await live(page), 'the instance has no hub');
     expect(await page.evaluate(pair), 'the admin walk meets no page with two live blocks').not.toBeNull();
 
     await page.route('**/*', (route) => (route.request().method() === 'GET' ? route.fallback() : route.abort()));

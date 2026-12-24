@@ -134,7 +134,7 @@ final class SberBankTest extends SchemaTestCase
     {
         $this->client->loginUser($this->operator());
         $field = $this->containerField();
-        $upload = fn (string $password): Crawler => $this->post(
+        $upload = fn (string $password): Crawler => $this->edit(
             self::SETTINGS,
             ['pass' => [$field->name => $password]],
             ['value' => [$field->name => $this->scratchFile('sber-api.p12', $this->container())]],
@@ -148,7 +148,7 @@ final class SberBankTest extends SchemaTestCase
         $client = self::service(Keychain::class)->client($field) ?? self::fail('the container is not kept');
         self::assertSame('sber-api.p12', self::service(Settings::class)->get($field->name));
 
-        $this->post(self::SETTINGS, ['drop' => [$field->name => '1']]);
+        $this->edit(self::SETTINGS, ['drop' => [$field->name => '1']]);
         self::assertNull(self::service(Keychain::class)->client($field));
         self::assertFileDoesNotExist($client['local_cert']);
         self::assertFileDoesNotExist($client['local_pk']);

@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { tap, publish } = require('../hub');
+const { tap, publish, live } = require('../hub');
 
 const held = async (page) => {
     const sent = [];
@@ -112,6 +112,7 @@ test('[ACMS-US-0008][ACMS-UI-0189][ACMS-UI-0190] a live reply block swapped by a
     await held(page);
     const hub = await tap(page);
     test.skip(await ticket(page, '#live-reply [data-editor]') === null, 'no open ticket');
+    test.skip(!await live(page), 'the instance has no hub');
     await expect.poll(() => hub.subscribed.length, { message: 'the page subscribes to the hub' }).toBeGreaterThan(0);
     await page.locator('#live-reply').evaluate((block) => { block.dataset.probe = 'old'; });
 
