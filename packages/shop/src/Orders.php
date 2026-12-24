@@ -63,6 +63,19 @@ final readonly class Orders
             ->getQuery()->getSingleColumnResult()));
     }
 
+    public function ordered(Product $product): bool
+    {
+        return [] !== $this->em->createQueryBuilder()
+            ->select('1')
+            ->from(OrderItem::class, 'i')
+            ->join('i.order', 'o')
+            ->where('i.product = :product', 'o.status <> :cancelled')
+            ->setParameter('product', $product)
+            ->setParameter('cancelled', OrderStatus::Cancelled)
+            ->setMaxResults(1)
+            ->getQuery()->getScalarResult();
+    }
+
     private function purchases(User $buyer): QueryBuilder
     {
         return $this->em->createQueryBuilder()

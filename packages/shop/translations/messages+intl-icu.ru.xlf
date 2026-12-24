@@ -193,6 +193,12 @@
         <target>Товары</target>
       </segment>
     </unit>
+    <unit id="shop.column.removed">
+      <segment>
+        <source>shop.column.removed</source>
+        <target>Удалён</target>
+      </segment>
+    </unit>
     <unit id="shop.column.sum">
       <segment>
         <source>shop.column.sum</source>
@@ -449,6 +455,18 @@
       <segment>
         <source>shop.flash.product_dropped</source>
         <target>Товар {name} удалён</target>
+      </segment>
+    </unit>
+    <unit id="shop.flash.product_purged">
+      <segment>
+        <source>shop.flash.product_purged</source>
+        <target>Товар {name} удалён навсегда</target>
+      </segment>
+    </unit>
+    <unit id="shop.flash.product_restored">
+      <segment>
+        <source>shop.flash.product_restored</source>
+        <target>Товар {name} возвращён: отметьте его активным, чтобы показать на сайте</target>
       </segment>
     </unit>
     <unit id="shop.flash.product_saved">
@@ -796,7 +814,13 @@
     <unit id="shop.product.confirm_drop">
       <segment>
         <source>shop.product.confirm_drop</source>
-        <target>Удалить товар {name}? В прежних заказах останутся его название и цена.</target>
+        <target>Удалить товар {name}? Вернуть его можно будет на вкладке «Удалённые».</target>
+      </segment>
+    </unit>
+    <unit id="shop.product.confirm_purge">
+      <segment>
+        <source>shop.product.confirm_purge</source>
+        <target>Удалить товар {name} навсегда? Вернуть его будет нельзя.</target>
       </segment>
     </unit>
     <unit id="shop.product.description">
@@ -833,6 +857,12 @@
       <segment>
         <source>shop.product.refused</source>
         <target>Товар не сохранён: исправьте отмеченные поля</target>
+      </segment>
+    </unit>
+    <unit id="shop.product.restore">
+      <segment>
+        <source>shop.product.restore</source>
+        <target>Вернуть</target>
       </segment>
     </unit>
     <unit id="shop.receipt.delivery">
@@ -917,6 +947,12 @@
       <segment>
         <source>shop.refusal.category_parent</source>
         <target>Категория {name} не вкладывается в свою вложенную</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.category_removed">
+      <segment>
+        <source>shop.refusal.category_removed</source>
+        <target>В категории {name} есть удалённые товары: удалите их навсегда либо верните и перенесите</target>
       </segment>
     </unit>
     <unit id="shop.refusal.category_short">
@@ -1037,6 +1073,24 @@
       <segment>
         <source>shop.refusal.price</source>
         <target>Цена — положительная сумма</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.product_ordered">
+      <segment>
+        <source>shop.refusal.product_ordered</source>
+        <target>Товар {name} есть в заказах, навсегда он не удаляется</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.product_removed">
+      <segment>
+        <source>shop.refusal.product_removed</source>
+        <target>Товар {name} удалён: верните его, чтобы изменить</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.product_restored">
+      <segment>
+        <source>shop.refusal.product_restored</source>
+        <target>Товар {name} уже возвращён</target>
       </segment>
     </unit>
     <unit id="shop.refusal.quantity">
@@ -1307,6 +1361,12 @@
       <segment>
         <source>shop.tab.products</source>
         <target>Товары</target>
+      </segment>
+    </unit>
+    <unit id="shop.tab.removed">
+      <segment>
+        <source>shop.tab.removed</source>
+        <target>Удалённые</target>
       </segment>
     </unit>
     <unit id="shop.ticket.order">

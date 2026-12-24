@@ -16,18 +16,22 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+use function Symfony\Component\Clock\now;
+
 #[ORM\Entity]
 #[ORM\Table(name: 'shop_product')]
 #[ORM\Index(name: 'idx_shop_product_category', columns: ['category_id'])]
 #[ORM\Index(name: 'idx_shop_product_active_position', columns: ['active', 'position'])]
 #[ORM\Index(name: 'idx_shop_product_active_lowest', columns: ['active', 'lowest'])]
 #[ORM\Index(name: 'idx_shop_product_active_sold', columns: ['active', 'sold', 'id'])]
+#[ORM\Index(name: 'idx_shop_product_removed', columns: ['removed'])]
 #[Journaled('shop.journal.product', labels: [
     ...self::LABELS,
     'category' => 'shop.column.category',
     'description' => 'shop.field.description',
     'brand' => 'shop.field.brand',
     'active' => 'core.state.active',
+    'removed' => 'shop.column.removed',
 ])]
 class Product implements Placed, Recorded, TranslatedRecord
 {
@@ -65,6 +69,9 @@ class Product implements Placed, Recorded, TranslatedRecord
 
     #[ORM\Column]
     private bool $active = true;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $removed = null;
 
     #[ORM\Column]
     #[Observed]
@@ -136,6 +143,11 @@ class Product implements Placed, Recorded, TranslatedRecord
         return $this->active;
     }
 
+    public function getRemoved(): ?\DateTimeImmutable
+    {
+        return $this->removed;
+    }
+
     /** @return list<Variant> */
     public function getVariants(): array
     {
@@ -176,6 +188,18 @@ class Product implements Placed, Recorded, TranslatedRecord
         $this->name = $name;
         $this->description = $description;
         $this->active = $active;
+    }
+
+    // ACMS-SHOP-0336
+    public function remove(): void
+    {
+        $this->active = false;
+        $this->removed ??= now();
+    }
+
+    public function restore(): void
+    {
+        $this->removed = null;
     }
 
     public function brandAs(?string $brand): void

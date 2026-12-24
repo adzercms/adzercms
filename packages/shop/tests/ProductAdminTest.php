@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Shop\Tests;
 
+use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Photo\Photos;
+use AdzerCMS\Core\Ui\Back;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Core\Ui\Order;
+use AdzerCMS\Core\Ui\StaleGuard;
 use AdzerCMS\Core\Upload\Uploads;
 use AdzerCMS\Shop\Categories;
 use AdzerCMS\Shop\Entity\Category;
@@ -15,15 +18,19 @@ use AdzerCMS\Shop\Entity\Photo;
 use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Form\ProductEditor;
 use AdzerCMS\Shop\Form\ProductForm;
+use AdzerCMS\Shop\Place\RemovedTab;
 use AdzerCMS\Shop\Tests\Fixture\Shelves;
 use AdzerCMS\Shop\Tests\Fixture\Weights;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\DomCrawler\Crawler;
 
+use function Symfony\Component\Translation\t;
+
 final class ProductAdminTest extends ShopTestCase
 {
     private const LIST = '/admin/shop/products';
+    private const REMOVED = self::LIST.'?tab='.RemovedTab::KEY;
     private const CATEGORIES = '/admin/shop/categories';
 
     private Category $mugs;
@@ -233,7 +240,7 @@ final class ProductAdminTest extends ShopTestCase
     {
         $this->product($this->mugs, 'На сайте', '100');
         $this->product($this->mugs, 'Снята', '100', active: false);
-        $named = fn (string $state): array => $this->arrive(self::LIST.'?state='.$state)->filter('tbody td strong')->each(static fn (Crawler $name): string => $name->text());
+        $named = fn (string $state): array => self::named($this->arrive(self::LIST.'?state='.$state));
 
         self::assertSame(['Снята'], $named('inactive'));
         self::assertSame(['На сайте'], $named('active'));
@@ -314,9 +321,82 @@ final class ProductAdminTest extends ShopTestCase
         self::assertFileDoesNotExist($paths[0]);
         self::assertSame($photos[1]->getFile(), $this->only()->photo());
 
-        $this->post(self::LIST.'/'.$product->getId().'/drop');
+        $this->post($address.'/drop');
+        self::assertFileExists($paths[1]);
+        $this->post($address.'/purge');
         self::assertFileDoesNotExist($paths[1]);
         self::assertSame(0, $this->em->getRepository(Product::class)->count());
+    }
+
+    #[Group('ACMS-SHOP-0336')]
+    #[Group('ACMS-US-0043')]
+    public function testRemovedProductComesBackInactiveFromItsTab(): void
+    {
+        $this->product($this->mugs, 'Чашка');
+        $mug = self::LIST.'/'.$this->product($this->mugs, 'Кружка', null, ['250 мл' => '450'])->getId();
+        $opened = $this->openedAt($mug);
+        $this->post($mug.'/drop');
+
+        $products = $this->client->followRedirect();
+        self::assertSame(self::phrase('shop.flash.product_dropped', ['name' => 'Кружка']), self::toast($products, 'success'));
+        self::assertSame(['Чашка'], self::named($products));
+        self::assertSame([self::phrase('shop.tab.products').' (1)', self::phrase('shop.tab.categories').' (1)', self::phrase('shop.tab.removed').' (1)'], $products->filter('nav.tabs a')->each(static fn (Crawler $tab): string => $tab->text()));
+        self::assertSame('1', self::cell($this->arrive(self::CATEGORIES), 'Кружки', self::phrase('shop.column.products'))->text());
+
+        $this->post($mug, $this->fields() + $opened);
+        self::assertResponseRedirects(self::REMOVED, 303);
+        $removed = $this->client->followRedirect();
+        self::assertSame(self::phrase('shop.refusal.product_removed', ['name' => 'Кружка']), self::toast($removed, 'error'));
+        self::assertSame(['Кружка'], self::named($removed));
+
+        $this->client->submit($removed->selectButton(self::phrase('shop.product.restore'))->form());
+        self::assertResponseRedirects($mug, 303);
+        self::assertSame(self::phrase('shop.flash.product_restored', ['name' => 'Кружка']), self::toast($this->client->followRedirect(), 'success'));
+        $this->em->clear();
+        $product = $this->em->getRepository(Product::class)->findOneBy(['name' => 'Кружка']) ?? self::fail('the product is gone');
+        self::assertSame([false, [['250 мл', '450.00']]], [$product->isActive(), self::variants($product)]);
+        self::assertSame(['Чашка', 'Кружка'], self::named($this->arrive(self::LIST)));
+
+        $this->post($mug.'/purge');
+        self::assertSame(self::phrase('shop.refusal.product_restored', ['name' => 'Кружка']), self::toast($this->client->followRedirect(), 'error'));
+        $this->client->request('GET', self::REMOVED);
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    #[Group('ACMS-SHOP-0336')]
+    #[Group('ACMS-US-0043')]
+    public function testProductOfAnOrderIsNotRemovedForGood(): void
+    {
+        $mug = $this->product($this->mugs, 'Кружка');
+        $order = $this->sell($mug, paid: false);
+        $address = self::LIST.'/'.$mug->getId();
+        $this->post($address.'/drop');
+
+        $this->post($address.'/purge', [Back::FIELD => self::REMOVED]);
+        self::assertResponseRedirects(self::REMOVED);
+        self::assertSame(self::phrase('shop.refusal.product_ordered', ['name' => 'Кружка']), self::toast($this->client->followRedirect(), 'error'));
+
+        $this->reread($order)->cancel(false);
+        $this->em->flush();
+        $this->post($address.'/purge', [Back::FIELD => self::REMOVED]);
+        self::assertResponseRedirects(self::LIST);
+        self::assertSame(self::phrase('shop.flash.product_purged', ['name' => 'Кружка']), self::toast($this->client->followRedirect(), 'success'));
+        self::assertSame(['Кружка', null], [$this->reread($order)->getItems()[0]->getName(), $this->reread($order)->getItems()[0]->getProduct()]);
+    }
+
+    #[Group('ACMS-SHOP-0336')]
+    public function testEditMadeWhileTheProductIsRemovedIsRefused(): void
+    {
+        $editor = self::service(ProductEditor::class);
+        $mug = $this->product($this->mugs, 'Кружка');
+        $edit = ProductForm::stored($mug);
+        $editor->remove($mug);
+
+        self::assertEquals(
+            [ProductEditor::OWN => [StaleGuard::FIELD => new Refusal(t('shop.refusal.product_removed', ['name' => 'Кружка']))]],
+            $editor->save($edit),
+        );
+        self::assertFalse($this->only()->isActive());
     }
 
     #[Group('ACMS-SHOP-0003')]
@@ -330,20 +410,24 @@ final class ProductAdminTest extends ShopTestCase
 
         $this->edit(self::LIST.'/'.$mug->getId(), $this->fields(['category' => (string) $plates->getId()]));
 
-        $names = $this->client->request('GET', self::LIST)->filter('tbody td:nth-child(3) strong')->each(static fn ($name): string => $name->text());
-        self::assertSame(['Тарелка глубокая', 'Тарелка плоская', 'Кружка'], $names);
+        self::assertSame(['Тарелка глубокая', 'Тарелка плоская', 'Кружка'], self::named($this->arrive(self::LIST)));
     }
 
     #[Group('ACMS-SHOP-0002')]
     #[Group('ACMS-US-0043')]
     public function testCategoryWithProductsIsKept(): void
     {
-        $this->product($this->mugs, 'Кружка', '450');
+        $mug = $this->product($this->mugs, 'Кружка', '450');
+        $refused = function (): string {
+            $this->post(self::CATEGORIES.'/'.$this->mugs->getId().'/drop');
+            self::assertResponseRedirects(self::CATEGORIES);
 
-        $this->post(self::CATEGORIES.'/'.$this->mugs->getId().'/drop');
+            return self::toast($this->client->followRedirect(), 'error');
+        };
 
-        self::assertResponseRedirects(self::CATEGORIES);
-        self::assertSame(self::phrase('shop.refusal.category_filled', ['name' => 'Кружки']), self::toast($this->client->followRedirect(), 'error'));
+        self::assertSame(self::phrase('shop.refusal.category_filled', ['name' => 'Кружки']), $refused());
+        $this->post(self::LIST.'/'.$mug->getId().'/drop');
+        self::assertSame(self::phrase('shop.refusal.category_removed', ['name' => 'Кружки']), $refused());
         self::assertSame(1, $this->em->getRepository(Category::class)->count());
     }
 
@@ -487,6 +571,12 @@ final class ProductAdminTest extends ShopTestCase
         self::assertCount(1, $products);
 
         return $products[0];
+    }
+
+    /** @return list<string> */
+    private static function named(Crawler $listing): array
+    {
+        return $listing->filter('tbody td strong')->each(static fn (Crawler $name): string => $name->text());
     }
 
     /** @return list<array{string, string}> */

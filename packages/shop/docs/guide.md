@@ -44,11 +44,13 @@ A product always belongs to a category, so begin with the category.
 3. Add a description and photos. JPEG, PNG and WebP files are accepted, and you can choose several files at once. The first photo is the main one, the buyer sees it in the catalog. To make another photo the main one, drag it to the first place.
 4. Check "Active" and press "Save". The product appears on the site, and the "On the site" button at the top of the page shows the product as the buyer sees it.
 
-To take a product off the site for a while, uncheck "Active". The description, the photos and the price are kept. The "Delete" button erases the product for good, but its name and price stay in the old orders.
+To take a product off the site for a while, uncheck "Active". The description, the photos and the price are kept.
+
+The "Delete" button takes the product off both the site and your list. If you deleted it by mistake, open the "Deleted" tab and press "Restore". The product comes back with its description, photos and variants, and all you have to do is mark it active. On the same tab you can delete a product for good. A product that is in orders can't be deleted for good until those orders are cancelled.
 
 If you announce new products in Telegram, MAX or VK, install the "Posts in channels" module and connect your channel. The page of a new product then has the "Publish in channels" checkbox, already checked. When the product appears on the site, a post with its photos, description and link comes out in the channel.
 
-Products go on the site in the same order as in your list. To change the order, drag a row within its category. The site does not delete a category that has products or subcategories: move or delete them first.
+Products go on the site in the same order as in your list. To change the order, drag a row within its category. The site does not delete a category that has products or subcategories: move or delete them first. The products on the "Deleted" tab keep their category too, until you delete them for good.
 
 The site shows links to the categories above the products. If all the products are inside one category, for example "Clothes", the buyer sees the links to its subcategories instead: "T-shirts", "Trousers". If the name of a category is long, fill in its "Short name": the link shows it, and the page of the category keeps the full name.
 

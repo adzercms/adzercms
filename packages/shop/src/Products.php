@@ -32,12 +32,13 @@ final readonly class Products
     }
 
     /** @return list<Product> */
-    public function listing(Table $table): array
+    public function listing(Table $table, bool $removed = false): array
     {
         $builder = $this->em->createQueryBuilder()
             ->select('p', 'c')
             ->from(Product::class, 'p')
-            ->join('p.category', 'c');
+            ->join('p.category', 'c')
+            ->where($removed ? 'p.removed IS NOT NULL' : 'p.removed IS NULL');
 
         $term = $table->term();
         if ('' !== $term) {
@@ -260,8 +261,13 @@ final readonly class Products
     public function counts(): array
     {
         return [
-            'products' => (int) $this->em->createQueryBuilder()->select('COUNT(p.id)')->from(Product::class, 'p')->getQuery()->getSingleScalarResult(),
-            'categories' => (int) $this->em->createQueryBuilder()->select('COUNT(c.id)')->from(Category::class, 'c')->getQuery()->getSingleScalarResult(),
+            'products' => $this->em->getRepository(Product::class)->count(['removed' => null]),
+            'categories' => $this->em->getRepository(Category::class)->count(),
         ];
+    }
+
+    public function removed(): int
+    {
+        return (int) $this->em->createQueryBuilder()->select('COUNT(p.id)')->from(Product::class, 'p')->where('p.removed IS NOT NULL')->getQuery()->getSingleScalarResult();
     }
 }

@@ -7,7 +7,6 @@ namespace AdzerCMS\Shop\Tests;
 use AdzerCMS\Core\Attachment\StaleFiles;
 use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Shop\Entity\Photo;
-use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Form\ProductEditor;
 use AdzerCMS\Shop\Tests\Fixture\Stamp;
 use PHPUnit\Framework\Attributes\Group;
@@ -75,7 +74,10 @@ final class PhotoDisplayTest extends ShopTestCase
         self::assertCount(1, self::sized());
         $this->assertLeads($whole.'?w=321', $whole);
 
-        self::service(ProductEditor::class)->remove($this->em->find(Product::class, $product->getId()) ?? self::fail('the product is gone'));
+        $editor = self::service(ProductEditor::class);
+        $shown = $this->reread($product);
+        $editor->remove($shown);
+        self::assertNull($editor->purge($shown));
         self::service(StaleFiles::class)->release();
         self::assertSame([], self::sized());
     }

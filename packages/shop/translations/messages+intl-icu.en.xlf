@@ -193,6 +193,12 @@
         <target>Products</target>
       </segment>
     </unit>
+    <unit id="shop.column.removed">
+      <segment>
+        <source>shop.column.removed</source>
+        <target>Deleted</target>
+      </segment>
+    </unit>
     <unit id="shop.column.sum">
       <segment>
         <source>shop.column.sum</source>
@@ -449,6 +455,18 @@
       <segment>
         <source>shop.flash.product_dropped</source>
         <target>Product {name} is removed</target>
+      </segment>
+    </unit>
+    <unit id="shop.flash.product_purged">
+      <segment>
+        <source>shop.flash.product_purged</source>
+        <target>Product {name} is deleted for good</target>
+      </segment>
+    </unit>
+    <unit id="shop.flash.product_restored">
+      <segment>
+        <source>shop.flash.product_restored</source>
+        <target>Product {name} is restored: mark it active to show it on the site</target>
       </segment>
     </unit>
     <unit id="shop.flash.product_saved">
@@ -796,7 +814,13 @@
     <unit id="shop.product.confirm_drop">
       <segment>
         <source>shop.product.confirm_drop</source>
-        <target>Remove the product {name}? Past orders keep its name and price.</target>
+        <target>Delete the product {name}? You can restore it on the "Deleted" tab.</target>
+      </segment>
+    </unit>
+    <unit id="shop.product.confirm_purge">
+      <segment>
+        <source>shop.product.confirm_purge</source>
+        <target>Delete the product {name} for good? It can't be restored.</target>
       </segment>
     </unit>
     <unit id="shop.product.description">
@@ -833,6 +857,12 @@
       <segment>
         <source>shop.product.refused</source>
         <target>The product is not saved: correct the marked fields</target>
+      </segment>
+    </unit>
+    <unit id="shop.product.restore">
+      <segment>
+        <source>shop.product.restore</source>
+        <target>Restore</target>
       </segment>
     </unit>
     <unit id="shop.receipt.delivery">
@@ -917,6 +947,12 @@
       <segment>
         <source>shop.refusal.category_parent</source>
         <target>Category {name} does not go inside its own nested one</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.category_removed">
+      <segment>
+        <source>shop.refusal.category_removed</source>
+        <target>Category {name} has deleted products: delete them for good, or restore and move them</target>
       </segment>
     </unit>
     <unit id="shop.refusal.category_short">
@@ -1037,6 +1073,24 @@
       <segment>
         <source>shop.refusal.price</source>
         <target>The price is a positive amount</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.product_ordered">
+      <segment>
+        <source>shop.refusal.product_ordered</source>
+        <target>Product {name} is in orders and can't be deleted for good</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.product_removed">
+      <segment>
+        <source>shop.refusal.product_removed</source>
+        <target>Product {name} is deleted: restore it to make changes</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.product_restored">
+      <segment>
+        <source>shop.refusal.product_restored</source>
+        <target>Product {name} is already restored</target>
       </segment>
     </unit>
     <unit id="shop.refusal.quantity">
@@ -1307,6 +1361,12 @@
       <segment>
         <source>shop.tab.products</source>
         <target>Products</target>
+      </segment>
+    </unit>
+    <unit id="shop.tab.removed">
+      <segment>
+        <source>shop.tab.removed</source>
+        <target>Deleted</target>
       </segment>
     </unit>
     <unit id="shop.ticket.order">

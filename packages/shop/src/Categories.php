@@ -29,7 +29,7 @@ final readonly class Categories
         $builder = $this->em->createQueryBuilder()
             ->select('c AS category', 'COUNT(p.id) AS products')
             ->from(Category::class, 'c')
-            ->leftJoin(Product::class, 'p', 'WITH', 'p.category = c')
+            ->leftJoin(Product::class, 'p', 'WITH', 'p.category = c AND p.removed IS NULL')
             ->groupBy('c.id');
         $table->total(\count($this->all()));
         $table->apply($builder);
@@ -44,6 +44,17 @@ final readonly class Categories
     public function all(): array
     {
         return $this->em->getRepository(Category::class)->findBy([], ['position' => 'ASC', 'id' => 'ASC']);
+    }
+
+    /** @return array<int, string> */
+    public function titles(): array
+    {
+        $titles = [];
+        foreach ($this->all() as $category) {
+            $titles[(int) $category->getId()] = $category->title();
+        }
+
+        return $titles;
     }
 
     /** @return list<Category> */
@@ -158,8 +169,12 @@ final readonly class Categories
         if (null !== $this->em->getRepository(Category::class)->findOneBy(['parent' => $category])) {
             return new Refusal(t('shop.refusal.category_nested', ['name' => $category->getName()]));
         }
-        if (null !== $this->em->getRepository(Product::class)->findOneBy(['category' => $category])) {
+        $products = $this->em->getRepository(Product::class);
+        if (null !== $products->findOneBy(['category' => $category, 'removed' => null])) {
             return new Refusal(t('shop.refusal.category_filled', ['name' => $category->getName()]));
+        }
+        if (null !== $products->findOneBy(['category' => $category])) {
+            return new Refusal(t('shop.refusal.category_removed', ['name' => $category->getName()]));
         }
 
         $this->em->remove($category);

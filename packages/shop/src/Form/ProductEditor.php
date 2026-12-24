@@ -19,6 +19,7 @@ use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Entity\Variant;
 use AdzerCMS\Shop\Gtin;
 use AdzerCMS\Shop\OffersChanged;
+use AdzerCMS\Shop\Orders;
 use AdzerCMS\Shop\Sale\Offer;
 use AdzerCMS\Shop\Sale\Offers;
 use AdzerCMS\Shop\Sale\Prices;
@@ -43,6 +44,7 @@ final readonly class ProductEditor
         private RecordLanguages $languages,
         private GuardedSave $saves,
         private Prices $prices,
+        private Orders $orders,
         private EventDispatcherInterface $events,
     ) {
     }
@@ -105,10 +107,30 @@ final readonly class ProductEditor
 
     public function remove(Product $product): void
     {
-        $keys = self::keys($product);
-        $this->em->wrapInTransaction(function () use ($product, $keys): void {
-            $this->em->remove($product);
-            $this->events->dispatch(new OffersChanged($keys));
+        $this->saves->record($product, null, function () use ($product): void {
+            $product->remove();
+            $this->events->dispatch(new OffersChanged(self::keys($product)));
+        });
+    }
+
+    public function restore(Product $product): void
+    {
+        $this->saves->record($product, null, $product->restore(...));
+    }
+
+    public function purge(Product $product): ?Refusal
+    {
+        return $this->saves->record($product, null, function () use ($product): ?Refusal {
+            $refusal = match (true) {
+                null === $product->getRemoved() => new Refusal(t('shop.refusal.product_restored', ['name' => $product->getName()])),
+                $this->orders->ordered($product) => new Refusal(t('shop.refusal.product_ordered', ['name' => $product->getName()])),
+                default => null,
+            };
+            if (null === $refusal) {
+                $this->em->remove($product);
+            }
+
+            return $refusal;
         });
     }
 
@@ -121,6 +143,10 @@ final readonly class ProductEditor
     /** @return array<string, array<string, Refusal>> */
     private function apply(ProductForm $form): array
     {
+        if (null !== $form->product->getRemoved()) {
+            return [self::OWN => [StaleGuard::FIELD => new Refusal(t('shop.refusal.product_removed', ['name' => $form->product->getName()]))]];
+        }
+
         $price = self::amount($form->price);
         $rows = [];
         $broken = [];

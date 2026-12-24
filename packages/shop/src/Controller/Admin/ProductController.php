@@ -20,6 +20,7 @@ use AdzerCMS\Shop\Form\ProductEditor;
 use AdzerCMS\Shop\Form\ProductForm;
 use AdzerCMS\Shop\Form\ProductSections;
 use AdzerCMS\Shop\Place\ProductTabs;
+use AdzerCMS\Shop\Place\RemovedTab;
 use AdzerCMS\Shop\Products;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -58,11 +59,6 @@ final class ProductController extends AbstractController
                 : $this->render('@Shop/admin/tab.html.twig', ['tab' => $tab, 'fragment' => $fragment]);
         }
 
-        $categories = [];
-        foreach ($this->categories->all() as $category) {
-            $categories[(string) $category->getId()] = $category->title();
-        }
-
         $table = Table::of($request, self::LIST, [
             Column::plain('photo', t('shop.column.photo')),
             Column::of('name', t('shop.column.name'), 'p.name'),
@@ -72,7 +68,7 @@ final class ProductController extends AbstractController
             Column::plain('actions'),
         ], 'name', t('shop.product.empty'), order: Order::of('admin_shop_products_order', 'c.position', 'c.id', 'p.position'), filters: [
             Filter::search(),
-            Filter::select(Products::CATEGORY, t('shop.filter.category'), $categories),
+            Filter::select(Products::CATEGORY, t('shop.filter.category'), $this->categories->titles()),
             Filter::select(Products::STATE, t('shop.filter.state'), [Products::ACTIVE => t('shop.filter.active'), Products::INACTIVE => t('shop.filter.inactive')]),
         ]);
 
@@ -108,6 +104,12 @@ final class ProductController extends AbstractController
     #[Route('/{id}', name: self::PRODUCT, requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function show(Product $product, Request $request): Response
     {
+        if (null !== $product->getRemoved()) {
+            $this->addFlash('error', t('shop.refusal.product_removed', ['name' => $product->getName()]));
+
+            return $this->redirectToRoute(self::LIST, [ProductTabs::TAB => RemovedTab::KEY], Response::HTTP_SEE_OTHER);
+        }
+
         if (!$request->isMethod('POST')) {
             return $this->page(ProductForm::stored($product), []);
         }
@@ -131,11 +133,30 @@ final class ProductController extends AbstractController
     #[Route('/{id}/drop', name: 'admin_shop_product_drop', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function drop(Product $product, Request $request): Response
     {
-        $name = $product->getName();
         $this->editor->remove($product);
-        $this->addFlash('success', t('shop.flash.product_dropped', ['name' => $name]));
+        $this->addFlash('success', t('shop.flash.product_dropped', ['name' => $product->getName()]));
 
         return $this->redirect(Back::of($request, $this->generateUrl(self::LIST)));
+    }
+
+    #[Route('/{id}/restore', name: 'admin_shop_product_restore', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function restore(Product $product): Response
+    {
+        $this->editor->restore($product);
+        $this->addFlash('success', t('shop.flash.product_restored', ['name' => $product->getName()]));
+
+        return $this->redirectToRoute(self::PRODUCT, ['id' => $product->getId()], Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/{id}/purge', name: 'admin_shop_product_purge', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function purge(Product $product, Request $request): Response
+    {
+        $name = $product->getName();
+        $refusal = $this->editor->purge($product);
+        $this->addFlash(null === $refusal ? 'success' : 'error', $refusal->reason ?? t('shop.flash.product_purged', ['name' => $name]));
+        $list = $this->generateUrl(self::LIST);
+
+        return $this->redirect($this->products->removed() > 0 ? Back::of($request, $list) : $list);
     }
 
     /** @param array<string, array<string, Refusal>> $refusals */
