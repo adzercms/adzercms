@@ -47,12 +47,6 @@ final readonly class Cart
         return array_sum(array_map(static fn (CartLine $line): int => $line->quantity, $this->lines()));
     }
 
-    /** @return list<string> */
-    public function keys(): array
-    {
-        return array_map(strval(...), array_keys($this->held()));
-    }
-
     #[AsTwigFunction('cart_holds')]
     public function holds(string $key): bool
     {
@@ -90,6 +84,17 @@ final readonly class Cart
         $amount = self::quantity($quantity, 0, $line->offer);
 
         return $amount instanceof Refusal ? $amount : $this->put($line->offer, $amount);
+    }
+
+    /** @param list<CartLine> $lines */
+    public function join(array $lines): void
+    {
+        $held = $this->held();
+        foreach ($lines as $line) {
+            $key = $line->offer->key();
+            $held[$key] = max($line->quantity, $held[$key] ?? 0);
+        }
+        $this->keep($held);
     }
 
     public function clear(): void
@@ -139,7 +144,7 @@ final readonly class Cart
      *
      * @return list<CartLine>
      */
-    private function read(array $held): array
+    public function read(array $held): array
     {
         if ([] === $held) {
             return [];
@@ -192,7 +197,7 @@ final readonly class Cart
     }
 
     /** @return array<int|string, int> */
-    private function held(): array
+    public function held(): array
     {
         $request = $this->requests->getCurrentRequest();
         if (null === $request || !$request->hasPreviousSession()) {

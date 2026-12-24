@@ -30,7 +30,7 @@ Decisions of several rules add up: the lowest limit, no delivery if any rule say
 
 ## Pages
 
-- `AdzerCMS\Shop\Place\Places` names the places for the fragments of modules: the product page, the frame after the product photos, the button of the cart in the product form, the cart page, the order page of the buyer and of the admin area, the tabs of the product list
+- `AdzerCMS\Shop\Place\Places` names the places for the fragments of modules: the product page, the frame after the product photos, the button of the cart in the product form, the heading of a cart with products, the cart page, the order page of the buyer and of the admin area, the tabs of the product list
 - The context of a fragment at `Places::PRODUCT_GALLERY` carries `label`, the translatable name of the frame, and `thumbnail`, the address of a small picture or `null`: a site design with a gallery names the button of the frame with them
 - `AdzerCMS\Shop\Place\ProductCards` gives parts of the catalog cards, one call for all the products of a page
 - `@Shop/_cards.html.twig` draws the cards of `products` in a block of your own, `level` is the level of their headings. A site design that overrides it changes the cards everywhere, `shop_offers(products)` gives it the positions of the products with their prices and refusals by the ID of a product
@@ -77,6 +77,7 @@ return $this->render('@MyModule/buy.html.twig', [
 ```
 
 - `Cart::pick()` chooses a position by the same rules as the cart and doesn't write it down
+- `Cart::held()` gives the quantities of the cart by the keys of positions, `Cart::read()` turns such a list into lines with prices and refusals without writing it down, `Cart::join()` puts lines into the cart and keeps the larger quantity of a position already there
 - `Checkout::form()` gives the variables of `@Shop/_checkout.html.twig`, `action` is the address that takes the form
 - `Checkout::take()` returns the order, refusals by the names of the fields, or `null` for a robot
 - `Checkout::placed()` finds the order this form has already placed: ask it before choosing the position, the order may have taken the last one

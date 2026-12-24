@@ -181,6 +181,10 @@ final class StorefrontTest extends ShopTestCase
         $parts = static fn (Crawler $page): array => $page->filter('input[name="part"]')->each(static fn (Crawler $part): ?string => $part->attr('value'));
         $weights->place = Places::CART;
         self::assertSame([Places::CART.' '], $parts($this->arrive(self::SHOP.'/cart')));
+        $weights->place = Places::CART_HEAD;
+        self::assertSame([], $parts($this->arrive(self::SHOP.'/cart')), 'an empty cart has nothing for a module to act on');
+        $this->post(self::SHOP.'/cart', ['product' => (string) $low->getId()]);
+        self::assertSame([Places::CART_HEAD.' '], $parts($this->arrive(self::SHOP.'/cart')));
         foreach ([Places::PRODUCT_GALLERY, Places::PRODUCT, Places::PRODUCT_AFTER, Places::PRODUCT_BUY] as $place) {
             $weights->place = $place;
             $page = $this->arrive(self::SHOP.'/'.$low->getId());

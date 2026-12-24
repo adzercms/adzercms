@@ -3,6 +3,7 @@
         {% if lines is empty %}
             <p class="empty-state">{{ 'shop.cart.empty'|trans }}</p>
         {% else %}
+            {% for part in fragments(constant('AdzerCMS\\Shop\\Place\\Places::CART_HEAD')) %}{% include part.template with part.context only %}{% endfor %}
             <div class="table-responsive">
                 <table>
                     <thead>
