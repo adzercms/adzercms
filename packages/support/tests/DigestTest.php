@@ -109,7 +109,7 @@ final class DigestTest extends SupportTestCase
         $job = self::command('adzercms:digest');
 
         self::assertSame(Command::SUCCESS, $job->execute([]));
-        self::assertSame([], $this->told(SupportEvent::StaffDigest), 'no deeds — no notice');
+        self::assertSame(0, self::service(NoticeRepository::class)->count(['event' => SupportEvent::StaffDigest->key()]), 'no deeds — no notice');
 
         $ticket = $this->ticket($this->member(), 'No connection');
         $job->execute([]);
