@@ -25,7 +25,9 @@ use AdzerCMS\Core\Tests\Notice\Fixture\Relay\RelayGateway;
 use AdzerCMS\Core\Tests\Queries;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Mailing\Broadcasts;
+use AdzerCMS\Mailing\MailingEvent;
 use AdzerCMS\Mailing\Tests\Fixture\CommentAudience;
+use AdzerCMS\Mailing\UserMessages;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\Console\Command\Command;
@@ -251,6 +253,26 @@ final class BroadcastTest extends SchemaTestCase
         $default = $this->client->request('GET', '/admin/notices?view=journal&tab=unknown');
         self::assertSame('sms', self::tab((string) $default->filter('.tabs')->last()->filter('a.active')->attr('href')), 'an unknown tab opens the first channel set up');
         self::assertCount(0, $default->filter('.flash-error'));
+    }
+
+    #[Group('ACMS-CORE-0118')]
+    #[Group('ACMS-US-0003')]
+    public function testCardOfTheUserListsMessagesOfEveryChannel(): void
+    {
+        $user = $this->record('79991234561', 'own@example.org');
+        $refused = (new Notice($user, MailingEvent::Broadcast->key(), 'mail', 'own@example.org', self::BODY))->fail('550 mailbox unavailable');
+        $this->em->persist($refused);
+        $this->em->persist(new Notice($user, MailingEvent::Broadcast->key(), 'gone', '79991234561', self::BODY));
+        $this->em->persist(new Notice($this->record('79991234562'), MailingEvent::Broadcast->key(), 'mail', 'other@example.org', self::BODY));
+        $this->em->flush();
+        $tab = \sprintf('/admin/users/%d?tab=%s', $user->getId(), UserMessages::KEY);
+
+        $all = $this->fragment($tab);
+        $mail = $this->fragment($tab.'&channel=mail');
+
+        self::assertCount(2, $all->filter('tbody tr'), 'messages of the user only, the ones of a removed channel too');
+        self::assertCount(1, $mail->filter('tbody tr'));
+        self::assertStringContainsString('550 mailbox unavailable', $mail->filter('tbody tr')->text());
     }
 
     /** @param array<string, string> $fields */

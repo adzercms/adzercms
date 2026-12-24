@@ -9,6 +9,7 @@ use AdzerCMS\Core\Notice\Status;
 use AdzerCMS\Core\Ui\Table;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /** @extends ServiceEntityRepository<Notice> */
@@ -77,6 +78,19 @@ final class NoticeRepository extends ServiceEntityRepository
         if ('' !== $table->term()) {
             $builder->andWhere($this->users->matchTerm($builder, 'u', $table->term(), fields: ['n.recipient', 'n.body']));
         }
+
+        return self::page($builder, $table);
+    }
+
+    /** @return list<Notice> */
+    public function ofUser(int $user, Table $table): array
+    {
+        return self::page($this->createQueryBuilder('n')->where('n.user = :user')->setParameter('user', $user), $table);
+    }
+
+    /** @return list<Notice> */
+    private static function page(QueryBuilder $builder, Table $table): array
+    {
         $table->apply($builder);
 
         return $table->paginate($builder->addOrderBy('n.id', \SortDirection::Descending)->getQuery());

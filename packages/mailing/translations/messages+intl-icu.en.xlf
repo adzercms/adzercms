@@ -28,7 +28,7 @@
     <unit id="mailing.column.at">
       <segment>
         <source>mailing.column.at</source>
-        <target>Registered</target>
+        <target>Date</target>
       </segment>
     </unit>
     <unit id="mailing.column.body">

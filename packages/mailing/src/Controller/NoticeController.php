@@ -10,13 +10,11 @@ use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Module\Snapshot;
 use AdzerCMS\Core\Notice\Channel;
 use AdzerCMS\Core\Notice\Channels;
-use AdzerCMS\Core\Notice\Status;
-use AdzerCMS\Core\Repository\NoticeRepository;
 use AdzerCMS\Core\Ui\Column;
-use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Core\Ui\Table;
 use AdzerCMS\Mailing\Broadcasts;
 use AdzerCMS\Mailing\Repository\BroadcastRepository;
+use AdzerCMS\Mailing\SentMessages;
 use AdzerCMS\Mailing\SmsAccount;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,7 +29,7 @@ use function Symfony\Component\Translation\t;
 final class NoticeController extends AbstractController
 {
     public function __construct(
-        private readonly NoticeRepository $notices,
+        private readonly SentMessages $sent,
         private readonly Channels $channels,
         private readonly Broadcasts $broadcasts,
         private readonly BroadcastRepository $queue,
@@ -53,37 +51,14 @@ final class NoticeController extends AbstractController
             return $this->render('@Mailing/admin/notices.html.twig', ['view' => 'broadcast', 'tab' => $tab, 'limit' => Broadcasts::LIMIT, 'channels' => $channels] + $this->queue($request) + $this->scope($request));
         }
 
-        $events = [];
-        foreach ($this->notices->events() as $event) {
-            $events[$event] = t($event);
-        }
-
-        $table = Table::of($request, 'admin_notices', [
-            Column::of('at', t('mailing.column.at'), 'n.createdAt'),
-            Column::of('event', t('mailing.column.event'), 'n.event'),
-            Column::of('user', t('mailing.column.user'), 'n.user')->aside(),
-            Column::of('recipient', t('mailing.column.recipient'), 'n.recipient')->aside(),
-            Column::of('body', t('mailing.column.body'), 'n.body')->aside(),
-            Column::of('status', t('core.column.status'), 'n.status'),
-        ], 'at', t('mailing.empty'), false,
-            filters: [
-                Filter::search(),
-                Filter::select('event', t('mailing.column.event'), $events)->on('n.event'),
-                Filter::cases('status', t('core.column.status'), Status::cases())->on('n.status'),
-            ],
-            sticky: ['tab' => $tab, 'view' => 'journal'],
-        );
-
         $sms = ContactKind::Phone->channel();
         $context = [
             'tab' => $tab,
             'view' => 'journal',
             'channels' => $channels,
-            'table' => $table,
-            'rows' => $this->notices->journal($tab, $table),
             'configured' => null !== $this->channels->ready($tab),
             'sms' => $sms,
-        ];
+        ] + $this->sent->ofChannel($tab, $request, 'admin_notices', ['tab' => $tab, 'view' => 'journal']);
 
         if ($request->headers->has('HX-Request')) {
             return $this->render('@Mailing/admin/_notices.html.twig', $context);

@@ -1,16 +1,20 @@
-{% set names = logins(rows|map(row => row.user)) %}
+{% set names = labels is defined ? [] : logins(rows|map(row => row.user)) %}
 {% embed '@Theme/_table.html.twig' %}
     {% block row %}
         <tr>
             <td class="{{ table.aside('at') }}">{{ moment(row.createdAt) }}</td>
             <td class="{{ table.aside('event') }}">{{ row.event|trans }}</td>
-            <td class="{{ table.aside('user') }}">
-                {%- if row.user -%}
-                    {% include '@Theme/_user.html.twig' with {user: row.user, name: names[row.user.id]} only %}
-                {%- else -%}
-                    {{ blank() }}
-                {%- endif -%}
-            </td>
+            {% if labels is defined %}
+                <td class="{{ table.aside('channel') }}">{{ (labels[row.channel] ?? row.channel)|trans }}</td>
+            {% else %}
+                <td class="{{ table.aside('user') }}">
+                    {%- if row.user -%}
+                        {% include '@Theme/_user.html.twig' with {user: row.user, name: names[row.user.id]} only %}
+                    {%- else -%}
+                        {{ blank() }}
+                    {%- endif -%}
+                </td>
+            {% endif %}
             <td class="{{ table.aside('recipient') }}">{{ clip(row.recipient, 40) }}</td>
             <td class="{{ table.aside('body') }}">{{ clip(row.body, 40) }}</td>
             <td class="{{ table.aside('status') }}">{{ badge(row.status) }}{{ caption(row.error) }}</td>
