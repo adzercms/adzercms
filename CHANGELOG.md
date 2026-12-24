@@ -251,6 +251,8 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- The quantity of a product of `adzercms/shop` goes to OPOTOPO with the moment the stock was counted: before, an order paid on OPOTOPO while the listings were on their way was left out of the stock OPOTOPO shows. A catalog of a module gives its own moment by `quantityAt` in the `fields` of `mapping()`
+- A product added again with the barcode of a deleted one keeps its listing on OPOTOPO: before, the listing went to the new product and was archived together with the old one
 - The "Connect" button of Telegram in the contacts of the profile, the sign-in with a service that confirms a new email and the connection of OPOTOPO in the Extensions section open the page of the service: before, they were forms, and the browser dropped the way to an address outside of `form-action` with no message. Links lead there now
 - An invoice the administrator issues in `adzercms/invoices` has a field for the service it is for, the text becomes the line of the invoice and the act: before, both read "Payment by invoice, payer INN" on a site without a module of billing. The amount takes kopecks. `Invoices::issue()` gets the text as `purpose`, `Invoices::asksPurpose()` tells whether the site asks for it. A long text and a `|` in it no longer break the payment QR code
 - A module that needs a module of a kind the site has none of is installed together with it, such as `adzercms/invoices` with `adzercms/dompdf` for PDF files, when the catalog offers only one. When it offers several, the site names them at once: before, Composer refused with the name of a virtual package

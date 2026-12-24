@@ -57,6 +57,7 @@ final class ListingsTest extends ShopTestCase
     #[Group('ACMS-SHOP-0282')]
     #[Group('ACMS-SHOP-0284')]
     #[Group('ACMS-SHOP-0285')]
+    #[Group('ACMS-SHOP-0349')]
     public function testProductsOnSaleGoToOpotopoByTheTermsOfTheShop(): void
     {
         $files = new Filesystem();
@@ -86,10 +87,11 @@ final class ListingsTest extends ShopTestCase
             'Guide' => new Details(files: array_fill_keys(array_map(static fn (Offer $offer): string => $offer->key(), Offers::positions($guide)), $file)),
             'Book' => new Details(files: [(string) $book->getId() => $file]),
         ];
+        self::mockTime('2026-12-24 13:00 Europe/Moscow');
 
         $this->export('created 6, updated 0, unchanged 0, archived 0');
 
-        $common = ['offerType' => 'PRODUCT', 'shopCategoryPath' => ['Kitchen', 'Cups']];
+        $common = ['offerType' => 'PRODUCT', 'shopCategoryPath' => ['Kitchen', 'Cups'], 'quantityAt' => '2026-12-24T10:00:00.000000Z', 'variants' => []];
         self::assertEquals([
             ['sku' => 'shop-'.$cup->getId(), 'title' => 'Cup', 'description' => 'Holds tea', 'price' => 250, 'quantity' => ShopListings::UNCOUNTED,
                 'attributes' => ['Volume' => '0.3', 'Handle' => 'да', 'Colors' => 'red, blue'], 'imageFileIds' => [$this->uploads[0]['request']['fileId'] ?? null]] + $common,
@@ -102,6 +104,7 @@ final class ListingsTest extends ShopTestCase
         self::assertSame(['Guide.txt', 'how to glue'], [$this->uploads[1]['request']['filename'] ?? null, $this->uploads[1]['content']]);
 
         $this->activate($cup, false);
+        self::mockTime('+1 hour');
         $this->export('created 0, updated 0, unchanged 5, archived 1');
         self::assertSame([$this->ads['shop-'.$cup->getId()]], $this->archived);
         self::assertSame([5, 4], self::service(Passports::class)->asked, 'the modules are asked once for all products');

@@ -27,6 +27,8 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+use function Symfony\Component\Clock\now;
+
 final readonly class ShopListings implements OpotopoCatalog, KeyedCatalogSource, ItemPages
 {
     public const string NAME = 'shop';
@@ -66,6 +68,7 @@ final readonly class ShopListings implements OpotopoCatalog, KeyedCatalogSource,
                 'offerType' => 'offer',
                 'price' => 'price',
                 'quantity' => 'quantity',
+                'quantityAt' => 'counted',
                 'brand' => 'brand',
                 'barcode' => 'barcode',
             ],
@@ -124,12 +127,14 @@ final readonly class ShopListings implements OpotopoCatalog, KeyedCatalogSource,
     {
         foreach (array_chunk($products, self::PORTION) as $ids) {
             $this->categories->all();
+            // ACMS-SHOP-0349
+            $counted = now();
             $products = $this->products->ranked($ids);
             $offers = $this->offers->each($products);
             $details = $this->details($products);
             foreach ($products as $product) {
                 $id = (int) $product->getId();
-                yield from $this->listed($offers[$id], $details[$id] ?? new Details());
+                yield from $this->listed($offers[$id], $details[$id] ?? new Details(), $counted);
             }
             $this->em->clear();
         }
@@ -161,14 +166,14 @@ final readonly class ShopListings implements OpotopoCatalog, KeyedCatalogSource,
      *
      * @return iterable<ItemRecord>
      */
-    private function listed(array $offers, Details $details): iterable
+    private function listed(array $offers, Details $details, \DateTimeImmutable $counted): iterable
     {
         $filed = array_filter($offers, static fn (Offer $offer): bool => [] !== ($details->files[$offer->key()] ?? []));
         if ([] !== $filed) {
             $sold = array_values(array_filter($filed, static fn (Offer $offer): bool => null === $offer->terms->refusal));
             if ([] !== $sold) {
                 $prices = array_map(static fn (Offer $offer): string => $offer->price(), $sold);
-                yield $this->record(new Offer($sold[0]->product, null), array_reduce($prices, Money::least(...), $prices[0]), self::UNCOUNTED, $details->attributes, $this->variants($sold, $details->files));
+                yield $this->record(new Offer($sold[0]->product, null), array_reduce($prices, Money::least(...), $prices[0]), self::UNCOUNTED, $counted, $details->attributes, $this->variants($sold, $details->files));
             }
 
             return;
@@ -176,7 +181,7 @@ final readonly class ShopListings implements OpotopoCatalog, KeyedCatalogSource,
 
         foreach ($offers as $offer) {
             if (null === $offer->terms->refusal || null !== $offer->terms->left) {
-                yield $this->record($offer, $offer->price(), null === $offer->terms->refusal ? $offer->terms->left ?? self::UNCOUNTED : 0, $details->attributes);
+                yield $this->record($offer, $offer->price(), null === $offer->terms->refusal ? $offer->terms->left ?? self::UNCOUNTED : 0, $counted, $details->attributes);
             }
         }
     }
@@ -185,7 +190,7 @@ final readonly class ShopListings implements OpotopoCatalog, KeyedCatalogSource,
      * @param array<array-key, bool|float|string> $attributes
      * @param list<ItemRecord>                    $variants
      */
-    private function record(Offer $offer, string $price, int $quantity, array $attributes, array $variants = []): ItemRecord
+    private function record(Offer $offer, string $price, int $quantity, \DateTimeImmutable $counted, array $attributes, array $variants = []): ItemRecord
     {
         $product = $offer->product;
         $parcel = [] === $variants ? $offer->parcel() : null;
@@ -197,6 +202,7 @@ final readonly class ShopListings implements OpotopoCatalog, KeyedCatalogSource,
             'offer' => self::OFFER,
             'price' => $price,
             'quantity' => $quantity,
+            'counted' => $counted,
             'brand' => $product->getBrand(),
             'barcode' => $offer->barcode(),
             ...null === $parcel ? [] : [Parcel::WEIGHT => $parcel->grams()] + $parcel->typed(),
