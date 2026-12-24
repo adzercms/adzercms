@@ -40,6 +40,14 @@ final readonly class Publications
         return array_map(static fn (array $channel): TranslatableInterface => $channel[0]->name(), $this->switches->enabled(PostChannel::class));
     }
 
+    /** @return array<string, TranslatableInterface> */
+    public function unpublished(PostSource $source, string $record): array
+    {
+        $channels = $this->channels();
+
+        return [] === $channels ? [] : array_diff_key($channels, array_flip($this->publications->channels($source->key(), $record)));
+    }
+
     public function submit(PostSource $source, string $record): void
     {
         $post = $source->post($record);
@@ -47,7 +55,7 @@ final readonly class Publications
             return;
         }
 
-        foreach (array_diff(array_keys($this->channels()), $this->publications->channels($source->key(), $record)) as $channel) {
+        foreach (array_keys($this->unpublished($source, $record)) as $channel) {
             $this->em->persist(new Publication($source->key(), $record, $channel, $post->title));
         }
         $this->em->flush();

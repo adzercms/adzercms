@@ -26,6 +26,8 @@ Then turn on "Active" and save. If the address isn't an address of a channel, th
 
 The form of a new record has a mark "Publish in channels" with the names of the channels you have connected. Leave it on and save the record. The posts come out within a minute.
 
+For a product of the online shop this mark is on the page of the product. While you are preparing a new product and "Active" is unchecked, no post comes out. It comes out when you check "Active" and save the product. If the product was on the site before you connected the channel, check "Publish in channels" yourself and save the product.
+
 A post has the title, the text and the link to the page of the record on your site. What else gets into the post depends on the channel:
 
 | Channel | Photos and video | Length of the text |

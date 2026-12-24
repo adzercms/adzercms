@@ -1,1 +1,1 @@
-{% include '@Theme/_check.html.twig' with {name: constant('AdzerCMS\\Posts\\Publications::MARK'), on: on, label: 'posts.mark'|trans({channels: channels|map(channel => channel|trans)|join(', ')})} only %}
+{% include '@Theme/_check.html.twig' with {name: name ?? constant('AdzerCMS\\Posts\\Publications::MARK'), on: on, label: 'posts.mark'|trans({channels: channels|map(channel => channel|trans)|join(', ')})} only %}

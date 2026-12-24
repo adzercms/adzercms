@@ -2267,7 +2267,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/shop",
-                "reference": "210e5c0cf41bf05069e8004c1484a966fbe57dcf"
+                "reference": "fe4848717b00c8122a9e457ff2077e5a714bce28"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2306,6 +2306,7 @@
                 "adzercms/opotopo": "^1.0",
                 "adzercms/pages": "^1.0",
                 "adzercms/payments": "^1.0",
+                "adzercms/posts": "^1.0",
                 "adzercms/support": "^1.0"
             },
             "suggest": {
@@ -2314,6 +2315,7 @@
                 "adzercms/opotopo": "products as listings on OPOTOPO",
                 "adzercms/pages": "products as a block of site pages",
                 "adzercms/payments": "online payment of orders",
+                "adzercms/posts": "new products as posts in the channels of the owner",
                 "adzercms/realtime": "orders as live entities",
                 "adzercms/support": "tickets about an order",
                 "opotopo/seller-api": "products as listings on OPOTOPO, comes with adzercms/opotopo"

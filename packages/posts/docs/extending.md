@@ -49,6 +49,8 @@ Say your module keeps finished works, and a new work has to come out in the chan
 
    `channels` is the result of `Publications::channels()`. The array is empty while the owner has no connected channels.
 
+   If the owner can publish a record later from its page too, take the channels from `Publications::unpublished($source, $record)`: it leaves out the channels that already have this record. If the fields of your form have a common prefix, pass the full name of the mark in `name`, for example `works[mark]`.
+
 4. When the record is saved and the mark is on, call `submit()`:
 
    ```php
