@@ -175,6 +175,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- Installing a module from the admin area updates the installed `adzercms/*` packages together with it and turns on the modules it requires: before, a new module came to the older packages of the engine and the site refused it
 - Simultaneous sign-ins to one record go one after another: before, on MySQL one of them could end with a server error
 - The message of an action stands above the bottom panel of a phone: before, it covered the panel
 - The link card of a product in `adzercms/shop` carries its first photo as `og:image`
