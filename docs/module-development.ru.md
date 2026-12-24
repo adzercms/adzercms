@@ -314,6 +314,7 @@ final class HoursPageTest extends SchemaTestCase
 - [Отправлять уведомления клиентам и администраторам, доставлять их своим способом, отвечать на сообщения боту](module-development/notifications.ru.md)
 - [Публиковать присланное клиентами, например отзывы, только после проверки](module-development/moderation.ru.md)
 - [Делать счета, билеты и другие документы PDF, печатать их и отправлять по почте](module-development/pdf.ru.md)
+- Списывать деньги с баланса клиента: опишите операцию классом, который реализует `AdzerCMS\Balance\LedgerKind`, верните её из `AdzerCMS\Balance\LedgerKinds::kinds()` и вызовите `AdzerCMS\Balance\Ledger::record()` с суммой со знаком минус
 - [Показывать новые данные на открытых страницах без перезагрузки](module-development/realtime.ru.md)
 - [Показывать данные в мобильном приложении, отправлять push-уведомления на телефоны](module-development/mobile-app.ru.md)
 - [Продавать товары и услуги модуля на площадке Опотопо](module-development/opotopo.ru.md)

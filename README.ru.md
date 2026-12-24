@@ -88,6 +88,7 @@ composer create-project adzercms/skeleton my-site --stability=dev
 - [Обслуживание сайта: обновления, резервные копии, планировщик](docs/maintenance.ru.md)
 - [Модули: подключение и настройки](docs/modules.ru.md)
 - [Как вести интернет-магазин](packages/shop/docs/guide.ru.md)
+- [Как принимать оплату на сайте](packages/payments/docs/guide.ru.md)
 - [Как публиковать посты в своих каналах](packages/posts/docs/guide.ru.md)
 - [Как написать свой модуль](docs/module-development.ru.md)
 - [Как расширить магазин](packages/shop/docs/extending.ru.md)

@@ -8,6 +8,8 @@ Some modules have their own guides:
 
 - [Starting an online shop](../packages/shop/docs/guide.md)
 - [Running the shop](../packages/shop/docs/manage.md)
+- [Taking payments on the site](../packages/payments/docs/guide.md)
+- [Working with payments and balances](../packages/payments/docs/manage.md)
 - [Posting products in Telegram, MAX and VK](../packages/posts/docs/guide.md)
 - [Pages that update without reloading](../packages/realtime/docs/guide.md)
 - [Mobile app of the site](../packages/mobile/docs/guide.md)
@@ -153,27 +155,6 @@ The `telegram-app` module opens the customer account inside Telegram, in the min
 If a customer has already connected Telegram to their account, the account area opens at once. If not, the customer signs in or signs up once, and after that the account area opens at once too. The colors of the account area match the theme the customer has chosen in Telegram.
 
 Don't connect one bot to two sites. Telegram confirms a sign-in for the bot, not for the site, so the owner of one site could sign in to the accounts of their customers on the other.
-
-## Keep user balances
-
-With the `balance` module every user has a balance. Users top it up online and see the history of operations, an administrator can credit, charge or correct the amount.
-
-Top-ups need the `payments` module and one of the payment modules: `tbank`, `yookassa` or `bank-transfer`. With the first two the customer pays right on the site. With `bank-transfer` the customer transfers the money to your account, and an administrator confirms each transfer in the admin panel.
-
-```sh
-composer require --no-install adzercms/balance adzercms/yookassa
-```
-
-```dotenv
-MODULES=Payments,Balance
-PAYMENT_MODULE=YooKassa
-```
-
-- `balance.min_amount` is the smallest top-up, `balance.presets` the ready amounts separated by commas, `balance.default_amount` the amount already in the form
-- Users who signed up before the module was installed have a balance too
-- Every balance has an account number, for example `u000123`. A user can sign in to the site with this number instead of an email
-- While there is money or a debt on the balance, the user can't delete their account. An administrator doesn't delete an account that has had operations but archives it
-- To charge money from your own module, declare a kind of operation and call `AdzerCMS\Balance\Ledger::record()`
 
 ## Invoice organizations
 

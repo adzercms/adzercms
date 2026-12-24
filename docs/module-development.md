@@ -314,6 +314,7 @@ If you want to share or sell the module, run the [module check](#module-check), 
 - [Send notifications to customers and administrators, deliver them your own way, answer messages sent to a bot](module-development/notifications.md)
 - [Publish what customers send, such as reviews, only after a check](module-development/moderation.md)
 - [Make invoices, tickets and other PDF documents, print them and send them by email](module-development/pdf.md)
+- Charge money from a customer's balance: describe the operation with a class that implements `AdzerCMS\Balance\LedgerKind`, return it from `AdzerCMS\Balance\LedgerKinds::kinds()` and call `AdzerCMS\Balance\Ledger::record()` with a negative amount
 - [Show new data on open pages without reloading](module-development/realtime.md)
 - [Show data in a mobile app, send push notifications to phones](module-development/mobile-app.md)
 - [Sell the goods and services of the module on the OPOTOPO marketplace](module-development/opotopo.md)

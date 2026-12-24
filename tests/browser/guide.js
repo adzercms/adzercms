@@ -67,9 +67,12 @@ const steadied = (page) => page.evaluate((locale) => {
     const time = moment.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
     const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (texts.nextNode()) {
-        const [, date, separator, hour] = texts.currentNode.data.match(/^\s*(\d{2}[./]\d{2}[./]\d{4})?(,\s)?(\d{1,2}:\d{2}(?:\s[AP]M)?)?\s*$/) ?? [];
-        if (date || hour) {
-            texts.currentNode.data = [date && day, separator, hour && time].filter(Boolean).join('');
+        const text = texts.currentNode;
+        const steady = text.data
+            .replace(/^\s*\d{1,2}:\d{2}(\s[AP]M)?\s*$/, time)
+            .replace(/\d{2}[./]\d{2}[./]\d{4}(?:(,\s)\d{1,2}:\d{2}(?:\s[AP]M)?)?/g, (_, separator) => day + (separator ? separator + time : ''));
+        if (steady !== text.data) {
+            text.data = steady;
         }
     }
     document.activeElement?.blur();
