@@ -1,5 +1,7 @@
 {% extends '@Theme/panel.html.twig' %}
 
+{% import '@Theme/_refusal.html.twig' as refusal %}
+
 {% block title %}{{ 'admin.menu.settings'|trans }}{% endblock %}
 
 {% block submenu %}{% include '@Theme/_subnav.html.twig' with {groups: menu} only %}{% endblock %}
@@ -25,8 +27,9 @@
         {% endif %}
 
         {% if sections %}
+            {{ refusal.stale(refusals) }}
             <form method="post" enctype="multipart/form-data">
-                {{ csrf_field() }}
+                {{ csrf_field() }}{{ opened_field(stored) }}
                 {% include '@Admin/admin/_setting_fields.html.twig' with {sections: sections, values: values} %}
                 {% if sections|filter(block => block.fields)|length %}
                     <button type="submit">{{ 'core.action.save'|trans }}</button>

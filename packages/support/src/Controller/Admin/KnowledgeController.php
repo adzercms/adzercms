@@ -8,7 +8,10 @@ use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\Fragment;
+use AdzerCMS\Core\Ui\GuardedSave;
 use AdzerCMS\Core\Ui\Order;
+use AdzerCMS\Core\Ui\StaleGuard;
+use AdzerCMS\Core\Ui\Stored;
 use AdzerCMS\Core\Ui\Table;
 use AdzerCMS\Support\Controller\KnowledgeBaseController;
 use AdzerCMS\Support\Entity\HelpArticle;
@@ -46,6 +49,7 @@ final class KnowledgeController extends AbstractController
         private readonly HelpArticleRepository $articles,
         private readonly KnowledgeForm $form,
         private readonly KnowledgeBase $base,
+        private readonly GuardedSave $saves,
     ) {
     }
 
@@ -89,7 +93,7 @@ final class KnowledgeController extends AbstractController
     #[Route('/{id}', name: 'admin_help_category_save', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function saveCategory(HelpCategory $category, Request $request): Response
     {
-        $refusals = $this->form->saveCategory($category, $request->request);
+        $refusals = StaleGuard::fields($this->saves->record($category, static fn (): Stored => KnowledgeForm::category($category), fn (): array => $this->form->saveCategory($category, $request->request), self::CATEGORY, ['id' => (int) $category->getId()]));
         if ([] !== $refusals) {
             return $this->categoryCard($category, $request, $refusals, $request->request->all());
         }
@@ -142,7 +146,7 @@ final class KnowledgeController extends AbstractController
     #[Route('/articles/{id}', name: 'admin_help_article_save', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function saveArticle(HelpArticle $article, Request $request): Response
     {
-        $refusals = $this->form->saveArticle($article, $request->request);
+        $refusals = StaleGuard::fields($this->saves->record($article, fn (): Stored => $this->form->article($article), fn (): array => $this->form->saveArticle($article, $request->request), self::ARTICLE, ['id' => (int) $article->getId()]));
         if ([] !== $refusals) {
             return $this->articleCard($article, $refusals, $request->request->all());
         }
@@ -211,6 +215,7 @@ final class KnowledgeController extends AbstractController
     {
         return $this->render('@Support/admin/category.html.twig', [
             'category' => $category,
+            'stored' => KnowledgeForm::category($category),
             'refusals' => $refusals,
             'input' => $input,
             'articles' => $this->articleListing($category, $request),
@@ -228,6 +233,7 @@ final class KnowledgeController extends AbstractController
             'open' => $article->isPublished() ? $this->base->url($article) : $this->generateUrl(KnowledgeBaseController::PREVIEW, ['id' => $article->getId()]),
             'categories' => $this->categories->ordered(),
             'paths' => $this->form->lines($article),
+            'stored' => $this->form->article($article),
             'refusals' => $refusals,
             'input' => $input,
         ], new Response(status: [] === $refusals ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY));

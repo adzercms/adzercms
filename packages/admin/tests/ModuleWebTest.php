@@ -17,6 +17,7 @@ use AdzerCMS\Contracts\Setting\Page;
 use AdzerCMS\Core\Build\Preview;
 use AdzerCMS\Core\Composer\Repositories;
 use AdzerCMS\Core\Entity\ModuleOperation;
+use AdzerCMS\Core\Entity\ModuleSource;
 use AdzerCMS\Core\Kernel;
 use AdzerCMS\Core\Module\Catalog as ModuleCatalog;
 use AdzerCMS\Core\Module\CatalogRow;
@@ -843,7 +844,7 @@ final class ModuleWebTest extends SchemaTestCase
         self::assertSame(self::phrase('core.module.source.taken', ['url' => self::REPOSITORY.'/one']), self::toast($this->arrive(self::SOURCES), 'error'));
         $one = self::service(ModuleSourceRepository::class)->findOneBy(['url' => self::REPOSITORY.'/one']) ?? self::fail('the source is not kept');
         $dialog = $this->client->request('GET', self::SOURCE.$one->getId().'/credentials');
-        $this->client->submit($dialog->selectButton(self::phrase('core.action.save'))->form(['token' => 'secret']));
+        $this->client->submit($dialog->selectButton(self::phrase('core.action.save'))->form(['token' => 'secret'], 'POST'));
         $this->connect(self::REPOSITORY.'/three');
 
         $this->answerCatalog();
@@ -863,6 +864,17 @@ final class ModuleWebTest extends SchemaTestCase
             [Store::DEFAULT, ...Sources::BASE, self::REPOSITORY.'/three', self::REPOSITORY.'/two'],
             self::sources($this->arrive(self::SOURCES)),
         );
+    }
+
+    #[Group('ACMS-UI-0221')]
+    #[Group('ACMS-US-0004')]
+    public function testCredentialsOfSourceOpenedBeforeAnotherEditAreRefused(): void
+    {
+        $source = new ModuleSource(self::REPOSITORY.'/one');
+        $this->em->persist($source);
+        $this->em->flush();
+
+        $this->assertStaleFormRefused(self::SOURCE.$source->getId().'/credentials', static fn (string $login): array => ['login' => $login, 'token' => ''], 'login');
     }
 
     private function connect(string $url): void

@@ -1,16 +1,16 @@
+{% import '@Theme/_refusal.html.twig' as refusal %}
 {% set target = {scope: scope, id: id} %}
 {% set found = values.name is not empty %}
 
 <div id="organization">
-    {% if error %}<p class="flash flash-error">{{ error|trans }}</p>{% endif %}
+    {% if error %}{{ refusal.reason(error) }}{% endif %}
     {% if notice %}<p class="muted">{{ notice|trans }}</p>{% endif %}
     {% if owner %}
         <p>{{ 'organizations.form.user'|trans }} {% include '@Theme/_user.html.twig' with {user: owner} only %}</p>
     {% endif %}
 
     <form hx-post="{{ path('organization_form', target) }}" hx-target="#organization" hx-swap="outerHTML">
-        {{ csrf_field() }}
-        {{ back_field() }}
+        {{ csrf_field() }}{{ back_field() }}{% if stored %}{{ opened_field(stored) }}{% endif %}
         <div class="fields">
             <label>{{ 'organizations.column.inn'|trans }}
                 <input type="text" name="inn" inputmode="numeric" value="{{ values.inn }}" required

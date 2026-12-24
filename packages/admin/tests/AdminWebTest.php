@@ -179,8 +179,8 @@ final class AdminWebTest extends SchemaTestCase
 
         $url = \sprintf('/admin/users/%d', $user->getId());
         foreach (['phone' => '12345', 'email' => 'no-at-sign'] as $kind => $value) {
-            $page = $this->post($url, [$kind => $value] + ['phone' => '79997654321', 'email' => 'abonent@example.org']);
-            self::assertSame(self::phrase('core.contact.malformed.'.$kind), trim($page->filter('.flash-error')->text()));
+            $page = $this->edit($url, [$kind => $value] + ['phone' => '79997654321', 'email' => 'abonent@example.org']);
+            self::assertSame([self::phrase('core.contact.malformed.'.$kind), $value], [trim($page->filter('.flash-error')->text()), $page->filter('input[name="'.$kind.'"]')->attr('value')]);
         }
 
         $kept = $this->reread($user);
@@ -210,7 +210,7 @@ final class AdminWebTest extends SchemaTestCase
         self::assertSame(Status::Active, $empty->getStatus());
         self::assertSame(Role::Admin, $empty->getRole());
         $member = $this->record('79990000010');
-        $this->post(\sprintf('/admin/users/%d', $member->getId()), ['phone' => '79990000010', 'role' => Role::Admin->value]);
+        $this->edit(\sprintf('/admin/users/%d', $member->getId()), ['phone' => '79990000010', 'role' => Role::Admin->value]);
         self::assertSame(Role::User, $this->reread($member)->getRole(), 'a saved record keeps its role without the role field');
         self::assertNull($empty->getPhone());
         self::assertNull($empty->getEmail());
@@ -444,7 +444,7 @@ final class AdminWebTest extends SchemaTestCase
         $notes = $this->client->request('GET', \sprintf('/admin/users/%d?tab=notes', $user->getId()));
         self::assertContains(self::phrase('admin.user.notes'), $notes->filter('.tab')->each(static fn (Crawler $tab): string => trim($tab->text())));
 
-        $this->post(\sprintf('/admin/users/%d/note', $user->getId()), ['note' => 'Key at the neighbour']);
+        $this->client->submit($notes->selectButton(self::phrase('core.action.save'))->form(['note' => 'Key at the neighbour']));
         self::assertResponseRedirects(\sprintf('/admin/users/%d?tab=notes', $user->getId()));
 
         $profile = $this->client->request('GET', \sprintf('/admin/users/%d', $user->getId()));
@@ -508,7 +508,7 @@ final class AdminWebTest extends SchemaTestCase
         self::assertResponseRedirects($url);
         self::assertSame(self::phrase('core.user.remove_self'), self::toast($this->client->followRedirect(), 'error'));
 
-        $this->post($url, ['phone' => '79990000001', 'status' => Status::Stopped->value, 'role' => Role::User->value]);
+        $this->edit($url, ['phone' => '79990000001', 'status' => Status::Stopped->value, 'role' => Role::User->value]);
         $kept = $this->reread($this->admin);
         self::assertSame(Role::Admin, $kept->getRole());
         self::assertSame(Status::Active, $kept->getStatus());
@@ -589,13 +589,13 @@ final class AdminWebTest extends SchemaTestCase
         self::assertSame(Theme::Dark->value, $this->client->request('GET', $brand)
             ->filter(\sprintf('select[name="value[%s]"] option[selected]', Brand::THEME))->attr('value'));
 
-        $this->post($brand, ['value' => [Brand::TITLE => 'Village', Brand::THEME => 'purple']]);
+        $this->edit($brand, ['value' => [Brand::TITLE => 'Village', Brand::THEME => 'purple']]);
         self::assertResponseRedirects();
         self::assertNotSame('', self::toast($this->client->followRedirect(), 'error'));
         self::assertSame(Theme::Dark->value, $settings->get(Brand::THEME), 'the value outside the form is refused');
         self::assertSame('Village', $settings->get(Brand::TITLE), 'other fields of the page are saved');
 
-        $this->post(self::SETTINGS.Page::Mail->value, ['value' => [QuietHours::FROM => '25:99', QuietHours::TO => '08:00']]);
+        $this->edit(self::SETTINGS.Page::Mail->value, ['value' => [QuietHours::FROM => '25:99', QuietHours::TO => '08:00']]);
         self::assertNotSame('', self::toast($this->client->followRedirect(), 'error'));
         self::assertSame('', $settings->get(QuietHours::FROM));
         self::assertSame('08:00', $settings->get(QuietHours::TO));
@@ -643,21 +643,38 @@ final class AdminWebTest extends SchemaTestCase
             [self::phrase('core.setting.mail_login'), self::phrase('core.setting.mail_password')],
             $fresh->filter('form label')->each(static fn (Crawler $label): string => trim($label->text())),
         );
-        $this->client->submit($fresh->selectButton(self::phrase('core.action.save'))->form([$login => 'robot', $password => 'mail-secret']));
-        self::assertResponseRedirects();
+        $this->client->submit($fresh->selectButton(self::phrase('core.action.save'))->form([$login => 'robot', $password => 'mail-secret'], 'POST'));
+        self::assertResponseHeaderSame('HX-Redirect', $dialog);
         self::assertSame('robot', $settings->get(MailChannel::LOGIN));
         self::assertSame('mail-secret', $settings->get(MailChannel::PASSWORD));
 
         $stored = $this->fragment($dialog);
         self::assertSame('', (string) $stored->filter(\sprintf('input[name="%s"]', $password))->attr('value'), 'the secret does not go out');
         self::assertSame(self::phrase('theme.secret.stored'), $stored->filter(\sprintf('input[name="%s"]', $password))->attr('placeholder'), 'the field names the stored secret');
-        $this->client->submit($stored->selectButton(self::phrase('core.action.save'))->form([$login => 'robot2', $password => '']));
+        $this->client->submit($stored->selectButton(self::phrase('core.action.save'))->form([$login => 'robot2', $password => ''], 'POST'));
         self::assertSame('robot2', $settings->get(MailChannel::LOGIN));
         self::assertSame('mail-secret', $settings->get(MailChannel::PASSWORD), 'an empty field keeps the stored secret');
 
-        $this->client->submit($this->fragment($dialog)->selectButton(self::phrase('theme.clear'))->form());
+        $this->client->submit($this->fragment($dialog)->filter('#credentials-drop')->form());
         self::assertSame('', $settings->get(MailChannel::LOGIN));
         self::assertSame('', $settings->get(MailChannel::PASSWORD));
+    }
+
+    #[Group('ACMS-UI-0221')]
+    #[Group('ACMS-UI-0223')]
+    #[Group('ACMS-US-0003')]
+    #[Group('ACMS-US-0004')]
+    public function testFormOpenedBeforeAnotherEditIsRefused(): void
+    {
+        $user = '/admin/users/'.$this->record('79990000010')->getId();
+        $this->client->loginUser($this->admin);
+        $setting = static fn (string $name): \Closure => static fn (string $text): array => ['value' => [$name => $text]];
+
+        $this->assertStaleFormRefused($user, static fn (string $comment): array => ['comment' => $comment, 'phone' => '79990000010'], 'comment');
+        $this->assertStaleFormRefused($user.'/note', static fn (string $note): array => ['note' => $note], 'note', $user.'?tab=notes');
+        $this->assertStaleFormRefused(self::SETTINGS.Page::Brand->value, $setting(Brand::TITLE), \sprintf('value[%s]', Brand::TITLE));
+        $this->assertStaleFormRefused(self::SETTINGS.'credentials/'.MailChannel::ACCOUNT, $setting(MailChannel::LOGIN), \sprintf('value[%s]', MailChannel::LOGIN));
+        $this->assertStaleFormRefused('/admin/references/translations/en/messages/admin.menu.users', static fn (string $text): array => ['value' => $text], 'value');
     }
 
     #[Group('ACMS-CORE-0061')]
@@ -671,7 +688,7 @@ final class AdminWebTest extends SchemaTestCase
         $this->client->loginUser($this->admin);
         $brand = self::SETTINGS.Page::Brand->value;
 
-        $this->post($brand, [], ['value' => [Brand::ICON => $this->picture('icon.png')]]);
+        $this->edit($brand, [], ['value' => [Brand::ICON => $this->picture('icon.png')]]);
         self::assertResponseRedirects();
 
         $this->client->request('GET', '/setting/'.Brand::ICON);
@@ -691,14 +708,14 @@ final class AdminWebTest extends SchemaTestCase
         self::assertStringContainsString('sandbox', (string) $this->client->getResponse()->headers->get('Content-Security-Policy'));
         self::assertStringEndsWith('/setting/'.Brand::ICON, (string) $this->client->request('GET', $brand)->filter('.picture-preview img')->attr('src'));
 
-        $this->post($brand, [], ['value' => [Brand::LOGO => $this->picture('logo.png')]]);
+        $this->edit($brand, [], ['value' => [Brand::LOGO => $this->picture('logo.png')]]);
         $logo = $this->client->request('GET', '/admin')->filter('.header-logo');
         self::assertCount(0, $logo->filter('span'), 'the logo stands in place of the title');
         self::assertSame('Village network', $logo->filter('img')->attr('alt'));
         $light = 'data:image/png;base64,'.base64_encode(self::dot());
         self::assertSame($light, $logo->filter('img')->attr('src'), 'the page carries the logo in itself');
 
-        $this->post($brand, [], ['value' => [Brand::ICON => $this->scratchFile('icon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8" fill="#00f"/></svg>')]]);
+        $this->edit($brand, [], ['value' => [Brand::ICON => $this->scratchFile('icon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8" fill="#00f"/></svg>')]]);
         self::assertNotSame($icon, $this->client->request('GET', '/admin')->filter('link[rel="icon"]')->attr('href'), 'new content takes a new address');
         $this->client->request('GET', $icon);
         self::assertSame('image/svg+xml', $this->client->getResponse()->headers->get('Content-Type'), 'a former address takes the current content');
@@ -713,12 +730,12 @@ final class AdminWebTest extends SchemaTestCase
         $this->configure([Brand::THEME => Theme::Dark->value]);
         self::assertSame($light, $this->client->request('GET', '/admin')->filter('.header-logo img')->attr('src'), 'without a dark theme logo the dark theme keeps the logo');
         $dark = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8" fill="#000"/></svg>';
-        $this->post($brand, [], ['value' => [Brand::LOGO_DARK => $this->scratchFile('logo-dark.svg', $dark)]]);
+        $this->edit($brand, [], ['value' => [Brand::LOGO_DARK => $this->scratchFile('logo-dark.svg', $dark)]]);
         self::assertSame('data:image/svg+xml;base64,'.base64_encode($dark), $this->client->request('GET', '/admin')->filter('.header-logo img')->attr('src'));
         $this->configure([Brand::THEME => Theme::Light->value]);
         self::assertSame($light, $this->client->request('GET', '/admin')->filter('.header-logo img')->attr('src'), 'the light theme keeps the logo');
 
-        $this->post($brand, ['drop' => [Brand::ICON => '1']]);
+        $this->edit($brand, ['drop' => [Brand::ICON => '1']]);
         self::assertSame('', self::service(Settings::class)->get(Brand::ICON));
         $this->client->request('GET', '/setting/'.Brand::ICON);
         self::assertResponseStatusCodeSame(404);
@@ -734,7 +751,7 @@ final class AdminWebTest extends SchemaTestCase
         $this->configure([Brand::TITLE => 'AdzerCMS', Brand::TITLE_ACCENT => 'CMS', Brand::LOGO_TITLE => Toggle::On->value]);
         $logo = static fn (string $fill): string => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" onload="alert(1)"><rect width="8" height="8" fill="'.$fill.'"/><script>alert(1)</script></svg>';
 
-        $this->post($brand, [], ['value' => [Brand::LOGO => $this->scratchFile('logo.svg', $logo('var(--primary, #00f)'))]]);
+        $this->edit($brand, [], ['value' => [Brand::LOGO => $this->scratchFile('logo.svg', $logo('var(--primary, #00f)'))]]);
         $header = $this->client->request('GET', '/admin')->filter('.header-logo');
         self::assertCount(0, $header->filter('img'), 'a logo of the theme colors goes into the page');
         self::assertSame('var(--primary, #00f)', $header->filter('.brand-mark svg rect')->attr('fill'));
@@ -746,7 +763,7 @@ final class AdminWebTest extends SchemaTestCase
         $this->configure([Brand::TITLE_ACCENT => 'absent']);
         self::assertCount(0, $this->client->request('GET', '/admin')->filter('.header-logo .brand-accent'), 'a part outside the title colors nothing');
 
-        $this->post($brand, [], ['value' => [Brand::LOGO => $this->scratchFile('logo.svg', $logo('#00f'))]]);
+        $this->edit($brand, [], ['value' => [Brand::LOGO => $this->scratchFile('logo.svg', $logo('#00f'))]]);
         $plain = $this->client->request('GET', '/admin')->filter('.header-logo');
         self::assertCount(0, $plain->filter('.brand-mark'), 'a logo of its own colors stays a picture');
         self::assertSame('data:image/svg+xml;base64,'.base64_encode($logo('#00f')), $plain->filter('img')->attr('src'));
@@ -774,10 +791,10 @@ final class AdminWebTest extends SchemaTestCase
         self::assertSame('--brand: '.$schemes[0]->color, $page->filter('html')->attr('style'));
         self::assertCount(0, $page->filter($reset), 'an empty setting has nothing to reset');
 
-        $this->post($brand, ['value' => [Brand::COLOR => $schemes[1]->key]]);
+        $this->edit($brand, ['value' => [Brand::COLOR => $schemes[1]->key]]);
         self::assertSame('--brand: '.$schemes[1]->color, $this->client->request('GET', '/admin')->filter('html')->attr('style'));
 
-        $this->post($brand, ['value' => [Brand::COLOR => '#C8F031']]);
+        $this->edit($brand, ['value' => [Brand::COLOR => '#C8F031']]);
         $own = $this->client->request('GET', $brand);
         self::assertSame('#c8f031', $own->filter($picked)->attr('value'), 'the own color is the picked one');
         self::assertSame('--brand: #c8f031', $own->filter('html')->attr('style'));

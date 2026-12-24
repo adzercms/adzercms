@@ -7,6 +7,7 @@ namespace AdzerCMS\Extensions;
 use AdzerCMS\Contracts\Module\ExtensionType;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Ui\GuardedSave;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Core\Ui\WebLink;
 use AdzerCMS\Extensions\Entity\Extension;
@@ -27,6 +28,7 @@ final readonly class Catalog
         private ExtensionRepository $extensions,
         private Metadata $metadata,
         private ExtensionImages $images,
+        private GuardedSave $saves,
     ) {
     }
 
@@ -47,12 +49,15 @@ final readonly class Catalog
             return new Refusal(t('extensions.refusal.price', ['max' => Money::rubles(Extension::PRICE)]));
         }
 
-        $extension->describe($entry['name'], $entry['type'], $amount, $entry['demo']);
-        $this->images->attach($extension, ...$entry['images']);
-        $this->keep($extension);
-        $this->metadata->refresh([$extension]);
+        $refusal = $this->keep($extension, function () use ($extension, $entry, $amount): void {
+            $extension->describe($entry['name'], $entry['type'], $amount, $entry['demo']);
+            $this->images->attach($extension, ...$entry['images']);
+        });
+        if (null === $refusal) {
+            $this->metadata->refresh([$extension]);
+        }
 
-        return null;
+        return $refusal;
     }
 
     public function submit(Extension $extension, Request $request): ?Refusal
@@ -73,12 +78,10 @@ final readonly class Catalog
             return new Refusal(t('extensions.refusal.key', ['name' => $entry['name'], 'key' => $author->getKey()]));
         }
 
-        $extension->describe($entry['name'], $entry['type'], null, $entry['demo'])->know($package, $lookup->advertisement($entry['name']))->revise();
-        $this->images->attach($extension, ...$entry['images']);
-        $this->keep($extension);
-        $this->em->flush();
-
-        return null;
+        return $this->keep($extension, function () use ($extension, $entry, $package, $lookup): void {
+            $extension->describe($entry['name'], $entry['type'], null, $entry['demo'])->know($package, $lookup->advertisement($entry['name']))->revise();
+            $this->images->attach($extension, ...$entry['images']);
+        });
     }
 
     public function author(User $user): ExtensionAuthor
@@ -125,11 +128,22 @@ final readonly class Catalog
         return ['name' => $name, 'type' => $type, 'demo' => '' === $demo ? null : $demo, 'images' => $images];
     }
 
-    private function keep(Extension $extension): void
+    /** @param \Closure(): void $change */
+    private function keep(Extension $extension, \Closure $change): ?Refusal
     {
-        if (null === $extension->getId()) {
-            $extension->place($this->extensions->last() + 1);
-            $this->em->persist($extension);
+        if (null !== $extension->getId()) {
+            return $this->saves->record($extension, $extension->stored(...), static function () use ($change): null {
+                $change();
+
+                return null;
+            });
         }
+
+        $change();
+        $extension->place($this->extensions->last() + 1);
+        $this->em->persist($extension);
+        $this->em->flush();
+
+        return null;
     }
 }

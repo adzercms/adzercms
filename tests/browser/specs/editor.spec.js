@@ -99,12 +99,11 @@ test('[ACMS-US-0008][ACMS-UI-0190][ACMS-SUP-0016] the picked help article lands 
 
 test('[ACMS-US-0008][ACMS-UI-0190] the edit dialog of an operator message raises the editor when opened', async ({ page }) => {
     await held(page);
-    test.skip(await ticket(page, 'dialog.modal [data-editor]') === null, 'no unread operator message in an open ticket');
-    const dialog = page.locator('dialog.modal:has([data-editor])').first();
-    const edit = editor(dialog);
-    await expect(edit.area, 'a closed dialog holds the plain field').toHaveCount(0);
+    const opener = '.chat button[hx-get$="/edit"]';
+    test.skip(await ticket(page, opener) === null, 'no unread operator message in an open ticket');
+    const edit = editor(page.locator('#record'));
 
-    await page.locator(`[data-modal="${await dialog.getAttribute('id')}"]`).click();
+    await page.locator(opener).first().click();
     await expect(edit.area).toBeVisible();
     await expect(edit.source).toBeHidden();
 });

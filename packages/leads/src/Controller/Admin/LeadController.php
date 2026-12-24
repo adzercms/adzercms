@@ -9,6 +9,9 @@ use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Attachment\Attachments;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Ui\Fragment;
+use AdzerCMS\Core\Ui\GuardedSave;
+use AdzerCMS\Core\Ui\StaleGuard;
+use AdzerCMS\Core\Ui\Stored;
 use AdzerCMS\Leads\Entity\Lead;
 use AdzerCMS\Leads\Entity\LeadAttachment;
 use AdzerCMS\Leads\Handling;
@@ -46,6 +49,7 @@ final class LeadController extends AbstractController
         private readonly Handling $handling,
         private readonly Offer $offer,
         private readonly EntityManagerInterface $em,
+        private readonly GuardedSave $saves,
     ) {
     }
 
@@ -101,7 +105,7 @@ final class LeadController extends AbstractController
     #[Route('/{id}', name: 'admin_lead_save', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function save(Lead $lead, #[CurrentUser] User $user, Request $request): Response
     {
-        $refusals = $this->handling->save($lead, $user, $request->request);
+        $refusals = $this->guarded($lead, Handling::stored(...), fn (): array => $this->handling->save($lead, $user, $request->request));
         if ([] !== $refusals) {
             return $this->card($lead, $refusals, $request->request->all());
         }
@@ -116,7 +120,7 @@ final class LeadController extends AbstractController
         $refusals = [];
 
         if ($request->isMethod('POST')) {
-            $refusals = $this->handling->close($lead, $user, $request->request);
+            $refusals = $this->guarded($lead, Handling::closed(...), fn (): array => $this->handling->close($lead, $user, $request->request));
 
             if ([] === $refusals) {
                 $this->addFlash('success', t('leads.flash.closed', ['number' => $lead->getId()]));
@@ -156,6 +160,17 @@ final class LeadController extends AbstractController
         $this->addFlash('success', t('leads.flash.dropped', ['number' => $number]));
 
         return $this->redirectToRoute(self::LIST);
+    }
+
+    /**
+     * @param \Closure(Lead): Stored             $stored
+     * @param \Closure(): array<string, Refusal> $save
+     *
+     * @return array<string, Refusal>
+     */
+    private function guarded(Lead $lead, \Closure $stored, \Closure $save): array
+    {
+        return StaleGuard::fields($this->saves->record($lead, static fn (): Stored => $stored($lead), $save, self::LEAD, ['id' => (int) $lead->getId()]));
     }
 
     /**

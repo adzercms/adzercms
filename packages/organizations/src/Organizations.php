@@ -7,6 +7,7 @@ namespace AdzerCMS\Organizations;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Setting\Toggle;
+use AdzerCMS\Core\Ui\Stored;
 use AdzerCMS\Core\Ui\WebLink;
 use AdzerCMS\Organizations\Entity\Organization;
 use AdzerCMS\Organizations\Entity\Requisites;
@@ -55,6 +56,16 @@ final readonly class Organizations
             static fn (OrganizationFields $fields): array => $fields->checks($organization, $input),
             [...$this->fields],
         ));
+    }
+
+    public function stored(Organization $organization): Stored
+    {
+        $modules = [];
+        foreach ($this->fields as $fields) {
+            $modules[$fields::class] = $fields->stored($organization);
+        }
+
+        return new Stored('organization/'.$organization->getId(), [self::values($organization), $modules]);
     }
 
     /** @return array{route: string, params: array<string, string>, label: TranslatableInterface} */

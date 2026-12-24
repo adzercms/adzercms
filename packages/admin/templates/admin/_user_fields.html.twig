@@ -1,21 +1,21 @@
 {% set local = places is defined and places ? 'place=' : null %}
 <label{% if local %} data-when="{{ local }}"{% endif %}>{{ 'admin.user.comment'|trans }}
-    <input type="text" name="comment" maxlength="{{ constant('AdzerCMS\\Core\\Entity\\User::COMMENT_LIMIT') }}" value="{{ user.comment }}">
+    <input type="text" name="comment" maxlength="{{ constant('AdzerCMS\\Core\\Entity\\User::COMMENT_LIMIT') }}" value="{{ input.comment ?? user.comment }}">
 </label>
 <label>{{ 'admin.user.last_name'|trans }}
-    <input type="text" name="last_name" value="{{ user.lastName }}" maxlength="60">
+    <input type="text" name="last_name" value="{{ input.last_name ?? user.lastName }}" maxlength="60">
 </label>
 <label>{{ 'admin.user.first_name'|trans }}
-    <input type="text" name="first_name" value="{{ user.firstName }}" maxlength="60">
+    <input type="text" name="first_name" value="{{ input.first_name ?? user.firstName }}" maxlength="60">
 </label>
 <label>{{ 'admin.user.middle_name'|trans }}
-    <input type="text" name="middle_name" value="{{ user.middleName }}" maxlength="60">
+    <input type="text" name="middle_name" value="{{ input.middle_name ?? user.middleName }}" maxlength="60">
 </label>
 <label>{{ 'admin.user.phone'|trans }}
-    <input type="text" name="phone" value="{{ user.phone }}" inputmode="numeric">
+    <input type="text" name="phone" value="{{ input.phone ?? user.phone }}" inputmode="numeric">
 </label>
 <label>{{ 'admin.user.email'|trans }}
-    <input type="email" name="email" value="{{ user.email }}">
+    <input type="email" name="email" value="{{ input.email ?? user.email }}">
     {% if user.undeliverableAt %}<span class="field-refusal">{{ 'admin.user.undeliverable'|trans({at: user.undeliverableAt, reason: user.undeliverableReason}) }}</span>{% endif %}
 </label>
 {% if user is same as(app.user) %}
@@ -28,18 +28,20 @@
         </label>
     {% endif %}
 {% else %}
+    {% set status = input.status ?? (user.id ? user.status.value) %}
     <label{% if local %} data-when="{{ local }}"{% endif %}>{{ 'core.column.status'|trans }}
         <select name="status" id="user-status">
             {% for case in enum('AdzerCMS\\Core\\Account\\Status').cases %}
-                <option value="{{ case.value }}" {{ user.id and user.status == case ? 'selected' }}>{{ case.label|trans }}</option>
+                <option value="{{ case.value }}" {{ status == case.value ? 'selected' }}>{{ case.label|trans }}</option>
             {% endfor %}
         </select>
     </label>
     {% if roles %}
+        {% set role = input.role ?? (user.id ? user.role.value) %}
         <label{% if local %} data-when="{{ local }}"{% endif %}>{{ 'admin.user.role'|trans }}
             <select name="role">
                 {% for case in enum('AdzerCMS\\Core\\Account\\Role').cases %}
-                    <option value="{{ case.value }}" {{ user.id and user.role == case ? 'selected' }}>{{ case.label|trans }}</option>
+                    <option value="{{ case.value }}" {{ role == case.value ? 'selected' }}>{{ case.label|trans }}</option>
                 {% endfor %}
             </select>
         </label>

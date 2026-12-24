@@ -1,5 +1,7 @@
 {% extends '@Theme/panel.html.twig' %}
 
+{% import '@Theme/_refusal.html.twig' as refusal %}
+
 {% block title %}{{ 'admin.user.title'|trans({id: user.id}) }}{% endblock %}
 
 {% block heading %}<span class="record-title">{{ login(user) }} {{ badge(user.status) }}</span>{% endblock %}
@@ -17,12 +19,12 @@
     |merge(tabs|map((entry, key) => {label: entry.tab.label, count: entry.tab.count, href: path('admin_user', {id: user.id, tab: key}), active: tab == key}))
     |merge([{label: 'admin.user.notes', href: path('admin_user', {id: user.id, tab: 'notes'}), active: tab == 'notes'}])} only %}
 
-{% if error %}<p class="flash flash-error">{{ error|trans }}</p>{% endif %}
+{% if error %}{{ refusal.reason(error) }}{% endif %}
 
 {% if fragment %}
     {% include fragment.template with fragment.context %}
 {% elseif tab == 'notes' %}
-    {% include '@Theme/_notes.html.twig' with {action: path('admin_user_note', {id: user.id}), note: user.note} only %}
+    {% include '@Theme/_notes.html.twig' with {action: path('admin_user_note', {id: user.id}), note: input.note ?? user.note, stored: stored} only %}
 {% else %}
     <div class="section">
     <div class="section-head">
@@ -45,8 +47,8 @@
         {% endif %}
     </div>
 
-    <form method="post">
-        {{ csrf_field() }}
+    <form method="post" action="{{ path('admin_user', {id: user.id}) }}">
+        {{ csrf_field() }}{{ opened_field(stored) }}
         <div class="fields">
             {% include '@Admin/admin/_user_fields.html.twig' %}
         </div>

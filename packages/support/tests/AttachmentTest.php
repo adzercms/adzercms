@@ -6,7 +6,6 @@ namespace AdzerCMS\Support\Tests;
 
 use AdzerCMS\Core\Account\UserRemoval;
 use AdzerCMS\Core\Attachment\Attachments;
-use AdzerCMS\Core\Security\CsrfGuard;
 use AdzerCMS\Support\Entity\TicketAttachment;
 use AdzerCMS\Support\Repository\TicketAttachmentRepository;
 use AdzerCMS\Support\SupportSettings;
@@ -83,12 +82,8 @@ final class AttachmentTest extends SupportTestCase
             self::assertFileExists($path);
 
             $this->client->loginUser($this->staff);
-            $this->client->request('POST', \sprintf('/support/message/%d/%s', $message->getId(), $action), [
-                CsrfGuard::FIELD => $this->formToken(CsrfGuard::TOKEN_ID),
-                'body' => 'Here is the error',
-                'dropped' => [(string) $id],
-            ]);
-            $this->client->followRedirect();
+            $address = \sprintf('/support/message/%d/%s', $message->getId(), $action);
+            'edit' === $action ? $this->edit($address, ['body' => 'Here is the error', 'dropped' => [(string) $id]]) : $this->post($address);
 
             self::assertNull(self::service(TicketAttachmentRepository::class)->find($id), $action);
             self::assertFileDoesNotExist($path, $action);

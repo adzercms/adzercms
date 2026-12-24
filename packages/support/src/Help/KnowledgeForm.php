@@ -8,6 +8,7 @@ use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Text\TextValues;
 use AdzerCMS\Core\Ui\Order;
 use AdzerCMS\Core\Ui\Split;
+use AdzerCMS\Core\Ui\Stored;
 use AdzerCMS\Support\Entity\HelpArticle;
 use AdzerCMS\Support\Entity\HelpArticlePath;
 use AdzerCMS\Support\Entity\HelpCategory;
@@ -137,6 +138,18 @@ final readonly class KnowledgeForm
         $this->em->flush();
 
         return [];
+    }
+
+    public static function category(HelpCategory $category): Stored
+    {
+        return new Stored('help_category/'.$category->getId(), [$category->getTitle(), $category->getSlug(), $category->getDescription()]);
+    }
+
+    public function article(HelpArticle $article): Stored
+    {
+        return new Stored('help_article/'.$article->getId(), [
+            $article->getCategory()->getId(), $article->getTitle(), $article->getSlug(), $article->getDescription(), $article->getTags(), $article->getBody(), $article->isPublished(), $this->lines($article),
+        ]);
     }
 
     public function lines(HelpArticle $article): string

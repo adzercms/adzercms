@@ -18,5 +18,8 @@ interface OrganizationFields
     /** @return array<string, array{on: bool, label: TranslatableInterface}> */
     public function checks(Organization $organization, ?Request $input): array;
 
+    /** @return array<array-key, mixed> */
+    public function stored(Organization $organization): array;
+
     public function store(Organization $organization, Request $input): void;
 }

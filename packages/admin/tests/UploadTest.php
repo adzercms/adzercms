@@ -32,10 +32,10 @@ final class UploadTest extends SchemaTestCase
 
         $stranger = $this->browser('Stranger', '192.0.2.7');
         $stranger->loginUser($admin);
-        $stranger->request('POST', $brand, $form + [CsrfGuard::FIELD => $this->formToken(CsrfGuard::TOKEN_ID, $stranger)]);
+        $stranger->request('POST', $brand, $form + $this->openedAt($brand) + [CsrfGuard::FIELD => $this->formToken(CsrfGuard::TOKEN_ID, $stranger)]);
         self::assertSame('', self::service(Settings::class)->get(Brand::LOGO), 'the key of another session brings no file');
 
-        $this->post($brand, $form);
+        $this->edit($brand, $form);
         self::assertResponseRedirects();
         self::assertNotSame('', self::service(Settings::class)->get(Brand::LOGO));
     }

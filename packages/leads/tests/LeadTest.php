@@ -166,8 +166,8 @@ final class LeadTest extends LeadsTestCase
         $handled = [Handling::STAGE => $call->getId(), Handling::MANAGER => $this->operator->getId(), Handling::DUE => '2026-11-02T10:30', Handling::AMOUNT => '1500'];
 
         $this->post($page.'/note', [Handling::NOTE => 'Позвонить утром']);
-        $this->post($page, $handled);
-        $this->post($page, [Handling::AMOUNT => '1 500,00'] + $handled);
+        $this->edit($page, $handled);
+        $this->edit($page, [Handling::AMOUNT => '1 500,00'] + $handled);
 
         $operator = self::service(LoginNames::class)->of($this->operator);
         $feed = $this->arrive($page)->filter('.chat-message');
@@ -196,7 +196,7 @@ final class LeadTest extends LeadsTestCase
         $page = self::LIST.'/'.$lead->getId();
 
         self::assertSame(['Дорого', 'Выбрал другого'], $this->arrive($page)->filter('datalist option')->each(static fn (Crawler $option): string => (string) $option->attr('value')));
-        $answer = $this->post($page, [Handling::STAGE => self::service(StageRepository::class)->first($group)->getId(), Handling::REASON => $reason]);
+        $answer = $this->edit($page, [Handling::STAGE => self::service(StageRepository::class)->first($group)->getId(), Handling::REASON => $reason]);
 
         self::assertSame($refused ? [self::phrase('leads.refusal.reason', ['limit' => Lead::REASON])] : [], $answer->filter('.field-refusal')->each(static fn (Crawler $refusal): string => trim($refusal->text())));
         self::assertSame($kept, $this->reread($lead)->getReason());
@@ -208,6 +208,19 @@ final class LeadTest extends LeadsTestCase
         yield 'refusal without a reason' => [StageGroup::Refused, '', true, 'Не дозвонились'];
         yield 'refusal with a reason' => [StageGroup::Refused, 'Купили у соседа', false, 'Купили у соседа'];
         yield 'another group' => [StageGroup::Work, 'Дорого', false, null];
+    }
+
+    #[Group('ACMS-UI-0221')]
+    #[Group('ACMS-US-0041')]
+    public function testFormOpenedBeforeAnotherEditIsRefused(): void
+    {
+        $handled = $this->lead(StageGroup::Refused, 'Анна', '79990000002');
+        $closed = $this->lead(StageGroup::Fresh, 'Пётр', '79990000003');
+        $refused = (string) self::service(StageRepository::class)->first(StageGroup::Refused)->getId();
+        $reasoned = static fn (string $reason): array => [Handling::STAGE => $refused, Handling::REASON => $reason];
+
+        $this->assertStaleFormRefused(self::LIST.'/'.$handled->getId(), $reasoned, Handling::REASON);
+        $this->assertStaleFormRefused(self::LIST.'/'.$closed->getId().'/close', $reasoned, Handling::REASON, shown: false);
     }
 
     #[Group('ACMS-LEAD-0005')]
@@ -224,7 +237,7 @@ final class LeadTest extends LeadsTestCase
             array_map(static fn (StageGroup $closed): string => self::phrase($closed->label()), [StageGroup::Done, StageGroup::Refused, StageGroup::Spam]),
             $this->fragment((string) $close->attr('hx-get'))->filter('select[name="'.Handling::STAGE.'"] option:not([value=""])')->each(static fn (Crawler $option): string => trim($option->text())),
         );
-        $this->post($dialog ? $page.'/close' : $page, [Handling::STAGE => self::service(StageRepository::class)->first($group)->getId()]);
+        $this->edit($dialog ? $page.'/close' : $page, [Handling::STAGE => self::service(StageRepository::class)->first($group)->getId()]);
 
         self::assertSame($taken ? $group : StageGroup::Fresh, $this->reread($lead)->getStage()->getGroup());
         self::assertCount($taken && $group->closed() ? 0 : 1, $this->arrive($page)->filter('.card-actions button[hx-get]'));

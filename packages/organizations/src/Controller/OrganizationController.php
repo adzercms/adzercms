@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Organizations\Controller;
 
+use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Contracts\Ui\AdminEntry;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Entity\User;
@@ -11,7 +12,9 @@ use AdzerCMS\Core\Repository\UserRepository;
 use AdzerCMS\Core\Ui\Back;
 use AdzerCMS\Core\Ui\Entries;
 use AdzerCMS\Core\Ui\Fragment;
+use AdzerCMS\Core\Ui\GuardedSave;
 use AdzerCMS\Core\Ui\Intent;
+use AdzerCMS\Core\Ui\Stored;
 use AdzerCMS\Organizations\Directory;
 use AdzerCMS\Organizations\Entity\Organization;
 use AdzerCMS\Organizations\Entity\Requisites;
@@ -26,7 +29,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Contracts\Translation\TranslatableInterface;
 
 use function Symfony\Component\Translation\t;
 
@@ -47,6 +49,7 @@ final class OrganizationController extends AbstractController
         private readonly Directory $directory,
         private readonly Entries $entries,
         private readonly Intent $intent,
+        private readonly GuardedSave $saves,
         #[AutowireIterator(OrganizationLink::class)]
         private readonly iterable $links,
     ) {
@@ -67,7 +70,8 @@ final class OrganizationController extends AbstractController
 
         $added = null === $organization->getId();
         $values = Organizations::input($request);
-        $error = $this->organizations->save($organization, $values, $request);
+        $save = fn (): ?Refusal => $this->organizations->save($organization, $values, $request);
+        $error = $added ? $save() : $this->saves->record($organization, fn (): Stored => $this->organizations->stored($organization), $save, 'organization_form', ['scope' => $scope, 'id' => $id]);
 
         if (null === $error) {
             $this->addFlash('success', t('organizations.flash.saved'));
@@ -76,7 +80,7 @@ final class OrganizationController extends AbstractController
             return Fragment::go($interrupted ?? Back::of($request, $this->page($scope, $organization)));
         }
 
-        return $this->render(self::FORM, $this->context($organization, $scope, $id, $values, $error->reason, $request));
+        return $this->render(self::FORM, $this->context($organization, $scope, $id, $values, $error, $request));
     }
 
     #[Route('/{id}/lookup', name: 'organization_lookup', methods: ['POST'])]
@@ -139,12 +143,13 @@ final class OrganizationController extends AbstractController
      *
      * @return array<string, mixed>
      */
-    private function context(Organization $organization, string $scope, string $id, array $values, ?TranslatableInterface $error, ?Request $input): array
+    private function context(Organization $organization, string $scope, string $id, array $values, ?Refusal $error, ?Request $input): array
     {
         return [
             'fields' => $this->organizations->moduleFields($organization, $input),
             'checks' => $this->organizations->moduleChecks($organization, $input),
             'organization' => $organization,
+            'stored' => null === $organization->getId() ? null : $this->organizations->stored($organization),
             'values' => $values,
             'scope' => $scope,
             'id' => $id,

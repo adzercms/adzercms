@@ -13,6 +13,7 @@ use AdzerCMS\Core\Moderation\DecisionNotice;
 use AdzerCMS\Core\Moderation\Moderated;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Core\Ui\Placed;
+use AdzerCMS\Core\Ui\Stored;
 use AdzerCMS\Extensions\ExtensionEvent;
 use AdzerCMS\Extensions\ExtensionState;
 use AdzerCMS\Extensions\Repository\ExtensionRepository;
@@ -211,6 +212,16 @@ class Extension implements Placed, Moderated
     public function state(): ExtensionState
     {
         return $this->state;
+    }
+
+    public function stored(): Stored
+    {
+        return new Stored('extension/'.$this->id, [$this->name, $this->type, null === $this->author ? $this->price : null, $this->demo, $this->images]);
+    }
+
+    public function submission(): Stored
+    {
+        return new Stored('extension_submission/'.$this->id, [$this->name, $this->type, $this->price, $this->demo, $this->images, $this->version, $this->decision, $this->reason]);
     }
 
     public function decide(Decision $decision, ?string $reason = null): void

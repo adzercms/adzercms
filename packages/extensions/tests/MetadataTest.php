@@ -45,7 +45,7 @@ final class MetadataTest extends CatalogTestCase
         self::assertSame(ExtensionState::Published, $entry->state());
 
         $this->paid[self::NAME] = [self::version(self::NAME, '3.0.0', 'Paid shop')];
-        $this->post('/admin/extensions/'.$entry->getId(), ['name' => self::NAME, 'type' => 'module', 'price' => '900', 'demo' => '']);
+        $this->edit('/admin/extensions/'.$entry->getId(), ['name' => self::NAME, 'type' => 'module', 'price' => '900', 'demo' => '']);
 
         $entry = $this->reread($entry);
         self::assertEquals([new Localized(self::NAME, []), new Localized('Paid shop', []), '3.0.0'], [$entry->getTitle(), $entry->getDescription(), $entry->getVersion()]);

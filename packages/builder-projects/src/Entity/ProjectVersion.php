@@ -10,6 +10,7 @@ use AdzerCMS\BuilderProjects\Repository\ProjectVersionRepository;
 use AdzerCMS\Core\Moderation\Decision;
 use AdzerCMS\Core\Moderation\DecisionNotice;
 use AdzerCMS\Core\Moderation\Moderated;
+use AdzerCMS\Core\Ui\Stored;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -100,6 +101,11 @@ class ProjectVersion implements Moderated
     public function getReason(): ?string
     {
         return $this->reason;
+    }
+
+    public function submission(): Stored
+    {
+        return new Stored('builder_version/'.$this->id, [$this->name, $this->cover, $this->project->getAccess(), $this->decision, $this->reason]);
     }
 
     public function decide(Decision $decision, ?string $reason = null): void

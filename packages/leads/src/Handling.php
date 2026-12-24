@@ -9,6 +9,7 @@ use AdzerCMS\Core\Account\LoginNames;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Repository\UserRepository;
 use AdzerCMS\Core\Ui\Money;
+use AdzerCMS\Core\Ui\Stored;
 use AdzerCMS\Leads\Entity\Lead;
 use AdzerCMS\Leads\Entity\LeadEntry;
 use AdzerCMS\Leads\Entity\Stage;
@@ -100,6 +101,16 @@ final readonly class Handling
         $this->record($lead, $author, static fn () => $lead->move($stage, '' === $reason ? null : $reason));
 
         return [];
+    }
+
+    public static function stored(Lead $lead): Stored
+    {
+        return new Stored('lead/'.$lead->getId(), [$lead->getStage()->getId(), $lead->getManager()?->getId(), $lead->getDue()?->format(self::DUE_FORMAT), $lead->getAmount(), $lead->getReason()]);
+    }
+
+    public static function closed(Lead $lead): Stored
+    {
+        return new Stored('lead_close/'.$lead->getId(), [$lead->getStage()->getId(), $lead->getReason()]);
     }
 
     public function note(Lead $lead, User $author, string $note): ?Refusal

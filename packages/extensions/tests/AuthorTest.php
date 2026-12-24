@@ -141,8 +141,8 @@ final class AuthorTest extends CatalogTestCase
         $published->decide(Decision::Published);
         $this->em->flush();
 
-        $this->post(self::SECTION.'/'.$rejected->getId(), ['name' => 'acme/rejected', 'type' => 'module', 'demo' => 'https://demo.example.test']);
-        $this->post(self::SECTION.'/'.$published->getId(), ['name' => 'acme/published', 'type' => 'theme', 'demo' => '']);
+        $this->edit(self::SECTION.'/'.$rejected->getId(), ['name' => 'acme/rejected', 'type' => 'module', 'demo' => 'https://demo.example.test']);
+        $this->edit(self::SECTION.'/'.$published->getId(), ['name' => 'acme/published', 'type' => 'theme', 'demo' => '']);
 
         $rejected = $this->reread($rejected);
         $published = $this->reread($published);

@@ -11,6 +11,10 @@ use AdzerCMS\Core\Composer\Artifacts;
 use AdzerCMS\Core\Entity\ModuleSource;
 use AdzerCMS\Core\Module\Sources;
 use AdzerCMS\Core\Security\ModuleVoter;
+use AdzerCMS\Core\Ui\Fragment;
+use AdzerCMS\Core\Ui\GuardedSave;
+use AdzerCMS\Core\Ui\StaleGuard;
+use AdzerCMS\Core\Ui\Stored;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -26,7 +30,7 @@ use function Symfony\Component\Translation\t;
 #[IsGranted(ModuleVoter::MANAGE)]
 final class SourceController extends AbstractController
 {
-    public function __construct(private readonly Sources $sources, private readonly Artifacts $artifacts)
+    public function __construct(private readonly Sources $sources, private readonly Artifacts $artifacts, private readonly GuardedSave $saves)
     {
     }
 
@@ -69,22 +73,34 @@ final class SourceController extends AbstractController
     #[Route('/{id}/credentials', name: 'admin_source_credentials', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function credentials(ModuleSource $source, Request $request): Response
     {
-        if ($request->isMethod('POST')) {
-            if ($request->request->getBoolean('drop')) {
-                $this->sources->revoke($source);
-                $this->addFlash('success', t('admin.credentials.cleared'));
-            } else {
-                $this->sources->grant($source, $request->request->getString('login'), $request->request->getString('token'));
-                $this->addFlash('success', t('admin.credentials.saved'));
-            }
+        $input = $request->request;
+        if ($input->getBoolean('drop')) {
+            $this->sources->revoke($source);
+            $this->addFlash('success', t('admin.credentials.cleared'));
 
             return $this->page();
         }
 
+        $refusal = null;
+        if ($request->isMethod('POST')) {
+            $refusal = $this->saves->record($source, static fn (): Stored => self::stored($source), function () use ($source, $input): null {
+                $this->sources->grant($source, $input->getString('login'), $input->getString('token'));
+
+                return null;
+            });
+            if (null === $refusal) {
+                $this->addFlash('success', t('admin.credentials.saved'));
+
+                return Fragment::go($this->generateUrl('admin_settings', ['page' => ModuleSources::PAGE->value]));
+            }
+        }
+
         return $this->render('@Theme/_credentials.html.twig', [
+            'stored' => self::stored($source),
+            'refusals' => null === $refusal ? [] : StaleGuard::fields($refusal),
             'action' => $this->generateUrl('admin_source_credentials', ['id' => $source->getId()]),
             'fields' => [
-                ['name' => 'login', 'label' => t('admin.sources.login'), 'secret' => false, 'value' => $source->getLogin()],
+                ['name' => 'login', 'label' => t('admin.sources.login'), 'secret' => false, 'value' => null === $refusal ? $source->getLogin() : $input->getString('login')],
                 ['name' => 'token', 'label' => t('admin.sources.token'), 'secret' => true, 'stored' => null !== $source->getTokenCipher()],
             ],
             'clearable' => null !== $source->getTokenCipher() || null !== $source->getLogin(),
@@ -98,6 +114,11 @@ final class SourceController extends AbstractController
         $this->addFlash('success', t('admin.sources.dropped'));
 
         return $this->page();
+    }
+
+    private static function stored(ModuleSource $source): Stored
+    {
+        return new Stored('module_source/'.$source->getId(), [$source->getLogin(), $source->getTokenCipher()]);
     }
 
     private function page(): RedirectResponse

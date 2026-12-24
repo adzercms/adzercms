@@ -2,11 +2,12 @@
 {% set reasoned = subject.decision.next|filter(decision => decision != published)|first %}
 {% if subject.decision.next %}
     <form hx-post="{{ action }}" hx-target="#record">
-        {{ csrf_field() }}
+        {{ csrf_field() }}{{ opened_field(subject.submission) }}
         {% if reasoned %}
+            {% set reason = constant('AdzerCMS\\Core\\Moderation\\Moderation::REASON') %}
             <div class="fields">
                 <label class="field-wide">{{ reasoned.reason|trans }}
-                    <textarea name="{{ constant('AdzerCMS\\Core\\Moderation\\Moderation::REASON') }}" required></textarea>
+                    <textarea name="{{ reason }}" required>{{ app.request.request.get(reason) }}</textarea>
                 </label>
             </div>
         {% endif %}

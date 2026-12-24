@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Admin\Controller;
 
 use AdzerCMS\Admin\TranslationEditor;
+use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Entity\Text;
 use AdzerCMS\Core\Text\Texts;
@@ -50,7 +51,7 @@ final class TranslationsController extends AbstractController
         $error = null;
         if ($request->isMethod('POST')) {
             $value = $request->request->has('reset') ? '' : $request->request->getString('value');
-            $error = $this->editor->accepts($value) ? $this->texts->save($locale, $domain, $message, $value)?->reason : t('admin.translation.plain');
+            $error = $this->editor->accepts($value) ? $this->texts->save($locale, $domain, $message, $value) : new Refusal(t('admin.translation.plain'));
             if (null === $error) {
                 $stored = $this->em->find(Text::class, $id)?->value();
             }
@@ -62,6 +63,7 @@ final class TranslationsController extends AbstractController
             'domain' => $domain,
             'message' => $message,
             'catalog' => $catalog,
+            'opened' => $this->texts->shown($locale, $domain, $message),
             'value' => null === $error ? $stored ?? $catalog : $request->request->getString('value'),
             'stored' => null !== $stored,
             'error' => $error,

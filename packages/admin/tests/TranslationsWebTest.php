@@ -50,19 +50,19 @@ final class TranslationsWebTest extends SchemaTestCase
 
         self::assertSame([[self::text($instance), $catalog]], $this->rows('', $catalog), 'the site language comes first');
 
-        $this->post(self::text($other), ['value' => 'Crew']);
+        $this->edit(self::text($other), ['value' => 'Crew']);
         self::assertSame([[self::text($other), 'Crew']], $this->rows($other, 'Crew'));
         self::assertSame($catalog, $this->label(), 'another language keeps the text of the site language');
 
-        $this->post(self::text($instance), ['value' => 'Команда']);
+        $this->edit(self::text($instance), ['value' => 'Команда']);
         self::assertResponseHeaderSame('HX-Trigger', TranslationsController::CHANGED);
         self::assertSame('Команда', $this->label());
 
-        $broken = $this->post(self::text($instance), ['value' => '{Команда']);
+        $broken = $this->edit(self::text($instance), ['value' => '{Команда']);
         self::assertSame(self::phrase('core.text.broken'), trim($broken->filter('.flash-error')->text()));
         self::assertSame('Команда', $this->label());
 
-        $this->post(self::text($instance), ['reset' => '1']);
+        $this->edit(self::text($instance), ['reset' => '1']);
         self::assertSame($catalog, $this->label());
         clearstatcache();
         self::assertSame($built, array_map(fileinode(...), $files), 'the edits leave the catalogs of the build alone');

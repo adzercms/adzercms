@@ -1,0 +1,25 @@
+{% import '@Theme/_refusal.html.twig' as refusal %}
+{% set redacting = action == 'redact' %}
+{% include '@Theme/_modal_header.html.twig' with {title: (redacting ? 'support.message.redact' : 'support.ticket.message')|trans} only %}
+
+<div class="modal-body">
+    {% if error %}{{ refusal.reason(error) }}{% endif %}
+    <form hx-post="{{ path('support_message', {id: message.id, action: action}) }}" hx-target="#record" enctype="multipart/form-data">
+        {{ csrf_field() }}{{ opened_field(stored) }}
+        {% if redacting %}
+            <label>{{ 'support.message.text'|trans }}<textarea name="body" rows="6">{{ input.body ?? message.body }}</textarea></label>
+        {% else %}
+            {% include '@Theme/_editor.html.twig' with {id: 'message-body', name: 'body', label: 'support.message.text'|trans, rows: 6, value: input.body ?? message.body, required: true} only %}
+        {% endif %}
+        {% for attachment in message.attachments %}
+            <label class="check">
+                <input type="checkbox" name="dropped[]" value="{{ attachment.id }}"{{ attachment.id in input.dropped|default([]) ? ' checked' }}>
+                {{ 'support.message.unattach'|trans({name: attachment.file.name}) }}
+            </label>
+        {% endfor %}
+        {% if not redacting %}
+            {% include '@Theme/_attachments.html.twig' with {label: 'support.message.attach'|trans, allowance: allowance} only %}
+        {% endif %}
+        <button type="submit">{{ 'core.action.save'|trans }}</button>
+    </form>
+</div>

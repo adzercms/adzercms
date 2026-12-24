@@ -1,9 +1,10 @@
+{% import '@Theme/_refusal.html.twig' as refusal %}
 {% include '@Theme/_modal_header.html.twig' with {title: place ? place|trans : message} only %}
 
 <div class="modal-body">
-    {% if error %}<p class="flash flash-error">{{ error|trans }}</p>{% endif %}
+    {% if error %}{{ refusal.reason(error) }}{% endif %}
     <form hx-post="{{ path('admin_translation', {locale: locale, domain: domain, message: message}) }}" hx-target="#record">
-        {{ csrf_field() }}
+        {{ csrf_field() }}{{ opened_field(opened) }}
         <div class="fields">
             <label class="field-wide">{{ 'admin.translation.value'|trans }}
                 <textarea name="value" rows="4" required>{{ value }}</textarea>

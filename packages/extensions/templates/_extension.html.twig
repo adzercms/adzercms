@@ -5,7 +5,7 @@
     {% if error %}<p class="flash flash-error">{{ error|trans }}</p>{% endif %}
     {% if extension.author and extension.id %}<p>{{ badge(extension.state) }} {{ extension.reason }}</p>{% endif %}
     <form hx-post="{{ action }}" hx-target="#record">
-        {{ csrf_field() }}
+        {{ csrf_field() }}{% if extension.id %}{{ opened_field(extension.stored) }}{% endif %}
         <div class="fields">
             <label>{{ 'extensions.column.name'|trans }}
                 <input type="text" name="name" maxlength="190" value="{{ input.name ?? extension.name }}" placeholder="vendor/package" required>

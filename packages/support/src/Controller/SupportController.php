@@ -4,14 +4,19 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Support\Controller;
 
+use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Attachment\Attachments;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\Filter;
+use AdzerCMS\Core\Ui\Fragment;
+use AdzerCMS\Core\Ui\GuardedSave;
+use AdzerCMS\Core\Ui\Stored;
 use AdzerCMS\Core\Ui\Table;
 use AdzerCMS\Support\Entity\Ticket;
 use AdzerCMS\Support\Entity\TicketAttachment;
+use AdzerCMS\Support\Entity\TicketMessage;
 use AdzerCMS\Support\Help\Help;
 use AdzerCMS\Support\Repository\TicketAttachmentRepository;
 use AdzerCMS\Support\Repository\TicketMessageRepository;
@@ -34,6 +39,9 @@ use function Symfony\Component\Translation\t;
 #[IsGranted(Role::USER)]
 final class SupportController extends AbstractController
 {
+    private const EDIT = 'edit';
+    private const REDACT = 'redact';
+
     public function __construct(
         private readonly TicketRepository $tickets,
         private readonly TicketMessageRepository $messages,
@@ -43,6 +51,7 @@ final class SupportController extends AbstractController
         private readonly SupportSettings $support,
         private readonly Tickets $service,
         private readonly Help $help,
+        private readonly GuardedSave $saves,
     ) {
     }
 
@@ -185,36 +194,45 @@ final class SupportController extends AbstractController
         return $this->redirectToRoute('support_tickets');
     }
 
-    #[Route('/message/{id}/{action}', name: 'support_message', requirements: ['id' => '\d+', 'action' => 'edit|drop|redact'], methods: ['POST'])]
-    public function message(#[CurrentUser] User $user, Request $request, int $id, string $action): Response
+    #[Route('/message/{id}/drop', name: 'support_message_drop', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function dropMessage(#[CurrentUser] User $user, int $id): Response
     {
-        if (!$this->staff($user)) {
-            throw $this->createAccessDeniedException();
+        $message = $this->message($user, $id);
+        $ticket = $message->getTicket()->getId();
+        $refusal = $this->service->remove($message);
+        $this->addFlash(...null === $refusal ? ['success', t('support.flash.dropped')] : ['error', $refusal->reason]);
+
+        return $this->redirectToRoute('support_ticket', ['id' => $ticket]);
+    }
+
+    #[Route('/message/{id}/{action}', name: 'support_message', requirements: ['id' => '\d+', 'action' => self::EDIT.'|'.self::REDACT], methods: ['GET', 'POST'])]
+    public function editMessage(#[CurrentUser] User $user, Request $request, int $id, string $action): Response
+    {
+        $message = $this->message($user, $id);
+        $page = ['id' => (int) $message->getTicket()->getId()];
+        $input = $request->request;
+        $refusal = null;
+        if ($request->isMethod('POST')) {
+            $body = $input->getString('body');
+            $dropped = array_values(array_map(intval(...), $input->all('dropped')));
+            $refusal = $this->saves->record($message, static fn (): Stored => Tickets::stored($message), fn (): ?Refusal => self::REDACT === $action
+                ? $this->service->redact($message, $body, $dropped)
+                : $this->service->edit($message, $body, $request->files->all('files'), $dropped), 'support_ticket', $page);
+            if (null === $refusal) {
+                $this->addFlash('success', self::REDACT === $action ? t('support.flash.redacted') : t('support.flash.edited'));
+
+                return Fragment::go($this->generateUrl('support_ticket', $page));
+            }
         }
 
-        $message = $this->messages->find($id);
-        if (null === $message) {
-            throw $this->createNotFoundException();
-        }
-
-        $ticket = $message->getTicket();
-        $body = (string) $request->request->get('body');
-        $dropped = array_values(array_map(intval(...), (array) $request->request->all('dropped')));
-        $refusal = match ($action) {
-            'drop' => $this->service->remove($message),
-            'edit' => $this->service->edit($message, $body, $request->files->all('files'), $dropped),
-            default => $this->service->redact($message, $body, $dropped),
-        };
-
-        $this->addFlash(...null === $refusal
-            ? ['success', match ($action) {
-                'drop' => t('support.flash.dropped'),
-                'edit' => t('support.flash.edited'),
-                default => t('support.flash.redacted'),
-            }]
-            : ['error', $refusal->reason]);
-
-        return $this->redirectToRoute('support_ticket', ['id' => $ticket->getId()]);
+        return $this->render('@Support/support/_message.html.twig', [
+            'message' => $message,
+            'action' => $action,
+            'stored' => Tickets::stored($message),
+            'input' => $input->all(),
+            'allowance' => $this->support->attachments(),
+            'error' => $refusal,
+        ]);
     }
 
     #[Route('/attachment/{id}', name: 'support_attachment', requirements: ['id' => '\d+'], methods: ['GET'])]
@@ -231,6 +249,15 @@ final class SupportController extends AbstractController
         ));
 
         return $this->files->response($attachment);
+    }
+
+    private function message(User $user, int $id): TicketMessage
+    {
+        if (!$this->staff($user)) {
+            throw $this->createAccessDeniedException();
+        }
+
+        return $this->messages->find($id) ?? throw $this->createNotFoundException();
     }
 
     private function found(?Ticket $ticket): Ticket

@@ -12,8 +12,8 @@ use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Browser;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Core\Tests\SplitHosts;
+use AdzerCMS\Core\Text\EditedTexts;
 use AdzerCMS\Core\Text\PlaceKind;
-use AdzerCMS\Core\Text\Texts;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -41,13 +41,14 @@ final class TranslationPlacesWebTest extends SchemaTestCase
         $this->admin();
         $locale = self::service(Language::class)->instance();
         $this->em->persist(new Text($locale, self::DOMAIN, 'fixture.shelf', self::SHELF_TITLE));
+        $this->em->persist(new Text($locale, self::DOMAIN, self::MESSAGE, self::TEXT));
         $this->em->flush();
+        self::service(EditedTexts::class)->forget();
         $places = self::service(TextPlaceRepository::class);
         $key = [[self::DOMAIN, self::MESSAGE]];
         $places->confirm(PlaceKind::Page, 'fixture_shelf', self::SHELF, true, $key, now());
         $places->confirm(PlaceKind::Part, 'admin_users', self::NOTES, false, $key, now());
         $places->confirm(PlaceKind::Letter, CoreEvent::PasswordReset->key(), null, false, $key, now());
-        self::service(Texts::class)->save($locale, self::DOMAIN, self::MESSAGE, self::TEXT);
 
         $screen = $this->client->request('GET', self::CABINET.'/admin/references?'.http_build_query(['q' => 'Our-crew']));
         self::assertResponseIsSuccessful();

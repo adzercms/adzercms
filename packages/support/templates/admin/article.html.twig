@@ -15,9 +15,10 @@
 {% endblock %}
 
 {% block page %}
+{{ refusal.stale(refusals) }}
 <div class="section">
     <form method="post" action="{{ path('admin_help_article_save', {id: article.id}) }}">
-        {{ csrf_field() }}
+        {{ csrf_field() }}{{ opened_field(stored) }}
         <div class="fields">
             <label>{{ 'support.knowledge.field.category'|trans }}
                 {% set chosen = input.category ?? article.category.id %}

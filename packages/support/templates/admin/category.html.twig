@@ -14,9 +14,10 @@
 {% endblock %}
 
 {% block page %}
+{{ refusal.stale(refusals) }}
 <div class="section">
     <form method="post" action="{{ path('admin_help_category_save', {id: category.id}) }}">
-        {{ csrf_field() }}
+        {{ csrf_field() }}{{ opened_field(stored) }}
         <div class="fields">
             <label>{{ 'support.knowledge.field.title'|trans }}
                 <input type="text" name="title" maxlength="{{ constant('AdzerCMS\\Support\\Entity\\HelpCategory::TITLE') }}" value="{{ input.title ?? category.title }}" required>

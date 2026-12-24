@@ -32,9 +32,11 @@ final class MessageEditTest extends SupportTestCase
         self::assertSame('First message', $this->messagesOf($ticket)[0]->getBody());
 
         $this->client->loginUser($this->staff);
-        $crawler = $this->client->request('GET', \sprintf('/support/%d', $ticket->getId()));
-        $this->client->submit($crawler->filter(\sprintf('form[action="%sedit"]', $action))->form(['body' => 'The internet is gone since morning']));
-        $this->client->followRedirect();
+        $page = \sprintf('/support/%d', $ticket->getId());
+        self::assertCount(1, $this->arrive($page)->filter(\sprintf('button[hx-get="%sedit"]', $action)));
+        $this->edit($action.'edit', ['body' => 'The internet is gone since morning']);
+        self::assertResponseHeaderSame('HX-Redirect', $page);
+        $this->arrive($page);
 
         $edited = $this->messagesOf($ticket)[0];
         self::assertSame('The internet is gone since morning', $edited->getBody());
@@ -63,12 +65,10 @@ final class MessageEditTest extends SupportTestCase
 
         $this->client->loginUser($this->staff);
 
-        foreach (['edit', 'drop'] as $action) {
-            $this->client->request('POST', \sprintf('/support/message/%d/%s', $message->getId(), $action), [CsrfGuard::FIELD => $this->formToken(CsrfGuard::TOKEN_ID), 'body' => 'edit']);
-            $this->client->followRedirect();
-
-            self::assertSelectorExists('.toast-error');
-        }
+        $address = \sprintf('/support/message/%d/', $message->getId());
+        self::assertSame(self::phrase('support.refusal.closed'), trim($this->edit($address.'edit', ['body' => 'edit'])->filter('.flash-error')->text()));
+        $this->post($address.'drop');
+        self::assertSame(self::phrase('support.refusal.closed'), self::toast($this->client->followRedirect(), 'error'));
 
         self::assertSame('First message', $this->messagesOf($ticket)[0]->getBody());
     }
@@ -100,16 +100,11 @@ final class MessageEditTest extends SupportTestCase
 
         $this->client->loginUser($this->staff);
         $crawler = $this->client->request('GET', $page);
-        self::assertCount($impersonating ? 0 : 1, $crawler->filter(\sprintf('form[action="%sredact"]', $action)), 'a read answer offers redaction instead of edit');
+        self::assertCount($impersonating ? 0 : 1, $crawler->filter(\sprintf('button[hx-get="%sredact"]', $action)), 'a read answer offers redaction instead of edit');
 
-        foreach (['edit', 'drop'] as $act) {
-            $this->client->request('POST', $action.$act, [CsrfGuard::FIELD => $this->formToken(CsrfGuard::TOKEN_ID), 'body' => 'Restart the router']);
-            $this->client->followRedirect();
-
-            if (!$impersonating) {
-                self::assertSelectorExists('.toast-error');
-            }
-        }
+        self::assertCount($impersonating ? 0 : 1, $this->edit($action.'edit', ['body' => 'Restart the router'])->filter('.flash-error'));
+        $this->post($action.'drop');
+        self::assertCount($impersonating ? 0 : 1, $this->client->followRedirect()->filter('.toast-error'));
 
         self::assertSame($impersonating ? [] : ['Reboot the router'], array_map(static fn (TicketMessage $message): string => $message->getBody(), \array_slice($this->messagesOf($ticket), 1)));
     }
@@ -135,16 +130,11 @@ final class MessageEditTest extends SupportTestCase
         self::service(Tickets::class)->close($ticket);
 
         $this->client->loginUser($this->staff);
-        $this->client->request('POST', \sprintf('/support/message/%d/redact', $answer->getId()), [
-            CsrfGuard::FIELD => $this->formToken(CsrfGuard::TOKEN_ID),
-            'body' => $left,
-            'dropped' => [(string) $attachment->getId()],
-        ]);
-        $this->client->followRedirect();
+        $this->edit(\sprintf('/support/message/%d/redact', $answer->getId()), ['body' => $left, 'dropped' => [(string) $attachment->getId()]]);
 
         $answer = $this->messagesOf($ticket)[1];
         if (null === $redacted) {
-            self::assertSelectorExists('.toast-error');
+            self::assertSelectorExists('.flash-error');
             self::assertSame([$whole, 1], [$answer->getBody(), \count($this->attachmentsOf($answer))]);
 
             return;
@@ -170,6 +160,16 @@ final class MessageEditTest extends SupportTestCase
         yield 'two fragments' => [true, "Your password is \nKeep it", null];
         yield 'rewording' => [true, "Your password is secret\nKeep it safe", null];
         yield 'unread answer' => [false, "Your password is \nKeep it safe", null];
+    }
+
+    #[Group('ACMS-UI-0221')]
+    #[Group('ACMS-US-0008')]
+    public function testMessageFormOpenedBeforeAnotherEditIsRefused(): void
+    {
+        $message = $this->messagesOf($this->ticket($this->member(), 'No connection'))[0];
+        $this->client->loginUser($this->staff);
+
+        $this->assertStaleFormRefused(\sprintf('/support/message/%d/edit', $message->getId()), static fn (string $body): array => ['body' => $body], 'body');
     }
 
     #[Group('ACMS-SUP-0025')]

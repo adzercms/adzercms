@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Admin;
 
+use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Type;
 use AdzerCMS\Contracts\Ui\Badge;
@@ -12,6 +13,8 @@ use AdzerCMS\Core\Setting\Images;
 use AdzerCMS\Core\Setting\Keychain;
 use AdzerCMS\Core\Setting\Settings;
 use AdzerCMS\Core\Setting\Values;
+use AdzerCMS\Core\Ui\GuardedSave;
+use AdzerCMS\Core\Ui\Stored;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,6 +34,7 @@ final class SettingForm
         private readonly Images $images,
         private readonly Keychain $keychain,
         private readonly EntityManagerInterface $em,
+        private readonly GuardedSave $saves,
     ) {
     }
 
@@ -40,21 +44,63 @@ final class SettingForm
         return $this->faults;
     }
 
+    /**
+     * @param list<Field>           $fields
+     * @param array<string, string> $params
+     */
+    public function save(string $record, array $fields, Request $request, string $route, array $params): bool|Refusal
+    {
+        $own = self::own($fields);
+
+        return $this->saves->named($record, fn (): Stored => $this->current($record, $own), fn (): bool => $this->write($own, $request), $route, $params);
+    }
+
+    /**
+     * @param list<Field>          $fields
+     * @param array<string, mixed> $values
+     */
+    public function keep(string $record, array $fields, array $values): bool|Refusal
+    {
+        return $this->saves->named($record, fn (): Stored => $this->current($record, $fields), function () use ($fields, $values): bool {
+            $this->faults = [];
+            foreach ($fields as $field) {
+                $value = $values[$field->name] ?? null;
+                $this->store($field, \is_string($value) ? $value : null);
+            }
+
+            return [] === $this->faults;
+        });
+    }
+
     /** @param list<Field> $fields */
-    public function save(array $fields, Request $request): bool
+    public function stored(string $record, array $fields): Stored
+    {
+        $values = [];
+        foreach ($fields as $field) {
+            $values[$field->name] = [$this->settings->get($field->name), $field->type->picture() ? $this->images->version($field) : null];
+        }
+
+        return new Stored($record, $values);
+    }
+
+    /** @param list<Field> $fields */
+    private function current(string $record, array $fields): Stored
+    {
+        $this->settings->reset();
+
+        return $this->stored($record, $fields);
+    }
+
+    /** @param list<Field> $fields */
+    private function write(array $fields, Request $request): bool
     {
         $this->faults = [];
         $dropped = $request->request->all('drop');
         $values = $request->request->all('value');
         $passwords = $request->request->all('pass');
         $files = $request->files->all('value');
-        $carded = self::carded($fields);
 
         foreach ($fields as $field) {
-            if (\in_array($field->name, $carded, true)) {
-                continue;
-            }
-
             if (isset($dropped[$field->name])) {
                 match ($field->type) {
                     Type::Image, Type::Photo => $this->images->clear($field),
@@ -85,25 +131,15 @@ final class SettingForm
             }
         }
 
-        $this->em->flush();
-
         return [] === $this->faults;
     }
 
-    public function store(Field $field, ?string $value): bool
+    private function store(Field $field, ?string $value): void
     {
-        if (null === $value) {
-            return true;
-        }
-
-        $refusal = $this->settings->save($field, $value);
+        $refusal = null === $value ? null : $this->settings->save($field, $value);
         if (null !== $refusal) {
             $this->faults[] = $refusal->reason;
-
-            return false;
         }
-
-        return true;
     }
 
     /**
@@ -151,15 +187,16 @@ final class SettingForm
     }
 
     /**
-     * @param list<Field> $fields
+     * @param list<Field>          $fields
+     * @param array<string, mixed> $entered
      *
      * @return array<string, string|list<array<string, string>>>
      */
-    public function values(array $fields): array
+    public function values(array $fields, array $entered = []): array
     {
         $values = [];
         foreach ($fields as $field) {
-            $values[$field->name] = Values::form($field, Type::Secret === $field->type ? '' : $this->settings->get($field->name));
+            $values[$field->name] = Values::form($field, Type::Secret === $field->type ? '' : Values::posted($field, $entered[$field->name] ?? null) ?? $this->settings->get($field->name));
         }
 
         return $values;
@@ -177,14 +214,25 @@ final class SettingForm
         return false;
     }
 
-    public function flush(): void
+    /** @param list<Field> $fields */
+    public function clear(array $fields): void
     {
+        foreach ($fields as $field) {
+            $this->settings->clear($field);
+        }
         $this->em->flush();
     }
 
-    public function clear(Field $field): void
+    /**
+     * @param list<Field> $fields
+     *
+     * @return list<Field>
+     */
+    public static function own(array $fields): array
     {
-        $this->settings->clear($field);
+        $carded = self::carded($fields);
+
+        return array_values(array_filter($fields, static fn (Field $field): bool => !\in_array($field->name, $carded, true)));
     }
 
     /**

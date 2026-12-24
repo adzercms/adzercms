@@ -53,6 +53,7 @@ final readonly class LeadPage
             'managers' => $this->handling->managers(),
             'reasons' => $this->settings->reasons(),
             'offer' => $this->offer->available(),
+            'stored' => Handling::stored($lead),
             'refusals' => $refusals,
             'input' => $input,
         ];
@@ -70,6 +71,7 @@ final readonly class LeadPage
             'lead' => $lead,
             'stages' => $this->handling->outcomes(),
             'reasons' => $this->settings->reasons(),
+            'stored' => Handling::closed($lead),
             'refusals' => $refusals,
             'input' => $input,
         ];

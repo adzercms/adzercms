@@ -54,7 +54,7 @@ final class CatalogAdminTest extends CatalogTestCase
         self::assertSame('1500.50', $entry->getPrice());
         self::assertSame('https://shop.example.test', $entry->getDemo());
 
-        $this->post(self::LIST.'/'.$entry->getId(), ['name' => 'acme/shop', 'type' => 'module', 'price' => '', 'demo' => '']);
+        $this->edit(self::LIST.'/'.$entry->getId(), ['name' => 'acme/shop', 'type' => 'module', 'price' => '', 'demo' => '']);
         $entry = $this->reread($entry);
         self::assertSame(ExtensionType::Module, $entry->getType());
         self::assertNull($entry->getPrice());
@@ -177,7 +177,7 @@ final class CatalogAdminTest extends CatalogTestCase
         self::assertSame(array_map(static fn (Decision $next): string => $next->value, $from->next()),
             $card->filter('form button[name="decision"]')->each(static fn (Crawler $button): string => (string) $button->attr('value')), 'the buttons of one form carry the decisions');
 
-        $this->post($record.'/decide', ['decision' => $decision->value, 'reason' => $reason]);
+        $this->post($record.'/decide', ['decision' => $decision->value, 'reason' => $reason] + $this->openedAt($record));
 
         self::assertResponseHeaderSame('HX-Redirect', self::LIST);
         $entry = $this->reread($entry);
@@ -208,7 +208,8 @@ final class CatalogAdminTest extends CatalogTestCase
         $entry->decide($from, Decision::Pending === $from ? null : 'Earlier');
         $this->em->flush();
 
-        $card = $this->post(self::LIST.'/'.$entry->getId().'/decide', ['decision' => $decision, 'reason' => $reason]);
+        $record = self::LIST.'/'.$entry->getId();
+        $card = $this->post($record.'/decide', ['decision' => $decision, 'reason' => $reason] + $this->openedAt($record));
 
         self::assertSame(self::phrase($refusal, ['name' => 'vendor/tool']), trim($card->filter('.flash-error')->text()));
         self::assertSame($from, $this->reread($entry)->getDecision());
@@ -219,8 +220,34 @@ final class CatalogAdminTest extends CatalogTestCase
     public static function refusedDecisions(): iterable
     {
         yield 'rejection without a reason' => [Decision::Pending, 'rejected', '  ', 'core.moderation.refusal.reason'];
-        yield 'decision the state does not lead to' => [Decision::Rejected, 'published', '', 'core.moderation.refusal.decision'];
+        yield 'decision the state does not lead to' => [Decision::Pending, 'withdrawn', 'Broken demo', 'core.moderation.refusal.decision'];
         yield 'unknown decision' => [Decision::Pending, 'approved', '', 'core.moderation.refusal.decision'];
+    }
+
+    #[Group('ACMS-UI-0221')]
+    #[Group('ACMS-US-0035')]
+    public function testFormOpenedBeforeAnotherEditIsRefused(): void
+    {
+        $own = $this->entry('acme/shop');
+        $author = $this->author('79990000002', 'author@example.org');
+        $submitted = $this->entry('vendor/tool', author: $author);
+        $this->em->flush();
+
+        $record = self::LIST.'/'.$own->getId();
+        $fields = ['name' => 'acme/shop', 'type' => 'module', 'price' => ''];
+        $opened = $this->openedAt($record);
+        $this->post($record, $fields + ['demo' => 'https://second.example.test'] + $opened);
+        $form = $this->post($record, $fields + ['demo' => 'https://first.example.test'] + $opened);
+        self::assertSame([self::phrase('core.form.stale'), 'https://first.example.test'], [trim($form->filter('.flash-error')->text()), $form->filter('input[name="demo"]')->attr('value')]);
+        self::assertSame('https://second.example.test', $this->reread($own)->getDemo());
+
+        $record = self::LIST.'/'.$submitted->getId();
+        $opened = $this->openedAt($record);
+        $this->reread($submitted)->describe('vendor/tool', ExtensionType::Theme, null, 'https://example.test');
+        $this->em->flush();
+        $card = $this->post($record.'/decide', ['decision' => 'rejected', 'reason' => 'No demo'] + $opened);
+        self::assertSame([self::phrase('core.form.stale'), 'No demo'], [trim($card->filter('.flash-error')->text()), $card->filter('textarea[name="reason"]')->text(null, false)]);
+        self::assertSame(Decision::Pending, $this->reread($submitted)->getDecision(), 'the operator decides on the entry seen');
     }
 
     #[Group('ACMS-EXT-0008')]
@@ -239,17 +266,17 @@ final class CatalogAdminTest extends CatalogTestCase
         self::assertSame([$front, $back], $dialog->filter('input[type="hidden"]')->each(static fn (Crawler $kept): string => (string) $kept->attr('value')));
         self::assertSame(self::phrase('extensions.column.cover'), $dialog->first()->attr('data-first'));
 
-        $this->post($record, $fields + [ExtensionImages::KEPT => [$back, $front]]);
+        $this->edit($record, $fields + [ExtensionImages::KEPT => [$back, $front]]);
         self::assertSame([$back, $front], $this->reread($entry)->getImages());
         self::assertStringEndsWith('/'.$back, (string) self::cell($this->fragment(self::LIST), 'acme/shop', self::phrase('extensions.column.cover'))->filter('img')->attr('src'),
             'the first image is the cover of the row');
 
-        $refused = $this->post($record, $fields + [ExtensionImages::KEPT => [$back, $front]],
+        $refused = $this->edit($record, $fields + [ExtensionImages::KEPT => [$back, $front]],
             [ExtensionImages::ADDED => array_map(fn (int $number): UploadedFile => $this->picture($number.'.png'), range(1, ExtensionImages::MAX - 1))]);
         self::assertSame(self::phrase('extensions.refusal.images', ['max' => ExtensionImages::MAX]), trim($refused->filter('.flash-error')->text()));
         self::assertSame([$back, $front], $this->reread($entry)->getImages());
 
-        $this->post($record, $fields + [ExtensionImages::KEPT => [$back]]);
+        $this->edit($record, $fields + [ExtensionImages::KEPT => [$back]]);
         self::assertNull($images->path($front), 'an image out of the entry takes its file');
         self::assertNotNull($images->path($back));
 

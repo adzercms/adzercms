@@ -4,7 +4,7 @@
     </div>
 
     <form method="post" action="{{ action }}">
-        {{ csrf_field() }}{{ back_field() }}
+        {{ csrf_field() }}{{ back_field() }}{% if stored is defined %}{{ opened_field(stored) }}{% endif %}
         <label class="field-wide">
             <textarea class="note" name="note">{{ note }}</textarea>
         </label>

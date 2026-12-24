@@ -26,7 +26,9 @@ use AdzerCMS\Core\Repository\UserRepository;
 use AdzerCMS\Core\Setting\Toggle;
 use AdzerCMS\Core\Ui\Back;
 use AdzerCMS\Core\Ui\Fragment;
+use AdzerCMS\Core\Ui\GuardedSave;
 use AdzerCMS\Core\Ui\PageTabs;
+use AdzerCMS\Core\Ui\Stored;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
@@ -36,7 +38,6 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Contracts\Translation\TranslatableInterface;
 
 use function Symfony\Component\Translation\t;
 
@@ -44,6 +45,7 @@ use function Symfony\Component\Translation\t;
 #[IsGranted(Role::ADMIN)]
 final class UserController extends AbstractController
 {
+    private const RECORD = 'admin_user';
     private const PROFILE = 'profile';
     private const NOTES = 'notes';
 
@@ -61,6 +63,7 @@ final class UserController extends AbstractController
         private readonly PageTabs $pages,
         private readonly Roles $roles,
         private readonly EntityManagerInterface $em,
+        private readonly GuardedSave $saves,
         #[AutowireIterator(UserPlaces::class)]
         iterable $places,
         #[AutowireIterator(UserCreation::class)]
@@ -99,7 +102,7 @@ final class UserController extends AbstractController
         $place = $request->request->getString('place');
 
         if ($request->isMethod('POST') && ('' !== $place || !$here)) {
-            $error = isset($places[$place]) ? $this->place($place, $user, $request) : t('admin.user.place');
+            $error = isset($places[$place]) ? $this->place($place, $request) : new Refusal(t('admin.user.place'));
 
             if (null === $error) {
                 $this->addFlash('success', t('admin.user.placed', ['place' => $places[$place]]));
@@ -114,12 +117,13 @@ final class UserController extends AbstractController
                 $this->em->flush();
                 $this->addFlash('success', t('admin.user.created', ['id' => $user->getId()]));
 
-                return Fragment::go($this->generateUrl('admin_user', ['id' => $user->getId()]));
+                return Fragment::go($this->generateUrl(self::RECORD, ['id' => $user->getId()]));
             }
         }
 
         return $this->render('@Admin/admin/_user_new.html.twig', [
             'user' => $user,
+            'input' => $request->request->all(),
             'error' => $error,
             'here' => $here,
             'places' => $places,
@@ -129,25 +133,27 @@ final class UserController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'admin_user', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    #[Route('/{id}', name: self::RECORD, requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function show(User $user, #[CurrentUser] User $operator, Request $request, UserPasswordHasherInterface $hasher): Response
     {
-        $error = null;
-
-        if ($request->isMethod('POST')) {
-            $error = $this->fill($user, $request, $hasher);
-
-            if (null === $error) {
-                $this->em->flush();
-                $this->addFlash('success', t('admin.user.saved'));
-
-                return $this->redirectToRoute('admin_user', ['id' => $user->getId()]);
-            }
+        if (!$request->isMethod('POST')) {
+            return $this->card($user, $operator, $request, $request->query->getString('tab'));
         }
 
         $id = (int) $user->getId();
+        $refusal = $this->saves->record($user, static fn (): Stored => self::profile($user), fn (): ?Refusal => $this->fill($user, $request, $hasher), self::RECORD, ['id' => $id]);
+        if (null !== $refusal) {
+            return $this->card($user, $operator, $request, self::PROFILE, $refusal);
+        }
+        $this->addFlash('success', t('admin.user.saved'));
+
+        return $this->redirectToRoute(self::RECORD, ['id' => $id]);
+    }
+
+    private function card(User $user, User $operator, Request $request, string $asked, ?Refusal $error = null): Response
+    {
+        $id = (int) $user->getId();
         $tabs = $this->pages->of(Tabs::ADMIN_USER, $id);
-        $asked = $request->query->getString('tab');
         $tab = \in_array($asked, [self::NOTES, ...array_keys($tabs)], true) ? $asked : self::PROFILE;
         $fragment = $this->pages->render($tabs, $tab, $id, $request, ['id' => $id, 'tab' => $tab]);
 
@@ -159,11 +165,25 @@ final class UserController extends AbstractController
             'user' => $user,
             'tab' => $tab,
             'tabs' => $tabs,
+            'stored' => self::NOTES === $tab ? self::notes($user) : self::profile($user),
+            'input' => $request->request->all(),
             'error' => $error,
             'kept' => self::PROFILE === $tab && $user !== $operator ? $this->removal->kept($user) : null,
             'fragment' => $fragment,
             'roles' => $this->roles->chosen(),
+        ], new Response(status: null === $error ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY));
+    }
+
+    private static function profile(User $user): Stored
+    {
+        return new Stored('user/'.$user->getId(), [
+            $user->getComment(), $user->getLastName(), $user->getFirstName(), $user->getMiddleName(), $user->getPhone(), $user->getEmail(), $user->getStatus(), $user->getRole(),
         ]);
+    }
+
+    private static function notes(User $user): Stored
+    {
+        return new Stored('user_note/'.$user->getId(), [$user->getNote()]);
     }
 
     #[Route('/{id}/drop', name: 'admin_user_drop', requirements: ['id' => '\d+'], methods: ['POST'])]
@@ -174,7 +194,7 @@ final class UserController extends AbstractController
         if (null !== $refusal) {
             $this->addFlash('error', $refusal->reason);
 
-            return $this->redirectToRoute('admin_user', ['id' => $user->getId()]);
+            return $this->redirectToRoute(self::RECORD, ['id' => $user->getId()]);
         }
 
         $id = $user->getId();
@@ -206,13 +226,20 @@ final class UserController extends AbstractController
     }
 
     #[Route('/{id}/note', name: 'admin_user_note', requirements: ['id' => '\d+'], methods: ['POST'])]
-    public function note(User $user, Request $request): Response
+    public function note(User $user, #[CurrentUser] User $operator, Request $request): Response
     {
-        $user->setNote($request->request->getString('note'));
-        $this->em->flush();
+        $here = ['id' => (int) $user->getId(), 'tab' => self::NOTES];
+        $refusal = $this->saves->record($user, static fn (): Stored => self::notes($user), static function () use ($user, $request): null {
+            $user->setNote($request->request->getString('note'));
+
+            return null;
+        }, self::RECORD, $here);
+        if (null !== $refusal) {
+            return $this->card($user, $operator, $request, self::NOTES, $refusal);
+        }
         $this->addFlash('success', t('admin.user.note_saved'));
 
-        return $this->redirect(Back::of($request, $this->generateUrl('admin_user', ['id' => $user->getId(), 'tab' => self::NOTES])));
+        return $this->redirect(Back::of($request, $this->generateUrl(self::RECORD, $here)));
     }
 
     #[Route('/{id}/password', name: 'admin_user_password', requirements: ['id' => '\d+'], methods: ['POST'])]
@@ -251,46 +278,47 @@ final class UserController extends AbstractController
         return true;
     }
 
-    private function place(string $place, User $user, Request $request): ?TranslatableInterface
+    private function place(string $place, Request $request): ?Refusal
     {
         $input = $request->request;
-        $user->setName($input->getString('last_name'), $input->getString('first_name'), $input->getString('middle_name'));
         $contacts = $this->contacts($request, null);
-        if (!\is_array($contacts)) {
+        if ($contacts instanceof Refusal) {
             return $contacts;
         }
-        $user->setPhone($contacts[ContactKind::Phone->value])->setEmail($contacts[ContactKind::Email->value]);
+        $user = (new User())
+            ->setName($input->getString('last_name'), $input->getString('first_name'), $input->getString('middle_name'))
+            ->setPhone($contacts[ContactKind::Phone->value])
+            ->setEmail($contacts[ContactKind::Email->value]);
 
         $password = $input->getString('password');
         $refusal = '' === $password ? null : Password::refusal($password);
 
-        return ($refusal ?? $this->places?->create($place, new Newcomer(
+        return $refusal ?? $this->places?->create($place, new Newcomer(
             (string) $user->getLastName(),
             (string) $user->getFirstName(),
             (string) $user->getMiddleName(),
             $user->getPhone(),
             $user->getEmail(),
             $password,
-        )))?->reason;
+        ));
     }
 
-    /** @return array<string, ?string>|TranslatableInterface */
-    private function contacts(Request $request, ?User $user): array|TranslatableInterface
+    /** @return array<string, ?string>|Refusal */
+    private function contacts(Request $request, ?User $user): array|Refusal
     {
         $values = [];
         foreach (ContactKind::cases() as $kind) {
             $values[$kind->value] = $request->request->getString($kind->value);
         }
-        $contacts = null === $user ? Contacts::forms($values) : $this->contacts->free($values, $user);
 
-        return $contacts instanceof Refusal ? $contacts->reason : $contacts;
+        return null === $user ? Contacts::forms($values) : $this->contacts->free($values, $user);
     }
 
-    private function fill(User $user, Request $request, UserPasswordHasherInterface $hasher): ?TranslatableInterface
+    private function fill(User $user, Request $request, UserPasswordHasherInterface $hasher): ?Refusal
     {
         $input = $request->request;
         $contacts = $this->contacts($request, $user);
-        if (!\is_array($contacts)) {
+        if ($contacts instanceof Refusal) {
             return $contacts;
         }
 
@@ -298,7 +326,7 @@ final class UserController extends AbstractController
         if ('' !== $password) {
             $refusal = Password::refusal($password);
             if (null !== $refusal) {
-                return $refusal->reason;
+                return $refusal;
             }
             $user->setPassword($hasher->hashPassword($user, $password));
         }

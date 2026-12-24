@@ -9,6 +9,7 @@ use AdzerCMS\Core\Attachment\Attachments;
 use AdzerCMS\Core\Entity\StoredFile;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Notice\Notifier;
+use AdzerCMS\Core\Ui\Stored;
 use AdzerCMS\Support\Entity\Ticket;
 use AdzerCMS\Support\Entity\TicketAttachment;
 use AdzerCMS\Support\Entity\TicketMessage;
@@ -266,6 +267,11 @@ final readonly class Tickets
         }
 
         return $count;
+    }
+
+    public static function stored(TicketMessage $message): Stored
+    {
+        return new Stored('ticket_message/'.$message->getId(), [$message->getBody(), array_map(static fn (TicketAttachment $attachment): ?int => $attachment->getId(), $message->getAttachments()->getValues())]);
     }
 
     private function locked(TicketMessage $message): ?Refusal

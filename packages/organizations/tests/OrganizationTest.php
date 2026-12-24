@@ -99,9 +99,20 @@ final class OrganizationTest extends SchemaTestCase
         $twin = $this->post('/organizations/mine/new', ['name' => 'Twin LLC', 'inn' => '7712345678', 'active' => Toggle::On->value]);
         self::assertSame(self::phrase('organizations.refusal.inn_taken'), trim($twin->filter('.flash-error')->text()));
 
-        $this->post(\sprintf('/organizations/mine/%d', $payer->getId()), ['name' => 'Payer JSC', 'inn' => '7712345678', 'active' => Toggle::On->value]);
+        $this->edit(\sprintf('/organizations/mine/%d', $payer->getId()), ['name' => 'Payer JSC', 'inn' => '7712345678', 'active' => Toggle::On->value]);
         self::assertResponseStatusCodeSame(204, 'the organization keeps its own INN');
         self::assertSame('Payer JSC', $this->reread($payer)->getRequisites()->getName());
+    }
+
+    #[Group('ACMS-UI-0221')]
+    #[Group('ACMS-US-0007')]
+    public function testFormOpenedBeforeAnotherEditIsRefused(): void
+    {
+        $organization = $this->organization($this->user, 'Buyer LLC', '7712345678');
+        $this->em->flush();
+        $this->client->loginUser($this->admin);
+
+        $this->assertStaleFormRefused(\sprintf('/organizations/%d/%d', $this->user->getId(), $organization->getId()), static fn (string $name): array => ['name' => $name, 'inn' => '7712345678', 'active' => Toggle::On->value], 'name');
     }
 
     #[Group('ACMS-CORE-0115')]
@@ -245,7 +256,7 @@ final class OrganizationTest extends SchemaTestCase
         self::assertCount(1, $this->fragment('/admin/organizations')->filter(\sprintf('tr[data-href="%s"]', $page)), 'the row opens the page of the organization of its owner');
         self::assertCount(1, $this->client->request('GET', $page)->filter(\sprintf('a[href="/admin/users/%d"]', $other->getId())), 'the page leads to the owner');
 
-        $this->post($page, ['name' => 'IE Ivanov', 'inn' => '771234567890', 'active' => Toggle::Off->value]);
+        $this->edit($page, ['name' => 'IE Ivanov', 'inn' => '771234567890', 'active' => Toggle::Off->value]);
         self::assertResponseStatusCodeSame(204);
         self::assertSame($page, $this->client->getResponse()->headers->get('HX-Redirect'), 'the save stays on the page');
 

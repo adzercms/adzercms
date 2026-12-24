@@ -116,7 +116,7 @@ trait Browser
     }
 
     /** @param \Closure(string): array<string, mixed> $fields */
-    protected function assertStaleFormRefused(string $address, \Closure $fields, string $name, ?string $page = null): void
+    protected function assertStaleFormRefused(string $address, \Closure $fields, string $name, ?string $page = null, bool $shown = true): void
     {
         $text = static function (Crawler $form) use ($name): string {
             $field = $form->filter(\sprintf('input[name="%1$s"], textarea[name="%1$s"]', $name));
@@ -129,7 +129,7 @@ trait Browser
         $refused = $this->post($address, $fields('First') + $opened);
 
         self::assertSame([self::phrase('core.form.stale'), 'First'], [trim($refused->filter('.flash-error')->text()), $text($refused)], $address);
-        self::assertSame('Second', $text($this->arrive($page ?? $address)), $address);
+        self::assertSame($shown ? 'Second' : '', $text($this->arrive($page ?? $address)), $address);
     }
 
     /** @param array<string, mixed> $values */

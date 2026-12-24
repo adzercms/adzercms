@@ -136,7 +136,7 @@ final class InvoiceWebTest extends SchemaTestCase
         self::assertSame(self::phrase('invoices.refusal.documents'), self::toast($this->client->followRedirect(), 'error'));
         self::assertNotNull(self::service(OrganizationRepository::class)->find($payer->getId()));
 
-        $this->post($page, ['name' => 'Payer LLC', 'inn' => '7712345678', 'active' => Toggle::Off->value]);
+        $this->edit($page, ['name' => 'Payer LLC', 'inn' => '7712345678', 'active' => Toggle::Off->value]);
         self::assertResponseStatusCodeSame(204);
 
         self::assertFalse((self::service(OrganizationRepository::class)->find($payer->getId()) ?? self::fail('the organization is gone'))->isActive());
@@ -335,7 +335,7 @@ final class InvoiceWebTest extends SchemaTestCase
             self::assertSame(1, $seals($document), $document);
         }
 
-        $this->post(\sprintf('/organizations/mine/%d', $payer->getId()), [
+        $this->edit(\sprintf('/organizations/mine/%d', $payer->getId()), [
             'name' => 'Payer LLC', 'inn' => '7712345678', 'active' => Toggle::On->value, 'without_seal' => Toggle::On->value,
         ]);
         self::assertResponseStatusCodeSame(204);

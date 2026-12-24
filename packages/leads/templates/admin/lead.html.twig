@@ -95,12 +95,13 @@
     </div>
 </div>
 
-<div class="section" id="live-lead-handling" data-live>
+<div class="section" id="live-lead-handling"{{ refusals ? '' : ' data-live' }}>
     <div class="section-head">
         <h3>{{ 'leads.lead.handling'|trans }}</h3>
     </div>
+    {{ refusal.stale(refusals) }}
     <form method="post" action="{{ path('admin_lead_save', {id: lead.id}) }}">
-        {{ csrf_field() }}
+        {{ csrf_field() }}{{ opened_field(stored) }}
         <div class="fields">
             {{ staging.stage(stages, input.stage ?? lead.stage.id, refusals) }}
             <label>{{ 'leads.field.manager'|trans }}

@@ -14,6 +14,8 @@ use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Notice\Channels;
 use AdzerCMS\Core\Setting\Catalog;
 use AdzerCMS\Core\Ui\Back;
+use AdzerCMS\Core\Ui\Fragment as Ui;
+use AdzerCMS\Core\Ui\StaleGuard;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -28,6 +30,8 @@ use function Symfony\Component\Translation\t;
 #[IsGranted(Role::ADMIN)]
 final class SettingsController extends AbstractController
 {
+    private const CREDENTIALS = 'credentials/';
+
     public function __construct(
         private readonly Catalog $catalog,
         private readonly SettingPages $pages,
@@ -43,7 +47,7 @@ final class SettingsController extends AbstractController
         $page ??= Page::from((string) array_key_first($system));
         $fields = $system[$page->value] ?? throw $this->createNotFoundException();
 
-        return $this->page($request, $fields, $page->label(), [], $this->pages->menu($page, null), $this->generateUrl('admin_settings', ['page' => $page->value]), Fragment::ADMIN_SETTINGS.$page->value);
+        return $this->page($request, $fields, $page->label(), [], $this->pages->menu($page, null), 'admin_settings', ['page' => $page->value], Fragment::ADMIN_SETTINGS.$page->value);
     }
 
     #[Route('/modules/{key}', name: SettingPages::MODULE_ROUTE, methods: ['GET', 'POST'])]
@@ -52,7 +56,7 @@ final class SettingsController extends AbstractController
         $fields = $this->catalog->modules()[$key] ?? throw $this->createNotFoundException();
         $title = $this->pages->title($key) ?? throw $this->createNotFoundException();
 
-        return $this->page($request, $fields, $title, $this->pages->guide($key), $this->pages->menu(null, $key), $this->generateUrl(SettingPages::MODULE_ROUTE, ['key' => $key]), Fragment::ADMIN_SETTINGS_MODULE.$key);
+        return $this->page($request, $fields, $title, $this->pages->guide($key), $this->pages->menu(null, $key), SettingPages::MODULE_ROUTE, ['key' => $key], Fragment::ADMIN_SETTINGS_MODULE.$key);
     }
 
     #[Route('/credentials/{key}', name: 'admin_settings_credentials', methods: ['GET', 'POST'])]
@@ -64,41 +68,35 @@ final class SettingsController extends AbstractController
             throw $this->createNotFoundException();
         }
 
-        if ($request->isMethod('POST')) {
-            $values = (array) $request->request->all('value');
-            $drop = $request->request->getBoolean('drop');
-            $kept = true;
+        $record = self::CREDENTIALS.$key;
+        $entered = $request->request->all('value');
+        $back = Back::of($request, $this->generateUrl('admin_settings'));
+        if ($request->request->getBoolean('drop')) {
+            $this->form->clear($fields);
+            $this->addFlash('success', t('admin.credentials.cleared'));
+            $this->subscribe();
 
-            foreach ($fields as $field) {
-                if ($drop) {
-                    $this->form->clear($field);
+            return $this->redirect($back);
+        }
 
-                    continue;
-                }
-
-                $kept = $this->form->store($field, $values[$field->name] ?? null) && $kept;
-            }
-
-            $this->form->flush();
-
+        $saved = $request->isMethod('POST') ? $this->form->keep($record, $fields, $entered) : null;
+        if (\is_bool($saved)) {
             foreach ($this->form->faults() as $fault) {
                 $this->addFlash('error', $fault);
             }
-
-            if ($kept) {
-                $this->addFlash('success', t($drop ? 'admin.credentials.cleared' : 'admin.credentials.saved'));
+            if ($saved) {
+                $this->addFlash('success', t('admin.credentials.saved'));
             }
+            $this->subscribe();
 
-            foreach ($this->channels->subscribe() as $bot => $failure) {
-                $this->addFlash('warning', t('admin.credentials.webhook', ['bot' => $bot, 'failure' => $failure]));
-            }
-
-            return $this->redirect(Back::of($request, $this->generateUrl('admin_settings')));
+            return Ui::go($back);
         }
 
-        $values = $this->form->values($fields);
+        $values = $this->form->values($fields, $entered);
 
         return $this->render('@Theme/_credentials.html.twig', [
+            'stored' => $this->form->stored($record, $fields),
+            'refusals' => null === $saved ? [] : StaleGuard::fields($saved),
             'action' => $this->generateUrl('admin_settings_credentials', ['key' => $key]),
             'fields' => array_map(fn (Field $field): array => [
                 'name' => \sprintf('value[%s]', $field->name),
@@ -111,15 +109,24 @@ final class SettingsController extends AbstractController
         ]);
     }
 
+    private function subscribe(): void
+    {
+        foreach ($this->channels->subscribe() as $bot => $failure) {
+            $this->addFlash('warning', t('admin.credentials.webhook', ['bot' => $bot, 'failure' => $failure]));
+        }
+    }
+
     /**
      * @param list<Field>                 $fields
      * @param list<TranslatableInterface> $guide
      * @param list<mixed>                 $menu
+     * @param array<string, string>       $params
      */
-    private function page(Request $request, array $fields, TranslatableInterface $label, array $guide, array $menu, string $here, string $place): Response
+    private function page(Request $request, array $fields, TranslatableInterface $label, array $guide, array $menu, string $route, array $params, string $place): Response
     {
-        if ($request->isMethod('POST')) {
-            if ($this->form->save($fields, $request)) {
+        $saved = $request->isMethod('POST') ? $this->form->save($place, $fields, $request, $route, $params) : null;
+        if (\is_bool($saved)) {
+            if ($saved) {
                 $this->addFlash('success', t('admin.settings.saved'));
             }
 
@@ -127,16 +134,18 @@ final class SettingsController extends AbstractController
                 $this->addFlash('error', $fault);
             }
 
-            return $this->redirect($here);
+            return $this->redirectToRoute($route, $params);
         }
 
         return $this->render('@Admin/admin/settings.html.twig', [
             'menu' => $menu,
             'label' => $label,
             'guide' => $guide,
-            'values' => $this->form->values($fields),
+            'stored' => $this->form->stored($place, SettingForm::own($fields)),
+            'refusals' => null === $saved ? [] : StaleGuard::fields($saved),
+            'values' => $this->form->values($fields, $request->request->all('value')),
             'sections' => $this->form->sections($fields),
             'place' => $place,
-        ]);
+        ], new Response(status: null === $saved ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY));
     }
 }

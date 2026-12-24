@@ -6,6 +6,8 @@ namespace AdzerCMS\Core\Text;
 
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Entity\Text;
+use AdzerCMS\Core\Ui\GuardedSave;
+use AdzerCMS\Core\Ui\Stored;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Translation\Loader\XliffFileLoader;
@@ -23,6 +25,7 @@ final readonly class Texts
         #[Autowire(param: self::FILES)]
         private array $files,
         private EditedTexts $edited,
+        private GuardedSave $saves,
     ) {
     }
 
@@ -54,7 +57,33 @@ final readonly class Texts
         return $this->edited->of($locale);
     }
 
+    public function shown(string $locale, string $domain, string $message): Stored
+    {
+        $values = $this->em->createQuery(\sprintf('SELECT t.value FROM %s t WHERE t.locale = :locale AND t.domain = :domain AND t.message = :message', Text::class))
+            ->setParameters(['locale' => $locale, 'domain' => $domain, 'message' => $message])
+            ->getSingleColumnResult();
+
+        return new Stored(self::record($locale, $domain, $message), $values);
+    }
+
     public function save(string $locale, string $domain, string $message, string $value): ?Refusal
+    {
+        $refusal = $this->saves->named(
+            self::record($locale, $domain, $message),
+            fn (): Stored => $this->shown($locale, $domain, $message),
+            fn (): ?Refusal => $this->write($locale, $domain, $message, $value),
+        );
+        $this->edited->forget();
+
+        return $refusal;
+    }
+
+    private static function record(string $locale, string $domain, string $message): string
+    {
+        return 'text/'.$locale.'/'.$domain.'/'.$message;
+    }
+
+    private function write(string $locale, string $domain, string $message, string $value): ?Refusal
     {
         $text = $this->em->find(Text::class, ['locale' => $locale, 'domain' => $domain, 'message' => $message]);
         $catalogue = $this->catalogue($locale);
@@ -74,9 +103,6 @@ final readonly class Texts
 
             null === $text ? $this->em->persist(new Text($locale, $domain, $message, $value)) : $text->change($value);
         }
-
-        $this->em->flush();
-        $this->edited->forget();
 
         return null;
     }
