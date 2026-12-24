@@ -174,7 +174,7 @@ final class EditorTest extends SchemaTestCase
         $builder = $this->client->request('GET', '/admin/pages/'.$page->getId().'/builder')->filter('[data-builder]');
 
         self::assertSame(
-            [['hero', 'content'], ['text', 'content'], ['advantages', 'content'], ['cards', 'content'], ['questions', 'content'], [FreeBlock::KEY, 'content'], ['call', 'contact']],
+            [['hero', 'content'], ['text', 'content'], ['advantages', 'content'], ['cards', 'content'], ['questions', 'content'], [FreeBlock::KEY, 'content'], ['call', 'contact'], ['lead', 'contact']],
             array_map(static fn (array $type): array => [$type['type'], $type['category']['id']], json_decode((string) $builder->attr('data-types'), true)),
             'the types go by categories, inside a category by priority',
         );
