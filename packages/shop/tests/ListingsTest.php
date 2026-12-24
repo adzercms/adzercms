@@ -14,6 +14,7 @@ use AdzerCMS\Shop\Entity\Variant;
 use AdzerCMS\Shop\Form\ProductEditor;
 use AdzerCMS\Shop\Form\ProductForm;
 use AdzerCMS\Shop\Listing\Details;
+use AdzerCMS\Shop\Listing\Model3d;
 use AdzerCMS\Shop\Listing\ShopListings;
 use AdzerCMS\Shop\Sale\Offer;
 use AdzerCMS\Shop\Sale\Offers;
@@ -83,7 +84,7 @@ final class ListingsTest extends ShopTestCase
         ]);
         $file = [new Manual(new StoredFile('Guide.txt', 'stored.txt', 'text/plain', 11))];
         self::service(Passports::class)->given = [
-            'Cup' => new Details(['Volume' => 0.3, 'Handle' => true, 'Colors' => 'red, blue']),
+            'Cup' => new Details(['Volume' => 0.3, 'Handle' => true, 'Colors' => 'red, blue'], model: new Model3d('https://shop.example.test/cup.glb', pitch: -90)),
             'Guide' => new Details(files: array_fill_keys(array_map(static fn (Offer $offer): string => $offer->key(), Offers::positions($guide)), $file)),
             'Book' => new Details(files: [(string) $book->getId() => $file]),
         ];
@@ -93,13 +94,14 @@ final class ListingsTest extends ShopTestCase
 
         $common = ['offerType' => 'PRODUCT', 'shopCategoryPath' => ['Kitchen', 'Cups'], 'quantityAt' => '2026-12-24T10:00:00.000000Z', 'variants' => []];
         self::assertEquals([
-            ['sku' => 'shop-'.$cup->getId(), 'title' => 'Cup', 'description' => 'Holds tea', 'price' => 250, 'quantity' => ShopListings::UNCOUNTED,
+            ['sku' => 'shop-'.$cup->getId(), 'title' => 'Cup', 'description' => 'Holds tea', 'price' => 250, 'stockTracked' => false,
+                'model3dUrl' => 'https://shop.example.test/cup.glb', 'model3dOrientation' => ['rollDeg' => 0, 'pitchDeg' => -90, 'yawDeg' => 0],
                 'attributes' => ['Volume' => '0.3', 'Handle' => 'да', 'Colors' => 'red, blue'], 'imageFileIds' => [$this->uploads[0]['request']['fileId'] ?? null]] + $common,
             ['sku' => $small, 'title' => 'Shirt, S', 'price' => 100, 'quantity' => 2] + $common,
-            ['sku' => $medium, 'title' => 'Shirt, M', 'price' => 200, 'quantity' => ShopListings::UNCOUNTED] + $common,
+            ['sku' => $medium, 'title' => 'Shirt, M', 'price' => 200, 'stockTracked' => false] + $common,
             ['sku' => $large, 'title' => 'Shirt, L', 'price' => 50, 'quantity' => 0] + $common,
-            ['sku' => 'shop-'.$guide->getId(), 'title' => 'Guide', 'price' => 90, 'quantity' => ShopListings::UNCOUNTED, 'variants' => [$this->variant('PDF', 90), $this->variant('DWG', 120)]] + $common,
-            ['sku' => 'shop-'.$book->getId(), 'title' => 'Book', 'price' => 40, 'quantity' => ShopListings::UNCOUNTED, 'variants' => [$this->variant(self::phrase('shop.listing.files'), 40)]] + $common,
+            ['sku' => 'shop-'.$guide->getId(), 'title' => 'Guide', 'price' => 90, 'stockTracked' => false, 'variants' => [$this->variant('PDF', 90), $this->variant('DWG', 120)]] + $common,
+            ['sku' => 'shop-'.$book->getId(), 'title' => 'Book', 'price' => 40, 'stockTracked' => false, 'variants' => [$this->variant(self::phrase('shop.listing.files'), 40)]] + $common,
         ], self::items($this->synced[0]['body']));
         self::assertSame(['Guide.txt', 'how to glue'], [$this->uploads[1]['request']['filename'] ?? null, $this->uploads[1]['content']]);
 

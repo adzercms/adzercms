@@ -32,7 +32,7 @@ With the "Shop stock" module the site takes the products sold on OPOTOPO off the
 
 Say one mug is left, and two people buy it at the same time: one on the site, the other on OPOTOPO. Both orders stay, and the quantity in the product becomes −1: you're one mug short.
 
-If you don't count the stock of a product, the listing has the quantity 9999.
+If you don't count the stock of a product, it is always in stock on OPOTOPO, and its listing shows no quantity.
 
 ## What the site changes in the listings
 
@@ -49,6 +49,7 @@ What a listing is made of:
 - Each variant is a listing of its own: "T-shirt, S" and "T-shirt, M". Variants of a digital product are in one listing, OPOTOPO gives the files to the buyer after payment
 - The [brand, the barcode and the package](../../shop/docs/manage.md#sell-on-opotopo) from the page of the product
 - The characteristics, if the shop has a module for them. OPOTOPO finds a characteristic by its name and skips the ones its category doesn't have
+- The 3D model of the product, if the shop has a module for it. OPOTOPO skips it in the categories that have no 3D models
 
 ## If OPOTOPO refuses a product
 

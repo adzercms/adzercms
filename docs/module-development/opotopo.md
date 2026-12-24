@@ -267,6 +267,7 @@ The names for `mapping()` are in [`Catalog.php`](../../packages/opotopo/src/Cata
 - `variants`: several offers in one listing. For example, a drill costs 700 rubles, and with drill bits 900. If the variants are the same for all items, list them: `[['name' => 'Drill only', 'price' => 'price'], ['name' => 'With drill bits', 'price' => 'price_with_bits']]`. If each item has its own, put a list of `record()` into its values and write `['each' => 'variants', 'name' => 'name', 'price' => 'price']`
 - `parcel`: the weight in grams and the size in centimeters of the package, if OPOTOPO delivers the goods
 - `quantity` in `fields`: how many items you have. Without it OPOTOPO shows one
+- `stockTracked` in `fields`: `false` if you don't count how many are left. OPOTOPO shows such an item in stock until you withdraw it from sale, it needs no `quantity`
 - `quantityAt` in `fields`: when you counted them, a `DateTimeImmutable`. OPOTOPO takes the orders paid after this moment off the quantity by itself. Without it the moment is when the site starts to read the item, so add it if you count the items earlier, for example many at once
 
 A ready example is [`packages/extensions/src/ExtensionsListings.php`](../../packages/extensions/src/ExtensionsListings.php). The `extensions` module sells modules for AdzerCMS with it.

@@ -26,7 +26,7 @@ You can write a module of your own for the `adzercms/shop` shop: add a filter to
 | Make a "Buy now" button | [`Checkout`](#buying-without-the-cart) |
 | Add a way to pay | [`Payment\PaymentWay`](#ways-of-payment) |
 | Run your code after an order, a payment or a cancellation | [order events](#order-events) |
-| Add characteristics and files to the listings of products on OPOTOPO | [`Listing\ListingDetails`](#listings-on-opotopo) |
+| Add characteristics, files and 3D models to the listings of products on OPOTOPO | [`Listing\ListingDetails`](#listings-on-opotopo) |
 | Send a new price or stock of your module to OPOTOPO within a minute | [`OffersChanged`](#when-the-price-or-the-stock-changes) |
 
 All classes in the table are in the `AdzerCMS\Shop` namespace.
@@ -529,7 +529,7 @@ Don't take the quantity to return from the order. The owner may have started tra
 
 ## Listings on OPOTOPO
 
-The `adzercms/opotopo` module puts the products of the shop on the OPOTOPO marketplace, the owner turns it on as described in ["Selling products on OPOTOPO"](../../opotopo/docs/guide.md). The shop itself sends the name, the price and the photos, each variant as a listing of its own. If your module keeps the characteristics of products or files for sale, add them to the listing: implement `ListingDetails`.
+The `adzercms/opotopo` module puts the products of the shop on the OPOTOPO marketplace, the owner turns it on as described in ["Selling products on OPOTOPO"](../../opotopo/docs/guide.md). The shop itself sends the name, the price and the photos, each variant as a listing of its own. If your module keeps the characteristics of products, files for sale or 3D models, add them to the listing: implement `ListingDetails`.
 
 For example, a module knows the volume of a mug and keeps the PDF of an embroidery pattern:
 
@@ -547,8 +547,9 @@ The method gets up to 100 products at once. Load the data for all of them with o
 
 - `attributes` — the characteristics: the key is the name as in the OPOTOPO category, the value is a number, a string or `true`. Join several values with a comma, for example `red, blue`. OPOTOPO skips a name the category doesn't have, and refuses the listing if the value doesn't fit the characteristic
 - `files` — what the buyer downloads after payment. The key is the position, that is `$offer->key()`, the value is a list of records that implement `AttachmentRecord`. The buyer gets a file under the name it was uploaded with. A product with files becomes one listing where the buyer chooses a variant. Name the files of every variant, a variant without files doesn't get into the listing
+- `model` — a `Listing\Model3d` with the full address of a GLB file that opens without signing in. If the model lies on its side in the file, give the angles that put it upright in degrees: `roll`, `pitch` and `yaw`, as in the `orientation` attribute of `<model-viewer>`. OPOTOPO skips the model in a category that has no 3D models
 
-If two modules name the same characteristic, the listing gets the value of the module whose service has the higher priority.
+If two modules name the same characteristic or both give a model, the listing gets the one from the module whose service has the higher priority.
 
 ### When the price or the stock changes
 

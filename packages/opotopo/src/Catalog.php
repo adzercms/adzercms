@@ -9,8 +9,8 @@ use Opotopo\SellerApi\Catalog\ItemRecord;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 /**
- * @phpstan-type Variant array{name: string, price: string, files?: string, image?: string, includes_3d_model?: bool, update_months?: string}
- * @phpstan-type ListedVariants array{each: string, name: string, price: string, files?: string, image?: string, includes_3d_model?: string, update_months?: string}
+ * @phpstan-type Variant array{name: string, price: string, quantity?: string, stock_tracked?: string, attributes?: array<string, bool|float|int|string>, files?: string, image?: string, includes_3d_model?: bool, update_months?: string}
+ * @phpstan-type ListedVariants array{each: string, name: string, price: string, quantity?: string, stock_tracked?: string, attributes?: array<string, string>|string, files?: string, image?: string, includes_3d_model?: string, update_months?: string}
  * @phpstan-type Mapping array{
  *     fields?: array<string, string>,
  *     category?: string,
