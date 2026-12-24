@@ -2267,7 +2267,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/shop",
-                "reference": "57c0426f8ce024029b91ff4084498d0c09a457c7"
+                "reference": "210e5c0cf41bf05069e8004c1484a966fbe57dcf"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2275,6 +2275,7 @@
                 "adzercms/theme-implementation": "^1.0",
                 "doctrine/collections": "^3.1",
                 "doctrine/dbal": "^4.5",
+                "doctrine/doctrine-bundle": "^3.3",
                 "doctrine/migrations": "^3.9",
                 "doctrine/orm": "^3.7",
                 "doctrine/persistence": "^4.2",
@@ -2304,7 +2305,8 @@
                 "adzercms/cabinet": "^1.0",
                 "adzercms/opotopo": "^1.0",
                 "adzercms/pages": "^1.0",
-                "adzercms/payments": "^1.0"
+                "adzercms/payments": "^1.0",
+                "adzercms/support": "^1.0"
             },
             "suggest": {
                 "adzercms/balance": "payment of orders from the balance of the user",
@@ -2313,6 +2315,7 @@
                 "adzercms/pages": "products as a block of site pages",
                 "adzercms/payments": "online payment of orders",
                 "adzercms/realtime": "orders as live entities",
+                "adzercms/support": "tickets about an order",
                 "opotopo/seller-api": "products as listings on OPOTOPO, comes with adzercms/opotopo"
             },
             "type": "adzercms-module",

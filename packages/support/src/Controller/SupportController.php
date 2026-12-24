@@ -122,7 +122,7 @@ final class SupportController extends AbstractController
             'subjects' => $this->subjects->fields($user, $request),
             'allowance' => $this->support->attachments(),
             'department' => (string) $request->request->get('department'),
-            'subject' => (string) $request->request->get('subject'),
+            'subject' => $request->request->getString('subject', $request->query->getString('subject')),
             'body' => (string) $request->request->get('body'),
         ]);
     }

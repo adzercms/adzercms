@@ -1,0 +1,8 @@
+<label>{{ 'shop.column.number'|trans }}
+    <select name="{{ field }}">
+        <option value="">{{ 'shop.ticket.without_order'|trans }}</option>
+        {% for order in orders %}
+            <option value="{{ order.id }}" {{ chosen == order ? 'selected' }}>{{ 'shop.ticket.order'|trans({number: order.id, at: order.arrived}) }}</option>
+        {% endfor %}
+    </select>
+</label>

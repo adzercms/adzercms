@@ -9,5 +9,7 @@
                 <button class="button" type="submit">{{ 'shop.order.pay'|trans }}</button>
             </form>
         {% endif %}
+        {% set contact = order_contact(order) %}
+        {% if contact %}<p><a href="{{ contact }}">{{ 'shop.order.contact'|trans }}</a></p>{% endif %}
     {% endblock %}
 {% endembed %}

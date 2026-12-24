@@ -114,6 +114,8 @@ The site doesn't write to the buyer when you set "In progress" or "Done". When t
 
 To see everything a buyer has ordered after signing in, open "Users", choose the buyer and go to the "Orders" tab.
 
+If the support module `adzercms/support` is installed too, a signed-in buyer presses "Contact us" on the page of the order and writes to you. The tickets about an order are listed on its page in the admin area, press one to answer.
+
 ## See how much you have sold
 
 Open the first page of the admin panel. The tiles at the top show the revenue of today and of the current month, with the number of orders under each. Press a tile to get to the "Sales" tab. There you choose a month, a year or your own dates and see:

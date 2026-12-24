@@ -1,0 +1,4 @@
+<div class="info-item">
+    <span class="info-label">{{ 'shop.column.number'|trans }}</span>
+    <span class="info-value"><a href="{{ staff ? path('admin_shop_order', {id: order.id}) : path('shop_order', {key: order.key}) }}">{{ 'shop.ticket.order'|trans({number: order.id, at: order.arrived}) }}</a></span>
+</div>

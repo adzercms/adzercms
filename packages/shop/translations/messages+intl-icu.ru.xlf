@@ -577,6 +577,12 @@
         <target>Покупатель</target>
       </segment>
     </unit>
+    <unit id="shop.order.contact">
+      <segment>
+        <source>shop.order.contact</source>
+        <target>Связаться</target>
+      </segment>
+    </unit>
     <unit id="shop.order.deadline">
       <segment>
         <source>shop.order.deadline</source>
@@ -863,6 +869,12 @@
       <segment>
         <source>shop.refusal.floor</source>
         <target>Онлайн-оплата — от {floor}</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.foreign_order">
+      <segment>
+        <source>shop.refusal.foreign_order</source>
+        <target>Это не ваш заказ — выберите заказ из списка</target>
       </segment>
     </unit>
     <unit id="shop.refusal.gone">
@@ -1205,6 +1217,24 @@
       <segment>
         <source>shop.tab.products</source>
         <target>Товары</target>
+      </segment>
+    </unit>
+    <unit id="shop.ticket.order">
+      <segment>
+        <source>shop.ticket.order</source>
+        <target>№{number} от {at, date, ::yMMdd}</target>
+      </segment>
+    </unit>
+    <unit id="shop.ticket.section">
+      <segment>
+        <source>shop.ticket.section</source>
+        <target>Обращения по заказу</target>
+      </segment>
+    </unit>
+    <unit id="shop.ticket.without_order">
+      <segment>
+        <source>shop.ticket.without_order</source>
+        <target>Без заказа</target>
       </segment>
     </unit>
     <unit id="shop.unpaid.lapsed">

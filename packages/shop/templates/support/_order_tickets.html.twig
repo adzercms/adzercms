@@ -1,0 +1,6 @@
+<div class="section">
+    <div class="section-head"><h3>{{ 'shop.ticket.section'|trans }}</h3></div>
+    {% for ticket in tickets %}
+        <p><a href="{{ path('support_ticket', {id: ticket.id}) }}">{{ ticket.subject }}</a> {{ badge(ticket.status) }}</p>
+    {% endfor %}
+</div>
