@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "06918220ddb36450cb47ff369facc9ce",
+    "content-hash": "5d3aa5eb0cdabeaabfea7d8aa514a535",
     "packages": [
         {
             "name": "adzercms/admin",
@@ -520,9 +520,10 @@
             "dist": {
                 "type": "path",
                 "url": "packages/contracts",
-                "reference": "a77b3180e60313f256256c863e104b17293e3e91"
+                "reference": "883c93394bcf46e1deec03d3100e10c05ee09ab7"
             },
             "require": {
+                "ext-mbstring": "*",
                 "php": ">=8.4",
                 "symfony/http-foundation": "7.4.*",
                 "symfony/http-kernel": "7.4.*",
@@ -1839,6 +1840,81 @@
                 "acquiring",
                 "adzercms",
                 "payments",
+                "symfony"
+            ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "adzercms/posts",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/posts",
+                "reference": "218bad77bf0638899650a1e917376c444f880547"
+            },
+            "require": {
+                "adzercms/contracts": "^1.0",
+                "adzercms/core": "^1.0",
+                "adzercms/theme-implementation": "^1.0",
+                "doctrine/dbal": "^4.5",
+                "doctrine/doctrine-bundle": "^3.3",
+                "doctrine/migrations": "^3.9",
+                "doctrine/orm": "^3.7",
+                "doctrine/persistence": "^4.2",
+                "ext-mbstring": "*",
+                "php": ">=8.4",
+                "symfony/clock": "7.4.*",
+                "symfony/console": "7.4.*",
+                "symfony/dependency-injection": "7.4.*",
+                "symfony/filesystem": "7.4.*",
+                "symfony/framework-bundle": "7.4.*",
+                "symfony/http-foundation": "7.4.*",
+                "symfony/polyfill-php86": "^1.43",
+                "symfony/routing": "7.4.*",
+                "symfony/security-http": "7.4.*",
+                "symfony/translation": "7.4.*",
+                "symfony/translation-contracts": "^3.7"
+            },
+            "require-dev": {
+                "adzercms/admin": "^1.0"
+            },
+            "type": "adzercms-module",
+            "extra": {
+                "adzercms": {
+                    "bundle": "AdzerCMS\\Posts\\PostsBundle",
+                    "description": {
+                        "ru": "Публикует новые записи сайта в каналах владельца в мессенджерах и соцсетях"
+                    },
+                    "categories": [
+                        "messaging",
+                        "marketing"
+                    ],
+                    "title": {
+                        "en": "Posts in channels",
+                        "ru": "Публикации в каналы"
+                    }
+                },
+                "branch-alias": {
+                    "dev-main": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "AdzerCMS\\Posts\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Publishes new records of the site in the channels of its owner in messengers and social networks",
+            "keywords": [
+                "adzercms",
+                "autoposting",
+                "channels",
+                "social-media",
                 "symfony"
             ],
             "transport-options": {
@@ -19021,6 +19097,7 @@
         "adzercms/organizations": 20,
         "adzercms/pages": 20,
         "adzercms/payments": 20,
+        "adzercms/posts": 20,
         "adzercms/realtime": 20,
         "adzercms/sber": 20,
         "adzercms/sber-id": 20,

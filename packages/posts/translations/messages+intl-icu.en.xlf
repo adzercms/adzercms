@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="en">
+  <file id="messages.en">
+    <unit id="posts.column.at">
+      <segment>
+        <source>posts.column.at</source>
+        <target>Created</target>
+      </segment>
+    </unit>
+    <unit id="posts.column.channel">
+      <segment>
+        <source>posts.column.channel</source>
+        <target>Channel</target>
+      </segment>
+    </unit>
+    <unit id="posts.column.title">
+      <segment>
+        <source>posts.column.title</source>
+        <target>Record</target>
+      </segment>
+    </unit>
+    <unit id="posts.confirm">
+      <segment>
+        <source>posts.confirm</source>
+        <target>Remove the publication? It won’t come out in the channel</target>
+      </segment>
+    </unit>
+    <unit id="posts.dropped">
+      <segment>
+        <source>posts.dropped</source>
+        <target>The publication is removed</target>
+      </segment>
+    </unit>
+    <unit id="posts.empty">
+      <segment>
+        <source>posts.empty</source>
+        <target>No publications yet</target>
+      </segment>
+    </unit>
+    <unit id="posts.interrupted">
+      <segment>
+        <source>posts.interrupted</source>
+        <target>Sending was interrupted. Check the channel, and if the post isn’t there, repeat</target>
+      </segment>
+    </unit>
+    <unit id="posts.kind">
+      <segment>
+        <source>posts.kind</source>
+        <target>Channels for posts</target>
+      </segment>
+    </unit>
+    <unit id="posts.mark">
+      <segment>
+        <source>posts.mark</source>
+        <target>Publish in channels: {channels}</target>
+      </segment>
+    </unit>
+    <unit id="posts.menu">
+      <segment>
+        <source>posts.menu</source>
+        <target>Publications</target>
+      </segment>
+    </unit>
+    <unit id="posts.refusal.state">
+      <segment>
+        <source>posts.refusal.state</source>
+        <target>The state of the publication has already changed</target>
+      </segment>
+    </unit>
+    <unit id="posts.repeat">
+      <segment>
+        <source>posts.repeat</source>
+        <target>Repeat</target>
+      </segment>
+    </unit>
+    <unit id="posts.repeated">
+      <segment>
+        <source>posts.repeated</source>
+        <target>The publication is in the queue again</target>
+      </segment>
+    </unit>
+    <unit id="posts.state.published">
+      <segment>
+        <source>posts.state.published</source>
+        <target>Published</target>
+      </segment>
+    </unit>
+    <unit id="posts.state.refused">
+      <segment>
+        <source>posts.state.refused</source>
+        <target>Refused</target>
+      </segment>
+    </unit>
+    <unit id="posts.state.sending">
+      <segment>
+        <source>posts.state.sending</source>
+        <target>Sending</target>
+      </segment>
+    </unit>
+    <unit id="posts.state.waiting">
+      <segment>
+        <source>posts.state.waiting</source>
+        <target>Waiting</target>
+      </segment>
+    </unit>
+    <unit id="posts.unconnected">
+      <segment>
+        <source>posts.unconnected</source>
+        <target>No channel is connected. Turn one on in the settings</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

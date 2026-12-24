@@ -1,0 +1,32 @@
+{% embed '@Theme/_table.html.twig' %}
+    {% block row %}
+        {% set channel = channels[row.channel] ?? null %}
+        <tr>
+            <td class="{{ table.aside('at') }}">{{ moment(row.createdAt) }}</td>
+            <td class="{{ table.aside('title') }}"><strong>{{ row.title }}</strong></td>
+            <td class="{{ table.aside('channel') }}">{{ channel ? channel|trans : row.channel }}</td>
+            <td class="{{ table.aside('state') }}">
+                {%- if row.address -%}
+                    <a href="{{ row.address }}" target="_blank" rel="noopener">{{ badge(row.state) }}</a>
+                {%- else -%}
+                    {{ badge(row.state) }}
+                {%- endif -%}
+                {% if row.refused or row.reason %}<br><span class="muted">{{ row.reason ?? 'posts.interrupted'|trans }}</span>{% endif %}
+            </td>
+            {% embed '@Theme/_row_actions.html.twig' with {
+                repeat: row.refused ? path('admin_post_repeat', {id: row.id}) : null,
+                drop: row.removable ? path('admin_post_drop', {id: row.id}) : null,
+                confirm: 'posts.confirm'|trans,
+            } only %}
+                {% block before %}
+                    {% if repeat %}
+                        <form method="post" action="{{ repeat }}">
+                            {{ csrf_field() }}{{ back_field() }}
+                            <button type="submit" class="secondary">{{ 'posts.repeat'|trans }}</button>
+                        </form>
+                    {% endif %}
+                {% endblock %}
+            {% endembed %}
+        </tr>
+    {% endblock %}
+{% endembed %}

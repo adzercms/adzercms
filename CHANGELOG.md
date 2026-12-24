@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- `adzercms/posts`: new records of the site go out as posts in the channels of its owner. A module that implements `PostSource` gives the post of its record and offers the mark `@Posts/_mark.html.twig` in its form, a module of the `POST_MODULES` kind implements `PostChannel` and sends the post. The Publications section of the admin area shows the state of each post with the link to it or the reason of the refusal, repeats and removes it
 - `ProductActions` of `adzercms/shop`: a module gives its button to the product cards and to the product page, the buttons of all modules stand in one container of `@Shop/_actions.html.twig`. A design that replaces `@Shop/_cards.html.twig` or `@Shop/_product.html.twig` draws them with `shop_product_actions()`
 - Icons and counts of the site menu: `SiteLink` carries the `icon` and the `count` of the section, the number of products in the cart is a count and no longer a part of the label. The owner picks an icon for a menu item and gives a section of a module a label of its own
 - Short name of a shop category: the label of its link above the products, the page of the category keeps the full name

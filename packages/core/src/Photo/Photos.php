@@ -118,6 +118,11 @@ final readonly class Photos
         return (string) self::decode(new File($path))->scaleDown($width)->encode(new WebpEncoder(strip: true));
     }
 
+    public static function jpeg(string $path): string
+    {
+        return (string) self::decode(new File($path))->encode(new JpegEncoder(strip: true));
+    }
+
     public function dataUri(string $place, string $name): ?string
     {
         $path = $this->path($place, $name);

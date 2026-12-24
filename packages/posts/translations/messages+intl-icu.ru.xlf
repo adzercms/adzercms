@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="ru">
+  <file id="messages.ru">
+    <unit id="posts.column.at">
+      <segment>
+        <source>posts.column.at</source>
+        <target>Создана</target>
+      </segment>
+    </unit>
+    <unit id="posts.column.channel">
+      <segment>
+        <source>posts.column.channel</source>
+        <target>Канал</target>
+      </segment>
+    </unit>
+    <unit id="posts.column.title">
+      <segment>
+        <source>posts.column.title</source>
+        <target>Запись</target>
+      </segment>
+    </unit>
+    <unit id="posts.confirm">
+      <segment>
+        <source>posts.confirm</source>
+        <target>Снять публикацию? В канале она не выйдет</target>
+      </segment>
+    </unit>
+    <unit id="posts.dropped">
+      <segment>
+        <source>posts.dropped</source>
+        <target>Публикация снята</target>
+      </segment>
+    </unit>
+    <unit id="posts.empty">
+      <segment>
+        <source>posts.empty</source>
+        <target>Публикаций пока нет</target>
+      </segment>
+    </unit>
+    <unit id="posts.interrupted">
+      <segment>
+        <source>posts.interrupted</source>
+        <target>Отправка прервалась. Проверьте канал: если поста там нет, повторите</target>
+      </segment>
+    </unit>
+    <unit id="posts.kind">
+      <segment>
+        <source>posts.kind</source>
+        <target>Каналы публикаций</target>
+      </segment>
+    </unit>
+    <unit id="posts.mark">
+      <segment>
+        <source>posts.mark</source>
+        <target>Опубликовать в каналы: {channels}</target>
+      </segment>
+    </unit>
+    <unit id="posts.menu">
+      <segment>
+        <source>posts.menu</source>
+        <target>Публикации</target>
+      </segment>
+    </unit>
+    <unit id="posts.refusal.state">
+      <segment>
+        <source>posts.refusal.state</source>
+        <target>Состояние публикации уже изменилось</target>
+      </segment>
+    </unit>
+    <unit id="posts.repeat">
+      <segment>
+        <source>posts.repeat</source>
+        <target>Повторить</target>
+      </segment>
+    </unit>
+    <unit id="posts.repeated">
+      <segment>
+        <source>posts.repeated</source>
+        <target>Публикация снова в очереди</target>
+      </segment>
+    </unit>
+    <unit id="posts.state.published">
+      <segment>
+        <source>posts.state.published</source>
+        <target>Опубликована</target>
+      </segment>
+    </unit>
+    <unit id="posts.state.refused">
+      <segment>
+        <source>posts.state.refused</source>
+        <target>Отказ</target>
+      </segment>
+    </unit>
+    <unit id="posts.state.sending">
+      <segment>
+        <source>posts.state.sending</source>
+        <target>Отправляется</target>
+      </segment>
+    </unit>
+    <unit id="posts.state.waiting">
+      <segment>
+        <source>posts.state.waiting</source>
+        <target>Ждёт отправки</target>
+      </segment>
+    </unit>
+    <unit id="posts.unconnected">
+      <segment>
+        <source>posts.unconnected</source>
+        <target>Каналы не подключены. Включите канал в настройках</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

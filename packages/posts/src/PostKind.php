@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AdzerCMS\Posts;
+
+use AdzerCMS\Contracts\Module\Kind;
+use Symfony\Contracts\Translation\TranslatableInterface;
+
+use function Symfony\Component\Translation\t;
+
+enum PostKind: string implements Kind
+{
+    case Channel = 'POST_MODULES';
+
+    public function key(): string
+    {
+        return 'post';
+    }
+
+    public function label(): TranslatableInterface
+    {
+        return t('posts.kind');
+    }
+
+    public function environment(): string
+    {
+        return $this->value;
+    }
+
+    public function single(): bool
+    {
+        return false;
+    }
+}
