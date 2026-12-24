@@ -25,6 +25,7 @@ final readonly class AdminItems implements Menu
             new MenuItem('admin_users', t('admin.menu.users'), 100, ['admin_user']),
             ...$this->authorization->isGranted(ModuleVoter::MANAGE) ? [new MenuItem('admin_modules', t('admin.menu.modules'), 900, ['admin_module'])] : [],
             new MenuItem('admin_references', t('admin.menu.references'), 950, ['admin_reference_']),
+            new MenuItem('admin_journal', t('admin.menu.journal'), 970),
             new MenuItem('admin_settings', t('admin.menu.settings'), 1000, ['admin_setting']),
         ] : [];
     }

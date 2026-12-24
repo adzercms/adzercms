@@ -10,6 +10,7 @@ use AdzerCMS\Core\Notice\Notifier;
 use AdzerCMS\Core\Repository\UserRepository;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\Filter;
+use AdzerCMS\Core\Ui\Period;
 use AdzerCMS\Core\Ui\Table;
 use AdzerCMS\Shop\Entity\Order;
 use AdzerCMS\Shop\Entity\OrderItem;
@@ -22,6 +23,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Contracts\Translation\TranslatableInterface;
 
 use function Symfony\Component\Clock\now;
 use function Symfony\Component\Translation\t;
@@ -123,7 +125,7 @@ final readonly class Orders
     {
         return $this->received($request, $route, [], $sticky, $this->em->createQueryBuilder()
             ->where('o.buyer = :buyer')
-            ->setParameter('buyer', $buyer));
+            ->setParameter('buyer', $buyer), $buyer);
     }
 
     /**
@@ -132,8 +134,11 @@ final readonly class Orders
      *
      * @return array{table: Table, rows: list<Order>}
      */
-    private function received(Request $request, string $route, array $tabs, array $sticky, QueryBuilder $builder): array
+    private function received(Request $request, string $route, array $tabs, array $sticky, QueryBuilder $builder, ?int $buyer = null): array
     {
+        $now = now();
+        $period = Period::ledger($request, $now);
+        [$payments, $first] = $this->span($buyer);
         $table = Table::of($request, $route, [
             Column::of('number', t('shop.column.number'), 'o.id'),
             Column::of('phone', t('shop.field.phone'), 'o.phone')->aside(),
@@ -142,9 +147,14 @@ final readonly class Orders
             Column::of('payment', t('shop.field.payment'), 'o.payment')->aside(),
             Column::of('arrived', t('shop.column.arrived'), 'o.arrived')->aside(),
             Column::of('status', t('core.column.status'), 'o.status'),
-        ], 'arrived', t('shop.orders.empty'), false, filters: [...$tabs, Filter::search()], sticky: $sticky);
+        ], 'arrived', t('shop.orders.empty'), false, filters: [
+            ...$tabs,
+            Filter::search(),
+            Filter::select('payment', t('shop.field.payment'), $payments)->on('o.payment'),
+            ...$period->filters((int) ($first ?? $now)->format('Y'), $now),
+        ], sticky: $sticky);
 
-        $builder->select('o')->from(Order::class, 'o');
+        $period->narrow($builder->select('o')->from(Order::class, 'o'), 'o.arrived');
         $term = trim($table->term());
         if ('' !== $term) {
             $match = Filter::matching($builder, $term, ['o.name', 'o.email']);
@@ -161,6 +171,28 @@ final readonly class Orders
         }
 
         return self::found($table, $builder);
+    }
+
+    /** @return array{array<string, TranslatableInterface>, ?\DateTimeImmutable} */
+    private function span(?int $buyer): array
+    {
+        $builder = $this->em->createQueryBuilder()
+            ->select('o.payment AS payment', 'MIN(o.arrived) AS since')
+            ->from(Order::class, 'o')
+            ->groupBy('o.payment')
+            ->orderBy('o.payment', \SortDirection::Ascending);
+        if (null !== $buyer) {
+            $builder->where('o.buyer = :buyer')->setParameter('buyer', $buyer);
+        }
+
+        /** @var array<string, string> $since */
+        $since = array_column($builder->getQuery()->getArrayResult(), 'since', 'payment');
+        $payments = [];
+        foreach (array_keys($since) as $payment) {
+            $payments[$payment] = $this->ways->title($payment);
+        }
+
+        return [$payments, [] === $since ? null : new \DateTimeImmutable(min($since))];
     }
 
     /** @return array{table: Table, rows: list<Order>} */

@@ -1,0 +1,21 @@
+{% set names = logins(rows|map(row => row.entry.user)) %}
+{% embed '@Theme/_table.html.twig' %}
+    {% block row %}
+        {% set entry = row.entry %}
+        <tr>
+            <td class="{{ table.aside('at') }}">{{ moment(entry.createdAt) }}</td>
+            <td class="{{ table.aside('user') }}">
+                {%- if entry.user -%}
+                    {% include '@Theme/_user.html.twig' with {user: entry.user, name: names[entry.user.id]} only %}
+                {%- else -%}
+                    {{ clip(entry.actor ?? 'core.journal.run'|trans) }}
+                {%- endif -%}
+            </td>
+            <td class="{{ table.aside('kind') }}">{{ entry.kind|trans }}</td>
+            <td class="{{ table.aside('record') }}">{{ clip(row.record) }}</td>
+            <td class="{{ table.aside('field') }}">{{ clip(row.field) }}</td>
+            <td class="{{ table.aside('was') }}"><span class="clip">{{ cell(row.was) }}</span></td>
+            <td class="{{ table.aside('became') }}"><span class="clip">{{ cell(row.became) }}</span></td>
+        </tr>
+    {% endblock %}
+{% endembed %}

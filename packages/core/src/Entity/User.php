@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Core\Entity;
 
+use AdzerCMS\Contracts\Journal\Concealed;
+use AdzerCMS\Contracts\Journal\Journaled;
+use AdzerCMS\Contracts\Journal\Observed;
 use AdzerCMS\Core\Account\Avatars;
 use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Account\Restriction;
@@ -29,6 +32,7 @@ use function Symfony\Component\Clock\now;
 #[ORM\UniqueConstraint(name: 'uniq_users_phone', columns: ['phone'])]
 #[ORM\UniqueConstraint(name: 'uniq_users_email', columns: ['email'])]
 #[ORM\Index(name: 'idx_users_role_status', columns: ['role', 'status'])]
+#[Journaled('core.journal.user', labels: ['status' => 'core.column.status'])]
 class User implements UserInterface, PasswordAuthenticatedUserInterface, EquatableInterface, PhotoRecord, ZonedRecord
 {
     public const COMMENT_LIMIT = 64;
@@ -67,37 +71,46 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     private Role $role = Role::User;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Concealed]
     private ?string $password = null;
 
     #[ORM\Column(length: 8, nullable: true, enumType: Theme::class)]
+    #[Observed]
     private ?Theme $theme = null;
 
     #[ORM\Column(length: 16, nullable: true)]
+    #[Observed]
     private ?string $language = null;
 
     #[ORM\Column(length: Hosts::ZONE, nullable: true)]
+    #[Observed]
     private ?string $zone = null;
 
     #[ORM\Column(length: 64, nullable: true)]
+    #[Observed]
     private ?string $avatar = null;
 
     /** @var list<string> */
     #[ORM\Column(type: Types::JSON)]
+    #[Observed]
     private array $mutedChannels = [];
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    #[Observed]
     private ?\DateTimeImmutable $lastLoginAt = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $deletedAt = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    #[Observed]
     private ?\DateTimeImmutable $undeliverableAt = null;
 
     #[ORM\Column(length: Notice::ERROR_LIMIT, nullable: true)]
+    #[Observed]
     private ?string $undeliverableReason = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]

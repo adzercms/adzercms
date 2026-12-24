@@ -571,6 +571,168 @@
         <target>{field} принимается картинкой png, jpeg, svg, webp либо ico</target>
       </segment>
     </unit>
+    <unit id="core.journal.column.at">
+      <segment>
+        <source>core.journal.column.at</source>
+        <target>Дата</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.column.became">
+      <segment>
+        <source>core.journal.column.became</source>
+        <target>Стало</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.column.field">
+      <segment>
+        <source>core.journal.column.field</source>
+        <target>Поле</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.column.kind">
+      <segment>
+        <source>core.journal.column.kind</source>
+        <target>Раздел</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.column.record">
+      <segment>
+        <source>core.journal.column.record</source>
+        <target>Запись</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.column.user">
+      <segment>
+        <source>core.journal.column.user</source>
+        <target>Кто</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.column.was">
+      <segment>
+        <source>core.journal.column.was</source>
+        <target>Было</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.concealed">
+      <segment>
+        <source>core.journal.concealed</source>
+        <target>Скрыто</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.created">
+      <segment>
+        <source>core.journal.created</source>
+        <target>Заведена</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.empty">
+      <segment>
+        <source>core.journal.empty</source>
+        <target>Изменений нет</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.removed">
+      <segment>
+        <source>core.journal.removed</source>
+        <target>Снята</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.run">
+      <segment>
+        <source>core.journal.run</source>
+        <target>Прогон</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.setting">
+      <segment>
+        <source>core.journal.setting</source>
+        <target>Настройки</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.setting.value">
+      <segment>
+        <source>core.journal.setting.value</source>
+        <target>Значение</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user">
+      <segment>
+        <source>core.journal.user</source>
+        <target>Пользователи</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user.comment">
+      <segment>
+        <source>core.journal.user.comment</source>
+        <target>Комментарий</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user.deletedAt">
+      <segment>
+        <source>core.journal.user.deletedAt</source>
+        <target>Удалена пользователем</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user.email">
+      <segment>
+        <source>core.journal.user.email</source>
+        <target>Почта</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user.firstName">
+      <segment>
+        <source>core.journal.user.firstName</source>
+        <target>Имя</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user.lastName">
+      <segment>
+        <source>core.journal.user.lastName</source>
+        <target>Фамилия</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user.middleName">
+      <segment>
+        <source>core.journal.user.middleName</source>
+        <target>Отчество</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user.note">
+      <segment>
+        <source>core.journal.user.note</source>
+        <target>Заметки</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user.password">
+      <segment>
+        <source>core.journal.user.password</source>
+        <target>Пароль</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user.phone">
+      <segment>
+        <source>core.journal.user.phone</source>
+        <target>Телефон</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user.restrictedAt">
+      <segment>
+        <source>core.journal.user.restrictedAt</source>
+        <target>Ограничена</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user.restrictedUntil">
+      <segment>
+        <source>core.journal.user.restrictedUntil</source>
+        <target>Ограничена до</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user.role">
+      <segment>
+        <source>core.journal.user.role</source>
+        <target>Роль</target>
+      </segment>
+    </unit>
     <unit id="core.keychain.unreadable">
       <segment>
         <source>core.keychain.unreadable</source>
@@ -1619,6 +1781,12 @@
       <segment>
         <source>core.setting.indexing</source>
         <target>Индексация поисковиками</target>
+      </segment>
+    </unit>
+    <unit id="core.setting.journal_keep_days">
+      <segment>
+        <source>core.setting.journal_keep_days</source>
+        <target>Хранить журнал изменений, дней</target>
       </segment>
     </unit>
     <unit id="core.setting.language">

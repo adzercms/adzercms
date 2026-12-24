@@ -31,6 +31,12 @@
         <target>Сводка</target>
       </segment>
     </unit>
+    <unit id="admin.menu.journal">
+      <segment>
+        <source>admin.menu.journal</source>
+        <target>Журнал</target>
+      </segment>
+    </unit>
     <unit id="admin.menu.modules">
       <segment>
         <source>admin.menu.modules</source>

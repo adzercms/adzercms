@@ -571,6 +571,168 @@
         <target>{field} accepts a png, jpeg, svg, webp or ico image</target>
       </segment>
     </unit>
+    <unit id="core.journal.column.at">
+      <segment>
+        <source>core.journal.column.at</source>
+        <target>Date</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.column.became">
+      <segment>
+        <source>core.journal.column.became</source>
+        <target>Became</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.column.field">
+      <segment>
+        <source>core.journal.column.field</source>
+        <target>Field</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.column.kind">
+      <segment>
+        <source>core.journal.column.kind</source>
+        <target>Section</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.column.record">
+      <segment>
+        <source>core.journal.column.record</source>
+        <target>Record</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.column.user">
+      <segment>
+        <source>core.journal.column.user</source>
+        <target>Who</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.column.was">
+      <segment>
+        <source>core.journal.column.was</source>
+        <target>Was</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.concealed">
+      <segment>
+        <source>core.journal.concealed</source>
+        <target>Hidden</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.created">
+      <segment>
+        <source>core.journal.created</source>
+        <target>Added</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.empty">
+      <segment>
+        <source>core.journal.empty</source>
+        <target>No changes</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.removed">
+      <segment>
+        <source>core.journal.removed</source>
+        <target>Removed</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.run">
+      <segment>
+        <source>core.journal.run</source>
+        <target>Run</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.setting">
+      <segment>
+        <source>core.journal.setting</source>
+        <target>Setting</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.setting.value">
+      <segment>
+        <source>core.journal.setting.value</source>
+        <target>Value</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user">
+      <segment>
+        <source>core.journal.user</source>
+        <target>User</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user.comment">
+      <segment>
+        <source>core.journal.user.comment</source>
+        <target>Comment</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user.deletedAt">
+      <segment>
+        <source>core.journal.user.deletedAt</source>
+        <target>Deleted by the user</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user.email">
+      <segment>
+        <source>core.journal.user.email</source>
+        <target>Email</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user.firstName">
+      <segment>
+        <source>core.journal.user.firstName</source>
+        <target>First name</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user.lastName">
+      <segment>
+        <source>core.journal.user.lastName</source>
+        <target>Last name</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user.middleName">
+      <segment>
+        <source>core.journal.user.middleName</source>
+        <target>Middle name</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user.note">
+      <segment>
+        <source>core.journal.user.note</source>
+        <target>Notes</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user.password">
+      <segment>
+        <source>core.journal.user.password</source>
+        <target>Password</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user.phone">
+      <segment>
+        <source>core.journal.user.phone</source>
+        <target>Phone</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user.restrictedAt">
+      <segment>
+        <source>core.journal.user.restrictedAt</source>
+        <target>Restricted</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user.restrictedUntil">
+      <segment>
+        <source>core.journal.user.restrictedUntil</source>
+        <target>Restricted until</target>
+      </segment>
+    </unit>
+    <unit id="core.journal.user.role">
+      <segment>
+        <source>core.journal.user.role</source>
+        <target>Role</target>
+      </segment>
+    </unit>
     <unit id="core.keychain.unreadable">
       <segment>
         <source>core.keychain.unreadable</source>
@@ -1619,6 +1781,12 @@
       <segment>
         <source>core.setting.indexing</source>
         <target>Search engine indexing</target>
+      </segment>
+    </unit>
+    <unit id="core.setting.journal_keep_days">
+      <segment>
+        <source>core.setting.journal_keep_days</source>
+        <target>Keep the journal of changes, days</target>
       </segment>
     </unit>
     <unit id="core.setting.language">

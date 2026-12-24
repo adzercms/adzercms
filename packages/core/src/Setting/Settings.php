@@ -18,7 +18,7 @@ use Symfony\Contracts\Service\ResetInterface;
 
 final class Settings implements ResetInterface
 {
-    private const SECRET = 'secret:';
+    public const SECRET = 'secret:';
 
     /** @var array<string, string>|null */
     private ?array $stored = null;

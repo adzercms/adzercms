@@ -179,7 +179,7 @@ Jobs of the core:
 
 - `adzercms:notices`, every 15 minutes — sends notifications that have waited for the end of quiet hours and checks the mailbox where undelivered emails return. If an email has come back, the site marks that the notification wasn't delivered and the email address doesn't work
 - `adzercms:indexnow`, every 10 minutes — once indexing is on, tells search engines through IndexNow which pages have changed
-- `adzercms:sweep`, daily at 4:15 — removes old log and sign-in records, old confirmations, files a visitor has uploaded but not sent with the form, and unneeded cache. If a user changes their email address by password, the new address doesn't work at once: this job turns it on after a delay
+- `adzercms:sweep`, daily at 4:15 — removes old records of notices, changes and sign-ins, old confirmations, files a visitor has uploaded but not sent with the form, and unneeded cache. If a user changes their email address by password, the new address doesn't work at once: this job turns it on after a delay
 - `adzercms:modules`, every minute — installs, updates and removes modules as told in the admin panel, and refreshes the extension catalog once a day
 
 Jobs of the modules, if the modules are enabled:

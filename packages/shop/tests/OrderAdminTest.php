@@ -137,6 +137,24 @@ final class OrderAdminTest extends ShopTestCase
         yield 'email' => ['anna@', 'Анна'];
     }
 
+    #[Group('ACMS-US-0043')]
+    #[Group('ACMS-FLOW-0002')]
+    public function testOrdersAreFilteredByPaymentAndByThePeriodTheyArrivedIn(): void
+    {
+        $this->order('Анна', OnReceiptWay::KEY);
+        $former = $this->order('Борис', 'OPOTOPO', OrderStatus::New);
+        $this->em->getConnection()->update('shop_order', ['arrived' => '2024-03-15 12:00:00'], ['id' => $former->getId()]);
+
+        $page = $this->arrive(self::LIST);
+
+        self::assertEqualsCanonicalizing(['', OnReceiptWay::KEY, 'OPOTOPO'], $page->filter('select[name="payment"] option')->each(static fn (Crawler $option): string => (string) $option->attr('value')),
+            'the filter offers the payments the orders have');
+        self::assertContains('2024', $page->filter('select[name="year"] option')->each(static fn (Crawler $option): string => (string) $option->attr('value')), 'the years start from the first order');
+        self::assertEqualsCanonicalizing(['Анна', 'Борис'], self::names($page), 'without a period the list shows the whole term');
+        self::assertSame(['Анна'], self::names($this->fragment(self::LIST.'?payment='.OnReceiptWay::KEY)));
+        self::assertSame(['Борис'], self::names($this->fragment(self::LIST.'?scale=month&year=2024&month=3')));
+    }
+
     #[Group('ACMS-SHOP-0027')]
     #[Group('ACMS-US-0043')]
     public function testOrderPageShowsBuyerAndChangesStatusButNeverToAwaitingPayment(): void

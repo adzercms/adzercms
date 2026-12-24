@@ -705,6 +705,32 @@ Add [the test of migrations](../module-development.md#tests) to the test suite t
 - Data that isn't in your database, such as an answer of another service. Describe the columns with `Column::live('name', t('hours.name'), static fn (array $row): string => $row['name'])`, add `live: true` to `Table::of()` and get the rows with `$table->rows($rows)`. The site searches, sorts and splits the array into pages itself
 - An order the administrator sets by dragging the rows. The entity implements `AdzerCMS\Core\Ui\Placed`, the list gets `order: Order::of(…)`, and the controller saves the new order with `Order::place()`. A working example is the stages of requests: [the list](../../packages/leads/src/StageTab.php), [the controller](../../packages/leads/src/Controller/Admin/StageController.php), [the template](../../packages/leads/templates/admin/_stages.html.twig)
 
+## Show who changed a record
+
+Suppose two administrators run the site, and one of them wants to know who shortened a day. The site has a Journal section in the admin panel: every row tells the date, the administrator, the record, the field and its value before and after the edit. Your records get there when you mark their entity:
+
+```php
+use AdzerCMS\Contracts\Journal\Journaled;
+use AdzerCMS\Contracts\Journal\Recorded;
+
+#[Journaled('hours.journal.day')]
+class ShortDay implements Recorded
+{
+    public function journalName(): string
+    {
+        return $this->day->format('Y-m-d');
+    }
+}
+```
+
+- `hours.journal.day` is the key of a translation, the administrator sees the text of it in the Section column. Add a text for each property too, such as `hours.journal.day.hours`. Without it the journal shows the name of the property. If the form has a text for the field already, name its key: `#[Journaled('hours.journal.day', labels: ['hours' => 'hours.short_day.hours'])]`
+- `journalName()` returns the name of the record in the journal. The name stays there after the record is deleted
+- The journal keeps the edits of administrators. With `#[Journaled('hours.journal.day', everyone: true)]` it keeps the edits of customers and of scheduled tasks as well
+- Put `#[Observed]` from the same namespace on a property the site changes itself, such as a counter or the time of the last check: its changes don't get to the journal
+- Put `#[Concealed]` on a property with a password or a key: the journal shows that the value has changed, but not the value
+
+The site writes to the journal when Doctrine saves the entity. A query such as `UPDATE` in DQL or SQL goes past the journal.
+
 ## Change a table later
 
 Suppose the administrator also wants to write down why the day is short. Add a property to the entity:

@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Core\Entity;
 
+use AdzerCMS\Contracts\Journal\Journaled;
+use AdzerCMS\Contracts\Journal\Recorded;
 use AdzerCMS\Core\Site\Hosts;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
 #[ORM\Table(name: self::TABLE)]
-class Setting
+#[Journaled('core.journal.setting', value: 'value')]
+class Setting implements Recorded
 {
     public const TABLE = 'setting';
     private const NAME = 64;
@@ -22,6 +25,11 @@ class Setting
         #[ORM\Column(type: Types::TEXT)]
         private string $value,
     ) {
+    }
+
+    public function journalName(): string
+    {
+        return $this->name;
     }
 
     public function setValue(string $value): void

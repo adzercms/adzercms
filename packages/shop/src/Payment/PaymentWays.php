@@ -43,19 +43,29 @@ final readonly class PaymentWays
 
     public function of(Order $order): ?PaymentWay
     {
-        foreach ($this->ways as $way) {
-            if ($order->getPayment() === $way->key()) {
-                return $way;
-            }
-        }
-
-        return null;
+        return $this->keyed($order->getPayment());
     }
 
     #[AsTwigFunction('order_payment')]
     public function label(Order $order): TranslatableInterface
     {
-        return $this->of($order)?->label() ?? new StaticMessage($order->getPayment());
+        return $this->title($order->getPayment());
+    }
+
+    public function title(string $payment): TranslatableInterface
+    {
+        return $this->keyed($payment)?->label() ?? new StaticMessage($payment);
+    }
+
+    private function keyed(string $payment): ?PaymentWay
+    {
+        foreach ($this->ways as $way) {
+            if ($payment === $way->key()) {
+                return $way;
+            }
+        }
+
+        return null;
     }
 
     public function handOver(Order $order): ?Refusal
