@@ -60,6 +60,7 @@ In `CatalogPanel` set:
 - `conditions` — the conditions the buyer has chosen, such as "under $50". Each condition is shown next to the filter as a link with a cross, and a click on the link removes the condition. If other conditions should stay in the filter after that, put their value into `rest`
 - `title` — the title of the page with this filter, if you need one
 - `order` — a separate template for the sort field. A site design can show sorting apart from the filters, for example above the products
+- `ranking` — the name of the order your filter sorts by on its own, such as "Best match first" of a search. The template of the sort field gets it as `ranking` and shows it as the chosen order until the buyer picks another
 
 ## Product discounts
 

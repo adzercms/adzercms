@@ -85,7 +85,9 @@ final readonly class CatalogFilters
             }
         }
 
-        return $panels;
+        $ranking = array_find($panels, static fn (CatalogPanel $panel): bool => null !== $panel->ranking)?->ranking;
+
+        return null === $ranking ? $panels : array_map(static fn (CatalogPanel $panel): CatalogPanel => $panel->ranked($ranking), $panels);
     }
 
     private static function arrange(QueryBuilder $products, ?CatalogOrder $order): bool

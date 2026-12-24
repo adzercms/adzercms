@@ -18,6 +18,13 @@ final readonly class CatalogPanel
         public array $conditions = [],
         public ?TranslatableInterface $title = null,
         public ?string $order = null,
+        public ?TranslatableInterface $ranking = null,
     ) {
+    }
+
+    // ACMS-SHOP-0323
+    public function ranked(TranslatableInterface $ranking): self
+    {
+        return new self($this->template, ['ranking' => $ranking] + $this->context, $this->conditions, $this->title, $this->order, $ranking);
     }
 }
