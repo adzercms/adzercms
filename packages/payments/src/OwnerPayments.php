@@ -40,7 +40,7 @@ final readonly class OwnerPayments
      */
     public function held(array $known, \Closure $act): mixed
     {
-        return [] === $known ? $act() : $this->em->wrapInTransaction(function () use ($known, $act): mixed {
+        return $this->em->getConnection()->transactional(function () use ($known, $act): mixed {
             $this->repository->known($known, true);
 
             return $act();
