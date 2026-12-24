@@ -68,6 +68,7 @@ final class Push implements ResetInterface
                 $ids = array_flip($page);
                 $this->tokens->sent(array_combine(array_map(static fn (string $token): int => $ids[$token], array_keys($tickets->receipts)), $tickets->receipts), now());
                 $this->tokens->drop(array_map(static fn (string $token): int => $ids[$token], $tickets->gone));
+                $this->report($tickets->refusals);
             }
         }
     }
@@ -91,12 +92,13 @@ final class Push implements ResetInterface
                 break;
             }
             foreach ($page as $id => ['receipt' => $receipt, 'sent' => $sent]) {
-                if (true === ($answers[$receipt] ?? null)) {
+                if (\in_array($receipt, $answers->gone, true)) {
                     $dropped[] = $id;
-                } elseif (isset($answers[$receipt]) || $sent < $kept) {
+                } elseif (isset($answers->refusals[$receipt]) || \in_array($receipt, $answers->delivered, true) || $sent < $kept) {
                     $cleared[] = $id;
                 }
             }
+            $this->report($answers->refusals);
         }
 
         $this->tokens->drop($dropped);
@@ -108,5 +110,13 @@ final class Push implements ResetInterface
     public function reset(): void
     {
         $this->messages = [];
+    }
+
+    /** @param array<string, string> $refusals */
+    private function report(array $refusals): void
+    {
+        foreach (array_count_values($refusals) as $reason => $count) {
+            $this->logger->error('Push notifications refused, {count}: {reason}', ['count' => $count, 'reason' => $reason]);
+        }
     }
 }

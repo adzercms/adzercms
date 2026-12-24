@@ -11,6 +11,7 @@ use AdzerCMS\Core\Setting\Settings;
 use AdzerCMS\Mobile\Message;
 use AdzerCMS\Mobile\PushDelivery;
 use AdzerCMS\Mobile\PushFailed;
+use AdzerCMS\Mobile\Receipts;
 use AdzerCMS\Mobile\Tickets;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\HttpExceptionInterface;
@@ -68,32 +69,38 @@ final readonly class ExpoPush implements PushDelivery, Guided
             'data' => [] === $message->data ? null : $message->data,
         ], static fn (mixed $value): bool => '' !== $value && null !== $value), $tokens));
 
-        $receipts = $gone = [];
+        $receipts = $gone = $refusals = [];
         foreach ($tokens as $at => $token) {
-            $ticket = $tickets[$at] ?? null;
-            if (!\is_array($ticket)) {
-                continue;
-            }
-            if (self::OK === ($ticket['status'] ?? null) && \is_string($ticket['id'] ?? null)) {
-                $receipts[$token] = $ticket['id'];
-            } elseif (self::gone($ticket)) {
+            $ticket = \is_array($tickets[$at] ?? null) ? $tickets[$at] : [];
+            $refusal = self::refusal($ticket);
+            if (self::GONE === $refusal) {
                 $gone[] = $token;
+            } elseif (null !== $refusal) {
+                $refusals[$token] = $refusal;
+            } elseif (\is_string($ticket['id'] ?? null)) {
+                $receipts[$token] = $ticket['id'];
             }
         }
 
-        return new Tickets($receipts, $gone);
+        return new Tickets($receipts, $gone, $refusals);
     }
 
-    public function receipts(array $receipts): array
+    public function receipts(array $receipts): Receipts
     {
-        $answers = [];
+        $delivered = $gone = $refusals = [];
         foreach ($this->call('getReceipts', ['ids' => $receipts]) as $receipt => $answer) {
-            if (\is_string($receipt) && \is_array($answer)) {
-                $answers[$receipt] = self::gone($answer);
+            $receipt = (string) $receipt;
+            $refusal = self::refusal(\is_array($answer) ? $answer : []);
+            if (self::GONE === $refusal) {
+                $gone[] = $receipt;
+            } elseif (null !== $refusal) {
+                $refusals[$receipt] = $refusal;
+            } else {
+                $delivered[] = $receipt;
             }
         }
 
-        return $answers;
+        return new Receipts($delivered, $gone, $refusals);
     }
 
     /**
@@ -136,8 +143,14 @@ final readonly class ExpoPush implements PushDelivery, Guided
     }
 
     /** @param array<mixed> $answer */
-    private static function gone(array $answer): bool
+    private static function refusal(array $answer): ?string
     {
-        return self::OK !== ($answer['status'] ?? null) && \is_array($answer['details'] ?? null) && self::GONE === ($answer['details']['error'] ?? null);
+        if (self::OK === ($answer['status'] ?? null)) {
+            return null;
+        }
+
+        $code = \is_array($answer['details'] ?? null) ? $answer['details']['error'] ?? null : null;
+
+        return \is_string($code) ? $code : 'Expo gave no reason';
     }
 }

@@ -21,7 +21,7 @@ The site talks to all services of one kind in the same way. When the owner repla
 | accepts payments | [`AcquiringService`](../../packages/payments/src/Acquiring/AcquiringService.php) | `PaymentKind::Acquiring` | `PAYMENT_MODULE` | [`yookassa`](../../packages/yookassa/src) |
 | reports money received on the bank account | [`BankService`](../../packages/invoices/src/BankService.php) | `BankKind::Bank` | `BANK_MODULE` | [`tbank-business`](../../packages/tbank-business/src) |
 | finds a company by its tax number | [`DirectoryService`](../../packages/organizations/src/DirectoryService.php) | `DirectoryKind::Directory` | `DIRECTORY_MODULES` | [`dadata`](../../packages/dadata/src) |
-| delivers push notifications | [`PushDelivery`](../../packages/mobile/src/PushDelivery.php) | `PushKind::Delivery` | `PUSH_MODULE` | [`expo`](../../packages/expo/src) |
+| [delivers push notifications](mobile-app.md#connect-another-push-service) | [`PushDelivery`](../../packages/mobile/src/PushDelivery.php) | `PushKind::Delivery` | `PUSH_MODULE` | [`expo`](../../packages/expo/src) |
 | [tells open pages about changes](realtime.md#connect-another-real-time-server) | [`RealtimeHub`](../../packages/realtime/src/RealtimeHub.php) | `HubKind::Hub` | `HUB_MODULE` | [`centrifugo`](../../packages/centrifugo/src) |
 
 The last five interfaces belong to the `payments`, `invoices`, `organizations`, `mobile` and `realtime` modules, so add the package of that module to `require` of yours. `AcquiringService`, `BankService` and `PushDelivery` take the fields for the keys from `settingFields()`, as [the first module](../module-development.md#4-add-a-setting) does. The name of such a field consists of the kind, the module and the field itself, for example `payment.yookassa.shop_id`.

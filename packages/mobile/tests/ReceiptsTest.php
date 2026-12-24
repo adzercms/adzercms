@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Mobile\Tests;
 
 use AdzerCMS\Core\Tests\SchemaTestCase;
+use AdzerCMS\Mobile\Receipts;
 use AdzerCMS\Mobile\Repository\TokenRepository;
 use AdzerCMS\Mobile\Tests\Fixture\Courier;
 use PHPUnit\Framework\Attributes\Group;
@@ -27,7 +28,7 @@ final class ReceiptsTest extends SchemaTestCase
         }
         $tokens->keep(Courier::PREFIX.'quiet', now());
         $courier = self::service(Courier::class);
-        $courier->answers = [Courier::RECEIPT.'answered' => false, Courier::RECEIPT.'gone' => true];
+        $courier->answers = new Receipts([Courier::RECEIPT.'answered'], [Courier::RECEIPT.'gone']);
         self::mockTime('2026-12-05 10:00:00');
 
         $command = self::command('adzercms:mobile');

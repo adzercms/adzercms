@@ -232,7 +232,7 @@ PUSH_MODULE=Expo
    printf '%s' "$EXPO_ACCESS_TOKEN" | bin/console adzercms:setting push.expo.access_token --stdin
    ```
 
-Without a delivery module or the token, the app can't subscribe to notifications.
+Without a delivery module or the token, the app can't subscribe to notifications. How to connect the app and send a notification from a module is in [its own guide](module-development/mobile-app.md).
 
 ## Console
 

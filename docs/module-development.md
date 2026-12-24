@@ -315,6 +315,7 @@ If you want to share or sell the module, run the [module check](#module-check), 
 - [Publish what customers send, such as reviews, only after a check](module-development/moderation.md)
 - [Make invoices, tickets and other PDF documents, print them and send them by email](module-development/pdf.md)
 - [Show new data on open pages without reloading](module-development/realtime.md)
+- [Show data in a mobile app, send push notifications to phones](module-development/mobile-app.md)
 
 The other tasks are described on one page for now, [Module reference](module-development/reference.md):
 

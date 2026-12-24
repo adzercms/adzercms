@@ -10,6 +10,7 @@ use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Expo\ExpoPush;
 use AdzerCMS\Mobile\Message;
 use AdzerCMS\Mobile\PushFailed;
+use AdzerCMS\Mobile\Receipts;
 use AdzerCMS\Mobile\Tickets;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -72,22 +73,22 @@ final class ExpoPushTest extends SchemaTestCase
         self::assertSame([self::SEND], array_column($this->requests, 'url'));
         self::assertSame(['Bearer expo-access'], array_column($this->requests, 'auth'));
         self::assertSame(array_map(static fn (string $token): array => ['to' => $token, 'title' => 'Two for one', 'body' => 'Till Sunday', 'data' => ['section' => 'news', 'id' => 7]], $tokens), $this->requests[0]['body'] ?? null);
-        self::assertEquals(new Tickets([$tokens[2] => 'receipt-2'], [$tokens[0]]), $sent);
+        self::assertEquals(new Tickets([$tokens[2] => 'receipt-2'], [$tokens[0]], [$tokens[1] => 'MessageTooBig']), $sent);
     }
 
     #[Group('ACMS-MOB-0009')]
-    public function testReceiptsAnswerGoneDevices(): void
+    public function testReceiptsAnswerGoneDevicesAndRefusals(): void
     {
         $this->answers = [new JsonMockResponse(['data' => [
-            'answered' => ['status' => 'ok'],
+            'delivered' => ['status' => 'ok'],
             'gone' => ['status' => 'error', 'message' => 'The device cannot receive push notifications anymore', 'details' => ['error' => ExpoPush::GONE]],
             'throttled' => ['status' => 'error', 'message' => 'Too many messages', 'details' => ['error' => 'MessageRateExceeded']],
         ]])];
 
-        $answers = self::service(ExpoPush::class)->receipts(['answered', 'gone', 'throttled', 'pending']);
+        $answers = self::service(ExpoPush::class)->receipts(['delivered', 'gone', 'throttled', 'pending']);
 
-        self::assertSame([['url' => self::RECEIPTS, 'auth' => 'Bearer expo-access', 'body' => ['ids' => ['answered', 'gone', 'throttled', 'pending']]]], $this->requests);
-        self::assertSame(['answered' => false, 'gone' => true, 'throttled' => false], $answers);
+        self::assertSame([['url' => self::RECEIPTS, 'auth' => 'Bearer expo-access', 'body' => ['ids' => ['delivered', 'gone', 'throttled', 'pending']]]], $this->requests);
+        self::assertEquals(new Receipts(['delivered'], ['gone'], ['throttled' => 'MessageRateExceeded']), $answers);
     }
 
     #[Group('ACMS-MOB-0009')]

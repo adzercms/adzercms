@@ -27,9 +27,7 @@ interface PushDelivery extends Owner
     /**
      * @param non-empty-list<string> $receipts
      *
-     * @return array<string, bool>
-     *
      * @throws PushFailed
      */
-    public function receipts(array $receipts): array;
+    public function receipts(array $receipts): Receipts;
 }

@@ -7,6 +7,7 @@ namespace AdzerCMS\Mobile\Tests\Fixture;
 use AdzerCMS\Mobile\Message;
 use AdzerCMS\Mobile\PushDelivery;
 use AdzerCMS\Mobile\PushFailed;
+use AdzerCMS\Mobile\Receipts;
 use AdzerCMS\Mobile\Tickets;
 
 final class Courier implements PushDelivery
@@ -27,14 +28,21 @@ final class Courier implements PushDelivery
     /** @var list<string> */
     public array $gone = [];
 
-    /** @var array<string, bool> */
-    public array $answers = [];
+    /** @var array<string, string> */
+    public array $refused = [];
+
+    public Receipts $answers;
 
     /** @var list<array{list<string>, Message}> */
     public array $sent = [];
 
     /** @var list<list<string>> */
     public array $asked = [];
+
+    public function __construct()
+    {
+        $this->answers = new Receipts();
+    }
 
     public function settingFields(): array
     {
@@ -62,18 +70,19 @@ final class Courier implements PushDelivery
         if ([] !== array_intersect($tokens, $this->down)) {
             throw new PushFailed('the courier is down');
         }
-        $kept = array_values(array_diff($tokens, $this->gone));
+        $refused = array_intersect_key($this->refused, array_flip($tokens));
+        $kept = array_values(array_diff($tokens, $this->gone, array_keys($refused)));
 
-        return new Tickets(array_combine($kept, array_map(static fn (string $token): string => self::RECEIPT.$token, $kept)), array_values(array_intersect($tokens, $this->gone)));
+        return new Tickets(array_combine($kept, array_map(static fn (string $token): string => self::RECEIPT.$token, $kept)), array_values(array_intersect($tokens, $this->gone)), $refused);
     }
 
-    public function receipts(array $receipts): array
+    public function receipts(array $receipts): Receipts
     {
         $this->asked[] = $receipts;
         if ($this->silent) {
             throw new PushFailed('the courier is silent');
         }
 
-        return array_intersect_key($this->answers, array_flip($receipts));
+        return $this->answers;
     }
 }

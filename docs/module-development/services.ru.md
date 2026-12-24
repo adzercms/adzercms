@@ -21,7 +21,7 @@
 | принимает оплату | [`AcquiringService`](../../packages/payments/src/Acquiring/AcquiringService.php) | `PaymentKind::Acquiring` | `PAYMENT_MODULE` | [`yookassa`](../../packages/yookassa/src) |
 | сообщает о деньгах, которые пришли на счёт в банке | [`BankService`](../../packages/invoices/src/BankService.php) | `BankKind::Bank` | `BANK_MODULE` | [`tbank-business`](../../packages/tbank-business/src) |
 | находит организацию по ИНН | [`DirectoryService`](../../packages/organizations/src/DirectoryService.php) | `DirectoryKind::Directory` | `DIRECTORY_MODULES` | [`dadata`](../../packages/dadata/src) |
-| доставляет push-уведомления | [`PushDelivery`](../../packages/mobile/src/PushDelivery.php) | `PushKind::Delivery` | `PUSH_MODULE` | [`expo`](../../packages/expo/src) |
+| [доставляет push-уведомления](mobile-app.ru.md#подключите-другой-сервис-уведомлений) | [`PushDelivery`](../../packages/mobile/src/PushDelivery.php) | `PushKind::Delivery` | `PUSH_MODULE` | [`expo`](../../packages/expo/src) |
 | [сообщает открытым страницам об изменениях](realtime.ru.md#подключите-другой-сервер-обновлений) | [`RealtimeHub`](../../packages/realtime/src/RealtimeHub.php) | `HubKind::Hub` | `HUB_MODULE` | [`centrifugo`](../../packages/centrifugo/src) |
 
 Последние пять интерфейсов лежат в модулях `payments`, `invoices`, `organizations`, `mobile` и `realtime`, поэтому добавьте пакет такого модуля в `require` своего. `AcquiringService`, `BankService` и `PushDelivery` берут поля для ключей из `settingFields()`, как [первый модуль](../module-development.ru.md#4-добавьте-настройку). Имя такого поля составлено из вида, модуля и самого поля, например `payment.yookassa.shop_id`.
