@@ -18,6 +18,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(name: 'idx_shop_product_category', columns: ['category_id'])]
 #[ORM\Index(name: 'idx_shop_product_active_position', columns: ['active', 'position'])]
 #[ORM\Index(name: 'idx_shop_product_active_lowest', columns: ['active', 'lowest'])]
+#[ORM\Index(name: 'idx_shop_product_active_sold', columns: ['active', 'sold', 'id'])]
 class Product implements Placed, TranslatedRecord
 {
     use TradeItem;
