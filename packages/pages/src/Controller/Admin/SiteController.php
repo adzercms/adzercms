@@ -8,6 +8,8 @@ use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Contracts\Ui\Badge;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Seo\PageMap;
+use AdzerCMS\Core\Site\Hosts;
+use AdzerCMS\Core\Site\ZoneTabs;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\Fragment;
 use AdzerCMS\Core\Ui\Order;
@@ -24,6 +26,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Translation\StaticMessage;
 
 use function Symfony\Component\Translation\t;
 
@@ -45,6 +48,8 @@ final class SiteController extends AbstractController
         private readonly BlockRows $blocks,
         private readonly Site $site,
         private readonly PageMap $map,
+        private readonly Hosts $hosts,
+        private readonly ZoneTabs $zones,
     ) {
     }
 
@@ -57,7 +62,7 @@ final class SiteController extends AbstractController
     #[Route('/order', name: self::ORDER, methods: ['POST'])]
     public function order(Request $request): Response
     {
-        $this->form->arrange(Order::moved($request));
+        $this->form->arrange(Order::moved($request), $this->zones->chosen());
 
         return $this->render(self::ROWS, $this->listing($request));
     }
@@ -65,9 +70,10 @@ final class SiteController extends AbstractController
     #[Route('/new', name: 'admin_page_new', methods: ['GET', 'POST'])]
     public function create(Request $request): Response
     {
+        $zone = $this->zones->chosen();
         $refusals = [];
         if ($request->isMethod('POST')) {
-            $outcome = $this->form->add($request->request);
+            $outcome = $this->form->add($request->request, $zone);
             if ($outcome instanceof Page) {
                 $this->addFlash('success', t('pages.flash.added', ['title' => $this->site->title($outcome)]));
 
@@ -75,8 +81,14 @@ final class SiteController extends AbstractController
             }
             $refusals = $outcome;
         }
+        $originals = $this->form->originals($zone);
+        $original = $originals[(int) $request->query->getString(PageForm::SOURCE)] ?? null;
 
-        return $this->render('@Pages/admin/_new.html.twig', ['input' => $request->request->all(), 'refusals' => $refusals]);
+        return $this->render('@Pages/admin/_new.html.twig', [
+            'originals' => array_map($this->site->title(...), $originals),
+            'input' => $request->request->all() + (null === $original ? [] : [PageForm::SOURCE => $original->getId(), PageForm::TITLE => $original->getTitle(), PageForm::PATH => $original->getPath()]),
+            'refusals' => $refusals,
+        ]);
     }
 
     #[Route('/{id}', name: self::PAGE, requirements: ['id' => '\d+'], methods: ['GET'])]
@@ -105,17 +117,18 @@ final class SiteController extends AbstractController
         $this->form->drop($page);
         $this->addFlash('success', t('pages.flash.dropped', ['title' => $title]));
 
-        return $this->redirectToRoute(self::LIST);
+        return $this->redirectToRoute(self::LIST, $this->zones->query($page->getZone()));
     }
 
     /** @return array<string, mixed> */
     private function listing(Request $request): array
     {
+        $zone = $this->zones->chosen();
         $table = Table::of($request, self::LIST, [
             Column::plain(PageForm::TITLE, t('pages.field.title')),
             Column::plain(PageForm::PATH, t('pages.field.path')),
             Column::plain(PageForm::PUBLISHED, t('pages.field.published')),
-        ], PageForm::TITLE, t('pages.empty'), order: Order::of(self::ORDER, 'p.position', 'p.id'));
+        ], PageForm::TITLE, t('pages.empty'), sticky: [ZoneTabs::PARAMETER => $zone], order: Order::of(self::ORDER, 'p.position', 'p.id'));
 
         $home = $this->map->home();
         $rows = array_map(fn (Page $page): array => [
@@ -124,7 +137,7 @@ final class SiteController extends AbstractController
             'path' => $page->getPath(),
             'published' => $page->isPublished(),
             'replaced' => null === $home || Page::ROOT !== $page->getPath() ? null : Badge::idle(t('pages.page.replaced', ['page' => $home->label])),
-        ], $this->pages->ordered());
+        ], $this->pages->ordered($zone));
 
         return ['table' => $table, 'rows' => $table->rows($rows)];
     }
@@ -138,6 +151,7 @@ final class SiteController extends AbstractController
         return $this->render('@Pages/admin/page.html.twig', [
             'page' => $page,
             'title' => $this->site->title($page),
+            'zone' => null === $page->getZone() ? null : Badge::idle(new StaticMessage($this->hosts->name($page->getZone()))),
             'open' => $page->isPublished() ? $this->site->url($page) : $this->generateUrl(PageController::PREVIEW, ['id' => $page->getId()]),
             'refusals' => $refusals,
             'stored' => $this->form->stored($page),

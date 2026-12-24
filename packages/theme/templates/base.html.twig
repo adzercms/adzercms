@@ -3,7 +3,7 @@
 {% set accent = brand.color %}
 {% set top = brand.layout.value == 'top' ? fragments('top', app.user ? app.user.id : null) : [] %}
 {% set bottom = app.user and top is empty and not is_granted('ROLE_ADMIN') ? bar('cabinet') : [] %}
-<html lang="{{ app.request.locale }}" class="layout-{{ brand.layout.value }} {{ bottom|length > 1 ? 'bottom-nav-shown' }} {{ is_granted('IS_IMPERSONATOR') ? 'impersonating' }}"
+<html lang="{{ app.locale }}" class="layout-{{ brand.layout.value }} {{ bottom|length > 1 ? 'bottom-nav-shown' }} {{ is_granted('IS_IMPERSONATOR') ? 'impersonating' }}"
       data-theme="{{ brand.theme.value }}"{% if accent %} style="--brand: {{ accent }}"{% endif %}>
 <head>
     <meta charset="utf-8">

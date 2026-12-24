@@ -1,6 +1,6 @@
 {% embed '@Theme/_table.html.twig' %}
     {% block row %}
-        {% set record = path('admin_pages_head', {route: row.page.route, of: row.page.parameters}) %}
+        {% set record = path('admin_pages_head', {route: row.page.route, of: row.page.parameters}|merge(zone_query())) %}
         <tr class="clickable-row" data-record="{{ record }}">
             <td class="{{ table.aside('page') }}"><strong>{{ clip(row.page.label|trans, 60) }}</strong></td>
             <td class="{{ table.aside('path') }}">{{ clip(row.path, 60) }}</td>

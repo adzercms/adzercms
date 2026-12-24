@@ -9,9 +9,11 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: PagePathRepository::class)]
 #[ORM\Table(name: 'page_paths')]
-#[ORM\UniqueConstraint(name: 'uniq_page_paths_path', columns: ['path'])]
+#[ORM\UniqueConstraint(name: 'uniq_page_paths_path', columns: ['zone', 'path'])]
 class PagePath
 {
+    use Zoned;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -24,6 +26,7 @@ class PagePath
         #[ORM\Column(length: Page::PATH)]
         private string $path,
     ) {
+        $this->zone = (string) $page->getZone();
     }
 
     public function getId(): ?int

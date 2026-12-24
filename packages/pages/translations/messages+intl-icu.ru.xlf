@@ -211,6 +211,12 @@
         <target>Вопрос</target>
       </segment>
     </unit>
+    <unit id="pages.field.source">
+      <segment>
+        <source>pages.field.source</source>
+        <target>Копия страницы основного сайта</target>
+      </segment>
+    </unit>
     <unit id="pages.field.text">
       <segment>
         <source>pages.field.text</source>
@@ -445,6 +451,12 @@
         <target>Новая страница</target>
       </segment>
     </unit>
+    <unit id="pages.new_blank">
+      <segment>
+        <source>pages.new_blank</source>
+        <target>Нет, пустая страница</target>
+      </segment>
+    </unit>
     <unit id="pages.open">
       <segment>
         <source>pages.open</source>
@@ -557,6 +569,12 @@
       <segment>
         <source>pages.refusal.picture</source>
         <target>{field}: картинка не найдена, загрузите её снова</target>
+      </segment>
+    </unit>
+    <unit id="pages.refusal.source">
+      <segment>
+        <source>pages.refusal.source</source>
+        <target>Копия: страница основного сайта, которой на этом адресе ещё нет</target>
       </segment>
     </unit>
     <unit id="pages.refusal.style">

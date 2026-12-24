@@ -28,6 +28,10 @@ final class SiteUrls extends CompiledUrlGenerator
         }
         $target = $hosts instanceof Hosts ? $hosts->target(\is_string($role) ? $role : null, $this->context) : null;
         if (null === $target) {
+            if (self::ABSOLUTE_PATH === $referenceType && Hosts::SHARED !== $role && Hosts::away($this->context)) {
+                $referenceType = self::ABSOLUTE_URL;
+            }
+
             return parent::doGenerate($variables, $defaults, $requirements, $tokens, $parameters, $name, $referenceType, $hostTokens, $requiredSchemes);
         }
 

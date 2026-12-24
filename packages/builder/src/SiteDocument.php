@@ -8,6 +8,7 @@ use AdzerCMS\Builder\Controller\SiteEditorController;
 use AdzerCMS\Builder\Entity\SavedBlock;
 use AdzerCMS\Builder\Repository\SavedBlockRepository;
 use AdzerCMS\Contracts\Refusal;
+use AdzerCMS\Core\Setting\Language;
 use AdzerCMS\Pages\Album;
 use AdzerCMS\Pages\Controller\Admin\SiteController;
 use AdzerCMS\Pages\Controller\PageController;
@@ -28,6 +29,7 @@ final readonly class SiteDocument implements Document
         private Pictures $pictures,
         private Site $site,
         private PageForm $form,
+        private Language $language,
     ) {
     }
 
@@ -93,6 +95,11 @@ final readonly class SiteDocument implements Document
     public function view(): array
     {
         return $this->site->view($this->page, true);
+    }
+
+    public function show(callable $render): mixed
+    {
+        return $this->language->within($this->page->getZone(), $render);
     }
 
     public function menu(): ?array

@@ -27,6 +27,23 @@ final class Anchor
         return 1 === preg_match('/^'.self::MARK.self::NAME.'$/D', $link);
     }
 
+    /**
+     * @param array<string, string> $values
+     * @param array<int, int>       $numbers
+     *
+     * @return array<string, string>
+     */
+    public static function renumbered(array $values, array $numbers): array
+    {
+        $lead = self::MARK.self::NUMBERED;
+
+        return array_map(static fn (string $value): string => (string) preg_replace_callback(
+            '/'.$lead.'(\d+)/',
+            static fn (array $link): string => isset($numbers[(int) $link[1]]) ? $lead.$numbers[(int) $link[1]] : $link[0],
+            $value,
+        ), $values);
+    }
+
     /** @param list<string> $names */
     public static function refusal(array $names): ?Refusal
     {

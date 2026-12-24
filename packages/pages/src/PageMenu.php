@@ -6,6 +6,7 @@ namespace AdzerCMS\Pages;
 
 use AdzerCMS\Contracts\Ui\SiteLink;
 use AdzerCMS\Contracts\Ui\SiteMenu;
+use AdzerCMS\Core\Site\Zones;
 use AdzerCMS\Pages\Entity\MenuEntry;
 use AdzerCMS\Pages\Repository\MenuEntryRepository;
 use AdzerCMS\Pages\Type\Button;
@@ -20,6 +21,7 @@ final readonly class PageMenu implements SiteMenu
         private MenuEntryRepository $entries,
         private Site $site,
         private RequestStack $requests,
+        private Zones $zones,
     ) {
     }
 
@@ -35,7 +37,7 @@ final readonly class PageMenu implements SiteMenu
      */
     public function placed(array $sections): array
     {
-        $entries = $this->entries->ordered();
+        $entries = $this->entries->ordered($this->zones->current());
         if ([] === $entries) {
             return array_map(static fn (SiteLink $link): array => ['entry' => null, 'links' => [$link]], array_values($sections));
         }

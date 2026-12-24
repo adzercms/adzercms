@@ -9,7 +9,9 @@ use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Http\ImmutableFileResponse;
 use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Core\Seo\Unindexed;
+use AdzerCMS\Core\Setting\Language;
 use AdzerCMS\Core\Site\Hosts;
+use AdzerCMS\Core\Site\Zones;
 use AdzerCMS\Core\Ui\Entries;
 use AdzerCMS\Pages\Entity\Page;
 use AdzerCMS\Pages\Pictures;
@@ -35,13 +37,14 @@ final class PageController extends AbstractController
         private readonly PageRepository $pages,
         private readonly Site $site,
         private readonly Pictures $pictures,
+        private readonly Zones $zones,
     ) {
     }
 
     #[Route('/', name: self::ROOT, methods: ['GET'], defaults: [Hosts::ROLE => Hosts::SITE], priority: -1)]
     public function root(Entries $entries, Request $request): Response
     {
-        $page = $this->pages->published(Page::ROOT);
+        $page = $this->pages->published(Page::ROOT, $this->zones->current());
         if (null !== $page) {
             return $this->show($page, $request);
         }
@@ -52,7 +55,7 @@ final class PageController extends AbstractController
     #[Route('/{path}', name: self::PAGE, requirements: ['path' => Page::FORMER], methods: ['GET'], defaults: [Hosts::ROLE => Hosts::SITE], options: ['utf8' => true, 'fallback' => true], priority: self::LAST)]
     public function page(string $path, Request $request): Response
     {
-        $page = $this->pages->published('/'.$path);
+        $page = $this->pages->published('/'.$path, $this->zones->current());
         if (null !== $page) {
             return $this->show($page, $request);
         }
@@ -76,9 +79,9 @@ final class PageController extends AbstractController
 
     #[Route('/admin/pages/{id}/preview', name: self::PREVIEW, requirements: ['id' => '\d+'], methods: ['GET'], defaults: [Unindexed::ROUTE => true])]
     #[IsGranted(Role::ADMIN)]
-    public function preview(Page $page, Request $request): Response
+    public function preview(Page $page, Language $language, Request $request): Response
     {
-        return $this->show($page, $request);
+        return $language->within($page->getZone(), fn (): Response => $this->show($page, $request));
     }
 
     private function show(Page $page, Request $request): Response
@@ -92,7 +95,7 @@ final class PageController extends AbstractController
 
     private function moved(string $path): ?Response
     {
-        $page = $this->pages->moved($path);
+        $page = $this->pages->moved($path, $this->zones->current());
 
         return null === $page ? null : $this->redirect($this->site->url($page), Response::HTTP_MOVED_PERMANENTLY);
     }

@@ -7,6 +7,7 @@ namespace AdzerCMS\Pages\Repository;
 use AdzerCMS\Pages\Entity\Page;
 use AdzerCMS\Pages\Entity\PagePath;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /** @extends ServiceEntityRepository<Page> */
@@ -17,15 +18,16 @@ class PageRepository extends ServiceEntityRepository
         parent::__construct($registry, Page::class);
     }
 
-    public function published(string $path): ?Page
+    public function published(string $path, ?string $zone): ?Page
     {
-        return $this->findOneBy(['path' => $path, 'published' => true]);
+        return $this->findOneBy(['zone' => (string) $zone, 'path' => $path, 'published' => true]);
     }
 
-    public function moved(string $path): ?Page
+    public function moved(string $path, ?string $zone): ?Page
     {
         $page = $this->createQueryBuilder('p')->innerJoin(PagePath::class, 'f', 'WITH', 'f.page = p')
-            ->where('f.path = :path')->andWhere('p.published = true')->setParameter('path', $path)
+            ->where('f.zone = :zone')->andWhere('f.path = :path')->andWhere('p.published = true')
+            ->setParameter('zone', (string) $zone)->setParameter('path', $path)
             ->getQuery()->getOneOrNullResult();
 
         return $page instanceof Page ? $page : null;
@@ -36,26 +38,26 @@ class PageRepository extends ServiceEntityRepository
      *
      * @return list<Page>
      */
-    public function holding(array $paths): array
+    public function holding(array $paths, ?string $zone): array
     {
-        return [] === $paths ? [] : $this->findBy(['path' => $paths]);
+        return [] === $paths ? [] : $this->findBy(['zone' => (string) $zone, 'path' => $paths]);
     }
 
     /** @return list<Page> */
-    public function ordered(): array
+    public function ordered(?string $zone): array
     {
-        return $this->createQueryBuilder('p')->orderBy('p.position')->addOrderBy('p.id')->getQuery()->getResult();
+        return $this->ofZone($zone)->getQuery()->getResult();
     }
 
     /** @return list<Page> */
-    public function site(): array
+    public function site(?string $zone): array
     {
-        return $this->createQueryBuilder('p')->where('p.published = true')->andWhere('p.unindexed = false')->orderBy('p.position')->addOrderBy('p.id')->getQuery()->getResult();
+        return $this->ofZone($zone)->andWhere('p.published = true')->andWhere('p.unindexed = false')->getQuery()->getResult();
     }
 
-    public function listed(string $path): ?Page
+    public function listed(string $path, ?string $zone): ?Page
     {
-        return $this->findOneBy(['path' => $path, 'published' => true, 'unindexed' => false]);
+        return $this->findOneBy(['zone' => (string) $zone, 'path' => $path, 'published' => true, 'unindexed' => false]);
     }
 
     /** @return list<string> */
@@ -65,10 +67,15 @@ class PageRepository extends ServiceEntityRepository
     }
 
     /** @return list<Page> */
-    public function section(string $root): array
+    public function section(string $root, ?string $zone): array
     {
-        return $this->createQueryBuilder('p')->where('p.published = true')->andWhere('p.path = :root OR p.path LIKE :under')
+        return $this->ofZone($zone)->andWhere('p.published = true')->andWhere('p.path = :root OR p.path LIKE :under')
             ->setParameter('root', $root)->setParameter('under', $root.'/%')
-            ->orderBy('p.position')->addOrderBy('p.id')->getQuery()->getResult();
+            ->getQuery()->getResult();
+    }
+
+    private function ofZone(?string $zone): QueryBuilder
+    {
+        return $this->createQueryBuilder('p')->where('p.zone = :zone')->setParameter('zone', (string) $zone)->orderBy('p.position')->addOrderBy('p.id');
     }
 }

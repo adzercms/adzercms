@@ -486,7 +486,7 @@ final class AdminTest extends SchemaTestCase
             'the first item stands after the sections of the modules; an item shows its label and address, an unpublished page is not shown to the visitor',
         );
 
-        $entries = self::service(MenuEntryRepository::class)->ordered();
+        $entries = self::service(MenuEntryRepository::class)->ordered(null);
         [$lounge, $group, $store, $cart, $plans, $draft, $channel] = array_map(static fn (MenuEntry $entry): string => (string) $entry->getId(), $entries);
         $this->post($menu.'/order', [Order::FIELD => [$channel, $lounge, $plans, $draft, $group, $store, $cart]]);
         $this->edit($menu.'/'.$lounge, [MenuForm::TARGET => MenuForm::LINK, MenuForm::LABEL => 'Plans below', MenuForm::ADDRESS => '/#tariffs']);

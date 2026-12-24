@@ -1,7 +1,7 @@
 {% set services = counters|map(counter => counter.name|trans)|join(', ') %}
 <link rel="stylesheet" href="{{ asset('vendor/vanilla-cookieconsent/dist/cookieconsent.css') }}">
 <script type="module" src="{{ asset('bundles/core/consent.js') }}" data-consent="{{ {
-    language: app.request.locale,
+    language: app.locale,
     texts: {
         title: 'core.consent.title'|trans,
         description: 'core.consent.description'|trans({services: services|e, policy: legal('privacy', 'core.consent.policy'|trans)}),

@@ -107,6 +107,11 @@ final readonly class ProjectDocument implements Document
         return $this->site->sheet($this->page->getTitle(), $this->blocks(), $this->album, true);
     }
 
+    public function show(callable $render): mixed
+    {
+        return $render();
+    }
+
     public function menu(): array
     {
         return array_map(fn (ProjectPage $page): SiteLink => new SiteLink(

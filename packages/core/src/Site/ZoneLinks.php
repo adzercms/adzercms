@@ -45,8 +45,9 @@ final readonly class ZoneLinks
         $head = $this->indexing->head();
         $entered = null !== $this->user();
         $links = [];
+        $visited = $request->attributes->has('_route') && Hosts::ADMIN !== $request->attributes->get(Hosts::ROLE);
         foreach (\array_slice($this->language->zones(), 1) as $language => $zone) {
-            $kept = $request->attributes->has('_route') && (null === $head->page || isset($head->alternates[$language]));
+            $kept = $visited && (null === $head->page || isset($head->alternates[$language]));
             $address = $this->address($request, $zone, $kept);
             $links[] = new ZoneLink(new LanguageName($language), $entered ? $this->urls->generate(self::ROUTE, [ZoneArrival::TARGET => $address]) : $address);
         }

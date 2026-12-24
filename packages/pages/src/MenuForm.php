@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace AdzerCMS\Pages;
 
 use AdzerCMS\Contracts\Refusal;
+use AdzerCMS\Contracts\Ui\SiteLink;
 use AdzerCMS\Core\Http\RouteKey;
+use AdzerCMS\Core\Site\Zones;
 use AdzerCMS\Core\Ui\GuardedSave;
 use AdzerCMS\Core\Ui\Order;
 use AdzerCMS\Core\Ui\SiteNav;
@@ -38,6 +40,7 @@ final readonly class MenuForm
         private PageRepository $pages,
         private SiteNav $nav,
         private Site $site,
+        private Zones $zones,
         private EntityManagerInterface $em,
         private GuardedSave $saves,
     ) {
@@ -57,16 +60,16 @@ final readonly class MenuForm
     }
 
     /** @return array{pages: array<string, string>, sections: array<string, string>, groups: array<string, string>} */
-    public function choices(?MenuEntry $entry): array
+    public function choices(?MenuEntry $entry, ?string $zone): array
     {
-        $others = array_filter($this->entries->ordered() ?: $this->initial(), static fn (MenuEntry $other): bool => $other !== $entry);
+        $others = array_filter($this->entries->ordered($zone) ?: $this->initial($zone), static fn (MenuEntry $other): bool => $other !== $entry);
         $taken = array_map(self::target(...), $others);
         $choices = ['pages' => [], 'sections' => [], 'groups' => []];
-        $pages = $this->routed();
+        $pages = $this->routed($zone);
         foreach ($pages as $page) {
             $choices['pages'][self::PAGE.$page->getId()] = $this->site->title($page);
         }
-        $sections = array_diff_key($this->nav->sections(), $pages);
+        $sections = array_diff_key($this->sections($zone), $pages);
         foreach ($sections as $section => $link) {
             $choices['sections'][self::SECTION.$section] = $link->label;
         }
@@ -82,9 +85,9 @@ final readonly class MenuForm
      *
      * @return MenuEntry|array<string, Refusal>
      */
-    public function save(?MenuEntry $entry, InputBag $input): MenuEntry|array
+    public function save(?MenuEntry $entry, InputBag $input, ?string $zone): MenuEntry|array
     {
-        $save = fn (): MenuEntry|array => $this->write($entry, $input);
+        $save = fn (): MenuEntry|array => $this->write($entry, $input, $zone);
 
         return null === $entry ? $save() : StaleGuard::fields($this->saves->record($entry, static fn (): Stored => self::stored($entry), $save));
     }
@@ -99,10 +102,10 @@ final readonly class MenuForm
      *
      * @return MenuEntry|array<string, Refusal>
      */
-    private function write(?MenuEntry $entry, InputBag $input): MenuEntry|array
+    private function write(?MenuEntry $entry, InputBag $input, ?string $zone): MenuEntry|array
     {
         $target = $input->getString(self::TARGET);
-        $choices = $this->choices($entry);
+        $choices = $this->choices($entry, $zone);
         $label = trim($input->getString(self::LABEL));
         $long = mb_strlen($label) > Page::MENU ? new Refusal(t('pages.refusal.menu_link_label', ['limit' => Page::MENU])) : null;
         if (self::LINK === $target) {
@@ -114,7 +117,7 @@ final readonly class MenuForm
             if ([] !== $refusals) {
                 return $refusals;
             }
-            $kept = $entry?->toLink($label, $address) ?? MenuEntry::ofLink($label, $address);
+            $kept = $entry?->toLink($label, $address) ?? MenuEntry::ofLink($label, $address, $zone);
         } elseif (isset($choices['pages'][$target]) && ($page = $this->pages->find((int) substr($target, \strlen(self::PAGE)))) instanceof Page) {
             $kept = $entry?->toPage($page) ?? MenuEntry::ofPage($page);
         } elseif (isset($choices['sections'][$target]) || isset($choices['groups'][$target])) {
@@ -123,14 +126,14 @@ final readonly class MenuForm
             if (null !== $own && null !== $long) {
                 return [self::LABEL => $long];
             }
-            $kept = $entry?->toSection($section, $own) ?? MenuEntry::ofSection($section, $own);
+            $kept = $entry?->toSection($section, $own) ?? MenuEntry::ofSection($section, $own, $zone);
         } else {
             return [self::TARGET => new Refusal(t('pages.refusal.menu_target'))];
         }
         $kept->mark(isset($choices['groups'][$target]) ? null : MenuIcon::tryFrom($input->getString(self::ICON)));
 
         if (null === $entry) {
-            $this->placed([$kept]);
+            $this->placed([$kept], $zone);
         }
         $this->em->flush();
 
@@ -138,9 +141,9 @@ final readonly class MenuForm
     }
 
     /** @param list<int> $moved */
-    public function arrange(array $moved): void
+    public function arrange(array $moved, ?string $zone): void
     {
-        Order::place($this->entries->ordered(), $moved);
+        Order::place($this->entries->ordered($zone), $moved);
         $this->em->flush();
     }
 
@@ -151,32 +154,32 @@ final readonly class MenuForm
     }
 
     /** @param list<Page> $pages */
-    public function append(array $pages): void
+    public function append(array $pages, ?string $zone): void
     {
-        $this->placed(array_map(MenuEntry::ofPage(...), $pages));
+        $this->placed(array_map(MenuEntry::ofPage(...), $pages), $zone);
     }
 
-    public function settle(): void
+    public function settle(?string $zone): void
     {
-        $this->placed([]);
+        $this->placed([], $zone);
         $this->em->flush();
     }
 
     /** @param list<MenuEntry> $entries */
-    private function placed(array $entries): void
+    private function placed(array $entries, ?string $zone): void
     {
-        $count = $this->entries->count();
-        foreach (0 === $count ? [...$this->initial(), ...$entries] : $entries as $entry) {
+        $count = $this->entries->count(['zone' => (string) $zone]);
+        foreach (0 === $count ? [...$this->initial($zone), ...$entries] : $entries as $entry) {
             $entry->place(++$count);
             $this->em->persist($entry);
         }
     }
 
     /** @return list<MenuEntry> */
-    private function initial(): array
+    private function initial(?string $zone): array
     {
-        $sections = $this->nav->sections();
-        $pages = $this->routed();
+        $sections = $this->sections($zone);
+        $pages = $this->routed($zone);
         $grouped = [];
         foreach (PageMenu::groups(array_diff_key($sections, $pages)) as $route => $links) {
             $grouped += array_fill_keys(array_keys($links), $route);
@@ -184,17 +187,23 @@ final readonly class MenuForm
         $entries = [];
         foreach (array_keys($sections) as $section) {
             $target = $grouped[$section] ?? $section;
-            $entries[$target] ??= isset($pages[$section]) ? MenuEntry::ofPage($pages[$section]) : MenuEntry::ofSection($target);
+            $entries[$target] ??= isset($pages[$section]) ? MenuEntry::ofPage($pages[$section]) : MenuEntry::ofSection($target, zone: $zone);
         }
 
         return array_values($entries);
     }
 
+    /** @return array<string, SiteLink> */
+    private function sections(?string $zone): array
+    {
+        return $this->zones->within($zone, $this->nav->sections(...));
+    }
+
     /** @return array<string, Page> */
-    private function routed(): array
+    private function routed(?string $zone): array
     {
         $pages = [];
-        foreach ($this->pages->ordered() as $page) {
+        foreach ($this->pages->ordered($zone) as $page) {
             $pages[Page::ROOT === $page->getPath() ? PageController::ROOT : RouteKey::of(PageController::PAGE, ['path' => substr($page->getPath(), 1)])] = $page;
         }
 

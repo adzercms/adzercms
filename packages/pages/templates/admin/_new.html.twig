@@ -2,9 +2,18 @@
 {% include '@Theme/_modal_header.html.twig' with {title: 'pages.new'|trans} only %}
 
 <div class="modal-body">
-    <form hx-post="{{ path('admin_page_new') }}" hx-target="#record">
+    <form hx-post="{{ path('admin_page_new', zone_query()) }}" hx-target="#record">
         {{ csrf_field() }}
         <div class="fields">
+            {% if originals or refusals.source is defined %}
+                <label class="field-wide">{{ 'pages.field.source'|trans }}
+                    <select name="source" hx-get="{{ path('admin_page_new', zone_query()) }}" hx-trigger="change" hx-target="#record">
+                        <option value="">{{ 'pages.new_blank'|trans }}</option>
+                        {% for id, title in originals %}<option value="{{ id }}" {{ id == (input.source ?? '') ? 'selected' }}>{{ title }}</option>{% endfor %}
+                    </select>
+                    {{ refusal.of(refusals, 'source') }}
+                </label>
+            {% endif %}
             <label>{{ 'pages.field.title'|trans }}
                 <input type="text" name="title" maxlength="{{ constant('AdzerCMS\\Pages\\Entity\\Page::TITLE') }}" value="{{ input.title ?? '' }}" required>
                 {{ refusal.of(refusals, 'title') }}

@@ -10,10 +10,12 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: PageRepository::class)]
 #[ORM\Table(name: 'pages')]
-#[ORM\UniqueConstraint(name: 'uniq_pages_path', columns: ['path'])]
-#[ORM\Index(name: 'idx_pages_position', columns: ['position'])]
+#[ORM\UniqueConstraint(name: 'uniq_pages_path', columns: ['zone', 'path'])]
+#[ORM\Index(name: 'idx_pages_position', columns: ['zone', 'position'])]
 class Page implements Placed
 {
+    use Zoned;
+
     public const ROOT = '/';
     public const SEGMENTS = '[\p{Ll}\p{Nd}-]+(?:/[\p{Ll}\p{Nd}-]+)*';
     public const FORMER = self::FORMER_SEGMENT.'(?:/'.self::FORMER_SEGMENT.')*';
@@ -57,7 +59,9 @@ class Page implements Placed
         private string $title,
         #[ORM\Column(length: self::PATH)]
         private string $path,
+        ?string $zone = null,
     ) {
+        $this->zone = (string) $zone;
     }
 
     public static function parse(string $input, string $segments = self::SEGMENTS): ?string
@@ -138,6 +142,14 @@ class Page implements Placed
         $this->description = $description;
         $this->published = $published;
         $this->menuLabel = $menuLabel;
+    }
+
+    public function repeat(self $page): void
+    {
+        $this->description = $page->description;
+        $this->menuLabel = $page->menuLabel;
+        $this->card = $page->card;
+        $this->present($page->headerHidden, $page->footerHidden, $page->unindexed);
     }
 
     public function picture(?string $card): void

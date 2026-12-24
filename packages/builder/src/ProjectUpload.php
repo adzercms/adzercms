@@ -30,7 +30,7 @@ final readonly class ProjectUpload
     }
 
     /** @return list<Page>|Refusal */
-    public function upload(File $file): array|Refusal
+    public function upload(File $file, ?string $zone): array|Refusal
     {
         $read = $this->file->read($file);
         if ($read instanceof Refusal) {
@@ -45,7 +45,7 @@ final readonly class ProjectUpload
             }
             $titles[] = [$title, $page['path']];
         }
-        $taken = $this->form->taken(array_column($pages, 'path'));
+        $taken = $this->form->taken(array_column($pages, 'path'), $zone);
         if ([] !== $taken) {
             return new Refusal(t('builder.refusal.taken', ['paths' => implode(', ', $taken)]));
         }
@@ -68,7 +68,7 @@ final readonly class ProjectUpload
             }
         }
 
-        $added = $this->form->append($titles);
+        $added = $this->form->append($titles, $zone);
         foreach ($added as $at => $page) {
             foreach ($blocks[$at] ?? [] as $position => $block) {
                 $record = new PageBlock($page, $block['type'], $block['values']);
@@ -78,7 +78,7 @@ final readonly class ProjectUpload
                 $this->em->persist($record);
             }
         }
-        $this->menu->append($added);
+        $this->menu->append($added, $zone);
         $this->em->flush();
 
         return $added;

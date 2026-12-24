@@ -62,9 +62,9 @@ final class UploadTest extends SchemaTestCase
         self::assertSame(self::phrase(t('builder.uploaded', ['count' => 2])), self::toast($this->client->followRedirect(), 'success'));
 
         $this->em->clear();
-        $pages = self::service(PageRepository::class)->ordered();
+        $pages = self::service(PageRepository::class)->ordered(null);
         self::assertSame([['Home', '/', false], ['Tariffs', '/tariffs', false], ['Contacts', '/contacts', false]], array_map(static fn (Page $page): array => [$page->getTitle(), $page->getPath(), $page->isPublished()], $pages), 'the pages of the file come after the pages of the site unpublished');
-        self::assertSame(['/', '/tariffs', '/contacts'], array_map(static fn (MenuEntry $entry): ?string => $entry->getPage()?->getPath(), self::service(MenuEntryRepository::class)->ordered()), 'the menu of the project goes to the end of the menu');
+        self::assertSame(['/', '/tariffs', '/contacts'], array_map(static fn (MenuEntry $entry): ?string => $entry->getPage()?->getPath(), self::service(MenuEntryRepository::class)->ordered(null)), 'the menu of the project goes to the end of the menu');
 
         $blocks = self::service(PageBlockRepository::class)->of($pages[1]);
         $picture = $blocks[0]->getValues()['picture'] ?? '';

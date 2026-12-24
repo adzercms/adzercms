@@ -17,10 +17,10 @@ class PageHeadRepository extends ServiceEntityRepository
     }
 
     /** @return array<string, PageHead> */
-    public function all(): array
+    public function all(?string $zone): array
     {
         $heads = [];
-        foreach ($this->findAll() as $head) {
+        foreach ($this->findBy(['zone' => (string) $zone]) as $head) {
             $heads[$head->getPage()] = $head;
         }
 
@@ -28,8 +28,10 @@ class PageHeadRepository extends ServiceEntityRepository
     }
 
     /** @return array{title: ?string, description: ?string}|array{} */
-    public function texts(string $page): array
+    public function texts(string $page, ?string $zone): array
     {
-        return $this->createQueryBuilder('h')->select('h.title', 'h.description')->where('h.page = :page')->setParameter('page', $page)->getQuery()->getOneOrNullResult() ?? [];
+        return $this->createQueryBuilder('h')->select('h.title', 'h.description')
+            ->where('h.zone = :zone')->andWhere('h.page = :page')->setParameter('zone', (string) $zone)->setParameter('page', $page)
+            ->getQuery()->getOneOrNullResult() ?? [];
     }
 }

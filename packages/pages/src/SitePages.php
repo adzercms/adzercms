@@ -7,6 +7,7 @@ namespace AdzerCMS\Pages;
 use AdzerCMS\Contracts\Seo\Page as SeoPage;
 use AdzerCMS\Contracts\Seo\Pages;
 use AdzerCMS\Contracts\Seo\PageSet;
+use AdzerCMS\Core\Site\Zones;
 use AdzerCMS\Pages\Controller\PageController;
 use AdzerCMS\Pages\Entity\Page;
 use AdzerCMS\Pages\Entity\PageBlock;
@@ -21,6 +22,7 @@ final readonly class SitePages implements Pages
         private PageRepository $pages,
         private PageBlockRepository $blocks,
         private Blocks $types,
+        private Zones $zones,
     ) {
     }
 
@@ -28,9 +30,9 @@ final readonly class SitePages implements Pages
     {
         return [new PageSet(
             PageController::PAGE,
-            fn (): array => $this->listed($this->pages->site(), $this->blocks->types()),
+            fn (): array => $this->listed($this->pages->site($this->zones->current()), $this->blocks->types()),
             function (array $parameters): ?SeoPage {
-                $page = $this->pages->listed('/'.($parameters['path'] ?? ''));
+                $page = $this->pages->listed('/'.($parameters['path'] ?? ''), $this->zones->current());
 
                 return null === $page ? null : $this->listed([$page], $this->blocks->types($page))[0];
             },

@@ -11,9 +11,11 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: PageHeadRepository::class)]
 #[ORM\Table(name: 'page_heads')]
-#[ORM\UniqueConstraint(name: 'uniq_page_heads_page', columns: ['page'])]
+#[ORM\UniqueConstraint(name: 'uniq_page_heads_page', columns: ['zone', 'page'])]
 class PageHead
 {
+    use Zoned;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -28,7 +30,9 @@ class PageHead
     public function __construct(
         #[ORM\Column(length: RouteKey::LENGTH)]
         private string $page,
+        ?string $zone,
     ) {
+        $this->zone = (string) $zone;
     }
 
     public function getId(): ?int

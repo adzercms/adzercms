@@ -17,8 +17,10 @@ class MenuEntryRepository extends ServiceEntityRepository
     }
 
     /** @return list<MenuEntry> */
-    public function ordered(): array
+    public function ordered(?string $zone): array
     {
-        return $this->createQueryBuilder('m')->leftJoin('m.page', 'p')->addSelect('p')->orderBy('m.position')->addOrderBy('m.id')->getQuery()->getResult();
+        return $this->createQueryBuilder('m')->leftJoin('m.page', 'p')->addSelect('p')
+            ->where('m.zone = :zone')->setParameter('zone', (string) $zone)
+            ->orderBy('m.position')->addOrderBy('m.id')->getQuery()->getResult();
     }
 }

@@ -7,6 +7,7 @@ namespace AdzerCMS\Pages;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Core\Site\Hosts;
+use AdzerCMS\Core\Site\Zones;
 use AdzerCMS\Core\Text\TextValues;
 use AdzerCMS\Core\Ui\GuardedSave;
 use AdzerCMS\Core\Ui\Order;
@@ -15,6 +16,7 @@ use AdzerCMS\Core\Ui\Stored;
 use AdzerCMS\Pages\Controller\Admin\SiteController;
 use AdzerCMS\Pages\Controller\PageController;
 use AdzerCMS\Pages\Entity\Page;
+use AdzerCMS\Pages\Entity\PageBlock;
 use AdzerCMS\Pages\Entity\PagePath;
 use AdzerCMS\Pages\Repository\PageBlockRepository;
 use AdzerCMS\Pages\Repository\PagePathRepository;
@@ -33,6 +35,7 @@ final readonly class PageForm
 {
     public const TITLE = 'title';
     public const PATH = 'path';
+    public const SOURCE = 'source';
     public const FORMER = 'former';
     public const DESCRIPTION = 'description';
     public const PUBLISHED = 'published';
@@ -52,6 +55,7 @@ final readonly class PageForm
         private Pictures $pictures,
         private RouterInterface $router,
         private Hosts $hosts,
+        private Zones $zones,
         private EntityManagerInterface $em,
         private TextValues $values,
         private GuardedSave $saves,
@@ -63,18 +67,60 @@ final readonly class PageForm
      *
      * @return Page|array<string, Refusal>
      */
-    public function add(InputBag $input): Page|array
+    public function add(InputBag $input, ?string $zone): Page|array
     {
         $title = $this->title($input->getString(self::TITLE));
-        $path = $this->path($input->getString(self::PATH), null);
-        if ($title instanceof Refusal || $path instanceof Refusal) {
-            return self::refusals([self::TITLE => $title, self::PATH => $path]);
+        $path = $this->path($input->getString(self::PATH), null, $zone);
+        $source = $input->getString(self::SOURCE);
+        $original = '' === $source ? null : $this->originals($zone)[(int) $source] ?? new Refusal(t('pages.refusal.source'));
+        if ($title instanceof Refusal || $path instanceof Refusal || $original instanceof Refusal) {
+            return self::refusals([self::TITLE => $title, self::PATH => $path, self::SOURCE => $original instanceof Refusal ? $original : null]);
         }
 
-        [$page] = $this->append([[$title, $path]]);
-        $this->em->flush();
+        return $this->em->wrapInTransaction(function () use ($title, $path, $zone, $original): Page {
+            [$page] = $this->append([[$title, $path]], $zone);
+            if (null !== $original) {
+                $this->repeat($original, $page);
+            }
 
-        return $page;
+            return $page;
+        });
+    }
+
+    /** @return array<int, Page> */
+    public function originals(?string $zone): array
+    {
+        if (null === $zone) {
+            return [];
+        }
+        $held = array_map(static fn (Page $page): string => $page->getPath(), $this->pages->ordered($zone));
+        $originals = [];
+        foreach ($this->pages->ordered(null) as $page) {
+            if (!\in_array($page->getPath(), $held, true)) {
+                $originals[(int) $page->getId()] = $page;
+            }
+        }
+
+        return $originals;
+    }
+
+    private function repeat(Page $original, Page $page): void
+    {
+        $page->repeat($original);
+        $copies = [];
+        foreach ($this->blocks->of($original) as $block) {
+            $copy = new PageBlock($page, $block->getType(), $block->getValues());
+            $copy->restyle($block->getStyle());
+            $copy->mark((string) $block->getAnchor(), $block->isWindowed());
+            $copy->place($block->getPosition());
+            $this->em->persist($copy);
+            $copies[(int) $block->getId()] = $copy;
+        }
+        $this->em->flush();
+        $numbers = array_map(static fn (PageBlock $copy): int => (int) $copy->getId(), $copies);
+        foreach ($copies as $copy) {
+            $copy->fill(Anchor::renumbered($copy->getValues(), $numbers));
+        }
     }
 
     /**
@@ -82,15 +128,15 @@ final readonly class PageForm
      *
      * @return list<Page>
      */
-    public function append(array $pages): array
+    public function append(array $pages, ?string $zone = null): array
     {
-        $count = $this->pages->count();
+        $count = $this->pages->count(['zone' => (string) $zone]);
         $added = [];
         foreach ($pages as [$title, $path]) {
-            $page = new Page($title, $path);
+            $page = new Page($title, $path, $zone);
             $page->place(++$count);
             $this->em->persist($page);
-            $this->release($path);
+            $this->release($path, $zone);
             $added[] = $page;
         }
 
@@ -102,11 +148,11 @@ final readonly class PageForm
      *
      * @return list<string>
      */
-    public function taken(array $paths): array
+    public function taken(array $paths, ?string $zone): array
     {
-        $held = array_map(static fn (Page $page): string => $page->getPath(), $this->pages->holding($paths));
+        $held = array_map(static fn (Page $page): string => $page->getPath(), $this->pages->holding($paths, $zone));
 
-        return array_values(array_filter($paths, fn (string $path): bool => \in_array($path, $held, true) || $this->routed($path)));
+        return array_values(array_filter($paths, fn (string $path): bool => \in_array($path, $held, true) || $this->routed($path, $zone)));
     }
 
     /**
@@ -171,7 +217,7 @@ final readonly class PageForm
     public function change(Page $page, array $input): array
     {
         $title = $this->title($input[self::TITLE] ?? '');
-        $path = $this->path($input[self::PATH] ?? '', $page);
+        $path = $this->path($input[self::PATH] ?? '', $page, $page->getZone());
         $former = $path instanceof Refusal ? [] : $this->former($input[self::FORMER] ?? '', $page, $path);
         $description = trim($input[self::DESCRIPTION] ?? '');
         $unknown = $this->values->refusal($description, t('pages.field.description'));
@@ -185,7 +231,7 @@ final readonly class PageForm
 
         if ($path !== $page->getPath()) {
             $former = array_values(array_unique([...$former, $page->getPath()]));
-            $this->release($path);
+            $this->release($path, $page->getZone());
         }
         $this->keep($page, $former);
         $page->edit(
@@ -237,9 +283,9 @@ final readonly class PageForm
     }
 
     /** @param list<int> $moved */
-    public function arrange(array $moved): void
+    public function arrange(array $moved, ?string $zone): void
     {
-        Order::place($this->pages->ordered(), $moved);
+        Order::place($this->pages->ordered($zone), $moved);
         $this->em->flush();
     }
 
@@ -253,19 +299,19 @@ final readonly class PageForm
         return array_filter($fields, static fn (string|Refusal|null $field): bool => $field instanceof Refusal);
     }
 
-    private function path(string $input, ?Page $page): string|Refusal
+    private function path(string $input, ?Page $page, ?string $zone): string|Refusal
     {
         $path = Page::parse($input);
         if (null === $path) {
             return new Refusal(t('pages.refusal.path'));
         }
 
-        $holder = $this->pages->findOneBy(['path' => $path]);
+        $holder = $this->pages->holding([$path], $zone)[0] ?? null;
         if (null !== $holder && $holder !== $page) {
             return new Refusal(t('pages.refusal.path_page', ['path' => $path, 'title' => $holder->getTitle()]));
         }
 
-        return $this->routed($path) ? new Refusal(t('pages.refusal.path_route', ['path' => $path])) : $path;
+        return $this->routed($path, $zone) ? new Refusal(t('pages.refusal.path_route', ['path' => $path])) : $path;
     }
 
     /** @return list<string>|Refusal */
@@ -283,18 +329,19 @@ final readonly class PageForm
             }
         }
         $former = array_values($former);
+        $zone = $page->getZone();
 
-        foreach ($this->pages->holding($former) as $holder) {
+        foreach ($this->pages->holding($former, $zone) as $holder) {
             if ($holder !== $page) {
                 return new Refusal(t('pages.refusal.path_page', ['path' => $holder->getPath(), 'title' => $holder->getTitle()]));
             }
         }
-        foreach ($this->paths->held($former) as $held) {
+        foreach ($this->paths->held($former, $zone) as $held) {
             if ($held->getPage() !== $page) {
                 return new Refusal(t('pages.refusal.path_former', ['path' => $held->getPath(), 'title' => $held->getPage()->getTitle()]));
             }
         }
-        $routed = array_find($former, $this->routed(...));
+        $routed = array_find($former, fn (string $path): bool => $this->routed($path, $zone));
 
         return null === $routed ? $former : new Refusal(t('pages.refusal.path_route', ['path' => $routed]));
     }
@@ -314,27 +361,25 @@ final readonly class PageForm
         }
     }
 
-    private function release(string $path): void
+    private function release(string $path, ?string $zone): void
     {
-        foreach ($this->paths->held([$path]) as $former) {
+        foreach ($this->paths->held([$path], $zone) as $former) {
             $this->em->remove($former);
         }
     }
 
-    private function routed(string $path): bool
+    private function routed(string $path, ?string $zone): bool
     {
-        if (Page::ROOT === $path) {
-            return false;
-        }
-
-        $own = $this->router->getContext();
-        $site = $this->hosts->target(Hosts::SITE, $own) ?? clone $own;
-        try {
-            return PageController::PAGE !== Hosts::match($this->router, $site->setMethod(Request::METHOD_GET), $path)['_route'];
-        } catch (ResourceNotFoundException) {
-            return false;
-        } catch (MethodNotAllowedException) {
-            return true;
-        }
+        return Page::ROOT !== $path && $this->zones->within($zone, function () use ($path): bool {
+            $own = $this->router->getContext();
+            $site = $this->hosts->target(Hosts::SITE, $own) ?? clone $own;
+            try {
+                return PageController::PAGE !== Hosts::match($this->router, $site->setMethod(Request::METHOD_GET), $path)['_route'];
+            } catch (ResourceNotFoundException) {
+                return false;
+            } catch (MethodNotAllowedException) {
+                return true;
+            }
+        });
     }
 }

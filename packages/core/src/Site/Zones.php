@@ -45,10 +45,14 @@ final readonly class Zones
 
         $own = clone $this->context;
         $this->move($address);
+        if (!$own->hasParameter(Hosts::SERVED)) {
+            $this->context->setParameter(Hosts::SERVED, $own->getHost());
+        }
         try {
             return $callback();
         } finally {
             $this->move($own);
+            $this->context->setParameters($own->getParameters());
         }
     }
 

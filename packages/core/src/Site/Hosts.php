@@ -19,6 +19,7 @@ final readonly class Hosts
     public const SHARED = 'shared';
     public const ADMIN = 'admin';
     public const PARAMETER = '_hosts';
+    public const SERVED = '_served_host';
     public const ZONE = 16;
 
     private const ADMIN_PATH = '#^/admin(/|$)#';
@@ -160,9 +161,14 @@ final readonly class Hosts
 
     public function root(RequestContext $current): string
     {
-        $site = $this->target(self::SITE, $current);
+        $site = $this->target(self::SITE, $current) ?? (self::away($current) ? $current : null);
 
         return null === $site ? $current->getBaseUrl().'/' : self::url($site, '/');
+    }
+
+    public static function away(RequestContext $context): bool
+    {
+        return !\in_array($context->getParameter(self::SERVED), [null, $context->getHost()], true);
     }
 
     /** @return array<string, mixed> */

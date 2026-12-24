@@ -1,5 +1,7 @@
 {% include '@Theme/_tabs.html.twig' with {tabs: [
-    {label: 'pages.tab.pages', href: path('admin_pages'), active: app.current_route == 'admin_pages'},
-    {label: 'pages.tab.menu', href: path('admin_pages_menu'), active: app.current_route == 'admin_pages_menu'},
-    {label: 'pages.tab.seo', href: path('admin_pages_seo'), active: app.current_route == 'admin_pages_seo'},
+    {label: 'pages.tab.pages', href: path('admin_pages', zone_query()), active: app.current_route == 'admin_pages'},
+    {label: 'pages.tab.menu', href: path('admin_pages_menu', zone_query()), active: app.current_route == 'admin_pages_menu'},
+    {label: 'pages.tab.seo', href: path('admin_pages_seo', zone_query()), active: app.current_route == 'admin_pages_seo'},
 ]} only %}
+{% set zones = zone_tabs(app.current_route) %}
+{% if zones %}{% include '@Theme/_tabs.html.twig' with {tabs: zones} only %}{% endif %}

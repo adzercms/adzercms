@@ -55,6 +55,18 @@ final class ZonesTest extends SchemaTestCase
         self::assertResponseRedirects(self::CABINET.'/admin/vault/7?part=2', 301);
     }
 
+    #[Group('ACMS-CORE-1333')]
+    public function testLinkBuiltForAnotherZoneIsItsWholeAddress(): void
+    {
+        $zones = self::service(Zones::class);
+        $urls = self::service(UrlGeneratorInterface::class);
+        $links = static fn (): array => [$urls->generate('fixture_vault', ['id' => 7]), $urls->generate(Indexing::ROBOTS)];
+
+        self::assertSame([self::ZONE.'/vault/7', '/robots.txt'], $zones->within('en', $links));
+        self::assertSame(['/vault/7', '/robots.txt'], $zones->within('en', static fn (): array => $zones->within(null, $links)));
+        self::assertSame(['/vault/7', '/robots.txt'], $links());
+    }
+
     #[Group('ACMS-CORE-1316')]
     #[Group('ACMS-CORE-1317')]
     public function testMessageLinksTheZoneWhereItsUserRegistered(): void

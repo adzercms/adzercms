@@ -28,8 +28,10 @@ class PagePathRepository extends ServiceEntityRepository
      *
      * @return list<PagePath>
      */
-    public function held(array $paths): array
+    public function held(array $paths, ?string $zone): array
     {
-        return [] === $paths ? [] : $this->createQueryBuilder('f')->addSelect('p')->innerJoin('f.page', 'p')->where('f.path IN (:paths)')->setParameter('paths', $paths)->getQuery()->getResult();
+        return [] === $paths ? [] : $this->createQueryBuilder('f')->addSelect('p')->innerJoin('f.page', 'p')
+            ->where('f.zone = :zone')->andWhere('f.path IN (:paths)')->setParameter('zone', (string) $zone)->setParameter('paths', $paths)
+            ->getQuery()->getResult();
     }
 }

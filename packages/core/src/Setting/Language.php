@@ -90,6 +90,18 @@ final class Language implements Owner
         return null === $user ? $callback() : $this->switcher->runWithLocale($this->of($user), $callback);
     }
 
+    /**
+     * @template T
+     *
+     * @param callable(): T $callback
+     *
+     * @return T
+     */
+    public function within(?string $zone, callable $callback): mixed
+    {
+        return $this->zones->within($zone, fn (): mixed => $this->switcher->runWithLocale($this->instance(), $callback));
+    }
+
     #[AsEventListener(event: KernelEvents::REQUEST, priority: 7)]
     public function onRequest(RequestEvent $event): void
     {

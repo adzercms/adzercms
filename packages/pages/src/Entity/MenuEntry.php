@@ -13,9 +13,11 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: MenuEntryRepository::class)]
 #[ORM\Table(name: 'page_menu')]
 #[ORM\UniqueConstraint(name: 'uniq_page_menu_page', columns: ['page_id'])]
-#[ORM\UniqueConstraint(name: 'uniq_page_menu_section', columns: ['section'])]
+#[ORM\UniqueConstraint(name: 'uniq_page_menu_section', columns: ['zone', 'section'])]
 class MenuEntry implements Placed
 {
+    use Zoned;
+
     public const ADDRESS = 2048;
 
     #[ORM\Id]
@@ -42,23 +44,24 @@ class MenuEntry implements Placed
     #[ORM\Column(length: MenuIcon::LENGTH, nullable: true, enumType: MenuIcon::class)]
     private ?MenuIcon $icon = null;
 
-    private function __construct()
+    private function __construct(?string $zone)
     {
+        $this->zone = (string) $zone;
     }
 
     public static function ofPage(Page $page): self
     {
-        return (new self())->toPage($page);
+        return (new self($page->getZone()))->toPage($page);
     }
 
-    public static function ofSection(string $route, ?string $label = null): self
+    public static function ofSection(string $route, ?string $label = null, ?string $zone = null): self
     {
-        return (new self())->toSection($route, $label);
+        return (new self($zone))->toSection($route, $label);
     }
 
-    public static function ofLink(string $label, string $address): self
+    public static function ofLink(string $label, string $address, ?string $zone = null): self
     {
-        return (new self())->toLink($label, $address);
+        return (new self($zone))->toLink($label, $address);
     }
 
     public function toPage(Page $page): self

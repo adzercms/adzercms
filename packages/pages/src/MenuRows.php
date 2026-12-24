@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Pages;
 
+use AdzerCMS\Core\Site\Zones;
+use AdzerCMS\Core\Site\ZoneTabs;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\Order;
 use AdzerCMS\Core\Ui\SiteNav;
@@ -22,20 +24,21 @@ final readonly class MenuRows
         private PageMenu $menu,
         private SiteNav $nav,
         private Site $site,
+        private Zones $zones,
     ) {
     }
 
     /** @return array<string, mixed> */
-    public function listing(Request $request): array
+    public function listing(Request $request, ?string $zone): array
     {
-        $placed = $this->menu->placed($this->nav->sections());
+        $placed = $this->zones->within($zone, fn (): array => $this->menu->placed($this->nav->sections()));
         $own = null !== ($placed[0]['entry'] ?? null);
         $table = Table::of($request, MenuController::LIST, [
             Column::plain(MenuForm::LABEL, t('pages.menu.label')),
             Column::plain(MenuForm::ADDRESS, t('pages.menu.address')),
             Column::plain('shown', t('pages.menu.shown')),
             Column::plain('actions'),
-        ], MenuForm::LABEL, t('pages.menu.empty'), order: Order::of(MenuController::ORDER, 'm.position', 'm.id'));
+        ], MenuForm::LABEL, t('pages.menu.empty'), sticky: [ZoneTabs::PARAMETER => $zone], order: Order::of(MenuController::ORDER, 'm.position', 'm.id'));
 
         $rows = array_map(function (array $item): array {
             ['entry' => $entry, 'links' => $links] = $item;

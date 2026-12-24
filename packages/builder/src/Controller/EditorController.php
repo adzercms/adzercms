@@ -167,9 +167,11 @@ abstract class EditorController extends AbstractController
             SiteNav::replace($request, $menu);
         }
 
-        $view = $document->view();
+        return $document->show(function () use ($document): Response {
+            $view = $document->view();
 
-        return $this->render('@Builder/frame.html.twig', ['view' => ['heading' => $view['title'], 'fonts' => Font::names(), 'heads' => Blocks::heads($this->types->all())] + $view]);
+            return $this->render('@Builder/frame.html.twig', ['view' => ['heading' => $view['title'], 'fonts' => Font::names(), 'heads' => Blocks::heads($this->types->all())] + $view]);
+        });
     }
 
     #[Route('/types/{type}', name: self::TYPE, methods: ['POST'])]
@@ -207,7 +209,7 @@ abstract class EditorController extends AbstractController
     #[Route('/previews', name: self::PREVIEWS, methods: ['GET'])]
     public function previews(Document $document, Previews $previews): JsonResponse
     {
-        return $this->json($previews->of($document));
+        return $this->json($document->show(static fn (): array => $previews->of($document)));
     }
 
     #[Route('/saved', name: self::KEEP, methods: ['POST'])]
@@ -240,8 +242,12 @@ abstract class EditorController extends AbstractController
     /** @param array<string, string> $values */
     private function drawn(Document $document, Block $type, array $values, Request $request): JsonResponse
     {
-        $view = $this->site->block($type, $values, self::DRAWN, $request->request->getBoolean(self::FIRST), $document->album(), true);
-        $response = $this->json([PageDocument::VALUES => $values, 'anchor' => self::DRAWN, 'html' => $this->renderView($view['template'], $view)]);
+        $html = $document->show(function () use ($document, $type, $values, $request): string {
+            $view = $this->site->block($type, $values, self::DRAWN, $request->request->getBoolean(self::FIRST), $document->album(), true);
+
+            return $this->renderView($view['template'], $view);
+        });
+        $response = $this->json([PageDocument::VALUES => $values, 'anchor' => self::DRAWN, 'html' => $html]);
         $response->headers->set('HX-Reswap', 'none');
 
         return $response;

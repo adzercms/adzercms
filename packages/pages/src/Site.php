@@ -9,6 +9,7 @@ use AdzerCMS\Contracts\Setting\Type;
 use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Core\Seo\Breadcrumbs;
 use AdzerCMS\Core\Setting\Values;
+use AdzerCMS\Core\Site\Zones;
 use AdzerCMS\Core\Text\FieldText;
 use AdzerCMS\Core\Text\TextValues;
 use AdzerCMS\Pages\Controller\PageController;
@@ -32,6 +33,7 @@ final readonly class Site
         private Pictures $pictures,
         private Breadcrumbs $breadcrumbs,
         private TextValues $values,
+        private Zones $zones,
     ) {
     }
 
@@ -109,7 +111,7 @@ final readonly class Site
             return [];
         }
         $root = Page::ROOT.explode('/', substr($page->getPath(), 1), 2)[0];
-        $section = $this->pages->section($root);
+        $section = $this->pages->section($root, $page->getZone());
         $paths = array_map(static fn (Page $one): string => $one->getPath(), $section);
         if (\count($section) < 2 || !\in_array($root, $paths, true) || !\in_array($page, $section, true)) {
             return [];
@@ -160,7 +162,7 @@ final readonly class Site
 
     public function title(Page $page): string
     {
-        return $this->values->fill($page->getTitle());
+        return $this->zones->within($page->getZone(), fn (): string => $this->values->fill($page->getTitle()));
     }
 
     public function label(Page $page): string
@@ -170,8 +172,8 @@ final readonly class Site
 
     public function url(Page $page, int $reference = UrlGeneratorInterface::ABSOLUTE_URL): string
     {
-        return Page::ROOT === $page->getPath()
+        return $this->zones->within($page->getZone(), fn (): string => Page::ROOT === $page->getPath()
             ? $this->urls->generate(PageController::ROOT, [], $reference)
-            : $this->urls->generate(PageController::PAGE, ['path' => substr($page->getPath(), 1)], $reference);
+            : $this->urls->generate(PageController::PAGE, ['path' => substr($page->getPath(), 1)], $reference));
     }
 }

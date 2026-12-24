@@ -3,7 +3,7 @@
 
 <div class="modal-body">
     {{ refusal.stale(refusals) }}
-    <form hx-post="{{ path('admin_pages_head', {route: page.route, of: page.parameters}) }}" hx-target="#record">
+    <form hx-post="{{ path('admin_pages_head', {route: page.route, of: page.parameters}|merge(zone_query())) }}" hx-target="#record">
         {{ csrf_field() }}{{ back_field() }}{{ opened_field(stored) }}
         <div class="fields">
             <label class="field-wide">{{ 'pages.field.title'|trans }}

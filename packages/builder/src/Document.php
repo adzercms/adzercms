@@ -51,6 +51,15 @@ interface Document
     /** @return Sheet */
     public function view(): array;
 
+    /**
+     * @template T
+     *
+     * @param callable(): T $render
+     *
+     * @return T
+     */
+    public function show(callable $render): mixed;
+
     /** @return list<SiteLink>|null */
     public function menu(): ?array;
 

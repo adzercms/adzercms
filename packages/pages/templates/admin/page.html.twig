@@ -4,7 +4,7 @@
 
 {% block title %}{{ title }}{% endblock %}
 
-{% block heading %}<span class="record-title">{{ title }}</span>{% endblock %}
+{% block heading %}<span class="record-title">{{ title }}</span>{% if zone %} {{ badge(zone) }}{% endif %}{% endblock %}
 
 {% block actions %}
     <a class="button secondary" href="{{ open }}" target="_blank" rel="noopener">{{ 'pages.open'|trans }}</a>
@@ -12,7 +12,7 @@
     <form method="post" action="{{ path('admin_page_drop', {id: page.id}) }}" data-confirm="{{ 'pages.page.drop_confirm'|trans({title: title}) }}">
         {{ csrf_field() }}<button type="submit" class="danger">{{ 'pages.page.drop'|trans }}</button>
     </form>
-    <a class="button secondary" href="{{ path('admin_pages') }}">{{ 'core.action.to_list'|trans }}</a>
+    <a class="button secondary" href="{{ path('admin_pages', zone_query(page.zone)) }}">{{ 'core.action.to_list'|trans }}</a>
 {% endblock %}
 
 {% block page %}
