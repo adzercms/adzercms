@@ -8,8 +8,9 @@
 {{ 'support.notice.reply.where'|trans }} {{ url('support_ticket', {id: number}) }}
 {% endblock %}
 
+{% block title %}{{ 'support.notice.reply.title'|trans }}{% endblock %}
+
 {% block content %}
-<h2>{{ 'support.notice.reply.title'|trans }}</h2>
 <p>{{ 'support.notice.reply.body'|trans({id: number, subject: subject}) }}</p>
 {{ mail.button(url('support_ticket', {id: number}), 'support.notice.reply.action'|trans) }}
 {% endblock %}

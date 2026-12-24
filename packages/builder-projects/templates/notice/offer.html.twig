@@ -8,8 +8,9 @@
 {{ 'builderprojects.projects.menu'|trans }}: {{ url('builder_projects') }}
 {% endblock %}
 
+{% block title %}{{ 'builderprojects.event.offer'|trans }}{% endblock %}
+
 {% block content %}
-<h2>{{ 'builderprojects.event.offer'|trans }}</h2>
 <p>{{ 'builderprojects.notice.offer.body'|trans({name: name, sender: sender, expires: expires}) }}</p>
 {{ mail.button(url('builder_projects'), 'builderprojects.projects.menu'|trans) }}
 {% endblock %}

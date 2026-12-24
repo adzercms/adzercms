@@ -236,19 +236,14 @@ final readonly class Orders
             $this->notifier->each($this->users->admins(), ShopEvent::NewOrder, $context, $item, window: $order->getArrived());
         }
 
-        $email = $order->getEmail();
-        if (null === $email) {
-            return;
-        }
         $event = match (true) {
             OrderStatus::Cancelled === $order->getStatus() => ShopEvent::OrderCancelled,
             $order->isPaid() => ShopEvent::OrderPaid,
             default => ShopEvent::OrderTaken,
         };
-        $buyer = $order->getBuyer();
         $this->switcher->runWithLocale(
-            null === $buyer ? $this->language->instance() : $this->language->of($buyer),
-            fn () => $this->notifier->mail($email, $event, $context, $item.($order->isRefunded() ? ' refunded' : ''), $order->getArrived()),
+            $this->language->instance(),
+            fn () => $this->notifier->mail($order->getEmail(), $event, $context, $item.($order->isRefunded() ? ' refunded' : ''), $order->getArrived(), $order->getBuyer()),
         );
     }
 

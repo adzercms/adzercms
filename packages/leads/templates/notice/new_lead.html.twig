@@ -19,8 +19,9 @@
 {{ url('admin_lead', {id: lead.id}) }}
 {% endblock %}
 
+{% block title %}{{ 'leads.notice.title'|trans({number: lead.id}) }}{% endblock %}
+
 {% block content %}
-<h2>{{ 'leads.notice.title'|trans({number: lead.id}) }}</h2>
 <p class="message">{{ block('fields')|trim }}</p>
 {{ mail.button(url('admin_lead', {id: lead.id}), 'leads.notice.action'|trans) }}
 {% endblock %}

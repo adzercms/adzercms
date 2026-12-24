@@ -1,10 +1,16 @@
 {% set login = login(user) %}
 {% set name = [user.firstName, user.lastName]|filter(part => part)|join(' ') %}
+{% set notices = cabinet('notices') %}
+{% set unread = notices ? unread_notices(user) : 0 %}
 <details class="menu account{{ class|default('') ? ' ' ~ class }}">
-    <summary aria-label="{{ login }}">{% include '@Theme/_avatar.html.twig' with {user: user, name: login, embedded: true} only %}</summary>
+    <summary aria-label="{{ login }}">
+        {% include '@Theme/_avatar.html.twig' with {user: user, name: login, embedded: true} only %}
+        {% if notices %}<span class="account-count" id="live-notices" data-live{{ unread ? '' : ' hidden' }}>{{ unread > 99 ? '99+' : unread }}</span>{% endif %}
+    </summary>
     <nav>
         <div class="account-head">{% if name %}<strong>{{ name }}</strong>{% endif %}<span>{{ login }}</span></div>
         {% if cabinet('home') %}<a href="{{ cabinet('home') }}">{{ 'theme.site.cabinet'|trans }}</a>{% endif %}
+        {% if notices %}<a href="{{ notices }}" id="live-notices-menu" data-live>{{ 'theme.notices'|trans }}{% if unread %} <span class="badge badge-warning">{{ unread }}</span>{% endif %}</a>{% endif %}
         {% if cabinet('profile') %}<a href="{{ cabinet('profile') }}">{{ 'theme.profile'|trans }}</a>{% endif %}
         {% if not embedded() %}<a href="{{ logout_path() }}">{{ 'theme.logout'|trans }}</a>{% endif %}
     </nav>

@@ -326,14 +326,13 @@ self::Sheet => '@Hours/notice/sheet',
 ```twig
 {% extends '@Core/notice/_layout.html.twig' %}
 
-{% block subject %}{{ brand.title }}: {{ 'hours.event.sheet'|trans }}{% endblock %}
+{% block title %}{{ 'hours.event.sheet'|trans }}{% endblock %}
 
 {% block text %}
 {{ 'hours.sheet.attached'|trans }}
 {% endblock %}
 
-{% block content %}
-<h2>{{ 'hours.event.sheet'|trans }}</h2>
+{% block letter %}
 <p>{{ 'hours.sheet.attached'|trans }}</p>
 {% endblock %}
 ```

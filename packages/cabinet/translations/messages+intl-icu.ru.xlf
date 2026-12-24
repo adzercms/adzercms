@@ -397,10 +397,58 @@
         <target>Выход</target>
       </segment>
     </unit>
+    <unit id="cabinet.menu.notices">
+      <segment>
+        <source>cabinet.menu.notices</source>
+        <target>Уведомления</target>
+      </segment>
+    </unit>
     <unit id="cabinet.menu.profile">
       <segment>
         <source>cabinet.menu.profile</source>
         <target>Профиль</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.notice.all">
+      <segment>
+        <source>cabinet.notice.all</source>
+        <target>Все</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.notice.at">
+      <segment>
+        <source>cabinet.notice.at</source>
+        <target>Когда</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.notice.none">
+      <segment>
+        <source>cabinet.notice.none</source>
+        <target>Уведомлений пока нет</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.notice.none_unread">
+      <segment>
+        <source>cabinet.notice.none_unread</source>
+        <target>Непрочитанных уведомлений нет</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.notice.read_all">
+      <segment>
+        <source>cabinet.notice.read_all</source>
+        <target>Отметить все прочитанными</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.notice.title">
+      <segment>
+        <source>cabinet.notice.title</source>
+        <target>Уведомление</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.notice.unread">
+      <segment>
+        <source>cabinet.notice.unread</source>
+        <target>Непрочитанные</target>
       </segment>
     </unit>
     <unit id="cabinet.notices.bot_code">

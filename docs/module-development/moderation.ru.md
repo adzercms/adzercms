@@ -528,7 +528,7 @@ return match ($this) {
 {% extends '@Core/notice/_layout.html.twig' %}
 {% import '@Core/notice/_macros.html.twig' as mail %}
 
-{% block subject %}{{ brand.title }}: {{ 'hours.event.decision'|trans }}{% endblock %}
+{% block title %}{{ 'hours.review.decided'|trans({decision: decision}) }}{% endblock %}
 
 {% block text %}
 {{ 'hours.review.decided'|trans({decision: decision}) }}
@@ -537,7 +537,6 @@ return match ($this) {
 {% endblock %}
 
 {% block content %}
-<h2>{{ 'hours.review.decided'|trans({decision: decision}) }}</h2>
 {% if reason %}<p class="message">{{ reason }}</p>{% endif %}
 {{ mail.button(url('hours_review'), 'hours.review.open'|trans) }}
 {% endblock %}
@@ -555,7 +554,7 @@ return match ($this) {
 {% extends '@Core/notice/_layout.html.twig' %}
 {% import '@Core/notice/_macros.html.twig' as mail %}
 
-{% block subject %}{{ brand.title }}: {{ 'hours.event.new_review'|trans }}{% endblock %}
+{% block title %}{{ 'hours.event.new_review'|trans }}{% endblock %}
 
 {% block text %}
 {{ review.text }}
@@ -563,7 +562,6 @@ return match ($this) {
 {% endblock %}
 
 {% block content %}
-<h2>{{ 'hours.event.new_review'|trans }}</h2>
 <p class="message">{{ review.text }}</p>
 {{ mail.button(url('hours_admin_reviews'), 'hours.review.open'|trans) }}
 {% endblock %}

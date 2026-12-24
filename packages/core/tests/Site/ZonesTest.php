@@ -9,7 +9,9 @@ use AdzerCMS\Contracts\Setting\Type;
 use AdzerCMS\Core\Account\Registration;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Notice\CoreEvent;
+use AdzerCMS\Core\Notice\MailChannel;
 use AdzerCMS\Core\Notice\Notifier;
+use AdzerCMS\Core\Notice\QuietHours;
 use AdzerCMS\Core\Seo\Indexing;
 use AdzerCMS\Core\Setting\Brand;
 use AdzerCMS\Core\Setting\Language;
@@ -143,5 +145,24 @@ final class ZonesTest extends SchemaTestCase
         $this->expectException(\LogicException::class);
 
         Hosts::addresses($zones);
+    }
+
+    #[Group('ACMS-CORE-1323')]
+    public function testDeferredMessageGoesFromTheSenderOfItsZone(): void
+    {
+        $clock = self::mockTime('2026-10-16 23:30:00');
+        $this->configure(self::MAIL + [
+            QuietHours::FROM => '22:00',
+            QuietHours::TO => '07:00',
+            Field::key(MailChannel::SENDER, 'en') => 'robot@en.example.org',
+            Field::key(Brand::TITLE, 'en') => 'Bridge',
+        ]);
+        self::service(Zones::class)->within('en', static fn () => self::service(Notifier::class)->mail('guest@example.org', CoreEvent::Message, ['subject' => 'Backup', 'text' => 'Backup is done']));
+        $this->em->clear();
+        $clock->sleep(8 * 3600);
+
+        self::assertSame('notices sent: 1, failed: 0', $this->notices());
+        [$from] = $this->letter()->getFrom();
+        self::assertSame(['robot@en.example.org', 'Bridge'], [$from->getAddress(), $from->getName()]);
     }
 }

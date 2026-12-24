@@ -5,7 +5,12 @@
 
 {% block text %}{{ body }}{% endblock %}
 
+{% block title %}{{ 'mailing.notice.title'|trans({brand: brand.title}) }}{% endblock %}
+
 {% block content %}
 <p class="message">{{ body }}</p>
+{% endblock %}
+
+{% block letter %}
 {% if cabinet('home', absolute: true) %}{{ mail.button(cabinet('home', absolute: true), 'mailing.notice.cabinet'|trans) }}{% endif %}
 {% endblock %}

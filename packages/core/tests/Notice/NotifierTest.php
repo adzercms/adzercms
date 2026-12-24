@@ -20,6 +20,7 @@ use AdzerCMS\Core\Notice\Notifier;
 use AdzerCMS\Core\Notice\QuietHours;
 use AdzerCMS\Core\Notice\Secret;
 use AdzerCMS\Core\Notice\Status;
+use AdzerCMS\Core\Repository\CabinetNoticeRepository;
 use AdzerCMS\Core\Repository\NoticeRepository;
 use AdzerCMS\Core\Setting\Brand;
 use AdzerCMS\Core\Setting\Toggle;
@@ -550,7 +551,7 @@ final class NotifierTest extends SchemaTestCase
         $sweep = self::command('adzercms:sweep');
 
         self::assertSame(Command::SUCCESS, $sweep->execute([]));
-        self::assertStringContainsString('notices removed: 0', $sweep->getDisplay());
+        self::assertStringContainsString('notices removed: 1', $sweep->getDisplay(), 'the account does not keep the old one');
         self::assertSame([Status::Deferred], array_map(static fn (Notice $notice): Status => $notice->getStatus(), $this->journal($user)));
     }
 
@@ -567,8 +568,9 @@ final class NotifierTest extends SchemaTestCase
         $sweep = self::command('adzercms:sweep');
 
         self::assertSame(Command::SUCCESS, $sweep->execute([]));
-        self::assertStringContainsString('notices removed: 1', $sweep->getDisplay());
+        self::assertStringContainsString('notices removed: 2', $sweep->getDisplay());
         self::assertSame(['Fresh backup is done'], array_map(static fn (Notice $notice): string => $notice->getBody(), $this->journal($user)));
+        self::assertSame(1, self::service(CabinetNoticeRepository::class)->count(['user' => $user]), 'the old one leaves the account too');
     }
 
     #[Group('ACMS-CORE-0052')]

@@ -1,0 +1,19 @@
+{% extends '@Theme/panel.html.twig' %}
+
+{% block title %}{{ 'cabinet.menu.notices'|trans }}{% endblock %}
+
+{% block actions %}
+    <form method="post" action="{{ path('cabinet_notices_read_all') }}" id="live-notices-read" data-live{{ counts.unread ? '' : ' hidden' }}>
+        {{ csrf_field() }}
+        <button class="secondary">{{ 'cabinet.notice.read_all'|trans }}</button>
+    </form>
+{% endblock %}
+
+{% block page %}
+{% include '@Theme/_tabs.html.twig' with {id: 'live-notices-tabs', tabs: [
+    {label: 'cabinet.notice.unread', count: counts.unread, href: path('cabinet_notices'), active: not all},
+    {label: 'cabinet.notice.all', count: counts.all, href: path('cabinet_notices', {tab: 'all'}), active: all},
+]} only %}
+
+{% include '@Cabinet/cabinet/_notices.html.twig' %}
+{% endblock %}

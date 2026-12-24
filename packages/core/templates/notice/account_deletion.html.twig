@@ -9,8 +9,9 @@
 {{ 'core.notice.account_deletion.note'|trans }}
 {% endblock %}
 
+{% block title %}{{ 'core.notice.account_deletion.title'|trans }}{% endblock %}
+
 {% block content %}
-<h2>{{ 'core.notice.account_deletion.title'|trans }}</h2>
 <p>{{ 'core.notice.account_deletion.body'|trans({brand: brand.title, login: login(user)}) }}</p>
 {{ mail.link(url, 'core.notice.account_deletion.action'|trans, minutes) }}
 <p class="note">{{ 'core.notice.account_deletion.note'|trans }}</p>

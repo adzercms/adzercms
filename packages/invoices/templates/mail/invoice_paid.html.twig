@@ -9,9 +9,13 @@
 {% endif %}
 {% endblock %}
 
+{% block title %}{{ 'invoices.mail.paid.title'|trans }}{% endblock %}
+
 {% block content %}
-<h2>{{ 'invoices.mail.paid.title'|trans }}</h2>
 <p>{{ 'invoices.mail.paid.text'|trans({number: invoice.number, amount: invoice.amount|precise}) }}</p>
 {% if invoice.actNumber %}<p>{{ 'invoices.mail.paid.act'|trans({act: invoice.actNumber}) }}</p>{% endif %}
+{% endblock %}
+
+{% block letter %}
 {% if cabinet('home', absolute: true) %}{{ mail.button(cabinet('home', absolute: true), 'invoices.mail.cabinet'|trans) }}{% endif %}
 {% endblock %}

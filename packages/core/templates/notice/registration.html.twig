@@ -9,8 +9,9 @@
 {{ 'core.notice.registration.note'|trans }}
 {% endblock %}
 
+{% block title %}{{ 'core.notice.registration.title'|trans }}{% endblock %}
+
 {% block content %}
-<h2>{{ 'core.notice.registration.title'|trans }}</h2>
 <p>{{ 'core.notice.registration.body'|trans({brand: brand.title}) }}</p>
 {{ mail.link(url, 'core.notice.registration.action'|trans, minutes) }}
 <p class="note">{{ 'core.notice.registration.note'|trans }}</p>

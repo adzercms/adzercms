@@ -7,6 +7,7 @@ namespace AdzerCMS\Core\Notice;
 use AdzerCMS\Contracts\Notice\Event;
 use AdzerCMS\Core\Account\AdvertisingConsent;
 use AdzerCMS\Core\Account\ContactKind;
+use AdzerCMS\Core\Entity\CabinetNotice;
 use AdzerCMS\Core\Entity\Notice;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Repository\NoticeRepository;
@@ -21,6 +22,7 @@ use function Symfony\Component\Clock\now;
 final class Notifier
 {
     private const HIDDEN = '••••••';
+    private const CABINET = '@Core/notice/_cabinet.html.twig';
 
     public function __construct(
         private readonly Channels $channels,
@@ -32,6 +34,7 @@ final class Notifier
         private readonly TextPlaces $places,
         private readonly AdvertisingConsent $advertising,
         private readonly Zones $zones,
+        private readonly Inbox $inbox,
     ) {
     }
 
@@ -52,12 +55,6 @@ final class Notifier
         return $this->reach($user, $reaching, $event, $context, self::idempotency($event, (string) $user->getId(), $item, $window), $event->awaited(), $attachments);
     }
 
-    /** @param array<string, mixed> $context */
-    public function via(User $user, Channel $channel, Event $event, array $context = [], ?string $item = null): ?Notice
-    {
-        return $this->reach($user, $this->channels->reaching($user, $channel), $event, $context, self::idempotency($event, (string) $user->getId(), $item, null), $event->awaited());
-    }
-
     /**
      * @param list<User>           $users
      * @param array<string, mixed> $context
@@ -69,7 +66,7 @@ final class Notifier
         $notices = [];
         $unsubscribes = $this->unsubscribes($event, $users);
         foreach ($this->channels->reachingEach($users, $only) as $at => $reaching) {
-            $notice = $this->reach($users[$at], $this->past($besides, $reaching), $event, $context, self::idempotency($event, (string) $users[$at]->getId(), $item, $window), $event->awaited(), unsubscribes: $unsubscribes);
+            $notice = $this->reach($users[$at], $this->past($besides, $reaching), $event, $context, self::idempotency($event, (string) $users[$at]->getId(), $item, $window), $event->awaited(), unsubscribes: $unsubscribes, recorded: null === $only);
             if (null !== $notice) {
                 $notices[] = $notice;
             }
@@ -88,17 +85,18 @@ final class Notifier
     {
         $kind = ContactKind::of($contact);
 
-        return $this->reach($user, $this->toward($kind, $kind->normalize($contact)), $event, $context, null, true);
+        return $this->reach($user, $this->toward($kind, $kind->normalize($contact)), $event, $context, null, true, recorded: false);
     }
 
     /** @param array<string, mixed> $context */
-    public function mail(string $address, Event $event, array $context = [], ?string $item = null, ?\DateTimeImmutable $window = null): ?Notice
+    public function mail(?string $address, Event $event, array $context = [], ?string $item = null, ?\DateTimeImmutable $window = null, ?User $user = null): ?Notice
     {
-        $address = ContactKind::Email->normalize($address);
+        $address = null === $address ? null : ContactKind::Email->normalize($address);
+        $addressee = $address ?? $user?->getId();
 
-        return null === $address
+        return null === $addressee
             ? null
-            : $this->reach(null, $this->toward(ContactKind::Email, $address), $event, $context, self::idempotency($event, $address, $item, $window), $event->awaited());
+            : $this->reach($user, $this->toward(ContactKind::Email, $address), $event, $context, self::idempotency($event, (string) $addressee, $item, $window), $event->awaited());
     }
 
     public function reachable(ContactKind $kind): bool
@@ -163,9 +161,19 @@ final class Notifier
      * @param list<Attachment>             $attachments
      * @param array<int, string>|null      $unsubscribes
      */
-    private function reach(?User $user, array $reaching, Event $event, array $context, ?string $idempotency, bool $awaited, array $attachments = [], ?array $unsubscribes = null): ?Notice
+    private function reach(?User $user, array $reaching, Event $event, array $context, ?string $idempotency, bool $awaited, array $attachments = [], ?array $unsubscribes = null, bool $recorded = true): ?Notice
     {
-        if ([] === $reaching || (null !== $idempotency && $this->notices->settled($idempotency))) {
+        if (null !== $idempotency && $this->notices->settled($idempotency)) {
+            return null;
+        }
+
+        $secrets = array_map(static fn (Secret $secret): string => $secret->value, array_filter($context, static fn (mixed $value): bool => $value instanceof Secret));
+        $zone = null === $user ? $this->zones->current() : $user->getZone();
+        $context += ['user' => $user];
+        if ($recorded && null !== $user && [] === $secrets && (null === $idempotency || !$this->inbox->holds($idempotency))) {
+            $this->inbox->put($this->spoken($user, $zone, $event, true, fn (): CabinetNotice => $this->record($user, $event, $context, $idempotency)));
+        }
+        if ([] === $reaching) {
             return null;
         }
 
@@ -175,16 +183,11 @@ final class Notifier
             return null;
         }
 
-        $secrets = array_map(static fn (Secret $secret): string => $secret->value, array_filter($context, static fn (mixed $value): bool => $value instanceof Secret));
         $quiet = !$awaited && [] === $secrets && $this->quiet->holds();
         $last = null;
         foreach ($reaching as [$channel, $recipient]) {
-            $letter = $this->zones->within(null === $user ? $this->zones->current() : $user->getZone(), fn (): Letter => $this->language->speak($user, fn (): Letter => $this->places->notice(
-                $event->key(),
-                $channel->markup(),
-                fn (): Letter => $this->letter($channel, $event, $secrets + $context + ['user' => $user], $attachments, $unsubscribe),
-            )));
-            $last = new Notice($user, $event->key(), $channel->key(), $recipient, strtr($letter->text, array_fill_keys($secrets, self::HIDDEN)));
+            $letter = $this->spoken($user, $zone, $event, $channel->markup(), fn (): Letter => $this->letter($channel, $event, $secrets + $context, $attachments, $unsubscribe));
+            $last = new Notice($user, $event->key(), $channel->key(), $recipient, strtr($letter->text, array_fill_keys($secrets, self::HIDDEN)), $zone);
             $this->em->persist($last);
             if ($quiet) {
                 $last->defer($letter);
@@ -229,11 +232,32 @@ final class Notifier
     private function send(Channel $channel, Notice $notice, Letter $letter): void
     {
         try {
-            $channel->send($notice->getRecipient(), $letter, $notice->getId());
+            $this->zones->within($notice->getZone(), static fn () => $channel->send($notice->getRecipient(), $letter, $notice->getId()));
             $notice->sent();
         } catch (Undelivered $failure) {
             $notice->fail($failure->getMessage());
         }
+    }
+
+    /**
+     * @template T
+     *
+     * @param \Closure(): T $render
+     *
+     * @return T
+     */
+    private function spoken(?User $user, ?string $zone, Event $event, bool $markup, \Closure $render): mixed
+    {
+        return $this->zones->within($zone, fn (): mixed => $this->language->speak($user, fn (): mixed => $this->places->notice($event->key(), $markup, $render)));
+    }
+
+    /** @param array<string, mixed> $context */
+    private function record(User $user, Event $event, array $context, ?string $idempotency): CabinetNotice
+    {
+        $context['frame'] = self::CABINET;
+        $template = $this->twig->load($event->template().'.html.twig');
+
+        return new CabinetNotice($user, self::plain($template->renderBlock('title', $context)), trim($template->render($context)), $idempotency);
     }
 
     /**

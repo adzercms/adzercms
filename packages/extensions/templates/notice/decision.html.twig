@@ -10,8 +10,9 @@
 {{ 'extensions.mine.menu'|trans }}: {{ url('extensions_mine') }}
 {% endblock %}
 
+{% block title %}{{ 'extensions.event.decision'|trans }}{% endblock %}
+
 {% block content %}
-<h2>{{ 'extensions.event.decision'|trans }}</h2>
 <p>{{ 'extensions.notice.decision.body'|trans({name: name, state: state}) }}</p>
 {% if reason %}<p>{{ 'extensions.notice.decision.reason'|trans({reason: reason}) }}</p>{% endif %}
 {{ mail.button(url('extensions_mine'), 'extensions.mine.menu'|trans) }}

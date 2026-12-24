@@ -1,10 +1,6 @@
 {% extends '@Core/notice/_layout.html.twig' %}
 {% import '@Core/notice/_macros.html.twig' as mail %}
 
-{% block subject %}{{ brand.title }}: {{ block('title') }}{% endblock %}
-
-{% block title %}{% endblock %}
-
 {% block lead %}{% endblock %}
 
 {% block fields %}
@@ -29,7 +25,6 @@
 {% endblock %}
 
 {% block content %}
-<h2>{{ block('title') }}</h2>
 {% if block('lead')|trim %}<p>{{ block('lead') }}</p>{% endif %}
 <p class="message">{{ block('fields')|trim }}</p>
 {{ mail.button(url('shop_order', {key: order.key}), 'shop.notice.action'|trans) }}

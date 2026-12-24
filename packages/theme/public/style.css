@@ -213,10 +213,11 @@ summary::-webkit-details-marker { display: none; }
 .avatar { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; border-radius: 50%; object-fit: cover; vertical-align: middle; background: var(--primary); color: var(--on-primary); font-size: 12px; font-weight: 600; line-height: 1; }
 .avatar svg { width: 62%; height: 62%; }
 .person { display: inline-flex; align-items: center; gap: 0.4rem; }
-.account > summary { padding: 0; border: 0; border-radius: 50%; transition: box-shadow 0.15s; }
+.account > summary { position: relative; padding: 0; border: 0; border-radius: 50%; transition: box-shadow 0.15s; }
 .account > summary::after { content: none; }
 .account > summary:hover, .account[open] > summary { box-shadow: 0 0 0 3px var(--border); }
 .account > summary .avatar { width: var(--control-height-sm); height: var(--control-height-sm); font-size: 15px; }
+.account-count { position: absolute; top: -5px; right: -7px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--error); color: var(--on-fill); font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; }
 .account > nav { min-width: 14rem; max-width: min(20rem, calc(100vw - 24px)); }
 .account-head { display: flex; flex-direction: column; gap: 0.1rem; margin-bottom: 0.3rem; padding: 0.45rem 0.6rem 0.6rem; border-bottom: 1px solid var(--border-light); overflow-wrap: break-word; }
 .account-head span { color: var(--text-muted); font-size: 13px; }
@@ -1245,6 +1246,7 @@ html:has(dialog[open]:modal) { overflow: hidden; }
 .modal-body .fields { grid-template-columns: 1fr; }
 .modal-body .fields label { max-width: none; }
 .modal-body > * + form { margin-top: 1.25rem; }
+.modal-body .message { white-space: pre-line; }
 
 .countdown {
     margin: 0.75rem 0;

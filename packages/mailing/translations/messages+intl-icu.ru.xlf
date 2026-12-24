@@ -157,6 +157,12 @@
         <target>{brand}: сообщение пользователям</target>
       </segment>
     </unit>
+    <unit id="mailing.notice.title">
+      <segment>
+        <source>mailing.notice.title</source>
+        <target>Сообщение от {brand}</target>
+      </segment>
+    </unit>
     <unit id="mailing.queue">
       <segment>
         <source>mailing.queue</source>

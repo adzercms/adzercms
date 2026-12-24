@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Shop\Tests;
 
 use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Repository\CabinetNoticeRepository;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\Delivery;
 use AdzerCMS\Core\Ui\Money;
@@ -164,6 +165,8 @@ final class BuyerOrdersTest extends ShopTestCase
         self::assertSame([self::EMAIL, 'Village network: '.$title], [$letter->getTo()[0]->getAddress(), $letter->getSubject()]);
         self::assertSame($title, explode("\n", $text, 2)[0]);
         self::assertStringEndsWith('http://localhost/shop/order/'.$order->getKey(), $text);
+        $kept = self::service(CabinetNoticeRepository::class)->findOneBy(['user' => $order->getBuyer()], ['id' => 'DESC']);
+        self::assertSame(null === $language ? null : $title, $kept?->getTitle(), 'the account of a signed-in buyer keeps the letter');
 
         return $text;
     }

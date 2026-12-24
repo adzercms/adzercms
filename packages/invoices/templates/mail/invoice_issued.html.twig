@@ -12,15 +12,20 @@
 {% endif %}
 {% endblock %}
 
+{% block title %}{{ 'invoices.invoice_number'|trans({number: invoice.number}) }}{% endblock %}
+
 {% block content %}
-<h2>{{ 'invoices.invoice_number'|trans({number: invoice.number}) }}</h2>
 {% if until %}
 <p>{{ 'invoices.mail.issued.until'|trans({until: until}) }}</p>
 {% endif %}
 <p>{{ 'invoices.mail.issued.payer'|trans({payer: invoice.payerRequisites.name, amount: invoice.amount|precise}) }}</p>
-<p>{{ 'invoices.mail.issued.due'|trans({due: invoice.dueAt}) }} {{ 'invoices.mail.attached'|trans }}</p>
-{% if cabinet('home', absolute: true) %}{{ mail.button(cabinet('home', absolute: true), 'invoices.mail.cabinet'|trans) }}{% endif %}
+<p>{{ 'invoices.mail.issued.due'|trans({due: invoice.dueAt}) }}</p>
 {% if until %}
-<p class="center"><a href="{{ url('cabinet_invoice_form') }}">{{ 'invoices.mail.issued.other'|trans }}</a></p>
+<p><a href="{{ url('cabinet_invoice_form') }}">{{ 'invoices.mail.issued.other'|trans }}</a></p>
 {% endif %}
+{% endblock %}
+
+{% block letter %}
+<p>{{ 'invoices.mail.attached'|trans }}</p>
+{% if cabinet('home', absolute: true) %}{{ mail.button(cabinet('home', absolute: true), 'invoices.mail.cabinet'|trans) }}{% endif %}
 {% endblock %}

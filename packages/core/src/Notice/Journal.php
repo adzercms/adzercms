@@ -7,6 +7,7 @@ namespace AdzerCMS\Core\Notice;
 use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Owner;
 use AdzerCMS\Contracts\Setting\Page;
+use AdzerCMS\Core\Repository\CabinetNoticeRepository;
 use AdzerCMS\Core\Repository\NoticeRepository;
 use AdzerCMS\Core\Setting\Settings;
 
@@ -21,6 +22,7 @@ final class Journal implements Owner
     public function __construct(
         private readonly Settings $settings,
         private readonly NoticeRepository $notices,
+        private readonly CabinetNoticeRepository $cabinet,
     ) {
     }
 
@@ -31,8 +33,8 @@ final class Journal implements Owner
 
     public function sweep(): int
     {
-        $days = max(1, $this->settings->int(self::KEEP_DAYS, self::DEFAULT_KEEP_DAYS));
+        $before = now()->modify(\sprintf('-%d days', max(1, $this->settings->int(self::KEEP_DAYS, self::DEFAULT_KEEP_DAYS))));
 
-        return $this->notices->sweep(now()->modify(\sprintf('-%d days', $days)));
+        return $this->notices->sweep($before) + $this->cabinet->sweep($before);
     }
 }

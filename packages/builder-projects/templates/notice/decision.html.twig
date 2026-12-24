@@ -10,8 +10,9 @@
 {{ 'builderprojects.projects.menu'|trans }}: {{ url('builder_projects') }}
 {% endblock %}
 
+{% block title %}{{ 'builderprojects.event.decision'|trans }}{% endblock %}
+
 {% block content %}
-<h2>{{ 'builderprojects.event.decision'|trans }}</h2>
 <p>{{ 'builderprojects.notice.decision.body'|trans({name: name, decision: decision}) }}</p>
 {% if reason %}<p>{{ 'builderprojects.notice.decision.reason'|trans({reason: reason}) }}</p>{% endif %}
 {{ mail.button(url('builder_projects'), 'builderprojects.projects.menu'|trans) }}

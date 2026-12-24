@@ -1,0 +1,9 @@
+{% include '@Theme/_modal_header.html.twig' with {title: notice.title} only %}
+<div class="modal-body">
+    <p class="hint">{{ 'core.moment.day_time'|trans({at: notice.createdAt}) }}</p>
+    <div class="prose">{{ notice.body|raw }}</div>
+    {% if unread %}
+        <form hx-post="{{ path('cabinet_notices_read', app.request.query.all|merge({id: notice.id})) }}" hx-trigger="load" hx-swap="none" hidden
+              hx-select-oob="#rows,#live-notices,#live-notices-menu,#live-menu-cabinet-cabinet_notices,#live-notices-tabs,#live-notices-read">{{ csrf_field() }}</form>
+    {% endif %}
+</div>

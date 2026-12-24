@@ -66,7 +66,7 @@ The email is `modules/hours/templates/notice/short_day.html.twig`:
 {% extends '@Core/notice/_layout.html.twig' %}
 {% import '@Core/notice/_macros.html.twig' as mail %}
 
-{% block subject %}{{ brand.title }}: {{ 'hours.event.short_day'|trans }}{% endblock %}
+{% block title %}{{ 'hours.event.short_day'|trans }}{% endblock %}
 
 {% block text %}
 {{ 'hours.short_day.notice'|trans({day: day.day, hours: day.hours}) }}
@@ -74,13 +74,14 @@ The email is `modules/hours/templates/notice/short_day.html.twig`:
 {% endblock %}
 
 {% block content %}
-<h2>{{ 'hours.event.short_day'|trans }}</h2>
 <p>{{ 'hours.short_day.notice'|trans({day: day.day, hours: day.hours}) }}</p>
 {{ mail.button(url('hours_admin_short_days'), 'hours.short_day.title'|trans) }}
 {% endblock %}
 ```
 
-- `subject` is the subject of the email, `content` is its body with the logo and the colors of the site around it, `text` is the same email without markup for mail programs that don't show HTML
+- `title` is the heading of the email, `content` is its body with the logo and the colors of the site around it, `text` is the same email without markup for mail programs that don't show HTML
+- The subject of the email is the name of the site and the heading. The `subject` block sets another one
+- The person sees the same notification in the account area, in the "Notifications" section: the core takes the `title` and `content` blocks for it. Put what only the email needs, such as the "Open the account" button or a line about the attached file, into the `letter` block
 - `mail.button()` draws a button. Make links with `url()` and not with `path()`: a link in an email needs the domain
 - Both templates also get the `user` variable, the person the notification goes to
 - The site translates the texts into the language this person has chosen in the profile
@@ -187,7 +188,7 @@ All the methods below belong to `AdzerCMS\Core\Notice\Notifier`:
 - `each($users, $event, $context)` writes to several people. `UserRepository::admins()` returns all the administrators
 - `message($user, $subject, $text)` sends a text that a person has typed, such as a message of the administrator to a customer. It needs neither an event nor templates
 - `notifyMail($user, $event, $context, [new Attachment('act.pdf', 'application/pdf', $pdf)])` always sends an email, here with a [PDF document](pdf.md): SMS and messengers don't take files. This method doesn't need the `.txt.twig` template
-- `mail($address, $event, $context)` writes to an email address if the person has no account on the site, as a guest who has placed an order
+- `mail($address, $event, $context)` writes to an email address if the person has no account on the site, as a guest who has placed an order. If there is an account, pass the person as the last argument, `user`: the email goes to the given address, and the notification appears in the account area too
 - `contact($contact, $event, $context)` sends SMS to a phone number or an email to an email address, whatever the person has entered. It suits confirmation codes: it works during quiet hours and even if the person has turned SMS or email off in the profile
 
 What to remember when you send a notification:
@@ -195,10 +196,10 @@ What to remember when you send a notification:
 - Send it after you have saved the record. If the saving fails, a sent message can't be taken back. When the site saves the record after your code has run, [leave the message for later](#tell-about-a-record-the-site-hasnt-saved-yet)
 - The site sends the message at once, and the page waits for the mail server or the messenger. If there are hundreds of recipients, write to them from a scheduled command and not from a page
 - The last arguments of `notify()`, `each()`, `notifyMail()` and `mail()` are `item`, the subject of the notification, and `window`, a date. With `item` alone the notification goes once a day. To send it only once ever, pass a date that doesn't change as `window`, for example the date of the order. Without `item` it goes every time
-- Wrap a code, a password or a link that opens something without signing in: `['code' => new Secret($code)]`, the class is `AdzerCMS\Core\Notice\Secret`. The person gets the code, the journal shows dots instead of it, and quiet hours don't hold the message back
+- Wrap a code, a password or a link that opens something without signing in: `['code' => new Secret($code)]`, the class is `AdzerCMS\Core\Notice\Secret`. The person gets the code, the journal shows dots instead of it, the account area doesn't show such a message at all, and quiet hours don't hold it back
 - The methods return a `Notice`, and `getStatus()` tells whether the message has been sent. `null` means that nobody has been written to: the person has no suitable contact or has already got this notification. `each()` returns a list of such objects
 
-The site tries the ways in this order: bots, the ways added by modules, SMS, email. It takes the first one that is set up on the site and connected by the person. If the service refuses, the message goes the next way. The person turns off unwanted ways in "Profile", on the "Notices" tab.
+The site tries the ways in this order: bots, the ways added by modules, SMS, email. It takes the first one that is set up on the site and connected by the person. If the service refuses, the message goes the next way. The person turns off unwanted ways in "Profile", on the "Notices" tab. The notification appears in the account area in any case, even with all the ways turned off.
 
 ### Tell about a record the site hasn't saved yet
 

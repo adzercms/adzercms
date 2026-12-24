@@ -399,7 +399,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/cabinet",
-                "reference": "4b5d5c79f17e687662da907844170660e33aec80"
+                "reference": "fa740e60b07ce41c1cabd1bc4228a5cb1201bb1e"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -413,6 +413,7 @@
                 "symfony/polyfill-php86": "^1.43",
                 "symfony/routing": "7.4.*",
                 "symfony/security-bundle": "7.4.*",
+                "symfony/security-core": "7.4.*",
                 "symfony/security-http": "7.4.*",
                 "symfony/translation": "7.4.*"
             },

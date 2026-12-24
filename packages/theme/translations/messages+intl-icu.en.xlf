@@ -199,6 +199,12 @@
         <target>Notes</target>
       </segment>
     </unit>
+    <unit id="theme.notices">
+      <segment>
+        <source>theme.notices</source>
+        <target>Notifications</target>
+      </segment>
+    </unit>
     <unit id="theme.palette.own">
       <segment>
         <source>theme.palette.own</source>

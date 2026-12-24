@@ -157,6 +157,12 @@
         <target>{brand}: message to users</target>
       </segment>
     </unit>
+    <unit id="mailing.notice.title">
+      <segment>
+        <source>mailing.notice.title</source>
+        <target>A message from {brand}</target>
+      </segment>
+    </unit>
     <unit id="mailing.queue">
       <segment>
         <source>mailing.queue</source>

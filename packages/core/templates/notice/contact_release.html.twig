@@ -9,8 +9,9 @@
 {{ 'core.notice.contact_release.note'|trans }}
 {% endblock %}
 
+{% block title %}{{ 'core.notice.contact_release.title'|trans }}{% endblock %}
+
 {% block content %}
-<h2>{{ 'core.notice.contact_release.title'|trans }}</h2>
 <p>{{ 'core.notice.contact_release.body'|trans({brand: brand.title, login: login(user), contact: contact|contact}) }}</p>
 {{ mail.link(url, 'core.notice.contact_release.action'|trans, minutes) }}
 <p class="note">{{ 'core.notice.contact_release.note'|trans }}</p>

@@ -10,8 +10,9 @@
 {{ cabinet('login', absolute: true) }}
 {% endblock %}
 
+{% block title %}{{ 'core.notice.registered.title'|trans }}{% endblock %}
+
 {% block content %}
-<h2>{{ 'core.notice.registered.title'|trans }}</h2>
 <p>{{ 'core.notice.registered.body'|trans }}</p>
 <p>{{ 'core.notice.password_issued.login'|trans({login: login(user)}) }}<br>{{ 'core.notice.password_issued.password'|trans({password: password}) }}</p>
 {% if cabinet('login', absolute: true) %}{{ mail.button(cabinet('login', absolute: true), 'core.notice.password_issued.action'|trans) }}{% endif %}

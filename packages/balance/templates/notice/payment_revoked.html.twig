@@ -8,9 +8,13 @@
 {{ 'balance.notice.balance'|trans({balance: balance_account(user).balance|money}) }}
 {% endblock %}
 
+{% block title %}{{ 'balance.notice.payment_revoked.title'|trans }}{% endblock %}
+
 {% block content %}
-<h2>{{ 'balance.notice.payment_revoked.title'|trans }}</h2>
 <p>{{ 'balance.notice.payment_revoked.body'|trans({amount: amount|money, number: account_number(user)}) }}</p>
 <p>{{ 'balance.notice.balance'|trans({balance: balance_account(user).balance|money}) }}</p>
+{% endblock %}
+
+{% block letter %}
 {% if cabinet('home', absolute: true) %}{{ mail.button(cabinet('home', absolute: true), 'balance.notice.cabinet'|trans) }}{% endif %}
 {% endblock %}

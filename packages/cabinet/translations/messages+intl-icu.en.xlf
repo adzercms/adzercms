@@ -397,10 +397,58 @@
         <target>Log out</target>
       </segment>
     </unit>
+    <unit id="cabinet.menu.notices">
+      <segment>
+        <source>cabinet.menu.notices</source>
+        <target>Notifications</target>
+      </segment>
+    </unit>
     <unit id="cabinet.menu.profile">
       <segment>
         <source>cabinet.menu.profile</source>
         <target>Profile</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.notice.all">
+      <segment>
+        <source>cabinet.notice.all</source>
+        <target>All</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.notice.at">
+      <segment>
+        <source>cabinet.notice.at</source>
+        <target>When</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.notice.none">
+      <segment>
+        <source>cabinet.notice.none</source>
+        <target>No notifications yet</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.notice.none_unread">
+      <segment>
+        <source>cabinet.notice.none_unread</source>
+        <target>No unread notifications</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.notice.read_all">
+      <segment>
+        <source>cabinet.notice.read_all</source>
+        <target>Mark all as read</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.notice.title">
+      <segment>
+        <source>cabinet.notice.title</source>
+        <target>Notification</target>
+      </segment>
+    </unit>
+    <unit id="cabinet.notice.unread">
+      <segment>
+        <source>cabinet.notice.unread</source>
+        <target>Unread</target>
       </segment>
     </unit>
     <unit id="cabinet.notices.bot_code">

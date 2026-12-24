@@ -10,8 +10,9 @@
 {{ 'support.notice.closed.again'|trans }} {{ url('support_ticket_new') }}
 {% endblock %}
 
+{% block title %}{{ 'support.notice.closed.title'|trans({count: tickets|length}) }}{% endblock %}
+
 {% block content %}
-<h2>{{ 'support.notice.closed.title'|trans({count: tickets|length}) }}</h2>
 {% for ticket in tickets %}
 <p>{{ 'support.notice.closed.ticket'|trans({id: ticket.id, subject: ticket.subject, days: days}) }}</p>
 {% endfor %}

@@ -6,6 +6,7 @@ namespace AdzerCMS\Realtime\Tests;
 
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Account\Status;
+use AdzerCMS\Core\Notice\Notifier;
 use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Realtime\Tests\Fixture\HeraldHub;
@@ -94,6 +95,19 @@ final class LiveBlocksTest extends SchemaTestCase
         $this->em->flush();
 
         self::assertSame([], $this->released(), 'a change outside the declared fields gives no event');
+    }
+
+    #[Group('ACMS-UI-0137')]
+    #[Group('ACMS-UI-0196')]
+    #[Group('ACMS-US-0109')]
+    public function testNewNoticeReachesTheChannelOfItsUser(): void
+    {
+        $user = $this->record('79990000020');
+        $this->released();
+
+        self::service(Notifier::class)->message($user, 'Backup', 'Backup is done');
+
+        self::assertSame([['herald:'.$user->getId().'@localhost']], $this->released());
     }
 
     #[Group('ACMS-UI-0058')]
