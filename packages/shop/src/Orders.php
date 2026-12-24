@@ -53,19 +53,35 @@ final readonly class Orders
 
     public function purchased(User $buyer, Product $product): bool
     {
-        $query = $this->em->createQueryBuilder()
+        return [] !== $this->purchases($buyer)
             ->select('1')
+            ->andWhere('i.product = :product')
+            ->setParameter('product', $product)
+            ->setMaxResults(1)
+            ->getQuery()->getScalarResult();
+    }
+
+    /** @return list<int> */
+    public function purchasedProducts(User $buyer): array
+    {
+        return array_values(array_map(intval(...), $this->purchases($buyer)
+            ->select('DISTINCT IDENTITY(i.product)')
+            ->andWhere('i.product IS NOT NULL')
+            ->getQuery()->getSingleColumnResult()));
+    }
+
+    private function purchases(User $buyer): QueryBuilder
+    {
+        $builder = $this->em->createQueryBuilder()
             ->from(OrderItem::class, 'i')
             ->join('i.order', 'o')
-            ->where('o.buyer = :buyer', 'i.product = :product', self::SOLD)
-            ->setParameter('buyer', $buyer)
-            ->setParameter('product', $product)
-            ->setMaxResults(1);
+            ->where('o.buyer = :buyer', self::SOLD)
+            ->setParameter('buyer', $buyer);
         foreach (self::sold() as $name => $status) {
-            $query->setParameter($name, $status);
+            $builder->setParameter($name, $status);
         }
 
-        return [] !== $query->getQuery()->getScalarResult();
+        return $builder;
     }
 
     /** @return array<string, int> */

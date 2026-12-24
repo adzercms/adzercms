@@ -7,12 +7,8 @@ namespace AdzerCMS\Shop\Tests;
 use AdzerCMS\Core\Seo\Indexing;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Shop\Entity\Category;
-use AdzerCMS\Shop\Entity\Order;
-use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\OrderStatus;
-use AdzerCMS\Shop\Payment\OnReceiptWay;
 use AdzerCMS\Shop\Popularity;
-use AdzerCMS\Shop\Receipt;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DomCrawler\Crawler;
@@ -66,20 +62,6 @@ final class PopularityTest extends ShopTestCase
 
         self::assertSame(['Кружка'], $this->marked());
         self::assertSame($sitemap, $this->sitemap());
-    }
-
-    private function sell(Product $product, int $quantity, OrderStatus $status = OrderStatus::New, bool $paid = true): Order
-    {
-        $order = new Order('Анна', '79991234567', null, Receipt::Pickup, 'center', 'Ленина, 1', null, null, OnReceiptWay::KEY, null, '900.00');
-        $order->hold($product, $product->getName(), null, '100.00', $quantity);
-        if ($paid) {
-            $order->settle();
-        }
-        $order->stage($status);
-        $this->em->persist($order);
-        $this->em->flush();
-
-        return $order;
     }
 
     /** @return list<string> */

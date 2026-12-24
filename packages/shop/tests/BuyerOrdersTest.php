@@ -62,16 +62,11 @@ final class BuyerOrdersTest extends ShopTestCase
         $shelf = $this->category('Посуда');
         [$mug, $plate] = [$this->product($shelf, 'Кружка', '450'), $this->product($shelf, 'Тарелка', '450')];
         [$buyer, $other] = [$this->record('79990000021'), $this->record('79990000022')];
-        $order = $this->order($buyer);
-        $order->hold($mug, 'Кружка', null, '450.00', 1);
-        if ($paid) {
-            $order->settle();
-        }
-        $order->stage($status);
-        $this->em->flush();
+        $this->sell($mug, 1, $status, $paid, $buyer);
         $orders = self::service(Orders::class);
 
         self::assertSame([$purchased, false, false], [$orders->purchased($buyer, $mug), $orders->purchased($buyer, $plate), $orders->purchased($other, $mug)]);
+        self::assertSame([$purchased ? [$mug->getId()] : [], []], [$orders->purchasedProducts($buyer), $orders->purchasedProducts($other)]);
     }
 
     #[Group('ACMS-SHOP-0182')]

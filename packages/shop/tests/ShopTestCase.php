@@ -10,14 +10,14 @@ use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Browser;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Payments\Entity\Payment;
-use AdzerCMS\Shop\Entity\Category;
 use AdzerCMS\Shop\Entity\Order;
-use AdzerCMS\Shop\Entity\Product;
+use AdzerCMS\Shop\Tests\Stand\Goods;
 
 abstract class ShopTestCase extends SchemaTestCase
 {
     use Accounts;
     use Browser;
+    use Goods;
 
     protected ?User $owner = null;
 
@@ -28,34 +28,8 @@ abstract class ShopTestCase extends SchemaTestCase
         $this->client->loginUser($this->owner);
     }
 
-    protected function category(string $name, int $position = 1, ?Category $parent = null): Category
-    {
-        $category = new Category($name, $position, $parent);
-        $this->em->persist($category);
-        $this->em->flush();
-
-        return $category;
-    }
-
     protected function billed(Order $order): Payment
     {
         return $this->em->find(Payment::class, max([0, ...$order->getPaymentIds()])) ?? self::fail('the order is billed');
-    }
-
-    /** @param array<string, string> $variants */
-    protected function product(Category $category, string $name, ?string $price, array $variants = [], bool $active = true, int $position = 1): Product
-    {
-        $product = new Product($category, $name);
-        $product->change($category, $name, null, $active);
-        $product->place($position);
-        $product->vary($price, array_map(
-            static fn (int|string $label, string $amount): array => ['id' => null, 'name' => (string) $label, 'price' => $amount],
-            array_keys($variants),
-            array_values($variants),
-        ));
-        $this->em->persist($product);
-        $this->em->flush();
-
-        return $product;
     }
 }
