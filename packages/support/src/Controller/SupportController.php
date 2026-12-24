@@ -182,14 +182,19 @@ final class SupportController extends AbstractController
         return $this->redirectToRoute('support_tickets');
     }
 
+    #[Route('/{id}/reopen', name: 'support_ticket_reopen', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function reopen(#[CurrentUser] User $user, int $id): Response
+    {
+        $this->service->reopen($this->any($user, $id));
+        $this->addFlash('success', t('support.flash.reopened'));
+
+        return $this->redirectToRoute('support_ticket', ['id' => $id]);
+    }
+
     #[Route('/{id}/drop', name: 'support_ticket_drop', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function drop(#[CurrentUser] User $user, int $id): Response
     {
-        if (!$this->staff($user)) {
-            throw $this->createAccessDeniedException();
-        }
-
-        $this->service->drop($this->found($this->tickets->conversation($id, null)));
+        $this->service->drop($this->any($user, $id));
         $this->addFlash('success', t('support.flash.ticket_dropped', ['number' => $id]));
 
         return $this->redirectToRoute('support_tickets');
@@ -259,6 +264,15 @@ final class SupportController extends AbstractController
         }
 
         return $this->messages->find($id) ?? throw $this->createNotFoundException();
+    }
+
+    private function any(User $user, int $id): Ticket
+    {
+        if (!$this->staff($user)) {
+            throw $this->createAccessDeniedException();
+        }
+
+        return $this->found($this->tickets->conversation($id, null));
     }
 
     private function found(?Ticket $ticket): Ticket

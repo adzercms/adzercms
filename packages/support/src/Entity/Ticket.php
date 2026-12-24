@@ -136,6 +136,14 @@ class Ticket
         return $this;
     }
 
+    public function reopen(): self
+    {
+        $this->status = TicketStatus::WaitingStaff;
+        $this->closedAt = null;
+
+        return $this;
+    }
+
     /** @return Collection<int, TicketMessage> */
     public function getMessages(): Collection
     {

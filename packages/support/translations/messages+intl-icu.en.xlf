@@ -109,6 +109,12 @@
         <target>Redacted</target>
       </segment>
     </unit>
+    <unit id="support.flash.reopened">
+      <segment>
+        <source>support.flash.reopened</source>
+        <target>Ticket reopened</target>
+      </segment>
+    </unit>
     <unit id="support.flash.sent">
       <segment>
         <source>support.flash.sent</source>
@@ -677,6 +683,12 @@
       <segment>
         <source>support.ticket.new</source>
         <target>New ticket</target>
+      </segment>
+    </unit>
+    <unit id="support.ticket.reopen">
+      <segment>
+        <source>support.ticket.reopen</source>
+        <target>Reopen</target>
       </segment>
     </unit>
     <unit id="support.ticket.send">

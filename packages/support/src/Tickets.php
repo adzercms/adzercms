@@ -193,6 +193,16 @@ final readonly class Tickets
         $this->em->flush();
     }
 
+    public function reopen(Ticket $ticket): void
+    {
+        if (!$ticket->getStatus()->isClosed()) {
+            return;
+        }
+
+        $ticket->reopen();
+        $this->em->flush();
+    }
+
     public function autoClose(\DateTimeImmutable $moment): int
     {
         $days = $this->support->autoCloseDays();

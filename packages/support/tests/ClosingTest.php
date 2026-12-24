@@ -46,6 +46,32 @@ final class ClosingTest extends SupportTestCase
         self::assertFileDoesNotExist($path, 'the attachments leave with the ticket');
     }
 
+    #[Group('ACMS-SUP-0002')]
+    #[Group('ACMS-US-0008')]
+    public function testStaffReopensAClosedTicketAndTheUserGoesOn(): void
+    {
+        $user = $this->member();
+        $ticket = $this->ticket($user, 'Awaits the user');
+        $tickets = self::service(Tickets::class);
+        $tickets->reply($ticket, $this->staff, true, 'Please clarify');
+        $tickets->close($ticket);
+        $page = \sprintf('/support/%d', $ticket->getId());
+        $action = \sprintf('form[action="%s/reopen"]', $page);
+
+        $this->client->loginUser($user);
+        self::assertCount(0, $this->client->request('GET', $page)->filter($action));
+        $this->client->request('POST', $page.'/reopen', [CsrfGuard::FIELD => $this->formToken(CsrfGuard::TOKEN_ID)]);
+        self::assertSame(TicketStatus::Closed, $this->reread($ticket)->getStatus(), 'the user does not reopen the ticket');
+
+        $this->client->loginUser($this->staff);
+        $this->client->submit($this->client->request('GET', $page)->filter($action)->form());
+        $reopened = $this->reread($ticket);
+        self::assertSame([TicketStatus::WaitingStaff, null], [$reopened->getStatus(), $reopened->getClosedAt()]);
+
+        $this->client->loginUser($user);
+        self::assertCount(1, $this->client->request('GET', $page)->filter('form.chat-reply'));
+    }
+
     #[Group('ACMS-SUP-0008')]
     #[Group('ACMS-US-0008')]
     public function testSilentUserClosesTheTicketAndZeroTermStopsIt(): void

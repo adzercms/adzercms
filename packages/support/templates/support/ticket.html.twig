@@ -75,7 +75,11 @@
         </div>
 
         <div id="live-reply" data-live>
-            {% if ticket.status.closed %}
+            {% if ticket.status.closed and staff %}
+                <form class="chat-closed" method="post" action="{{ path('support_ticket_reopen', {id: ticket.id}) }}">
+                    {{ csrf_field() }}<button type="submit" class="secondary">{{ 'support.ticket.reopen'|trans }}</button>
+                </form>
+            {% elseif ticket.status.closed %}
                 <p class="chat-closed">{{ 'support.ticket.closed'|trans }}</p>
             {% elseif not staff and app.user.restriction %}
                 <p class="chat-closed">{{ app.user.restriction.refusal.reason|trans }}</p>
