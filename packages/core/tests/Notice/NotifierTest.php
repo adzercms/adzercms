@@ -13,6 +13,7 @@ use AdzerCMS\Core\Module\Switches;
 use AdzerCMS\Core\Notice\Attachment;
 use AdzerCMS\Core\Notice\CoreEvent;
 use AdzerCMS\Core\Notice\Journal;
+use AdzerCMS\Core\Notice\LateNotices;
 use AdzerCMS\Core\Notice\MailChannel;
 use AdzerCMS\Core\Notice\MailTransport;
 use AdzerCMS\Core\Notice\Notifier;
@@ -53,6 +54,36 @@ final class NotifierTest extends SchemaTestCase
     private const DAY = 86400;
     private const QUIET = [QuietHours::FROM => '22:00', QuietHours::TO => '07:00'];
     private const SENT = 'sent';
+
+    #[Group('ACMS-CORE-1310')]
+    public function testNoticeAboutRecordsGoesOnceTheirTransactionIsCommitted(): void
+    {
+        $told = [];
+        $late = self::service(LateNotices::class);
+        $enter = function (string $email) use ($late, &$told): void {
+            $user = (new User())->setEmail($email);
+            $this->em->persist($user);
+            $this->em->flush();
+            $late->about([$user], static function (array $users) use (&$told): void {
+                $told[] = $users[0]->getEmail();
+            });
+            $told[] = 'entered';
+        };
+
+        $this->em->wrapInTransaction(static fn () => $enter('kept@example.org'));
+        $late->release();
+        $late->release();
+        try {
+            $this->em->wrapInTransaction(static function () use ($enter): void {
+                $enter('undone@example.org');
+                throw new \DomainException('the edit is taken back');
+            });
+        } catch (\DomainException) {
+            $late->release();
+        }
+
+        self::assertSame(['entered', 'kept@example.org', 'entered'], $told);
+    }
 
     #[Group('ACMS-CORE-0118')]
     #[Group('ACMS-CORE-0120')]
