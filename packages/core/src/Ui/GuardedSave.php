@@ -44,11 +44,51 @@ final readonly class GuardedSave
      */
     public function named(string $name, \Closure $stored, \Closure $save, ?string $route = null, array $params = []): mixed
     {
+        return $this->locked($name, fn (): mixed => $this->guarded($stored, $save, $route, $params));
+    }
+
+    /**
+     * @template T
+     *
+     * @param \Closure(): (Stored|Refusal) $stored
+     * @param \Closure(): T                $save
+     * @param array<string, string|int>    $params
+     *
+     * @return T|Refusal
+     */
+    public function outside(string $name, \Closure $stored, \Closure $save, ?string $route = null, array $params = []): mixed
+    {
+        return $this->locked($name, function () use ($stored, $save, $route, $params): mixed {
+            $current = $stored();
+            if ($current instanceof Refusal) {
+                return $current;
+            }
+
+            $refusal = $this->guard->refusal($current, $route, $params);
+            if (null !== $refusal) {
+                return $refusal;
+            }
+
+            $this->guard->pass($current);
+
+            return $save();
+        });
+    }
+
+    /**
+     * @template T
+     *
+     * @param \Closure(): T $save
+     *
+     * @return T
+     */
+    private function locked(string $name, \Closure $save): mixed
+    {
         $lock = $this->locks->createLock($name);
         $lock->acquire(true);
 
         try {
-            return $this->guarded($stored, $save, $route, $params);
+            return $save();
         } finally {
             $lock->release();
         }

@@ -59,6 +59,36 @@ final class GuardedSaveTest extends SchemaTestCase
         yield 'refusal of a section' => [[['section' => ['name' => $refusal]], []], false];
     }
 
+    #[Group('ACMS-UI-0224')]
+    public function testRefusedSaveOfAnOutsideSystemKeepsWhatItWroteAndOpensTheFormWithTheValuesReadAnew(): void
+    {
+        $user = (new User())->setNote('Before');
+        $this->em->persist($user);
+        $this->em->flush();
+        $held = 'Before';
+        $stored = static function () use (&$held): Stored {
+            return new Stored(self::RECORD, [$held]);
+        };
+        $requests = new RequestStack();
+        $guard = new StaleGuard($requests, 'secret');
+        $requests->push(Request::create('/', 'POST', [StaleGuard::FIELD => [self::RECORD => self::opened($guard, $stored())]]));
+        $saves = new GuardedSave($this->em, $guard, new LockFactory(new InMemoryStore()));
+        $partly = new Refusal(t('core.form.stale'), 'journal');
+
+        self::assertSame($partly, $saves->outside(self::RECORD, $stored, function () use ($user, $partly, &$held): Refusal {
+            $held = 'Partly';
+            $user->setNote('Journal');
+            $this->em->flush();
+
+            return $partly;
+        }));
+        self::assertSame('Journal', $this->reread($user)->getNote());
+        self::assertSame(self::opened(new StaleGuard(new RequestStack(), 'secret'), $stored()), self::opened($guard, $stored()));
+
+        self::assertEquals(new Refusal(t('core.form.stale')), $saves->outside(self::RECORD, $stored, static fn (): never => self::fail('a form opened before another edit is not saved')));
+        self::assertSame($partly, $saves->outside(self::RECORD, static fn (): Refusal => $partly, static fn (): never => self::fail('values that are not read are not saved')));
+    }
+
     private static function opened(StaleGuard $guard, Stored $stored): string
     {
         return (string) (new Crawler($guard->field($stored)))->filter('input')->attr('value');
