@@ -40,8 +40,9 @@ final readonly class PageMenu implements SiteMenu
             return array_map(static fn (SiteLink $link): array => ['entry' => null, 'links' => [$link]], array_values($sections));
         }
         $single = array_flip(array_filter(array_map(static fn (MenuEntry $entry): ?string => $entry->getSection(), $entries)));
+        $current = $this->current($entries);
 
-        return array_map(fn (MenuEntry $entry): array => ['entry' => $entry, 'links' => $this->links($entry, $sections, $single)], $entries);
+        return array_map(fn (MenuEntry $entry): array => ['entry' => $entry, 'links' => $this->links($entry, $sections, $single, $entry === $current)], $entries);
     }
 
     /**
@@ -68,21 +69,46 @@ final readonly class PageMenu implements SiteMenu
      *
      * @return list<SiteLink>
      */
-    private function links(MenuEntry $entry, array $sections, array $single): array
+    private function links(MenuEntry $entry, array $sections, array $single, bool $current): array
     {
         $page = $entry->getPage();
         $section = $entry->getSection();
-        if (null !== $page) {
-            $url = $this->site->url($page, UrlGeneratorInterface::ABSOLUTE_PATH);
-            $request = $this->requests->getMainRequest();
-
-            return $page->isPublished() ? [new SiteLink($this->site->label($page), $url, rawurldecode($url) === $request?->getBaseUrl().$request?->getPathInfo())] : [];
-        }
         if (null !== $section) {
             return isset($sections[$section]) ? [$sections[$section]] : array_values(array_diff_key(self::groups($sections)[$section] ?? [], $single));
         }
-        $address = (string) $entry->getAddress();
+        $address = $this->address($entry);
+        if (null === $address) {
+            return [];
+        }
 
-        return [new SiteLink((string) $entry->getLabel(), $address, external: Button::external($address))];
+        return [new SiteLink(null === $page ? (string) $entry->getLabel() : $this->site->label($page), $address, $current, Button::external($address))];
+    }
+
+    /** @param list<MenuEntry> $entries */
+    private function current(array $entries): ?MenuEntry
+    {
+        $request = $this->requests->getMainRequest();
+        $opened = $request?->getBaseUrl().$request?->getPathInfo();
+        $current = null;
+        $longest = '';
+        foreach ($entries as $entry) {
+            $address = rawurldecode((string) $this->address($entry));
+            if (\strlen($address) > \strlen($longest) && ($address === $opened || str_starts_with($opened, $address.'/'))) {
+                [$current, $longest] = [$entry, $address];
+            }
+        }
+
+        return $current;
+    }
+
+    private function address(MenuEntry $entry): ?string
+    {
+        $page = $entry->getPage();
+
+        return match (true) {
+            null === $page => $entry->getAddress(),
+            $page->isPublished() => $this->site->url($page, UrlGeneratorInterface::ABSOLUTE_PATH),
+            default => null,
+        };
     }
 }

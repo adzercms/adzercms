@@ -14,6 +14,7 @@ use AdzerCMS\Pages\Entity\MenuEntry;
 use AdzerCMS\Pages\Entity\Page;
 use AdzerCMS\Pages\Entity\PageBlock;
 use AdzerCMS\Pages\Tests\Fixture\Lounge;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -144,6 +145,35 @@ final class SiteTest extends SchemaTestCase
             $items($this->client->request('GET', '/village/tariffs', server: ['SCRIPT_FILENAME' => '/srv/village/index.php', 'SCRIPT_NAME' => '/village/index.php']))[1],
             'the open page is current on a site under a path too',
         );
+    }
+
+    /** @param list<string> $current */
+    #[Group('ACMS-PAGE-0061')]
+    #[Group('ACMS-US-0070')]
+    #[DataProvider('openedPages')]
+    public function testMenuItemIsCurrentOnThePagesUnderItsAddress(string $opened, array $current): void
+    {
+        $pages = [];
+        foreach (['/offer', '/offer/rules', '/offer/rules/returns', '/offers', '/help', '/help/start'] as $path) {
+            $pages[$path] = $this->page($path, $path, published: true);
+        }
+        $this->menu(
+            MenuEntry::ofPage($pages['/offer']),
+            MenuEntry::ofPage($pages['/offer/rules']),
+            MenuEntry::ofLink('Help', '/help'),
+            MenuEntry::ofLink('Help below', '/help#start'),
+        );
+
+        self::assertSame($current, $this->client->request('GET', $opened)->filter('.site-nav a[aria-current]')->each(static fn (Crawler $link): string => trim($link->text())));
+    }
+
+    /** @return iterable<string, array{string, list<string>}> */
+    public static function openedPages(): iterable
+    {
+        yield 'the page of the item' => ['/offer', ['/offer']];
+        yield 'the longest address of several' => ['/offer/rules/returns', ['/offer/rules']];
+        yield 'a page under the address of a link' => ['/help/start', ['Help']];
+        yield 'a path sharing the start of an address' => ['/offers', []];
     }
 
     #[Group('ACMS-PAGE-0021')]
