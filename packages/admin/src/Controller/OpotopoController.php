@@ -31,7 +31,7 @@ final class OpotopoController extends AbstractController
     {
     }
 
-    #[Route('/connect', name: 'admin_opotopo_connect', methods: ['POST'])]
+    #[Route('/connect', name: 'admin_opotopo_connect', methods: ['GET'])]
     public function connect(Request $request): Response
     {
         $authorization = $this->opotopo->authorize($request->getSession(), $this->address(OpotopoClientController::CLIENT), $this->address(self::CALLBACK));

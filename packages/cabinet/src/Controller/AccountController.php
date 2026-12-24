@@ -244,6 +244,7 @@ final class AccountController extends AbstractController
         Confirmations $secrets,
         Authorizations $logins,
         ConnectedServiceRepository $linked,
+        ServiceProof $proof,
     ): Response {
         $awaited = $confirmations->awaited($user, Purpose::Release);
         $contact = $awaited ?? trim($request->query->getString('contact'));
@@ -261,17 +262,18 @@ final class AccountController extends AbstractController
             'former' => $user->reachableContact(ContactKind::Email),
             'phone' => $confirmations->releasePhone($user),
             'services' => array_intersect_key($logins->enabled(), $connected),
+            'key' => $proof->key($user, $contact),
             'linked' => $connected,
             'delay' => null === $user->getPassword() ? null : $secrets->emailDelayDays(),
         ]);
     }
 
-    #[Route('/profile/email/service/{service}', name: 'cabinet_profile_email_service', requirements: ['service' => '[a-z0-9_]+'], methods: ['POST'])]
+    #[Route('/profile/email/service/{service}', name: 'cabinet_profile_email_service', requirements: ['service' => '[a-z0-9_]+'], methods: ['GET'])]
     #[IsGranted(Role::USER)]
-    public function emailService(Request $request, string $service, ServiceProof $proof): Response
+    public function emailService(#[CurrentUser] User $user, Request $request, string $service, ServiceProof $proof): Response
     {
-        $wanted = trim($request->request->getString('contact'));
-        $authorization = $proof->start($service, $wanted, $request);
+        $wanted = $request->query->getString('contact');
+        $authorization = $proof->start($user, $service, $wanted, $request);
 
         if ($authorization instanceof Refusal) {
             $this->addFlash('error', $authorization->reason);
@@ -438,14 +440,10 @@ final class AccountController extends AbstractController
     {
         $channel = $channels->bot($bot);
 
-        if (null === $channel) {
+        if (true !== $channel?->linksByCode()) {
             $this->addFlash('error', t('cabinet.notices.bot_off'));
 
             return $this->redirect($this->url(CabinetEntry::Contacts));
-        }
-
-        if (!$channel->linksByCode()) {
-            return $this->redirectToRoute('login_service', ['service' => $channel->gateway->service()]);
         }
 
         $code = $links->request($user, $channel->gateway->service());

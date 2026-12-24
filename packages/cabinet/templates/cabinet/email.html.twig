@@ -52,10 +52,9 @@
                         <span class="value-row-label">{{ 'cabinet.email.service'|trans({service: module.name|trans}) }}</span>
                         <span class="value-row-value">{{ linked[service].account ?? blank() }}</span>
                     </div>
-                    <form method="post" action="{{ path('cabinet_profile_email_service', {service: service}) }}" class="value-row-actions">
-                        {{ csrf_field() }}<input type="hidden" name="contact" value="{{ contact }}">
-                        <button class="small" type="submit">{{ 'cabinet.email.enter'|trans }}</button>
-                    </form>
+                    <div class="value-row-actions">
+                        <a class="button small" href="{{ path('cabinet_profile_email_service', {service: service, contact: contact, key: key}) }}">{{ 'cabinet.email.enter'|trans }}</a>
+                    </div>
                 </li>
             {% endfor %}
             {% if delay %}

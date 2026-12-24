@@ -67,14 +67,16 @@ final class TelegramBotTest extends SchemaTestCase
     }
 
     #[Group('ACMS-CORE-0905')]
+    #[Group('ACMS-CORE-1354')]
+    #[Group('ACMS-US-0002')]
     public function testProfileLinksTheBotThroughTheTelegramLogin(): void
     {
         $this->client->loginUser($this->record('79990000001'));
         $this->em->flush();
 
-        $this->post('/profile/bot/'.self::CHANNEL);
+        $page = $this->client->request('GET', '/profile?tab=contacts');
 
-        self::assertResponseRedirects('/login/'.TelegramBotGateway::SERVICE);
+        self::assertCount(1, $page->filter('a[href="/login/'.TelegramBotGateway::SERVICE.'"]'), 'the browser drops the way of a form to the page of the login service');
     }
 
     #[Group('ACMS-CORE-0121')]

@@ -29,6 +29,7 @@ use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\FileFormField;
 use Symfony\Component\DomCrawler\Form;
+use Symfony\Component\DomCrawler\Link;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -408,6 +409,7 @@ final class CabinetWebTest extends SchemaTestCase
     }
 
     #[Group('ACMS-CORE-0985')]
+    #[Group('ACMS-CORE-1355')]
     #[Group('ACMS-US-0002')]
     public function testMailChangeIsAgreedBySigningInWithTheConnectedService(): void
     {
@@ -419,15 +421,18 @@ final class CabinetWebTest extends SchemaTestCase
         $this->client->loginUser($user);
 
         $this->client->submit($this->contactForm(ContactKind::Email, 'fresh@example.org'));
-        $ways = $this->client->followRedirect()->filter('form[action="/profile/email/service/latch"]')->form();
+        $way = $this->client->followRedirect()->selectLink(self::phrase('cabinet.email.enter'))->link();
+
+        $this->client->request('GET', str_replace('fresh', 'foreign', $way->getUri()));
+        self::assertSame('cabinet.contact.link', $this->flashed('error', '/profile/email?contact=foreign@example.org')->getMessage(), 'the link stands only for the contact it is drawn for');
 
         $this->answers = [new JsonMockResponse(['access_token' => 'token']), new JsonMockResponse(['id' => 'p2'])];
-        $this->signInBy($ways);
+        $this->signInBy($way);
         self::assertSame('cabinet.email.stranger', $this->flashed('error', '/profile/email?contact=fresh@example.org')->getMessage());
         self::assertEmailCount(0);
 
         $this->answers = [new JsonMockResponse(['access_token' => 'token']), new JsonMockResponse(['id' => 'p1'])];
-        $this->signInBy($ways);
+        $this->signInBy($way);
         self::assertResponseRedirects(self::CONTACTS);
 
         self::assertSame('fresh@example.org', $this->letter()->getTo()[0]->getAddress(), 'the connected profile stands for the consent of the former address');
@@ -743,9 +748,9 @@ final class CabinetWebTest extends SchemaTestCase
         $this->client->submit($this->client->followRedirect()->filter('form#email-password')->form(['password' => $password]));
     }
 
-    private function signInBy(Form $form): void
+    private function signInBy(Link $way): void
     {
-        $this->client->submit($form);
+        $this->client->click($way);
 
         $this->client->request('GET', '/login/latch/callback', ['code' => 'c1', 'state' => $this->authorized(LatchService::AUTHORIZE)['state'] ?? '']);
     }

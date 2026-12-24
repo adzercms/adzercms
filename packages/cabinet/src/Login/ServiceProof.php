@@ -14,6 +14,7 @@ use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Login\Authorizations;
 use AdzerCMS\Core\Login\ConnectedServices;
 use AdzerCMS\Core\Repository\ConnectedServiceRepository;
+use AdzerCMS\Core\Setting\Secrets;
 use AdzerCMS\Core\Ui\Toast;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -34,13 +35,23 @@ final readonly class ServiceProof implements LoginListener
         private ConnectedServiceRepository $connected,
         private ConfirmationService $confirmations,
         private Security $security,
+        private Secrets $secrets,
         private UrlGeneratorInterface $urls,
         private Toast $toast,
     ) {
     }
 
-    public function start(string $service, string $contact, Request $request): string|Refusal
+    public function key(User $user, string $contact): string
     {
+        return $this->secrets->sign('user.'.$user->getId().'.email.'.$contact);
+    }
+
+    public function start(User $user, string $service, string $contact, Request $request): string|Refusal
+    {
+        if (!hash_equals($this->key($user, $contact), $request->query->getString('key'))) {
+            return new Refusal(t('cabinet.contact.link'));
+        }
+
         $authorization = $this->authorizations->authorize($service, $request);
         if (\is_string($authorization)) {
             $request->getSession()->set(self::FLIGHT, [$this->authorizations->state($request), $contact]);

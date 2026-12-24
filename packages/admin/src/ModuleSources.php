@@ -20,7 +20,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use function Symfony\Component\Translation\t;
 
 /**
- * @phpstan-type Action array{label: string, route: string, params: array<string, int>, post?: true, confirm?: string}
+ * @phpstan-type Action array{label: string, href: string}|array{label: string, route: string, params: array<string, int>, post?: true, confirm?: string}
  * @phpstan-type Origin array{source: string, down: ?Badge, access: bool, actions: list<Action>, drop: ?string, hidden: array<string, string>}
  */
 final readonly class ModuleSources implements Fragment
@@ -63,10 +63,10 @@ final readonly class ModuleSources implements Fragment
     private function origins(array $down): array
     {
         $connected = $this->opotopo->connected();
-        $base = array_map(static fn (string $url): array => Opotopo::COLLECTION === $url
+        $base = array_map(fn (string $url): array => Opotopo::COLLECTION === $url
             ? self::origin($url, \in_array($url, $down, true), $connected, [$connected
                 ? ['label' => 'core.action.disconnect', 'route' => 'admin_opotopo_disconnect', 'params' => [], 'post' => true, 'confirm' => 'admin.opotopo.disconnect_confirm']
-                : ['label' => 'core.action.connect', 'route' => 'admin_opotopo_connect', 'params' => [], 'post' => true]])
+                : ['label' => 'core.action.connect', 'href' => $this->urls->generate('admin_opotopo_connect')]])
             : self::origin($url, \in_array($url, $down, true)), [$this->store->url(), ...Sources::BASE]);
         $own = [];
         foreach ($this->artifacts->archives() as $archive) {

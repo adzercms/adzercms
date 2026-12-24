@@ -61,6 +61,10 @@
                             {{ csrf_field() }}
                             <button class="secondary small" type="submit">{{ 'core.action.disconnect'|trans }}</button>
                         </form>
+                    {% elseif not bot.linksByCode %}
+                        <div class="value-row-actions">
+                            <a class="button small" href="{{ path('login_service', {service: service}) }}">{{ 'core.action.connect'|trans }}</a>
+                        </div>
                     {% else %}
                         <form method="post" action="{{ path('cabinet_bot_link', {bot: bot.key}) }}" class="value-row-actions">
                             {{ csrf_field() }}

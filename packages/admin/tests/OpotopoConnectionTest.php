@@ -127,14 +127,14 @@ final class OpotopoConnectionTest extends SchemaTestCase
         $connect = self::buttons($this->arrive(self::SOURCES));
         self::assertSame([self::phrase('core.action.connect')], $connect->each(static fn (Crawler $button): string => trim($button->text())));
         $this->answers = [self::metadata()];
-        $this->client->submit($connect->form());
+        $this->client->click($connect->link());
 
         return $this->authorized(self::AUTHORIZE);
     }
 
     private static function buttons(Crawler $page): Crawler
     {
-        return $page->filter('#sources tbody tr')->reduce(static fn (Crawler $row): bool => str_contains($row->filter('td')->first()->text(), Opotopo::API))->filter('td.row-actions button');
+        return $page->filter('#sources tbody tr')->reduce(static fn (Crawler $row): bool => str_contains($row->filter('td')->first()->text(), Opotopo::API))->filter('td.row-actions a, td.row-actions button');
     }
 
     private static function metadata(): JsonMockResponse
