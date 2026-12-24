@@ -15,6 +15,8 @@
 - [Работа с заявками](../packages/leads/docs/manage.ru.md)
 - [Запуск поддержки клиентов](../packages/support/docs/guide.ru.md)
 - [Ответы клиентам](../packages/support/docs/manage.ru.md)
+- [Уведомления сайта: почта, Telegram, MAX, SMS](../packages/mailing/docs/guide.ru.md)
+- [Рассылки клиентам](../packages/mailing/docs/manage.ru.md)
 - [Обновление страниц без перезагрузки](../packages/realtime/docs/guide.ru.md)
 - [Мобильное приложение сайта](../packages/mobile/docs/guide.ru.md)
 - [Личный кабинет в Telegram](../packages/telegram-app/docs/guide.ru.md)

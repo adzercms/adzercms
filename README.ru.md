@@ -92,6 +92,7 @@ composer create-project adzercms/skeleton my-site --stability=dev
 - [Как публиковать посты в своих каналах](packages/posts/docs/guide.ru.md)
 - [Как принимать заявки с сайта](packages/leads/docs/guide.ru.md)
 - [Как запустить поддержку клиентов](packages/support/docs/guide.ru.md)
+- [Как настроить уведомления и писать клиентам](packages/mailing/docs/guide.ru.md)
 - [Как написать свой модуль](docs/module-development.ru.md)
 - [Как расширить магазин](packages/shop/docs/extending.ru.md)
 - [Посты из своего модуля и свои каналы](packages/posts/docs/extending.ru.md)

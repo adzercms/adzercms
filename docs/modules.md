@@ -15,6 +15,8 @@ Some modules have their own guides:
 - [Working with leads](../packages/leads/docs/manage.md)
 - [Starting customer support](../packages/support/docs/guide.md)
 - [Answering clients](../packages/support/docs/manage.md)
+- [Notices of the site: email, Telegram, MAX, SMS](../packages/mailing/docs/guide.md)
+- [Mailings to clients](../packages/mailing/docs/manage.md)
 - [Pages that update without reloading](../packages/realtime/docs/guide.md)
 - [Mobile app of the site](../packages/mobile/docs/guide.md)
 - [The account area in Telegram](../packages/telegram-app/docs/guide.md)
