@@ -169,7 +169,7 @@ abstract class EditorController extends AbstractController
 
         $view = $document->view();
 
-        return $this->render('@Builder/frame.html.twig', ['view' => ['heading' => $view['title'], 'fonts' => Font::names()] + $view]);
+        return $this->render('@Builder/frame.html.twig', ['view' => ['heading' => $view['title'], 'fonts' => Font::names(), 'heads' => Blocks::heads($this->types->all())] + $view]);
     }
 
     #[Route('/types/{type}', name: self::TYPE, methods: ['POST'])]

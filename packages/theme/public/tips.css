@@ -1,0 +1,15 @@
+.tip-text {
+    inset: 0 auto auto 0;
+    width: max-content;
+    max-width: 18rem;
+    margin: 0;
+    padding: 0.5rem 0.7rem;
+    border: 0;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
+    text-align: left;
+    color: var(--on-fill);
+    background: var(--tooltip-bg);
+    border-radius: var(--radius);
+}

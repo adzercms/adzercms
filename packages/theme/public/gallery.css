@@ -1,0 +1,33 @@
+a[data-zoom] { cursor: zoom-in; }
+
+.zoom {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: transparent;
+    border: 0;
+}
+
+.zoom[open] { display: grid; grid-template: "stage" 100% / 100%; }
+.zoom::backdrop { background: var(--backdrop); }
+.zoom li { display: grid; grid-template: 100% / 100%; place-items: safe center; overflow: auto; overscroll-behavior: contain; }
+.zoom img { max-width: 100%; max-height: 100%; cursor: zoom-in; }
+.zoom .full > img { max-width: none; max-height: none; cursor: zoom-out; }
+
+.gallery-strip { grid-area: stage; display: grid; grid-template-rows: minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: 100%; margin: 0; padding: 0; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; border-radius: inherit; list-style: none; }
+.gallery-strip > li { min-height: 0; margin: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+button.gallery-arrow { grid-area: stage; place-self: center start; z-index: 1; width: 2.75rem; height: 2.75rem; margin: 0 0.75rem; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--text); }
+button.gallery-arrow:hover { background: var(--surface); }
+.gallery-arrow[data-step="1"] { justify-self: end; }
+.gallery-arrow > svg { width: 1.5rem; height: 1.5rem; }
+.gallery-marks { grid-area: marks; }
+.gallery-dots { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 0.5rem; }
+.gallery-dots > button { width: 1.5rem; height: 1.5rem; min-height: 0; padding: 0.45rem; border: 0; border-radius: 50%; background: currentColor content-box; color: inherit; opacity: 0.3; }
+.gallery-dots > button:hover { background: currentColor content-box; opacity: 0.6; }
+.gallery-dots > button[aria-current="true"] { opacity: 1; }
+@media (scripting: enabled) { .gallery-strip { scrollbar-width: none; } }
+@media (scripting: none) { .gallery-arrow, .gallery-marks { display: none; } }

@@ -10,6 +10,7 @@
     {% if view.appears %}<link rel="stylesheet" href="{{ asset('bundles/pages/appear.css') }}"><script type="module" src="{{ asset('bundles/pages/appear.js') }}" blocking="render"></script>{% endif %}
     {% if view.pins %}<link rel="stylesheet" href="{{ asset('bundles/pages/pin.css') }}"><script type="module" src="{{ asset('bundles/pages/pin.js') }}" blocking="render"></script>{% endif %}
     {% if view.windows %}<link rel="stylesheet" href="{{ asset('bundles/pages/window.css') }}"><script type="module" src="{{ asset('bundles/pages/window.js') }}"></script>{% endif %}
+    {% for head in view.heads %}{% include head only %}{% endfor %}
     {% if view.style %}<style>{{ view.style|raw }}</style>{% endif %}
 {% endblock %}
 

@@ -1,6 +1,6 @@
 {% extends '@Pages/page.html.twig' %}
 
-{% block meta %}{% include '@Pages/_fonts.html.twig' with {fonts: view.fonts} only %}<link rel="stylesheet" href="{{ asset('bundles/pages/appear.css') }}"><link rel="stylesheet" href="{{ asset('bundles/pages/window.css') }}">{% endblock %}
+{% block meta %}{% include '@Pages/_fonts.html.twig' with {fonts: view.fonts} only %}<link rel="stylesheet" href="{{ asset('bundles/pages/appear.css') }}"><link rel="stylesheet" href="{{ asset('bundles/pages/window.css') }}">{% for head in view.heads %}{% include head only %}{% endfor %}{% endblock %}
 
 {% block blocks %}{{ parent() }}<template data-builder-end></template>{% endblock %}
 

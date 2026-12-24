@@ -367,7 +367,9 @@ final class EditorTest extends SchemaTestCase
     #[Group('ACMS-BLD-0004')]
     #[Group('ACMS-BLD-0005')]
     #[Group('ACMS-BLD-0050')]
+    #[Group('ACMS-BLD-0074')]
     #[Group('ACMS-PAGE-0018')]
+    #[Group('ACMS-PAGE-0060')]
     #[Group('ACMS-US-0077')]
     public function testOwnerBuildsFreeBlockOfElementsTheSiteShowsAsMarkupOfTheServer(): void
     {
@@ -377,6 +379,9 @@ final class EditorTest extends SchemaTestCase
         $builder = $this->client->request('GET', $editor)->filter('[data-builder]');
         $free = array_column(json_decode((string) $builder->attr('data-types'), true), null, 'type')[FreeBlock::KEY];
         self::assertNull($free['dialog'], 'a free block takes no dialog of values');
+        $equipment = fn (string $address): array => $this->client->request('GET', $address)->filter('head [href*="/builder/free"], head [src*="/builder/free"]')->each(static fn (Crawler $part): string => $part->nodeName());
+        self::assertSame([], $equipment('/tariffs'), 'a page without a free block goes without its styles');
+        self::assertSame(['link', 'script'], $equipment((string) $builder->attr('data-frame')), 'the canvas takes the styles of a block the owner may add');
 
         $this->post($free['draw'], ['stored' => '{}', 'first' => '1']);
         $drawn = json_decode((string) $this->client->getResponse()->getContent(), true);
@@ -408,7 +413,8 @@ final class EditorTest extends SchemaTestCase
         $this->client->request('GET', '/admin/pages/blocks/'.$block->getId());
         self::assertResponseStatusCodeSame(404, 'the page record has no dialog for the tree');
 
-        $site = $this->client->request('GET', '/tariffs');
+        self::assertSame(['link', 'script'], $equipment('/tariffs'), 'a page with a free block takes its styles and its script');
+        $site = $this->client->getCrawler();
         $shown = $site->filter('#block-'.$block->getId());
         self::assertSame('<p>Fiber <strong><em>to every flat</em></strong></p><p><a href="/tariffs">Tariffs</a>, <a href="mailto:hi@example.com">mail</a>, <a href="tel:+79001112233">call</a></p>', $shown->filter('.prose[data-element="intro"]')->html());
         self::assertSame(

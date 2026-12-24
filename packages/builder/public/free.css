@@ -1,0 +1,29 @@
+.site-free { overflow-x: clip; }
+.site-free .site-section-inner { display: grid; grid-template-columns: minmax(0, 1fr); }
+.site-free-body { position: relative; isolation: isolate; }
+.site-free .site-picture { max-height: none; }
+.site-free .prose { max-width: none; }
+.site-free .site-heading { margin: 0; text-align: inherit; }
+.site-free .site-free-box { display: block; color: inherit; text-decoration: none; }
+.site-free-figure { display: block; width: 12rem; background-color: var(--primary); }
+.site-free-rectangle { height: 8rem; }
+.site-free-circle { aspect-ratio: 1; border-radius: 50%; }
+.site-free-video { aspect-ratio: 16 / 9; overflow: hidden; }
+.site-free-video > iframe { display: block; width: 100%; height: 100%; border: 0; }
+.site-free-icon { display: block; width: 4rem; aspect-ratio: 1; color: var(--primary-text); }
+.site-free-icon > svg { display: block; width: 100%; height: 100%; }
+button.site-free-hint, button.site-free-hint:hover { min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; cursor: help; }
+.site-free-hint > .tip-text { font-size: 14px; }
+.site-free-hint > .tip-text > * { display: block; max-width: 100%; height: auto; white-space: pre-line; }
+.site-free-hint > .tip-text > * + * { margin-top: 0.4rem; }
+.site-free-gallery { display: grid; grid-template: "stage" minmax(0, 1fr) "caption" auto "marks" auto / minmax(0, 1fr); border-radius: var(--radius-lg); }
+.site-free-gallery:empty { aspect-ratio: 3 / 2; }
+.site-free-gallery > .gallery-strip { grid-row: stage / caption; grid-template-rows: subgrid; }
+.site-free-gallery li { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+.site-free-gallery li > a { display: block; min-height: 0; }
+.site-free-gallery li img { display: block; width: 100%; height: 100%; min-height: 0; aspect-ratio: 3 / 2; object-fit: cover; }
+.site-free-gallery li > p { margin: 0; padding-top: 0.5rem; text-align: center; overflow-wrap: anywhere; }
+.site-free-picture { display: block; pointer-events: none; }
+.site-free-picture > img { pointer-events: auto; }
+.site-free-picture:focus-visible { outline: none; }
+.site-free-picture:focus-visible > img { outline: 2px solid var(--focus-ring); outline-offset: 2px; }

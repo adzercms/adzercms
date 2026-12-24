@@ -40,4 +40,14 @@ final class Blocks
 
         return $this->types;
     }
+
+    /**
+     * @param array<string, Block> $types
+     *
+     * @return list<string>
+     */
+    public static function heads(array $types): array
+    {
+        return array_values(array_unique(array_map(static fn (Equipped $type): string => $type->head(), array_filter($types, static fn (Block $type): bool => $type instanceof Equipped))));
+    }
 }

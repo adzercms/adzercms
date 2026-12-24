@@ -14,12 +14,13 @@ use AdzerCMS\Pages\Anchor;
 use AdzerCMS\Pages\Block;
 use AdzerCMS\Pages\BlockStyle;
 use AdzerCMS\Pages\Category;
+use AdzerCMS\Pages\Equipped;
 use AdzerCMS\Pages\Headed;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
 use function Symfony\Component\Translation\t;
 
-final readonly class FreeBlock implements Block, Headed
+final readonly class FreeBlock implements Block, Equipped, Headed
 {
     public const KEY = 'free';
     public const ELEMENTS = 'elements';
@@ -93,6 +94,11 @@ final readonly class FreeBlock implements Block, Headed
     public function template(): string
     {
         return '@Builder/blocks/free.html.twig';
+    }
+
+    public function head(): string
+    {
+        return '@Builder/blocks/_free_head.html.twig';
     }
 
     public function data(array $values, Album $album): array

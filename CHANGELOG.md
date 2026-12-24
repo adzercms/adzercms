@@ -177,6 +177,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- The free block of `adzercms/builder` keeps its layout in a site design that goes without the styles of the theme: the block brings its own styles and script, a page takes them only with such a block. A block type implements `Equipped` of `adzercms/pages` to name its template for the head of the page, a design includes `@Theme/_components.html.twig` for the gallery, the enlarged photo and the tooltip of the theme
 - The preview of an invoice, an act and a reconciliation act in `adzercms/invoices` fits the screen of a phone: before, the account numbers and the sums went past the edge
 - Installing a module from the admin area updates the installed `adzercms/*` packages together with it and turns on the modules it requires: before, a new module came to the older packages of the engine and the site refused it
 - Simultaneous sign-ins to one record go one after another: before, on MySQL one of them could end with a server error
