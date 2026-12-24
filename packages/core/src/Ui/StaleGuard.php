@@ -38,12 +38,12 @@ final readonly class StaleGuard
     /** @param array<string, string|int> $params */
     public function refusal(Stored $stored, ?string $route = null, array $params = []): ?Refusal
     {
-        if (!hash_equals($this->digest($stored), $this->sent($stored) ?? '')) {
-            return new Refusal(t('core.form.stale'), $route, $params);
-        }
-        $this->requests->getMainRequest()?->attributes->set(self::passed($stored), true);
+        return hash_equals($this->digest($stored), $this->sent($stored) ?? '') ? null : new Refusal(t('core.form.stale'), $route, $params);
+    }
 
-        return null;
+    public function pass(Stored $stored): void
+    {
+        $this->requests->getMainRequest()?->attributes->set(self::passed($stored), true);
     }
 
     /**

@@ -37,6 +37,7 @@ final class StaleGuardTest extends TestCase
         $guard = self::guard(['mug/1' => self::opened(self::guard(), $before)]);
 
         self::assertNull($guard->refusal($before));
+        $guard->pass($before);
 
         self::assertNull(self::guard(['mug/1' => self::opened($guard, $after)])->refusal($after));
     }
