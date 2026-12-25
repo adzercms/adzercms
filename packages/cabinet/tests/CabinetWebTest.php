@@ -122,6 +122,21 @@ final class CabinetWebTest extends SchemaTestCase
         self::assertNull(self::service(ConnectedServiceRepository::class)->findOneBy(['user' => $user->getId(), 'service' => 'latch']));
     }
 
+    #[Group('ACMS-CORE-0125')]
+    #[Group('ACMS-US-0002')]
+    public function testConnectionWithoutAccountNameIsShownAsConnected(): void
+    {
+        $this->configure([LatchService::SETTINGS.Switches::ENABLED => '1', LatchService::SETTINGS.LatchService::CLIENT => 'latch-client']);
+        $user = $this->record('79990000010');
+        $this->em->persist(new ConnectedService($user, 'latch', 'p1', null));
+        $this->em->flush();
+        $this->client->loginUser($user);
+
+        $values = $this->client->request('GET', self::CONTACTS)->filter('.value-row-value')->each(static fn (Crawler $value): string => trim($value->text()));
+
+        self::assertContains(self::phrase(t('core.login.connected', ['service' => t('Latch')])), $values);
+    }
+
     #[Group('ACMS-CORE-0084')]
     #[Group('ACMS-US-0002')]
     public function testLastWayOfSigningInLeadsToPasswordChange(): void

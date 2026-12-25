@@ -256,6 +256,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- A login service connected in the profile of the account area is shown by the first and last name when the service gives no account name, as VK ID and Sber ID do: a dash stood there as if nothing was connected. A connection made earlier reads "connected" until the next login with the service. `Profile::label()` of `adzercms/contracts` gives the name
 - An SVG icon or logo with a smaller `<svg>` inside is drawn at the size asked: the app icon of such a site answered 500, the image was dozens of times larger than needed
 - Steps of "Getting access" on the settings pages of the modules follow the present documentation of the services, a step is one action. New steps: the public level of the app in `adzercms/vk-id`, the confirmation of the account in `adzercms/yandex-id`, the plan in `adzercms/mts-marketolog`
 - `adzercms/tbank` knows the address of the bank API itself: the `payment.tbank.api_url` setting is gone, its value is deleted by the migration

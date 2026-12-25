@@ -73,7 +73,7 @@ final class LoginTest extends SchemaTestCase
         self::assertSame(['client_id' => self::CLIENT, 'access_token' => 'vk2.a.access'], $this->sentForm(1));
 
         $connected = self::service(ConnectedServiceRepository::class)->findOneBy(['user' => $user->getId(), 'service' => 'vkid']);
-        self::assertSame('1234567', $connected?->getProfile());
+        self::assertSame(['1234567', 'Иван Петров'], [$connected?->getProfile(), $connected?->getAccount()]);
         self::assertSame('https://sun9-80.userapi.com/s/v1/ig2/avatar.jpg', $this->connected?->picture);
         $user = $this->reread($user);
         self::assertTrue($user->isNamed());

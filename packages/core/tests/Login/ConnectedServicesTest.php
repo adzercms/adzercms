@@ -55,6 +55,9 @@ final class ConnectedServicesTest extends SchemaTestCase
 
         $this->services()->enter(self::LATCH, new Profile('p1'));
         self::assertSame('new', $this->connection($user)?->getAccount(), 'a nameless profile keeps the account name');
+
+        $this->services()->enter(self::LATCH, new Profile('p1', firstName: 'Ivan', lastName: 'Petrov'));
+        self::assertSame('Ivan Petrov', $this->connection($user)?->getAccount(), 'a profile without an account name is known by the name of its person');
     }
 
     #[Group('ACMS-US-0002')]

@@ -98,7 +98,7 @@ final class EntryController extends AbstractController
         $launch = $this->pending($request);
 
         return null === $launch ? $this->refused() : $this->render('@TelegramApp/start.html.twig', [
-            'account' => $launch->profile->account,
+            'account' => $launch->profile->label(),
             'register' => $registration->offered(),
             'writable' => $launch->writable,
         ]);
@@ -120,7 +120,7 @@ final class EntryController extends AbstractController
         $launch = $this->pending($request);
 
         return null === $launch ? $this->refused() : $this->render('@TelegramApp/link.html.twig', [
-            'account' => $launch->profile->account ?? $launch->profile->id,
+            'account' => $launch->profile->label() ?? $launch->profile->id,
             'home' => $this->entries->home(),
         ]);
     }

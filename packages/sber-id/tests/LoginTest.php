@@ -93,7 +93,7 @@ final class LoginTest extends SchemaTestCase
         }
 
         $connected = self::service(ConnectedServiceRepository::class)->findOneBy(['user' => $user->getId(), 'service' => 'sberid']);
-        self::assertSame('9f2d5c1a7b3e48d6a0c4e1f7b2d9a5c3e8f1b4d7a2c6e9f0b3d5a8c1e4f7b2d9', $connected?->getProfile());
+        self::assertSame(['9f2d5c1a7b3e48d6a0c4e1f7b2d9a5c3e8f1b4d7a2c6e9f0b3d5a8c1e4f7b2d9', 'Иван Иванов'], [$connected?->getProfile(), $connected?->getAccount()]);
         $user = $this->reread($user);
         self::assertTrue($user->isNamed());
         self::assertNull($user->getEmail(), 'Sber ID does not vouch for the email of the profile');

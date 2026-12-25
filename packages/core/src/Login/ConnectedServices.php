@@ -129,9 +129,9 @@ final class ConnectedServices
             if (isset($this->connected->of($user)[$service])) {
                 return new Refusal(t('core.login.other', ['service' => $this->name($service)]));
             }
-            $this->em->persist(new ConnectedService($user, $service, $profile->id, $profile->account));
+            $this->em->persist(new ConnectedService($user, $service, $profile->id, $profile->label()));
         } else {
-            $known->name($profile->account);
+            $known->name($profile->label());
         }
 
         if (!$user->isNamed()) {

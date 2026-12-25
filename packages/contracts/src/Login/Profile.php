@@ -18,4 +18,11 @@ final readonly class Profile
         public ?string $picture = null,
     ) {
     }
+
+    public function label(): ?string
+    {
+        $name = trim($this->firstName.' '.$this->lastName);
+
+        return $this->account ?? ('' === $name ? null : $name);
+    }
 }

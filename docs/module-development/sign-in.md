@@ -142,7 +142,7 @@ The site calls the class twice. When a person presses the button, `authorization
 - `claims()` checks the signature and the term of `id_token` and returns the data from it. Its arguments are the token, the address of the keys of Keycloak, the address of the realm and the ID of your site. The last two must match those in the token exactly. Without this check a token given to another site would open yours
 - `text()` returns a field as a string, or `null` if the field is missing or empty. `true` becomes `'1'`. To read a field inside another one, list both: `text('user', 'email')`
 - `emailVerified` is `true` only when the service has checked that the mailbox belongs to this person. Otherwise anyone could enter someone else's email in Keycloak and get into that person's account on your site. For a phone number there are `phone` and `phoneVerified`
-- `account` is the name the person sees in the profile next to the service, `picture` is the address of the photo. All arguments of `Profile` except the first one are optional
+- `account` is the name the person sees in the profile next to the service, without it the profile shows `firstName` and `lastName`. `picture` is the address of the photo. All arguments of `Profile` except the first one are optional
 - `Client::Id->field()` and `Client::Secret->field()` are ready-made fields "Application ID" and "Application secret" with texts
 - `Redirects::uri()` returns the address where the service sends people back, for example `https://example.com/login/keycloak/callback`. Services accept only the addresses from their own settings, so show it in the steps of `guide()`
 

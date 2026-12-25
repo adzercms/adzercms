@@ -52,7 +52,7 @@
                         {% if botCode and botCode.bot == bot.key and linked[service] is not defined %}
                             <span class="value-row-value">{{ 'cabinet.notices.bot_code'|trans({code: botCode.code}) }}</span>
                         {% else %}
-                            <span class="value-row-value">{{ linked[service].account ?? blank() }}</span>
+                            {% include '@Cabinet/cabinet/_connection.html.twig' with {connection: linked[service] ?? null, service: bot.label} only %}
                         {% endif %}
                     </div>
                     {% if linked[service] is defined %}
@@ -94,7 +94,7 @@
                 <li class="value-row">
                     <div class="value-row-text">
                         <span class="value-row-label">{{ name|trans }}</span>
-                        <span class="value-row-value">{{ linked[service].account ?? blank() }}</span>
+                        {% include '@Cabinet/cabinet/_connection.html.twig' with {connection: linked[service] ?? null, service: name} only %}
                     </div>
                     {% if linked[service] is defined %}
                         <form method="post" action="{{ path('cabinet_service_unlink', {service: service}) }}" class="value-row-actions"

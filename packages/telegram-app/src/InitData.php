@@ -43,14 +43,13 @@ final readonly class InitData
         }
 
         $username = $user->text('username');
-        [$first, $last] = [$user->text('first_name'), $user->text('last_name')];
 
         $launch = new Launch(
             new Profile(
                 $id,
-                firstName: $first,
-                lastName: $last,
-                account: null === $username ? trim($first.' '.$last) : '@'.$username,
+                firstName: $user->text('first_name'),
+                lastName: $user->text('last_name'),
+                account: null === $username ? null : '@'.$username,
                 picture: $user->text('photo_url'),
             ),
             null !== $user->text('allows_write_to_pm') || !$this->notifies($bot),
