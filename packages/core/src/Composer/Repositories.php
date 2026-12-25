@@ -16,8 +16,6 @@ final readonly class Repositories
 
     private const ROOT = '/packages.json';
     private const NAME = '%package%';
-    private const QUERY = '%query%';
-    private const TYPE = '%type%';
     private const BRANCHES = '~dev';
     private const TIMEOUT = 10.0;
 
@@ -40,32 +38,16 @@ final readonly class Repositories
             return null;
         }
 
-        $search = $root['search'] ?? null;
-        if (!\is_string($search) || !str_contains($search, self::TYPE)) {
-            $available = $root['available-packages'] ?? null;
-
-            return \is_array($available) ? array_values(array_unique(array_filter($available, \is_string(...)))) : [];
-        }
-
-        $names = [];
-        $seen = [];
-        $page = self::absolute($source->url, str_replace([self::QUERY, self::TYPE], ['', rawurlencode($type)], $search));
-        try {
-            while (null !== $page && !isset($seen[$page])) {
-                $seen[$page] = true;
-                $answer = $this->get($page, $source)->toArray();
-                foreach (\is_array($answer['results'] ?? null) ? $answer['results'] : [] as $result) {
-                    if (\is_array($result) && \is_string($result['name'] ?? null)) {
-                        $names[] = $result['name'];
-                    }
-                }
-                $page = \is_string($answer['next'] ?? null) ? self::absolute($source->url, $answer['next']) : null;
+        $names = $root['available-packages'] ?? null;
+        if (\is_string($root['list'] ?? null)) {
+            try {
+                $names = $this->get(self::absolute($source->url, $root['list']), $source, ['type' => $type])->toArray()['packageNames'] ?? null;
+            } catch (ExceptionInterface) {
+                return null;
             }
-        } catch (ExceptionInterface) {
-            return null;
         }
 
-        return array_values(array_unique($names));
+        return \is_array($names) ? array_values(array_unique(array_filter($names, \is_string(...)))) : [];
     }
 
     /**
@@ -220,9 +202,10 @@ final readonly class Repositories
         return str_starts_with($url, '/') ? self::origin($repository).$url : $url;
     }
 
-    private function get(string $url, Source $source): ResponseInterface
+    /** @param array<string, string> $query */
+    private function get(string $url, Source $source, array $query = []): ResponseInterface
     {
-        return $this->httpClient->request('GET', $url, ['timeout' => self::TIMEOUT, ...$source->options($url)]);
+        return $this->httpClient->request('GET', $url, ['timeout' => self::TIMEOUT, 'query' => $query, ...$source->options($url)]);
     }
 
     private static function origin(string $url): string

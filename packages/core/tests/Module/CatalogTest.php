@@ -31,6 +31,7 @@ use AdzerCMS\Core\Tests\SchemaTestCase;
 use Composer\InstalledVersions;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Console\Command\Command;
 
 final class CatalogTest extends SchemaTestCase
@@ -38,8 +39,8 @@ final class CatalogTest extends SchemaTestCase
     use CatalogAnswers;
     use Pictures;
 
-    private const SEARCH = 'https://packagist.example.test/search.json?q=%query%&type=%type%';
-    private const PAGE = 'https://packagist.example.test/search.json?q=&type='.Registry::TYPE;
+    private const LIST = 'https://packagist.example.test/packages/list.json';
+    private const NAMES = ['acme/till', 'acme/kit', 'acme/shop'];
     private const OWN = 'https://repo.acme.test';
 
     protected function setUp(): void
@@ -51,16 +52,17 @@ final class CatalogTest extends SchemaTestCase
         $this->offer('acme/shop', '1.0.0');
     }
 
-    /** @param array<string, array<string, mixed>> $pages */
+    /**
+     * @param array<string, mixed>                $listing
+     * @param array<string, array<string, mixed>> $pages
+     */
     #[Group('ACMS-CORE-1119')]
     #[Group('ACMS-CORE-0931')]
-    #[DataProvider('listings')]
-    public function testJobTakesModulePackagesOfRepositoryListing(bool $search, array $pages): void
+    #[TestWith([['available-packages' => self::NAMES]])]
+    #[TestWith([['list' => self::LIST], [self::LIST.'?type='.Registry::TYPE => ['packageNames' => self::NAMES]]])]
+    public function testJobTakesModulePackagesOfRepositoryListing(array $listing, array $pages = []): void
     {
-        $this->listed(['acme/till', 'acme/kit', 'acme/shop']);
-        if ($search) {
-            $this->root = ['metadata-url' => '/p2/%package%.json', 'search' => self::SEARCH];
-        }
+        $this->root = ['metadata-url' => '/p2/%package%.json', ...$listing];
         $this->pages = $pages;
 
         self::assertSame(Command::SUCCESS, self::command('adzercms:modules')->execute([]));
@@ -68,16 +70,6 @@ final class CatalogTest extends SchemaTestCase
             'acme/shop' => [CoreKind::Feature, '1.0.0', null, Repositories::PACKAGIST, [Category::Other]],
             'acme/till' => [CoreKind::Sms, '1.2.0', null, Repositories::PACKAGIST, [Category::Messaging]],
         ], self::offered());
-    }
-
-    /** @return iterable<string, array{bool, array<string, array<string, mixed>>}> */
-    public static function listings(): iterable
-    {
-        yield 'search pages' => [true, [
-            self::PAGE => ['results' => [['name' => 'acme/till'], ['name' => 'acme/kit']], 'next' => self::PAGE.'&page=2'],
-            self::PAGE.'&page=2' => ['results' => [['name' => 'acme/shop']]],
-        ]];
-        yield 'available packages without search' => [false, []];
     }
 
     #[Group('ACMS-CORE-0934')]
