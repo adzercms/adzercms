@@ -279,10 +279,10 @@ The site sends the changes once an hour. If somebody has rented the only hammer 
 1. Add a line to `require` in `modules/rent/composer.json` and run `composer update acme/rent`:
 
    ```json
-   "opotopo/seller-api": "^2.2",
+   "opotopo/seller-api": "^2.5",
    ```
 
-2. In `RentListings.php` import `Opotopo\SellerApi\Catalog\KeyedCatalogSource` and add it to the interfaces of the class. This interface has one method, `recordsOf()`. It gets the keys of the changed tools and returns those that are on sale now. If a tool isn't in the answer, the site archives its listing. The loop is the same as in `records()`, so move it to a method of its own, `listed()`:
+2. In `RentListings.php` import `Opotopo\SellerApi\Catalog\ItemRecord` and `Opotopo\SellerApi\Catalog\KeyedCatalogSource`, add the second one to the interfaces of the class. This interface has one method, `recordsOf()`. It gets the keys of the changed tools and returns those that are on sale now. If a tool isn't in the answer, the site archives its listing. The loop is the same as in `records()`, so move it to a method of its own, `listed()`:
 
    ```php
    final readonly class RentListings implements Catalog, KeyedCatalogSource
@@ -299,7 +299,11 @@ The site sends the changes once an hour. If somebody has rented the only hammer 
        return $this->listed(['active' => true, 'id' => $keys]);
    }
 
-   /** @param array<string, mixed> $conditions */
+   /**
+    * @param array<string, mixed> $conditions
+    *
+    * @return iterable<ItemRecord>
+    */
    private function listed(array $conditions): iterable
    {
        foreach ($this->tools->findBy($conditions) as $tool) {
@@ -322,7 +326,7 @@ The products of the `shop` module already go this way. If your module changes th
 
 If the module counts how many items are left, an item sold on OPOTOPO has to come off that number. Write a class that implements [`OrderListener`](../../packages/opotopo/src/Order/OrderListener.php). The site calls its methods as soon as something happens on OPOTOPO:
 
-- `changed()` is called when a buyer pays for an order, after every change of its status and after a purchase is returned. The method gets the order. Its `status` is `PENDING` while the seller hasn't handed the goods over, `RECEIVED` once the buyer has them, and `CANCELLED` if the order is cancelled. `items` lists the goods: `sku` is the one the module gave in `records()`, `quantity` is how many the buyer took, `returnedQuantity` is how many the buyer has given back, `id` is the number of the purchase. If the whole purchase is returned, `revokedAt` holds the time
+- `changed()` is called when a buyer pays for an order, after every change of its status and at every step of a return. The method gets the order. Its `status` is `PENDING` while the seller hasn't handed the goods over, `RECEIVED` once the buyer has them, and `CANCELLED` if the order is cancelled. `items` lists the goods: `sku` is the one the module gave in `records()`, `quantity` is how many the buyer took, `refundedQuantity` is for how many of them the buyer has got the money back, `restockedQuantity` is how many have come back to the seller, `id` is the number of the purchase. The buyer often gets the money before the goods come back, and goods lost on the way never do, so add only `restockedQuantity` to your stock
 - `fulfillment()` is called when a buyer has returned a purchase: OPOTOPO tells the site only the number of the purchase. Find the order it is in and return the `id` of this order, the site calls `changed()` with it. If the purchase isn't yours, return `null`
 
 The site can call `changed()` twice for the same order in the same status. For each order save its `id`, the numbers of its purchases and what you did for them, or the second call takes the item off once more. The method also gets orders for goods of other modules, so skip each `sku` that isn't yours.

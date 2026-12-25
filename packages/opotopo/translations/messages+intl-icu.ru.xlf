@@ -295,6 +295,36 @@
         <target>Отклонённые Опотопо</target>
       </segment>
     </unit>
+    <unit id="opotopo.remarked.attributes">
+      <segment>
+        <source>opotopo.remarked.attributes</source>
+        <target>В категории Опотопо нет характеристик: {attributes}</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.remarked.brand">
+      <segment>
+        <source>opotopo.remarked.brand</source>
+        <target>В категории Опотопо нет бренда «{brand}»</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.remarked.model">
+      <segment>
+        <source>opotopo.remarked.model</source>
+        <target>В категории Опотопо нет 3D-моделей</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.remarked.remark">
+      <segment>
+        <source>opotopo.remarked.remark</source>
+        <target>Замечание</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.remarked.title">
+      <segment>
+        <source>opotopo.remarked.title</source>
+        <target>Размещённые на Опотопо с замечаниями</target>
+      </segment>
+    </unit>
     <unit id="opotopo.setting.key">
       <segment>
         <source>opotopo.setting.key</source>

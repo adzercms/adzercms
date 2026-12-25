@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Opotopo\Entity;
 
+use AdzerCMS\Opotopo\GitSource;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Opotopo\SellerApi\Problem;
@@ -15,6 +16,8 @@ use Opotopo\SellerApi\Sync\ItemState;
 #[ORM\Index(name: 'idx_opotopo_item_error', columns: ['error'])]
 class Item
 {
+    public const GIT_SOURCE = 'packageGitSource';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -42,6 +45,17 @@ class Item
     #[ORM\Column(type: Types::JSON, nullable: true)]
     private ?array $errorDetails;
 
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $errorText;
+
+    /** @var array<string, mixed>|null */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $remarks;
+
+    /** @var array<string, mixed>|null */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $gitSource;
+
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $syncedAt;
 
@@ -54,7 +68,19 @@ class Item
         $this->fingerprint = $state->fingerprint;
         $this->error = $state->error;
         $this->errorDetails = $state->errorDetails;
+        $this->errorText = $state->errorText;
+        ['remarks' => $this->remarks, 'gitSource' => $this->gitSource] = self::remarked($state);
         $this->syncedAt = $state->syncedAt;
+    }
+
+    /** @return array{remarks: ?array<string, mixed>, gitSource: ?array<string, mixed>} */
+    public static function remarked(ItemState $state): array
+    {
+        $remarks = $state->remarks ?? [];
+        $source = $remarks[self::GIT_SOURCE] ?? null;
+        unset($remarks[self::GIT_SOURCE]);
+
+        return ['remarks' => $remarks ?: null, 'gitSource' => \is_array($source) ? $source : null];
     }
 
     public function getId(): ?int
@@ -79,6 +105,17 @@ class Item
 
     public function refusal(): string
     {
-        return [] === ($this->errorDetails ?? []) ? (string) $this->error : Problem::details($this->errorDetails);
+        return Problem::reason((string) $this->error, $this->errorText, $this->errorDetails);
+    }
+
+    /** @return array<string, mixed> */
+    public function getRemarks(): array
+    {
+        return $this->remarks ?? [];
+    }
+
+    public function getGitSource(): GitSource
+    {
+        return new GitSource($this, $this->gitSource ?? []);
     }
 }

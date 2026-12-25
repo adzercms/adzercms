@@ -49,8 +49,7 @@ final readonly class ShopOrders implements OrderListener
         $order = $known ?? $this->order($fulfillment, array_values(array_filter($lines, static fn (FulfillmentItemDto $line): bool => null === $line->revokedAt)));
         $returned = [];
         foreach ($lines as $line) {
-            $back = self::pieces($line->quantity) - (FulfillmentStatus::CANCELLED === $fulfillment->status ? 0 : self::kept($line));
-            $returned[$line->id] = new Returned($back, $back);
+            $returned[$line->id] = new Returned(self::returned($line, $line->refundedQuantity), self::returned($line, $line->restockedQuantity));
         }
         $this->em->wrapInTransaction(function () use ($known, $order, $status, $returned): void {
             if (null === $known) {
@@ -82,16 +81,16 @@ final readonly class ShopOrders implements OrderListener
     private static function status(FulfillmentResponseDto $fulfillment, array $lines): OrderStatus
     {
         return match (true) {
-            FulfillmentStatus::CANCELLED === $fulfillment->status, array_all($lines, static fn (FulfillmentItemDto $line): bool => 0 === self::kept($line)) => OrderStatus::Cancelled,
+            FulfillmentStatus::CANCELLED === $fulfillment->status, array_all($lines, static fn (FulfillmentItemDto $line): bool => $line->refundedQuantity >= $line->quantity) => OrderStatus::Cancelled,
             FulfillmentStatus::PENDING === $fulfillment->status => OrderStatus::New,
             FulfillmentStatus::RECEIVED === $fulfillment->status => OrderStatus::Done,
             default => OrderStatus::InProgress,
         };
     }
 
-    private static function kept(FulfillmentItemDto $line): int
+    private static function returned(FulfillmentItemDto $line, float $part): int
     {
-        return null === $line->revokedAt ? self::pieces($line->quantity - $line->returnedQuantity) : 0;
+        return self::pieces($line->quantity) - self::pieces($line->quantity - $part);
     }
 
     private static function pieces(float $quantity): int

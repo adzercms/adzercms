@@ -24,7 +24,7 @@ OPOTOPO takes the money, issues the receipt and writes to the buyer. The site do
 
 To cancel an order, press "Cancel the order" and write the reason. OPOTOPO returns the money to the buyer. A cancelled order can't be resumed.
 
-A return is processed on OPOTOPO. When the buyer has returned the product, the site puts the pieces back in stock. If the buyer has returned everything, the order becomes cancelled.
+A return is processed on OPOTOPO. When it returns the money to the buyer, the product in the order gets the mark "returned" with the number of pieces, and if the money for everything is returned, the order becomes cancelled. The pieces go back in stock when the product has come to you. The site doesn't put a product lost on the way back in stock.
 
 ## Stock on the site and on OPOTOPO
 
@@ -39,7 +39,7 @@ If you don't count the stock of a product, it is always in stock on OPOTOPO, and
 Edit a product on the site, its listing follows:
 
 - A new price, description or photo, the start and the end of a sale and a purchase get to OPOTOPO within a minute
-- A new name of a category gets there within an hour
+- A new name or code of a category gets there within an hour
 - If you delete the product or uncheck "Active", the listing goes to the archive
 
 What a listing is made of:
@@ -47,9 +47,11 @@ What a listing is made of:
 - The price is the same as on the site, with the sale discount
 - The first 10 photos, without the watermark of the site: OPOTOPO doesn't publish photos with a watermark
 - Each variant is a listing of its own: "T-shirt, S" and "T-shirt, M". Variants of a digital product are in one listing, OPOTOPO gives the files to the buyer after payment
-- The [brand, the barcode and the package](../../shop/docs/manage.md#sell-on-opotopo) from the page of the product
-- The characteristics, if the shop has a module for them. OPOTOPO finds a characteristic by its name and skips the ones its category doesn't have
-- The 3D model of the product, if the shop has a module for it. OPOTOPO skips it in the categories that have no 3D models
+- The [brand, the barcode, the package and the TN VED or OKPD 2 code](../../shop/docs/manage.md#sell-on-opotopo) from the page of the product
+- The characteristics, if the shop has a module for them. OPOTOPO finds a characteristic by its name
+- The 3D model of the product, if the shop has a module for it
+
+A brand, characteristics and a 3D model that the OPOTOPO category doesn't have don't get into the listing. The "Listed on OPOTOPO with remarks" table in "Settings" → "OPOTOPO" shows such products. Name the characteristic the way it is named on OPOTOPO or choose another category there.
 
 ## If OPOTOPO refuses a product
 

@@ -16,6 +16,7 @@ use Opotopo\SellerApi\SellerApiClient;
 use Opotopo\SellerApi\Webhooks\FulfillmentStatusChanged;
 use Opotopo\SellerApi\Webhooks\PurchaseCreated;
 use Opotopo\SellerApi\Webhooks\PurchaseRevoked;
+use Opotopo\SellerApi\Webhooks\ReturnStatusChanged;
 use Opotopo\SellerApi\Webhooks\WebhookReceiver;
 use Opotopo\SellerApi\Webhooks\WebhookResult;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
@@ -27,6 +28,7 @@ final readonly class Events
         WebhookEventType::ORDER_PURCHASE_CREATED,
         WebhookEventType::ORDER_PURCHASE_REVOKED,
         WebhookEventType::ORDER_FULFILLMENT_STATUS_CHANGED,
+        WebhookEventType::ORDER_RETURN_STATUS_CHANGED,
     ];
 
     /** @param iterable<OrderListener> $listeners */
@@ -51,7 +53,7 @@ final readonly class Events
     public function receive(SellerApiClient $client, string $secret, string $body, array $headers): WebhookResult
     {
         return (new WebhookReceiver($secret, $this->deliveries))
-            ->receive($body, $headers, fn (PurchaseCreated|PurchaseRevoked|FulfillmentStatusChanged $event) => $this->tell($client, $event));
+            ->receive($body, $headers, fn (PurchaseCreated|PurchaseRevoked|FulfillmentStatusChanged|ReturnStatusChanged $event) => $this->tell($client, $event));
     }
 
     // ACMS-OTO-0017
@@ -117,7 +119,7 @@ final readonly class Events
         return null;
     }
 
-    private function tell(SellerApiClient $client, PurchaseCreated|PurchaseRevoked|FulfillmentStatusChanged $event): void
+    private function tell(SellerApiClient $client, PurchaseCreated|PurchaseRevoked|FulfillmentStatusChanged|ReturnStatusChanged $event): void
     {
         $id = $event instanceof PurchaseRevoked ? $this->bought($event->purchaseId) : $event->fulfillmentId;
         if (null !== $id) {

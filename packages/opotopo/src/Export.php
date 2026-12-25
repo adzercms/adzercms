@@ -40,7 +40,6 @@ final readonly class Export
         }
 
         $report = $this->synchronizer($client)->run($catalogs, $catalog, $full);
-        $this->items->sources($report->gitSources);
         foreach ($this->followers as $follower) {
             $follower->synced($client);
         }
@@ -61,9 +60,7 @@ final readonly class Export
             foreach ($keys as $name => $own) {
                 $catalog = $catalogs[$name] ?? null;
                 if ($catalog instanceof KeyedCatalogSource) {
-                    $report = $synchronizer->runKeys((string) $name, $catalog, $own);
-                    $this->items->sources($report->gitSources);
-                    yield $report;
+                    yield $synchronizer->runKeys((string) $name, $catalog, $own);
                 }
             }
             $this->changes->settle(array_column($changes, 'id'));

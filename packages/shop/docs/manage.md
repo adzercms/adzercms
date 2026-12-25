@@ -89,6 +89,7 @@ If you don't want a post about a product, uncheck "Publish in channels" on its p
 - "Brand"
 - "Barcode": the digits under the bars. With a mistake in them the site doesn't save the product
 - "Package": the weight and the three dimensions of the packed product, OPOTOPO needs them for delivery. A variant with empty fields takes the package of the product
+- "TN VED or OKPD 2 code", if an organization sells and the code of the [category](../../opotopo/docs/guide.md#set-up-payment-and-delivery) doesn't fit the product
 
 ## What the shop doesn't have
 

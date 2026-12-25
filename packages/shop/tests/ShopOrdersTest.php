@@ -149,28 +149,33 @@ final class ShopOrdersTest extends ShopTestCase
     {
         $cup = $this->product($this->shelf, 'Cup', '40');
         $plate = $this->product($this->shelf, 'Plate', '70');
-        $sold = static fn (int $returned, bool $revoked): array => [
-            self::line('shop-'.$cup->getId(), 3, 100, ['returnedQuantity' => $returned]),
-            self::line('shop-'.$plate->getId(), 1, 70, ['id' => self::SECOND] + ($revoked ? ['revokedAt' => '2026-12-24T10:00:00Z'] : [])),
+        $sold = static fn (int $refunded, int $restocked, int $revoked): array => [
+            self::line('shop-'.$cup->getId(), 3, 100, ['returnedQuantity' => 3, 'refundedQuantity' => $refunded, 'restockedQuantity' => $restocked]),
+            self::line('shop-'.$plate->getId(), 1, 70, ['id' => self::SECOND, 'refundedQuantity' => $revoked]),
         ];
-        $this->place(self::SALE, 'RECEIVED', $sold(0, false));
+        $back = fn (): array => $this->em->getConnection()->fetchAllNumeric('SELECT quantity, returned, restocked FROM shop_order_item ORDER BY id');
+        $this->place(self::SALE, 'RECEIVED', $sold(0, 0, 0));
         $this->hear('msg_1', self::CREATED, self::purchase(self::SALE));
+        self::assertEquals([[2, 0, 0], [1, 0, 0], [1, 0, 0]], $back(), 'a claim of the buyer is not a return yet');
 
-        $this->place(self::SALE, 'RECEIVED', $sold(2, true));
+        $this->place(self::SALE, 'RECEIVED', $sold(2, 1, 1));
         $this->hear('msg_2', self::REVOKED, self::revocation(self::SECOND));
-        $this->hear('msg_3', self::STATUS, self::transition(self::SALE, 'RECEIVED'));
+        $this->hear('msg_3', self::RETURNED, self::claim(self::SALE));
 
         $order = $this->only();
         self::assertSame([OrderStatus::Done, '170.00'], [$order->getStatus(), $order->getTotal()]);
-        self::assertSame([[2, 2], [1, 0], [1, 1]], array_map(static fn (OrderItem $item): array => [$item->getQuantity(), $item->getReturned()], $order->getItems()));
+        self::assertEquals([[2, 2, 1], [1, 0, 0], [1, 1, 0]], $back());
         self::assertStringContainsString(self::phrase('shop.order.returned', ['quantity' => 2]), $this->arrive('/admin/shop/orders/'.$order->getId())->filter('table')->text());
         self::service(Popularity::class)->recount();
         self::assertEquals([[$cup->getId(), 1], [$plate->getId(), 0]], $this->em->getConnection()->fetchAllNumeric('SELECT id, sold FROM shop_product ORDER BY id'));
 
-        $this->place(self::SALE, 'RECEIVED', $sold(3, true));
+        $this->place(self::SALE, 'RECEIVED', $sold(3, 1, 1));
         $this->hear('msg_4', self::REVOKED, self::revocation());
-
         self::assertSame([OrderStatus::Cancelled, true], [$this->only()->getStatus(), $this->only()->isRefunded()]);
+
+        $this->place(self::SALE, 'RECEIVED', $sold(3, 3, 1));
+        $this->hear('msg_5', self::RETURNED, self::claim(self::SALE));
+        self::assertEquals([[2, 2, 2], [1, 1, 1], [1, 1, 0]], $back());
     }
 
     /** @param array<string, mixed> $data */
@@ -194,6 +199,6 @@ final class ShopOrdersTest extends ShopTestCase
      */
     private static function line(?string $sku, int $quantity, int $amount, array $details = []): array
     {
-        return $details + ['id' => self::PURCHASE, 'sku' => $sku, 'title' => 'Listing', 'quantity' => $quantity, 'returnedQuantity' => 0, 'amount' => $amount];
+        return $details + ['id' => self::PURCHASE, 'sku' => $sku, 'title' => 'Listing', 'quantity' => $quantity, 'returnedQuantity' => 0, 'refundedQuantity' => 0, 'restockedQuantity' => 0, 'amount' => $amount];
     }
 }

@@ -39,6 +39,7 @@ trait Marketplace
     protected const CREATED = 'order.purchase.created';
     protected const REVOKED = 'order.purchase.revoked';
     protected const STATUS = 'order.fulfillment.status.changed';
+    protected const RETURNED = 'order.return.status.changed';
 
     /** @var list<array{key: string, body: array<string, mixed>}> */
     private array $synced = [];
@@ -55,8 +56,11 @@ trait Marketplace
     /** @var array<string, string> */
     private array $ads = [];
 
-    /** @var array<string, array{error: string, errorDetails: array<string, string>}> */
+    /** @var array<string, array{error: string, errorDetails: array<string, string>, errorText?: string}> */
     private array $refusals = [];
+
+    /** @var array<string, array<string, mixed>> */
+    private array $remarks = [];
 
     /** @var array<string, array<string, mixed>> */
     private array $gitSources = [];
@@ -133,6 +137,12 @@ trait Marketplace
     }
 
     /** @return array<string, mixed> */
+    private static function claim(string $fulfillment): array
+    {
+        return ['returnId' => '0199a000-0000-7000-8000-00000000c001', 'fulfillmentId' => $fulfillment, 'orderId' => self::ORDER, 'kind' => 'RETURN', 'status' => 'ACCEPTED', 'changedAt' => '2026-12-24T10:00:00Z'];
+    }
+
+    /** @return array<string, mixed> */
     private static function revocation(string $purchase = self::PURCHASE): array
     {
         return ['purchaseId' => $purchase, 'orderId' => self::ORDER, 'advertisementId' => '0199a000-0000-7000-8000-00000000d001', 'revokedAt' => '2026-12-24T10:00:00Z'];
@@ -188,7 +198,7 @@ trait Marketplace
             $created = !isset($this->ads[$sku]);
             $this->ads[$sku] ??= $this->id();
             $this->archived = array_values(array_diff($this->archived, [$this->ads[$sku]]));
-            $results[] = ['sku' => $sku, 'advertisementId' => $this->ads[$sku], 'created' => $created] + ($this->refusals[$sku] ?? [])
+            $results[] = ['sku' => $sku, 'advertisementId' => $this->ads[$sku], 'created' => $created] + ($this->refusals[$sku] ?? $this->remarks[$sku] ?? [])
                 + (isset($item['packageGitSource'], $this->gitSources[$sku]) ? ['packageGitSource' => $this->gitSources[$sku]] : []);
         }
 

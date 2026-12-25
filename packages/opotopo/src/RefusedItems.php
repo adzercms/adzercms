@@ -7,7 +7,6 @@ namespace AdzerCMS\Opotopo;
 use AdzerCMS\Contracts\Ui\Fragment;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Opotopo\Entity\Item;
-use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
 use function Symfony\Component\Translation\t;
 
@@ -16,13 +15,8 @@ final readonly class RefusedItems implements Fragment
 {
     public const TABLE = 'refused';
 
-    /** @param iterable<Catalog> $catalogs */
-    public function __construct(
-        private SettingsPage $page,
-        private ItemRegistry $items,
-        #[AutowireIterator(Catalog::class)]
-        private iterable $catalogs,
-    ) {
+    public function __construct(private ItemTable $table, private ItemRegistry $items)
+    {
     }
 
     public function place(): string
@@ -32,38 +26,12 @@ final readonly class RefusedItems implements Fragment
 
     public function fragment(?int $subject): ?array
     {
-        $table = $this->page->table(self::TABLE, [
-            Column::of('position', t('opotopo.position'), 'i.catalog', 'i.sku'),
+        return $this->table->fragment(
+            self::TABLE,
+            t('opotopo.refused.title'),
             Column::of('reason', t('opotopo.refused.reason'), 'i.error', 'i.id'),
-        ], 'position');
-        $items = $this->items->refused($table);
-
-        return [] === $items ? null : ['template' => '@Opotopo/_refused.html.twig', 'context' => ['table' => $table, 'rows' => $this->shown($items)]];
-    }
-
-    /**
-     * @param list<Item> $items
-     *
-     * @return list<array{item: Item, page: ItemPage}>
-     */
-    public function shown(array $items): array
-    {
-        $keys = [];
-        foreach ($items as $item) {
-            $keys[$item->getCatalog()][] = $item->getKey();
-        }
-
-        $pages = [];
-        foreach ($this->catalogs as $catalog) {
-            $name = $catalog->name();
-            if ($catalog instanceof ItemPages && isset($keys[$name])) {
-                $pages[$name] = $catalog->pages($keys[$name]);
-            }
-        }
-
-        return array_map(static fn (Item $item): array => [
-            'item' => $item,
-            'page' => $pages[$item->getCatalog()][$item->getKey()] ?? new ItemPage($item->getSku()),
-        ], $items);
+            $this->items->refused(...),
+            static fn (Item $item): array => [$item->refusal()],
+        );
     }
 }

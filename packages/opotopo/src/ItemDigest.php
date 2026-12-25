@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Opotopo;
 
+use AdzerCMS\Opotopo\Entity\Item;
 use AdzerCMS\Support\DigestLine;
 use AdzerCMS\Support\DigestSection;
 use Symfony\Contracts\Translation\TranslatableInterface;
@@ -14,20 +15,21 @@ final readonly class ItemDigest implements DigestSection
 {
     public function __construct(
         private ItemRegistry $items,
-        private RefusedItems $refused,
+        private ItemTable $table,
         private SettingsPage $page,
     ) {
     }
 
     public function lines(): array
     {
-        $page = $this->page->url(RefusedItems::TABLE);
+        $refused = $this->page->url(RefusedItems::TABLE);
+        $items = $this->items->failed();
 
-        return array_map(static fn (array $row): DigestLine => new DigestLine(t('opotopo.digest.line', [
-            'name' => $row['page']->name,
-            'sku' => $row['item']->getSku(),
-            'reason' => $row['item']->refusal(),
-        ]), $page), $this->refused->shown($this->items->failed()));
+        return array_map(static fn (Item $item, ItemPage $page): DigestLine => new DigestLine(t('opotopo.digest.line', [
+            'name' => $page->name,
+            'sku' => $item->getSku(),
+            'reason' => $item->refusal(),
+        ]), $refused), $items, $this->table->pages($items));
     }
 
     public function summary(int $count): TranslatableInterface

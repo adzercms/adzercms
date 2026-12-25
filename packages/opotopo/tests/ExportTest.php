@@ -154,15 +154,15 @@ final class ExportTest extends SchemaTestCase
     {
         $this->admin();
         self::shelf()->rows = ['b' => ['sku' => 'B-2', 'title' => 'Blog module', 'price' => '900.00', 'category' => self::CATEGORY]];
-        $this->refusals['B-2'] = ['error' => 'VALIDATION_ERROR', 'errorDetails' => ['title' => 'REQUIRED']];
+        $this->refusals['B-2'] = ['error' => 'VALIDATION_ERROR', 'errorDetails' => ['title' => 'REQUIRED'], 'errorText' => 'The title is empty'];
 
         $job = self::command('adzercms:opotopo');
         self::assertSame(Command::SUCCESS, $job->execute([]), $job->getDisplay());
 
         self::assertStringContainsString('refused shelf B-2: VALIDATION_ERROR {"title":"REQUIRED"}', $job->getDisplay());
-        $line = self::phrase('opotopo.digest.line', ['name' => 'B-2', 'sku' => 'B-2', 'reason' => 'title: REQUIRED']);
+        $line = self::phrase('opotopo.digest.line', ['name' => 'B-2', 'sku' => 'B-2', 'reason' => 'The title is empty']);
         self::assertContains($line, self::digest());
-        self::assertSame(['B-2', 'title: REQUIRED'], $this->client->request('GET', self::SETTINGS)->filter('#refused td')->each(static fn (Crawler $cell): string => $cell->text()));
+        self::assertSame(['B-2', 'The title is empty'], $this->client->request('GET', self::SETTINGS)->filter('#refused td')->each(static fn (Crawler $cell): string => $cell->text()));
 
         $this->refusals = [];
         self::assertSame(Command::SUCCESS, self::command('adzercms:opotopo')->execute([]));
@@ -173,11 +173,41 @@ final class ExportTest extends SchemaTestCase
     }
 
     #[Group('ACMS-US-0038')]
+    #[Group('ACMS-OTO-0031')]
+    public function testListedItemStaysOnTheSettingsPageWithItsRemarksUntilTheMarketplaceTakesAllOfIt(): void
+    {
+        $this->admin();
+        self::shelf()->rows = ['b' => ['sku' => 'B-2', 'title' => 'Blog module', 'price' => '900.00', 'category' => self::CATEGORY]];
+        $this->remarks['B-2'] = ['unknownBrand' => 'Acme', 'unknownAttributes' => ['Color', 'Size'], 'unsupportedModel3dUrl' => 'https://shop.example.test/b.glb'];
+
+        self::assertSame(Command::SUCCESS, self::command('adzercms:opotopo')->execute([]));
+        self::assertSame(Command::SUCCESS, self::command('adzercms:opotopo')->execute([]));
+
+        self::assertCount(1, $this->synced);
+        self::assertSame([
+            'B-2',
+            self::phrase('opotopo.remarked.brand', ['brand' => 'Acme']),
+            self::phrase('opotopo.remarked.attributes', ['attributes' => 'Color, Size']),
+            self::phrase('opotopo.remarked.model'),
+        ], $this->client->request('GET', self::SETTINGS)->filter('#remarked .clip')->each(static fn (Crawler $cell): string => $cell->text()));
+        self::assertSame([], self::digest());
+
+        $this->remarks = [];
+        self::shelf()->rows['b']['title'] = 'Blog module 2';
+        self::assertSame(Command::SUCCESS, self::command('adzercms:opotopo')->execute([]));
+
+        self::assertCount(0, $this->client->request('GET', self::SETTINGS)->filter('#remarked'));
+    }
+
+    #[Group('ACMS-US-0038')]
     #[Group('ACMS-OTO-0008')]
     #[Group('ACMS-OTO-0009')]
     public function testItemWithPackageShowsItsRepositoryKeysAndRefusalsUntilItGoesWithoutThePackage(): void
     {
         $this->admin();
+        self::shelf()->rows = ['b' => ['sku' => 'B-2', 'title' => 'Blog module', 'price' => '900.00', 'category' => self::CATEGORY]];
+        self::assertSame(Command::SUCCESS, self::command('adzercms:opotopo')->execute([]));
+        $this->denied = [self::AD.$this->ads['B-2']];
         self::shelf()->rows = ['p' => ['sku' => 'P-1', 'title' => 'Shop module', 'price' => '1500.00', 'category' => self::CATEGORY,
             'manager' => 'COMPOSER', 'package' => 'acme/shop', 'git' => self::REPOSITORY]];
         $this->gitSources['P-1'] = [
@@ -189,8 +219,9 @@ final class ExportTest extends SchemaTestCase
             'tagFailures' => [['tag' => 'v1.0.0', 'commit' => 'abc1234', 'failure' => ['code' => 'VERSION_TAKEN', 'details' => []]]],
         ];
 
-        self::assertSame(Command::SUCCESS, self::command('adzercms:opotopo')->execute([]));
+        self::assertSame(Command::FAILURE, self::command('adzercms:opotopo')->execute([]), 'the run breaks off after the answer about the item');
 
+        $this->denied = [];
         $listed = $this->client->request('GET', self::SETTINGS)->filter('#sources input')->each(static fn (Crawler $field): string => (string) $field->attr('value'));
         self::assertSame([$this->gitSources['P-1']['deployPublicKey'], $this->gitSources['P-1']['webhookUrl']], $listed);
         $refusals = self::service(GitDigest::class)->lines();

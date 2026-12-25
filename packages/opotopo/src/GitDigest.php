@@ -23,11 +23,11 @@ final readonly class GitDigest implements DigestSection
         $page = $this->page->url(PackageSources::TABLE);
         $lines = [];
         foreach ($this->items->sourced() as $source) {
-            foreach ($source->getFailures() as $failure) {
+            foreach ($source->failures as $failure) {
                 $lines[] = new DigestLine(t(null === $failure['tag'] ? 'opotopo.digest.git.fetch' : 'opotopo.digest.git.tag', [
-                    'catalog' => $source->getItem()->getCatalog(),
-                    'sku' => $source->getItem()->getSku(),
-                    'repository' => $source->getRepositoryUrl(),
+                    'catalog' => $source->item->getCatalog(),
+                    'sku' => $source->item->getSku(),
+                    'repository' => $source->repositoryUrl,
                     'tag' => $failure['tag'],
                     'commit' => $failure['commit'],
                     'error' => $failure['code'],

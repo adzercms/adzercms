@@ -295,6 +295,36 @@
         <target>Refused by OPOTOPO</target>
       </segment>
     </unit>
+    <unit id="opotopo.remarked.attributes">
+      <segment>
+        <source>opotopo.remarked.attributes</source>
+        <target>The OPOTOPO category has no characteristics: {attributes}</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.remarked.brand">
+      <segment>
+        <source>opotopo.remarked.brand</source>
+        <target>The OPOTOPO category has no brand “{brand}”</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.remarked.model">
+      <segment>
+        <source>opotopo.remarked.model</source>
+        <target>The OPOTOPO category has no 3D models</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.remarked.remark">
+      <segment>
+        <source>opotopo.remarked.remark</source>
+        <target>Remark</target>
+      </segment>
+    </unit>
+    <unit id="opotopo.remarked.title">
+      <segment>
+        <source>opotopo.remarked.title</source>
+        <target>Listed on OPOTOPO with remarks</target>
+      </segment>
+    </unit>
     <unit id="opotopo.setting.key">
       <segment>
         <source>opotopo.setting.key</source>

@@ -148,6 +148,7 @@ final class ListingsTest extends ShopTestCase
     {
         $this->admin();
         $cup = $this->product($this->cups, 'Cup', '300');
+        $this->product($this->cups, 'Plate', '70');
         $kitchen = '/admin/shop/categories/'.$this->cups->getParent()?->getId();
         $page = '/admin/shop/products/'.$cup->getId();
         $fields = ['category' => (string) $this->cups->getId(), 'name' => 'Cup', 'price' => '300', 'active' => '1'];
@@ -166,6 +167,12 @@ final class ListingsTest extends ShopTestCase
         $this->edit($page, $fields + [CommodityField::KEY => [CommodityField::NAME => '234113120']]);
         self::assertSame(['23.41.13.120', '6912002300'], $code($this->arrive($page)));
         self::assertSame('23.41.13.120', $this->reread($cup)->commodityCode());
+
+        $this->export('created 2, updated 0, unchanged 0, archived 0');
+        self::assertEquals(
+            [['classifier' => 'OKPD2', 'code' => '23.41.13.120'], ['classifier' => 'TNVED', 'code' => '6912002300']],
+            array_column(self::items($this->synced[0]['body']), 'productCard'),
+        );
 
         $this->edit($page, $fields + [CommodityField::KEY => [CommodityField::NAME => '']]);
         self::assertSame('6912002300', $this->reread($cup)->commodityCode());
@@ -226,12 +233,13 @@ final class ListingsTest extends ShopTestCase
         $this->admin();
         $shirt = $this->product($this->cups, 'Shirt', null, ['S' => '100', 'M' => '200']);
         [$small, $medium] = array_map(static fn (Variant $variant): string => 'shop-'.$shirt->getId().'.'.$variant->getId(), $shirt->getVariants());
-        $this->refusals[$medium] = ['error' => 'VALIDATION_ERROR', 'errorDetails' => ['category' => 'SHOP_CATEGORY_UNMAPPED:Kitchen > Cups']];
+        $reason = 'The shop category "Kitchen > Cups" is not mapped';
+        $this->refusals[$medium] = ['error' => 'VALIDATION_ERROR', 'errorDetails' => ['category' => 'SHOP_CATEGORY_UNMAPPED:Kitchen > Cups'], 'errorText' => $reason];
 
         self::assertSame(Command::SUCCESS, self::command('adzercms:opotopo')->execute([]));
 
         $row = $this->client->request('GET', '/admin/settings/modules/opotopo')->filter('#refused tbody tr');
-        self::assertSame(['Shirt, M', $medium, 'category: SHOP_CATEGORY_UNMAPPED:Kitchen > Cups'], $row->filter('.clip')->each(static fn (Crawler $cell): string => $cell->text()));
+        self::assertSame(['Shirt, M', $medium, $reason], $row->filter('.clip')->each(static fn (Crawler $cell): string => $cell->text()));
         self::assertSame('/admin/shop/products/'.$shirt->getId(), $row->attr('data-href'));
         self::assertArrayHasKey($small, $this->ads);
     }

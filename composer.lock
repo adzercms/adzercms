@@ -1662,7 +1662,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/opotopo",
-                "reference": "751df71009e586023cdf1b1dc1d0f8c5c80f8960"
+                "reference": "1aef3ebf59eba6c87678f9766f5ebce548a7f1a4"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -1671,7 +1671,7 @@
                 "doctrine/migrations": "^3.9",
                 "doctrine/orm": "^3.7",
                 "nyholm/psr7": "^1.8",
-                "opotopo/seller-api": "^2.4",
+                "opotopo/seller-api": "^2.5",
                 "php": ">=8.4",
                 "psr/http-client": "^1.0",
                 "symfony/clock": "7.4.*",
@@ -7193,16 +7193,16 @@
         },
         {
             "name": "opotopo/seller-api",
-            "version": "v2.4.0",
+            "version": "v2.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/AdzerKI/seller-api-php.git",
-                "reference": "832e9014f7ed0eceb7f9b6ec2a67d271a93b80cc"
+                "reference": "2933bce735cb3ab5af17b2d21f343bd1181225fb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/AdzerKI/seller-api-php/zipball/832e9014f7ed0eceb7f9b6ec2a67d271a93b80cc",
-                "reference": "832e9014f7ed0eceb7f9b6ec2a67d271a93b80cc",
+                "url": "https://api.github.com/repos/AdzerKI/seller-api-php/zipball/2933bce735cb3ab5af17b2d21f343bd1181225fb",
+                "reference": "2933bce735cb3ab5af17b2d21f343bd1181225fb",
                 "shasum": ""
             },
             "require": {
@@ -7239,8 +7239,8 @@
                 "issues": "https://github.com/AdzerKI/seller-api-php/issues",
                 "source": "https://github.com/AdzerKI/seller-api-php"
             },
-            "time": "2026-12-24T22:55:54+00:00",
-            "published-time": "2026-12-24T22:55:59+00:00"
+            "time": "2026-12-25T10:38:48+00:00",
+            "published-time": "2026-12-25T10:38:53+00:00"
         },
         {
             "name": "php-di/invoker",

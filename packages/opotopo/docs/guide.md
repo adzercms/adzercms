@@ -24,7 +24,7 @@ Within an hour the site sends all active products that can be bought. You don't 
 
 ## Choose the categories
 
-OPOTOPO doesn't know the categories of your shop yet, so it refuses the products at first. "Settings" → "OPOTOPO" shows them in the "Refused by OPOTOPO" table with the reason `SHOP_CATEGORY_UNMAPPED` and the name of the category.
+OPOTOPO doesn't know the categories of your shop yet, so it refuses the products at first. "Settings" → "OPOTOPO" shows them in the "Refused by OPOTOPO" table with the reason "The shop category is not mapped to an OPOTOPO category" and the name of the category.
 
 ![The Refused by OPOTOPO table: the product and the category that OPOTOPO doesn't know](images/en/refused.png)
 
@@ -34,12 +34,16 @@ You do this once for each category. When you add a category to the shop later, c
 
 ## Set up payment and delivery
 
-OPOTOPO checks new listings and then shows them to buyers. Open a listing in ["Listings"](https://opotopo.com/en/profile/ads) and fill in what the site doesn't know:
+OPOTOPO checks new listings and then shows them to buyers.
+
+If an organization sells, buyers can pay on OPOTOPO after it has checked the code of the product. On the site open the "Categories" tab in "Products", choose a category and fill in "TN VED or OKPD 2 code". It fits all products of the category and its subcategories, and a product with another code gets its own on its page. Digital products don't need the code. Products with mandatory labeling are sold on OPOTOPO without payment on the marketplace.
+
+What the site doesn't know, fill in in the listing in ["Listings"](https://opotopo.com/en/profile/ads):
 
 - "Own delivery, ₽", if you deliver products yourself. 0 means free delivery
-- "Product code", if an organization sells. Buyers can pay on OPOTOPO after it has checked the code. Products with mandatory labeling are sold there without payment on the marketplace. Digital products don't need the code
+- The document of conformity, if its fields have appeared under the product code. When you change the code on the site, enter the document again
 
-The site doesn't change these fields.
+The site doesn't fill in these fields.
 
 How to fulfil orders and what the site changes in the listings is told in ["Running sales on OPOTOPO"](manage.md).
 
@@ -47,11 +51,11 @@ How to fulfil orders and what the site changes in the listings is told in ["Runn
 
 Look at the reason in "Settings" → "OPOTOPO", in the "Refused by OPOTOPO" table. After you fix it, the site sends the product again within an hour.
 
-- `SHOP_CATEGORY_UNMAPPED`. No OPOTOPO category is chosen for the category of the product
-- `PHOTO_REQUIRED`. Add a photo to the product
-- `ADDRESS_REQUIRED`. Add an address to the OPOTOPO account
-- `REQUIRED` with the names of characteristics. The OPOTOPO category requires them. Add characteristics with the same names to the shop and give the product values from the lists of OPOTOPO. If the shop has no characteristics, fill them in in the listing on OPOTOPO
-- `VARIANT_INDISTINCT`. Two variants of a digital product have files of the same formats, and a buyer on OPOTOPO can't tell them apart. Leave one variant or upload files of different formats to them
+- The shop category is not mapped. [Choose an OPOTOPO category for it](#choose-the-categories)
+- The place is not set. Add an address to the OPOTOPO account
+- A characteristic is empty. The OPOTOPO category requires it. Add a characteristic with the same name to the shop and give the product a value from the list of OPOTOPO. If the shop has no characteristics, fill it in in the listing on OPOTOPO
+- The product code is not in the classifier. Correct "TN VED or OKPD 2 code" on the page of the product, and if it is empty there, in its category
+- Two variants are the same. The variants of a digital product have files of the same formats. Leave one variant or upload files of different formats to them
 
 If there is neither a listing nor a row in the table:
 

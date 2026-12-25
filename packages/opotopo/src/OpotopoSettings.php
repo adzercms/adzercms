@@ -43,7 +43,7 @@ final readonly class OpotopoSettings implements Owner, Guided
         return [t($this->events->followed() ? 'opotopo.guide.orders' : 'opotopo.guide.key'), t('opotopo.guide.paste')];
     }
 
-    public function config(): ?ClientConfig
+    public function config(?string $language = null): ?ClientConfig
     {
         $key = $this->settings->get(self::KEY);
         if ('' === $key) {
@@ -52,6 +52,6 @@ final readonly class OpotopoSettings implements Owner, Guided
 
         $organization = $this->settings->get(self::ORGANIZATION);
 
-        return new ClientConfig(self::API, $key, '' === $organization ? null : $organization, $this->settings->on(self::PUBLISH), self::RETRIES, self::RETRY_PAUSE_MS);
+        return new ClientConfig(self::API, $key, '' === $organization ? null : $organization, $this->settings->on(self::PUBLISH), self::RETRIES, self::RETRY_PAUSE_MS, $language);
     }
 }

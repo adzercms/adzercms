@@ -279,10 +279,10 @@ final class RentListingsTest extends SchemaTestCase
 1. Добавьте строку в `require` файла `modules/rent/composer.json` и выполните `composer update acme/rent`:
 
    ```json
-   "opotopo/seller-api": "^2.2",
+   "opotopo/seller-api": "^2.5",
    ```
 
-2. В файле `RentListings.php` импортируйте `Opotopo\SellerApi\Catalog\KeyedCatalogSource` и добавьте его к интерфейсам класса. В этом интерфейсе один метод, `recordsOf()`. Он получает ключи изменившихся инструментов и возвращает те из них, что сейчас в продаже. Если инструмента в ответе нет, сайт отправит его объявление в архив. Цикл здесь тот же, что в `records()`, поэтому вынесите его в отдельный метод `listed()`:
+2. В файле `RentListings.php` импортируйте `Opotopo\SellerApi\Catalog\ItemRecord` и `Opotopo\SellerApi\Catalog\KeyedCatalogSource`, второй добавьте к интерфейсам класса. В этом интерфейсе один метод, `recordsOf()`. Он получает ключи изменившихся инструментов и возвращает те из них, что сейчас в продаже. Если инструмента в ответе нет, сайт отправит его объявление в архив. Цикл здесь тот же, что в `records()`, поэтому вынесите его в отдельный метод `listed()`:
 
    ```php
    final readonly class RentListings implements Catalog, KeyedCatalogSource
@@ -299,7 +299,11 @@ final class RentListingsTest extends SchemaTestCase
        return $this->listed(['active' => true, 'id' => $keys]);
    }
 
-   /** @param array<string, mixed> $conditions */
+   /**
+    * @param array<string, mixed> $conditions
+    *
+    * @return iterable<ItemRecord>
+    */
    private function listed(array $conditions): iterable
    {
        foreach ($this->tools->findBy($conditions) as $tool) {
@@ -322,7 +326,7 @@ final class RentListingsTest extends SchemaTestCase
 
 Если модуль считает, сколько товара осталось, проданное на Опотопо нужно вычитать из остатка. Напишите класс с интерфейсом [`OrderListener`](../../packages/opotopo/src/Order/OrderListener.php). Сайт вызывает его методы, как только на Опотопо что-то произошло:
 
-- `changed()` вызывается, когда покупатель оплатил заказ, после каждой смены статуса заказа и после возврата покупки. Метод получает заказ. Его `status` — `PENDING`, пока продавец не передал товар, `RECEIVED`, когда товар у покупателя, и `CANCELLED`, если заказ отменён. В `items` перечислены товары: `sku` — артикул, который модуль указал в `records()`, `quantity` — сколько купили, `returnedQuantity` — сколько из них вернули, `id` — номер покупки. Если покупку вернули целиком, в `revokedAt` стоит время возврата
+- `changed()` вызывается, когда покупатель оплатил заказ, после каждой смены статуса заказа и на каждом шаге возврата. Метод получает заказ. Его `status` — `PENDING`, пока продавец не передал товар, `RECEIVED`, когда товар у покупателя, и `CANCELLED`, если заказ отменён. В `items` перечислены товары: `sku` — артикул, который модуль указал в `records()`, `quantity` — сколько купили, `refundedQuantity` — за сколько из них покупателю вернули деньги, `restockedQuantity` — сколько вернулось к продавцу, `id` — номер покупки. Деньги часто возвращают раньше, чем приходит товар, а потерянный в пути товар не придёт, поэтому к остатку прибавляйте только `restockedQuantity`
 - `fulfillment()` вызывается, когда покупатель вернул покупку: Опотопо сообщает сайту только номер покупки. Найдите заказ с этой покупкой и верните `id` заказа, с ним сайт вызовет `changed()`. Если покупка не ваша, верните `null`
 
 Сайт может вызвать `changed()` дважды для одного заказа в одном и том же статусе. Для каждого заказа сохраняйте его `id`, номера покупок и то, что вы по ним сделали, иначе второй вызов вычтет товар ещё раз. Метод получает и заказы на товары других модулей, поэтому пропускайте чужие `sku`.

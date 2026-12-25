@@ -61,13 +61,15 @@ final class EventsTest extends SchemaTestCase
         self::assertSame(Response::HTTP_NO_CONTENT, $this->deliver('msg_1', self::CREATED, self::purchase(self::FIRST)));
         $this->place(self::FIRST, 'SHIPPED', self::BOUGHT);
         self::assertSame(Response::HTTP_NO_CONTENT, $this->deliver('msg_2', self::STATUS, self::transition(self::FIRST, 'PENDING')));
+        $this->place(self::FIRST, 'RECEIVED', self::BOUGHT);
+        self::assertSame(Response::HTTP_NO_CONTENT, $this->deliver('msg_6', self::RETURNED, self::claim(self::FIRST)));
         $this->place(self::FIRST, 'CANCELLED', self::BOUGHT);
         self::assertSame(Response::HTTP_NO_CONTENT, $this->deliver('msg_3', self::REVOKED, self::revocation()));
         self::assertSame(Response::HTTP_NO_CONTENT, $this->deliver('msg_4', self::REVOKED, self::revocation('0199a000-0000-7000-8000-00000000b404')));
         $this->place(self::SECOND, 'PENDING', details: ['organizationId' => '0199a000-0000-7000-8000-00000000a002']);
         self::assertSame(Response::HTTP_NO_CONTENT, $this->deliver('msg_5', self::CREATED, self::purchase(self::SECOND)));
 
-        self::assertSame([self::FIRST.' PENDING', self::FIRST.' SHIPPED', self::FIRST.' CANCELLED'], self::book()->heard);
+        self::assertSame([self::FIRST.' PENDING', self::FIRST.' SHIPPED', self::FIRST.' RECEIVED', self::FIRST.' CANCELLED'], self::book()->heard);
     }
 
     #[Group('ACMS-US-0106')]
@@ -106,14 +108,17 @@ final class EventsTest extends SchemaTestCase
         self::assertSame([self::SECOND.' PENDING', self::FIRST.' RECEIVED'], self::book()->heard);
     }
 
+    /** @param array{disabled?: bool, events?: list<string>} $state */
     #[Group('ACMS-US-0106')]
     #[Group('ACMS-OTO-0014')]
     #[Group('ACMS-OTO-0017')]
-    public function testDisabledSubscriptionIsReplacedAndTheOrdersPlacedMeanwhileComeIn(): void
+    #[TestWith([['disabled' => true]])]
+    #[TestWith([['events' => ['ORDER_PURCHASE_CREATED']]])]
+    public function testUnfitSubscriptionIsReplacedAndTheOrdersPlacedMeanwhileComeIn(array $state): void
     {
         $this->keep();
         $dead = (string) array_key_first($this->webhooks);
-        $this->webhooks[$dead]['disabled'] = true;
+        $this->webhooks[$dead] = $state + $this->webhooks[$dead];
         $this->webhooks['ep_other'] = ['id' => 'ep_other', 'url' => 'https://other.example.test/hook', 'events' => [], 'disabled' => true];
         $this->place(self::FIRST, 'PENDING');
         $this->place(self::SECOND, 'CANCELLED');

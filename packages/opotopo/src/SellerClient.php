@@ -23,7 +23,7 @@ final readonly class SellerClient
 
     public function open(): ?SellerApiClient
     {
-        $config = $this->settings->config();
+        $config = $this->settings->config(strtr($this->locales->getLocale(), '_', '-'));
         if (null === $config) {
             return null;
         }
@@ -31,10 +31,7 @@ final readonly class SellerClient
         $factory = new Psr17Factory();
 
         return new SellerApiClient(
-            new Psr18Client($this->http->withOptions([
-                'timeout' => self::TIMEOUT,
-                'headers' => ['Accept-Language' => strtr($this->locales->getLocale(), '_', '-')],
-            ]), $factory, $factory),
+            new Psr18Client($this->http->withOptions(['timeout' => self::TIMEOUT]), $factory, $factory),
             $factory,
             $factory,
             $config,
