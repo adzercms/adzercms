@@ -6,7 +6,6 @@ namespace AdzerCMS\Support;
 
 use AdzerCMS\Support\Entity\Ticket;
 use AdzerCMS\Support\Repository\TicketRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatableInterface;
@@ -25,18 +24,17 @@ final readonly class StaffDigest
         private TicketRepository $tickets,
         private SupportSettings $support,
         private UrlGeneratorInterface $urls,
-        private EntityManagerInterface $em,
         #[AutowireIterator(DigestSection::class)]
         private iterable $sections,
     ) {
     }
 
-    /** @return array{summary: list<TranslatableInterface>, lines: list<DigestLine>, ids: list<int>} */
-    public function collect(bool $fresh, ?\DateTimeImmutable $moment = null): array
+    /** @return array{summary: list<TranslatableInterface>, lines: list<DigestLine>} */
+    public function collect(?\DateTimeImmutable $moment = null): array
     {
         $now = $moment ?? now();
         $deadline = $now->modify(sprintf('-%d hours', $this->support->overdueHours()));
-        $tickets = $this->tickets->awaitingStaff($fresh);
+        $tickets = $this->tickets->awaitingStaff();
         $summary = [];
         $lines = [];
 
@@ -44,14 +42,14 @@ final readonly class StaffDigest
             $summary[] = t('support.digest.tickets', ['count' => \count($tickets)]);
             $lines = self::shown(array_map(
                 fn (Ticket $ticket): DigestLine => new DigestLine(
-                    $fresh ? self::fresh($ticket) : self::waiting($ticket, $now, $deadline),
+                    self::waiting($ticket, $now, $deadline),
                     $this->urls->generate('support_ticket', ['id' => $ticket->getId()], UrlGeneratorInterface::ABSOLUTE_URL),
                 ),
                 $tickets,
             ));
         }
 
-        foreach ($fresh ? [] : $this->sections as $section) {
+        foreach ($this->sections as $section) {
             $found = $section->lines();
             if ([] !== $found) {
                 $summary[] = $section->summary(\count($found));
@@ -59,25 +57,7 @@ final readonly class StaffDigest
             }
         }
 
-        return ['summary' => $summary, 'lines' => $lines, 'ids' => array_map(static fn (Ticket $ticket): int => (int) $ticket->getId(), $tickets)];
-    }
-
-    /** @param list<int> $ids */
-    public function mark(array $ids): int
-    {
-        $moment = now();
-        $marked = 0;
-
-        foreach ($this->tickets->byIds($ids) as $ticket) {
-            if (null === $ticket->getStaffNotifiedAt()) {
-                $ticket->staffNotified($moment);
-                ++$marked;
-            }
-        }
-
-        $this->em->flush();
-
-        return $marked;
+        return ['summary' => $summary, 'lines' => $lines];
     }
 
     /**
@@ -90,16 +70,6 @@ final readonly class StaffDigest
         $rest = \count($lines) - self::SHOWN;
 
         return $rest > 0 ? [...\array_slice($lines, 0, self::SHOWN), new DigestLine(t('support.digest.more', ['count' => $rest]))] : $lines;
-    }
-
-    private static function fresh(Ticket $ticket): TranslatableInterface
-    {
-        return t('support.digest.fresh', [
-            'number' => $ticket->getId(),
-            'user' => $ticket->getUser()->getId(),
-            'department' => $ticket->getDepartment(),
-            'subject' => $ticket->getSubject(),
-        ]);
     }
 
     private static function waiting(Ticket $ticket, \DateTimeImmutable $now, \DateTimeImmutable $deadline): TranslatableInterface

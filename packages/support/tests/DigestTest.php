@@ -19,25 +19,18 @@ use function Symfony\Component\Translation\t;
 final class DigestTest extends SupportTestCase
 {
     #[Group('ACMS-SUP-0012')]
-    #[Group('ACMS-SUP-0040')]
     #[Group('ACMS-US-0010')]
-    public function testStaffDigestCarriesWaitingTicketsAndMarksTheNotifiedOnes(): void
+    public function testStaffDigestCarriesOnlyTicketsWithoutAnAnswer(): void
     {
-        $digest = self::service(StaffDigest::class);
-        $user = $this->member();
-        $waiting = $this->ticket($user, 'No connection');
+        $waiting = $this->ticket($this->member(), 'No connection');
         $answered = $this->ticket($this->member(), 'Invoice');
         $this->client->loginUser($this->staff);
         $this->reply($answered, 'Answered');
 
-        $collected = $digest->collect(false);
+        $collected = self::service(StaffDigest::class)->collect();
 
-        self::assertSame([(int) $waiting->getId()], $collected['ids'], 'an answered ticket does not await the operator');
+        self::assertSame(['http://localhost/support/'.$waiting->getId()], array_map(static fn (DigestLine $line): ?string => $line->url, $collected['lines']), 'an answered ticket does not await the operator');
         self::assertEquals([t('support.digest.tickets', ['count' => 1])], $collected['summary']);
-
-        self::assertSame(1, $digest->mark($collected['ids']));
-        self::assertSame([], $digest->collect(true)['ids'], 'a notified ticket does not go to the event digest');
-        self::assertSame([(int) $waiting->getId()], $digest->collect(false)['ids'], 'the daily digest keeps the ticket until the answer');
     }
 
     #[Group('ACMS-SUP-0012')]
@@ -53,8 +46,7 @@ final class DigestTest extends SupportTestCase
         $digest = self::service(StaffDigest::class);
 
         $page = 'http://localhost/support/'.$ticket->getId();
-        self::assertEquals([new DigestLine(t('support.digest.waiting', ['number' => $ticket->getId(), 'user' => $user->getId(), 'hours' => 72, 'subject' => 'No connection', 'overdue' => 'yes']), $page)], $digest->collect(false, $now)['lines']);
-        self::assertEquals([new DigestLine(t('support.digest.fresh', ['number' => $ticket->getId(), 'user' => $user->getId(), 'department' => $ticket->getDepartment(), 'subject' => 'No connection']), $page)], $digest->collect(true, $now)['lines']);
+        self::assertEquals([new DigestLine(t('support.digest.waiting', ['number' => $ticket->getId(), 'user' => $user->getId(), 'hours' => 72, 'subject' => 'No connection', 'overdue' => 'yes']), $page)], $digest->collect($now)['lines']);
     }
 
     #[Group('ACMS-SUP-0012')]
@@ -69,7 +61,7 @@ final class DigestTest extends SupportTestCase
                 $this->ticket($this->member(), \sprintf('Request %d', $opened));
             }
 
-            $collected = $digest->collect(false);
+            $collected = $digest->collect();
 
             self::assertCount($lines, $collected['lines'], \sprintf('%d waiting', $waiting));
             self::assertSame(0 === $waiting, [] === $collected['summary'], 'no deeds — no summary');
@@ -120,9 +112,6 @@ final class DigestTest extends SupportTestCase
         foreach ([self::phrase('support.digest.tickets', ['count' => 1]), 'No connection', 'http://localhost/support/'.$ticket->getId()] as $part) {
             self::assertStringContainsString($part, $sent[0]->getBody());
         }
-
-        $job->execute(['--json' => true]);
-        self::assertSame([$ticket->getId()], json_decode($job->getDisplay(), true)['ids']);
     }
 
     /** @return list<Notice> */

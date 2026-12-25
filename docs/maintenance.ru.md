@@ -147,7 +147,6 @@ git revert HEAD
 - `bin/console adzercms:setting` — показывает все настройки. С ключом показывает одну, с ключом и значением меняет её: `bin/console adzercms:setting brand.title 'Моя компания'`. Пароли и ключи принимаются только через stdin, с `--stdin`
 - `bin/console adzercms:setting --export > settings.json` и `bin/console adzercms:setting --import < settings.json` — переносят настройки на другой сайт. У него должен быть тот же `APP_SECRET`, иначе он не прочитает пароли и ключи
 - `bin/console adzercms:bot:token <модуль>` — выводит токен бота, если ваш скрипт отправляет сообщения от имени того же бота
-- `bin/console adzercms:digest --json` — с модулем `support` выводит дела администраторов в JSON для вашего скрипта
 
 ## Проверять обновления тестами
 

@@ -97,21 +97,17 @@ class TicketRepository extends ServiceEntityRepository
     }
 
     /** @return list<Ticket> */
-    public function awaitingStaff(bool $unnotifiedOnly): array
+    public function awaitingStaff(): array
     {
-        $builder = $this->createQueryBuilder('t')
+        return $this->createQueryBuilder('t')
             ->addSelect('u')
             ->join('t.user', 'u')
             ->where('t.status IN (:waiting)')
             ->setParameter('waiting', [TicketStatus::Open, TicketStatus::WaitingStaff])
             ->orderBy('t.lastMessageAt', \SortDirection::Ascending)
-            ->addOrderBy('t.id', \SortDirection::Ascending);
-
-        if ($unnotifiedOnly) {
-            $builder->andWhere('t.staffNotifiedAt IS NULL');
-        }
-
-        return $builder->getQuery()->getResult();
+            ->addOrderBy('t.id', \SortDirection::Ascending)
+            ->getQuery()
+            ->getResult();
     }
 
     /**

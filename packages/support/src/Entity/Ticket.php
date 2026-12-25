@@ -44,9 +44,6 @@ class Ticket
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $closedAt = null;
 
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
-    private ?\DateTimeImmutable $staffNotifiedAt = null;
-
     /** @var Collection<int, TicketMessage> */
     #[ORM\OneToMany(targetEntity: TicketMessage::class, mappedBy: 'ticket', cascade: ['remove'])]
     #[ORM\OrderBy(['id' => \SortDirection::Ascending])]
@@ -97,18 +94,6 @@ class Ticket
     public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
-    }
-
-    public function getStaffNotifiedAt(): ?\DateTimeImmutable
-    {
-        return $this->staffNotifiedAt;
-    }
-
-    public function staffNotified(\DateTimeImmutable $moment): self
-    {
-        $this->staffNotifiedAt = $moment;
-
-        return $this;
     }
 
     public function getLastMessageAt(): \DateTimeImmutable

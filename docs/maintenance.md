@@ -147,7 +147,6 @@ Jobs of modules:
 - `bin/console adzercms:setting` — shows all settings. With a key it shows one, with a key and a value it changes it: `bin/console adzercms:setting brand.title 'My company'`. Passwords and keys come only through stdin, with `--stdin`
 - `bin/console adzercms:setting --export > settings.json` and `bin/console adzercms:setting --import < settings.json` — copy the settings to another site. The other site needs the same `APP_SECRET`, otherwise it can't read the passwords and keys
 - `bin/console adzercms:bot:token <module>` — prints the token of a bot, if a script of yours sends messages on behalf of the same bot
-- `bin/console adzercms:digest --json` — with the `support` module, prints the to-do list of the administrators as JSON for your script
 
 ## Check updates with tests
 

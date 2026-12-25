@@ -24,7 +24,7 @@ final class DigestTest extends LeadsTestCase
         $this->assign($this->lead(StageGroup::Fresh, 'Анна'), null, now('+1 hour'));
         $this->assign($this->lead(StageGroup::Done, 'Глеб'), null, $due);
 
-        $digest = self::service(StaffDigest::class)->collect(false);
+        $digest = self::service(StaffDigest::class)->collect();
 
         self::assertEquals([t('leads.digest.summary', ['count' => 1])], $digest['summary']);
         self::assertEquals([new DigestLine(t('leads.digest.line', ['number' => $overdue->getId(), 'name' => 'Вера', 'due' => $due, 'topic' => 'Кран']), 'http://localhost/admin/leads/'.$overdue->getId())], $digest['lines']);

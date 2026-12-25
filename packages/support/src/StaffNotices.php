@@ -28,7 +28,7 @@ final readonly class StaffNotices
 
     public function daily(): void
     {
-        $digest = $this->digest->collect(false);
+        $digest = $this->digest->collect();
         if ([] !== $digest['summary']) {
             $this->notifier->each($this->users->admins(), SupportEvent::StaffDigest, $digest, self::DAILY);
         }

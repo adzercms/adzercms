@@ -9,8 +9,6 @@ use AdzerCMS\Support\LiveTickets;
 use AdzerCMS\Support\Tickets;
 use PHPUnit\Framework\Attributes\Group;
 
-use function Symfony\Component\Clock\now;
-
 final class LiveTicketsTest extends SupportTestCase
 {
     use Heralded;
@@ -45,10 +43,6 @@ final class LiveTicketsTest extends SupportTestCase
 
         self::assertNull($tickets->remove($answer));
         self::assertSame($both, $this->released(), 'the removed message leaves the conversation of both sides');
-
-        $ticket->staffNotified(now());
-        $this->em->flush();
-        self::assertSame([], $this->released(), 'the service mark of the ticket gives no event');
 
         $tickets->close($ticket);
         self::assertSame($both, $this->released(), 'the closing goes to both sides');

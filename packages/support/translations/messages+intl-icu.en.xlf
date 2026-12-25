@@ -37,12 +37,6 @@
         <target>Technical support, Finance</target>
       </segment>
     </unit>
-    <unit id="support.digest.fresh">
-      <segment>
-        <source>support.digest.fresh</source>
-        <target>#{number} {user}, {department}, {subject}</target>
-      </segment>
-    </unit>
     <unit id="support.digest.more">
       <segment>
         <source>support.digest.more</source>
