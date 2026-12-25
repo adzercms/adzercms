@@ -53,19 +53,12 @@ final readonly class Settlement
         });
     }
 
-    /** @param array<string, int> $returned */
+    // ACMS-SHOP-0308
+    /** @param array<string, Returned> $returned */
     public function follow(Order $order, OrderStatus $status, array $returned): void
     {
         $this->em->wrapInTransaction(function () use ($order, $status, $returned): void {
             $this->em->refresh($order, LockMode::PESSIMISTIC_WRITE);
-            if (OrderStatus::Cancelled === $order->getStatus()) {
-                return;
-            }
-            if (OrderStatus::Cancelled === $status) {
-                $this->close($order, true);
-
-                return;
-            }
             $this->em->createQuery(\sprintf('SELECT i FROM %s i WHERE i.order = :order', OrderItem::class))
                 ->setParameter('order', $order)
                 ->setHint(Query::HINT_REFRESH, true)
@@ -74,7 +67,12 @@ final readonly class Settlement
             if ([] !== $quantities) {
                 $this->events->dispatch(new ItemsReturned($order, $quantities));
             }
-            if ($status !== $order->getStatus()) {
+            if (\in_array($order->getStatus(), [OrderStatus::Cancelled, $status], true)) {
+                return;
+            }
+            if (OrderStatus::Cancelled === $status) {
+                $this->close($order, true, restocked: false);
+            } else {
                 $this->stage($order, $status);
             }
         });
@@ -174,13 +172,13 @@ final readonly class Settlement
         return $written || $outcome instanceof Refusal ? $outcome : null;
     }
 
-    private function close(Order $order, bool $returned, bool $unpaid = false): void
+    private function close(Order $order, bool $returned, bool $unpaid = false, bool $restocked = true): void
     {
         $repeated = OrderStatus::Cancelled === $order->getStatus();
         $sold = $order->isSold();
         $order->cancel($returned, $unpaid);
         if (!$repeated) {
-            $this->events->dispatch(new OrderCancelled($order));
+            $this->events->dispatch(new OrderCancelled($order, $restocked));
         }
         $this->tell($order, $sold);
     }

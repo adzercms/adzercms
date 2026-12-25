@@ -10,6 +10,7 @@ use AdzerCMS\Shop\Entity\Order;
 use AdzerCMS\Shop\OrderStatus;
 use AdzerCMS\Shop\Payment\OnReceiptWay;
 use AdzerCMS\Shop\Receipt;
+use AdzerCMS\Shop\Returned;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -82,7 +83,7 @@ final class SalesTest extends ShopTestCase
         $order = new Order('Анна', '79991234567', null, Receipt::Delivery, null, null, 'Ленина, 1', null, OnReceiptWay::KEY, '300.00', '900.00');
         $order->hold($mug, 'Кружка', null, '100.00', 6, purchaseId: self::PURCHASE);
         $order->settle();
-        $order->giveBack([self::PURCHASE => 2]);
+        $order->giveBack([self::PURCHASE => new Returned(2, 0)]);
         $this->em->persist($order);
         $this->em->remove($this->reread($plate));
         $this->em->flush();

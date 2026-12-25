@@ -8,6 +8,7 @@ use AdzerCMS\Core\Site\TranslatedRecord;
 use AdzerCMS\Core\Site\TranslatedTexts;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Payments\ItemSubject;
+use AdzerCMS\Shop\Returned;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -30,6 +31,9 @@ class OrderItem implements TranslatedRecord
 
     #[ORM\Column(options: ['default' => 0])]
     private int $returned = 0;
+
+    #[ORM\Column(options: ['default' => 0])]
+    private int $restocked = 0;
 
     public function __construct(
         #[ORM\ManyToOne(inversedBy: 'items')]
@@ -108,10 +112,11 @@ class OrderItem implements TranslatedRecord
         return $this->returned;
     }
 
-    public function giveBack(int $returned): int
+    public function giveBack(Returned $returned): int
     {
-        $fresh = max(0, $returned - $this->returned);
-        $this->returned += $fresh;
+        $this->returned = max($this->returned, $returned->refunded);
+        $fresh = max(0, $returned->restocked - $this->restocked);
+        $this->restocked += $fresh;
 
         return $fresh;
     }

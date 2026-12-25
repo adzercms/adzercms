@@ -14,6 +14,7 @@ use AdzerCMS\Shop\Entity\Variant;
 use AdzerCMS\Shop\Orders;
 use AdzerCMS\Shop\OrderStatus;
 use AdzerCMS\Shop\Receipt;
+use AdzerCMS\Shop\Returned;
 use AdzerCMS\Shop\Sale\Offer;
 use AdzerCMS\Shop\Settlement;
 use Doctrine\DBAL\ArrayParameterType;
@@ -48,7 +49,8 @@ final readonly class ShopOrders implements OrderListener
         $order = $known ?? $this->order($fulfillment, array_values(array_filter($lines, static fn (FulfillmentItemDto $line): bool => null === $line->revokedAt)));
         $returned = [];
         foreach ($lines as $line) {
-            $returned[$line->id] = self::pieces($line->quantity) - self::kept($line);
+            $back = self::pieces($line->quantity) - (FulfillmentStatus::CANCELLED === $fulfillment->status ? 0 : self::kept($line));
+            $returned[$line->id] = new Returned($back, $back);
         }
         $this->em->wrapInTransaction(function () use ($known, $order, $status, $returned): void {
             if (null === $known) {

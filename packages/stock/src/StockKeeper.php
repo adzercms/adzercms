@@ -59,6 +59,10 @@ final readonly class StockKeeper
     #[AsEventListener]
     public function release(OrderCancelled $event): void
     {
+        if (!$event->restocked) {
+            return;
+        }
+
         $holds = $this->holds($event->order);
         foreach ($holds as $hold) {
             $this->levels->add($hold->getLevel(), $hold->getQuantity());

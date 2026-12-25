@@ -14,6 +14,7 @@ use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Payments\ItemSubject;
 use AdzerCMS\Shop\OrderStatus;
 use AdzerCMS\Shop\Receipt;
+use AdzerCMS\Shop\Returned;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -295,7 +296,7 @@ class Order implements ZonedRecord
     }
 
     /**
-     * @param array<string, int> $returned
+     * @param array<string, Returned> $returned
      *
      * @return array<int, int>
      */
@@ -303,15 +304,13 @@ class Order implements ZonedRecord
     {
         $quantities = [];
         foreach ($this->items as $item) {
-            $purchase = $item->getPurchaseId();
-            if (null === $purchase) {
+            $purchase = (string) $item->getPurchaseId();
+            $whole = $returned[$purchase] ?? null;
+            if (null === $whole) {
                 continue;
             }
-            $part = min($item->getQuantity(), $returned[$purchase] ?? 0);
-            if (0 === $part) {
-                continue;
-            }
-            $returned[$purchase] -= $part;
+            $part = $whole->within($item->getQuantity());
+            $returned[$purchase] = $whole->without($part);
             $fresh = $item->giveBack($part);
             if ($fresh > 0) {
                 $quantities[(int) $item->getId()] = $fresh;

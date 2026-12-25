@@ -14,6 +14,7 @@ use AdzerCMS\Shop\Orders;
 use AdzerCMS\Shop\OrderStatus;
 use AdzerCMS\Shop\Products;
 use AdzerCMS\Shop\Receipt;
+use AdzerCMS\Shop\Returned;
 use AdzerCMS\Shop\Sale\Offer;
 use AdzerCMS\Shop\Sale\Offers;
 use AdzerCMS\Shop\Settlement;
@@ -117,9 +118,10 @@ final class StockTest extends ShopTestCase
     #[Group('ACMS-SHOP-0148')]
     #[Group('ACMS-SHOP-0199')]
     #[Group('ACMS-SHOP-0200')]
+    #[Group('ACMS-SHOP-0308')]
     #[Group('ACMS-SHOP-0309')]
     #[Group('ACMS-US-0106')]
-    public function testOrderOfOpotopoTakesMoreThanIsLeftAndGivesBackWhatIsReturned(): void
+    public function testOrderOfOpotopoTakesMoreThanIsLeftAndGivesBackWhatHasComeToTheSeller(): void
     {
         $purchase = '0199a000-0000-7000-8000-00000000b001';
         $mug = $this->product($this->mugs, 'Mug', '100');
@@ -131,12 +133,15 @@ final class StockTest extends ShopTestCase
         $settlement->receive($order);
         self::assertSame([-2], $this->left($level));
 
-        $settlement->follow($order, OrderStatus::New, [$purchase => 2]);
-        $settlement->follow($order, OrderStatus::New, [$purchase => 2]);
-        self::assertSame([0], $this->left($level), 'the same state changes nothing');
+        $settlement->follow($order, OrderStatus::New, [$purchase => new Returned(2, 1)]);
+        $settlement->follow($order, OrderStatus::New, [$purchase => new Returned(2, 1)]);
+        self::assertSame([-1], $this->left($level), 'the same state changes nothing');
 
-        $settlement->follow($order, OrderStatus::Cancelled, [$purchase => 3]);
-        self::assertSame([1], $this->left($level));
+        $settlement->follow($order, OrderStatus::Cancelled, [$purchase => new Returned(3, 1)]);
+        self::assertSame([-1], $this->left($level), 'the money is back to the buyer, the goods are on the way');
+
+        $settlement->follow($order, OrderStatus::Cancelled, [$purchase => new Returned(3, 2)]);
+        self::assertSame([0], $this->left($level), 'one piece is lost on the way');
         self::assertSame(array_fill(0, 3, [(string) $mug->getId()]), $this->told);
     }
 

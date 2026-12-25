@@ -486,8 +486,8 @@ To run your code when something has happened to an order, listen to an event:
 
 - `OrderTaken` — the buyer has placed the order on the site, or an order paid on OPOTOPO has come
 - `OrderPaid` — the order is paid
-- `OrderCancelled` — the order is cancelled
-- `ItemsReturned` — the buyer has returned a part of an order placed on OPOTOPO. In `$event->quantities` the key is the ID of the order item, the value is how many pieces have come back this time
+- `OrderCancelled` — the order is cancelled. If the products don't come back together with the cancellation, `$event->restocked` is `false`: this is how an order placed on OPOTOPO is cancelled
+- `ItemsReturned` — the products of an order placed on OPOTOPO have come back to the seller. In `$event->quantities` the key is the ID of the order item, the value is how many pieces have come back this time. The event also comes after the cancellation of the order
 - `OrderResumed` — a cancelled order is back in work. This happens if the owner has changed the order status, or if the buyer has paid after the cancellation. In the second case `OrderPaid` comes next
 - `SaleChanged` — the order has become sold or is no longer sold, `$event->order->isSold()` tells which. An order is sold once it is paid, and with payment on receipt once it is handed over. Give a reward for a purchase on this event and take it back if the order is no longer sold: a cancellation, a payment taken back or a handed over order returned to work all come here
 
@@ -523,7 +523,7 @@ If a late payment has returned the order to work, `OrderResumed::$byPayment` is 
 
 A buyer has ordered three mugs, and the module has taken them from stock. If the order is cancelled, the mugs have to go back. To do this, save the ID of the order item and the number of pieces taken in a table of the module every time you take something from stock, and in a listener of `OrderCancelled` return as many pieces as this table says.
 
-The buyer can return one mug out of three. Then `ItemsReturned` comes: put one mug back and write down that two are still taken. If the order is cancelled later, only these two go back.
+A buyer on OPOTOPO gets the money first, and the mugs reach the seller a few days later or get lost on the way. So if `$event->restocked` is `false` in `OrderCancelled`, put nothing back and keep the record. When a mug reaches the seller, `ItemsReturned` comes: put as many mugs back as `$event->quantities` says and take the same number off the record.
 
 Don't take the quantity to return from the order. The owner may have started tracking stock when the order for three mugs had already been placed. The module took nothing from stock for that order, and after the cancellation there would be three extra mugs in stock.
 
