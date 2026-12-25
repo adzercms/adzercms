@@ -21,5 +21,8 @@ twins=$(git diff --cached --name-only --diff-filter=ACMRD | sed -n -e 's#^packag
 done || true)
 refuse 'a file of the project template and its twin in the development application change together' "$twins"
 
+anchors=$(git grep --cached -nowE '[A-Z]{2,}-[A-Z]{2,}-[0-9]{4}' -- '*.md' || true)
+refuse 'numbers of the private documentation records stay out of the repository *.md' "$anchors"
+
 [ -x vendor/bin/adzercms-pre-commit ] || { printf 'commit gate needs composer install\n'; exit 1; }
 exec vendor/bin/adzercms-pre-commit
