@@ -32,9 +32,11 @@ use function Symfony\Component\Clock\now;
     'brand' => 'shop.field.brand',
     'active' => 'core.state.active',
     'removed' => 'shop.column.removed',
+    'commodityCode' => 'shop.field.commodity_code',
 ])]
 class Product implements Placed, Recorded, TranslatedRecord
 {
+    use Commodity;
     use TradeItem;
     use TranslatedTexts;
 
@@ -131,6 +133,11 @@ class Product implements Placed, Recorded, TranslatedRecord
     public function getBrand(): ?string
     {
         return $this->brand;
+    }
+
+    public function commodityCode(): ?string
+    {
+        return $this->commodityCode ?? $this->category->commodityCode();
     }
 
     public function getPrice(): ?string

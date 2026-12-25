@@ -13,6 +13,7 @@ use AdzerCMS\Shop\Entity\Product;
 use AdzerCMS\Shop\Entity\Variant;
 use AdzerCMS\Shop\Form\ProductEditor;
 use AdzerCMS\Shop\Form\ProductForm;
+use AdzerCMS\Shop\Listing\CommodityField;
 use AdzerCMS\Shop\Listing\Details;
 use AdzerCMS\Shop\Listing\Model3d;
 use AdzerCMS\Shop\Listing\ShopListings;
@@ -139,6 +140,35 @@ final class ListingsTest extends ShopTestCase
             ['Shirt, M', 'Weaver', null, ['weightGrams' => 400] + $sizes],
             ['Guide', null, '96385074', null],
         ], array_map(static fn (array $item): array => [$item['title'], $item['brand'] ?? null, $item['barcode'] ?? null, $item['parcel'] ?? null], self::items($this->synced[0]['body'])));
+    }
+
+    #[Group('ACMS-US-0038')]
+    #[Group('ACMS-SHOP-0353')]
+    public function testCommodityCodeOfACategoryCoversItsProductsUntilAProductHasItsOwn(): void
+    {
+        $this->admin();
+        $cup = $this->product($this->cups, 'Cup', '300');
+        $kitchen = '/admin/shop/categories/'.$this->cups->getParent()?->getId();
+        $page = '/admin/shop/products/'.$cup->getId();
+        $fields = ['category' => (string) $this->cups->getId(), 'name' => 'Cup', 'price' => '300', 'active' => '1'];
+        $field = 'input[name="'.CommodityField::KEY.'['.CommodityField::NAME.']"]';
+        $code = static fn (Crawler $form): array => $form->filter($field)->extract(['value', 'placeholder'])[0];
+
+        $refused = $this->edit($kitchen, ['name' => 'Kitchen', CommodityField::KEY => [CommodityField::NAME => '6912 00 23']]);
+        self::assertSame(self::phrase('shop.refusal.commodity_code'), trim($refused->filter('.field-refusal')->text()));
+
+        $this->edit($kitchen, ['name' => 'Kitchen', CommodityField::KEY => [CommodityField::NAME => '6912 00 230 0']]);
+        self::assertSame(['6912002300', ''], $code($this->arrive($kitchen)));
+        self::assertSame(['', '6912002300'], $code($this->arrive('/admin/shop/categories/'.$this->cups->getId())));
+        self::assertSame(['', '6912002300'], $code($this->arrive($page)));
+        self::assertSame('6912002300', $this->reread($cup)->commodityCode());
+
+        $this->edit($page, $fields + [CommodityField::KEY => [CommodityField::NAME => '234113120']]);
+        self::assertSame(['23.41.13.120', '6912002300'], $code($this->arrive($page)));
+        self::assertSame('23.41.13.120', $this->reread($cup)->commodityCode());
+
+        $this->edit($page, $fields + [CommodityField::KEY => [CommodityField::NAME => '']]);
+        self::assertSame('6912002300', $this->reread($cup)->commodityCode());
     }
 
     #[Group('ACMS-US-0038')]

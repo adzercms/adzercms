@@ -16,9 +16,10 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'shop_category')]
 #[ORM\Index(name: 'idx_shop_category_position', columns: ['position'])]
 #[ORM\Index(name: 'idx_shop_category_parent', columns: ['parent_id'])]
-#[Journaled('shop.journal.category', labels: ['name' => 'shop.column.name', 'shortName' => 'shop.field.short_name', 'parent' => 'shop.field.parent'])]
+#[Journaled('shop.journal.category', labels: ['name' => 'shop.column.name', 'shortName' => 'shop.field.short_name', 'parent' => 'shop.field.parent', 'commodityCode' => 'shop.field.commodity_code'])]
 class Category implements Placed, Recorded, TranslatedRecord
 {
+    use Commodity;
     use TranslatedTexts;
 
     public const int NAME = 190;
@@ -84,6 +85,11 @@ class Category implements Placed, Recorded, TranslatedRecord
     public function path(): array
     {
         return [...$this->parent?->path() ?? [], $this];
+    }
+
+    public function commodityCode(): ?string
+    {
+        return $this->commodityCode ?? $this->parent?->commodityCode();
     }
 
     public function title(): string

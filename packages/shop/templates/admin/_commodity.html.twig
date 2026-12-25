@@ -1,0 +1,8 @@
+{% import '@Theme/_refusal.html.twig' as refusal %}
+{% set name = constant('AdzerCMS\\Shop\\Listing\\CommodityField::NAME') %}
+<div class="fields">
+    <label>{{ 'shop.field.commodity_code'|trans }}
+        <input type="text" name="{{ constant('AdzerCMS\\Shop\\Listing\\CommodityField::KEY') }}[{{ name }}]" value="{{ code }}" placeholder="{{ inherited }}" inputmode="decimal" autocomplete="off">
+        {{ refusal.of(refusals, name) }}
+    </label>
+</div>

@@ -259,6 +259,12 @@
         <target>Комментарий</target>
       </segment>
     </unit>
+    <unit id="shop.field.commodity_code">
+      <segment>
+        <source>shop.field.commodity_code</source>
+        <target>Код ТН ВЭД или ОКПД 2</target>
+      </segment>
+    </unit>
     <unit id="shop.field.description">
       <segment>
         <source>shop.field.description</source>
@@ -995,6 +1001,12 @@
       <segment>
         <source>shop.refusal.comment</source>
         <target>Комментарий — до {limit} знаков</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.commodity_code">
+      <segment>
+        <source>shop.refusal.commodity_code</source>
+        <target>В коде ТН ВЭД 10 цифр, в коде ОКПД 2 — 9</target>
       </segment>
     </unit>
     <unit id="shop.refusal.email">

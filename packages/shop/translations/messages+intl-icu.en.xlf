@@ -259,6 +259,12 @@
         <target>Comment</target>
       </segment>
     </unit>
+    <unit id="shop.field.commodity_code">
+      <segment>
+        <source>shop.field.commodity_code</source>
+        <target>TN VED or OKPD 2 code</target>
+      </segment>
+    </unit>
     <unit id="shop.field.description">
       <segment>
         <source>shop.field.description</source>
@@ -995,6 +1001,12 @@
       <segment>
         <source>shop.refusal.comment</source>
         <target>The comment is up to {limit} characters</target>
+      </segment>
+    </unit>
+    <unit id="shop.refusal.commodity_code">
+      <segment>
+        <source>shop.refusal.commodity_code</source>
+        <target>A TN VED code has 10 digits, an OKPD 2 code has 9</target>
       </segment>
     </unit>
     <unit id="shop.refusal.email">
