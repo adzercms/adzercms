@@ -256,6 +256,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- An SVG icon or logo with a smaller `<svg>` inside is drawn at the size asked: the app icon of such a site answered 500, the image was dozens of times larger than needed
 - Steps of "Getting access" on the settings pages of the modules follow the present documentation of the services, a step is one action. New steps: the public level of the app in `adzercms/vk-id`, the confirmation of the account in `adzercms/yandex-id`, the plan in `adzercms/mts-marketolog`
 - `adzercms/tbank` knows the address of the bank API itself: the `payment.tbank.api_url` setting is gone, its value is deleted by the migration
 - Descriptions of modules in the list of extensions say what the owner of the site gets. The counters no longer promise to wait for the consent to cookies: they count from the first page

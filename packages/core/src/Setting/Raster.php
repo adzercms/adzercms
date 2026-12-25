@@ -8,6 +8,7 @@ final class Raster
 {
     private const LIGHT = 'ffffff';
     private const OPAQUE = 'ff';
+    private const DENSITY = 96.0;
     private const SAMPLE = 200;
     private const NEAR = 0.15;
     private const NOTICED = 24;
@@ -19,17 +20,9 @@ final class Raster
         }
 
         $source = Images::fixed((string) file_get_contents($path));
-        $picture = new \Imagick();
-        $picture->setFormat('svg');
-        $picture->pingImageBlob($source);
-        $density = $picture->getImageResolution()['x'] * min($width / $picture->getImageWidth(), $height / $picture->getImageHeight());
-        $picture = new \Imagick();
-        $picture->setBackgroundColor('transparent');
-        $picture->setResolution($density, $density);
-        $picture->setFormat('svg');
-        $picture->readImageBlob($source);
+        $natural = self::vector($source, self::DENSITY);
 
-        return $picture;
+        return self::vector($source, self::DENSITY * min($width / $natural->getImageWidth(), $height / $natural->getImageHeight()));
     }
 
     public static function contrast(\Imagick $picture): string
@@ -75,6 +68,17 @@ final class Raster
         }
 
         return $reach / max($width, $height);
+    }
+
+    private static function vector(string $source, float $density): \Imagick
+    {
+        $picture = new \Imagick();
+        $picture->setBackgroundColor('transparent');
+        $picture->setResolution($density, $density);
+        $picture->setFormat('svg');
+        $picture->readImageBlob($source);
+
+        return $picture;
     }
 
     private static function sample(\Imagick $picture): \Imagick
