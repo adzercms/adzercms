@@ -63,7 +63,7 @@ final class Consents implements Owner
         $today = now()->format(Values::DATE);
         $editions = $this->editions();
         $current = self::current($editions, $today);
-        $upcoming = array_find($editions, static fn (array $edition): bool => $edition[self::EFFECTIVE] > $today && $edition[self::PUBLISHED] <= $today);
+        $upcoming = array_find(array_reverse($editions), static fn (array $edition): bool => $edition[self::EFFECTIVE] > $today && $edition[self::PUBLISHED] <= $today);
 
         return implode(' ', array_filter([
             null === $current ? '' : $this->translator->trans('core.legal.edition', ['effective' => Values::day($current[self::EFFECTIVE])]),

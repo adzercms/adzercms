@@ -28,6 +28,7 @@ final class EditionsTest extends SchemaTestCase
 
         $this->configure([Consents::EDITIONS => json_encode([
             [Consents::EFFECTIVE => '2026-11-13', Consents::PUBLISHED => '2026-11-02'],
+            [Consents::EFFECTIVE => '2026-11-09', Consents::PUBLISHED => '2026-10-29'],
             [Consents::EFFECTIVE => '2026-10-12'],
             [Consents::EFFECTIVE => '2026-12-20', Consents::PUBLISHED => '2026-12-09'],
         ], \JSON_THROW_ON_ERROR)]);
@@ -37,7 +38,7 @@ final class EditionsTest extends SchemaTestCase
             self::phrase('core.legal.edition', ['effective' => self::day('2026-10-12')]).' '
             .self::phrase('core.legal.upcoming', ['published' => self::day('2026-11-02'), 'effective' => self::day('2026-11-13')]),
             self::service(Markup::class)->html(self::TEXT),
-            'an edition published before its day is named with both dates after the one in force',
+            'the last of the editions published before their day is named with both dates after the one in force',
         );
 
         self::mockTime('2026-11-13 00:30');
