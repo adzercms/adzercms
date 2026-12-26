@@ -48,7 +48,7 @@ final readonly class Chart
      * @param list<Line> $lines
      * @param list<Tick> $ticks
      */
-    public static function of(TranslatableInterface $title, string|TranslatableInterface $unit, array $lines, float $from, float $span, array $ticks, string $moment, ?float $limit = null): self
+    public static function of(TranslatableInterface $title, string|TranslatableInterface $unit, array $lines, float $from, float $span, array $ticks, string $moment, ?float $ceiling = null): self
     {
         $moments = self::moments($lines);
 
@@ -57,7 +57,7 @@ final readonly class Chart
             $unit,
             $from,
             $span,
-            self::levels(self::peak($lines), $limit),
+            null === $ceiling ? self::levels(self::peak($lines)) : self::marks($ceiling / self::MARKS, self::MARKS),
             $ticks,
             array_map(static fn (float $at): TranslatableInterface => t($moment, ['at' => now()->setTimestamp((int) $at)]), $moments),
             array_map(static fn (float $at): float => ($at - $from) / $span, $moments),
@@ -97,7 +97,7 @@ final readonly class Chart
     }
 
     /** @return non-empty-list<float> */
-    private static function levels(float $peak, ?float $limit): array
+    private static function levels(float $peak): array
     {
         if ($peak <= 0.0) {
             return [0.0, 1.0];
@@ -106,13 +106,14 @@ final readonly class Chart
         $rough = $peak / self::MARKS;
         $power = 10 ** floor(log10($rough));
         $step = $power * array_find(self::ROUND, static fn (float|int $multiple): bool => $multiple * $power >= $rough);
-        $marks = (int) ceil($peak / $step);
-        if (null !== $limit && $marks * $step > $limit) {
-            $step = $limit / self::MARKS;
-            $marks = self::MARKS;
-        }
 
-        return array_map(static fn (int $mark): float => $mark * $step, range(0, $marks));
+        return self::marks($step, (int) ceil($peak / $step));
+    }
+
+    /** @return non-empty-list<float> */
+    private static function marks(float $step, int $count): array
+    {
+        return array_map(static fn (int $mark): float => $mark * $step, range(0, $count));
     }
 
     /**

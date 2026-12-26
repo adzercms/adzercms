@@ -134,6 +134,13 @@ final readonly class Tree
         }
     }
 
+    public function awaited(): bool
+    {
+        $closing = @fopen($this->root.self::LOCKS.self::HELD[0], 'c');
+
+        return false !== $closing && !flock($closing, \LOCK_SH | \LOCK_NB);
+    }
+
     /** @return resource */
     public function take()
     {

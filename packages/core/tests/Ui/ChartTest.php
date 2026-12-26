@@ -17,9 +17,9 @@ final class ChartTest extends TestCase
     /** @param list<float> $levels */
     #[Group('ACMS-UI-0231')]
     #[DataProvider('peaks')]
-    public function testCeilingIsARoundStepAboveThePeakWithinTheLimit(float $peak, ?float $limit, array $levels): void
+    public function testCeilingIsTheGivenOneOrARoundStepAboveThePeak(float $peak, ?float $ceiling, array $levels): void
     {
-        $chart = self::chart(['sum' => [[0.0, $peak]]], $limit);
+        $chart = self::chart(['sum' => [[0.0, $peak]]], $ceiling);
 
         self::assertSame([$levels, $levels[\count($levels) - 1]], [$chart->levels, $chart->ceiling]);
     }
@@ -29,7 +29,7 @@ final class ChartTest extends TestCase
     {
         yield 'nothing' => [0.0, null, [0.0, 1.0]];
         yield 'round step' => [125000.0, null, [0.0, 50000.0, 100000.0, 150000.0]];
-        yield 'limit' => [100.4, 100.0, [0.0, 25.0, 50.0, 75.0, 100.0]];
+        yield 'given ceiling' => [40.0, 100.0, [0.0, 25.0, 50.0, 75.0, 100.0]];
     }
 
     #[Group('ACMS-LOAD-0006')]
@@ -58,7 +58,7 @@ final class ChartTest extends TestCase
     }
 
     /** @param array<string, list<array{float, float}>> $lines */
-    private static function chart(array $lines, ?float $limit = null): Chart
+    private static function chart(array $lines, ?float $ceiling = null): Chart
     {
         return Chart::of(
             new StaticMessage('Load'),
@@ -68,7 +68,7 @@ final class ChartTest extends TestCase
             1000.0,
             [],
             self::DAY,
-            $limit,
+            $ceiling,
         );
     }
 }

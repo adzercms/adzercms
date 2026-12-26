@@ -107,6 +107,19 @@ final class HoldTest extends TestCase
         yield 'dependencies on the move' => [true];
     }
 
+    #[Group('ACMS-CORE-1367')]
+    public function testEnteredJobSeesItsEntryClosedUntilOpened(): void
+    {
+        $tree = new Tree($this->root);
+        self::assertFalse($tree->awaited());
+
+        $this->close();
+        self::assertTrue($tree->awaited(), 'a job that polls an outer event leaves for the hold');
+
+        $this->open();
+        self::assertFalse($tree->awaited(), 'the check itself closes nothing');
+    }
+
     #[Group('ACMS-CORE-0964')]
     #[Group('ACMS-CORE-0965')]
     #[Group('ACMS-CORE-1126')]
