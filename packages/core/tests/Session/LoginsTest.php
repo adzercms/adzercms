@@ -14,6 +14,7 @@ use AdzerCMS\Core\Tests\SchemaTestCase;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bridge\Doctrine\Middleware\Debug\DebugDataHolder;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Component\BrowserKit\Cookie as PlantedCookie;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Response;
@@ -184,6 +185,24 @@ final class LoginsTest extends SchemaTestCase
 
         self::assertSame(now()->getTimestamp() + Logins::LIFETIME, $this->sessionCookie()?->getExpiresTime());
         self::assertSame(now()->getTimestamp(), $this->entry($user, $this->client)->getSeenAt()->getTimestamp());
+    }
+
+    #[Group('ACMS-CORE-1152')]
+    public function testSecureSiteTakesNoSessionPlantedByNeighbourSubdomain(): void
+    {
+        $this->record('+7 900 111-22-33');
+        $this->signIn(self::LOGIN, self::PASSWORD);
+        $planted = $this->client->getRequest()->getSession();
+        self::assertTrue($this->visit($this->client)->isSuccessful());
+
+        $victim = $this->browser(self::PHONE, '91.78.1.1');
+        $victim->setServerParameter('HTTPS', 'on');
+        $victim->getCookieJar()->set(new PlantedCookie($planted->getName(), $planted->getId()));
+        self::assertTrue($this->visit($victim)->isRedirection());
+
+        $this->signIn(self::LOGIN, self::PASSWORD, $victim);
+        self::assertStringStartsWith('__Host-', $victim->getRequest()->getSession()->getName());
+        self::assertTrue($this->visit($victim)->isSuccessful());
     }
 
     #[Group('ACMS-CORE-1288')]
