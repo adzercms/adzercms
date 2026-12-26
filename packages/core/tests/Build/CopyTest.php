@@ -48,6 +48,22 @@ final class CopyTest extends TestCase
         self::assertFileExists($copy.'/src/Kernel.php');
     }
 
+    #[Group('ACMS-CORE-0941')]
+    public function testDirectoriesOfDependenciesTakeTheRightsOfThePlaceOfTheCopy(): void
+    {
+        $copy = $this->root.'/var/stage';
+        chmod($this->root.'/vendor/acme/widget', 0777);
+        $umask = umask(0022);
+
+        try {
+            $this->copy('--vendor', $this->root, $copy);
+        } finally {
+            umask($umask);
+        }
+
+        self::assertSame(0755, fileperms($copy.'/vendor/acme/widget') & 0777);
+    }
+
     #[Group('ACMS-CORE-1298')]
     #[Group('ACMS-CORE-1272')]
     public function testRepeatedCopyWritesOnlyWhatDiffersInDependencies(): void
