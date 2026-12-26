@@ -9,8 +9,10 @@ use AdzerCMS\Contracts\Seo\Pages;
 use AdzerCMS\Contracts\Seo\PageSet;
 use AdzerCMS\Core\Seo\Indexing;
 use AdzerCMS\Core\Site\Hosts;
+use AdzerCMS\Core\Site\TrustedHosts;
 use AdzerCMS\Core\Site\ZoneLinks;
 use AdzerCMS\Core\Site\Zones;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
@@ -41,6 +43,13 @@ final readonly class Signpost implements Pages
         }
 
         return new JsonResponse(['links' => $shown, 'alternates' => $indexing->head()->alternates]);
+    }
+
+    /** @param list<string> $patterns */
+    #[Route('/names', name: 'fixture_names', methods: ['GET'])]
+    public function names(#[Autowire(TrustedHosts::PATTERNS)] array $patterns): JsonResponse
+    {
+        return new JsonResponse($patterns);
     }
 
     /** @param array<string, string> $parameters */

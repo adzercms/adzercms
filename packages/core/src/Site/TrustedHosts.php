@@ -10,19 +10,22 @@ use Symfony\Component\Routing\RequestContext;
 
 final class TrustedHosts implements EnvVarProcessorInterface
 {
-    public const PATTERN = '%env('.self::PROCESSOR.':default::SYMFONY_TRUSTED_HOSTS)%';
+    public const PATTERN = '%env('.self::ONE.':default::SYMFONY_TRUSTED_HOSTS)%';
+    public const PATTERNS = '%env('.self::EACH.':default::SYMFONY_TRUSTED_HOSTS)%';
 
-    private const PROCESSOR = 'trusted_hosts';
+    private const ONE = 'trusted_hosts';
+    private const EACH = 'trusted_host_list';
     private const ADDRESSES = ['DEFAULT_URI', 'default::SITE_URI'];
     private const ZONES = 'default::SITE_ZONES';
     private const SEPARATOR = '/\s*+,\s*+(?![^{]*})/';
 
     public static function getProvidedTypes(): array
     {
-        return [self::PROCESSOR => 'string'];
+        return [self::ONE => 'string', self::EACH => 'array'];
     }
 
-    public function getEnv(string $prefix, string $name, \Closure $getEnv): string
+    /** @return string|list<string> */
+    public function getEnv(string $prefix, string $name, \Closure $getEnv): string|array
     {
         $own = array_map(
             static fn (string $uri): string => '^'.preg_quote(Hostname::ascii(RequestContext::fromUri($uri)->getHost())).'$',
@@ -32,6 +35,8 @@ final class TrustedHosts implements EnvVarProcessorInterface
             ],
         );
 
-        return implode('|', [...$own, ...preg_split(self::SEPARATOR, (string) $getEnv($name), flags: \PREG_SPLIT_NO_EMPTY) ?: []]);
+        $patterns = [...$own, ...preg_split(self::SEPARATOR, (string) $getEnv($name), flags: \PREG_SPLIT_NO_EMPTY) ?: []];
+
+        return self::EACH === $prefix ? $patterns : implode('|', $patterns);
     }
 }

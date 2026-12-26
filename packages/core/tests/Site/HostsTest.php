@@ -71,6 +71,17 @@ final class HostsTest extends SchemaTestCase
         self::assertResponseStatusCodeSame($status);
     }
 
+    #[Group('ACMS-CORE-1285')]
+    public function testServiceTakesTheTrustedPatternsOneByOne(): void
+    {
+        $this->client->request('GET', self::CABINET.'/names');
+
+        self::assertSame(
+            ['^localhost$', '^site\.localhost$', '^en\.localhost$', '^former\.localhost$', '^alias\.localhost$'],
+            json_decode((string) $this->client->getResponse()->getContent(), true),
+        );
+    }
+
     /** @return iterable<string, array{string, string, ?string}> */
     public static function strays(): iterable
     {
