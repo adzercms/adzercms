@@ -257,6 +257,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- A document without an address in the settings is no longer named to the visitor: the line under the sign-up, the note of a public form and the cookie window leave it out, a site without an offer records no consent to it. `Consents::legal()` of `adzercms/core` and the `legal()` function of templates give an empty string for such a document, `Consents::accept()` takes the kind of the consent
 - A login service connected in the profile of the account area is shown by the first and last name when the service gives no account name, as VK ID and Sber ID do: a dash stood there as if nothing was connected. A connection made earlier reads "connected" until the next login with the service. `Profile::label()` of `adzercms/contracts` gives the name
 - An SVG icon or logo with a smaller `<svg>` inside is drawn at the size asked: the app icon of such a site answered 500, the image was dozens of times larger than needed
 - Steps of "Getting access" on the settings pages of the modules follow the present documentation of the services, a step is one action. New steps: the public level of the app in `adzercms/vk-id`, the confirmation of the account in `adzercms/yandex-id`, the plan in `adzercms/mts-marketolog`

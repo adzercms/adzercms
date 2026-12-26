@@ -44,6 +44,8 @@ final class RegistrationTest extends SchemaTestCase
 
     private const PHONE = '79991234567';
     private const MAILBOX = 'human@example.org';
+    private const OFFER = 'https://operator.example/offer';
+    private const PRIVACY = 'https://operator.example/privacy';
 
     protected function setUp(): void
     {
@@ -71,23 +73,32 @@ final class RegistrationTest extends SchemaTestCase
     #[Group('ACMS-CORE-0102')]
     #[Group('ACMS-CORE-0103')]
     #[Group('ACMS-US-0001')]
-    public function testTermsLeadToOperatorDocuments(): void
+    #[TestWith([self::OFFER, self::PRIVACY])]
+    #[TestWith([self::OFFER, ''])]
+    #[TestWith(['', self::PRIVACY])]
+    #[TestWith(['', ''])]
+    public function testTermsNameOnlyDocumentsOfOperator(string $offer, string $privacy): void
     {
-        $documents = ['https://operator.example/offer', 'https://operator.example/privacy'];
-        $this->configure([Consents::OFFER_URL => $documents[0], Consents::PRIVACY_URL => $documents[1]]);
+        $this->configure([Consents::OFFER_URL => $offer, Consents::PRIVACY_URL => $privacy]);
 
-        $terms = new Crawler(self::service(Environment::class)->render('@Theme/_terms.html.twig'));
+        $terms = new Crawler('<body>'.self::service(Environment::class)->render('@Theme/_terms.html.twig').'</body>');
 
-        self::assertSame($documents, $terms->filter('a')->extract(['href']));
+        self::assertSame(array_values(array_filter([$offer, $privacy])), $terms->filter('a')->extract(['href']));
+        self::assertCount('' === $offer.$privacy ? 0 : 1, $terms->filter('p'));
+        self::assertSame('' !== $offer, str_contains($terms->text(), self::phrase('theme.terms', ['offer' => self::phrase('theme.terms.offer')])));
     }
 
+    /** @param list<ConsentKind> $accepted */
     #[Group('ACMS-CORE-0070')]
     #[Group('ACMS-CORE-0094')]
     #[Group('ACMS-CORE-0102')]
     #[Group('ACMS-CORE-1251')]
     #[Group('ACMS-US-0001')]
-    public function testPhoneLinkOpensRecordWithIssuedPassword(): void
+    #[TestWith([self::OFFER, [ConsentKind::Offer]])]
+    #[TestWith(['', []])]
+    public function testPhoneLinkOpensRecordWithIssuedPassword(string $offer, array $accepted): void
     {
+        $this->configure([Consents::OFFER_URL => $offer]);
         $service = self::service(ConfirmationService::class);
 
         self::assertSame(ContactOutcome::Sent, $service->requestRegistration('+7 (999) 123-45-67'));
@@ -102,10 +113,10 @@ final class RegistrationTest extends SchemaTestCase
         self::assertSame(self::PHONE, $user->getPhone());
         self::assertSame(Status::Active, $user->getStatus());
         self::assertTrue(self::service(UserPasswordHasherInterface::class)->isPasswordValid($user, self::issued($this->texted())), 'the message to the contact carries the password of the record');
-        self::assertSame([ConsentKind::Offer], array_map(
+        self::assertSame($accepted, array_map(
             static fn (Consent $consent): ConsentKind => $consent->getKind(),
             self::service(ConsentRepository::class)->findBy(['user' => $user]),
-        ), 'the record keeps the accepted offer, personal data go by the contract');
+        ), 'the record keeps the offer of the operator, personal data go by the contract');
     }
 
     #[Group('ACMS-CORE-0070')]

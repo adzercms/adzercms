@@ -87,15 +87,21 @@ final class Consents implements Owner
     #[AsTwigFunction('legal', isSafe: ['html'])]
     public function legal(string $document, string $text): string
     {
-        $url = $this->documents()[$document] ?? '';
-        $name = htmlspecialchars($text, \ENT_QUOTES);
+        $url = $this->documents()[$document] ?? null;
 
-        return '' === $url
-            ? $name
-            : sprintf('<a href="%s" target="_blank" rel="noopener">%s</a>', htmlspecialchars($url, \ENT_QUOTES), $name);
+        return null === $url
+            ? ''
+            : sprintf('<a href="%s" target="_blank" rel="noopener">%s</a>', htmlspecialchars($url, \ENT_QUOTES), htmlspecialchars($text, \ENT_QUOTES));
     }
 
-    public function accept(User $user, ConsentKind $kind = ConsentKind::Offer, ?string $text = null): void
+    public function registered(User $user): void
+    {
+        if (isset($this->documents()[self::OFFER])) {
+            $this->accept($user, ConsentKind::Offer);
+        }
+    }
+
+    public function accept(User $user, ConsentKind $kind, ?string $text = null): void
     {
         $this->em->persist(new Consent($user, $kind, $this->revision(), $this->requests->getCurrentRequest()?->getClientIp(), text: $text));
         $this->em->flush();

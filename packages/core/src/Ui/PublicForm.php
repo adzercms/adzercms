@@ -58,9 +58,8 @@ final readonly class PublicForm
     #[AsTwigFunction('privacy_note', isSafe: ['html'])]
     public function privacy(): string
     {
-        return sprintf(
-            '<p class="hint">%s</p>',
-            $this->translator->trans('core.form.privacy', ['policy' => $this->consents->legal('privacy', $this->translator->trans('core.form.policy'))]),
-        );
+        $policy = $this->consents->legal('privacy', $this->translator->trans('core.form.policy'));
+
+        return '' === $policy ? '' : sprintf('<p class="hint">%s</p>', $this->translator->trans('core.form.privacy', ['policy' => $policy]));
     }
 }

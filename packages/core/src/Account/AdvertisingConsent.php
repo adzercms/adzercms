@@ -161,9 +161,11 @@ final readonly class AdvertisingConsent implements RegistrationLink
 
     private function text(): string
     {
+        $consent = $this->translator->trans('core.advertising.consent');
+
         return $this->translator->trans('core.advertising.mark', [
             'subjects' => htmlspecialchars(implode(', ', $this->subjects()), \ENT_QUOTES),
-            'consent' => $this->consents->legal(Consents::ADVERTISING, $this->translator->trans('core.advertising.consent')),
+            'consent' => $this->consents->legal(Consents::ADVERTISING, $consent) ?: htmlspecialchars($consent, \ENT_QUOTES),
         ]);
     }
 

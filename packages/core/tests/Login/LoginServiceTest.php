@@ -6,6 +6,7 @@ namespace AdzerCMS\Core\Tests\Login;
 
 use AdzerCMS\Contracts\Login\Redirects;
 use AdzerCMS\Core\Account\ConsentKind;
+use AdzerCMS\Core\Account\Consents;
 use AdzerCMS\Core\Account\Status;
 use AdzerCMS\Core\Entity\ConnectedService;
 use AdzerCMS\Core\Entity\Consent;
@@ -159,6 +160,7 @@ final class LoginServiceTest extends SchemaTestCase
     public function testProfileWithoutRecordOpensOneWhenRegistrationIsOffered(): void
     {
         self::service(OpenPolicy::class)->registration = true;
+        $this->configure([Consents::OFFER_URL => 'https://operator.example/offer']);
         $this->answers = [new JsonMockResponse(['access_token' => 'token']), new JsonMockResponse(['id' => 'p1', 'phone' => '8 900 111 22 33', 'login' => 'ivan'])];
 
         $this->returned(['code' => 'c1']);

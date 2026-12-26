@@ -1,4 +1,8 @@
-<p class="hint" hx-boost="false">{{ 'theme.terms'|trans({
-    offer: legal('offer', 'theme.terms.offer'|trans),
-    privacy: legal('privacy', 'theme.terms.privacy'|trans),
-})|raw }}</p>
+{% set offer = legal('offer', 'theme.terms.offer'|trans) %}
+{% set privacy = legal('privacy', 'theme.terms.privacy'|trans) %}
+{% if offer or privacy %}
+<p class="hint" hx-boost="false">
+    {% if offer %}{{ 'theme.terms'|trans({offer: offer})|raw }}{% endif %}
+    {% if privacy %}{{ privacy|raw }}.{% endif %}
+</p>
+{% endif %}

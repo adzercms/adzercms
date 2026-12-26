@@ -340,7 +340,7 @@
     <unit id="theme.terms">
       <segment>
         <source>theme.terms</source>
-        <target>By continuing, you accept the {offer}. {privacy}.</target>
+        <target>By continuing, you accept the {offer}.</target>
       </segment>
     </unit>
     <unit id="theme.terms.offer">

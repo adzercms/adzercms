@@ -57,7 +57,7 @@ final readonly class Registration implements Owner
 
         $this->em->persist($user);
         $this->em->flush();
-        $this->consents->accept($user);
+        $this->consents->registered($user);
         $this->advertising->registered($user);
 
         foreach ($this->policies as $policy) {
