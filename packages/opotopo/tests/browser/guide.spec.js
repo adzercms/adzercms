@@ -15,6 +15,7 @@ const ORDERS = '/rest/v1/order/seller/sandbox/orders';
 const RETURNS = '/rest/v1/order/seller/returns';
 const TABLEWARE = '00000000-0000-0000-0013-000000000022';
 const STONEWARE = { typed: '6912 00 230 0', code: '6912002300' };
+const CROCKERY = '23.41.12.110';
 const STOCK = 5;
 const SOLD = 2;
 const DAY = 86400000;
@@ -79,7 +80,7 @@ test('[ACMS-US-0038] the owner chooses a category of the marketplace', async ({ 
     await expect(refused).toHaveCount(0);
 });
 
-test('[ACMS-US-0038] the owner gives the category a product code', async ({ page }) => {
+test('[ACMS-US-0038] the owner gives a product code to the category and to the product', async ({ page }) => {
     await page.goto('/admin/shop/categories');
     await page.locator('tr.clickable-row').click();
     const form = page.locator('form:has(input[name="opotopo[commodity_code]"])');
@@ -88,6 +89,14 @@ test('[ACMS-US-0038] the owner gives the category a product code', async ({ page
     scheduled('adzercms:opotopo');
     const [{ id }] = cabinet('GET', ADS).content;
     expect(cabinet('GET', `${ADS}/${id}`).productCard).toMatchObject({ classifier: 'TNVED', code: STONEWARE.code });
+
+    await page.goto('/admin/shop/products');
+    await page.locator('tr.clickable-row').click();
+    const own = page.locator('form:has(input[name="opotopo[commodity_code]"])');
+    await own.locator('input[name="opotopo[commodity_code]"]').fill(CROCKERY);
+    await saved(page, own);
+    scheduled('adzercms:opotopo');
+    expect(cabinet('GET', `${ADS}/${id}`).productCard).toMatchObject({ classifier: 'OKPD2', code: CROCKERY });
 });
 
 test('[ACMS-US-0106] the owner sends an order of the marketplace', async ({ page }) => {
