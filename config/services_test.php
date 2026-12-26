@@ -12,6 +12,7 @@ use AdzerCMS\Core\Tests\Notice\Fixture\Flare\FlareChannel;
 use AdzerCMS\Core\Tests\Notice\Fixture\HouseAdvertiser;
 use AdzerCMS\Core\Tests\Notice\Fixture\NoticeController;
 use AdzerCMS\Core\Tests\Notice\Fixture\Relay\RelaySettings;
+use AdzerCMS\Core\Tests\Schedule\Fixture\Abreast;
 use AdzerCMS\Core\Tests\Schedule\Fixture\Dormant;
 use AdzerCMS\Core\Tests\Schedule\Fixture\Fault;
 use AdzerCMS\Core\Tests\Schedule\Fixture\Killed;
@@ -56,6 +57,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(GuideController::class)->autoconfigure()->autowire();
     $services->set(Signpost::class)->autoconfigure()->autowire();
     $services->set(Tick::class)->autoconfigure();
+    $services->set(Abreast::class)->autoconfigure();
     $services->set(Dormant::class)->autoconfigure();
     $services->set(Fault::class)->autoconfigure();
     $services->set(Killed::class)->autoconfigure();

@@ -868,6 +868,7 @@ Add `"symfony/console": "7.4.*"` to `require` of the module and run the command 
 
 - The scheduler runs the command without arguments, so don't make any of them required
 - If the command is still working when its time comes again, the scheduler skips that run. You don't need a lock of your own
+- A command that hands long work to several processes would hold up the next runs until the longest of them ends. Declare it as `#[Scheduled('*/2 * * * *', concurrent: true)]`: the scheduler starts it at every due time, and the number of processes at once is up to a lock of your own
 - If the server was off at that minute, the run isn't repeated later. Write the command so that the next run finishes the work, as this one does: it deletes all the days that have passed, not only yesterday
 - Return `Command::FAILURE` only when the work has failed: the scheduler saves the exit code for the [monitoring](../maintenance.md#scheduler) of the site. If there is nothing to do, or the administrator hasn't filled in the settings of the module yet, return `Command::SUCCESS`
 

@@ -22,17 +22,17 @@ use Symfony\Component\Filesystem\Filesystem;
 
 use function Symfony\Component\Clock\now;
 
-#[AsCommand(name: 'adzercms:schedule', description: 'Starts the module consoles due in the minute the run started, each in its own process that outlives the run and records the exit code of the console, skipping a console still running from an earlier run')]
+#[AsCommand(name: 'adzercms:schedule', description: 'Starts the module consoles due in the minute the run started, each in its own process that outlives the run and records the exit code of the console, skipping a console still running from an earlier run unless it is declared concurrent')]
 final class ScheduleCommand
 {
     public const LOCK = 'schedule.';
     private const LOCK_DESCRIPTOR = 3;
     private const SHELL = '/bin/sh';
-    private const OUTCOME = '"$1" "$2" "$3"; printf "%s\n" "$?" > "$4/.$3" && mv -f "$4/.$3" "$4/$3"';
+    private const OUTCOME = '"$1" "$2" "$3"; printf "%s\n" "$?" > "$4/.$3.$$" && mv -f "$4/.$3.$$" "$4/$3"';
     private const PENDING = '.';
     private const SIGNALLED = 128;
 
-    /** @param array<string, string> $schedule */
+    /** @param array<string, array{cron: string, concurrent: bool}> $schedule */
     public function __construct(
         #[Autowire(param: Schedule::PARAMETER)] private readonly array $schedule,
         #[Autowire(service: 'kernel')] private readonly Kernel $kernel,
@@ -51,12 +51,12 @@ final class ScheduleCommand
         $files->remove(array_map(fn (string $name): string => $this->outcomes.'/'.$name, array_filter($stale, static fn (string $name): bool => !str_starts_with($name, self::PENDING))));
 
         $due = [];
-        foreach ($this->schedule as $name => $cron) {
-            if (!(new CronExpression($cron))->isDue($minute)) {
+        foreach ($this->schedule as $name => $scheduled) {
+            if (!(new CronExpression($scheduled['cron']))->isDue($minute)) {
                 continue;
             }
             $lock = fopen($this->locks.'/'.self::LOCK.$name, 'ce') ?: throw new \RuntimeException(\sprintf('lock of %s is not opened', $name));
-            if (flock($lock, \LOCK_EX | \LOCK_NB)) {
+            if (flock($lock, ($scheduled['concurrent'] ? \LOCK_SH : \LOCK_EX) | \LOCK_NB)) {
                 $due[$name] = $lock;
             }
         }
@@ -127,8 +127,9 @@ final class ScheduleCommand
     /** @param resource $lock */
     private function record(string $name, int $outcome, mixed $lock): void
     {
-        file_put_contents($this->outcomes.'/'.self::PENDING.$name, $outcome."\n");
-        rename($this->outcomes.'/'.self::PENDING.$name, $this->outcomes.'/'.$name);
+        $pending = $this->outcomes.'/'.self::PENDING.$name.'.'.getmypid();
+        file_put_contents($pending, $outcome."\n");
+        rename($pending, $this->outcomes.'/'.$name);
         fclose($lock);
     }
 

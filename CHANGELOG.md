@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- Scheduled command that runs beside its earlier process: `Scheduled` of `adzercms/contracts` takes `concurrent: true`, the scheduler starts such a command at every due time instead of skipping it while the earlier run is still working. The number of processes at once is up to a lock of the command
 - Sign-up of users in `adzercms/core`: the "Users sign up themselves" setting on the General page opens the sign-up and the deletion of one's own account on any site. It takes the place and the value of "Buyers register themselves" of `adzercms/shop`: `ShopSettings::REGISTRATION` and `ShopSettings::registered()` are gone, the key is `account.registration`. A site where a module opens sign-up by `AccountPolicy::registration()` doesn't show the setting
 - Number of the records that wait for a decision in the menu of the admin panel: next to "Templates" of `adzercms/builder-projects` and "Extension catalog" of `adzercms/extensions`
 - Guide of a module in the admin panel: the "Guide" link in the row of a module, on its card and on the page of its settings opens the guide of the installed package with its screenshots in the language of the administrator. A module described by the guide of another one names its package in `extra.adzercms.guide`. `Document::read()` of `adzercms/core` turns a Markdown page of a package into HTML

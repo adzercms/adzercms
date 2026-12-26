@@ -17,7 +17,7 @@ final class Schedule
     public static function declare(ContainerBuilder $builder): void
     {
         $builder->registerAttributeForAutoconfiguration(Scheduled::class, static function (ChildDefinition $definition, Scheduled $scheduled): void {
-            $definition->addTag(Scheduled::class, ['cron' => $scheduled->cron]);
+            $definition->addTag(Scheduled::class, ['cron' => $scheduled->cron, 'concurrent' => $scheduled->concurrent]);
         });
     }
 
@@ -36,7 +36,7 @@ final class Schedule
                 if (!\is_string($cron) || !CronExpression::isValidExpression($cron)) {
                     throw new \LogicException(\sprintf('Console "%s" has an invalid schedule.', $names[0]));
                 }
-                $schedule[$names[0]] = $cron;
+                $schedule[$names[0]] = ['cron' => $cron, 'concurrent' => true === ($tag['concurrent'] ?? false)];
             }
         }
         ksort($schedule);
