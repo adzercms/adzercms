@@ -16,7 +16,7 @@ shift
 : "${APP_BUILD:?build of the copy}"
 scripts=$(dirname "$(readlink -f "$0")")
 
-[ ! -f .env.local ] || cp -p .env.local "$copy/"
+[ ! -f .env.local ] || rsync -a .env.local "$copy/"
 if "$scripts/adzercms-stale" "$copy"; then
     changed=$("$scripts/adzercms-patched" "$copy")
     [ -n "$installed" ] || bin/php "$(command -v composer)" install --working-dir="$copy" --no-interaction --no-progress --no-scripts

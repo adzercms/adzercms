@@ -12,15 +12,12 @@ return static function (string $root): void {
         static fn (string $name) => fopen($locks.'/'.$name, 'ce') ?: throw new RuntimeException(sprintf('lock %s of the instance is not opened', $name)),
         $request ? ['serve', 'served'] : ['refresh', 'entry'],
     );
-    $busy = static function (): never {
-        http_response_code(503);
-        header('Retry-After: 30');
-        exit;
-    };
 
     if (!flock($hold, $request ? \LOCK_SH | \LOCK_NB : \LOCK_SH)) {
         $request || throw new RuntimeException('hold of the instance is not awaited');
-        $busy();
+        http_response_code(503);
+        header('Retry-After: 30');
+        exit;
     }
     if ($request && \function_exists('opcache_get_status')) {
         $cache = @opcache_get_status(false);
@@ -29,8 +26,10 @@ return static function (string $root): void {
             : null;
         $swapped = null === $since ? false : @filemtime($root.'/var/build/swapped');
         if (false !== $swapped && $swapped > $since) {
+            foreach (opcache_get_status()['scripts'] ?? [] as ['full_path' => $script]) {
+                !str_starts_with($script, $root.'/') || opcache_invalidate($script, true);
+            }
             opcache_reset();
-            false !== ini_set('opcache.enable', '0') || $busy();
         }
     }
     flock($entry, \LOCK_SH);
