@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Core\Tests;
 
 use AdzerCMS\Core\Build\Builds;
+use AdzerCMS\Core\Build\KeptSelection;
 use AdzerCMS\Core\Build\Preview;
 use AdzerCMS\Core\Build\PreviewMark;
 use AdzerCMS\Core\Kernel;
@@ -289,6 +290,21 @@ final class KernelTest extends KernelTestCase
     {
         yield 'edited .env stays out of the running instance' => ['THEME_MODULE', 'test/b1'];
         yield 'environment of the process selects for the process' => ['', 'test_%s'];
+    }
+
+    #[Group('ACMS-CORE-0970')]
+    public function testKernelWithoutDebugKeepsModuleSetOfSwitchedBuildAfterEditOfModuleManifest(): void
+    {
+        [$base] = $this->apart();
+        $values = ['ANALYTICS_MODULES' => 'GoogleAnalytics,YandexMetrika'];
+        $manifests = Registry::manifests();
+        $edited = Selection::of(Registry::of($manifests), static fn (string $name): string => $values[$name] ?? '')->id();
+        $kept = new KeptSelection($values, array_replace_recursive($manifests, ['adzercms/google-analytics' => ['require' => ['adzercms/yandex-metrika' => '*']]]));
+        $kept->write($base.'/test.selection');
+        $_SERVER['SYMFONY_DOTENV_VARS'] = implode(',', array_keys($values));
+
+        self::assertNotSame($edited, $kept->selection()->id());
+        self::assertSame($base.'/test_'.$kept->selection()->id(), self::createKernel(['debug' => false])->getBuildDir());
     }
 
     #[Group('ACMS-CORE-0970')]

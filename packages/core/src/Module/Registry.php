@@ -20,6 +20,7 @@ final class Registry
 
     private const ENVIRONMENT = 'APP_ENV';
     private const SUITES = 'test';
+    private const READ = ['description', 'require', 'require-dev', 'provide', 'extra'];
 
     /** @var array<string, Installed> */
     private array $byPackage = [];
@@ -34,15 +35,22 @@ final class Registry
 
     public static function installed(): self
     {
+        return self::of(self::manifests());
+    }
+
+    /** @return array<string, mixed> */
+    public static function manifests(): array
+    {
         $suites = self::SUITES === Selection::environment(self::ENVIRONMENT);
         $manifests = [];
         foreach (array_unique(InstalledVersions::getInstalledPackagesByType(self::TYPE)) as $package) {
             if ($suites || !self::developed($package)) {
-                $manifests[$package] = self::manifest($package);
+                $manifest = self::manifest($package);
+                $manifests[$package] = \is_array($manifest) ? array_intersect_key($manifest, array_flip(self::READ)) : $manifest;
             }
         }
 
-        return self::of($manifests);
+        return $manifests;
     }
 
     private static function developed(string $package): bool

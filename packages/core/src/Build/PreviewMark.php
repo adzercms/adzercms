@@ -24,7 +24,7 @@ final readonly class PreviewMark implements Fragment
 
     public function ready(): ?string
     {
-        return $this->kernel->preview()->read()['theme'] ?? null;
+        return $this->kernel->preview()->read()?->theme;
     }
 
     public function open(Response $response, string $theme): void

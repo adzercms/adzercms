@@ -258,6 +258,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- A site keeps working while its own module is being edited in place: a package added to `require` of `composer.json` of the module changed the order of the modules at once, and the pages answered 500 until the commit. The running site takes the manifests of the modules from the last refresh, as it does with `.env`
 - The installation and the update of a site no longer fail with "preserving permissions: Invalid argument" on a hosting whose accounts run in a sandbox of one user: directories of the copied `vendor` take the rights of the place of the copy, `.env.local` keeps its mode without the ACL
 - The first request after an installation or an update runs the new code on a hosting that locks `opcache.enable` with `php_admin_value`: before, it got an empty page with the code 503. The scripts of the site leave OPcache, the sites that share it keep theirs until its restart
 - A document without an address in the settings is no longer named to the visitor: the line under the sign-up, the note of a public form and the cookie window leave it out, a site without an offer records no consent to it. `Consents::legal()` of `adzercms/core` and the `legal()` function of templates give an empty string for such a document, `Consents::accept()` takes the kind of the consent

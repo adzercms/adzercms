@@ -7,6 +7,7 @@ namespace AdzerCMS\Core;
 use AdzerCMS\Contracts\Module\CoreKind;
 use AdzerCMS\Core\Build\Builds;
 use AdzerCMS\Core\Build\HeldBuild;
+use AdzerCMS\Core\Build\KeptSelection;
 use AdzerCMS\Core\Build\Preview;
 use AdzerCMS\Core\Module\Installed;
 use AdzerCMS\Core\Module\Registry;
@@ -182,12 +183,12 @@ abstract class Kernel extends BaseKernel
 
     public function modules(): Selection
     {
-        return $this->modules ??= Selection::of(Registry::installed(), $this->selection());
+        return $this->modules ??= $this->selection();
     }
 
     public function keepSelection(): void
     {
-        (new Filesystem())->dumpFile($this->selectionFile(), json_encode($this->selected(), \JSON_THROW_ON_ERROR));
+        KeptSelection::ofEnvironment()->write($this->selectionFile());
     }
 
     public function keepPreview(): void
@@ -195,61 +196,39 @@ abstract class Kernel extends BaseKernel
         $theme = array_find($this->modules()->modules, static fn (Installed $module): bool => CoreKind::Theme === $module->kind)
             ?? throw new \LogicException('a preview takes a selected theme');
 
-        $this->preview()->keep($theme->key, $this->selected());
+        $this->preview()->keep($theme->key);
     }
 
-    /** @return array<string, string> */
-    private function selected(): array
+    private function selection(): Selection
     {
-        $values = [];
-        foreach (Registry::installed()->kinds() as $kind) {
-            $values[$kind->environment()] = Selection::environment($kind->environment());
+        $kept = $this->debug || null !== Builds::fixed() ? null : $this->previewing() ?? KeptSelection::read($this->selectionFile());
+        if (null === $kept) {
+            return Selection::of(Registry::installed(), Selection::environment(...));
         }
 
-        return $values;
+        $dotenv = explode(',', Selection::environment(self::DOTENV));
+
+        return $kept->selection(static fn (string $name): ?string => \in_array($name, $dotenv, true) || !isset($_SERVER[$name]) && !isset($_ENV[$name]) ? null : Selection::environment($name));
     }
 
-    /** @return \Closure(string): string */
-    private function selection(): \Closure
-    {
-        $file = $this->selectionFile();
-
-        if ($this->debug || null !== Builds::fixed()) {
-            return Selection::environment(...);
-        }
-
-        $values = $this->previewing() ?? (is_file($file) ? json_decode((string) file_get_contents($file), true, flags: \JSON_THROW_ON_ERROR) : null);
-        $dotenv = explode(',', (string) ($_SERVER[self::DOTENV] ?? $_ENV[self::DOTENV] ?? ''));
-
-        return null === $values
-            ? Selection::environment(...)
-            : static fn (string $name): string => match (true) {
-                !\in_array($name, $dotenv, true) && null !== ($_SERVER[$name] ?? $_ENV[$name] ?? null) => Selection::environment($name),
-                \is_array($values) && \is_string($values[$name] ?? null) => $values[$name],
-                default => '',
-            };
-    }
-
-    /** @return array<string, string>|null */
-    private function previewing(): ?array
+    private function previewing(): ?KeptSelection
     {
         $mark = $_COOKIE[Preview::COOKIE] ?? null;
         $theme = \is_string($mark) ? Preview::marked($mark, now()->getTimestamp(), Selection::environment(self::SECRET)) : null;
         $kept = null === $theme ? null : $this->preview()->read();
-        if (null === $kept || $theme !== $kept['theme']) {
+        if (null === $kept || $theme !== $kept->theme) {
             return null;
         }
         $this->previewed = $theme;
 
-        return $kept['values'];
+        return $kept;
     }
 
     /** @return list<string> */
     private function currentSets(): array
     {
-        $kept = $this->preview()->read();
         try {
-            $preview = null === $kept ? null : Selection::of(Registry::installed(), static fn (string $name): string => $kept['values'][$name] ?? '')->id();
+            $preview = $this->preview()->read()?->selection()->id();
         } catch (\LogicException) {
             $preview = null;
         }

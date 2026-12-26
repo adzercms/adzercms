@@ -16,10 +16,9 @@ final readonly class Preview
     {
     }
 
-    /** @param array<string, string> $values */
-    public function keep(string $theme, array $values): void
+    public function keep(string $theme): void
     {
-        (new Filesystem())->dumpFile($this->file, json_encode(['theme' => $theme, 'values' => $values], \JSON_THROW_ON_ERROR));
+        KeptSelection::ofEnvironment($theme)->write($this->file);
     }
 
     public function drop(): void
@@ -27,15 +26,9 @@ final readonly class Preview
         (new Filesystem())->remove($this->file);
     }
 
-    /** @return array{theme: string, values: array<string, string>}|null */
-    public function read(): ?array
+    public function read(): ?KeptSelection
     {
-        $kept = is_file($this->file) ? json_decode((string) file_get_contents($this->file), true) : null;
-        if (!\is_array($kept) || !\is_string($kept['theme'] ?? null) || !\is_array($kept['values'] ?? null)) {
-            return null;
-        }
-
-        return ['theme' => $kept['theme'], 'values' => array_filter($kept['values'], \is_string(...))];
+        return KeptSelection::read($this->file);
     }
 
     public static function mark(string $theme, int $until, string $secret): string

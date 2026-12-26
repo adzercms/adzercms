@@ -600,7 +600,7 @@ final class ModuleWebTest extends SchemaTestCase
         self::assertFileDoesNotExist($tree.'/var/refreshed.env', 'the preview neither migrates nor switches the instance');
         self::assertSame("?? notes.txt\n", (new Process(['git', 'status', '--porcelain'], $tree))->mustRun()->getOutput(), 'the preview leaves the tree and the selection as they are');
 
-        $preview->keep('Threadbare', ['THEME_MODULE' => 'Threadbare']);
+        $preview->keep('Threadbare');
         try {
             self::assertSame($labels('admin.modules.preview', ModuleAction::Enable, ModuleAction::Remove), self::actions($this->client->request('GET', self::MODULES), 'adzercms/threadbare'));
             $this->post('/admin/modules/theme/preview?package=adzercms/underlay');
