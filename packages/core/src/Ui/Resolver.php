@@ -26,9 +26,15 @@ class Resolver
     /** @return list<array<string, mixed>> */
     public function records(string $name, int $type): array
     {
+        return $this->answers($name, $type) ?? [];
+    }
+
+    /** @return list<array<string, mixed>>|null null — the name servers failed to answer */
+    public function answers(string $name, int $type): ?array
+    {
         $answers = @dns_get_record(Hostname::ascii($name), $type);
 
-        return \is_array($answers) ? array_values(array_filter($answers, is_array(...))) : [];
+        return \is_array($answers) ? array_values(array_filter($answers, is_array(...))) : null;
     }
 
     /** @return list<string> */
