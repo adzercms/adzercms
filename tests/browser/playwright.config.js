@@ -29,7 +29,10 @@ module.exports = defineConfig({
     reporter: [['list']],
     use: {
         baseURL,
-        launchOptions: address ? { args: [`--host-resolver-rules=MAP ${hostname} ${address}`] } : {},
+        launchOptions: {
+            args: address ? [`--host-resolver-rules=MAP ${hostname} ${address}`] : [],
+            env: { ...process.env, HOME: process.env.ADZERCMS_HOME ?? process.env.HOME },
+        },
         trace: 'retain-on-failure',
         actionTimeout: 15000,
         navigationTimeout: 30000,

@@ -14,6 +14,15 @@ mkdir -p "$results"
 find "$results" -mindepth 1 -maxdepth 1 -mtime +7 -exec rm -r {} +
 ADZERCMS_RUN=$(mktemp -d "$results/run.XXXXXX") || exit 1
 export ADZERCMS_RUN NODE_PATH="$PWD/node_modules"
+if [ -n "${ADZERCMS_CA:-}" ]; then
+  export NODE_EXTRA_CA_CERTS=$ADZERCMS_CA ADZERCMS_HOME=$ADZERCMS_RUN/home
+  store=$ADZERCMS_HOME/.pki/nssdb
+  mkdir -p "$store" && certutil -N --empty-password -d "sql:$store" || exit 1
+  awk -v file="$ADZERCMS_HOME/ca" '/^-----BEGIN/ { n++ } n { print > (file n ".pem") }' "$ADZERCMS_CA"
+  for root in "$ADZERCMS_HOME"/ca*.pem; do
+    certutil -A -d "sql:$store" -n "${root##*/}" -t C,, -i "$root" || exit 1
+  done
+fi
 npx playwright test "$@"
 outcome=$?
 [ "$outcome" -ne 0 ] || rm -r "$ADZERCMS_RUN"
