@@ -18,6 +18,8 @@ on:
         type: string
       cpus:
         type: string
+      composer-cache:
+        type: string
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -59,12 +61,16 @@ jobs:
       credentials: &registry
         username: ${{ github.actor }}
         password: ${{ github.token }}
-      options: ${{ inputs.cpus && format('--cpus {0}', inputs.cpus) || '' }}
+      options: &options >-
+        ${{ inputs.cpus && format('--cpus {0}', inputs.cpus) || '' }}
+        ${{ inputs.composer-cache && format('--volume {0}:{0} --env COMPOSER_CACHE_DIR={0}', inputs.composer-cache) || '' }}
     steps:
       - &checkout
         uses: actions/checkout@v7
       - &composer
         uses: ramsey/composer-install@v4
+        with:
+          ignore-cache: ${{ inputs.composer-cache != '' }}
       - run: vendor/bin/adzercms-check
 
   tests:
@@ -90,6 +96,7 @@ jobs:
     container:
       image: *image
       credentials: *registry
+      options: *options
     services:
       db:
         image: ${{ matrix.db.image }}
