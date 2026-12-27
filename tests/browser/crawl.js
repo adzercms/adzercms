@@ -33,6 +33,15 @@ const open = async (page, path) => {
     }
 };
 
+const outside = (response) => {
+    let asked = response.request();
+    while (asked.redirectedFrom()) {
+        asked = asked.redirectedFrom();
+    }
+
+    return new URL(asked.url()).origin !== new URL(response.url()).origin;
+};
+
 const WALK = {
     limit: 300,
     skip: ['/logout', '/login', '_switch_user'],
@@ -60,8 +69,14 @@ const crawl = async (page, seeds, faults, { limit, skip, follow = true, visit = 
             }
             seen.set(mark, path);
 
+            const told = faults.length;
             const response = await open(page, path);
             if (response === null) {
+                continue;
+            }
+            // ACMS-TEST-0195
+            if (response && outside(response)) {
+                faults.length = told;
                 continue;
             }
             const status = response?.status() ?? 0;
