@@ -10,6 +10,8 @@ on:
         required: true
       packages:
         type: string
+      layers:
+        type: string
     outputs:
       repository:
         value: ${{ jobs.plan.outputs.repository }}
@@ -30,6 +32,7 @@ env:
       && apt-get install -y --no-install-recommends git unzip jq rsync $PACKAGES \
       && install-php-extensions $EXTENSIONS \
       && rm -rf /var/lib/apt/lists/*
+    ${{ inputs.layers }}
 
 jobs:
   plan:

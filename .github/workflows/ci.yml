@@ -12,6 +12,8 @@ on:
         type: string
       packages:
         type: string
+      layers:
+        type: string
       lanes:
         type: string
       cpus:
@@ -44,6 +46,7 @@ jobs:
       runner: ${{ inputs.runner }}
       versions: '["8.4", "8.5"]'
       packages: ${{ inputs.packages || 'nodejs' }}
+      layers: ${{ inputs.layers }}
 
   static:
     needs: image
