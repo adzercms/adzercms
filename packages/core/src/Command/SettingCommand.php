@@ -128,7 +128,7 @@ final class SettingCommand
 
     private function refuse(SymfonyStyle $io, string $reason): int
     {
-        $io->error($reason);
+        $io->getErrorStyle()->error($reason);
 
         return Command::INVALID;
     }

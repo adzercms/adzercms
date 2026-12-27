@@ -42,6 +42,8 @@ final class SettingCommandTest extends SchemaTestCase
         $read = self::command('adzercms:setting');
         $read->execute(['name' => Shop::TITLE]);
         self::assertSame('Bridge shop', trim($read->getDisplay()));
+        self::assertSame(Command::INVALID, $read->execute(['name' => 'shop.unknown'], ['capture_stderr_separately' => true]));
+        self::assertSame(['', true], [$read->getDisplay(), str_contains($read->getErrorOutput(), 'shop.unknown')], 'a refusal is not a value');
 
         $listing = self::command('adzercms:setting');
         $listing->execute([]);
