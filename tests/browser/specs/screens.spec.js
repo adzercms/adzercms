@@ -35,6 +35,11 @@ const measure = () => {
         })
         .map((el) => `${el.type}[${el.name || '—'}]`);
 
+    const bare = [...document.querySelectorAll('fieldset')]
+        .filter(seen)
+        .filter((el) => getComputedStyle(el).borderTopStyle === 'groove')
+        .map((el) => `${el.closest('[id]')?.id ?? 'fieldset'} «${el.innerText.trim().split('\n')[0]}»`);
+
     const cells = [...document.querySelectorAll('td, th')]
         .filter(seen)
         .filter((el) => getComputedStyle(el).display !== 'table-cell')
@@ -76,6 +81,7 @@ const measure = () => {
         overflow: document.documentElement.scrollWidth - width,
         outside: [...new Set(outside)].slice(0, 4),
         stretched: [...new Set(stretched)].slice(0, 4),
+        bare: [...new Set(bare)].slice(0, 4),
         cells: [...new Set(cells)].slice(0, 4),
         lists,
         cropped,
@@ -91,10 +97,11 @@ const unfold = () => {
 
 const drawn = (page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 
-const defects = ({ edge, repeated, overflow, outside, stretched, cells, lists, cropped }) => [
+const defects = ({ edge, repeated, overflow, outside, stretched, bare, cells, lists, cropped }) => [
     overflow > 0 || outside.length > 0 ? `+${overflow}px ${outside.join(', ')}` : null,
     edge !== 0 ? `column ${edge}px off the logo` : null,
     stretched.length > 0 ? `stretched switch — ${stretched.join(', ')}` : null,
+    bare.length > 0 ? `fieldset in the frame of the browser — ${bare.join(', ')}` : null,
     cells.length > 0 ? `table cell out of the cell role — ${cells.join(', ')}` : null,
     lists.length > 0 ? `list scrolls sideways — ${lists.join(', ')}` : null,
     cropped.length > 0 ? `document wider than its frame — ${cropped.join(', ')}` : null,
@@ -126,7 +133,7 @@ const laidOut = (faults) => async (page, path) => {
     return false;
 };
 
-test('[ACMS-TEST-0016][ACMS-TEST-0017][ACMS-TEST-0071][ACMS-TEST-0114][ACMS-TEST-0160][ACMS-TEST-0169][ACMS-UI-0045] screens fit the window width with a clean console', async ({ page }) => {
+test('[ACMS-TEST-0016][ACMS-TEST-0017][ACMS-TEST-0071][ACMS-TEST-0114][ACMS-TEST-0160][ACMS-TEST-0169][ACMS-TEST-0196][ACMS-UI-0045] screens fit the window width with a clean console', async ({ page }) => {
     test.setTimeout(900000);
 
     const faults = [];
