@@ -460,9 +460,12 @@ h3 { font-size: 17px; margin: 1rem 0 0.5rem; }
 
 label { display: block; margin-bottom: 0.9rem; font-size: 13px; font-weight: 500; }
 
-.fields { display: grid; gap: 0 1rem; grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); }
-.fields label { max-width: 28rem; margin-bottom: 0.9rem; overflow-wrap: break-word; }
-.fields .field-wide, .fields .field-wide label { grid-column: 1 / -1; max-width: none; }
+.fields { --least: 14rem; display: grid; gap: 0 1rem; grid-template-columns: repeat(auto-fill, minmax(min(var(--least), 100%), 1fr)); }
+.fields:not(:has(> :nth-child(4 of :not(.field-wide, .text-values, .field-group, [type="hidden"], [hidden])), > .field-group > :nth-child(4 of :not(.field-wide, .text-values, [type="hidden"], [hidden])))) { --least: max(14rem, (100% - 2rem) / 3 - 1px); }
+.fields:not(:has(> :nth-child(3 of :not(.field-wide, .text-values, .field-group, [type="hidden"], [hidden])), > .field-group > :nth-child(3 of :not(.field-wide, .text-values, [type="hidden"], [hidden])))) { --least: max(14rem, (100% - 1rem) / 2 - 1px); }
+.fields:not(:has(> :nth-child(2 of :not(.field-wide, .text-values, .field-group, [type="hidden"], [hidden])), > .field-group > :nth-child(2 of :not(.field-wide, .text-values, [type="hidden"], [hidden])))) { --least: 100%; }
+.fields label { margin-bottom: 0.9rem; overflow-wrap: break-word; }
+.fields .field-wide, .fields .field-wide label { grid-column: 1 / -1; }
 .field label { margin-bottom: 0.5rem; }
 .fields.aligned > .field { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-items: start; margin-bottom: 0.9rem; }
 .fields.aligned > .field > :first-child { align-self: end; margin: 0; }
@@ -747,7 +750,7 @@ td select[form] { min-width: 10rem; }
 .stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 0.2rem; }
 .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 0.3rem; text-transform: uppercase; }
 
-.info-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+.info-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
 .info-grid:not(:last-child) { margin-bottom: 1rem; }
 
 .info-item {
