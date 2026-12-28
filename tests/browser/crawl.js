@@ -1,4 +1,5 @@
 const { expect } = require('@playwright/test');
+const { nodes } = require('./session');
 
 const UNSHAPED = /(^|_)(sort|order|page|path|from)$|^(year|month|to)$/;
 const RECORD = 'key';
@@ -39,7 +40,9 @@ const outside = (response) => {
         asked = asked.redirectedFrom();
     }
 
-    return new URL(asked.url()).origin !== new URL(response.url()).origin;
+    const answered = new URL(response.url());
+
+    return new URL(asked.url()).origin !== answered.origin && !nodes.includes(answered.hostname);
 };
 
 const WALK = {

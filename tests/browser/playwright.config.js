@@ -1,7 +1,7 @@
 const dns = require('dns');
 const { isIP } = require('net');
 const { defineConfig, devices } = require('@playwright/test');
-const { results, session: storageState } = require('./session');
+const { nodes, results, session: storageState } = require('./session');
 
 const baseURL = process.env.ADZERCMS_URL;
 if (!baseURL) {
@@ -10,7 +10,7 @@ if (!baseURL) {
 
 const { hostname } = new URL(baseURL);
 const address = process.env.ADZERCMS_ADDRESS;
-const hosts = [hostname, ...(process.env.ADZERCMS_HOSTS ?? '').split(/\s+/).filter(Boolean)];
+const hosts = [hostname, ...nodes];
 if (address) {
     const { lookup } = dns.promises;
     const family = isIP(address);
