@@ -461,7 +461,7 @@ h3 { font-size: 17px; margin: 1rem 0 0.5rem; }
 label { display: block; margin-bottom: 0.9rem; font-size: 13px; font-weight: 500; }
 
 .fields { display: grid; gap: 0 1rem; grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); }
-.fields label { max-width: 28rem; margin-bottom: 0.9rem; }
+.fields label { max-width: 28rem; margin-bottom: 0.9rem; overflow-wrap: break-word; }
 .fields .field-wide, .fields .field-wide label { grid-column: 1 / -1; max-width: none; }
 .field label { margin-bottom: 0.5rem; }
 .fields.aligned > .field { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-items: start; margin-bottom: 0.9rem; }
