@@ -1,0 +1,27 @@
+{%- set whole = shares|reduce((sum, share) => sum + share.value, 0) -%}
+{%- set before = 0 -%}
+<div class="shares">
+    <div class="shares-ring">
+        <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <circle class="shares-track" cx="50" cy="50" r="42"/>
+            <g>
+                {% for share in shares %}
+                    {% set part = whole > 0 ? share.value / whole * 100 : 0 %}
+                    <circle class="shares-arc{{ share.rest|default(false) ? ' is-rest' }}" cx="50" cy="50" r="42" pathLength="100"
+                            stroke-dasharray="{{ part|round(3) }} 100" stroke-dashoffset="{{ (0 - before)|round(3) }}"/>
+                    {% set before = before + part %}
+                {% endfor %}
+            </g>
+        </svg>
+        <strong class="shares-taken">{{ taken|trans }}</strong>
+    </div>
+
+    <ul class="shares-legend">
+        {% for share in shares %}
+            <li class="share{{ share.rest|default(false) ? ' is-rest' }}">
+                <span class="share-label">{{ share.label|trans }}</span>
+                <span class="share-value">{{ share.text|trans }}</span>
+            </li>
+        {% endfor %}
+    </ul>
+</div>

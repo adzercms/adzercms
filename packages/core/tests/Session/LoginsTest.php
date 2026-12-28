@@ -165,6 +165,31 @@ final class LoginsTest extends SchemaTestCase
         self::assertCount(1, self::service(LoginRepository::class)->findBy(['user' => $user]));
     }
 
+    #[Group('ACMS-CORE-1232')]
+    #[Group('ACMS-US-0113')]
+    public function testLatestLoginsGoByActivityWithEndedOnes(): void
+    {
+        $clock = self::mockTime(self::MOMENT);
+        $user = $this->record('+7 900 111-22-33');
+        $this->signIn(self::LOGIN, self::PASSWORD);
+        $active = $this->entry($user, $this->client)->getHandle();
+        $clock->sleep(Logins::STEP);
+        $phone = $this->browser(self::PHONE, '91.78.1.2');
+        $this->signIn(self::LOGIN, self::PASSWORD, $phone);
+        $ended = $this->entry($user, $phone)->getHandle();
+        self::service(Logins::class)->end($this->reread($user), $ended);
+        $clock->sleep(Logins::STEP);
+        $this->visit($this->client);
+
+        $latest = fn (int $limit): array => array_map(
+            static fn (Login $login): string => $login->getHandle(),
+            self::service(LoginRepository::class)->latest($this->reread($user), $limit),
+        );
+
+        self::assertSame([$active, $ended], $latest(5));
+        self::assertSame([$active], $latest(1));
+    }
+
     #[Group('ACMS-CORE-0082')]
     #[Group('ACMS-US-0002')]
     public function testActivityAfterStepIsMarkedAndRenewsSessionCookie(): void

@@ -1764,10 +1764,25 @@ form[data-steps] [data-step]:not(.current) { display: none; }
 .chart-value output { margin-left: auto; padding-left: 0.6rem; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
 
 .chart-toggle input { accent-color: var(--tone); }
-.chart-toggle:nth-of-type(4n + 1), .chart-line:nth-of-type(4n + 1), .chart-value:nth-of-type(4n + 1) { --tone: var(--primary); }
-.chart-toggle:nth-of-type(4n + 2), .chart-line:nth-of-type(4n + 2), .chart-value:nth-of-type(4n + 2) { --tone: var(--warning); }
-.chart-toggle:nth-of-type(4n + 3), .chart-line:nth-of-type(4n + 3), .chart-value:nth-of-type(4n + 3) { --tone: var(--success); }
-.chart-toggle:nth-of-type(4n), .chart-line:nth-of-type(4n), .chart-value:nth-of-type(4n) { --tone: var(--error); }
+
+.shares { --shares-rest: var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.25rem 1.75rem; }
+.shares-ring { position: relative; flex: none; width: 10rem; }
+.shares-ring svg { display: block; transform: rotate(-90deg); }
+.shares-track, .shares-arc { stroke-width: 14; }
+.shares-track { stroke: var(--shares-rest); }
+.shares-arc { stroke: var(--tone); }
+.shares-taken { position: absolute; inset: 0; display: grid; place-content: center; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.shares-legend { flex: 1 1 13rem; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.share { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.3rem 0; }
+.share::before { content: ''; flex: none; width: 0.7rem; height: 0.7rem; border-radius: 3px; background: var(--tone); }
+.share-label { min-width: 0; overflow-wrap: anywhere; }
+.share-value { margin-left: auto; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+:is(.chart-toggle, .chart-line, .chart-value, .shares-arc, .share):nth-of-type(4n + 1) { --tone: var(--primary); }
+:is(.chart-toggle, .chart-line, .chart-value, .shares-arc, .share):nth-of-type(4n + 2) { --tone: var(--warning); }
+:is(.chart-toggle, .chart-line, .chart-value, .shares-arc, .share):nth-of-type(4n + 3) { --tone: var(--success); }
+:is(.chart-toggle, .chart-line, .chart-value, .shares-arc, .share):nth-of-type(4n) { --tone: oklch(from var(--primary) l 0.16 calc(h + 60)); }
+:is(.shares-arc, .share).is-rest { --tone: var(--shares-rest); }
 
 .doc-sheet { padding: 1.5rem; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); }
 .doc-sheet > iframe { display: block; width: 100%; border: 0; }

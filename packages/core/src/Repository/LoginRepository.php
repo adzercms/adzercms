@@ -70,6 +70,12 @@ final class LoginRepository extends ServiceEntityRepository
         return $this->findBy(['user' => $user, 'live' => true]);
     }
 
+    /** @return list<Login> */
+    public function latest(User $user, int $limit): array
+    {
+        return $this->findBy(['user' => $user], ['seenAt' => 'DESC', 'enteredAt' => 'DESC'], $limit);
+    }
+
     public function searchQuery(User $user, string $term): QueryBuilder
     {
         $builder = $this->createQueryBuilder('l')->where('l.user = :user')->setParameter('user', $user);
