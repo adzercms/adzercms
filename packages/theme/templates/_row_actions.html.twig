@@ -1,6 +1,9 @@
 {% import '@Theme/_icons.html.twig' as icon %}
 <td class="row-actions">
     {% block before %}{% endblock %}
+    {% for link in links|default([]) %}
+        <a class="button secondary" href="{{ link.href }}">{{ link.label|trans }}</a>
+    {% endfor %}
     {% for action in dialogs|default([]) %}
         <button type="button" class="secondary" data-record="{{ action.record }}">{{ action.label|trans }}</button>
     {% endfor %}
