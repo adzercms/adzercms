@@ -1,9 +1,11 @@
 {% import '@Theme/_icons.html.twig' as icon %}
-<div id="{{ table.id }}" {% if heading|default(null) %}class="section" {% endif %}{% if live|default(false) %}data-live {% endif %}hx-target="#{{ table.id }}" hx-swap="outerHTML">
-    {% if heading|default(null) %}
+{% set headed = heading|default(null) is not null %}
+{% set added = actions|default([]) and (headed or tabbed|default(false)) %}
+<div id="{{ table.id }}" {% if headed %}class="section" {% endif %}{% if live|default(false) %}data-live {% endif %}hx-target="#{{ table.id }}" hx-swap="outerHTML">
+    {% if headed or added %}
         <div class="section-head">
-            <h3>{{ heading|trans }}</h3>
-            {% if actions|default([]) %}
+            {% if headed %}<h3>{{ heading|trans }}</h3>{% endif %}
+            {% if added %}
                 <div class="card-actions">{% include '@Theme/_actions.html.twig' %}</div>
             {% endif %}
         </div>

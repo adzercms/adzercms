@@ -32,36 +32,32 @@
 {% if fragment %}
     {% include fragment.template with fragment.context %}
 {% elseif tab == 'notes' %}
-    {% include '@Theme/_notes.html.twig' with {action: path('admin_user_note', {id: user.id}), note: input.note ?? user.note, stored: stored} only %}
+    {% include '@Theme/_notes.html.twig' with {action: path('admin_user_note', {id: user.id}), note: input.note ?? user.note, stored: stored, tabbed: true} only %}
 {% else %}
     <div class="section">
-    <div class="section-head">
-        <h3>{{ 'admin.user.profile'|trans }}</h3>
-        {% if user is not same as(app.user) and not (kept and user.status.value == 'archived') %}
-            <div class="card-actions">
-                {% if kept %}
-                    <form method="post" action="{{ path('admin_user_archive', {id: user.id}) }}">
-                        {{ csrf_field() }}
-                        <button type="submit" class="secondary">{{ 'admin.user.archive'|trans }}</button>
-                    </form>
-                {% else %}
-                    <form method="post" action="{{ path('admin_user_drop', {id: user.id}) }}"
-                          data-confirm="{{ 'admin.user.drop_confirm'|trans({id: user.id}) }}">
-                        {{ csrf_field() }}
-                        <button type="submit" class="danger">{{ 'admin.user.drop'|trans }}</button>
-                    </form>
-                {% endif %}
-            </div>
-        {% endif %}
-    </div>
-
-    <form method="post" action="{{ path('admin_user', {id: user.id}) }}">
+    <form id="user-profile" method="post" action="{{ path('admin_user', {id: user.id}) }}">
         {{ csrf_field() }}{{ opened_field(stored) }}
         <div class="fields">
             {% include '@Admin/admin/_user_fields.html.twig' %}
         </div>
-        <button type="submit">{{ 'core.action.save'|trans }}</button>
     </form>
+    <div class="card-actions">
+        <button type="submit" form="user-profile">{{ 'core.action.save'|trans }}</button>
+        {% if user is not same as(app.user) %}
+            {% if not kept %}
+                <form method="post" action="{{ path('admin_user_drop', {id: user.id}) }}"
+                      data-confirm="{{ 'admin.user.drop_confirm'|trans({id: user.id}) }}">
+                    {{ csrf_field() }}
+                    <button type="submit" class="danger">{{ 'admin.user.drop'|trans }}</button>
+                </form>
+            {% elseif user.status.value != 'archived' %}
+                <form method="post" action="{{ path('admin_user_archive', {id: user.id}) }}">
+                    {{ csrf_field() }}
+                    <button type="submit" class="secondary">{{ 'admin.user.archive'|trans }}</button>
+                </form>
+            {% endif %}
+        {% endif %}
+    </div>
     </div>
 
     <div class="section">

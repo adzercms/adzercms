@@ -10,10 +10,11 @@ if (!baseURL) {
 
 const { hostname } = new URL(baseURL);
 const address = process.env.ADZERCMS_ADDRESS;
+const hosts = [hostname, ...(process.env.ADZERCMS_HOSTS ?? '').split(/\s+/).filter(Boolean)];
 if (address) {
     const { lookup } = dns.promises;
     const family = isIP(address);
-    dns.promises.lookup = (host, options) => (host === hostname
+    dns.promises.lookup = (host, options) => (hosts.includes(host)
         ? Promise.resolve(options.family === family ? [{ address, family }] : [])
         : lookup(host, options));
 }
@@ -30,7 +31,7 @@ module.exports = defineConfig({
     use: {
         baseURL,
         launchOptions: {
-            args: address ? [`--host-resolver-rules=MAP ${hostname} ${address}`] : [],
+            args: address ? [`--host-resolver-rules=${hosts.map((host) => `MAP ${host} ${address}`).join(', ')}`] : [],
             env: { ...process.env, HOME: process.env.ADZERCMS_HOME ?? process.env.HOME },
         },
         trace: 'retain-on-failure',

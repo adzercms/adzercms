@@ -51,7 +51,6 @@ final readonly class StageTab implements Tabs
         return [
             'table' => $table,
             'rows' => $table->rows($this->stages->funnel()),
-            'heading' => t('leads.tab.stages'),
             'actions' => [['route' => 'admin_lead_stage_new', 'params' => [], 'label' => t('leads.stage.add')]],
         ];
     }

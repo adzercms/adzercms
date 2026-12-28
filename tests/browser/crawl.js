@@ -1,6 +1,6 @@
 const { expect } = require('@playwright/test');
 
-const UNSHAPED = /(^|_)(sort|order|page)$|^(year|month|from|to|path)$/;
+const UNSHAPED = /(^|_)(sort|order|page|path|from)$|^(year|month|to)$/;
 const RECORD = 'key';
 const DOWNLOAD = 'Download is starting';
 

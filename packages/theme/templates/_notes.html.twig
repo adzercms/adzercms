@@ -1,7 +1,9 @@
 <div class="section">
-    <div class="section-head">
-        <h3>{{ 'theme.notes'|trans }}</h3>
-    </div>
+    {% if not tabbed|default(false) %}
+        <div class="section-head">
+            <h3>{{ 'theme.notes'|trans }}</h3>
+        </div>
+    {% endif %}
 
     <form method="post" action="{{ action }}">
         {{ csrf_field() }}{{ back_field() }}{% if stored is defined %}{{ opened_field(stored) }}{% endif %}

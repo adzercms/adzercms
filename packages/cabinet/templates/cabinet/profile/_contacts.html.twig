@@ -1,8 +1,4 @@
 <div class="section">
-    <div class="section-head">
-        <h3>{{ 'core.contacts'|trans }}</h3>
-    </div>
-
     {% if awaited %}
         <form method="post" action="{{ path('cabinet_profile_contact_code') }}" class="inline-change-form">
             {{ csrf_field() }}

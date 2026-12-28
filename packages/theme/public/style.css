@@ -440,6 +440,7 @@ button.nav-item {
 }
 
 .section-head > :first-child { margin: 0; }
+.section-head:has(> .card-actions:only-child) { justify-content: flex-end; padding-bottom: 0; border-bottom: 0; }
 .section-head hgroup > * { margin: 0; }
 .section-head hgroup > p { margin-top: 0.2rem; }
 .alerts:has(> *) { margin-bottom: 1rem; }
@@ -497,7 +498,7 @@ label { display: block; margin-bottom: 0.9rem; font-size: 13px; font-weight: 500
 .covers { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .table-cover { display: block; width: 4rem; aspect-ratio: 4 / 3; object-fit: cover; border-radius: calc(var(--radius) - 2px); }
 
-.credential { display: flex; flex-direction: column; margin-bottom: 0.9rem; max-width: 28rem; }
+.credential { display: flex; flex-direction: column; margin-bottom: 0.9rem; }
 .credential-label { font-size: 13px; font-weight: 500; }
 .credential-row { display: flex; align-items: center; gap: 0.5rem; min-height: var(--control-height); margin-top: 0.3rem; }
 
