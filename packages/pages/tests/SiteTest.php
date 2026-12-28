@@ -204,6 +204,7 @@ final class SiteTest extends SchemaTestCase
 
     #[Group('ACMS-CORE-1092')]
     #[Group('ACMS-CORE-1093')]
+    #[Group('ACMS-CORE-1241')]
     #[Group('ACMS-US-0070')]
     public function testPageWithoutSessionIsSharedByCachesAndWithSessionIsPrivate(): void
     {
@@ -224,6 +225,10 @@ final class SiteTest extends SchemaTestCase
 
         $this->client->request('GET', '/missing');
         self::assertFalse($this->client->getResponse()->headers->hasCacheControlDirective('public'), 'a refusal is not cached');
+
+        $this->client->request('GET', '/login');
+        self::assertFalse($this->client->getResponse()->headers->hasCacheControlDirective('public'), 'a page off the site is not shared');
+        self::assertSame(['HX-Request'], $this->client->getResponse()->getVary(), 'a stored fragment answers no opening of the page');
 
         $this->client->loginUser($this->record('79990000010'));
         $this->client->request('GET', '/');

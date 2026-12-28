@@ -258,6 +258,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- The way back to a sorted, filtered or paged list shows the whole page: after a record was opened from such a list, the browser took from its cache the table alone, without the menu and the styles. Every GET response has `Vary: HX-Request`, and htmx asks for a page it hasn't kept as for a whole one
 - A site keeps working while its own module is being edited in place: a package added to `require` of `composer.json` of the module changed the order of the modules at once, and the pages answered 500 until the commit. The running site takes the manifests of the modules from the last refresh, as it does with `.env`
 - The installation and the update of a site no longer fail with "preserving permissions: Invalid argument" on a hosting whose accounts run in a sandbox of one user: directories of the copied `vendor` take the rights of the place of the copy, `.env.local` keeps its mode without the ACL
 - The first request after an installation or an update runs the new code on a hosting that locks `opcache.enable` with `php_admin_value`: before, it got an empty page with the code 503. The scripts of the site leave OPcache, the sites that share it keep theirs until its restart

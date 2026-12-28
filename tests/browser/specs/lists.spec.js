@@ -67,6 +67,30 @@ test('[ACMS-TEST-0113][ACMS-FLOW-0001] every column of a list sorts both ways an
     expect(faults, 'list defects').toEqual([]);
 });
 
+test('[ACMS-UI-0242][ACMS-CORE-1241][ACMS-FLOW-0001] the way back to a sorted list brings its page whole', async ({ page }) => {
+    const sort = page.locator('th.sortable-header a[hx-get]').first();
+    const frame = page.locator('.panel-sidebar');
+    await page.goto('/admin/users');
+    await sort.click();
+    await expect(page).toHaveURL(/[?&]order=/);
+    const sorted = page.url();
+    const next = await sort.getAttribute('href');
+
+    await page.locator('tbody tr[data-href] td').first().click();
+    await page.waitForURL(/\/admin\/users\/\d+/);
+    await page.goBack();
+    await expect(page).toHaveURL(sorted);
+    await expect(sort).toHaveAttribute('href', next);
+    await expect(frame, 'the browser takes the page from its cache').toBeAttached();
+
+    await sort.click();
+    await expect(sort).not.toHaveAttribute('href', next);
+    await page.evaluate(() => sessionStorage.removeItem('htmx-history-cache'));
+    await page.goBack();
+    await expect(sort).toHaveAttribute('href', next);
+    await expect(frame, 'the library asks for the page it has not kept').toBeAttached();
+});
+
 test('[ACMS-UI-0118][ACMS-FLOW-0001] the text typed while the list reloads stays and narrows it', async ({ page }) => {
     await page.goto('/admin/users');
     const search = page.locator('form.table-filters input[type="search"]');

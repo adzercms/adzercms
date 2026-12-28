@@ -24,12 +24,13 @@ final class PublicCache
     {
         $request = $event->getRequest();
         $response = $event->getResponse();
-        if (!$event->isMainRequest() || Hosts::SITE !== $request->attributes->get(Hosts::ROLE) || !$request->isMethodCacheable()) {
+        if (!$event->isMainRequest() || !$request->isMethodCacheable()) {
             return;
         }
 
+        // ACMS-CORE-1241
         $response->setVary([self::FRAGMENT, ...$request->attributes->getBoolean(Language::VISITOR) ? [self::LANGUAGE] : []], false);
-        if ($response->getStatusCode() < Response::HTTP_BAD_REQUEST && [] === $response->headers->getCookies() && !$request->hasPreviousSession() && !($request->hasSession(true) && $request->getSession()->isStarted())) {
+        if (Hosts::SITE === $request->attributes->get(Hosts::ROLE) && $response->getStatusCode() < Response::HTTP_BAD_REQUEST && [] === $response->headers->getCookies() && !$request->hasPreviousSession() && !($request->hasSession(true) && $request->getSession()->isStarted())) {
             $response->setCache(['public' => true, 'max_age' => 0, 's_maxage' => self::SHARED_MAX_AGE, 'stale_if_error' => self::STALE_IF_ERROR]);
             $response->headers->set(AbstractSessionListener::NO_AUTO_CACHE_CONTROL_HEADER, 'true');
         }

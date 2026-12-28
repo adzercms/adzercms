@@ -9,6 +9,9 @@ import {reveal} from 'adzercms/reveal';
 import {finished, isSending, running, started} from 'adzercms/sending';
 import {showToasts} from 'adzercms/toasts';
 
+// ACMS-UI-0242
+htmx.config.historyRestoreAsHxRequest = false;
+
 const openPane = tab => {
     const scope = tab.closest('[data-panes]');
     scope.querySelectorAll('[data-pane]').forEach(button => button.classList.toggle('active', button === tab));
