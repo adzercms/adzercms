@@ -27,14 +27,22 @@ class BalanceAccountRepository extends ServiceEntityRepository implements Identi
             return [];
         }
 
-        $users = [];
+        $numbers = array_map(self::full(...), $identifiers);
+        $held = [];
         foreach ($this->createQueryBuilder('a')
             ->select('a.number, IDENTITY(a.user) AS user')
             ->where('a.number IN (:numbers)')
-            ->setParameter('numbers', $identifiers)
+            ->setParameter('numbers', array_values(array_unique($numbers)))
             ->getQuery()
             ->getScalarResult() as $row) {
-            $users[(string) $row['number']] = (int) $row['user'];
+            $held[(string) $row['number']] = (int) $row['user'];
+        }
+
+        $users = [];
+        foreach ($numbers as $at => $number) {
+            if (isset($held[$number])) {
+                $users[$identifiers[$at]] = $held[$number];
+            }
         }
 
         return $users;
@@ -91,7 +99,12 @@ class BalanceAccountRepository extends ServiceEntityRepository implements Identi
 
     public function findByNumber(string $number): ?User
     {
-        return $this->findOneBy(['number' => $number])?->getUser();
+        return $this->findOneBy(['number' => self::full($number)])?->getUser();
+    }
+
+    private static function full(string $number): string
+    {
+        return Numbering::full(BalanceAccount::NUMBER_PREFIX, $number);
     }
 
     /** @param list<string> $issued */

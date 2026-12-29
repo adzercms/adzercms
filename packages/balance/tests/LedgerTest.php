@@ -16,8 +16,10 @@ use AdzerCMS\Balance\Ledger;
 use AdzerCMS\Balance\Migrations\Version20261016232000;
 use AdzerCMS\Balance\Migrations\Version20261221231000;
 use AdzerCMS\Balance\Migrations\Version20261226235000;
+use AdzerCMS\Balance\Migrations\Version20261230003000;
 use AdzerCMS\Balance\Numbering;
 use AdzerCMS\Balance\Realtime\LiveBalances;
+use AdzerCMS\Balance\Repository\BalanceAccountRepository;
 use AdzerCMS\Balance\Repository\LedgerEntryRepository;
 use AdzerCMS\Balance\Tests\Fixture\PurchaseKind;
 use AdzerCMS\Core\Entity\User;
@@ -25,13 +27,16 @@ use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Core\Ui\Money;
+use AdzerCMS\Payments\Entity\Payment;
 use AdzerCMS\Payments\PaymentService;
 use AdzerCMS\Realtime\Tests\Heralded;
+use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\DependencyFactory;
 use Doctrine\Migrations\Version\Direction;
 use Doctrine\Migrations\Version\ExecutionResult;
 use Doctrine\Migrations\Version\Version;
 use PHPUnit\Framework\Attributes\Group;
+use Psr\Log\NullLogger;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
@@ -58,7 +63,8 @@ final class LedgerTest extends SchemaTestCase
         $this->em->flush();
 
         self::assertSame(['u000001', 'u000002', 'u000003'], array_map($accounts->number(...), [$first, $second, $third]));
-        self::assertSame($second, $accounts->findByNumber('u000002'));
+        self::assertSame([$second, $second, null], array_map($accounts->findByNumber(...), ['u000002', 'u02', '2']), 'a number shorter than the numbering is filled up');
+        self::assertSame(['u00003' => $third->getId()], self::service(BalanceAccountRepository::class)->users(['u00003', 'u4']));
         self::assertSame('0.00', $this->account($first)->getBalance());
 
         $accounts->of($third)->renumber('u7');
@@ -106,6 +112,32 @@ final class LedgerTest extends SchemaTestCase
             self::remigrate();
         }
         $connection->beginTransaction();
+    }
+
+    #[Group('ACMS-BILL-0035')]
+    #[Group('ACMS-BILL-0094')]
+    public function testMigrationFillsUpShortNumbersWithTheirPaymentsAndLeavesTakenAndForeignOnes(): void
+    {
+        $numbers = ['u00042', 'u000007', 'u7', 'shop12'];
+        $users = [];
+        foreach ($numbers as $at => $number) {
+            $users[] = $user = $this->record('7999000001'.$at);
+            $this->account($user)->renumber($number);
+            $this->em->persist(new Payment([], '100.00', 'page', 'Top-up', null, null, $number, '', new \DateInterval('P1D')));
+        }
+        $this->em->flush();
+        $connection = $this->em->getConnection();
+        $migration = new Version20261230003000($connection, new NullLogger());
+        $migration->up(new Schema());
+        foreach ($migration->getSql() as $query) {
+            $connection->executeStatement($query->getStatement(), $query->getParameters());
+        }
+
+        $filled = ['u000042', 'u000007', 'u7', 'shop12'];
+        $ids = array_map(static fn (User $user): int => (int) $user->getId(), $users);
+        $logins = self::service(BalanceAccountRepository::class)->logins($ids);
+        self::assertSame($filled, array_map(static fn (int $id): string => $logins[$id], $ids));
+        self::assertSame($filled, $connection->fetchFirstColumn('SELECT payer FROM payment ORDER BY id'));
     }
 
     #[Group('ACMS-BILL-0046')]

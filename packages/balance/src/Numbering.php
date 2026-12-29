@@ -14,6 +14,12 @@ final class Numbering
         return 1 === preg_match('/^'.preg_quote($prefix, '/').'\d{'.self::DIGITS.'}$/', $value);
     }
 
+    // ACMS-BILL-0094
+    public static function full(string $prefix, string $value): string
+    {
+        return 1 === preg_match('/^'.preg_quote($prefix, '/').'(\d{1,'.self::DIGITS.'})$/', $value, $found) ? self::composed($prefix, $found[1]) : $value;
+    }
+
     /** @param iterable<string|null> $taken */
     public static function next(string $prefix, iterable $taken): string
     {
@@ -26,6 +32,11 @@ final class Numbering
             }
         }
 
-        return $prefix.str_pad((string) ($last + 1), self::DIGITS, '0', \STR_PAD_LEFT);
+        return self::composed($prefix, (string) ($last + 1));
+    }
+
+    private static function composed(string $prefix, string $ordinal): string
+    {
+        return $prefix.str_pad($ordinal, self::DIGITS, '0', \STR_PAD_LEFT);
     }
 }
