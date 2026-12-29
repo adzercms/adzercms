@@ -85,8 +85,8 @@ final class LeadTest extends LeadsTestCase
         $number = (int) $this->lead(StageGroup::Work, 'Анна', '79990000002')->getId();
         $this->post(self::LIST.'/'.$number.'/note', [Handling::NOTE => 'Перезвонить']);
 
-        $drop = $this->arrive(self::LIST.'/'.$number)->filter('.card-actions details.menu form[data-confirm]');
-        self::assertSame(self::phrase('leads.lead.drop_confirm', ['number' => $number]), $drop->attr('data-confirm'));
+        $drop = $this->arrive(self::LIST.'/'.$number)->filter('.card-actions .menu form');
+        self::assertSame(self::phrase('leads.lead.drop_confirm', ['number' => $number]), $drop->filter('button')->attr('data-confirm'));
         $this->post((string) $drop->attr('action'));
 
         self::assertSame(self::phrase('leads.flash.dropped', ['number' => $number]), self::toast($this->arrive(self::LIST), 'success'));

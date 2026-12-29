@@ -6,6 +6,8 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- Menu of a row in `adzercms/theme`: `menu` of `@Theme/_row_actions.html.twig` puts the "⋯" button with groups of actions at the end of a row, `@Theme/_menu.html.twig` is the same menu for any place. It's a popover instead of `<details class="menu">`, so a scrolled table doesn't cut it. An action of `@Theme/_actions.html.twig` takes `hidden` fields, `danger` and `back`
+- Menu of a user in the list of `adzercms/admin`: log in as the user, a new password, the restriction, stopping and resuming the service, the archive or the removal without opening the card. `AccountPolicy::removalRefusal()` of `adzercms/core` became `removalRefusals()`: it answers about the whole page of the list at once
 - Order of a column by values out of the database: the function of `Column` of `adzercms/contracts` returns the IDs of the records from the least value in place of a DQL query. `Volume::MEBIBYTE` of `adzercms/core` holds the bytes of a mebibyte
 - Own organizations in the "Organizations" section of the admin panel in `adzercms/organizations`: they stand with "+ Organization" above the organizations of users, the settings page of the module keeps its fields only
 - Actions in the journal of changes: a property of the `act` type of `adzercms/core` with an `Act` value keeps the last action on a record that changes no field of it, such as a restart. The journal shows the action with its subject, the same action done again is a new row

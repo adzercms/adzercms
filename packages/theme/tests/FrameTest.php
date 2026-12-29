@@ -110,17 +110,19 @@ final class FrameTest extends SchemaTestCase
         $this->client->loginUser($user);
         $login = self::service(LoginNames::class)->of($user);
 
-        $menu = $this->client->request('GET', self::FRAME)->filter('.panel-header details.menu.account');
+        $header = $this->client->request('GET', self::FRAME)->filter('.panel-header');
+        $opener = $header->filter('button.account');
+        $menu = $header->filter('nav.menu[popover]#'.$opener->attr('popovertarget'));
 
         self::assertCount(1, $menu);
-        self::assertSame($login, $menu->filter('summary')->attr('aria-label'), 'the avatar button is named by the login');
-        $shown = $menu->filter('summary > .avatar');
+        self::assertSame($login, $opener->attr('aria-label'), 'the avatar button is named by the login');
+        $shown = $opener->filter('.avatar');
         self::assertSame($face, 'img' === $shown->nodeName() ? 'img' : trim($shown->text()));
         if (null !== $avatar) {
             self::assertSame('data:image/webp;base64,'.base64_encode((string) file_get_contents((string) self::service(Avatars::class)->path($avatar))), $shown->attr('src'), 'the page carries the header photo in itself');
         }
         self::assertSame(array_values(array_filter([implode(' ', array_filter([$first, $last])), $login])), $menu->filter('.account-head > *')->each(static fn (Crawler $line): string => trim($line->text())));
-        self::assertSame('/logout', $menu->filter('nav > a')->last()->attr('href'));
+        self::assertSame('/logout', $menu->filter('a')->last()->attr('href'));
     }
 
     #[Group('ACMS-UI-0064')]

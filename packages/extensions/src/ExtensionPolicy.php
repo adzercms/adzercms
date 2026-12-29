@@ -38,9 +38,9 @@ final readonly class ExtensionPolicy implements AccountPolicy
         return null;
     }
 
-    public function removalRefusal(User $user): ?Refusal
+    public function removalRefusals(User ...$users): array
     {
-        return null;
+        return [];
     }
 
     public function archived(User $user): void

@@ -40,9 +40,9 @@ final class HoursPolicy implements AccountPolicy
         return null;
     }
 
-    public function removalRefusal(User $user): ?Refusal
+    public function removalRefusals(User ...$users): array
     {
-        return null;
+        return [];
     }
 
     public function archived(User $user): void
@@ -67,7 +67,7 @@ The other methods let your module take part in the life of an account:
 - `registered()` is called when a visitor has signed up, in any way. For example, you can create a loyalty card for the customer here. When the administrator creates a user, the method isn't called
 - `deletion()` returns `true` if customers may delete their accounts. The "Record deletion" block appears in the profile, on the "Security" tab
 - `deletionRefusal()` returns the reason why this customer can't delete the account now, for example an order that hasn't been delivered. The customer sees the reason. `null` allows the deletion
-- `removalRefusal()` returns the reason why the administrator can't delete this user. Then the page of the user has the "Archive" button instead of "Delete user"
+- `removalRefusals()` returns the reasons why the administrator can't delete these users: an array of `Refusal` with the user id as the key. The list of users asks about its whole page at once, so find the answer with one database query. Such a user has "Archive" in the menu instead of "Delete user"
 - `archived()` is called when the administrator has moved the user to the archive, `changed()` after any change of the status
 - `removing()` is called before the administrator deletes the user for good. Delete the records of your module about this user here and return `null`. If something can't be deleted now, for example another server doesn't answer, return the reason: the administrator sees it, the user stays, and the next try calls the method again. What other modules have already deleted doesn't come back, so give a class that can refuse the attribute `#[AsTaggedItem(priority: 10)]`: it's called before the others
 

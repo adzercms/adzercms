@@ -21,21 +21,33 @@ final readonly class UserRemoval
     ) {
     }
 
-    public function kept(User $user): ?Refusal
+    /** @return array<int, Refusal> by the id of the user */
+    public function kept(User ...$users): array
     {
-        foreach ($this->policies as $policy) {
-            $refusal = $policy->removalRefusal($user);
-            if (null !== $refusal) {
-                return $refusal;
-            }
+        $kept = [];
+
+        foreach ([] === $users ? [] : $this->policies as $policy) {
+            $kept += $policy->removalRefusals(...$users);
         }
 
-        return null;
+        return $kept;
     }
 
     public function refusal(User $user, User $operator): ?Refusal
     {
-        return $user === $operator ? new Refusal(t('core.user.remove_self')) : $this->kept($user);
+        return $user === $operator ? new Refusal(t('core.user.remove_self')) : $this->kept($user)[(int) $user->getId()] ?? null;
+    }
+
+    public function serve(User $user, Status $status): void
+    {
+        if ($status === $user->getStatus()) {
+            return;
+        }
+        if (Status::Archived === $status) {
+            $this->archive($user);
+        } else {
+            $this->changed($user->setStatus($status));
+        }
     }
 
     public function archive(User $user): void

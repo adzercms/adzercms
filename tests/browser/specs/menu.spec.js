@@ -42,6 +42,33 @@ test('[ACMS-UI-0256] all groups of the side menu fold and unfold at once, the ne
     await expect(open).toBeVisible();
 });
 
+test('[ACMS-UI-0040][ACMS-UI-0257][ACMS-US-0003] the menu of a row opens whole at its button, a click beside it only closes it', async ({ page }, info) => {
+    await page.goto('/admin/users', { waitUntil: 'networkidle' });
+    const list = page.url();
+    const row = page.locator('tbody tr').last();
+    const opener = row.locator('[popovertarget]');
+    const menu = row.locator('.menu');
+
+    await opener.click();
+    await expect(menu).toBeVisible();
+    if (process.env.ADZERCMS_SHOTS) {
+        await page.screenshot({ path: `${process.env.ADZERCMS_SHOTS}/${new URL(list).hostname}-${info.project.name}-row-menu.png` });
+    }
+    await menu.locator('a, button').first().click({ trial: true });
+    await menu.locator('a, button').last().click({ trial: true });
+    const [button, shown] = [await opener.boundingBox(), await menu.boundingBox()];
+    expect(Math.abs(shown.x + shown.width - button.x - button.width)).toBeLessThan(2);
+
+    await page.locator('tbody tr').first().locator('td').first().click({ position: { x: 2, y: 2 } });
+    await expect(menu).toBeHidden();
+    expect(page.url(), 'the row under the click stays closed').toBe(list);
+
+    await opener.click();
+    await menu.locator('button[hx-get$="/password"]').click();
+    await expect(page.locator('#record')).toBeVisible();
+    await expect(menu).toBeHidden();
+});
+
 for (const [area, path] of [['admin', '/admin/settings'], ['cabinet', '/profile']]) {
     test(`[ACMS-UI-0120] the header of the ${area} stays on the screen of a scrolled page, the side menu starts under it`, async ({ page }, info) => {
         await page.goto(path, { waitUntil: 'networkidle' });

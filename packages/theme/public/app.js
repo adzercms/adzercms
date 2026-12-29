@@ -27,6 +27,15 @@ const openPane = tab => {
     reveal(tab);
 };
 
+// ACMS-UI-0257
+let dismissing = false;
+
+document.addEventListener('pointerdown', event => {
+    dismissing = document.querySelector('.menu:popover-open') !== null && !event.target.closest('.menu');
+}, true);
+
+const opensRow = target => !dismissing && !target.closest('a, button, input, select, form, .menu, [data-order-id]');
+
 document.addEventListener('click', event => {
     const preset = event.target.closest('.amounts button[data-amount]');
     if (preset) {
@@ -77,7 +86,7 @@ document.addEventListener('click', event => {
     }
 
     const opener = event.target.closest('[data-modal], [data-record]');
-    if (opener && (opener.tagName !== 'TR' || !event.target.closest('a, button, input, select, form, [data-order-id]'))) {
+    if (opener && (opener.tagName !== 'TR' || opensRow(event.target))) {
         if (opener.tagName === 'A' && (event.ctrlKey || event.metaKey || event.shiftKey)) {
             return;
         }
@@ -93,7 +102,7 @@ document.addEventListener('click', event => {
     }
 
     const row = event.target.closest('[data-href]');
-    if (row && !event.target.closest('a, button, input, select, form, [data-order-id]')) {
+    if (row && opensRow(event.target)) {
         location.assign(row.dataset.href);
     }
 });
@@ -320,13 +329,12 @@ document.addEventListener('invalid', event => {
 
 const midway = form => form?.matches('[data-steps]') && stepsOf(form).at(-1)?.dataset.step !== form.dataset.stepAt;
 
-const closeMenus = keep => document.querySelectorAll('details.menu[open]').forEach(menu => {
-    if (!menu.contains(keep)) {
-        menu.open = false;
+// ACMS-UI-0257
+document.addEventListener('click', event => {
+    if (event.target.closest?.('a, button')) {
+        event.target.closest('.menu:popover-open')?.hidePopover();
     }
 });
-
-document.addEventListener('click', event => closeMenus(event.target));
 
 // ACMS-UI-0254
 const rememberGroups = (groups, open) => {
@@ -355,14 +363,6 @@ document.addEventListener('click', event => {
     });
     rememberGroups(groups, open);
     fold.parentElement.querySelector(`.nav-fold[data-fold="${open ? 'close' : 'open'}"]`).focus();
-});
-
-document.addEventListener('keydown', event => {
-    const menu = event.key === 'Escape' && event.target.closest?.('details.menu[open]');
-    if (menu) {
-        menu.open = false;
-        menu.querySelector('summary').focus();
-    }
 });
 
 document.addEventListener('keydown', event => {

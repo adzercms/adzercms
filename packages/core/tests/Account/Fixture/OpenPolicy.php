@@ -14,6 +14,8 @@ final class OpenPolicy implements AccountPolicy
     public bool $deletion = false;
     public ?Refusal $refused = null;
     public ?Refusal $held = null;
+    /** @var array<int, Refusal> */
+    public array $kept = [];
 
     public function registration(): bool
     {
@@ -34,9 +36,9 @@ final class OpenPolicy implements AccountPolicy
         return $this->refused;
     }
 
-    public function removalRefusal(User $user): ?Refusal
+    public function removalRefusals(User ...$users): array
     {
-        return null;
+        return array_intersect_key($this->kept, array_flip(array_map(static fn (User $user): int => (int) $user->getId(), $users)));
     }
 
     public function archived(User $user): void

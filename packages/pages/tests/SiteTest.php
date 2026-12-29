@@ -336,8 +336,8 @@ final class SiteTest extends SchemaTestCase
 
         $this->client->loginUser($this->record('79990000005'));
         $entry = $this->client->request('GET', '/')->filter('.site-header .site-entry');
-        self::assertSame('details', $entry->nodeName(), 'a record opens its menu');
-        self::assertSame('U', trim($entry->filter('summary > .avatar')->text()), 'the avatar of a record without a photo is the first letter of its login');
+        self::assertSame(['button', 'account-menu'], [$entry->nodeName(), $entry->attr('popovertarget')], 'a record opens its menu');
+        self::assertSame('U', trim($entry->filter('.avatar')->text()), 'the avatar of a record without a photo is the first letter of its login');
     }
 
     #[Group('ACMS-UI-0154')]

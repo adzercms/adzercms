@@ -394,19 +394,19 @@ final class InvoiceWebTest extends SchemaTestCase
         $this->client->loginUser($this->admin);
 
         $page = $this->client->request('GET', \sprintf('/admin/users/%d', $id));
-        self::assertCount(1, $page->filter(\sprintf('form[action="/admin/users/%d/archive"]', $id)));
+        self::assertCount(1, $page->filter('.menu input[name="status"][value="archived"]'));
         self::assertCount(0, $page->filter('form[action$="/drop"]'), 'a record with invoices is not removed');
 
         $this->post(\sprintf('/admin/users/%d/drop', $id));
         self::assertSame(self::phrase('invoices.user.kept'), self::toast($this->client->followRedirect(), 'error'));
 
-        $this->post(\sprintf('/admin/users/%d/archive', $id));
+        $this->post(\sprintf('/admin/users/%d/state', $id), ['status' => Status::Archived->value]);
         self::assertResponseRedirects(\sprintf('/admin/users/%d', $id));
 
         $archived = self::service(UserRepository::class)->find($id) ?? self::fail('the record is removed');
         self::assertSame(Status::Archived, $archived->getStatus());
         self::assertCount(1, self::service(InvoiceRepository::class)->findBy(['user' => $archived]), 'the invoices stay with the record');
-        self::assertCount(0, $this->client->request('GET', \sprintf('/admin/users/%d', $id))->filter('form[action$="/archive"], form[action$="/drop"]'), 'the archived record with invoices carries neither action');
+        self::assertCount(0, $this->client->request('GET', \sprintf('/admin/users/%d', $id))->filter('.menu input[name="status"][value="archived"], form[action$="/drop"]'), 'the archived record with invoices carries neither action');
     }
 
     #[Group('ACMS-TEST-0034')]

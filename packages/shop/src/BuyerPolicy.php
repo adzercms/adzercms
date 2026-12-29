@@ -47,9 +47,9 @@ final readonly class BuyerPolicy implements AccountPolicy
         return $order instanceof Order ? new Refusal(t('shop.refusal.unpaid_part', ['number' => $order->getId()]), CheckoutController::ORDER, ['key' => $order->getKey()]) : null;
     }
 
-    public function removalRefusal(User $user): ?Refusal
+    public function removalRefusals(User ...$users): array
     {
-        return null;
+        return [];
     }
 
     public function archived(User $user): void

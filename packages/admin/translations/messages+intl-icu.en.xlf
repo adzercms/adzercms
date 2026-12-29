@@ -769,6 +769,36 @@
         <target>Changes saved</target>
       </segment>
     </unit>
+    <unit id="admin.user.serve">
+      <segment>
+        <source>admin.user.serve</source>
+        <target>Resume service</target>
+      </segment>
+    </unit>
+    <unit id="admin.user.served">
+      <segment>
+        <source>admin.user.served</source>
+        <target>User #{id} is served again</target>
+      </segment>
+    </unit>
+    <unit id="admin.user.stop">
+      <segment>
+        <source>admin.user.stop</source>
+        <target>Stop service</target>
+      </segment>
+    </unit>
+    <unit id="admin.user.stop_confirm">
+      <segment>
+        <source>admin.user.stop_confirm</source>
+        <target>Stop serving {login}?</target>
+      </segment>
+    </unit>
+    <unit id="admin.user.stopped">
+      <segment>
+        <source>admin.user.stopped</source>
+        <target>User #{id} is no longer served</target>
+      </segment>
+    </unit>
     <unit id="admin.user.switch">
       <segment>
         <source>admin.user.switch</source>

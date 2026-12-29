@@ -103,7 +103,7 @@ final class BankTransferTest extends SchemaTestCase
         $this->client->loginUser($this->record('79990000003'));
         $page = $this->client->request('GET', '/payment/'.$payment->getNumber());
 
-        self::assertCount(1, $page->filter('.panel-header details.menu'), 'a signed-in payer keeps the frame of the cabinet');
+        self::assertCount(1, $page->filter('.panel-header .menu'), 'a signed-in payer keeps the frame of the cabinet');
     }
 
     #[Group('ACMS-PAY-0043')]

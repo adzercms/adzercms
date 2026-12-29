@@ -7,13 +7,14 @@ namespace AdzerCMS\Invoices;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Account\AccountPolicy;
 use AdzerCMS\Core\Entity\User;
-use AdzerCMS\Invoices\Repository\InvoiceRepository;
+use AdzerCMS\Core\Repository\UserRepository;
+use AdzerCMS\Invoices\Entity\Invoice;
 
 use function Symfony\Component\Translation\t;
 
 final readonly class InvoicePolicy implements AccountPolicy
 {
-    public function __construct(private InvoiceRepository $invoices)
+    public function __construct(private UserRepository $users)
     {
     }
 
@@ -36,9 +37,9 @@ final readonly class InvoicePolicy implements AccountPolicy
         return null;
     }
 
-    public function removalRefusal(User $user): ?Refusal
+    public function removalRefusals(User ...$users): array
     {
-        return null === $this->invoices->findOneBy(['user' => $user]) ? null : new Refusal(t('invoices.user.kept'));
+        return array_fill_keys($this->users->referred(Invoice::class, ...$users), new Refusal(t('invoices.user.kept')));
     }
 
     public function archived(User $user): void

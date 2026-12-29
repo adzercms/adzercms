@@ -112,6 +112,22 @@ final class UserRepository extends ServiceEntityRepository
         return (int) (\is_string($first) ? new \DateTimeImmutable($first) : $fallback)->format('Y');
     }
 
+    /**
+     * @param class-string $entity with the association "user"
+     *
+     * @return list<int> the ids of the users some record of the entity refers to
+     */
+    public function referred(string $entity, User ...$users): array
+    {
+        return array_values(array_map(intval(...), $this->createQueryBuilder('s')
+            ->select('s.id')
+            ->where('s.id IN (:users)')
+            ->andWhere(\sprintf('EXISTS (SELECT r.id FROM %s r WHERE r.user = s)', $entity))
+            ->setParameter('users', array_map(static fn (User $user): int => (int) $user->getId(), array_values($users)))
+            ->getQuery()
+            ->getSingleColumnResult()));
+    }
+
     /** @return array{users: int, archive: int} */
     public function counts(): array
     {

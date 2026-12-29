@@ -25,6 +25,7 @@ final readonly class UserRows
         private UserRepository $users,
         private LoginNames $logins,
         private ModuleColumns $modules,
+        private UserRemoval $removal,
     ) {
     }
 
@@ -49,6 +50,7 @@ final readonly class UserRows
             ...$extra,
             Column::of('state', t('core.column.status'), 's.status'),
             Column::of('created', t('core.user.created'), 's.createdAt')->aside(),
+            Column::plain('actions'),
         ], 'created', t('core.user.empty'), false, filters: $filters, sticky: $sticky);
 
         $term = trim($table->term());
@@ -68,6 +70,7 @@ final readonly class UserRows
             'archive' => $archive,
             'rows' => $rows,
             'logins' => $this->logins->ofMany($rows),
+            'kept' => $this->removal->kept(...$rows),
             'extra' => $extra,
             'cells' => $this->modules->cells(Columns::ADMIN_USERS, array_map(static fn (User $user): int => (int) $user->getId(), $rows)),
         ];

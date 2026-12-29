@@ -9,6 +9,7 @@
             {% endfor %}
             <td class="{{ table.aside('state') }}">{{ badge(row.status) }}{% if row.restriction %} {{ badge(row.restriction) }}{% endif %}</td>
             <td class="{{ table.aside('created') }}">{{ 'core.moment.day'|trans({at: row.createdAt}) }}</td>
+            <td class="row-actions">{% include '@Admin/admin/_user_menu.html.twig' with {user: row, name: logins[row.id], kept: kept[row.id] is defined} only %}</td>
         </tr>
     {% endblock %}
 {% endembed %}

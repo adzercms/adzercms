@@ -7,18 +7,8 @@
 {% block heading %}<span class="record-title">{{ login(user) }} {{ badge(user.status) }}{% if user.restriction %} {{ badge(user.restriction) }}{% endif %}</span>{% endblock %}
 
 {% block actions %}
-    <button type="button" class="secondary" hx-get="{{ path('admin_user_password_form', {id: user.id}) }}" hx-target="#record">{{ 'admin.user.new_password'|trans }}</button>
-    {% if user.role.value != 'admin' and user.status.value == 'active' %}
-        {% if entrance() %}<a class="button secondary" href="{{ entrance({_switch_user: user.id}) }}">{{ 'admin.user.switch'|trans }}</a>{% endif %}
-    {% endif %}
-    {% if user.restriction %}
-        <form method="post" action="{{ path('admin_user_unrestrict', {id: user.id}) }}">
-            {{ csrf_field() }}
-            <button type="submit" class="secondary">{{ 'admin.user.unrestrict'|trans }}</button>
-        </form>
-    {% elseif user.role.value != 'admin' and user.status.value != 'archived' %}
-        <button type="button" class="secondary" hx-get="{{ path('admin_user_restrict', {id: user.id}) }}" hx-target="#record">{{ 'admin.user.restrict'|trans }}</button>
-    {% endif %}
+    {% if user.enterable and entrance() %}<a class="button secondary" href="{{ entrance({_switch_user: user.id}) }}">{{ 'admin.user.switch'|trans }}</a>{% endif %}
+    {% include '@Admin/admin/_user_menu.html.twig' with {user: user, name: login(user), kept: kept, entered: false, label: 'core.action.more'} only %}
     <a class="button secondary" href="{{ path('admin_users') }}">{{ 'core.action.to_list'|trans }}</a>
 {% endblock %}
 
@@ -43,20 +33,6 @@
     </form>
     <div class="card-actions">
         <button type="submit" form="user-profile">{{ 'core.action.save'|trans }}</button>
-        {% if user is not same as(app.user) %}
-            {% if not kept %}
-                <form method="post" action="{{ path('admin_user_drop', {id: user.id}) }}"
-                      data-confirm="{{ 'admin.user.drop_confirm'|trans({id: user.id}) }}">
-                    {{ csrf_field() }}
-                    <button type="submit" class="danger">{{ 'admin.user.drop'|trans }}</button>
-                </form>
-            {% elseif user.status.value != 'archived' %}
-                <form method="post" action="{{ path('admin_user_archive', {id: user.id}) }}">
-                    {{ csrf_field() }}
-                    <button type="submit" class="secondary">{{ 'admin.user.archive'|trans }}</button>
-                </form>
-            {% endif %}
-        {% endif %}
     </div>
     </div>
 

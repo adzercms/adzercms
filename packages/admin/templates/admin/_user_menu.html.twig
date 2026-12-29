@@ -1,0 +1,18 @@
+{% set params = {id: user.id} %}
+{% set own = user is same as(app.user) %}
+{% set status = user.status.value %}
+{% include '@Theme/_menu.html.twig' with {id: 'user-menu-' ~ user.id, label: label|default(null), groups: [
+    (entered ?? true) and user.enterable and entrance() ? [{href: entrance({_switch_user: user.id}), label: 'admin.user.switch'}] : [],
+    [
+        {route: 'admin_user_password_form', params: params, label: 'admin.user.new_password'},
+        user.restriction ? {route: 'admin_user_unrestrict', params: params, post: true, label: 'admin.user.unrestrict'}
+            : (user.role.value != 'admin' and status != 'archived' ? {route: 'admin_user_restrict', params: params, label: 'admin.user.restrict'}),
+    ]|filter(action => action),
+    own ? [] : [
+        status == 'active'
+            ? {route: 'admin_user_state', params: params, hidden: {status: 'stopped'}, post: true, label: 'admin.user.stop', confirm: t('admin.user.stop_confirm', {login: name})}
+            : {route: 'admin_user_state', params: params, hidden: {status: 'active'}, post: true, label: 'admin.user.serve'},
+        kept and status != 'archived' ? {route: 'admin_user_state', params: params, hidden: {status: 'archived'}, post: true, label: 'admin.user.archive'},
+        kept ? null : {route: 'admin_user_drop', params: params, post: true, back: false, danger: true, label: 'admin.user.drop', confirm: t('admin.user.drop_confirm', params)},
+    ]|filter(action => action),
+]} only %}

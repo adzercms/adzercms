@@ -769,10 +769,40 @@
         <target>Изменения сохранены</target>
       </segment>
     </unit>
+    <unit id="admin.user.serve">
+      <segment>
+        <source>admin.user.serve</source>
+        <target>Возобновить обслуживание</target>
+      </segment>
+    </unit>
+    <unit id="admin.user.served">
+      <segment>
+        <source>admin.user.served</source>
+        <target>Обслуживание пользователя #{id} возобновлено</target>
+      </segment>
+    </unit>
+    <unit id="admin.user.stop">
+      <segment>
+        <source>admin.user.stop</source>
+        <target>Остановить обслуживание</target>
+      </segment>
+    </unit>
+    <unit id="admin.user.stop_confirm">
+      <segment>
+        <source>admin.user.stop_confirm</source>
+        <target>Остановить обслуживание {login}?</target>
+      </segment>
+    </unit>
+    <unit id="admin.user.stopped">
+      <segment>
+        <source>admin.user.stopped</source>
+        <target>Обслуживание пользователя #{id} остановлено</target>
+      </segment>
+    </unit>
     <unit id="admin.user.switch">
       <segment>
         <source>admin.user.switch</source>
-        <target>Войти как пользователь</target>
+        <target>Войти под пользователем</target>
       </segment>
     </unit>
     <unit id="admin.user.title">

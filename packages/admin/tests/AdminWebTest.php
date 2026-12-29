@@ -415,6 +415,32 @@ final class AdminWebTest extends SchemaTestCase
         self::assertSame([$archived->getId()], self::ids($this->fragment('/admin/users?tab=archive')));
     }
 
+    #[Group('ACMS-UI-0040')]
+    #[Group('ACMS-UI-0024')]
+    #[Group('ACMS-CORE-0069')]
+    #[Group('ACMS-US-0003')]
+    public function testMenuOfARowActsOnTheRecordAndLeavesTheOperatorInTheList(): void
+    {
+        $user = $this->record('79990000010');
+        $kept = $this->record('79990000011');
+        self::service(OpenPolicy::class)->kept = [(int) $kept->getId() => new Refusal(new TranslatableMessage('The record has operations'))];
+        $this->client->loginUser($this->admin);
+
+        $menu = fn (User $of): Crawler => $this->arrive('/admin/users')->filter('#user-menu-'.$of->getId());
+        $labels = static fn (Crawler $menu): array => $menu->filter('a, button')->each(static fn (Crawler $item): string => trim($item->text()));
+        $phrases = static fn (string ...$keys): array => array_map(static fn (string $key): string => self::phrase('admin.user.'.$key), $keys);
+
+        self::assertSame($phrases('switch', 'new_password', 'restrict', 'stop', 'drop'), $labels($menu($user)));
+        self::assertSame($phrases('switch', 'new_password', 'restrict', 'stop', 'archive'), $labels($menu($kept)), 'a record a module keeps goes to the archive instead of the removal');
+        self::assertSame($phrases('new_password'), $labels($menu($this->admin)), 'the own record is neither stopped nor removed');
+
+        foreach ([[$user, 'stop', Status::Stopped], [$user, 'serve', Status::Active], [$kept, 'archive', Status::Archived]] as [$of, $action, $status]) {
+            $this->client->submit($menu($of)->selectButton(self::phrase('admin.user.'.$action))->form());
+            self::assertResponseRedirects('/admin/users');
+            self::assertSame($status, $this->reread($of)->getStatus(), $action);
+        }
+    }
+
     #[Group('ACMS-UI-0015')]
     #[Group('ACMS-UI-0016')]
     #[Group('ACMS-UI-0255')]
@@ -435,7 +461,7 @@ final class AdminWebTest extends SchemaTestCase
         $login = self::phrase('core.user.login');
         $contacts = self::phrase('core.contacts');
         self::assertSame(
-            [$login, $contacts, Ledger::LABEL, self::phrase('core.column.status'), self::phrase('core.user.created')],
+            [$login, $contacts, Ledger::LABEL, self::phrase('core.column.status'), self::phrase('core.user.created'), ''],
             $listing->filter('thead th')->each(static fn (Crawler $head): string => trim($head->text())),
         );
 
@@ -549,8 +575,8 @@ final class AdminWebTest extends SchemaTestCase
         self::assertResponseIsSuccessful();
 
         $page = $this->client->request('GET', \sprintf('/admin/users/%d', $id));
-        self::assertNotSame('', (string) $page->filter('form[action$="/drop"]')->attr('data-confirm'), 'the removal asks first');
-        self::assertCount(0, $page->filter('form[action$="/archive"]'));
+        self::assertNotSame('', (string) $page->filter('form[action$="/drop"] button')->attr('data-confirm'), 'the removal asks first');
+        self::assertCount(0, $page->filter('.menu input[name="status"][value="archived"]'));
 
         $this->post(\sprintf('/admin/users/%d/drop', $id));
         self::assertResponseRedirects('/admin/users');
@@ -592,7 +618,7 @@ final class AdminWebTest extends SchemaTestCase
         $url = \sprintf('/admin/users/%d', $this->admin->getId());
 
         $own = $this->client->request('GET', $url);
-        self::assertCount(0, $own->filter('form[action$="/drop"], form[action$="/archive"]'));
+        self::assertCount(0, $own->filter('form[action$="/drop"], form[action$="/state"]'));
         self::assertCount(0, $own->filter('[name="status"], [name="role"]'));
 
         $this->post($url.'/drop');

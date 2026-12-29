@@ -278,7 +278,7 @@ final class BalanceWebTest extends SchemaTestCase
 
         $this->post(\sprintf('/admin/users/%d/drop', $this->user->getId()));
         self::assertSame(self::phrase('balance.refusal.archive_only'), self::toast($this->client->followRedirect(), 'error'));
-        $this->post(\sprintf('/admin/users/%d/archive', $this->user->getId()));
+        $this->post(\sprintf('/admin/users/%d/state', $this->user->getId()), ['status' => Status::Archived->value]);
         self::assertSame(Status::Archived, $this->reread($this->user)->getStatus());
     }
 

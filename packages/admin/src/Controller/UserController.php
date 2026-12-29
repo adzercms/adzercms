@@ -172,7 +172,7 @@ final class UserController extends AbstractController
             'stored' => self::NOTES === $tab ? self::notes($user) : self::profile($user),
             'input' => $request->request->all(),
             'error' => $error,
-            'kept' => self::PROFILE === $tab && $user !== $operator ? $this->removal->kept($user) : null,
+            'kept' => $user !== $operator && [] !== $this->removal->kept($user),
             'fragment' => $fragment,
             'roles' => $this->roles->chosen(),
             'advertising' => self::PROFILE === $tab ? $this->consents->latest(ConsentKind::Advertising, $user) : null,
@@ -208,15 +208,21 @@ final class UserController extends AbstractController
         return $this->redirectToRoute('admin_users');
     }
 
-    #[Route('/{id}/archive', name: 'admin_user_archive', requirements: ['id' => '\d+'], methods: ['POST'])]
-    public function archive(User $user, #[CurrentUser] User $operator): Response
+    #[Route('/{id}/state', name: 'admin_user_state', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function state(User $user, #[CurrentUser] User $operator, Request $request): Response
     {
-        if ($user !== $operator && Status::Archived !== $user->getStatus()) {
-            $this->removal->archive($user);
-            $this->addFlash('success', t('admin.user.archived', ['id' => $user->getId()]));
+        $status = $request->request->getEnum('status', Status::class) ?? throw $this->createNotFoundException();
+
+        if ($user !== $operator && $status !== $user->getStatus()) {
+            $this->removal->serve($user, $status);
+            $this->addFlash('success', t(match ($status) {
+                Status::Active => 'admin.user.served',
+                Status::Stopped => 'admin.user.stopped',
+                Status::Archived => 'admin.user.archived',
+            }, ['id' => $user->getId()]));
         }
 
-        return $this->redirectToRoute('admin_user', ['id' => $user->getId()]);
+        return $this->back($request, $user);
     }
 
     #[Route('/{id}/restrict', name: 'admin_user_restrict', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
@@ -233,17 +239,22 @@ final class UserController extends AbstractController
         $this->em->flush();
         $this->addFlash('success', t('admin.user.restricted'));
 
-        return Fragment::go($this->generateUrl(self::RECORD, ['id' => $user->getId()]));
+        return Fragment::go(Back::of($request, $this->generateUrl(self::RECORD, ['id' => $user->getId()])));
     }
 
     #[Route('/{id}/unrestrict', name: 'admin_user_unrestrict', requirements: ['id' => '\d+'], methods: ['POST'])]
-    public function unrestrict(User $user): Response
+    public function unrestrict(User $user, Request $request): Response
     {
         $user->unrestrict();
         $this->em->flush();
         $this->addFlash('success', t('admin.user.unrestricted'));
 
-        return $this->redirectToRoute(self::RECORD, ['id' => $user->getId()]);
+        return $this->back($request, $user);
+    }
+
+    private function back(Request $request, User $user): Response
+    {
+        return $this->redirect(Back::of($request, $this->generateUrl(self::RECORD, ['id' => $user->getId()])));
     }
 
     #[Route('/{id}/password', name: 'admin_user_password_form', requirements: ['id' => '\d+'], methods: ['GET'])]
@@ -362,7 +373,7 @@ final class UserController extends AbstractController
             $user->setPassword($hasher->hashPassword($user, $password));
         }
 
-        $was = $user->getStatus();
+        $status = $user->getStatus();
 
         $user->setComment($input->getString('comment'))
             ->setName($input->getString('last_name'), $input->getString('first_name'), $input->getString('middle_name'))
@@ -370,7 +381,7 @@ final class UserController extends AbstractController
             ->setEmail($contacts[ContactKind::Email->value]);
 
         if ($user !== $this->getUser()) {
-            $user->setStatus($input->getEnum('status', Status::class, Status::Active));
+            $status = $input->getEnum('status', Status::class, Status::Active);
 
             if ($this->roles->chosen()) {
                 $user->setRole($input->getEnum('role', Role::class, Role::User));
@@ -380,10 +391,7 @@ final class UserController extends AbstractController
         }
 
         $this->em->persist($user);
-
-        if ($was !== $user->getStatus()) {
-            Status::Archived === $user->getStatus() ? $this->removal->archive($user) : $this->removal->changed($user);
-        }
+        $this->removal->serve($user, $status);
 
         return null;
     }

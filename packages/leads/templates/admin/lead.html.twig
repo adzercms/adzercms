@@ -16,15 +16,9 @@
     {% endif %}
     <a class="button secondary" href="{{ path('admin_leads') }}">{{ 'core.action.to_list'|trans }}</a>
     {% if lead.paymentIds is empty %}
-        <details class="menu">
-            <summary class="button secondary">{{ 'core.action.more'|trans }}</summary>
-            <nav>
-                <form method="post" action="{{ path('admin_lead_drop', {id: lead.id}) }}"
-                      data-confirm="{{ 'leads.lead.drop_confirm'|trans({number: lead.id}) }}">
-                    {{ csrf_field() }}<button type="submit">{{ 'leads.lead.drop'|trans }}</button>
-                </form>
-            </nav>
-        </details>
+        {% include '@Theme/_menu.html.twig' with {id: 'lead-menu', label: 'core.action.more', groups: [[
+            {route: 'admin_lead_drop', params: {id: lead.id}, post: true, back: false, danger: true, label: 'leads.lead.drop', confirm: t('leads.lead.drop_confirm', {number: lead.id})},
+        ]]} only %}
     {% endif %}
 {% endblock %}
 

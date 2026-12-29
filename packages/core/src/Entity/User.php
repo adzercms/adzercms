@@ -349,6 +349,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
         return $this;
     }
 
+    // ACMS-CORE-0086
+    public function isEnterable(): bool
+    {
+        return Role::Admin !== $this->role && Status::Active === $this->status;
+    }
+
     public function isDeleted(): bool
     {
         return null !== $this->deletedAt;

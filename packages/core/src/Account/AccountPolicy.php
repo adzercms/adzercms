@@ -19,7 +19,8 @@ interface AccountPolicy
 
     public function deletionRefusal(User $user): ?Refusal;
 
-    public function removalRefusal(User $user): ?Refusal;
+    /** @return array<int, Refusal> by the id of the user */
+    public function removalRefusals(User ...$users): array;
 
     public function archived(User $user): void;
 

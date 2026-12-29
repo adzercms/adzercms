@@ -3,8 +3,9 @@
         <a class="button" href="{{ action.href }}"{% if action.external|default(false) %} target="_blank" rel="noopener"{% endif %}>{{ action.label|trans }}</a>
     {% elseif action.post|default(false) %}
         <form method="post" action="{{ path(action.route, action.params) }}">
-            {{ csrf_field() }}
-            <button type="submit"{% if action.confirm|default(null) %} data-confirm="{{ action.confirm|trans }}"{% endif %}>{{ action.label|trans }}</button>
+            {{ csrf_field() }}{% if action.back ?? true %}{{ back_field() }}{% endif %}
+            {% for name, value in action.hidden|default({}) %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+            <button type="submit"{% if action.danger|default(false) %} class="danger"{% endif %}{% if action.confirm|default(null) %} data-confirm="{{ action.confirm|trans }}"{% endif %}>{{ action.label|trans }}</button>
         </form>
     {% else %}
         <button type="button" hx-get="{{ path(action.route, action.params) }}" hx-target="#record">{{ action.label|trans }}</button>

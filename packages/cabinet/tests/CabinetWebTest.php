@@ -255,7 +255,7 @@ final class CabinetWebTest extends SchemaTestCase
         $this->client->submit($form()->selectButton(self::phrase('cabinet.avatar.drop'))->form());
         self::assertNull($this->reread($user)->getAvatar());
         self::assertNull($avatars->path($second));
-        self::assertSame('U', trim($this->client->followRedirect()->filter('.account > summary > .avatar')->text()), 'without a photo the avatar is the first letter of the login');
+        self::assertSame('U', trim($this->client->followRedirect()->filter('.account > .avatar')->text()), 'without a photo the avatar is the first letter of the login');
     }
 
     #[Group('ACMS-UI-0104')]

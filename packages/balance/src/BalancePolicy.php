@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace AdzerCMS\Balance;
 
 use AdzerCMS\Balance\Controller\Cabinet\BalanceController;
-use AdzerCMS\Balance\Repository\LedgerEntryRepository;
+use AdzerCMS\Balance\Entity\LedgerEntry;
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Account\AccountPolicy;
 use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Repository\UserRepository;
 use AdzerCMS\Core\Ui\Money;
 use AdzerCMS\Payments\Entity\Payment;
 use Doctrine\ORM\EntityManagerInterface;
@@ -20,7 +21,7 @@ final readonly class BalancePolicy implements AccountPolicy
     public function __construct(
         private EntityManagerInterface $em,
         private BalanceAccounts $accounts,
-        private LedgerEntryRepository $entries,
+        private UserRepository $users,
     ) {
     }
 
@@ -49,9 +50,9 @@ final readonly class BalancePolicy implements AccountPolicy
         };
     }
 
-    public function removalRefusal(User $user): ?Refusal
+    public function removalRefusals(User ...$users): array
     {
-        return null === $this->entries->findOneBy(['user' => $user]) ? null : new Refusal(t('balance.refusal.archive_only'));
+        return array_fill_keys($this->users->referred(LedgerEntry::class, ...$users), new Refusal(t('balance.refusal.archive_only')));
     }
 
     public function archived(User $user): void
