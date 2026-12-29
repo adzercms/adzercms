@@ -41,10 +41,10 @@ final class OrganizationRows
             $operator ? Column::of('facsimile', t('organizations.column.facsimile'),
                 'CASE WHEN o.signature IS NULL THEN 0 ELSE 1 END', 'CASE WHEN o.stamp IS NULL THEN 0 ELSE 1 END')->aside() : null,
             Column::of(self::STATE, t('core.column.status'), 'o.active'),
-        ])), $everyone ? 'name' : self::STATE, t('organizations.empty'), $everyone, filters: [
+        ])), $everyone ? 'name' : self::STATE, t('organizations.empty'), $everyone, filters: $operator ? [] : [
             Filter::search(),
             Filter::cases(self::STATE, t('core.column.status'), Activity::cases())->on('o.active'),
-        ], sticky: $sticky);
+        ], sticky: $sticky, id: $operator ? Organizations::OPERATOR : Table::ROWS);
 
         $builder = $this->organizations->searchQuery($owner, $everyone, $table->term());
         $table->apply($builder);

@@ -75,7 +75,7 @@ test('[ACMS-US-0007] the owner fills in the requisites', async ({ page }) => {
     await opened(page, sample.site);
     await installed(page, 'invoices');
 
-    await page.goto('/admin/settings/modules/organizations', { waitUntil: 'networkidle' });
+    await page.goto('/admin/organizations', { waitUntil: 'networkidle' });
     const dialog = await added(page, {
         inn: '7701234567', kpp: '770101001', ogrn: '1027700000001', name: sample.own, address: sample.address, director: sample.director, director_post: sample.post, accountant: sample.director,
         bank_bik: '044525974', bank_name: sample.bank, bank_account: account, bank_correspondent: '30101810145250000974',

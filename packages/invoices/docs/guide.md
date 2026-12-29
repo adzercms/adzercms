@@ -12,7 +12,7 @@ The installation starts within a minute, the "Operations" tab shows its progress
 
 ## Fill in your details
 
-1. Open "Settings", choose "Organizations" and press "+ Organization".
+1. Open the "Organizations" section and press "+ Organization".
 2. Enter the details of your company and press "Create organization". The BIK, the bank and both accounts go to the invoice: without them the customer can't pay it.
 3. Press the row of the organization and upload images of your signature and stamp, a PNG with a transparent background is best. The site puts them in the documents. Without them the place for the signature stays empty, and you sign the printed document.
 

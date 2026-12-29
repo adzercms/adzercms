@@ -61,6 +61,12 @@
         <target>No organizations</target>
       </segment>
     </unit>
+    <unit id="organizations.everyone">
+      <segment>
+        <source>organizations.everyone</source>
+        <target>Organizations of users</target>
+      </segment>
+    </unit>
     <unit id="organizations.facsimile.drop">
       <segment>
         <source>organizations.facsimile.drop</source>
@@ -256,7 +262,7 @@
     <unit id="organizations.own">
       <segment>
         <source>organizations.own</source>
-        <target>Own details</target>
+        <target>Own organizations</target>
       </segment>
     </unit>
     <unit id="organizations.refusal.account">

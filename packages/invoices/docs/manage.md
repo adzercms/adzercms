@@ -51,7 +51,7 @@ A paid invoice can't be cancelled.
 
 ## Change the details
 
-- Your bank details have changed: open "Settings", choose "Organizations", press the row and correct the fields. Only new invoices get the new details, the issued ones keep the old
+- Your bank details have changed: open "Organizations", press the row of your company and correct the fields. Only new invoices get the new details, the issued ones keep the old
 - You issue invoices from two companies: add both. The invoice window then asks for the payee
 - The customer has changed the company: add the new one on the "Organizations" tab and uncheck "Active" in the old one. A company with invoices can't be deleted
 - The customer's company has no stamp: check "No seal" in its details, and the place for the stamp leaves the act

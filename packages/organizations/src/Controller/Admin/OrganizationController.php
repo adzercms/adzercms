@@ -6,6 +6,7 @@ namespace AdzerCMS\Organizations\Controller\Admin;
 
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Organizations\OrganizationRows;
+use AdzerCMS\Organizations\Organizations;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,12 +24,9 @@ final class OrganizationController extends AbstractController
     #[Route('/organizations', name: 'admin_organizations', methods: ['GET'])]
     public function index(Request $request): Response
     {
-        $context = $this->rows->listing($request, 'admin_organizations', OrganizationRows::EVERYONE);
-
-        if ($request->headers->has('HX-Request')) {
-            return $this->render(OrganizationRows::TEMPLATE, $context);
-        }
-
-        return $this->render('@Organizations/admin/organizations.html.twig', $context);
+        return $this->render($request->headers->has('HX-Request') ? '@Organizations/admin/_sections.html.twig' : '@Organizations/admin/organizations.html.twig', [
+            'own' => $this->rows->listing($request, 'admin_organizations', Organizations::OPERATOR) + ['actions' => [Organizations::adding(Organizations::OPERATOR)]],
+            'everyone' => $this->rows->listing($request, 'admin_organizations', OrganizationRows::EVERYONE),
+        ]);
     }
 }

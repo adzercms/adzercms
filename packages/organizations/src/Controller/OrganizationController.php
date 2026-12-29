@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace AdzerCMS\Organizations\Controller;
 
 use AdzerCMS\Contracts\Refusal;
-use AdzerCMS\Contracts\Ui\AdminEntry;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Repository\UserRepository;
 use AdzerCMS\Core\Ui\Back;
-use AdzerCMS\Core\Ui\Entries;
 use AdzerCMS\Core\Ui\Fragment;
 use AdzerCMS\Core\Ui\GuardedSave;
 use AdzerCMS\Core\Ui\Intent;
@@ -18,7 +16,6 @@ use AdzerCMS\Core\Ui\Stored;
 use AdzerCMS\Organizations\Directory;
 use AdzerCMS\Organizations\Entity\Organization;
 use AdzerCMS\Organizations\Entity\Requisites;
-use AdzerCMS\Organizations\OperatorRequisites;
 use AdzerCMS\Organizations\OrganizationLink;
 use AdzerCMS\Organizations\Organizations;
 use AdzerCMS\Organizations\Repository\OrganizationRepository;
@@ -47,7 +44,6 @@ final class OrganizationController extends AbstractController
         private readonly OrganizationRepository $parties,
         private readonly UserRepository $users,
         private readonly Directory $directory,
-        private readonly Entries $entries,
         private readonly Intent $intent,
         private readonly GuardedSave $saves,
         #[AutowireIterator(OrganizationLink::class)]
@@ -219,10 +215,6 @@ final class OrganizationController extends AbstractController
 
     private function listing(string $scope): string
     {
-        return match ($scope) {
-            Organizations::OPERATOR => $this->entries->url(AdminEntry::ModuleSettings, ['key' => OperatorRequisites::key()]) ?? $this->generateUrl('admin_organizations'),
-            Organizations::MINE => $this->generateUrl('cabinet_organizations'),
-            default => $this->generateUrl('admin_organizations'),
-        };
+        return $this->generateUrl(Organizations::MINE === $scope ? 'cabinet_organizations' : 'admin_organizations');
     }
 }

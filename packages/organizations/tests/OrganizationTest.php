@@ -37,7 +37,7 @@ final class OrganizationTest extends SchemaTestCase
     ];
     private const CONTACTS = ['phone' => '8 (800) 555-35-35', 'email' => 'Info@Operator.test', 'site' => 'https://operator.test'];
     private const SAVED_CONTACTS = ['phone' => '78005553535', 'email' => 'info@operator.test', 'site' => 'https://operator.test'];
-    private const OPERATOR = '/admin/settings/modules/organizations';
+    private const OPERATOR = '/admin/organizations';
 
     private User $user;
     private User $admin;
@@ -208,9 +208,9 @@ final class OrganizationTest extends SchemaTestCase
         self::assertCount(0, $this->client->request('GET', '/organizations?state='.Activity::Disabled->value)->filter('tbody tr'), 'the state filter narrows own organizations');
 
         $this->client->loginUser($this->admin);
-        $instance = $this->client->request('GET', self::OPERATOR);
-        self::assertCount(1, $instance->filter(\sprintf('.subnav-page form [name="value[%s]"]', SiteOperator::PHONE_MASKED)), 'the module page carries its fields next to the block');
-        self::assertSame(self::OPERATOR, $instance->filter('.subnav-item.active')->attr('href'), 'a module with a block of its page goes in the settings menu');
+        $settings = $this->client->request('GET', '/admin/settings/modules/organizations');
+        self::assertSame([1, 0], [$settings->filter(\sprintf('.subnav-page form [name="value[%s]"]', SiteOperator::PHONE_MASKED))->count(), $settings->filter('tbody tr')->count()], 'the page of the module has its fields only');
+        $instance = $this->client->request('GET', self::OPERATOR)->filter('#operator');
         self::assertSame([\sprintf('/organizations/operator/%d', $operator->getId())], $instance->filter('tbody tr')->each(static fn (Crawler $row): string => (string) $row->attr('data-href')));
         self::assertStringContainsString('40702810000000000009', self::cell($instance, 'Operator LLC', self::phrase('organizations.column.bank'))->text(), 'the instance lists its bank with the account');
         self::assertCount(1, $instance->filter('[hx-get="/organizations/operator/new"]'));
@@ -223,8 +223,8 @@ final class OrganizationTest extends SchemaTestCase
         $this->organization(null, 'Signed LLC', '7701234568')->setSignature('signature.png');
         $this->em->flush();
         $this->client->loginUser($this->admin);
-        $names = fn (string $order): array => $this->client->request('GET', self::OPERATOR.'?sort=facsimile&order='.$order)
-            ->filter('tbody tr strong')->each(static fn (Crawler $name): string => $name->text());
+        $names = fn (string $order): array => $this->client->request('GET', self::OPERATOR.'?operator_sort=facsimile&operator_order='.$order)
+            ->filter('#operator tbody tr strong')->each(static fn (Crawler $name): string => $name->text());
 
         self::assertSame(['Bare LLC', 'Signed LLC'], $names('asc'), 'the facsimile column sorts by the marks present');
         self::assertSame(['Signed LLC', 'Bare LLC'], $names('desc'));
@@ -241,7 +241,7 @@ final class OrganizationTest extends SchemaTestCase
         $this->em->flush();
         $this->client->loginUser($this->admin);
 
-        $rows = static fn (Crawler $page): array => $page->filter('tbody tr')->each(static fn (Crawler $row): string => $row->text());
+        $rows = static fn (Crawler $page): array => $page->filter('#rows tbody tr')->each(static fn (Crawler $row): string => $row->text());
         $all = $rows($this->fragment('/admin/organizations'));
 
         self::assertCount(2, $all, 'the organization of the instance is not in the listing of users');
@@ -281,7 +281,7 @@ final class OrganizationTest extends SchemaTestCase
 
         $this->post($page.'/drop');
 
-        self::assertResponseRedirects(self::OPERATOR, null, 'the removal returns to the page of the own details');
+        self::assertResponseRedirects(self::OPERATOR, null, 'the removal returns to the own organizations');
         self::assertSame(self::phrase('organizations.flash.dropped'), self::toast($this->client->followRedirect(), 'success'));
         self::assertNull(self::service(OrganizationRepository::class)->find($id));
         self::assertFileDoesNotExist($stamp, 'the facsimile leaves with its organization');
