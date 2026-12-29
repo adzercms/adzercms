@@ -7,7 +7,6 @@ namespace AdzerCMS\Invoices;
 use AdzerCMS\Contracts\Ui\AdminEntry;
 use AdzerCMS\Contracts\Ui\Area;
 use AdzerCMS\Contracts\Ui\Menu;
-use AdzerCMS\Contracts\Ui\MenuGroup;
 use AdzerCMS\Contracts\Ui\MenuItem;
 use AdzerCMS\Contracts\Ui\Tab;
 use AdzerCMS\Contracts\Ui\Tabs;
@@ -37,19 +36,13 @@ final readonly class InvoiceItems implements Menu, Tabs
     public function items(Area $area): array
     {
         if (Area::Admin === $area) {
-            return [new MenuItem('admin_invoices', t('invoices.menu.invoices'), 400, ['admin_invoice', 'admin_bank', 'admin_inflow'], MenuGroup::Money)];
+            return [new MenuItem('admin_invoices', t('invoices.menu.invoices'), 410, ['admin_invoice', 'admin_bank', 'admin_inflow'])];
         }
 
-        if (!$this->invoices->ready()) {
-            return [];
-        }
-
-        $record = t('core.menu.record');
-
-        return [
-            new MenuItem('cabinet_organizations', t('invoices.menu.organizations'), 830, ['organization_'], $record),
-            new MenuItem('cabinet_invoices', t('invoices.menu.invoices'), 840, ['cabinet_invoice', 'invoice_'], $record),
-        ];
+        return $this->invoices->ready() ? [
+            new MenuItem('cabinet_organizations', t('invoices.menu.organizations'), 830, ['organization_']),
+            new MenuItem('cabinet_invoices', t('invoices.menu.invoices'), 840, ['cabinet_invoice', 'invoice_']),
+        ] : [];
     }
 
     public function page(): string

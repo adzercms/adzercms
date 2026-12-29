@@ -12,7 +12,6 @@ interface Fragment
     public const SITE_HERO = 'site.hero';
     public const CABINET_LANDING = 'cabinet.landing';
     public const CABINET_HOME = 'cabinet.home';
-    public const CABINET_HOME_ACTIONS = 'cabinet.home.actions';
     public const CABINET_PROFILE = 'cabinet.profile';
     public const CABINET_REGISTER = 'cabinet.register';
     public const ADMIN_DASHBOARD = 'admin.dashboard';

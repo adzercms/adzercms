@@ -6,7 +6,7 @@
         <div class="fields">
             <label class="field-wide">{{ 'admin.user.restrict_term'|trans }}
                 <select name="term">
-                    {% for term in terms %}<option value="{{ term.value }}">{{ term.label|trans }}</option>{% endfor %}
+                    {% for term in terms %}<option value="{{ term.value }}"{{ loop.last ? ' selected' }}>{{ term.label|trans }}</option>{% endfor %}
                 </select>
                 <p class="hint">{{ 'admin.user.restrict_hint'|trans }}</p>
             </label>

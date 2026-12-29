@@ -6,7 +6,6 @@ namespace AdzerCMS\Core\Tests\Ui;
 
 use AdzerCMS\Contracts\Ui\Area;
 use AdzerCMS\Contracts\Ui\Menu;
-use AdzerCMS\Contracts\Ui\MenuGroup;
 use AdzerCMS\Contracts\Ui\MenuItem;
 use AdzerCMS\Core\Module\Bundles;
 use AdzerCMS\Core\Ui\Menus;
@@ -56,31 +55,37 @@ final class MenusTest extends TestCase
 
     #[Group('ACMS-UI-0253')]
     #[Group('ACMS-UI-0254')]
-    public function testGroupsGoInTheirOrderAndTheCurrentOneWithTheOpenedAreOpen(): void
+    #[Group('ACMS-CORE-1103')]
+    public function testItemsGoToTheGroupOfTheirAreaUnderTheGroupsOfServices(): void
     {
         $menu = new class implements Menu {
             public function items(Area $area): array
             {
-                return [
-                    new MenuItem('admin_settings', t('settings'), 10, group: MenuGroup::System),
-                    new MenuItem('admin_nodes', t('nodes'), 20, group: MenuGroup::Servers, count: 2),
-                    new MenuItem('admin_domains', t('domains'), 40, group: MenuGroup::Services, count: 1),
-                    new MenuItem('admin_services', t('services'), 30, group: MenuGroup::Services, count: 2),
-                    new MenuItem('admin_dashboard', t('dashboard'), 50),
+                return Area::Admin === $area ? [
+                    new MenuItem('admin_nodes', t('nodes'), 500, count: 2),
+                    new MenuItem('admin_dashboard', t('dashboard'), 0),
+                    new MenuItem('admin_domains', t('domains'), 220, count: 1),
+                ] : [
+                    new MenuItem('cabinet_account', t('home'), 0),
+                    new MenuItem('cabinet_sites', t('sites'), 35, group: t('hosting'), count: 1),
+                    new MenuItem('cabinet_backups', t('backups'), 70, group: t('hosting')),
+                    new MenuItem('cabinet_mirrors', t('mirrors'), 80, group: t('mirror')),
                 ];
             }
         };
         $requests = new RequestStack();
-        $requests->push(new Request(attributes: ['_route' => 'admin_domains'], cookies: [Menus::COOKIE => 'system|core.menu.record']));
-
-        self::assertSame([
-            ['admin', false, 0, ['admin_dashboard']],
-            ['services', true, 3, ['admin_services', 'admin_domains']],
-            ['servers', false, 2, ['admin_nodes']],
-            ['system', true, 0, ['admin_settings']],
-        ], array_map(
+        $requests->push(new Request(attributes: ['_route' => 'cabinet_sites'], cookies: [Menus::COOKIE => 'mirror|core.menu.admin']));
+        $menus = new Menus([$menu], $requests, new Bundles([]));
+        $groups = static fn (Area $area): array => array_map(
             static fn (array $group): array => [$group['key'], $group['open'], $group['count'], array_map(static fn (array $entry): string => $entry['item']->route, $group['items'])],
-            (new Menus([$menu], $requests, new Bundles([])))->of(Area::Admin->value),
-        ));
+            $menus->of($area->value),
+        );
+
+        self::assertSame([['core.menu.admin', true, 3, ['admin_dashboard', 'admin_domains', 'admin_nodes']]], $groups(Area::Admin));
+        self::assertSame([
+            ['hosting', true, 1, ['cabinet_sites', 'cabinet_backups']],
+            ['mirror', true, 0, ['cabinet_mirrors']],
+            ['core.menu.record', false, 0, ['cabinet_account']],
+        ], $groups(Area::Cabinet));
     }
 }

@@ -9,46 +9,41 @@
 
 {% block submenu %}{% endblock %}
 
-{% macro items(area, title, class, submenu) %}
+{% macro items(area, class, submenu) %}
     {% set groups = menu(area) %}
     {% set sole = groups|length == 1 and not is_granted('ROLE_ADMIN') %}
     {% for group in groups %}
-        {% set label = group.group ?? title %}
-        {% set tag = label ? 'details' : 'div' %}
-        <{{ tag }} class="nav-section {{ class }}{{ group.items|filter(entry => entry.active) ? ' nav-section-current' }}"{% if label %} data-group="{{ group.key }}"{{ group.open or sole ? ' open' }}{% endif %}>
-            {% if label %}
-                <summary>
-                    <span class="nav-section-title">{{ label|trans }}</span>
-                    <span class="nav-section-count" id="live-group-{{ area }}-{{ group.key|replace({'.': '-'}) }}" data-live>{% if group.count %}<span class="badge badge-warning">{{ group.count }}</span>{% endif %}</span>
-                </summary>
-            {% endif %}
+        <details class="nav-section {{ class }}{{ group.items|filter(entry => entry.active) ? ' nav-section-current' }}" data-group="{{ group.key }}"{{ group.open or sole ? ' open' }}>
+            <summary>
+                <span class="nav-section-title">{{ group.group|trans }}</span>
+                <span class="nav-section-count" id="live-group-{{ area }}-{{ group.key|replace({'.': '-'}) }}" data-live>{% if group.count %}<span class="badge badge-warning">{{ group.count }}</span>{% endif %}</span>
+            </summary>
             {% for entry in group.items %}
                 {% set item = entry.item %}
                 {% if item.dialog %}
                     <button type="button" class="nav-item" data-record="{{ path(item.route) }}">{{ item.label|trans }}</button>
                 {% else %}
                     <a class="nav-item {{ entry.active ? 'active' }}" href="{{ path(item.route) }}"
-                       {% if item.count is not null %}id="live-menu-{{ area }}-{{ item.route }}" data-live{% endif %}>
-                        {{ item.label|trans }}{% if item.count %} <span class="badge badge-warning">{{ item.count }}</span>{% endif %}
+                       {% if item.count is not null or item.value is not null %}id="live-menu-{{ area }}-{{ item.route }}" data-live{% endif %}>
+                        {{ item.label|trans }}{% if item.value is not null %} <span class="nav-item-value">{{ item.value }}</span>{% endif %}{% if item.count %} <span class="badge badge-warning">{{ item.count }}</span>{% endif %}
                     </a>
                     {% if entry.active and submenu is not empty %}<div class="nav-submenu">{{ submenu }}</div>{% endif %}
                 {% endif %}
             {% endfor %}
-        </{{ tag }}>
+        </details>
     {% endfor %}
 {% endmacro %}
 
 {% block nav %}
     {% set submenu %}{{ block('submenu') }}{% endset %}
-    {% set sections = is_granted('ROLE_ADMIN') ? menu('admin')|filter(group => group.group) : [] %}
-    {% if sections|length + menu('cabinet')|length > 1 %}
+    {% if (is_granted('ROLE_ADMIN') ? menu('admin')|length : 0) + menu('cabinet')|length > 1 %}
         <button type="button" class="nav-fold" data-fold="close">{{ 'theme.groups.close'|trans }}</button>
         <button type="button" class="nav-fold" data-fold="open">{{ 'theme.groups.open'|trans }}</button>
     {% endif %}
     {% if is_granted('ROLE_ADMIN') %}
-        {{ _self.items('admin', null, 'nav-section-admin', submenu) }}
+        {{ _self.items('admin', 'nav-section-admin', submenu) }}
     {% endif %}
-    {{ _self.items('cabinet', 'theme.main', '', submenu) }}
+    {{ _self.items('cabinet', '', submenu) }}
 {% endblock %}
 
 {% block body %}

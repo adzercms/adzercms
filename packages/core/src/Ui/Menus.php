@@ -6,7 +6,6 @@ namespace AdzerCMS\Core\Ui;
 
 use AdzerCMS\Contracts\Ui\Area;
 use AdzerCMS\Contracts\Ui\Menu;
-use AdzerCMS\Contracts\Ui\MenuGroup;
 use AdzerCMS\Contracts\Ui\MenuItem;
 use AdzerCMS\Core\Module\Bundles;
 use AdzerCMS\Core\Module\Registry;
@@ -17,7 +16,9 @@ use Symfony\Contracts\Service\ResetInterface;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Attribute\AsTwigFunction;
 
-/** @phpstan-type Group array{group: ?TranslatableInterface, key: string, open: bool, count: int, items: list<array{item: MenuItem, active: bool, module: ?string}>} */
+use function Symfony\Component\Translation\t;
+
+/** @phpstan-type Group array{group: TranslatableInterface, key: string, open: bool, count: int, items: list<array{item: MenuItem, active: bool, module: ?string}>} */
 final class Menus implements ResetInterface
 {
     // ACMS-UI-0254
@@ -74,30 +75,32 @@ final class Menus implements ResetInterface
                 $modules[spl_object_id($item)] = null === $bundle ? null : Registry::lowerKey($bundle);
             }
         }
-        $order = static fn (MenuItem $item): array => [MenuGroup::order($item->group), $item->weight];
+        // ACMS-UI-0253
+        $order = static fn (MenuItem $item): array => [null === $item->group, $item->weight];
         usort($items, static fn (MenuItem $left, MenuItem $right): int => $order($left) <=> $order($right));
 
+        $own = match ($area) {
+            Area::Admin => t('core.menu.admin'),
+            Area::Cabinet => t('core.menu.record'),
+        };
         $current = self::current($items, $route);
         $opened = explode(self::SEPARATOR, (string) $this->requests->getMainRequest()?->cookies->getString(self::COOKIE));
         $labels = [];
         $entries = [];
         foreach ($items as $item) {
             $entry = ['item' => $item, 'active' => $item === $current, 'module' => $modules[spl_object_id($item)]];
-            $index = array_search($item->group, $labels, false);
+            $group = $item->group ?? $own;
+            $index = array_search($group, $labels, false);
             if (false === $index) {
-                $labels[] = $item->group;
+                $labels[] = $group;
                 $entries[] = [$entry];
             } else {
                 $entries[$index][] = $entry;
             }
         }
 
-        return array_map(static function (?TranslatableInterface $group, array $items) use ($area, $opened): array {
-            $key = match (true) {
-                $group instanceof MenuGroup => $group->value,
-                $group instanceof TranslatableMessage => $group->getMessage(),
-                default => $area->value,
-            };
+        return array_map(static function (TranslatableInterface $group, array $items) use ($area, $opened): array {
+            $key = $group instanceof TranslatableMessage ? $group->getMessage() : $area->value;
 
             return [
                 'group' => $group,

@@ -31,7 +31,8 @@ final class NoticesTest extends SchemaTestCase
 
         $page = $this->client->request('GET', self::LIST);
         self::assertResponseIsSuccessful();
-        self::assertSame(['2', '2', '2'], $this->counts($page));
+        self::assertSame(['2', '2'], $this->counts($page));
+        self::assertCount(0, $page->filter('.sidebar-nav a[href="'.self::LIST.'"]'), 'the notices are opened from the menu of the avatar');
         self::assertSame([$second->getTitle(), $first->getTitle()], $page->filter('#rows tbody a strong')->each(static fn (Crawler $title): string => $title->text()), 'the latest goes first, the unread are marked');
 
         $window = $this->fragment($this->address($first));
@@ -41,7 +42,7 @@ final class NoticesTest extends SchemaTestCase
 
         $answer = $this->post((string) $form->attr('hx-post'));
         self::assertResponseIsSuccessful();
-        self::assertSame(['1', '1', '1'], $this->counts($answer), 'the answer brings the counts of the page');
+        self::assertSame(['1', '1'], $this->counts($answer), 'the answer brings the counts of the page');
         self::assertCount(1, $answer->filter('#rows tbody tr'), 'the read one leaves the unread');
         self::assertCount(0, $this->fragment($this->address($first))->filter('form[hx-post]'), 'a read notice is not read again');
 
@@ -60,7 +61,7 @@ final class NoticesTest extends SchemaTestCase
         $this->client->submit($this->client->request('GET', self::LIST)->filter('#live-notices-read')->form());
         $page = $this->client->followRedirect();
 
-        self::assertSame(['0', '', ''], $this->counts($page));
+        self::assertSame(['0', ''], $this->counts($page));
         self::assertNotNull($page->filter('#live-notices-read')->attr('hidden'));
         self::assertCount(2, $page->filter('#rows tbody tr'), 'the read ones stay among all');
         self::assertSame(2, self::service(CabinetNoticeRepository::class)->count(['user' => $other, 'readAt' => null]), 'the notices of another user stay unread');
@@ -100,7 +101,6 @@ final class NoticesTest extends SchemaTestCase
         return array_map(static fn (string $place): string => $page->filter($place)->count() > 0 ? $page->filter($place)->text() : '', [
             '#live-notices',
             '#live-notices-menu .badge',
-            '#live-menu-cabinet-cabinet_notices .badge',
         ]);
     }
 

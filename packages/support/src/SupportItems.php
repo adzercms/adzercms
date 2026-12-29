@@ -6,7 +6,6 @@ namespace AdzerCMS\Support;
 
 use AdzerCMS\Contracts\Ui\Area;
 use AdzerCMS\Contracts\Ui\Menu;
-use AdzerCMS\Contracts\Ui\MenuGroup;
 use AdzerCMS\Contracts\Ui\MenuItem;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Support\Controller\Admin\KnowledgeController;
@@ -18,7 +17,7 @@ use function Symfony\Component\Translation\t;
 
 final readonly class SupportItems implements Menu
 {
-    private const KNOWLEDGE = 560;
+    private const KNOWLEDGE = 610;
 
     public function __construct(
         private Tickets $tickets,
@@ -36,16 +35,14 @@ final readonly class SupportItems implements Menu
 
         if (Area::Admin === $area) {
             return [
-                new MenuItem('support_tickets', t('support.menu.tickets'), 300, ['support_'], MenuGroup::Clients, count: $this->tickets->waiting(null)),
-                new MenuItem(KnowledgeController::LIST, t('support.knowledge.menu'), self::KNOWLEDGE, [KnowledgeController::LIST], MenuGroup::Site),
+                new MenuItem('support_tickets', t('support.menu.tickets'), 140, ['support_'], count: $this->tickets->waiting(null)),
+                new MenuItem(KnowledgeController::LIST, t('support.knowledge.menu'), self::KNOWLEDGE, [KnowledgeController::LIST]),
             ];
         }
 
-        $record = t('core.menu.record');
-
         return [
-            new MenuItem('support_tickets', t('support.menu.tickets'), 860, ['support_'], $record, $this->tickets->waiting($user), icon: 'chat'),
-            ...$this->help->enabled() ? [new MenuItem(HelpController::WINDOW, t('support.menu.help'), 870, [], $record, dialog: true)] : [],
+            new MenuItem('support_tickets', t('support.menu.tickets'), 860, ['support_'], count: $this->tickets->waiting($user), icon: 'chat'),
+            ...$this->help->enabled() ? [new MenuItem(HelpController::WINDOW, t('support.menu.help'), 870, dialog: true)] : [],
         ];
     }
 }

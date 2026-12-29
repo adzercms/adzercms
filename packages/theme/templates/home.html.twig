@@ -1,0 +1,9 @@
+{% extends '@Theme/panel.html.twig' %}
+
+{% block page %}
+{% for part in fragments('cabinet.landing', app.user.id)|merge(fragments('cabinet.home', app.user.id)) %}{% include part.template with part.context only %}{% endfor %}
+{% set strip = home_tabs(tab, tabs|default(null)) %}
+{% if strip|length > 1 %}{% include '@Theme/_tabs.html.twig' with {tabs: strip} only %}{% endif %}
+
+{% block pane %}{% endblock %}
+{% endblock %}

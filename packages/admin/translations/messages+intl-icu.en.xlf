@@ -547,6 +547,12 @@
         <target>Archive</target>
       </segment>
     </unit>
+    <unit id="admin.user.archive_confirm">
+      <segment>
+        <source>admin.user.archive_confirm</source>
+        <target>Archive {login}?</target>
+      </segment>
+    </unit>
     <unit id="admin.user.archived">
       <segment>
         <source>admin.user.archived</source>
@@ -569,12 +575,6 @@
       <segment>
         <source>admin.user.deleted</source>
         <target>Deleted by the user</target>
-      </segment>
-    </unit>
-    <unit id="admin.user.drop">
-      <segment>
-        <source>admin.user.drop</source>
-        <target>Delete user</target>
       </segment>
     </unit>
     <unit id="admin.user.drop_confirm">
@@ -736,13 +736,13 @@
     <unit id="admin.user.restrict">
       <segment>
         <source>admin.user.restrict</source>
-        <target>Restrict activity</target>
+        <target>Spammer</target>
       </segment>
     </unit>
     <unit id="admin.user.restrict_hint">
       <segment>
         <source>admin.user.restrict_hint</source>
-        <target>The user will not be able to send tickets, requests, reviews and questions. Signing in and buying stay as they are</target>
+        <target>Tickets, requests, reviews and questions of the user are not accepted</target>
       </segment>
     </unit>
     <unit id="admin.user.restrict_term">
@@ -754,7 +754,7 @@
     <unit id="admin.user.restricted">
       <segment>
         <source>admin.user.restricted</source>
-        <target>The activity is restricted</target>
+        <target>Marked as a spammer</target>
       </segment>
     </unit>
     <unit id="admin.user.role">
@@ -772,31 +772,31 @@
     <unit id="admin.user.serve">
       <segment>
         <source>admin.user.serve</source>
-        <target>Resume service</target>
+        <target>Turn on</target>
       </segment>
     </unit>
     <unit id="admin.user.served">
       <segment>
         <source>admin.user.served</source>
-        <target>User #{id} is served again</target>
+        <target>User #{id} is on</target>
       </segment>
     </unit>
     <unit id="admin.user.stop">
       <segment>
         <source>admin.user.stop</source>
-        <target>Stop service</target>
+        <target>Turn off</target>
       </segment>
     </unit>
     <unit id="admin.user.stop_confirm">
       <segment>
         <source>admin.user.stop_confirm</source>
-        <target>Stop serving {login}?</target>
+        <target>Turn off {login}?</target>
       </segment>
     </unit>
     <unit id="admin.user.stopped">
       <segment>
         <source>admin.user.stopped</source>
-        <target>User #{id} is no longer served</target>
+        <target>User #{id} is off</target>
       </segment>
     </unit>
     <unit id="admin.user.switch">
@@ -820,13 +820,13 @@
     <unit id="admin.user.unrestrict">
       <segment>
         <source>admin.user.unrestrict</source>
-        <target>Lift the restriction</target>
+        <target>Not a spammer</target>
       </segment>
     </unit>
     <unit id="admin.user.unrestricted">
       <segment>
         <source>admin.user.unrestricted</source>
-        <target>The restriction is lifted</target>
+        <target>The spammer mark is removed</target>
       </segment>
     </unit>
     <unit id="admin.users.add">

@@ -21,7 +21,7 @@ interface Tabs
     /**
      * @param array<string, mixed> $sticky
      *
-     * @return array{template: string, context: array<string, mixed>}
+     * @return array{template: string, context: array<string, mixed>, actions?: list<array<string, mixed>>}
      */
     public function tab(string $key, ?int $subject, Request $request, array $sticky): array;
 }

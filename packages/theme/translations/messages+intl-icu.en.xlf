@@ -193,12 +193,6 @@
         <target>Log out</target>
       </segment>
     </unit>
-    <unit id="theme.main">
-      <segment>
-        <source>theme.main</source>
-        <target>Main</target>
-      </segment>
-    </unit>
     <unit id="theme.menu">
       <segment>
         <source>theme.menu</source>

@@ -5,7 +5,7 @@
         <a class="bottom-nav-item {{ entry.active ? 'active' }}" href="{{ path(item.route) }}"
            {% if item.count is not null %}id="live-bar-{{ item.route }}" data-live{% endif %}>
             {{ icons.glyph(item.icon) }}
-            <span>{{ (item.short ?? item.label)|trans }}</span>
+            <span>{{ item.label|trans }}</span>
             {% if item.count %}<span class="bottom-nav-badge">{{ item.count }}</span>{% endif %}
         </a>
     {% endfor %}

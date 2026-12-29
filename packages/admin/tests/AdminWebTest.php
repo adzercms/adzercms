@@ -144,8 +144,9 @@ final class AdminWebTest extends SchemaTestCase
         $user = $this->record('79990000010');
         $this->client->loginUser($this->admin);
         $page = '/admin/users/'.$user->getId();
-        self::assertCount(1, $this->arrive($page)->filter('[hx-get="'.$page.'/restrict"]'));
-        self::assertSame(['hour', 'day', 'three_days', 'week', 'month', 'endless'], $this->fragment($page.'/restrict')->filter('option')->extract(['value']));
+        $terms = $this->fragment($page.'/restrict');
+        self::assertSame(['hour', 'day', 'three_days', 'week', 'month', 'endless'], $terms->filter('option')->extract(['value']));
+        self::assertSame(['endless'], $terms->filter('option[selected]')->extract(['value']));
 
         $this->post($page.'/restrict', ['term' => 'day']);
         self::assertResponseHeaderSame('HX-Redirect', $page);
@@ -158,14 +159,11 @@ final class AdminWebTest extends SchemaTestCase
         self::assertNull($this->reread($user)->getRestriction(), 'the term is over');
 
         $this->post($page.'/restrict', ['term' => 'endless']);
-        $endless = $this->arrive($page);
-        self::assertStringContainsString(self::phrase('core.restriction.endless'), $endless->filter('h1')->text());
-        $this->client->submit($endless->filter('form[action="'.$page.'/unrestrict"]')->form());
-        self::assertResponseRedirects($page);
+        self::assertStringContainsString(self::phrase('core.restriction.endless'), $this->arrive($page)->filter('h1')->text());
+        $this->post($page.'/unrestrict');
         self::assertNull($this->reread($user)->getRestriction());
 
         $own = '/admin/users/'.$this->admin->getId();
-        self::assertCount(0, $this->arrive($own)->filter('[hx-get="'.$own.'/restrict"]'));
         $this->client->request('GET', $own.'/restrict');
         self::assertResponseStatusCodeSame(404);
     }
@@ -428,11 +426,13 @@ final class AdminWebTest extends SchemaTestCase
 
         $menu = fn (User $of): Crawler => $this->arrive('/admin/users')->filter('#user-menu-'.$of->getId());
         $labels = static fn (Crawler $menu): array => $menu->filter('a, button')->each(static fn (Crawler $item): string => trim($item->text()));
-        $phrases = static fn (string ...$keys): array => array_map(static fn (string $key): string => self::phrase('admin.user.'.$key), $keys);
+        $phrases = static fn (string ...$keys): array => array_map(self::phrase(...), $keys);
 
-        self::assertSame($phrases('switch', 'new_password', 'restrict', 'stop', 'drop'), $labels($menu($user)));
-        self::assertSame($phrases('switch', 'new_password', 'restrict', 'stop', 'archive'), $labels($menu($kept)), 'a record a module keeps goes to the archive instead of the removal');
-        self::assertSame($phrases('new_password'), $labels($menu($this->admin)), 'the own record is neither stopped nor removed');
+        self::assertSame($phrases('core.action.edit', 'admin.user.new_password', 'admin.user.stop', 'core.action.drop', 'admin.user.switch'), $labels($menu($user)));
+        self::assertSame($phrases('core.action.edit', 'admin.user.new_password', 'admin.user.stop', 'admin.user.archive', 'admin.user.switch'), $labels($menu($kept)),
+            'a record a module keeps goes to the archive instead of the removal');
+        self::assertCount(2, $menu($kept)->filter('form button[data-confirm]'), 'turning off and the archive ask first');
+        self::assertSame($phrases('core.action.edit', 'admin.user.new_password'), $labels($menu($this->admin)), 'the own record is neither stopped nor removed');
 
         foreach ([[$user, 'stop', Status::Stopped], [$user, 'serve', Status::Active], [$kept, 'archive', Status::Archived]] as [$of, $action, $status]) {
             $this->client->submit($menu($of)->selectButton(self::phrase('admin.user.'.$action))->form());

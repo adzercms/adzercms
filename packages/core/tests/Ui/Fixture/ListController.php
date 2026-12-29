@@ -40,14 +40,14 @@ final class ListController
     #[Route('/fixture/list', name: 'fixture_list', methods: ['GET'])]
     public function list(Request $request, Environment $twig): Response
     {
-        $table = Table::of($request, 'fixture_list', [Column::of('name', t('theme.main'), 'name')], 'name', t('theme.main'), filters: [Filter::search()], order: Order::of('fixture_list_order', 'position'));
+        $table = Table::of($request, 'fixture_list', [Column::of('name', t('core.menu.record'), 'name')], 'name', t('core.menu.record'), filters: [Filter::search()], order: Order::of('fixture_list_order', 'position'));
 
         return new Response($twig->createTemplate(self::PAGE)->render(['table' => $table, 'rows' => self::ROWS]));
     }
 
     private const PAGED = <<<'TWIG'
         {% extends '@Theme/panel.html.twig' %}
-        {% block title %}{{ 'theme.main'|trans }}{% endblock %}
+        {% block title %}{{ 'core.menu.record'|trans }}{% endblock %}
         {% block page %}
         {% embed '@Theme/_table.html.twig' %}
             {% block row %}<tr><td>{{ row.name }}</td></tr>{% endblock %}
@@ -58,7 +58,7 @@ final class ListController
     #[Route('/fixture/list/headed', name: 'fixture_list_headed', methods: ['GET'])]
     public function headed(Request $request, Environment $twig): Response
     {
-        return $this->creating($request, $twig, 'fixture_list_headed', self::HEADED, ['heading' => 'theme.main']);
+        return $this->creating($request, $twig, 'fixture_list_headed', self::HEADED, ['heading' => 'core.menu.record']);
     }
 
     #[Route('/fixture/list/paged', name: 'fixture_list_paged', methods: ['GET'])]
@@ -70,12 +70,12 @@ final class ListController
     /** @param array<string, mixed> $context */
     private function creating(Request $request, Environment $twig, string $route, string $template, array $context): Response
     {
-        $table = Table::of($request, $route, [Column::of('name', t('theme.main'), 'name')], 'name', t('theme.main'), filters: [Filter::search()]);
+        $table = Table::of($request, $route, [Column::of('name', t('core.menu.record'), 'name')], 'name', t('core.menu.record'), filters: [Filter::search()]);
 
         return new Response($twig->createTemplate($template)->render($context + [
             'table' => $table,
             'rows' => $request->query->has('none') ? [] : self::ROWS,
-            'actions' => [['href' => self::CREATE, 'label' => 'theme.main']],
+            'actions' => [['href' => self::CREATE, 'label' => 'core.menu.record']],
         ]));
     }
 

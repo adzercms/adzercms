@@ -21,6 +21,6 @@ final readonly class InvitesItem implements Menu
 
     public function items(Area $area): array
     {
-        return Area::Cabinet === $area && $this->program->open() ? [new MenuItem(InvitesController::PAGE, t('referrals.title'), self::WEIGHT, group: t('core.menu.record'))] : [];
+        return Area::Cabinet === $area && $this->program->open() ? [new MenuItem(InvitesController::PAGE, t('referrals.title'), self::WEIGHT)] : [];
     }
 }

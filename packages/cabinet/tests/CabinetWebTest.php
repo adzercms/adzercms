@@ -88,7 +88,7 @@ final class CabinetWebTest extends SchemaTestCase
 
     #[Group('ACMS-UI-0243')]
     #[Group('ACMS-US-0002')]
-    public function testCabinetOfALeadingModuleOpensWhereTheModuleSaysAndItsHomeGoesToTheRecordGroup(): void
+    public function testCabinetOfALeadingModuleOpensWhereTheModuleSays(): void
     {
         $threshold = self::service(Threshold::class);
         $threshold->leads = true;
@@ -106,10 +106,7 @@ final class CabinetWebTest extends SchemaTestCase
         $this->client->request('GET', '/cabinet/start');
         self::assertResponseRedirects(self::CONTACTS);
 
-        $page = $this->client->request('GET', '/profile');
-        self::assertSame('/cabinet/start', $page->filter('.header-logo')->attr('href'));
-        $group = $page->filter('.sidebar-nav .nav-section')->reduce(static fn (Crawler $section): bool => 1 === $section->filter('a[href="/cabinet"]')->count());
-        self::assertSame(self::phrase('core.menu.record'), $group->filter('.nav-section-title')->text());
+        self::assertSame('/cabinet/start', $this->client->request('GET', '/profile')->filter('.header-logo')->attr('href'));
     }
 
     #[Group('ACMS-UI-0126')]

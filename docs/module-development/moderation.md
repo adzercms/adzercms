@@ -490,7 +490,7 @@ public function items(Area $area): array
             new MenuItem(ReviewController::LIST, t('hours.review.list'), 352, count: $this->reviews->pending()),
         ],
         Area::Cabinet => [
-            new MenuItem(CabinetController::PAGE, t('hours.title'), 650, icon: 'pin', short: t('hours.menu.short')),
+            new MenuItem(CabinetController::PAGE, t('hours.title'), 650, icon: 'pin'),
             new MenuItem(CustomerReviewController::PAGE, t('hours.review.title'), 651),
         ],
     };

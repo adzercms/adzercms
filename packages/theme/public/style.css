@@ -343,7 +343,8 @@ summary::-webkit-details-marker { display: none; }
 
 .nav-item:hover { background: var(--tint-hover); text-decoration: none; }
 
-.nav-item .badge { margin-left: auto; }
+.nav-item .badge, .nav-item-value { margin-left: auto; }
+.nav-item-value { color: var(--text-muted); white-space: nowrap; }
 
 .nav-item.active {
     background: var(--surface);

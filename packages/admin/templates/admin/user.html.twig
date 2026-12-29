@@ -8,7 +8,7 @@
 
 {% block actions %}
     {% if user.enterable and entrance() %}<a class="button secondary" href="{{ entrance({_switch_user: user.id}) }}">{{ 'admin.user.switch'|trans }}</a>{% endif %}
-    {% include '@Admin/admin/_user_menu.html.twig' with {user: user, name: login(user), kept: kept, entered: false, label: 'core.action.more'} only %}
+    {% include '@Admin/admin/_user_menu.html.twig' with {user: user, name: login(user), kept: kept, listed: false, label: 'core.action.more'} only %}
     <a class="button secondary" href="{{ path('admin_users') }}">{{ 'core.action.to_list'|trans }}</a>
 {% endblock %}
 

@@ -370,10 +370,10 @@ The template is `modules/hours/templates/cabinet/hours.html.twig`:
 {% block page %}{% include '@Hours/_hours.html.twig' %}{% endblock %}
 ```
 
-In `HoursItems`, return an item for `Area::Cabinet` instead of the empty list, and add the `hours.menu.short` key with the text "Hours" to the translation files:
+In `HoursItems`, return an item for `Area::Cabinet` instead of the empty list:
 
 ```php
-Area::Cabinet => [new MenuItem(CabinetController::PAGE, t('hours.title'), 650, icon: 'pin', short: t('hours.menu.short'))],
+Area::Cabinet => [new MenuItem(CabinetController::PAGE, t('hours.title'), 650, icon: 'pin')],
 ```
 
 If the page shows something personal, such as orders or files, take the customer from the `#[CurrentUser] User $user` argument of the controller method and load only the records of this customer. When a customer opens the address of someone else's record, answer with `createNotFoundException()`.
@@ -386,14 +386,14 @@ If the page shows something personal, such as orders or files, take the customer
 - `label`: the text of the item
 - `weight`: the place in the menu, an item with a smaller weight comes first. In the admin panel "Dashboard" has the weight 0, "Users" 100, "Extensions" 900, "Settings" 1000. In the account area "Home" has 0, "Profile" 900
 - `routes`: beginnings of route names. While a page with such a name is open, the item stays highlighted. For example, with `['hours_admin']` the item is highlighted on all pages whose route names begin with `hours_admin`
-- `group`: a heading above the item. Items with the same heading stand together, even if they come from different modules. To put an item next to "Profile", pass `t('core.menu.record')`
+- `group`: a heading of your own above the item, for the pages inside a service of your module. Items with the same heading stand together above the others. Without it the item goes under "Admin panel" or under "Account", like the items of all other modules
 - `count`: a number next to the text, such as the number of new requests. The site doesn't show zero
 - `dialog`: `true` opens the address in a window and not as a page
 - `icon`: an icon. On a phone the customer sees a bar with icons at the bottom of the screen, and only items with an icon get there. The bar appears when there are at least two such items. The names of the icons are in [`packages/theme/templates/_icons.html.twig`](../../packages/theme/templates/_icons.html.twig)
-- `short`: a short text for this bar
+- `value`: a text at the end of the item, such as the balance of the customer
 - `parameters` and `fragment`: parameters of the route and an anchor on the page. They work only in the menu of the public site
 
-The menu of the public site takes the same `MenuItem`, but from a class with the `SiteSections` interface, such as `HoursLink` from the first module. It shows the icon and the number too, and doesn't use `group`, `dialog` and `short`. With `parameters` and `fragment` a module gives several links to different parts of one page.
+The menu of the public site takes the same `MenuItem`, but from a class with the `SiteSections` interface, such as `HoursLink` from the first module. It shows the icon and the number too, and doesn't use `group`, `dialog` and `value`. With `parameters` and `fragment` a module gives several links to different parts of one page.
 
 ## Add a tab to a page of the site
 
@@ -441,7 +441,8 @@ final readonly class HoursTab implements Tabs
   - `ADMIN_REFERENCES`: "References" in the admin panel
   - `CABINET_HOME`: the home page of the customer. If there is only one tab, the customer sees its contents without the row of tabs
 - `tabs()` lists the tabs: a key, a text, a weight and, if you need it, a number next to the text. The site calls this method each time the page opens, so don't load the contents of the tab here. Start the key with the name of the module: two tabs with the same key break the page
-- `tab()` returns the template of the tab that is open and the variables for it
+- `tab()` returns the template of the tab that is open and the variables for it. On `CABINET_HOME` it can also return `actions`, the buttons next to the heading, such as `[['href' => '/hours/new', 'label' => t('hours.add')]]`
+- A tab of `CABINET_HOME` can open a page of your module: pass the name of its route as `route` and the beginnings of the names of its other routes as `routes`. Extend `@Theme/home.html.twig` in the template of this page, put the contents in the `pane` block and pass the key of the tab as `tab`: the row of tabs stays in place
 - `$subject` is the ID of the user. On `ADMIN_USER` it's the user whose page is open, on `CABINET_HOME` it's the customer. On the other pages it's `null`
 - `$sticky` holds the parameters of the address that keep your tab open. If the tab has links that sort or page a list, add `$sticky` to their parameters, otherwise such a link opens the first tab. The name of the route for these links is returned by `AdminEntry::Dashboard->route()`, and on the page of a user by `AdminEntry::User->route()`
 
@@ -490,7 +491,6 @@ When there is nothing to show, return `null` from `fragment()`. The `$subject` a
 
 - `CABINET_LANDING`: the top of the page the customer sees right after signing in, for notices that mustn't be missed
 - `CABINET_HOME`: the top of the home page
-- `CABINET_HOME_ACTIONS`: buttons next to the heading of the home page
 - `CABINET_PROFILE`: "Profile", the "Contacts" tab, under the contacts
 - `CABINET_REGISTER`: above the registration form
 

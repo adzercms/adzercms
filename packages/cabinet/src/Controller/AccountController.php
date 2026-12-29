@@ -82,20 +82,21 @@ final class AccountController extends AbstractController
     {
         $id = (int) $user->getId();
         $tabs = $pages->of(Tabs::CABINET_HOME, $id);
+        $own = array_filter($tabs, static fn (array $entry): bool => null === $entry['tab']->route);
         $asked = $request->query->getString('tab');
-        $tab = isset($tabs[$asked]) ? $asked : array_key_first($tabs);
+        $tab = isset($own[$asked]) ? $asked : array_key_first($own);
 
         if (null === $tab && !$fragments->declares(Fragment::CABINET_HOME)) {
             return $this->redirect($this->url(CabinetEntry::Profile));
         }
 
-        $fragment = null === $tab ? null : $pages->render($tabs, $tab, $id, $request, ['tab' => $tab]);
+        $fragment = null === $tab ? null : $pages->render($own, $tab, $id, $request, ['tab' => $tab]);
 
         if (null !== $fragment && $request->headers->has('HX-Request')) {
             return $this->render($fragment['template'], $fragment['context']);
         }
 
-        return $this->render('@Cabinet/cabinet/account.html.twig', ['tabs' => $tabs, 'tab' => $tab, 'fragment' => $fragment]);
+        return $this->render('@Cabinet/cabinet/account.html.twig', ['tabs' => $tabs, 'tab' => $tab, 'fragment' => $fragment, 'actions' => $fragment['actions'] ?? []]);
     }
 
     #[Route('/profile', name: 'cabinet_profile', methods: ['GET'])]

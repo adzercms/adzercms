@@ -44,7 +44,7 @@ If the client hasn't replied to your answer for 7 days, the site closes the tick
 
 Tickets are answered by administrators. In "Users" open the user and choose the "Administrator" role. Administrators see the whole admin area, not only the tickets.
 
-If a user sends spam, press "Restrict activity" on the page of the user: they can't write tickets and requests until the term ends.
+If a user sends spam, press "Turn off" in the menu of the user: they can't sign in, and their services close.
 
 ## Keep the knowledge base
 

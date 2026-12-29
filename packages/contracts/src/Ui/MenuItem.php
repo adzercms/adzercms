@@ -21,7 +21,7 @@ final readonly class MenuItem
         public ?int $count = null,
         public bool $dialog = false,
         public ?string $icon = null,
-        public ?TranslatableInterface $short = null,
+        public ?string $value = null,
         public array $parameters = [],
         public ?string $fragment = null,
     ) {

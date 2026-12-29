@@ -51,7 +51,7 @@ final class InvoiceWebTest extends SchemaTestCase
     #[Group('ACMS-INV-0037')]
     #[Group('ACMS-INV-0046')]
     #[Group('ACMS-US-0006')]
-    #[Group('ACMS-UI-0252')]
+    #[Group('ACMS-UI-0253')]
     public function testOrganizationsAndInvoicesWaitForActiveOperatorOrganization(): void
     {
         $this->client->loginUser($this->user);

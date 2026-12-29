@@ -42,7 +42,7 @@ final readonly class PageTabs
      * @param array<string, array{tab: Tab, owner: Tabs}> $tabs
      * @param array<string, mixed>                        $sticky
      *
-     * @return array{template: string, context: array<string, mixed>}|null
+     * @return array{template: string, context: array<string, mixed>, actions?: list<array<string, mixed>>}|null
      */
     public function render(array $tabs, string $key, ?int $subject, Request $request, array $sticky): ?array
     {
