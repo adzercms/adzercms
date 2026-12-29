@@ -26,7 +26,7 @@ final readonly class SectionSettings
     {
         $route = $this->requests->getMainRequest()?->attributes->get('_route');
 
-        foreach (array_merge(...array_column($this->menus->of(Area::Admin->value), 'items')) as $entry) {
+        foreach ($this->menus->pages(Area::Admin) as $entry) {
             if ($entry['active']) {
                 return $route === $entry['item']->route && null !== $entry['module'] && isset($this->catalog->modules()[$entry['module']])
                     ? $this->entries->url(AdminEntry::ModuleSettings, ['key' => $entry['module']])

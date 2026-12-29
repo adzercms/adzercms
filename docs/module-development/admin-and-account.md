@@ -387,13 +387,14 @@ If the page shows something personal, such as orders or files, take the customer
 - `weight`: the place in the menu, an item with a smaller weight comes first. In the admin panel "Dashboard" has the weight 0, "Users" 100, "Extensions" 900, "Settings" 1000. In the account area "Home" has 0, "Profile" 900
 - `routes`: beginnings of route names. While a page with such a name is open, the item stays highlighted. For example, with `['hours_admin']` the item is highlighted on all pages whose route names begin with `hours_admin`
 - `group`: a heading of your own above the item, for the pages inside a service of your module. Items with the same heading stand together above the others. Without it the item goes under "Admin panel" or under "Account", like the items of all other modules
+- `section`: a section of the admin panel from [`AdminSection`](../../packages/contracts/src/Ui/AdminSection.php) whose tab the page becomes, such as `AdminSection::Finance`. The item leaves the menu: its page opens from the tabs under the heading of the section, and its number is added to the number of the section. If the module of the section isn't installed, the item stays in the menu. A page whose address has parameters, such as the page of a record, is shown without these tabs. If it's a tab of your page itself, pass `in_section` with `true` to its template, and the tabs stay
 - `count`: a number next to the text, such as the number of new requests. The site doesn't show zero
 - `dialog`: `true` opens the address in a window and not as a page
 - `icon`: an icon. On a phone the customer sees a bar with icons at the bottom of the screen, and only items with an icon get there. The bar appears when there are at least two such items. The names of the icons are in [`packages/theme/templates/_icons.html.twig`](../../packages/theme/templates/_icons.html.twig)
 - `value`: a text at the end of the item, such as the balance of the customer
 - `parameters` and `fragment`: parameters of the route and an anchor on the page. They work only in the menu of the public site
 
-The menu of the public site takes the same `MenuItem`, but from a class with the `SiteSections` interface, such as `HoursLink` from the first module. It shows the icon and the number too, and doesn't use `group`, `dialog` and `value`. With `parameters` and `fragment` a module gives several links to different parts of one page.
+The menu of the public site takes the same `MenuItem`, but from a class with the `SiteSections` interface, such as `HoursLink` from the first module. It shows the icon and the number too, and doesn't use `group`, `section`, `dialog` and `value`. With `parameters` and `fragment` a module gives several links to different parts of one page.
 
 ## Add a tab to a page of the site
 

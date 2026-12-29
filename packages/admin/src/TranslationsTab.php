@@ -175,7 +175,7 @@ final readonly class TranslationsTab implements Tabs
     /** @return \Closure(string, bool): string */
     private function placeLabels(?RequestContext $site): \Closure
     {
-        $items = array_column(array_merge(...array_column($this->menus->of(Area::Admin->value), 'items')), 'item');
+        $items = array_column($this->menus->pages(Area::Admin), 'item');
         $pages = $this->pageMap->all();
         $labels = [];
 

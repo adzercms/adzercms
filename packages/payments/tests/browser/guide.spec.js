@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { language, card, configured, opened, saved, installed, registered, shot } = require('../../../../tests/browser/guide');
+const { language, card, configured, opened, saved, installed, registered, customer, shot } = require('../../../../tests/browser/guide');
 const { receiving, credited } = require('./transfers');
 
 const sample = {
@@ -10,9 +10,7 @@ const sample = {
 const email = 'anna@example.com';
 
 const balance = async (page) => {
-    await page.goto('/admin/users');
-    await page.locator('tr.clickable-row').filter({ hasText: email }).click();
-    await page.locator('a[href$="tab=balance"]').click();
+    await customer(page, email, 'balance');
     await expect(page.locator('#live-funding')).toBeVisible();
 };
 
@@ -66,7 +64,7 @@ test('[ACMS-US-0081] the customer tops up the balance', async ({ page }) => {
 });
 
 test('[ACMS-US-0082] the owner confirms the transfer', async ({ page }) => {
-    const menu = page.locator('a.nav-item[href="/admin/transfers"]');
+    const menu = page.locator('a.nav-item[href="/admin/finance"]');
     await credited(page, (credit) => shot(page, 'transfers', [menu, card(page)], [menu.locator('.badge'), credit]));
 });
 

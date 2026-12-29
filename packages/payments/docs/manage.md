@@ -6,7 +6,7 @@ How to credit transfers, return money and change the balances of customers on an
 
 ## Credit a transfer
 
-When the bank tells you that money has come, open "Transfer payments", find the row with the same amount and comment and press "Credit". The site marks the order or the lead as paid or tops up the balance.
+When the bank tells you that money has come, open "Transfer payments", find the row with the same amount and comment and press "Credit". The site marks the order or the lead as paid or tops up the balance. If customers have a balance on the site, "Transfer payments" is a tab of "Finance".
 
 - The customer has changed their mind: press "Cancel" in the row
 - The money comes when the row is gone: it is on the "Cancelled" tab, credit it there

@@ -12,7 +12,7 @@ const receiving = async (page, bank) => {
 
 const credited = async (page, seen = async () => {}) => {
     await page.goto('/admin/transfers', { waitUntil: 'networkidle' });
-    const credit = page.locator('.row-actions button');
+    const credit = page.locator('.row-actions button:not(.secondary)');
     await seen(credit);
     await credit.click();
     await page.locator('#confirm button[value="yes"]').click();

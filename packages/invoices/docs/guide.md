@@ -47,7 +47,7 @@ The customer pays by the details or scans the QR code in the app of the bank.
 
 ## Mark the payment
 
-When the money comes, open "Invoices" and press "Paid" in the row of the invoice.
+When the money comes, open "Invoices" and press "Paid" in the row of the invoice. If customers have a balance on the site, "Invoices" is a tab of "Finance".
 
 ![The Invoices section with one invoice, the Paid button is outlined](images/en/invoices.png)
 

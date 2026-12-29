@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- Sections of the admin panel with tabs: `MenuItem` of `adzercms/contracts` takes `section`, a case of `AdminSection`, and its page becomes a tab of that section in place of an item of the menu. "Invoices" of `adzercms/invoices` and "Transfer payments" of `adzercms/bank-transfer` are tabs of "Finance" of `adzercms/balance`, without it they stay in the menu. `Menus::entries()` of `adzercms/core` lists the items of an area, `Menus::pages()` lists them with the tabs
 - Denser tables in `adzercms/theme`: a row of one line is as high as its "⋯" button, every other row is shaded. The list of users of `adzercms/admin` marks administrators and has no contacts: mail and phone are on the page of a user and in the search
 - Cells of modules in a list: `Cell` of `adzercms/contracts` takes `share`, a bar of the used part of a limit, `hint`, lines shown over the value, and `icon`, a glyph of the theme in place of the text
 - History of a user in `adzercms/admin`: the "History" tab on the page of a user shows who changed the record, when, which field and its value before and after. The journal keeps the ID of a record next to its name, `JournalRows::history()` of `adzercms/core` lists the edits of one record even after it was renamed. Edits made before the update have no ID and stay in the Journal section only

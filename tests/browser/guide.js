@@ -103,6 +103,12 @@ const registered = async (page, fields) => {
     return enter;
 };
 
+const customer = async (page, email, tab) => {
+    await page.goto(`/admin/users?q=${encodeURIComponent(email)}`);
+    await page.locator('tr.clickable-row').click();
+    await page.locator(`a[href$="tab=${tab}"]`).click();
+};
+
 const guest = async (browser, options = {}) => (await browser.newContext({ storageState: { cookies: [], origins: [] }, ...options })).newPage();
 
 const entered = async (browser, { email, password }) => {
@@ -197,4 +203,4 @@ const shot = async (page, name, parts, marks = []) => {
     await marked(marks, '');
 };
 
-module.exports = { language, card, section, dialog, sent, configured, zoned, opened, saved, installed, scheduled, registered, guest, entered, reworded, shot };
+module.exports = { language, card, section, dialog, sent, configured, zoned, opened, saved, installed, scheduled, registered, customer, guest, entered, reworded, shot };

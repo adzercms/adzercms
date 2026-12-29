@@ -24,8 +24,8 @@
                     <button type="button" class="nav-item" data-record="{{ path(item.route) }}">{{ item.label|trans }}</button>
                 {% else %}
                     <a class="nav-item {{ entry.active ? 'active' }}" href="{{ path(item.route) }}"
-                       {% if item.count is not null or item.value is not null %}id="live-menu-{{ area }}-{{ item.route }}" data-live{% endif %}>
-                        {{ item.label|trans }}{% if item.value is not null %} <span class="nav-item-value">{{ item.value }}</span>{% endif %}{% if item.count %} <span class="badge badge-warning">{{ item.count }}</span>{% endif %}
+                       {% if entry.count is not null or item.value is not null %}id="live-menu-{{ area }}-{{ item.route }}" data-live{% endif %}>
+                        {{ item.label|trans }}{% if item.value is not null %} <span class="nav-item-value">{{ item.value }}</span>{% endif %}{% if entry.count %} <span class="badge badge-warning">{{ entry.count }}</span>{% endif %}
                     </a>
                     {% if entry.active and submenu is not empty %}<div class="nav-submenu">{{ submenu }}</div>{% endif %}
                 {% endif %}
@@ -47,15 +47,25 @@
 {% endblock %}
 
 {% block body %}
+{% set nav_section = is_granted('ROLE_ADMIN') ? admin_section(in_section|default(false)) : null %}
 <section class="card">
     <header class="card-head">
-        <h1>{% block heading %}{{ block('title') }}{% endblock %}</h1>
+        <h1>{% if nav_section %}{{ nav_section.item.label|trans }}{% else %}{% block heading %}{{ block('title') }}{% endblock %}{% endif %}</h1>
         <div class="card-actions">
             {%- block actions %}{% if actions is defined %}{% include '@Theme/_actions.html.twig' %}{% endif %}{% endblock -%}
             {%- set settings = is_granted('ROLE_ADMIN') ? section_settings() : null %}
             {%- if settings %}<a class="button secondary" href="{{ settings }}">{{ 'theme.settings'|trans }}</a>{% endif -%}
         </div>
     </header>
+    {% if nav_section %}
+        <nav class="section-tabs" aria-label="{{ nav_section.item.label|trans }}">
+            {% for entry in nav_section.tabs %}
+                <a href="{{ path(entry.item.route) }}"{{ entry.active ? ' aria-current="page"' }}{% if entry.item.count is not null %} id="live-section-{{ entry.item.route }}" data-live{% endif %}>
+                    {{ entry.item.label|trans }}{% if entry.item.count %} <span class="badge badge-warning">{{ entry.item.count }}</span>{% endif %}
+                </a>
+            {% endfor %}
+        </nav>
+    {% endif %}
 
     {% block page %}{% endblock %}
 </section>

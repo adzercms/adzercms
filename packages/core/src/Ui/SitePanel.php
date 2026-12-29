@@ -30,7 +30,7 @@ final readonly class SitePanel
     ) {
     }
 
-    /** @return array{edit: ?string, sections: list<MenuItem>, hidden: bool}|null */
+    /** @return array{edit: ?string, sections: list<array{item: MenuItem, count: ?int, ...}>, hidden: bool}|null */
     #[AsTwigFunction('site_panel')]
     public function shown(): ?array
     {
@@ -38,11 +38,10 @@ final readonly class SitePanel
         if (Hosts::SITE !== $request?->attributes->get(Hosts::ROLE) || !$this->authorization->isGranted(Role::ADMIN)) {
             return null;
         }
-        $items = array_column(array_merge(...array_column($this->menus->of(Area::Admin->value), 'items')), 'item');
 
         return [
             'edit' => $request === $this->requests->getCurrentRequest() ? $this->editor($request) : null,
-            'sections' => array_values(array_filter($items, static fn (MenuItem $item): bool => !$item->dialog)),
+            'sections' => array_values(array_filter($this->menus->entries(Area::Admin), static fn (array $entry): bool => !$entry['item']->dialog)),
             'hidden' => self::HIDDEN === $request->cookies->get(self::COOKIE),
         ];
     }

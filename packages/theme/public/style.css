@@ -216,6 +216,7 @@ summary::-webkit-details-marker { display: none; }
 .avatar { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; border-radius: 50%; object-fit: cover; vertical-align: middle; background: var(--primary); color: var(--on-primary); font-size: 12px; font-weight: 600; line-height: 1; }
 .avatar svg { width: 62%; height: 62%; }
 .person { display: inline-flex; align-items: center; gap: 0.4rem; vertical-align: middle; }
+.person > :has(> a, > strong) { min-width: 4.5em; }
 .account { position: relative; min-height: 0; padding: 0; background: none; border: 0; border-radius: 50%; transition: box-shadow 0.15s; }
 .account:hover, .account:has(+ :popover-open) { background: none; box-shadow: 0 0 0 3px var(--border); }
 .account > .avatar { width: var(--control-height-sm); height: var(--control-height-sm); font-size: 15px; }
@@ -461,8 +462,8 @@ button.nav-item {
 }
 
 .card-head h1 { margin: 0; }
-.card-head:has(+ .tabs) { min-height: 0; margin-bottom: 0; padding-bottom: 0.25rem; border-bottom: 0; }
-.card-head + .tabs { margin-inline: calc(-1 * var(--card-pad)); padding-inline: var(--card-pad); }
+.card-head:has(+ :is(.tabs, .section-tabs)) { min-height: 0; margin-bottom: 0; padding-bottom: 0.25rem; border-bottom: 0; }
+:is(.card-head, .section-tabs) + .tabs { margin-inline: calc(-1 * var(--card-pad)); padding-inline: var(--card-pad); }
 
 .section-head {
     display: flex;
@@ -840,6 +841,34 @@ td select[form] { min-width: 10rem; }
 .tab.active { color: var(--text); border-bottom-color: var(--primary); }
 
 button.tab { cursor: pointer; }
+
+.section-tabs {
+    display: flex;
+    gap: 0.25rem;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0.5rem 0 1.25rem;
+    padding: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    background: var(--bg-light);
+    border-radius: var(--radius);
+}
+.section-tabs:has(+ .tabs) { margin-bottom: 0.25rem; }
+.section-tabs > a {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: var(--control-height-sm);
+    padding: 0 0.85rem;
+    border-radius: calc(var(--radius) - 0.25rem);
+    color: var(--text-muted);
+    font-weight: 500;
+    white-space: nowrap;
+}
+.section-tabs > a:hover { color: var(--text); text-decoration: none; }
+.section-tabs > a[aria-current] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
 
 .subnav-layout { display: grid; grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
 .subnav {

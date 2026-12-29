@@ -18,7 +18,11 @@ use Twig\Attribute\AsTwigFunction;
 
 use function Symfony\Component\Translation\t;
 
-/** @phpstan-type Group array{group: TranslatableInterface, key: string, open: bool, count: int, items: list<array{item: MenuItem, active: bool, module: ?string}>} */
+/**
+ * @phpstan-type Page array{item: MenuItem, active: bool, module: ?string}
+ * @phpstan-type Entry array{item: MenuItem, active: bool, module: ?string, count: ?int, tabs: list<Page>}
+ * @phpstan-type Group array{group: TranslatableInterface, key: string, open: bool, count: int, items: list<Entry>}
+ */
 final class Menus implements ResetInterface
 {
     // ACMS-UI-0254
@@ -44,14 +48,35 @@ final class Menus implements ResetInterface
         return $this->built[$area] ??= $this->build(Area::from($area));
     }
 
-    /** @return list<array{item: MenuItem, active: bool, module: ?string}> */
+    /** @return list<Entry> */
+    public function entries(Area $area): array
+    {
+        return array_merge(...array_column($this->of($area->value), 'items'));
+    }
+
+    /** @return list<Page> */
+    public function pages(Area $area): array
+    {
+        return array_merge(...array_map(static fn (array $entry): array => $entry['tabs'] ?: [$entry], $this->entries($area)));
+    }
+
+    // ACMS-UI-0260
+    /** @return Entry|null */
+    #[AsTwigFunction('admin_section')]
+    public function section(bool $record = false): ?array
+    {
+        $parameters = array_keys((array) $this->requests->getMainRequest()?->attributes->get('_route_params'));
+
+        return !$record && array_any($parameters, static fn (string $name): bool => !str_starts_with($name, '_'))
+            ? null
+            : array_find($this->entries(Area::Admin), static fn (array $entry): bool => $entry['active'] && [] !== $entry['tabs']);
+    }
+
+    /** @return list<Entry> */
     #[AsTwigFunction('bar')]
     public function bar(string $area): array
     {
-        $entries = array_values(array_filter(
-            array_merge(...array_column($this->of($area), 'items')),
-            static fn (array $entry): bool => null !== $entry['item']->icon,
-        ));
+        $entries = array_values(array_filter($this->entries(Area::from($area)), static fn (array $entry): bool => null !== $entry['item']->icon));
         usort($entries, static fn (array $left, array $right): int => $left['item']->weight <=> $right['item']->weight);
 
         return $entries;
@@ -87,9 +112,12 @@ final class Menus implements ResetInterface
         $opened = explode(self::SEPARATOR, (string) $this->requests->getMainRequest()?->cookies->getString(self::COOKIE));
         $labels = [];
         $entries = [];
-        foreach ($items as $item) {
-            $entry = ['item' => $item, 'active' => $item === $current, 'module' => $modules[spl_object_id($item)]];
-            $group = $item->group ?? $own;
+        foreach (self::sectioned(array_map(static fn (MenuItem $item): array => [
+            'item' => $item,
+            'active' => $item === $current,
+            'module' => $modules[spl_object_id($item)],
+        ], $items)) as $entry) {
+            $group = $entry['item']->group ?? $own;
             $index = array_search($group, $labels, false);
             if (false === $index) {
                 $labels[] = $group;
@@ -106,10 +134,47 @@ final class Menus implements ResetInterface
                 'group' => $group,
                 'key' => $key,
                 'open' => \in_array($key, $opened, true) || array_any($items, static fn (array $entry): bool => $entry['active']),
-                'count' => array_sum(array_map(static fn (array $entry): int => (int) $entry['item']->count, $items)),
+                'count' => array_sum(array_map(static fn (array $entry): int => (int) $entry['count'], $items)),
                 'items' => $items,
             ];
         }, $labels, $entries);
+    }
+
+    // ACMS-CORE-1378
+    /**
+     * @param list<Page> $pages
+     *
+     * @return list<Entry>
+     */
+    private static function sectioned(array $pages): array
+    {
+        $heads = array_map(
+            static fn (array $page): string => $page['item']->route,
+            array_filter($pages, static fn (array $page): bool => null === $page['item']->section),
+        );
+        $tabs = [];
+        $entries = [];
+        foreach ($pages as $page) {
+            $section = $page['item']->section?->value;
+            if (null !== $section && \in_array($section, $heads, true)) {
+                $tabs[$section][] = $page;
+            } else {
+                $entries[] = $page;
+            }
+        }
+
+        return array_map(static function (array $page) use ($tabs): array {
+            $own = [$page, ...$tabs[$page['item']->route] ?? []];
+            $counts = array_filter(array_map(static fn (array $tab): ?int => $tab['item']->count, $own), is_int(...));
+
+            return [
+                'item' => $page['item'],
+                'active' => array_any($own, static fn (array $tab): bool => $tab['active']),
+                'module' => $page['module'],
+                'count' => [] === $counts ? null : array_sum($counts),
+                'tabs' => \count($own) > 1 ? $own : [],
+            ];
+        }, $entries);
     }
 
     /**

@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { language, card, configured, opened, saved, installed, scheduled, registered, shot } = require('../../../../tests/browser/guide');
+const { language, card, configured, opened, saved, installed, scheduled, registered, customer, shot } = require('../../../../tests/browser/guide');
 
 const sample = {
     en: {
@@ -28,12 +28,6 @@ const added = async (page, values) => {
     await filled(dialog, values);
 
     return dialog;
-};
-
-const client = async (page, tab) => {
-    await page.goto('/admin/users');
-    await page.locator('tr.clickable-row').filter({ hasText: email }).click();
-    await page.locator(`a[href$="tab=${tab}"]`).click();
 };
 
 const settled = async (page) => {
@@ -104,7 +98,7 @@ test('[ACMS-US-0007] the owner issues an invoice', async ({ page }) => {
     await organization.locator('button[type="submit"]').first().click();
     await expect(page.locator('.toast-success').first()).toBeVisible();
 
-    await client(page, 'invoices');
+    await customer(page, email, 'invoices');
     await page.locator('[hx-get$="/invoice"]').click();
     const dialog = page.locator('#record');
     await filled(dialog, { purpose: sample.service, amount: '30000' });
@@ -114,7 +108,7 @@ test('[ACMS-US-0007] the owner issues an invoice', async ({ page }) => {
 });
 
 test('[ACMS-US-0006] the customer sees the invoice', async ({ page }) => {
-    await client(page, 'invoices');
+    await customer(page, email, 'invoices');
     await page.locator('a[href*="_switch_user"]').click();
     await page.goto('/invoices', { waitUntil: 'networkidle' });
     await shot(page, 'cabinet', [page.locator('.sidebar-nav'), card(page)], [page.locator('a.nav-item[href="/invoices"]'), page.locator('[hx-get="/invoices/new"]')]);
@@ -136,7 +130,7 @@ test('[ACMS-US-0007] the owner marks the invoice paid', async ({ page }) => {
 test('[ACMS-US-0007] the owner resolves an inflow', async ({ page }) => {
     test.setTimeout(600000);
     await installed(page, 'tbank-business');
-    await client(page, 'invoices');
+    await customer(page, email, 'invoices');
     await page.locator('[hx-get$="/invoice"]').click();
     const issue = page.locator('#record');
     await filled(issue, { purpose: sample.service, amount: '15000' });
@@ -155,7 +149,7 @@ test('[ACMS-US-0007] the owner resolves an inflow', async ({ page }) => {
 });
 
 test('[ACMS-US-0007] the owner opens the statement', async ({ page }) => {
-    await client(page, 'organizations');
+    await customer(page, email, 'organizations');
     await page.locator('tr.clickable-row').filter({ hasText: sample.client }).click();
     await page.locator('a[href*="/invoices/statement"]').click();
     await documented(page, 'statement', page.locator('.doc-sheet'));

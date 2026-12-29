@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Invoices;
 
 use AdzerCMS\Contracts\Ui\AdminEntry;
+use AdzerCMS\Contracts\Ui\AdminSection;
 use AdzerCMS\Contracts\Ui\Area;
 use AdzerCMS\Contracts\Ui\Menu;
 use AdzerCMS\Contracts\Ui\MenuItem;
@@ -36,7 +37,7 @@ final readonly class InvoiceItems implements Menu, Tabs
     public function items(Area $area): array
     {
         if (Area::Admin === $area) {
-            return [new MenuItem('admin_invoices', t('invoices.menu.invoices'), 410, ['admin_invoice', 'admin_bank', 'admin_inflow'])];
+            return [new MenuItem('admin_invoices', t('invoices.menu.invoices'), 410, ['admin_invoice', 'admin_bank', 'admin_inflow'], section: AdminSection::Finance)];
         }
 
         return $this->invoices->ready() ? [

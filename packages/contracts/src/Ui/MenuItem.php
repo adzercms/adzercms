@@ -24,6 +24,7 @@ final readonly class MenuItem
         public ?string $value = null,
         public array $parameters = [],
         public ?string $fragment = null,
+        public ?AdminSection $section = null,
     ) {
     }
 }

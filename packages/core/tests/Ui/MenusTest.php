@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Core\Tests\Ui;
 
+use AdzerCMS\Contracts\Ui\AdminSection;
 use AdzerCMS\Contracts\Ui\Area;
 use AdzerCMS\Contracts\Ui\Menu;
 use AdzerCMS\Contracts\Ui\MenuItem;
@@ -87,5 +88,49 @@ final class MenusTest extends TestCase
             ['mirror', true, 0, ['cabinet_mirrors']],
             ['core.menu.record', false, 0, ['cabinet_account']],
         ], $groups(Area::Cabinet));
+    }
+
+    /** @return iterable<string, array{string, array<string, string>, list<string>, list<string>}> */
+    public static function sections(): iterable
+    {
+        yield 'page of a tab' => ['admin_transfers', ['_locale' => 'en'], ['admin_transfers'], ['admin_finance', 'admin_invoices', 'admin_transfers']];
+        yield 'page of the section' => ['admin_finance', [], ['admin_finance'], ['admin_finance', 'admin_invoices', 'admin_transfers']];
+        yield 'record of a tab' => ['admin_invoice', ['id' => '1'], ['admin_invoices'], []];
+        yield 'item of an absent section' => ['admin_load', [], ['admin_load'], []];
+    }
+
+    /**
+     * @param array<string, string> $parameters
+     * @param list<string>          $active
+     * @param list<string>          $tabs
+     */
+    #[Group('ACMS-CORE-1378')]
+    #[Group('ACMS-UI-0260')]
+    #[DataProvider('sections')]
+    public function testItemOfSectionIsTabOfItsItem(string $route, array $parameters, array $active, array $tabs): void
+    {
+        $menu = new class implements Menu {
+            public function items(Area $area): array
+            {
+                return Area::Admin === $area ? [
+                    new MenuItem('admin_invoices', t('invoices'), 300, ['admin_invoice'], section: AdminSection::Finance),
+                    new MenuItem('admin_finance', t('finance'), 400, count: 1),
+                    new MenuItem('admin_transfers', t('transfers'), 420, count: 2, section: AdminSection::Finance),
+                    new MenuItem('admin_load', t('load'), 520, section: AdminSection::Nodes),
+                ] : [];
+            }
+        };
+        $requests = new RequestStack();
+        $requests->push(new Request(attributes: ['_route' => $route, '_route_params' => $parameters]));
+        $menus = new Menus([$menu], $requests, new Bundles([]));
+        $routes = static fn (array $entries): array => array_map(static fn (array $entry): string => $entry['item']->route, $entries);
+
+        self::assertSame([['admin_finance', 3], ['admin_load', null]], array_map(
+            static fn (array $entry): array => [$entry['item']->route, $entry['count']],
+            $menus->entries(Area::Admin),
+        ));
+        self::assertSame($active, $routes(array_values(array_filter($menus->pages(Area::Admin), static fn (array $page): bool => $page['active']))));
+        self::assertSame($tabs, $routes($menus->section()['tabs'] ?? []));
+        self::assertSame('admin_load' === $route ? null : 'admin_finance', ($menus->section(true)['item'] ?? null)?->route);
     }
 }
