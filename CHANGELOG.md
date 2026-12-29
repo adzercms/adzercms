@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- Order of a column by values out of the database: the function of `Column` of `adzercms/contracts` returns the IDs of the records from the least value in place of a DQL query. `Volume::MEBIBYTE` of `adzercms/core` holds the bytes of a mebibyte
 - Own organizations in the "Organizations" section of the admin panel in `adzercms/organizations`: they stand with "+ Organization" above the organizations of users, the settings page of the module keeps its fields only
 - Actions in the journal of changes: a property of the `act` type of `adzercms/core` with an `Act` value keeps the last action on a record that changes no field of it, such as a restart. The journal shows the action with its subject, the same action done again is a new row
 - Window of a chart in `adzercms/core`: `ChartWindow` holds a day, a week and a month with the step of their points and the marks of their scale, `@Theme/_windows.html.twig` switches them by the address of a page or by a fragment. `@Theme/_chart.html.twig` takes a `note` under the chart, charts that aren't compared with each other go in a `.charts` grid. `Volume::scale()` picks the unit of a chart of volumes, `Chart::points()` reads the points of an answer or of a snapshot

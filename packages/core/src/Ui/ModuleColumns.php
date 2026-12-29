@@ -53,7 +53,18 @@ final readonly class ModuleColumns
     {
         foreach ($declared as $column) {
             if ($column->key === $table->key) {
-                $builder->addSelect(\sprintf('(%s) AS HIDDEN %s', ($column->order)($subject), self::alias($column->key)));
+                $order = ($column->order)($subject);
+                $alias = self::alias($column->key);
+
+                // ACMS-UI-0255
+                if (\is_array($order)) {
+                    $builder->setParameter($alias, ','.implode(',', $order).',');
+                    $order = \sprintf("LOCATE(CONCAT(',', %s, ','), :%s)", $subject, $alias);
+                } else {
+                    $order = '('.$order.')';
+                }
+
+                $builder->addSelect(\sprintf('%s AS HIDDEN %s', $order, $alias));
             }
         }
     }

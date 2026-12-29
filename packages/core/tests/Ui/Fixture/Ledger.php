@@ -21,6 +21,9 @@ final class Ledger implements Columns
     /** @var list<list<int>> */
     public array $asked = [];
 
+    /** @var list<int>|null */
+    public ?array $order = null;
+
     public function listing(): string
     {
         return self::ADMIN_USERS;
@@ -31,7 +34,7 @@ final class Ledger implements Columns
         return [new Column(
             self::BALANCE,
             new TranslatableMessage(self::LABEL),
-            order: static fn (string $subject): string => \sprintf('SELECT ledger.comment FROM %s ledger WHERE ledger.id = %s', User::class, $subject),
+            order: fn (string $subject): string|array => $this->order ?? \sprintf('SELECT ledger.comment FROM %s ledger WHERE ledger.id = %s', User::class, $subject),
         )];
     }
 

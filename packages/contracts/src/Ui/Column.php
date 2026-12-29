@@ -8,7 +8,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 
 final readonly class Column
 {
-    /** @param \Closure(string): string $order */
+    /** @param \Closure(string): (string|list<int>) $order the DQL of the value by the id of a record, or the ids of the records from the least value of a source out of the database */
     public function __construct(
         public string $key,
         public TranslatableInterface $label,

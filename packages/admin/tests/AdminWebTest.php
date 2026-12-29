@@ -414,6 +414,7 @@ final class AdminWebTest extends SchemaTestCase
 
     #[Group('ACMS-UI-0015')]
     #[Group('ACMS-UI-0016')]
+    #[Group('ACMS-UI-0255')]
     #[Group('ACMS-CORE-0076')]
     #[Group('ACMS-CORE-1160')]
     #[Group('ACMS-US-0003')]
@@ -444,10 +445,16 @@ final class AdminWebTest extends SchemaTestCase
         self::assertSame('-150', trim(self::cell($listing, $row, Ledger::LABEL)->filter('.minus')->text()));
         self::assertSame([self::ids($listing)], $ledger->asked, 'the module gives the cells of the page at once');
 
-        $pair = [$paid->getId(), $owing->getId()];
+        $pair = [(int) $paid->getId(), (int) $owing->getId()];
+        $sorted = fn (string $order): array => self::ids($this->fragment('/admin/users?sort='.Ledger::BALANCE.'&order='.$order));
         foreach (['asc' => $pair, 'desc' => array_reverse($pair)] as $order => $expected) {
-            $sorted = self::ids($this->fragment('/admin/users?sort='.Ledger::BALANCE.'&order='.$order));
-            self::assertSame($expected, array_values(array_intersect($sorted, $pair)), 'a column of a module sorts the listing by the order of the module');
+            self::assertSame($expected, array_values(array_intersect($sorted($order), $pair)), 'a column of a module sorts the listing by the order of the module');
+        }
+
+        $unlisted = (int) $this->admin->getId();
+        foreach ([array_reverse($pair), $pair] as $ledger->order) {
+            self::assertSame([$unlisted, ...$ledger->order], $sorted('asc'), 'the ids of a source out of the database are the order, a record out of them has the least value');
+            self::assertSame([...array_reverse($ledger->order), $unlisted], $sorted('desc'));
         }
     }
 

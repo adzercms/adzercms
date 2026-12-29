@@ -12,6 +12,8 @@ use function Symfony\Component\Translation\t;
 
 final readonly class Volume implements TranslatableInterface
 {
+    public const MEBIBYTE = self::STEP ** 2;
+
     private const UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte'];
     private const STEP = 1024;
 

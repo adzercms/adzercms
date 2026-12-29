@@ -618,7 +618,7 @@ final readonly class LastLogin implements Columns
 
 Add the `hours.last_login` key with the text "Last login" to the translation files and `"symfony/translation-contracts": "^3.7"` to `require` of the module.
 
-- `columns()` lists the columns. The function in `Column` returns a DQL query with the value of the column for one user, and the site sorts the list by it when the administrator clicks the heading. To hide the column on narrow screens, pass `secondary: true`
+- `columns()` lists the columns. The function in `Column` returns a DQL query with the value of the column for one user, and the site sorts the list by it when the administrator clicks the heading. If the values aren't in the database, return a list of the IDs of users instead, from the least value to the greatest: users out of the list count as the least. The site calls the function only when it sorts by this column. To hide the column on narrow screens, pass `secondary: true`
 - `cells()` gets the IDs of all users on the page at once and returns the cells. Load the data for all of them with one query
 - `search()` gets the text from the search field and returns the IDs of the users you've found by it, for example by the number of a contract. The site adds them to its own results
 - `Cell` holds the text of a cell. A positive `sign` makes it green, a negative one makes it red, `strong` makes it bold, `note` adds a note in brackets, and `warning` adds an icon with an explanation
