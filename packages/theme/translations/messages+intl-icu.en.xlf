@@ -163,6 +163,18 @@
         <target>Picture {number}</target>
       </segment>
     </unit>
+    <unit id="theme.groups.close">
+      <segment>
+        <source>theme.groups.close</source>
+        <target>Collapse all</target>
+      </segment>
+    </unit>
+    <unit id="theme.groups.open">
+      <segment>
+        <source>theme.groups.open</source>
+        <target>Expand all</target>
+      </segment>
+    </unit>
     <unit id="theme.impersonate_exit">
       <segment>
         <source>theme.impersonate_exit</source>

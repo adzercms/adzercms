@@ -101,6 +101,7 @@ final class AdminWebTest extends SchemaTestCase
 
     #[Group('ACMS-CORE-0086')]
     #[Group('ACMS-UI-0004')]
+    #[Group('ACMS-UI-0256')]
     #[Group('ACMS-US-0003')]
     public function testOperatorEntersCabinetOfServedRecordOnlyAndComesBack(): void
     {
@@ -125,6 +126,8 @@ final class AdminWebTest extends SchemaTestCase
         self::assertSame('/admin/users', $this->client->getRequest()->getPathInfo(), 'the operator returns to the own record and opens the asked page');
         self::assertCount(0, $back->filter('.impersonate-bar'));
         self::assertNotCount(0, $back->filter('.nav-section-admin .nav-item'), 'the side menu takes the administrative sections');
+        self::assertCount(1, $back->filter('.nav-section-current .nav-item.active'), 'the group of the section is the current one');
+        self::assertSame([[], ['close', 'open']], array_map(static fn (Crawler $page): array => $page->filter('.sidebar-nav > .nav-fold')->extract(['data-fold']), [$under, $back]), 'all groups fold at once where there are several');
 
         foreach ([$stopped, $colleague] as $refused) {
             $this->client->request('GET', '/?_switch_user='.$refused->getId());

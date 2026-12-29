@@ -15,6 +15,33 @@ test('[ACMS-UI-0156] the narrow-screen menu opens as a window under the header w
     await expect(sidebar.locator('.nav-item.active + .nav-submenu')).toBeVisible();
 });
 
+test('[ACMS-UI-0256] all groups of the side menu fold and unfold at once, the next page keeps them so', async ({ page }, info) => {
+    test.skip(info.project.name === 'phone', 'the menu window opens by a button of its own');
+
+    await page.goto('/admin/settings', { waitUntil: 'networkidle' });
+    const groups = page.locator('.sidebar-nav details.nav-section');
+    const [close, open] = ['close', 'open'].map((fold) => page.locator(`.nav-fold[data-fold="${fold}"]`));
+    test.skip(!await close.isVisible() && !await open.isVisible(), 'the menu on top has no groups');
+    const others = page.locator('.sidebar-nav details.nav-section[open]:not(.nav-section-current)');
+    const all = await groups.count();
+
+    if (await close.isVisible()) {
+        await close.click();
+    }
+    await open.click();
+    await expect(page.locator('.sidebar-nav details.nav-section[open]')).toHaveCount(all);
+    await expect(close).toBeFocused();
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(page.locator('.sidebar-nav details.nav-section[open]')).toHaveCount(all);
+
+    await close.click();
+    await expect(page.locator('.sidebar-nav details.nav-section[open]')).toHaveCount(0);
+    await expect(open).toBeVisible();
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(others).toHaveCount(0);
+    await expect(open).toBeVisible();
+});
+
 for (const [area, path] of [['admin', '/admin/settings'], ['cabinet', '/profile']]) {
     test(`[ACMS-UI-0120] the header of the ${area} stays on the screen of a scrolled page, the side menu starts under it`, async ({ page }, info) => {
         await page.goto(path, { waitUntil: 'networkidle' });

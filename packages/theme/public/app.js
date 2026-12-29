@@ -329,14 +329,32 @@ const closeMenus = keep => document.querySelectorAll('details.menu[open]').forEa
 document.addEventListener('click', event => closeMenus(event.target));
 
 // ACMS-UI-0254
+const rememberGroups = (groups, open) => {
+    const opened = new Set(document.cookie.match(/(?:^|; )menu=([^;]*)/)?.[1].split('|').filter(Boolean));
+    groups.forEach(group => opened[open ? 'add' : 'delete'](group.dataset.group));
+    document.cookie = `menu=${[...opened].join('|')}; path=/; max-age=31536000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
+};
+
 document.addEventListener('click', event => {
     const group = event.target.closest?.('details.nav-section > summary')?.parentElement;
-    if (!group) {
+    if (group) {
+        rememberGroups([group], !group.open);
+    }
+});
+
+// ACMS-UI-0256
+document.addEventListener('click', event => {
+    const fold = event.target.closest?.('.nav-fold');
+    if (!fold) {
         return;
     }
-    const opened = new Set(document.cookie.match(/(?:^|; )menu=([^;]*)/)?.[1].split('|').filter(Boolean));
-    opened[group.open ? 'delete' : 'add'](group.dataset.group);
-    document.cookie = `menu=${[...opened].join('|')}; path=/; max-age=31536000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
+    const open = fold.dataset.fold === 'open';
+    const groups = fold.parentElement.querySelectorAll('details.nav-section');
+    groups.forEach(group => {
+        group.open = open;
+    });
+    rememberGroups(groups, open);
+    fold.parentElement.querySelector(`.nav-fold[data-fold="${open ? 'close' : 'open'}"]`).focus();
 });
 
 document.addEventListener('keydown', event => {

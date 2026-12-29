@@ -163,6 +163,18 @@
         <target>Картинка {number}</target>
       </segment>
     </unit>
+    <unit id="theme.groups.close">
+      <segment>
+        <source>theme.groups.close</source>
+        <target>Свернуть всё</target>
+      </segment>
+    </unit>
+    <unit id="theme.groups.open">
+      <segment>
+        <source>theme.groups.open</source>
+        <target>Развернуть всё</target>
+      </segment>
+    </unit>
     <unit id="theme.impersonate_exit">
       <segment>
         <source>theme.impersonate_exit</source>

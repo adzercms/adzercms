@@ -15,7 +15,7 @@
     {% for group in groups %}
         {% set label = group.group ?? title %}
         {% set tag = label ? 'details' : 'div' %}
-        <{{ tag }} class="nav-section {{ class }}"{% if label %} data-group="{{ group.key }}"{{ group.open or sole ? ' open' }}{% endif %}>
+        <{{ tag }} class="nav-section {{ class }}{{ group.items|filter(entry => entry.active) ? ' nav-section-current' }}"{% if label %} data-group="{{ group.key }}"{{ group.open or sole ? ' open' }}{% endif %}>
             {% if label %}
                 <summary>
                     <span class="nav-section-title">{{ label|trans }}</span>
@@ -40,6 +40,11 @@
 
 {% block nav %}
     {% set submenu %}{{ block('submenu') }}{% endset %}
+    {% set sections = is_granted('ROLE_ADMIN') ? menu('admin')|filter(group => group.group) : [] %}
+    {% if sections|length + menu('cabinet')|length > 1 %}
+        <button type="button" class="nav-fold" data-fold="close">{{ 'theme.groups.close'|trans }}</button>
+        <button type="button" class="nav-fold" data-fold="open">{{ 'theme.groups.open'|trans }}</button>
+    {% endif %}
     {% if is_granted('ROLE_ADMIN') %}
         {{ _self.items('admin', null, 'nav-section-admin', submenu) }}
     {% endif %}
