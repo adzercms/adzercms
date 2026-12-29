@@ -12,6 +12,7 @@ use AdzerCMS\Balance\MovementEntry;
 use AdzerCMS\Balance\Repository\LedgerEntryRepository;
 use AdzerCMS\BankTransfer\BankTransferService;
 use AdzerCMS\Core\Account\AccountPolicy;
+use AdzerCMS\Core\Account\LoginNames;
 use AdzerCMS\Core\Account\Status;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Tests\Accounts;
@@ -170,7 +171,7 @@ final class BalanceWebTest extends SchemaTestCase
         }
 
         $list = $this->client->request('GET', '/admin/users');
-        self::assertCount(1, self::cell($list, '+7 999 000-00-11', self::phrase('balance.title'))->filter('.minus'), 'a debt is marked');
+        self::assertCount(1, self::cell($list, self::service(LoginNames::class)->of($debtor), self::phrase('balance.title'))->filter('.minus'), 'a debt is marked');
 
         $this->assertListingKeepsItsQueries('/admin/users', function (int $from, int $to): void {
             foreach (range($from, $to) as $number) {

@@ -9,6 +9,7 @@ use AdzerCMS\Contracts\Ui\Cell;
 use AdzerCMS\Core\Ui\Money;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Twig\Environment;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
@@ -21,6 +22,10 @@ final class ThemeExtension extends AbstractExtension
     private const CAPTION = 24;
     private const LINK = '~https?://[^\s<>"\'«»]+~iu';
     private const LINK_TAIL = '~[.,;:!?)\]}]+$~u';
+    private const TIGHT = 0.9;
+
+    /** @var array<string, string> */
+    private array $glyphs = [];
 
     public function __construct(private readonly TranslatorInterface $translator)
     {
@@ -35,7 +40,7 @@ final class ThemeExtension extends AbstractExtension
             new TwigFunction('flag', static fn (bool $on): string => $on ? self::FLAG_ON : self::FLAG_OFF, ['is_safe' => ['html']]),
             new TwigFunction('clip', $this->clip(...), ['is_safe' => ['html']]),
             new TwigFunction('caption', $this->caption(...), ['is_safe' => ['html']]),
-            new TwigFunction('cell', $this->cell(...), ['is_safe' => ['html']]),
+            new TwigFunction('cell', $this->cell(...), ['is_safe' => ['html'], 'needs_environment' => true]),
             new TwigFunction('moment', $this->moment(...), ['is_safe' => ['html']]),
             new TwigFunction('hint', $this->hint(...), ['is_safe' => ['html']]),
         ];
@@ -61,10 +66,10 @@ final class ThemeExtension extends AbstractExtension
     }
 
     /** @param string|list<string|TranslatableInterface>|\DateTimeInterface|TranslatableInterface|Cell|null $value */
-    public function cell(string|array|\DateTimeInterface|TranslatableInterface|Cell|null $value): string
+    public function cell(Environment $twig, string|array|\DateTimeInterface|TranslatableInterface|Cell|null $value): string
     {
         return match (true) {
-            $value instanceof Cell => $this->part($value),
+            $value instanceof Cell => $this->part($twig, $value),
             $value instanceof \DateTimeInterface => $this->moment($value),
             $value instanceof TranslatableInterface => htmlspecialchars($value->trans($this->translator), \ENT_QUOTES),
             null === $value, '' === $value, [] === $value => self::BLANK,
@@ -139,15 +144,14 @@ final class ThemeExtension extends AbstractExtension
         return $html.htmlspecialchars(substr($text, $at), \ENT_QUOTES);
     }
 
-    private function part(Cell $cell): string
+    // ACMS-UI-0109
+    private function part(Environment $twig, Cell $cell): string
     {
-        $text = '' === $cell->text ? self::BLANK : htmlspecialchars($cell->text, \ENT_QUOTES);
-        $class = match (true) {
-            $cell->sign > 0 => ' class="plus"',
-            $cell->sign < 0 => ' class="minus"',
-            default => '',
-        };
-        $html = $cell->strong || '' !== $class ? sprintf('<%1$s%2$s>%3$s</%1$s>', $cell->strong ? 'strong' : 'span', $class, $text) : $text;
+        $html = null === $cell->icon ? self::value($cell) : $this->sign($twig, $cell, $cell->icon);
+
+        if (null !== $cell->share) {
+            $html .= sprintf('<progress class="share%s" value="%.3F" aria-hidden="true"></progress>', $cell->share < self::TIGHT ? '' : ' minus', min(1, $cell->share));
+        }
 
         if (null !== $cell->note) {
             $html .= sprintf(' <span class="muted">(%s)</span>', htmlspecialchars($cell->note, \ENT_QUOTES));
@@ -158,10 +162,51 @@ final class ThemeExtension extends AbstractExtension
         }
 
         foreach ($cell->more as $next) {
-            $html .= ' '.$this->part($next);
+            $html .= ' '.$this->part($twig, $next);
         }
 
         return $html;
+    }
+
+    private static function value(Cell $cell): string
+    {
+        $class = self::tone($cell);
+        $text = '' === $cell->text ? self::BLANK : htmlspecialchars($cell->text, \ENT_QUOTES);
+        $html = match (true) {
+            $cell->strong => sprintf('<strong%s>%s</strong>', '' === $class ? '' : " class=\"$class\"", $text),
+            '' !== $class => sprintf('<span class="%s">%s</span>', $class, $text),
+            default => $text,
+        };
+
+        return [] === $cell->hint ? $html : sprintf('<span>%s%s</span>', $html, self::hinted($cell->hint));
+    }
+
+    private function sign(Environment $twig, Cell $cell, string $icon): string
+    {
+        $tone = self::tone($cell);
+
+        return sprintf(
+            '<span class="glyph%s" role="img" aria-label="%s">%s%s</span>',
+            match (true) {
+                '' !== $tone => ' '.$tone,
+                $cell->strong => '',
+                default => ' faint',
+            },
+            htmlspecialchars($cell->text, \ENT_QUOTES),
+            $this->glyphs[$icon] ??= trim($twig->render('@Theme/_glyph.html.twig', ['name' => $icon])),
+            self::hinted([] === $cell->hint ? [new Cell($cell->text)] : $cell->hint),
+        );
+    }
+
+    private static function tone(Cell $cell): string
+    {
+        return [-1 => 'minus', 0 => '', 1 => 'plus'][$cell->sign <=> 0];
+    }
+
+    /** @param non-empty-list<Cell> $lines */
+    private static function hinted(array $lines): string
+    {
+        return sprintf('<span class="tip-text" popover="manual">%s</span>', implode('<br>', array_map(self::value(...), $lines)));
     }
 
     private function tip(string $text, string $class): string

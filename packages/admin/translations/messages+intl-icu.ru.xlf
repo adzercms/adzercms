@@ -529,6 +529,12 @@
         <target>Текст</target>
       </segment>
     </unit>
+    <unit id="admin.user.admin">
+      <segment>
+        <source>admin.user.admin</source>
+        <target>Админ</target>
+      </segment>
+    </unit>
     <unit id="admin.user.advertising_given">
       <segment>
         <source>admin.user.advertising_given</source>

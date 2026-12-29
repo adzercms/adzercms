@@ -6,6 +6,8 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- Denser tables in `adzercms/theme`: a row of one line is as high as its "⋯" button, every other row is shaded. The list of users of `adzercms/admin` marks administrators and has no contacts: mail and phone are on the page of a user and in the search
+- Cells of modules in a list: `Cell` of `adzercms/contracts` takes `share`, a bar of the used part of a limit, `hint`, lines shown over the value, and `icon`, a glyph of the theme in place of the text
 - History of a user in `adzercms/admin`: the "History" tab on the page of a user shows who changed the record, when, which field and its value before and after. The journal keeps the ID of a record next to its name, `JournalRows::history()` of `adzercms/core` lists the edits of one record even after it was renamed. Edits made before the update have no ID and stay in the Journal section only
 - Items of modules in the "⋯" menu of the list of users: a module that implements `RecordMenu` of `adzercms/contracts` adds links to it, `record_items()` of `adzercms/core` gives them to a template
 - Two groups of the side menu: items of the admin panel go under "Admin panel", items of the account area go under "Account", a heading of its own is left to the pages inside a service of a module. `MenuItem` of `adzercms/contracts` takes `value`, a text at the end of the item: "Balance" of `adzercms/balance` shows the balance. `MenuItem::$short` is gone, notices are opened from the menu of the avatar only
