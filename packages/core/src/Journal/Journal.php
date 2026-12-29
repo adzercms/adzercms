@@ -114,6 +114,7 @@ final class Journal
                 continue;
             }
             [$former, $current] = $change;
+            $former = $current instanceof Act ? null : $former;
             $concealed = self::secret($subject, $field, $former) || self::secret($subject, $field, $current);
             [$was, $became] = $concealed
                 ? array_map(static fn (mixed $value): ?string => null === $value ? null : JournalEntry::PRESENT, [$former, $current])
@@ -167,6 +168,7 @@ final class Journal
             null === $value => null,
             $value instanceof \DateTimeInterface => $value->format(\DATE_ATOM),
             $value instanceof \BackedEnum => (string) $value->value,
+            $value instanceof Act => (string) $value,
             \is_bool($value) => $value ? '1' : '0',
             \is_array($value) => array_is_list($value) && array_all($value, static fn (mixed $item): bool => \is_scalar($item)) ? implode(', ', $value) : json_encode($value, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES),
             \is_object($value) => $this->name($em, $value),

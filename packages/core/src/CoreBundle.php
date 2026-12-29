@@ -39,6 +39,7 @@ use AdzerCMS\Core\Asset\LibraryResolver;
 use AdzerCMS\Core\Asset\LibraryStorage;
 use AdzerCMS\Core\Asset\ModuleImportMap;
 use AdzerCMS\Core\Confirmation\Confirmations;
+use AdzerCMS\Core\Journal\ActType;
 use AdzerCMS\Core\Module\Registry;
 use AdzerCMS\Core\Notice\Channel;
 use AdzerCMS\Core\Notice\MailTransport;
@@ -167,6 +168,7 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
             'dbal' => [
                 'wrapper_class' => Connection::class,
                 'options' => ['x_reconnect_attempts' => self::RECONNECT_ATTEMPTS],
+                'types' => [ActType::NAME => ActType::class],
             ],
             'orm' => [
                 'naming_strategy' => 'doctrine.orm.naming_strategy.underscore',

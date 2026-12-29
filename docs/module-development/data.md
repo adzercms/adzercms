@@ -731,6 +731,7 @@ class ShortDay implements Recorded
 - The journal keeps the edits of administrators. With `#[Journaled('hours.journal.day', everyone: true)]` it keeps the edits of customers and of scheduled tasks as well
 - Put `#[Observed]` from the same namespace on a property the site changes itself, such as a counter or the time of the last check: its changes don't get to the journal
 - Put `#[Concealed]` on a property with a password or a key: the journal shows that the value has changed, but not the value
+- An action that changes no property, such as a restart of a server, gets to the journal by a property of its own: `#[ORM\Column(type: ActType::NAME, nullable: true)] private ?Act $lastAct = null`, both classes are in `AdzerCMS\Core\Journal`. Set it on every action: `$this->lastAct = new Act('hours.act.restart', 'nginx')`. The first argument is the key of a translation that takes `{subject}`, the second one is a name or a key too. The same action done twice makes two rows of the journal
 
 The site writes to the journal when Doctrine saves the entity. A query such as `UPDATE` in DQL or SQL goes past the journal.
 

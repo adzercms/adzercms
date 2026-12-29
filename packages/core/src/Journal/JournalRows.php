@@ -138,6 +138,7 @@ final readonly class JournalRows
             $case instanceof Titled => $case->label(),
             Types::BOOLEAN === $mapping->type => Toggle::from($value)->label(),
             \in_array($mapping->type, self::MOMENTS, true) => new \DateTimeImmutable($value),
+            ActType::NAME === $mapping->type => Act::from($value)->label(),
             default => $value,
         };
     }
