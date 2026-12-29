@@ -12,6 +12,12 @@ const shoot = async (page, info, path) => {
     await page.setViewportSize({ width: window.width, height: Math.max(window.height, height) });
     await page.screenshot({ path: `${shots}/${info.project.name}-${paths.indexOf(path) + 1}.png` });
     await page.setViewportSize(window);
+
+    const opener = page.locator('tbody tr [popovertarget]').first();
+    if (await opener.count() > 0) {
+        await opener.click();
+        await page.screenshot({ path: `${shots}/${info.project.name}-${paths.indexOf(path) + 1}-menu.png` });
+    }
 };
 
 test.skip(!shots || paths.length === 0, 'ADZERCMS_SHOTS and ADZERCMS_PATHS name the shots');
