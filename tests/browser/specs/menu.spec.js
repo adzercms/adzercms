@@ -40,6 +40,18 @@ for (const [area, path] of [['admin', '/admin/settings'], ['cabinet', '/profile'
     });
 }
 
+test('[ACMS-UI-0120] a page of the last item opens with the item in sight of a side menu higher than the window', async ({ page }, info) => {
+    test.skip(info.project.name === 'phone', 'the side menu belongs to the wide screen');
+
+    await page.setViewportSize({ width: 1280, height: 400 });
+    await page.goto('/profile', { waitUntil: 'networkidle' });
+    const sidebar = page.locator('.panel-sidebar');
+    test.skip(await sidebar.count() === 0 || await sidebar.evaluate((node) => getComputedStyle(node).position !== 'sticky'), 'the menu on top scrolls with the page');
+
+    await expect(sidebar.locator('.nav-item.active')).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
 test('[ACMS-UI-0159][ACMS-UI-0206] the narrow-screen site header keeps the brand, the entry and the menu button in one row, the menu opens as a window under it', async ({ page }, info) => {
     test.skip(info.project.name !== 'phone', 'the menu window belongs to the narrow screen');
 

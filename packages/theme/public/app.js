@@ -12,6 +12,12 @@ import {showToasts} from 'adzercms/toasts';
 // ACMS-UI-0242
 htmx.config.historyRestoreAsHxRequest = false;
 
+const sidebar = document.querySelector('.panel-sidebar');
+const section = sidebar?.querySelector('.nav-item.active');
+if (section && section.getBoundingClientRect().bottom > sidebar.getBoundingClientRect().bottom) {
+    reveal(section, sidebar);
+}
+
 const openPane = tab => {
     const scope = tab.closest('[data-panes]');
     scope.querySelectorAll('[data-pane]').forEach(button => button.classList.toggle('active', button === tab));
