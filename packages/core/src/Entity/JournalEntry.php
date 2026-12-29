@@ -14,6 +14,7 @@ use function Symfony\Component\Clock\now;
 #[ORM\Table(name: 'journal_entry')]
 #[ORM\Index(name: 'idx_journal_entry_created_at', columns: ['created_at'])]
 #[ORM\Index(name: 'idx_journal_entry_kind_created_at', columns: ['kind', 'created_at'])]
+#[ORM\Index(name: 'idx_journal_entry_record_created_at', columns: ['kind', 'record_id', 'created_at'])]
 #[ORM\Index(name: 'idx_journal_entry_user_created_at', columns: ['user_id', 'created_at'])]
 class JournalEntry
 {
@@ -50,6 +51,8 @@ class JournalEntry
         #[ORM\Column(length: 64)]
         private string $kind,
         string $record,
+        #[ORM\Column(nullable: true)]
+        private ?int $recordId,
         #[ORM\Column(length: 64, nullable: true)]
         private ?string $field,
         ?string $was,
@@ -93,6 +96,11 @@ class JournalEntry
     public function getRecord(): string
     {
         return $this->record;
+    }
+
+    public function getRecordId(): ?int
+    {
+        return $this->recordId;
     }
 
     public function getField(): ?string

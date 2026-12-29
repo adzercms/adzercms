@@ -28,11 +28,11 @@ final class Journal
     private array $subjects = [];
 
     /** @var \WeakMap<object, JournalEntry> */
-    private readonly \WeakMap $unnamed;
+    private readonly \WeakMap $unnumbered;
 
     public function __construct(private readonly Security $security, private readonly LoginNames $names)
     {
-        $this->unnamed = new \WeakMap();
+        $this->unnumbered = new \WeakMap();
     }
 
     public function onFlush(OnFlushEventArgs $args): void
@@ -67,12 +67,13 @@ final class Journal
                 continue;
             }
             $record = $this->name($em, $entity);
+            $id = self::number($em, $entity);
             foreach ($edits as [$field, $was, $became, $concealed]) {
-                $entry = new JournalEntry($user, $actor, $subject->declared->kind, $record, $field, $was, $became, $concealed);
+                $entry = new JournalEntry($user, $actor, $subject->declared->kind, $record, $id, $field, $was, $became, $concealed);
                 $em->persist($entry);
                 $unit->computeChangeSet($metadata, $entry);
-                if ('' === $record) {
-                    $this->unnamed[$entity] = $entry;
+                if (null === $id && $unit->isScheduledForInsert($entity)) {
+                    $this->unnumbered[$entity] = $entry;
                 }
             }
         }
@@ -81,11 +82,20 @@ final class Journal
     public function postPersist(PostPersistEventArgs $args): void
     {
         $entity = $args->getObject();
-        $entry = $this->unnamed[$entity] ?? null;
-        if (null !== $entry) {
-            unset($this->unnamed[$entity]);
-            $em = $args->getObjectManager();
-            $em->getUnitOfWork()->scheduleExtraUpdate($entry, ['record' => [$entry->getRecord(), $this->name($em, $entity)]]);
+        $entry = $this->unnumbered[$entity] ?? null;
+        if (null === $entry) {
+            return;
+        }
+
+        unset($this->unnumbered[$entity]);
+        $em = $args->getObjectManager();
+        $record = $entry->getRecord();
+        $changes = array_filter([
+            'record' => [$record, '' === $record ? $this->name($em, $entity) : $record],
+            'recordId' => [null, self::number($em, $entity)],
+        ], static fn (array $change): bool => $change[0] !== $change[1]);
+        if ([] !== $changes) {
+            $em->getUnitOfWork()->scheduleExtraUpdate($entry, $changes);
         }
     }
 
@@ -155,6 +165,14 @@ final class Journal
                 : $this->names->of($entity),
             default => implode(', ', array_map(static fn (mixed $part): string => \is_scalar($part) ? (string) $part : '', $em->getClassMetadata($entity::class)->getIdentifierValues($entity))),
         };
+    }
+
+    // ACMS-CORE-1377
+    private static function number(EntityManagerInterface $em, object $entity): ?int
+    {
+        $id = array_values($em->getClassMetadata($entity::class)->getIdentifierValues($entity));
+
+        return 1 === \count($id) && \is_int($id[0]) ? $id[0] : null;
     }
 
     private static function secret(Subject $subject, string $field, mixed $value): bool

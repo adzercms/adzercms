@@ -601,6 +601,12 @@
         <target>Этот сайт</target>
       </segment>
     </unit>
+    <unit id="admin.user.history">
+      <segment>
+        <source>admin.user.history</source>
+        <target>История</target>
+      </segment>
+    </unit>
     <unit id="admin.user.info">
       <segment>
         <source>admin.user.info</source>

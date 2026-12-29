@@ -623,6 +623,27 @@ Add the `hours.last_login` key with the text "Last login" to the translation fil
 - `search()` gets the text from the search field and returns the IDs of the users you've found by it, for example by the number of a contract. The site adds them to its own results
 - `Cell` holds the text of a cell. A positive `sign` makes it green, a negative one makes it red, `strong` makes it bold, `note` adds a note in brackets, and `warning` adds an icon with an explanation
 
+## Add an item to the menu of a user
+
+The "⋯" button in the list of users opens a menu with actions on the user. To take the administrator from there to a tab your module adds to the page of a user, implement [`AdzerCMS\Contracts\Ui\RecordMenu`](../../packages/contracts/src/Ui/RecordMenu.php) in the class of the tab:
+
+```php
+public function record(): string
+{
+    return self::USER;
+}
+
+public function items(): array
+{
+    return [new RecordItem(RecordGroup::Record, t('hours.visits'), 300, AdminEntry::User->route(), ['tab' => 'visits'])];
+}
+```
+
+- `RecordGroup::Record` puts the item next to "Edit", `RecordGroup::Related` puts it next to "Log in as the user"
+- `300` is the weight: items with a smaller one stand higher
+- The last two arguments are the route and its parameters. The site adds the ID of the user as `id`
+- `items()` doesn't know whose menu it is, so the items are the same for all users
+
 ## Link to pages of the admin panel and the account area
 
 The owner of a site can replace both the admin panel and the account area with other modules, and then the names of their routes change. That's why a module doesn't write these names itself, and `vendor/bin/adzercms-check` reports an error if it finds one. In a template, use the `admin()` and `cabinet()` functions:

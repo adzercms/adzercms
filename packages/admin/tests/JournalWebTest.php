@@ -12,6 +12,7 @@ use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Journal\LoginWatch;
 use AdzerCMS\Core\Journal\Retention;
 use AdzerCMS\Core\Repository\JournalEntryRepository;
+use AdzerCMS\Core\Repository\UserRepository;
 use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Browser;
 use AdzerCMS\Core\Tests\Configuration;
@@ -67,6 +68,27 @@ final class JournalWebTest extends SchemaTestCase
 
         self::assertStringContainsString(self::phrase('core.setting.journal_keep_days'), $row);
         self::assertStringEndsWith('30', trim($row));
+    }
+
+    #[Group('ACMS-CORE-1377')]
+    #[Group('ACMS-UI-0259')]
+    #[Group('ACMS-US-0003')]
+    public function testHistoryOfAUserHoldsItsEditsFromTheCreationThroughARename(): void
+    {
+        $this->post('/admin/users/new', ['phone' => '79990000010']);
+        $user = self::service(UserRepository::class)->findOneBy(['phone' => '79990000010']) ?? self::fail('the record is not created');
+        $this->edit($this->page($user), ['phone' => '79990000012']);
+        $this->edit($this->page($user), ['phone' => '79990000012', 'last_name' => 'Ivanov']);
+        $this->edit($this->page($this->record('79990000011')), ['phone' => '79990000011', 'last_name' => 'Petrov']);
+
+        $menu = $this->arrive('/admin/users')->filter('#user-menu-'.$user->getId());
+        $history = $this->client->click($menu->selectLink(self::phrase('admin.user.history'))->link());
+
+        self::assertSame([
+            [self::phrase('core.journal.user.lastName'), '—', 'Ivanov'],
+            [self::phrase('core.journal.user.phone'), '79990000010', '79990000012'],
+            ['—', '—', self::phrase('core.journal.created')],
+        ], $history->filter('tbody tr')->each(static fn (Crawler $row): array => array_slice($row->filter('td')->each(static fn (Crawler $cell): string => trim($cell->text())), 2)));
     }
 
     #[Group('ACMS-CORE-1338')]

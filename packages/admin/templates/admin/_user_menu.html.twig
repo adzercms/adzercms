@@ -6,7 +6,7 @@
     [
         listed ? {href: admin('user', params), label: 'core.action.edit'},
         {route: 'admin_user_password_form', params: params, label: 'admin.user.new_password'},
-    ]|filter(action => action),
+    ]|filter(action => action)|merge(listed ? record_items('user', user.id, 'record') : []),
     own ? [] : [
         status == 'active'
             ? {route: 'admin_user_state', params: params, hidden: {status: 'stopped'}, post: true, label: 'admin.user.stop', confirm: t('admin.user.stop_confirm', {login: name})}
@@ -14,5 +14,5 @@
         kept and status != 'archived' ? {route: 'admin_user_state', params: params, hidden: {status: 'archived'}, post: true, label: 'admin.user.archive', confirm: t('admin.user.archive_confirm', {login: name})},
         kept ? null : {route: 'admin_user_drop', params: params, post: true, back: false, danger: true, label: 'core.action.drop', confirm: t('admin.user.drop_confirm', params)},
     ]|filter(action => action),
-    listed and user.enterable and entrance() ? [{href: entrance({_switch_user: user.id}), label: 'admin.user.switch'}] : [],
+    (listed ? record_items('user', user.id, 'related') : [])|merge(listed and user.enterable and entrance() ? [{href: entrance({_switch_user: user.id}), label: 'admin.user.switch'}] : []),
 ]} only %}

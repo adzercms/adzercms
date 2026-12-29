@@ -382,6 +382,7 @@ final class AdminWebTest extends SchemaTestCase
     }
 
     #[Group('ACMS-UI-0040')]
+    #[Group('ACMS-UI-0259')]
     #[Group('ACMS-UI-0024')]
     #[Group('ACMS-CORE-0069')]
     #[Group('ACMS-US-0003')]
@@ -396,11 +397,13 @@ final class AdminWebTest extends SchemaTestCase
         $labels = static fn (Crawler $menu): array => $menu->filter('a, button')->each(static fn (Crawler $item): string => trim($item->text()));
         $phrases = static fn (string ...$keys): array => array_map(self::phrase(...), $keys);
 
-        self::assertSame($phrases('core.action.edit', 'admin.user.new_password', 'admin.user.stop', 'core.action.drop', 'admin.user.switch'), $labels($menu($user)));
-        self::assertSame($phrases('core.action.edit', 'admin.user.new_password', 'admin.user.stop', 'admin.user.archive', 'admin.user.switch'), $labels($menu($kept)),
+        self::assertSame($phrases('core.action.edit', 'admin.user.new_password', 'admin.user.history', 'admin.user.stop', 'core.action.drop', 'admin.user.switch'), $labels($menu($user)));
+        self::assertSame($phrases('core.action.edit', 'admin.user.new_password', 'admin.user.history', 'admin.user.stop', 'admin.user.archive', 'admin.user.switch'), $labels($menu($kept)),
             'a record a module keeps goes to the archive instead of the removal');
         self::assertCount(2, $menu($kept)->filter('form button[data-confirm]'), 'turning off and the archive ask first');
-        self::assertSame($phrases('core.action.edit', 'admin.user.new_password'), $labels($menu($this->admin)), 'the own record is neither stopped nor removed');
+        self::assertSame($phrases('core.action.edit', 'admin.user.new_password', 'admin.user.history'), $labels($menu($this->admin)), 'the own record is neither stopped nor removed');
+        self::assertSame($phrases('admin.user.new_password', 'admin.user.stop', 'core.action.drop'), $labels($this->arrive('/admin/users/'.$user->getId())->filter('#user-menu-'.$user->getId())),
+            'the page of a record has its tabs open, the menu does not repeat them');
 
         foreach ([[$user, 'stop', Status::Stopped], [$user, 'serve', Status::Active], [$kept, 'archive', Status::Archived]] as [$of, $action, $status]) {
             $this->client->submit($menu($of)->selectButton(self::phrase('admin.user.'.$action))->form());

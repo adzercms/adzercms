@@ -45,8 +45,33 @@ final readonly class JournalRows
     ) {
     }
 
-    /** @return array{table: Table, rows: list<JournalRow>} */
+    /** @return array{table: Table, rows: list<JournalRow>, history: bool} */
     public function listing(Request $request, string $route): array
+    {
+        return $this->table($request, $route);
+    }
+
+    // ACMS-CORE-1377
+    /**
+     * @param class-string         $class
+     * @param array<string, mixed> $sticky
+     *
+     * @return array{table: Table, rows: list<JournalRow>, history: bool}
+     */
+    public function history(string $class, int $id, Request $request, string $route, array $sticky): array
+    {
+        $kind = Subject::of(new \ReflectionClass($class))->declared->kind ?? throw new \LogicException(\sprintf('The journal keeps no edits of %s', $class));
+
+        return $this->table($request, $route, $sticky, [$kind, $id]);
+    }
+
+    /**
+     * @param array<string, mixed>    $sticky
+     * @param array{string, int}|null $record
+     *
+     * @return array{table: Table, rows: list<JournalRow>, history: bool}
+     */
+    private function table(Request $request, string $route, array $sticky = [], ?array $record = null): array
     {
         $now = now();
         $period = Period::ledger($request, $now);
@@ -54,22 +79,27 @@ final readonly class JournalRows
         $table = Table::of($request, $route, [
             Column::of('at', t('core.journal.column.at'), 'e.createdAt'),
             Column::of('user', t('core.journal.column.user'), 'e.actor')->aside(),
-            Column::of('kind', t('core.journal.column.kind'), 'e.kind')->aside(),
-            Column::of('record', t('core.journal.column.record'), 'e.record'),
+            ...null === $record ? [
+                Column::of('kind', t('core.journal.column.kind'), 'e.kind')->aside(),
+                Column::of('record', t('core.journal.column.record'), 'e.record'),
+            ] : [],
             Column::of('field', t('core.journal.column.field'), 'e.field'),
             Column::of('was', t('core.journal.column.was'), 'e.was')->aside(),
             Column::of('became', t('core.journal.column.became'), 'e.became'),
         ], 'at', t('core.journal.empty'), false, filters: [
             Filter::search(),
-            Filter::select('kind', t('core.journal.column.kind'), array_map(static fn (string $kind): TranslatableInterface => t($kind), array_combine(array_keys($kinds), array_keys($kinds))))->on('e.kind'),
+            ...null === $record ? [
+                Filter::select('kind', t('core.journal.column.kind'), array_map(static fn (string $kind): TranslatableInterface => t($kind), array_combine(array_keys($kinds), array_keys($kinds))))->on('e.kind'),
+            ] : [],
             Filter::select('user', t('core.role.admin'), $this->names->ofMany($this->users->admins()))->on('e.user'),
             ...$period->filters($this->entries->firstYear($now), $now),
-        ]);
+        ], sticky: $sticky);
         $fields = $this->settings->fields();
 
         return [
             'table' => $table,
-            'rows' => array_map(fn (JournalEntry $entry): JournalRow => $this->row($entry, $kinds[$entry->getKind()] ?? null, $fields), $this->entries->page($table, $period)),
+            'rows' => array_map(fn (JournalEntry $entry): JournalRow => $this->row($entry, $kinds[$entry->getKind()] ?? null, $fields), $this->entries->page($table, $period, $record)),
+            'history' => null !== $record,
         ];
     }
 

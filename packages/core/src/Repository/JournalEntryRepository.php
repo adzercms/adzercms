@@ -20,10 +20,18 @@ final class JournalEntryRepository extends ServiceEntityRepository
         parent::__construct($registry, JournalEntry::class);
     }
 
-    /** @return list<JournalEntry> */
-    public function page(Table $table, Period $period): array
+    /**
+     * @param array{string, int}|null $record
+     *
+     * @return list<JournalEntry>
+     */
+    public function page(Table $table, Period $period, ?array $record = null): array
     {
         $builder = $period->narrow($this->createQueryBuilder('e')->leftJoin('e.user', 'u')->addSelect('u'), 'e.createdAt');
+        if (null !== $record) {
+            [$kind, $id] = $record;
+            $builder->andWhere('e.kind = :record_kind AND e.recordId = :record_id')->setParameter('record_kind', $kind)->setParameter('record_id', $id);
+        }
         if ('' !== $table->term()) {
             $builder->andWhere(Filter::matching($builder, $table->term(), ['e.record', 'e.was', 'e.became', 'e.actor']));
         }

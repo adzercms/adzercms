@@ -601,6 +601,12 @@
         <target>This site</target>
       </segment>
     </unit>
+    <unit id="admin.user.history">
+      <segment>
+        <source>admin.user.history</source>
+        <target>History</target>
+      </segment>
+    </unit>
     <unit id="admin.user.info">
       <segment>
         <source>admin.user.info</source>
