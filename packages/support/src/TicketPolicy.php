@@ -50,10 +50,12 @@ final readonly class TicketPolicy implements AccountPolicy
     {
     }
 
-    public function removing(User $user): void
+    public function removing(User $user): ?Refusal
     {
         foreach ($this->attachments->ofTicketsOf($user) as $attachment) {
             $this->em->remove($attachment);
         }
+
+        return null;
     }
 }

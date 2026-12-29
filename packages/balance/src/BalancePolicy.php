@@ -62,12 +62,14 @@ final readonly class BalancePolicy implements AccountPolicy
     {
     }
 
-    public function removing(User $user): void
+    public function removing(User $user): ?Refusal
     {
         $account = $this->accounts->of($user);
         $this->em->createQuery(\sprintf('DELETE FROM %s p WHERE p.payer = :payer', Payment::class))
             ->setParameter('payer', $account->getNumber())
             ->execute();
         $this->em->remove($account);
+
+        return null;
     }
 }

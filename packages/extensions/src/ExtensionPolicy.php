@@ -51,11 +51,13 @@ final readonly class ExtensionPolicy implements AccountPolicy
     {
     }
 
-    public function removing(User $user): void
+    public function removing(User $user): ?Refusal
     {
         $author = $this->em->find(ExtensionAuthor::class, $user->getId());
         foreach (null === $author ? [] : $this->extensions->findBy(['author' => $author]) as $extension) {
             $this->em->remove($extension);
         }
+
+        return null;
     }
 }

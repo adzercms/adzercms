@@ -59,13 +59,18 @@ final readonly class UserRemoval
         }
     }
 
-    public function remove(User $user): void
+    public function remove(User $user): ?Refusal
     {
         foreach ($this->policies as $policy) {
-            $policy->removing($user);
+            $refusal = $policy->removing($user);
+            if (null !== $refusal) {
+                return $refusal;
+            }
         }
 
         $this->em->remove($user);
         $this->em->flush();
+
+        return null;
     }
 }

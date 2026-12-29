@@ -25,5 +25,5 @@ interface AccountPolicy
 
     public function changed(User $user): void;
 
-    public function removing(User $user): void;
+    public function removing(User $user): ?Refusal;
 }

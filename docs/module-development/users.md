@@ -53,8 +53,9 @@ final class HoursPolicy implements AccountPolicy
     {
     }
 
-    public function removing(User $user): void
+    public function removing(User $user): ?Refusal
     {
+        return null;
     }
 }
 ```
@@ -68,7 +69,7 @@ The other methods let your module take part in the life of an account:
 - `deletionRefusal()` returns the reason why this customer can't delete the account now, for example an order that hasn't been delivered. The customer sees the reason. `null` allows the deletion
 - `removalRefusal()` returns the reason why the administrator can't delete this user. Then the page of the user has the "Archive" button instead of "Delete user"
 - `archived()` is called when the administrator has moved the user to the archive, `changed()` after any change of the status
-- `removing()` is called before the administrator deletes the user for good. Delete the records of your module about this user here
+- `removing()` is called before the administrator deletes the user for good. Delete the records of your module about this user here and return `null`. If something can't be deleted now, for example another server doesn't answer, return the reason: the administrator sees it, the user stays, and the next try calls the method again. What other modules have already deleted doesn't come back, so give a class that can refuse the attribute `#[AsTaggedItem(priority: 10)]`: it's called before the others
 
 If several modules have such a class, one `true` is enough to open sign-up, and one refusal is enough to forbid a deletion.
 

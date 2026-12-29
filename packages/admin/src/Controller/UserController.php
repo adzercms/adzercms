@@ -194,16 +194,15 @@ final class UserController extends AbstractController
     #[Route('/{id}/drop', name: 'admin_user_drop', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function drop(User $user, #[CurrentUser] User $operator): Response
     {
-        $refusal = $this->removal->refusal($user, $operator);
+        $id = $user->getId();
+        $refusal = $this->removal->refusal($user, $operator) ?? $this->removal->remove($user);
 
         if (null !== $refusal) {
             $this->addFlash('error', $refusal->reason);
 
-            return $this->redirectToRoute(self::RECORD, ['id' => $user->getId()]);
+            return $this->redirectToRoute(self::RECORD, ['id' => $id]);
         }
 
-        $id = $user->getId();
-        $this->removal->remove($user);
         $this->addFlash('success', t('admin.user.removed', ['id' => $id]));
 
         return $this->redirectToRoute('admin_users');

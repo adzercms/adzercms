@@ -60,7 +60,8 @@ final readonly class BuyerPolicy implements AccountPolicy
     {
     }
 
-    public function removing(User $user): void
+    public function removing(User $user): ?Refusal
     {
+        return null;
     }
 }

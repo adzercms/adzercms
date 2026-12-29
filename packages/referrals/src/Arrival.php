@@ -79,8 +79,9 @@ final readonly class Arrival implements AccountPolicy, RegistrationLink
     {
     }
 
-    public function removing(User $user): void
+    public function removing(User $user): ?Refusal
     {
+        return null;
     }
 
     private function code(): ?string

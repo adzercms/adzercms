@@ -34,6 +34,7 @@ use AdzerCMS\Core\Setting\Catalog;
 use AdzerCMS\Core\Setting\Language;
 use AdzerCMS\Core\Setting\Settings;
 use AdzerCMS\Core\Setting\Toggle;
+use AdzerCMS\Core\Tests\Account\Fixture\OpenPolicy;
 use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Browser;
 use AdzerCMS\Core\Tests\Captcha\Fixture\Ward\WardCaptcha;
@@ -549,6 +550,27 @@ final class AdminWebTest extends SchemaTestCase
             self::assertSame(0, (int) $this->em->getConnection()->fetchOne(\sprintf('SELECT COUNT(*) FROM %s WHERE user_id = ?', $table), [$id]), $table);
         }
         self::assertNull(self::service(Avatars::class)->path($avatar), 'the removal drops the avatar');
+    }
+
+    #[Group('ACMS-CORE-1373')]
+    #[Group('ACMS-US-0003')]
+    public function testRefusalOfModuleStopsRemovalUntilNextTry(): void
+    {
+        $id = $this->record('79990000010')->getId();
+        $url = \sprintf('/admin/users/%d', $id);
+        $policy = self::service(OpenPolicy::class);
+        $policy->held = new Refusal(new TranslatableMessage('The server still holds the account'));
+        $this->client->loginUser($this->admin);
+
+        $this->post($url.'/drop');
+        self::assertResponseRedirects($url);
+        self::assertSame('The server still holds the account', self::toast($this->client->followRedirect(), 'error'));
+        self::assertNotNull(self::service(UserRepository::class)->find($id));
+
+        $policy->held = null;
+        $this->post($url.'/drop');
+        self::assertResponseRedirects('/admin/users');
+        self::assertNull(self::service(UserRepository::class)->find($id));
     }
 
     #[Group('ACMS-CORE-0071')]

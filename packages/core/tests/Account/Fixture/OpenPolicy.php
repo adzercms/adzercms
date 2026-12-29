@@ -13,6 +13,7 @@ final class OpenPolicy implements AccountPolicy
     public bool $registration = false;
     public bool $deletion = false;
     public ?Refusal $refused = null;
+    public ?Refusal $held = null;
 
     public function registration(): bool
     {
@@ -46,7 +47,8 @@ final class OpenPolicy implements AccountPolicy
     {
     }
 
-    public function removing(User $user): void
+    public function removing(User $user): ?Refusal
     {
+        return $this->held;
     }
 }

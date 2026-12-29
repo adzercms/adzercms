@@ -49,12 +49,14 @@ final readonly class ProjectPolicy implements AccountPolicy
     {
     }
 
-    public function removing(User $user): void
+    public function removing(User $user): ?Refusal
     {
         foreach ($this->projects->findBy(['owner' => $user]) as $project) {
             foreach ($this->albums->all($project) as $album) {
                 $album->clear();
             }
         }
+
+        return null;
     }
 }

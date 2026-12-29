@@ -49,7 +49,8 @@ final readonly class InvoicePolicy implements AccountPolicy
     {
     }
 
-    public function removing(User $user): void
+    public function removing(User $user): ?Refusal
     {
+        return null;
     }
 }
