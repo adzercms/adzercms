@@ -108,6 +108,11 @@ final class Filter
         return '' !== $this->selected;
     }
 
+    public function supplied(): bool
+    {
+        return self::TERM !== $this->name && null === $this->field && null === $this->value;
+    }
+
     public function accepts(string $value): bool
     {
         return $this->day ? 1 === preg_match(self::DAY, $value) : $this->search || isset($this->options[$value]);

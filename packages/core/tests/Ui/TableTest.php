@@ -71,6 +71,35 @@ final class TableTest extends TestCase
 
     /**
      * @param array<string, string> $query
+     * @param list<Filter>          $filters
+     * @param list<string>          $shown
+     */
+    #[Group('ACMS-UI-0247')]
+    #[Group('ACMS-UI-0248')]
+    #[DataProvider('fields')]
+    public function testListWithoutRecordsShowsOnlyTheFiltersThatMayBringThem(array $query, array $filters, int $total, array $shown): void
+    {
+        $table = Table::of(new Request($query), 'list', [Column::of('name', t('name'), 'e.name')], 'name', filters: $filters)->total($total);
+
+        self::assertSame($shown, array_map(static fn (Filter $filter): string => $filter->name, $table->shownFilters()));
+    }
+
+    /** @return iterable<string, array{array<string, string>, list<Filter>, int, list<string>}> */
+    public static function fields(): iterable
+    {
+        $kind = Filter::select('kind', t('kind'), ['a' => 'a'])->on('e.kind');
+        $state = Filter::select('state', t('state'), ['closed' => 'closed']);
+        $tabs = Filter::tabs('cut', t('cut'), ['new' => 'new']);
+
+        yield 'records' => [[], [$tabs, Filter::search(), $kind], 1, ['q', 'kind']];
+        yield 'nothing to narrow' => [[], [Filter::search(), $kind], 0, []];
+        yield 'nothing under the tab' => [['cut' => 'new'], [$tabs, $kind], 0, []];
+        yield 'narrowed to nothing' => [['kind' => 'a'], [Filter::search(), $kind], 0, ['q', 'kind']];
+        yield 'an option beyond the default selection' => [[], [$kind, $state], 0, ['kind', 'state']];
+    }
+
+    /**
+     * @param array<string, string> $query
      * @param list<string>          $rows
      */
     #[Group('ACMS-UI-0074')]

@@ -6,7 +6,7 @@
         active: table.value(filter.name) == option.value,
     })} only %}
 {% endfor %}
-{% set fields = table.filters|filter(filter => not filter.tabs) %}
+{% set fields = table.shownFilters %}
 {% if fields %}
     {% set action = path(table.route, table.base()) %}
     <form class="table-filters" hx-get="{{ action }}" hx-target="#{{ table.id }}" hx-select="#{{ table.id }}" hx-swap="outerHTML"

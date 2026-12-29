@@ -241,6 +241,14 @@ final class Table
         return $this;
     }
 
+    /** @return list<Filter> */
+    public function shownFilters(): array
+    {
+        $fields = array_values(array_filter($this->filters, static fn (Filter $filter): bool => !$filter->tabs));
+
+        return $this->total > 0 || array_any($fields, fn (Filter $filter): bool => $filter->supplied() || '' !== $this->value($filter->name)) ? $fields : [];
+    }
+
     public function pages(): int
     {
         return max(1, (int) ceil($this->total / $this->size));
