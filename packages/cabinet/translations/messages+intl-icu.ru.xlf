@@ -160,7 +160,7 @@
     <unit id="cabinet.contact.operator">
       <segment>
         <source>cabinet.contact.operator</source>
-        <target>Контакты меняет оператор: каналов доставки подтверждения он не настроил.</target>
+        <target>Чтобы сменить телефон или почту, обратитесь в поддержку</target>
       </segment>
     </unit>
     <unit id="cabinet.contact.own">
@@ -202,7 +202,7 @@
     <unit id="cabinet.contact.unreachable">
       <segment>
         <source>cabinet.contact.unreachable</source>
-        <target>Подтверждение на такой контакт оператор не настроил</target>
+        <target>На этот контакт код не отправить: укажите другой</target>
       </segment>
     </unit>
     <unit id="cabinet.contact.unsent">
@@ -466,7 +466,7 @@
     <unit id="cabinet.notices.bot_off">
       <segment>
         <source>cabinet.notices.bot_off</source>
-        <target>Бот отключён оператором</target>
+        <target>Бот отключён</target>
       </segment>
     </unit>
     <unit id="cabinet.notices.bot_unlink_confirm">
@@ -478,7 +478,7 @@
     <unit id="cabinet.notices.none">
       <segment>
         <source>cabinet.notices.none</source>
-        <target>Оператор не настроил ни одного канала.</target>
+        <target>Уведомления пока недоступны</target>
       </segment>
     </unit>
     <unit id="cabinet.notices.order">
@@ -670,7 +670,7 @@
     <unit id="cabinet.register.no_channel">
       <segment>
         <source>cabinet.register.no_channel</source>
-        <target>Регистрация по контакту недоступна: оператор не настроил ни одного канала доставки</target>
+        <target>Регистрация сейчас недоступна: обратитесь в поддержку</target>
       </segment>
     </unit>
     <unit id="cabinet.register.open">

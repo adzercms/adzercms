@@ -976,7 +976,7 @@
     <unit id="core.menu.record">
       <segment>
         <source>core.menu.record</source>
-        <target>Запись</target>
+        <target>Аккаунт</target>
       </segment>
     </unit>
     <unit id="core.moderation.decide.published">

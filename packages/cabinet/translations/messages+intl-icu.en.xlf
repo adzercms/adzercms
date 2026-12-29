@@ -160,7 +160,7 @@
     <unit id="cabinet.contact.operator">
       <segment>
         <source>cabinet.contact.operator</source>
-        <target>Contacts are changed by the operator: no confirmation delivery channels are set up.</target>
+        <target>To change the phone or the email, contact support</target>
       </segment>
     </unit>
     <unit id="cabinet.contact.own">
@@ -202,7 +202,7 @@
     <unit id="cabinet.contact.unreachable">
       <segment>
         <source>cabinet.contact.unreachable</source>
-        <target>The operator has not set up confirmation for this contact</target>
+        <target>A code cannot be sent to this contact: enter another one</target>
       </segment>
     </unit>
     <unit id="cabinet.contact.unsent">
@@ -466,7 +466,7 @@
     <unit id="cabinet.notices.bot_off">
       <segment>
         <source>cabinet.notices.bot_off</source>
-        <target>The bot is switched off by the operator</target>
+        <target>The bot is off</target>
       </segment>
     </unit>
     <unit id="cabinet.notices.bot_unlink_confirm">
@@ -478,7 +478,7 @@
     <unit id="cabinet.notices.none">
       <segment>
         <source>cabinet.notices.none</source>
-        <target>The operator has not set up any channel.</target>
+        <target>Notifications are not available yet</target>
       </segment>
     </unit>
     <unit id="cabinet.notices.order">
@@ -670,7 +670,7 @@
     <unit id="cabinet.register.no_channel">
       <segment>
         <source>cabinet.register.no_channel</source>
-        <target>Sign-up by contact is unavailable: the operator has set up no delivery channel</target>
+        <target>Sign-up is unavailable now: contact support</target>
       </segment>
     </unit>
     <unit id="cabinet.register.open">
