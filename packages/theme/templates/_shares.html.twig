@@ -19,7 +19,8 @@
     <ul class="shares-legend">
         {% for share in shares %}
             <li class="share{{ share.rest|default(false) ? ' is-rest' }}">
-                <span class="share-label">{{ share.label|trans }}</span>
+                {% if share.href|default %}<a class="share-label" href="{{ share.href }}">{{ share.label|trans }}</a>
+                {% else %}<span class="share-label">{{ share.label|trans }}</span>{% endif %}
                 <span class="share-value">{{ share.text|trans }}</span>
             </li>
         {% endfor %}
