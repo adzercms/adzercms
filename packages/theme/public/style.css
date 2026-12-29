@@ -1706,7 +1706,7 @@ form[data-steps] [data-step]:not(.current) { display: none; }
 .chart-window.is-active { border-color: var(--primary); color: var(--primary-text); }
 
 .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); column-gap: 1.5rem; }
-.charts > :is(.chart, .chart-slot) { grid-row: span 4; }
+.charts > :is(.chart, .chart-slot) { grid-row: span 4; margin-bottom: 1.4rem; }
 .chart-note { font-size: 0.9rem; color: var(--text-muted); }
 
 .chart-node {
