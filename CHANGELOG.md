@@ -261,6 +261,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- A form sent by htmx with `data-confirm` asks its question once: before, the question came back after "Yes" while the request was already on its way, and the question of a button of such a form wasn't asked at all
 - The scale of a chart names its marks to the hundredth: before, a quarter of the ceiling of 1 stood as 0.3
 - A list without records shows no search and no filters: there is nothing to narrow. The filters stay when one of them is chosen, and in a list with a filter that has neither `on()`, `filled()` nor `by()`. A filter with an option for records the list leaves out by default goes without them, the module reads the option by `Table::value()`. A theme with `_filters.html.twig` of its own takes the fields from `table.shownFilters`
 - The removal of a user stops when a module can't remove its own records, for example while a server doesn't answer: the administrator sees the reason, the user stays, and the next try finishes the removal. `AccountPolicy::removing()` and `UserRemoval::remove()` of `adzercms/core` return `?Refusal` instead of `void`: a module with an `AccountPolicy` changes the signature and returns `null`

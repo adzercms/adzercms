@@ -458,6 +458,16 @@ document.addEventListener('submit', event => {
     }
 });
 document.addEventListener('htmx:confirm', event => {
+    const cause = event.detail.triggeringEvent;
+
+    if (cause?.type === 'submit') {
+        if (approved !== cause.target && question(cause.target, cause.submitter)) {
+            event.preventDefault();
+        }
+
+        return;
+    }
+
     const asked = event.detail.elt?.dataset?.confirm;
 
     if (asked) {

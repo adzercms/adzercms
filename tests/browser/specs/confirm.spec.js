@@ -73,3 +73,33 @@ test('[ACMS-TEST-0016][ACMS-TEST-0018][ACMS-UI-0026] a list asks the question of
         }
     });
 });
+
+test('[ACMS-TEST-0016][ACMS-TEST-0018][ACMS-UI-0026] a form sent by a fragment asks once and goes once', async ({ page }) => {
+    const sent = [];
+
+    await page.route((url) => url.pathname === '/asked', (route) => {
+        sent.push(route.request().method());
+
+        return route.fulfill({ body: '' });
+    });
+    await page.route((url) => url.pathname === '/admin', async (route) => {
+        const response = await route.fetch();
+        const body = await response.text();
+
+        return route.fulfill({
+            response,
+            body: body.replace('</main>', '<form id="asked" hx-post="/asked" hx-swap="none"><button data-confirm="Sure?">Go</button></form></main>'),
+        });
+    });
+    await page.goto('/admin');
+
+    const dialog = page.locator('#confirm[open]');
+
+    await page.locator('#asked button').click();
+    await expect(dialog).toContainText('Sure?');
+    expect(sent, 'no request leaves without consent').toEqual([]);
+
+    await dialog.locator('button[value="yes"]').click();
+    await expect.poll(() => sent).toEqual(['POST']);
+    await expect(dialog, 'the question does not come back').toBeHidden();
+});
