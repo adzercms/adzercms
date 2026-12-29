@@ -1041,7 +1041,7 @@ const hashed = location.hash.length > 1 && document.querySelector(`[data-pane="$
 if (hashed) {
     openPane(hashed);
 }
-document.querySelectorAll('.tabs > .tab.active').forEach(reveal);
+document.querySelectorAll('.tabs > .tab.active').forEach(tab => reveal(tab));
 enhance(document);
 const addressed = document.querySelector('#record[data-open]');
 if (addressed) {
