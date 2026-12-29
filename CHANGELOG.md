@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- Page the account area opens on: a module that implements `Landing` of `adzercms/contracts` names the page a user sees after signing in, `/cabinet/start` leads there, the home page moves to the "Account" group of the menu. Notices of the `CABINET_LANDING` place are shown on that page and on the home page
 - Names of a site for a service of a module: `TrustedHosts::PATTERNS` of `adzercms/core` gives the patterns of the hosts the site answers on as a list, the way `#[Autowire]` takes it
 - Scheduled command that runs beside its earlier process: `Scheduled` of `adzercms/contracts` takes `concurrent: true`, the scheduler starts such a command at every due time instead of skipping it while the earlier run is still working. The number of processes at once is up to a lock of the command
 - Sign-up of users in `adzercms/core`: the "Users sign up themselves" setting on the General page opens the sign-up and the deletion of one's own account on any site. It takes the place and the value of "Buyers register themselves" of `adzercms/shop`: `ShopSettings::REGISTRATION` and `ShopSettings::registered()` are gone, the key is `account.registration`. A site where a module opens sign-up by `AccountPolicy::registration()` doesn't show the setting

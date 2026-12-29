@@ -24,6 +24,7 @@ use AdzerCMS\Core\Tests\Notice\Fixture\Relay\RelayGateway;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Core\Tests\ServiceLogin;
 use AdzerCMS\Core\Tests\Ui\Fixture\Desk;
+use AdzerCMS\Core\Tests\Ui\Fixture\Threshold;
 use AdzerCMS\Core\Ui\Back;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\DomCrawler\Crawler;
@@ -83,6 +84,32 @@ final class CabinetWebTest extends SchemaTestCase
         $this->signIn('79990000012', self::PASSWORD);
 
         self::assertResponseRedirects('/cabinet');
+    }
+
+    #[Group('ACMS-UI-0243')]
+    #[Group('ACMS-US-0002')]
+    public function testCabinetOfALeadingModuleOpensWhereTheModuleSaysAndItsHomeGoesToTheRecordGroup(): void
+    {
+        $threshold = self::service(Threshold::class);
+        $threshold->leads = true;
+        self::service(Desk::class)->open = true;
+        $this->client->request('GET', '/');
+        self::assertResponseRedirects('/cabinet/start');
+
+        $user = $this->record('79990000012');
+        $this->em->flush();
+        $this->client->loginUser($user);
+        $this->client->request('GET', '/cabinet/start');
+        self::assertResponseRedirects('/cabinet', null, 'without a place of the module the entrance is the home');
+
+        $threshold->place = ['route' => 'cabinet_profile', 'params' => ['tab' => 'contacts']];
+        $this->client->request('GET', '/cabinet/start');
+        self::assertResponseRedirects(self::CONTACTS);
+
+        $page = $this->client->request('GET', '/profile');
+        self::assertSame('/cabinet/start', $page->filter('.header-logo')->attr('href'));
+        $group = $page->filter('.sidebar-nav .nav-section')->reduce(static fn (Crawler $section): bool => 1 === $section->filter('a[href="/cabinet"]')->count());
+        self::assertSame(self::phrase('core.menu.record'), $group->filter('.nav-section-title')->text());
     }
 
     #[Group('ACMS-UI-0126')]

@@ -7,6 +7,7 @@ namespace AdzerCMS\Contracts\Ui;
 enum CabinetEntry: string
 {
     case Home = 'home';
+    case Landing = 'landing';
     case Notices = 'notices';
     case Profile = 'profile';
     case Contacts = 'contacts';
@@ -28,6 +29,7 @@ enum CabinetEntry: string
     {
         return match ($this) {
             self::Home => 'cabinet_account',
+            self::Landing => 'cabinet_landing',
             self::Notices => 'cabinet_notices',
             self::Profile, self::Contacts, self::Security => 'cabinet_profile',
             self::Theme => 'cabinet_profile_theme',

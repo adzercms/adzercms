@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Pages\Controller;
 
-use AdzerCMS\Contracts\Ui\CabinetEntry;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Http\ImmutableFileResponse;
 use AdzerCMS\Core\Photo\Photos;
@@ -49,7 +48,7 @@ final class PageController extends AbstractController
             return $this->show($page, $request);
         }
 
-        return $this->moved(Page::ROOT) ?? $this->redirect($entries->url(CabinetEntry::Home) ?? throw $this->createNotFoundException());
+        return $this->moved(Page::ROOT) ?? $this->redirect($entries->entrance() ?? throw $this->createNotFoundException());
     }
 
     #[Route('/{path}', name: self::PAGE, requirements: ['path' => Page::FORMER], methods: ['GET'], defaults: [Hosts::ROLE => Hosts::SITE], options: ['utf8' => true, 'fallback' => true], priority: self::LAST)]

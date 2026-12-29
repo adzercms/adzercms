@@ -14,6 +14,7 @@ use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Notice\Inbox;
 use AdzerCMS\Core\Session\Embedded;
 use AdzerCMS\Core\Ui\Fragments;
+use AdzerCMS\Core\Ui\Landings;
 use AdzerCMS\Core\Ui\PageTabs;
 use Symfony\Bundle\SecurityBundle\Security;
 
@@ -29,6 +30,7 @@ final readonly class CabinetItems implements Menu
         private Security $security,
         private Embedded $session,
         private Inbox $inbox,
+        private Landings $landings,
     ) {
     }
 
@@ -43,7 +45,10 @@ final readonly class CabinetItems implements Menu
         $record = t('core.menu.record');
 
         return [
-            ...$home ? [new MenuItem('cabinet_account', t('cabinet.menu.home'), 0, icon: 'home')] : [],
+            // ACMS-UI-0243
+            ...$home ? [$this->landings->lead()
+                ? new MenuItem('cabinet_account', t('cabinet.menu.home'), 870, group: $record)
+                : new MenuItem('cabinet_account', t('cabinet.menu.home'), 0, icon: 'home')] : [],
             ...$user instanceof User ? [new MenuItem(NoticeController::LIST, t('cabinet.menu.notices'), 890, [], $record, $this->inbox->unread($user))] : [],
             new MenuItem('cabinet_profile', t('cabinet.menu.profile'), 900, ['cabinet_profile'], $record, icon: 'user'),
             ...$this->session->embedded() ? [] : [new MenuItem(self::LOGOUT, t('cabinet.menu.logout'), 1000, [], $record)],

@@ -30,6 +30,7 @@ use AdzerCMS\Core\Tests\Ui\Fixture\FrameController;
 use AdzerCMS\Core\Tests\Ui\Fixture\Ledger;
 use AdzerCMS\Core\Tests\Ui\Fixture\ListController;
 use AdzerCMS\Core\Tests\Ui\Fixture\Masthead;
+use AdzerCMS\Core\Tests\Ui\Fixture\Threshold;
 use Psr\Log\NullLogger;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
@@ -40,6 +41,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(Masthead::class)->autoconfigure();
     $services->set(Pager::class)->autoconfigure();
     $services->set(Desk::class)->autoconfigure()->public();
+    $services->set(Threshold::class)->autoconfigure()->public();
     $services->set(EchoListener::class)->autoconfigure();
     $services->set(HouseAdvertiser::class)->autoconfigure()->public();
     $services->set(CatchListener::class)->autoconfigure();

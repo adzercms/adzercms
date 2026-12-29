@@ -38,6 +38,7 @@ use AdzerCMS\Core\Security\KeyedAddress;
 use AdzerCMS\Core\Session\Logins;
 use AdzerCMS\Core\Setting\Language;
 use AdzerCMS\Core\Ui\Back;
+use AdzerCMS\Core\Ui\Entries;
 use AdzerCMS\Core\Ui\Fragments;
 use AdzerCMS\Core\Ui\Intent;
 use AdzerCMS\Core\Ui\PageTabs;
@@ -63,9 +64,16 @@ final class AccountController extends AbstractController
     private const PROFILE_TABS = ['account', CabinetEntry::Contacts->value, CabinetEntry::Security->value, self::NOTICES, self::GENERAL];
 
     #[Route('/', name: 'cabinet_root', methods: ['GET'], options: ['fallback' => true], priority: \PHP_INT_MIN)]
-    public function root(): Response
+    public function root(Entries $entries): Response
     {
-        return $this->redirectToRoute('cabinet_account');
+        return $this->redirect($entries->home());
+    }
+
+    #[Route('/cabinet/start', name: 'cabinet_landing', methods: ['GET'])]
+    #[IsGranted(Role::USER)]
+    public function landing(#[CurrentUser] User $user, Entries $entries): Response
+    {
+        return $this->redirect($entries->landing((int) $user->getId()));
     }
 
     #[Route('/cabinet', name: 'cabinet_account', methods: ['GET'])]

@@ -24,6 +24,7 @@ final readonly class Entries
     public function __construct(
         private UrlGeneratorInterface $urls,
         private Hosts $hosts,
+        private Landings $landings,
         #[Autowire('%kernel.bundles%')]
         array $bundles,
     ) {
@@ -58,10 +59,25 @@ final readonly class Entries
         return \in_array(CoreKind::Cabinet, $this->selected, true) ? new Refusal($reason, $remedy->route(), $parameters + $remedy->parameters()) : new Refusal($reason);
     }
 
+    // ACMS-UI-0243
+    /** @param array<string, mixed> $parameters */
+    #[AsTwigFunction('entrance')]
+    public function entrance(array $parameters = []): ?string
+    {
+        return $this->url($this->landings->lead() ? CabinetEntry::Landing : CabinetEntry::Home, $parameters);
+    }
+
+    public function landing(int $subject): string
+    {
+        $place = $this->landings->of($subject);
+
+        return null === $place ? $this->url(CabinetEntry::Home) ?? $this->site() : $this->urls->generate($place['route'], $place['params']);
+    }
+
     #[AsTwigFunction('home')]
     public function home(): string
     {
-        return $this->url(CabinetEntry::Home) ?? $this->site();
+        return $this->entrance() ?? $this->site();
     }
 
     #[AsTwigFunction('site_root')]

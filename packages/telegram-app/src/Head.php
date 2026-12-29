@@ -26,6 +26,6 @@ final readonly class Head implements Fragment
 
         return null === $request || TelegramApp::SERVICE !== Embedded::app($request)
             ? null
-            : ['template' => '@TelegramApp/_head.html.twig', 'context' => ['home' => $this->entries->home()]];
+            : ['template' => '@TelegramApp/_head.html.twig', 'context' => ['home' => null === $subject ? $this->entries->home() : $this->entries->landing($subject)]];
     }
 }

@@ -488,6 +488,7 @@ When there is nothing to show, return `null` from `fragment()`. The `$subject` a
 
 `place()` returns the place of the block. In the customer account area:
 
+- `CABINET_LANDING`: the top of the page the customer sees right after signing in, for notices that mustn't be missed
 - `CABINET_HOME`: the top of the home page
 - `CABINET_HOME_ACTIONS`: buttons next to the heading of the home page
 - `CABINET_PROFILE`: "Profile", the "Contacts" tab, under the contacts
@@ -510,6 +511,15 @@ On several pages at once:
 - `END`: the end of every page of the site, for windows that open over any page
 
 Other modules have places of their own. For example, the shop lets you add a block to [the page of a product, the cart or an order](../../packages/shop/docs/extending.md#pages).
+
+## Open the account area on your page
+
+By default, the customer lands on the home page of the account area after signing in. To open a page of your module instead, implement [`AdzerCMS\Contracts\Ui\Landing`](../../packages/contracts/src/Ui/Landing.php):
+
+- `leads()` tells whether the module opens the account area at all. If it returns `true`, the "Home" item moves to the "Account" group of the menu
+- `landing()` takes the ID of the customer and returns the route of the page and its parameters. Return `null` to open the home page
+
+Show the blocks of `CABINET_LANDING` at the top of your page: `{% for part in fragments('cabinet.landing', app.user.id) %}{% include part.template with part.context only %}{% endfor %}`.
 
 ## Add the "Edit" button to a page of the site
 

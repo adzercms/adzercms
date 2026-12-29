@@ -9,6 +9,7 @@ use AdzerCMS\Core\Login\Authorizations;
 use AdzerCMS\Core\Security\LoginTarget;
 use AdzerCMS\Core\Security\RecordDeleted;
 use AdzerCMS\Core\Ui\Back;
+use AdzerCMS\Core\Ui\Entries;
 use AdzerCMS\Core\Ui\Fragment;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -22,10 +23,10 @@ final class SecurityController extends AbstractController
     use TargetPathTrait;
 
     #[Route('/login', name: 'cabinet_login', methods: ['GET'])]
-    public function login(Request $request, AuthenticationUtils $utils, Authorizations $logins, Registration $registration): Response
+    public function login(Request $request, AuthenticationUtils $utils, Authorizations $logins, Registration $registration, Entries $entries): Response
     {
         if ($this->getUser()) {
-            $home = $this->generateUrl('cabinet_account');
+            $home = $entries->home();
 
             return $request->headers->has('HX-Request') ? Fragment::go($home) : $this->redirect($home);
         }
