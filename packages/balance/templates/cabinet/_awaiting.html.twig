@@ -1,0 +1,16 @@
+<div class="awaiting" id="live-awaiting" data-live>
+    {% for row in awaiting %}
+        {% set sum = row.amount|money(row.currency) %}
+        <div class="pay">
+            <h2>{{ 'balance.awaiting.title'|trans({amount: sum}) }}</h2>
+            <p class="muted">{{ 'balance.awaiting.until'|trans({at: row.payment.expiresAt}) }}</p>
+            <div class="pay-methods">
+                <a class="button" href="{{ path('payment_code', {number: row.payment.number}) }}">{{ 'balance.awaiting.open'|trans }}</a>
+                <form method="post" action="{{ path('cabinet_payment_cancel', {number: row.payment.number}) }}" data-confirm="{{ 'balance.awaiting.question'|trans({amount: sum}) }}">
+                    {{ csrf_field() }}
+                    <button class="secondary" type="submit">{{ 'balance.awaiting.cancel'|trans }}</button>
+                </form>
+            </div>
+        </div>
+    {% endfor %}
+</div>

@@ -20,12 +20,15 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+use function Symfony\Component\Translation\t;
+
 #[Route('/payment')]
 #[IsGranted(Role::USER)]
 final class BalanceController extends AbstractController
 {
     public const PAGE = 'cabinet_payment';
     public const ORDER = 'cabinet_payment_order';
+    public const CANCEL = 'cabinet_payment_cancel';
 
     #[Route('', name: self::PAGE, methods: ['GET'])]
     public function page(#[CurrentUser] User $user, Request $request, PageTabs $pages): Response
@@ -72,5 +75,14 @@ final class BalanceController extends AbstractController
         }
 
         return $this->redirectToRoute('payment_code', ['number' => $payment->getNumber()]);
+    }
+
+    #[Route('/{number}/cancel', name: self::CANCEL, requirements: ['number' => '[0-9a-f]{32}'], methods: ['POST'])]
+    public function cancel(#[CurrentUser] User $user, string $number, TopUps $topUps): Response
+    {
+        $refusal = $topUps->cancel($user, $number);
+        $this->addFlash(...null === $refusal ? ['success', t('balance.awaiting.cancelled')] : ['error', $refusal->reason]);
+
+        return $this->redirectToRoute(self::PAGE);
     }
 }

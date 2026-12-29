@@ -8,6 +8,13 @@
             <td class="{{ table.aside('created') }}">{{ moment(row.createdAt) }}</td>
             <td class="{{ table.aside('expires') }}">{{ moment(row.expiresAt) }}</td>
             <td class="row-actions">
+                {% if row.status == constant('AdzerCMS\\Payments\\PaymentStatus::Pending') %}
+                    <form method="post" action="{{ path('admin_bank_transfer_cancel', {number: row.number}) }}"
+                          data-confirm="{{ 'bank_transfer.cancel.question'|trans({amount: row.amount|money, comment: comments[row.number]}) }}">
+                        {{ csrf_field() }}{{ back_field() }}
+                        <button type="submit" class="secondary">{{ 'bank_transfer.cancel.action'|trans }}</button>
+                    </form>
+                {% endif %}
                 <form method="post" action="{{ path('admin_bank_transfer', {number: row.number}) }}"
                       data-confirm="{{ 'bank_transfer.confirm.question'|trans({amount: row.amount|money, comment: comments[row.number]}) }}">
                     {{ csrf_field() }}{{ back_field() }}

@@ -33,6 +33,7 @@ final class TransferController extends AbstractController
 {
     public const LIST = 'admin_bank_transfers';
     public const ENTRY = 'admin_bank_transfer';
+    public const CANCEL = 'admin_bank_transfer_cancel';
 
     private const STATUS = 'status';
     private const AWAITING = [PaymentStatus::Pending, PaymentStatus::Cancelled];
@@ -85,10 +86,7 @@ final class TransferController extends AbstractController
     #[Route('/{number}', name: self::ENTRY, requirements: ['number' => '[0-9a-f]{32}'], methods: ['POST'])]
     public function confirm(string $number, Request $request, Once $once): Response
     {
-        $payment = $this->payments->findByNumber($number);
-        if (null === $payment || BankTransferService::METHOD !== $payment->getMethod() || !\in_array($payment->getStatus(), self::AWAITING, true)) {
-            throw $this->createNotFoundException();
-        }
+        $payment = $this->transfer($number, self::AWAITING);
 
         $refusal = $once->act('bank_transfer.confirm', [$number], function () use ($number): null {
             $this->service->conclude(new PaymentCallback($number, PaymentStatus::Confirmed));
@@ -101,6 +99,30 @@ final class TransferController extends AbstractController
         ])] : ['error', $refusal->reason]);
 
         return $this->redirect(Back::of($request, $this->generateUrl(self::LIST)));
+    }
+
+    #[Route('/{number}/cancel', name: self::CANCEL, requirements: ['number' => '[0-9a-f]{32}'], methods: ['POST'])]
+    public function cancel(string $number, Request $request): Response
+    {
+        $payment = $this->transfer($number, [PaymentStatus::Pending]);
+        $this->service->cancel($payment);
+        $this->addFlash('success', t('bank_transfer.cancel.done', [
+            'comment' => BankTransferService::comment($payment),
+            'amount' => Money::rubles($payment->getAmount()),
+        ]));
+
+        return $this->redirect(Back::of($request, $this->generateUrl(self::LIST)));
+    }
+
+    /** @param list<PaymentStatus> $statuses */
+    private function transfer(string $number, array $statuses): Payment
+    {
+        $payment = $this->payments->findByNumber($number);
+        if (null === $payment || BankTransferService::METHOD !== $payment->getMethod() || !\in_array($payment->getStatus(), $statuses, true)) {
+            throw $this->createNotFoundException();
+        }
+
+        return $payment;
     }
 
     private function tab(PaymentStatus $status): TranslatableInterface

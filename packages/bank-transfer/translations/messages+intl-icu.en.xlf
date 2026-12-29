@@ -7,6 +7,24 @@
         <target>Recipient bank</target>
       </segment>
     </unit>
+    <unit id="bank_transfer.cancel.action">
+      <segment>
+        <source>bank_transfer.cancel.action</source>
+        <target>Cancel</target>
+      </segment>
+    </unit>
+    <unit id="bank_transfer.cancel.done">
+      <segment>
+        <source>bank_transfer.cancel.done</source>
+        <target>Transfer {comment} of {amount} is cancelled</target>
+      </segment>
+    </unit>
+    <unit id="bank_transfer.cancel.question">
+      <segment>
+        <source>bank_transfer.cancel.question</source>
+        <target>Cancel transfer {comment} of {amount}? If the money comes, credit it on the “Cancelled” tab.</target>
+      </segment>
+    </unit>
     <unit id="bank_transfer.card">
       <segment>
         <source>bank_transfer.card</source>

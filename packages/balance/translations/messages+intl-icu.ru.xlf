@@ -1,6 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="ru">
   <file id="messages.ru">
+    <unit id="balance.awaiting.cancel">
+      <segment>
+        <source>balance.awaiting.cancel</source>
+        <target>Отменить</target>
+      </segment>
+    </unit>
+    <unit id="balance.awaiting.cancelled">
+      <segment>
+        <source>balance.awaiting.cancelled</source>
+        <target>Пополнение отменено</target>
+      </segment>
+    </unit>
+    <unit id="balance.awaiting.open">
+      <segment>
+        <source>balance.awaiting.open</source>
+        <target>Реквизиты</target>
+      </segment>
+    </unit>
+    <unit id="balance.awaiting.question">
+      <segment>
+        <source>balance.awaiting.question</source>
+        <target>Отменить пополнение на {amount}? Если деньги уже переведены, не отменяйте: они поступят на баланс после проверки.</target>
+      </segment>
+    </unit>
+    <unit id="balance.awaiting.title">
+      <segment>
+        <source>balance.awaiting.title</source>
+        <target>Ждёт оплаты: {amount}</target>
+      </segment>
+    </unit>
+    <unit id="balance.awaiting.until">
+      <segment>
+        <source>balance.awaiting.until</source>
+        <target>Оплатите до {at, date, ::yMMddjmm}</target>
+      </segment>
+    </unit>
     <unit id="balance.column.amount">
       <segment>
         <source>balance.column.amount</source>
@@ -323,6 +359,12 @@
       <segment>
         <source>balance.refusal.kind</source>
         <target>Выберите тип операции</target>
+      </segment>
+    </unit>
+    <unit id="balance.refusal.not_awaiting">
+      <segment>
+        <source>balance.refusal.not_awaiting</source>
+        <target>Это пополнение уже не ждёт оплаты. Обновите страницу.</target>
       </segment>
     </unit>
     <unit id="balance.refusal.rate">

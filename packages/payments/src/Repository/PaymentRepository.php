@@ -92,6 +92,27 @@ class PaymentRepository extends ServiceEntityRepository
         return '' === $term ? $builder : $builder->andWhere(Filter::matching($builder, $term, ['p.payer', 'p.description']));
     }
 
+    /**
+     * @param list<string> $methods
+     *
+     * @return list<Payment>
+     */
+    public function awaiting(string $payer, array $methods, \DateTimeImmutable $now): array
+    {
+        return $this->createQueryBuilder('p')
+            ->where('p.payer = :payer')
+            ->andWhere('p.status = :pending')
+            ->andWhere('p.method IN (:methods)')
+            ->andWhere('p.expiresAt > :now')
+            ->setParameter('payer', $payer)
+            ->setParameter('pending', PaymentStatus::Pending->value)
+            ->setParameter('methods', $methods)
+            ->setParameter('now', $now)
+            ->orderBy('p.id', \SortDirection::Descending)
+            ->getQuery()
+            ->getResult();
+    }
+
     public function countOfMethod(string $method, PaymentStatus $status): int
     {
         return (int) $this->ofMethod($method, $status)->select('COUNT(p.id)')->getQuery()->getSingleScalarResult();

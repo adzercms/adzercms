@@ -22,7 +22,7 @@ final readonly class TransferItems implements Menu
     public function items(Area $area): array
     {
         return Area::Admin === $area
-            ? [new MenuItem(TransferController::LIST, t('bank_transfer.menu'), 590, [TransferController::ENTRY], count: $this->payments->countOfMethod(BankTransferService::METHOD, PaymentStatus::Pending))]
+            ? [new MenuItem(TransferController::LIST, t('bank_transfer.menu'), 590, [TransferController::ENTRY, TransferController::CANCEL], count: $this->payments->countOfMethod(BankTransferService::METHOD, PaymentStatus::Pending))]
             : [];
     }
 }

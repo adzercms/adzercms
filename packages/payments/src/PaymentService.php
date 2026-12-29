@@ -309,6 +309,12 @@ final class PaymentService
         return $this->module()->acknowledgement();
     }
 
+    /** @return list<Payment> */
+    public function awaiting(string $payer): array
+    {
+        return $this->ready() && $this->module()->manual() ? $this->payments->awaiting($payer, array_keys($this->module()->methods()), now()) : [];
+    }
+
     public function cancel(Payment $payment): void
     {
         $this->em->wrapInTransaction(function () use ($payment): void {

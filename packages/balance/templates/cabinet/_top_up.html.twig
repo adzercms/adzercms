@@ -5,6 +5,7 @@
 {% elseif closed %}
     <p class="muted">{{ closed.reason|trans }}</p>
 {% else %}
+{% include '@Balance/cabinet/_awaiting.html.twig' with {awaiting: awaiting} only %}
 <form class="pay" method="post" action="{{ path('cabinet_payment_order') }}">
     {{ csrf_field() }}
     <h2>{{ 'balance.top_up.title'|trans }}</h2>

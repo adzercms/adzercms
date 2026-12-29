@@ -75,6 +75,26 @@ final class TopUpTest extends SchemaTestCase
         self::assertSame(['min_top_up' => '300', 'top_up' => 'http://localhost/payment'], self::service(ValueSections::class)->section('balance'));
     }
 
+    #[Group('ACMS-BAL-0021')]
+    #[Group('ACMS-US-0081')]
+    public function testRepeatedTopUpOpensTheAwaitingPaymentAndAnotherAmountReplacesIt(): void
+    {
+        self::mockTime('2026-08-10 10:00');
+        $first = $this->topUp($this->user, '2000');
+        $again = self::service(TopUps::class)->order($this->user, '2000', BankTransferService::METHOD, back: 'http://localhost/services');
+        self::assertInstanceOf(Payment::class, $again);
+        self::assertSame([$first->getNumber(), 'http://localhost/services'], [$again->getNumber(), $again->getBack()], 'the repeat returns to the page it was asked from');
+
+        $other = $this->topUp($this->user, '500');
+        self::assertSame([PaymentStatus::Cancelled, PaymentStatus::Pending], [$this->reread($first)->getStatus(), $this->reread($other)->getStatus()]);
+
+        self::confirm($first, 'op-1');
+        self::assertSame('2000.00', $this->account($this->user)->getBalance(), 'money of the replaced payment is still credited');
+
+        self::mockTime('2026-08-13 10:00');
+        self::assertNotSame($other->getNumber(), $this->topUp($this->user, '500')->getNumber(), 'a payment past its term is not opened');
+    }
+
     #[Group('ACMS-BILL-0109')]
     #[Group('ACMS-US-0081')]
     public function testOrderNeedsAContactForTheReceipt(): void

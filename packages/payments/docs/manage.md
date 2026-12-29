@@ -8,7 +8,8 @@ How to credit transfers, return money and change the balances of customers on an
 
 When the bank tells you that money has come, open "Transfer payments", find the row with the same amount and comment and press "Credit". The site marks the order or the lead as paid or tops up the balance.
 
-- The transfer is late and the row is gone: it is on the "Cancelled" tab, credit it there
+- The customer has changed their mind: press "Cancel" in the row
+- The money comes when the row is gone: it is on the "Cancelled" tab, credit it there
 - The amount is different: don't press "Credit", the site would count the amount in the row. If the customer was topping up the balance, [enter](#change-a-balance) the amount that came
 - You have credited the wrong top-up: open "Finance", press its row and then "Revoke the credit"
 

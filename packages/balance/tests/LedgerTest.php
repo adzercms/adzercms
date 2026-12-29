@@ -25,6 +25,7 @@ use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Core\Ui\Money;
+use AdzerCMS\Payments\PaymentService;
 use AdzerCMS\Realtime\Tests\Heralded;
 use Doctrine\Migrations\DependencyFactory;
 use Doctrine\Migrations\Version\Direction;
@@ -245,12 +246,18 @@ final class LedgerTest extends SchemaTestCase
     #[Group('ACMS-US-0081')]
     public function testBalanceChangeReachesThePageOfItsOwner(): void
     {
+        $this->acquire();
         $user = $this->record('79990000010');
-        $this->herald(new LiveBalances());
+        $this->herald(new LiveBalances(self::service(BalanceAccounts::class)));
 
         $this->fund($user, '10.00');
+        $personal = array_unique($this->released(), \SORT_REGULAR);
+        self::assertCount(1, $personal);
 
-        self::assertCount(1, array_unique($this->released(), \SORT_REGULAR));
+        $payment = $this->topUp($user, '500');
+        $this->released();
+        self::service(PaymentService::class)->cancel($payment);
+        self::assertSame($personal, $this->released(), 'a payment cancelled by the operator leaves the page of its payer');
     }
 
     private function listen(): void

@@ -226,6 +226,13 @@ class Payment
         return $this->back;
     }
 
+    public function returnTo(string $back): self
+    {
+        $this->back = $back;
+
+        return $this;
+    }
+
     public function getStatus(): PaymentStatus
     {
         return $this->status;

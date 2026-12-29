@@ -120,10 +120,14 @@ final class BankTransferTest extends SchemaTestCase
 
         $list = $this->client->request('GET', '/admin/transfers');
         self::assertSame(['payer-2'], self::comments($list));
+        $named = ['amount' => self::phrase(Money::rubles($awaiting->getAmount())), 'comment' => 'payer-2'];
         self::assertSame(
-            [['/admin/transfers/'.$awaiting->getNumber(), self::phrase('bank_transfer.confirm.question', ['amount' => self::phrase(Money::rubles($awaiting->getAmount())), 'comment' => 'payer-2'])]],
+            [
+                ['/admin/transfers/'.$awaiting->getNumber().'/cancel', self::phrase('bank_transfer.cancel.question', $named)],
+                ['/admin/transfers/'.$awaiting->getNumber(), self::phrase('bank_transfer.confirm.question', $named)],
+            ],
             $list->filter('.row-actions form')->each(static fn (Crawler $form): array => [$form->attr('action'), $form->attr('data-confirm')]),
-            'the row button confirms by the payment amount after a question naming it',
+            'the row buttons cancel and confirm by the payment amount after a question naming it',
         );
         self::assertCount(0, $list->filter('[data-record], .row-actions input[name=amount]'), 'no amount is entered');
         self::assertSame(['payer-1'], self::comments($this->client->request('GET', '/admin/transfers?status=cancelled')));
@@ -139,6 +143,17 @@ final class BankTransferTest extends SchemaTestCase
         self::assertResponseStatusCodeSame(404);
         self::assertCount(2, $this->events, 'the repeat credits nothing');
         self::assertSame(PaymentStatus::Pending, $this->reread($awaiting)->getStatus());
+
+        $this->post('/admin/transfers/'.$awaiting->getNumber().'/cancel');
+        self::assertResponseRedirects('/admin/transfers');
+        self::assertSame(PaymentStatus::Cancelled, $this->reread($awaiting)->getStatus());
+        self::assertSame(
+            ['/admin/transfers/'.$awaiting->getNumber()],
+            $this->client->request('GET', '/admin/transfers?status=cancelled')->filter('.row-actions form')->each(static fn (Crawler $form): ?string => $form->attr('action')),
+            'a cancelled transfer is still credited and is not cancelled twice',
+        );
+        $this->post('/admin/transfers/'.$awaiting->getNumber().'/cancel');
+        self::assertResponseStatusCodeSame(404);
     }
 
     #[Group('ACMS-PAY-0054')]

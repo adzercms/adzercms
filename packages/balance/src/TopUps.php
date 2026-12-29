@@ -128,23 +128,68 @@ final readonly class TopUps
         }
 
         return $this->em->wrapInTransaction(function () use ($user, $amount, $method, $remember, $back): Payment|Refusal {
-            $item = $this->item($user);
-            $payment = $this->payments->order(
-                [['name' => $item, 'quantity' => 1, 'price' => (string) $this->charge($amount)]],
-                $method,
-                $item,
-                $user->getPhone(),
-                $user->getEmail(),
-                $back ?? $this->urls->generate(BalanceController::PAGE, [], UrlGeneratorInterface::ABSOLUTE_URL),
-                $this->accounts->number($user),
-                $remember,
-            );
-            if ($payment instanceof Payment && !$this->currencies->native()) {
-                $this->sums->keep($payment, $this->whole(Money::parse($amount) ?? '0'), $this->currencies->current());
+            $sum = $this->whole(Money::parse($amount) ?? '0');
+            $back ??= $this->urls->generate(BalanceController::PAGE, [], UrlGeneratorInterface::ABSOLUTE_URL);
+            $awaiting = $this->awaiting($user);
+            $same = array_find($awaiting, fn (Payment $payment): bool => $method === $payment->getMethod() && $this->of($payment, $sum));
+            $payment = $same?->returnTo($back) ?? $this->fresh($user, $sum, $method, $remember, $back);
+            if ($payment instanceof Refusal) {
+                return $payment;
+            }
+
+            foreach ($awaiting as $former) {
+                if ($former !== $payment) {
+                    $this->payments->cancel($former);
+                }
             }
 
             return $payment;
         });
+    }
+
+    /** @return list<Payment> */
+    public function awaiting(User $user): array
+    {
+        return $this->payments->awaiting($this->accounts->number($user));
+    }
+
+    public function cancel(User $user, string $number): ?Refusal
+    {
+        $payment = array_find($this->awaiting($user), static fn (Payment $payment): bool => $number === $payment->getNumber());
+        if (null === $payment) {
+            return new Refusal(t('balance.refusal.not_awaiting'));
+        }
+
+        $this->payments->cancel($payment);
+
+        return null;
+    }
+
+    private function of(Payment $payment, string $sum): bool
+    {
+        ['amount' => $amount, 'currency' => $currency] = $this->sums->credited($payment);
+
+        return $currency === $this->currencies->current() && 0 === Money::compare($amount, $sum);
+    }
+
+    private function fresh(User $user, string $sum, string $method, bool $remember, string $back): Payment|Refusal
+    {
+        $item = $this->item($user);
+        $payment = $this->payments->order(
+            [['name' => $item, 'quantity' => 1, 'price' => (string) $this->currencies->rubles($sum)]],
+            $method,
+            $item,
+            $user->getPhone(),
+            $user->getEmail(),
+            $back,
+            $this->accounts->number($user),
+            $remember,
+        );
+        if ($payment instanceof Payment && !$this->currencies->native()) {
+            $this->sums->keep($payment, $sum, $this->currencies->current());
+        }
+
+        return $payment;
     }
 
     public function revoke(LedgerEntry $entry): ?Refusal

@@ -1,6 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.0" srcLang="en" trgLang="en">
   <file id="messages.en">
+    <unit id="balance.awaiting.cancel">
+      <segment>
+        <source>balance.awaiting.cancel</source>
+        <target>Cancel</target>
+      </segment>
+    </unit>
+    <unit id="balance.awaiting.cancelled">
+      <segment>
+        <source>balance.awaiting.cancelled</source>
+        <target>The top-up is cancelled</target>
+      </segment>
+    </unit>
+    <unit id="balance.awaiting.open">
+      <segment>
+        <source>balance.awaiting.open</source>
+        <target>Payment details</target>
+      </segment>
+    </unit>
+    <unit id="balance.awaiting.question">
+      <segment>
+        <source>balance.awaiting.question</source>
+        <target>Cancel the top-up of {amount}? If you have already sent the money, don't cancel: it reaches the balance after a check.</target>
+      </segment>
+    </unit>
+    <unit id="balance.awaiting.title">
+      <segment>
+        <source>balance.awaiting.title</source>
+        <target>Awaiting payment: {amount}</target>
+      </segment>
+    </unit>
+    <unit id="balance.awaiting.until">
+      <segment>
+        <source>balance.awaiting.until</source>
+        <target>Pay before {at, date, ::yMMddjmm}</target>
+      </segment>
+    </unit>
     <unit id="balance.column.amount">
       <segment>
         <source>balance.column.amount</source>
@@ -323,6 +359,12 @@
       <segment>
         <source>balance.refusal.kind</source>
         <target>Choose the type of the operation</target>
+      </segment>
+    </unit>
+    <unit id="balance.refusal.not_awaiting">
+      <segment>
+        <source>balance.refusal.not_awaiting</source>
+        <target>This top-up no longer awaits payment. Refresh the page.</target>
       </segment>
     </unit>
     <unit id="balance.refusal.rate">

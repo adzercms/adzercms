@@ -9,10 +9,12 @@ use AdzerCMS\Balance\Currencies;
 use AdzerCMS\Balance\Operations;
 use AdzerCMS\Balance\Places;
 use AdzerCMS\Balance\TopUps;
+use AdzerCMS\Balance\TopUpSums;
 use AdzerCMS\Contracts\Ui\Tab;
 use AdzerCMS\Contracts\Ui\Tabs;
 use AdzerCMS\Core\Repository\UserRepository;
 use AdzerCMS\Core\Ui\Money;
+use AdzerCMS\Payments\Entity\Payment;
 use AdzerCMS\Payments\PaymentService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -27,6 +29,7 @@ final readonly class CabinetTabs implements Tabs
     public function __construct(
         private UserRepository $users,
         private TopUps $topUps,
+        private TopUpSums $sums,
         private Currencies $currencies,
         private PaymentService $payments,
         private Operations $operations,
@@ -65,6 +68,7 @@ final readonly class CabinetTabs implements Tabs
             'presets' => $this->topUps->presets(),
             'methods' => $this->payments->methods(),
             'contactless' => $this->topUps->contactless($user),
+            'awaiting' => array_map(fn (Payment $payment): array => ['payment' => $payment] + $this->sums->credited($payment), $this->topUps->awaiting($user)),
         ]];
     }
 }

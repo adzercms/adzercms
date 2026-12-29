@@ -96,6 +96,28 @@ final class BalanceWebTest extends SchemaTestCase
         self::assertCount(0, $card->filter('button[type="submit"]'), 'the user changes no operation');
     }
 
+    #[Group('ACMS-BAL-0021')]
+    #[Group('ACMS-FLOW-0006')]
+    #[Group('ACMS-US-0081')]
+    public function testUserReturnsToTheAwaitingPaymentAndCancelsOnlyOwn(): void
+    {
+        $this->acquire();
+        $own = $this->topUp($this->user, '700');
+        $foreign = $this->topUp($this->record('79990000012', 'other@example.org'), '900');
+        $this->client->loginUser($this->user);
+
+        $page = $this->client->request('GET', '/payment');
+        self::assertSame(['/payment/'.$own->getNumber()], $page->filter('#live-awaiting a')->each(static fn (Crawler $link): ?string => $link->attr('href')));
+
+        $this->post('/payment/'.$foreign->getNumber().'/cancel');
+        self::assertSame(PaymentStatus::Pending, $this->reread($foreign)->getStatus());
+
+        $this->post((string) $page->filter('#live-awaiting form')->attr('action'));
+        self::assertResponseRedirects('/payment');
+        self::assertSame(PaymentStatus::Cancelled, $this->reread($own)->getStatus());
+        self::assertCount(0, $this->client->request('GET', '/payment')->filter('#live-awaiting a'));
+    }
+
     #[Group('ACMS-BILL-0109')]
     #[Group('ACMS-UI-0029')]
     #[Group('ACMS-US-0081')]
