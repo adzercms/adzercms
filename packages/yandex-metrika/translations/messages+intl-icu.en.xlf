@@ -4,7 +4,7 @@
     <unit id="yandexmetrika.closed">
       <segment>
         <source>yandexmetrika.closed</source>
-        <target>A request to Yandex Metrica needs the counter number and its token</target>
+        <target>Enter the counter number and the token of Yandex Metrica</target>
       </segment>
     </unit>
     <unit id="yandexmetrika.counter">

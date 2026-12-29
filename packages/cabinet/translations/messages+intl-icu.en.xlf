@@ -88,7 +88,7 @@
     <unit id="cabinet.contact.code">
       <segment>
         <source>cabinet.contact.code</source>
-        <target>The code is wrong or expired</target>
+        <target>The code is wrong or outdated</target>
       </segment>
     </unit>
     <unit id="cabinet.contact.code_label">
@@ -148,7 +148,7 @@
     <unit id="cabinet.contact.link">
       <segment>
         <source>cabinet.contact.link</source>
-        <target>The link is invalid or expired</target>
+        <target>The link is wrong or outdated</target>
       </segment>
     </unit>
     <unit id="cabinet.contact.malformed">
@@ -172,7 +172,7 @@
     <unit id="cabinet.contact.release_link">
       <segment>
         <source>cabinet.contact.release_link</source>
-        <target>The consent link is invalid or expired</target>
+        <target>The consent link is wrong or outdated</target>
       </segment>
     </unit>
     <unit id="cabinet.contact.sent">
@@ -184,7 +184,7 @@
     <unit id="cabinet.contact.taken">
       <segment>
         <source>cabinet.contact.taken</source>
-        <target>The contact is taken by another user</target>
+        <target>This contact is taken by another user</target>
       </segment>
     </unit>
     <unit id="cabinet.contact.undeliverable">
@@ -232,7 +232,7 @@
     <unit id="cabinet.deletion.link">
       <segment>
         <source>cabinet.deletion.link</source>
-        <target>The deletion link is invalid or expired</target>
+        <target>The deletion link is wrong or outdated</target>
       </segment>
     </unit>
     <unit id="cabinet.deletion.request">
@@ -310,7 +310,7 @@
     <unit id="cabinet.email.stranger">
       <segment>
         <source>cabinet.email.stranger</source>
-        <target>This {service} profile is not connected to the record: sign in with the connected one</target>
+        <target>This {service} profile is not connected. Sign in with the connected one</target>
       </segment>
     </unit>
     <unit id="cabinet.language.title">
@@ -544,7 +544,7 @@
     <unit id="cabinet.password.unsent">
       <segment>
         <source>cabinet.password.unsent</source>
-        <target>The link was not sent, try again later</target>
+        <target>Could not send the link. Try again later</target>
       </segment>
     </unit>
     <unit id="cabinet.profile.first_name">
@@ -682,7 +682,7 @@
     <unit id="cabinet.register.sent">
       <segment>
         <source>cabinet.register.sent</source>
-        <target>A sign-in link went to {contact}. Follow it and your account opens right away, the login and password come there too.</target>
+        <target>The sign-in link is sent to {contact}. The login and password will come there too</target>
       </segment>
     </unit>
     <unit id="cabinet.register.title">
@@ -694,7 +694,7 @@
     <unit id="cabinet.register.unavailable">
       <segment>
         <source>cabinet.register.unavailable</source>
-        <target>The link was not sent, check the contact or try again later</target>
+        <target>Could not send the link. Check the contact or try again later</target>
       </segment>
     </unit>
     <unit id="cabinet.release.agree">
@@ -718,13 +718,13 @@
     <unit id="cabinet.reset.changed">
       <segment>
         <source>cabinet.reset.changed</source>
-        <target>Password changed, log in with it</target>
+        <target>The password is changed. Sign in with it</target>
       </segment>
     </unit>
     <unit id="cabinet.reset.code">
       <segment>
         <source>cabinet.reset.code</source>
-        <target>The code is wrong or expired</target>
+        <target>The code is wrong or outdated</target>
       </segment>
     </unit>
     <unit id="cabinet.reset.code_hint">
@@ -736,19 +736,19 @@
     <unit id="cabinet.reset.code_sent">
       <segment>
         <source>cabinet.reset.code_sent</source>
-        <target>If the user exists, the code was sent to their phone, without a phone — a link to the email</target>
+        <target>If the user exists, a code goes to their phone or, without a phone, a link goes to their email</target>
       </segment>
     </unit>
     <unit id="cabinet.reset.done">
       <segment>
         <source>cabinet.reset.done</source>
-        <target>Password set, log in with it</target>
+        <target>The password is set. Sign in with it</target>
       </segment>
     </unit>
     <unit id="cabinet.reset.link">
       <segment>
         <source>cabinet.reset.link</source>
-        <target>The link is invalid or expired — request the password change again</target>
+        <target>The link is outdated. Request a password change again</target>
       </segment>
     </unit>
     <unit id="cabinet.reset.link_hint">
@@ -760,7 +760,7 @@
     <unit id="cabinet.reset.link_sent">
       <segment>
         <source>cabinet.reset.link_sent</source>
-        <target>If the user exists, the password change link was sent to their email</target>
+        <target>If the user exists, the link goes to their email</target>
       </segment>
     </unit>
     <unit id="cabinet.reset.new_title">

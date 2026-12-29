@@ -454,7 +454,7 @@
     <unit id="leads.refusal.amount">
       <segment>
         <source>leads.refusal.amount</source>
-        <target>Amount not recognized</target>
+        <target>Enter the amount as a number</target>
       </segment>
     </unit>
     <unit id="leads.refusal.bill">
@@ -478,13 +478,13 @@
     <unit id="leads.refusal.due">
       <segment>
         <source>leads.refusal.due</source>
-        <target>Date and time not recognized</target>
+        <target>Check the date and time</target>
       </segment>
     </unit>
     <unit id="leads.refusal.email">
       <segment>
         <source>leads.refusal.email</source>
-        <target>The email address is not recognized</target>
+        <target>Check the email address</target>
       </segment>
     </unit>
     <unit id="leads.refusal.files">
@@ -502,7 +502,7 @@
     <unit id="leads.refusal.manager">
       <segment>
         <source>leads.refusal.manager</source>
-        <target>The manager is one of the administrators</target>
+        <target>Choose a manager from the list</target>
       </segment>
     </unit>
     <unit id="leads.refusal.message">
@@ -526,7 +526,7 @@
     <unit id="leads.refusal.phone">
       <segment>
         <source>leads.refusal.phone</source>
-        <target>The phone number is not recognized</target>
+        <target>Check the phone number</target>
       </segment>
     </unit>
     <unit id="leads.refusal.reason">
@@ -562,13 +562,13 @@
     <unit id="leads.refusal.stage_last">
       <segment>
         <source>leads.refusal.stage_last</source>
-        <target>The last stage of a group stays</target>
+        <target>The last stage of a group cannot be deleted</target>
       </segment>
     </unit>
     <unit id="leads.refusal.unawaited">
       <segment>
         <source>leads.refusal.unawaited</source>
-        <target>The payment by this link is no longer awaited</target>
+        <target>This payment link is no longer valid</target>
       </segment>
     </unit>
     <unit id="leads.setting.attachment_max_mb">

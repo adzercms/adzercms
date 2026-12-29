@@ -262,7 +262,7 @@
     <unit id="balance.refusal.amend">
       <segment>
         <source>balance.refusal.amend</source>
-        <target>The amount is a number and the date is a date with time</target>
+        <target>Enter the amount as a number and the date with the time</target>
       </segment>
     </unit>
     <unit id="balance.refusal.amount">
@@ -274,7 +274,7 @@
     <unit id="balance.refusal.archive_only">
       <segment>
         <source>balance.refusal.archive_only</source>
-        <target>A user with account operations can't be deleted, only archived</target>
+        <target>A user with account operations cannot be deleted, only archived</target>
       </segment>
     </unit>
     <unit id="balance.refusal.automatic">
@@ -310,13 +310,13 @@
     <unit id="balance.refusal.has_balance">
       <segment>
         <source>balance.refusal.has_balance</source>
-        <target>The account has a balance: spend or withdraw it first</target>
+        <target>The account still has money. Spend or withdraw it first</target>
       </segment>
     </unit>
     <unit id="balance.refusal.has_debt">
       <segment>
         <source>balance.refusal.has_debt</source>
-        <target>The account has a debt: pay it off first</target>
+        <target>The account has a debt. Pay it off first</target>
       </segment>
     </unit>
     <unit id="balance.refusal.kind">
@@ -334,13 +334,13 @@
     <unit id="balance.refusal.short">
       <segment>
         <source>balance.refusal.short</source>
-        <target>{sum} short on the balance — top it up</target>
+        <target>The balance is {sum} short. Top it up</target>
       </segment>
     </unit>
     <unit id="balance.refusal.unrevocable">
       <segment>
         <source>balance.refusal.unrevocable</source>
-        <target>This credit can't be revoked: only a payment confirmed by the administrator can</target>
+        <target>Only a payment confirmed by an administrator can be cancelled</target>
       </segment>
     </unit>
     <unit id="balance.setting.default_amount">

@@ -262,7 +262,7 @@
     <unit id="balance.refusal.amend">
       <segment>
         <source>balance.refusal.amend</source>
-        <target>Сумма и дата операции задаются числом и датой со временем</target>
+        <target>Введите сумму числом и дату со временем</target>
       </segment>
     </unit>
     <unit id="balance.refusal.amount">
@@ -274,7 +274,7 @@
     <unit id="balance.refusal.archive_only">
       <segment>
         <source>balance.refusal.archive_only</source>
-        <target>Пользователь с операциями по счёту не удаляется — только архив</target>
+        <target>Пользователя с операциями по счёту нельзя удалить, только отправить в архив</target>
       </segment>
     </unit>
     <unit id="balance.refusal.automatic">
@@ -298,7 +298,7 @@
     <unit id="balance.refusal.entry">
       <segment>
         <source>balance.refusal.entry</source>
-        <target>Нужны комментарий и дата операции</target>
+        <target>Укажите комментарий и дату операции</target>
       </segment>
     </unit>
     <unit id="balance.refusal.gone">
@@ -310,13 +310,13 @@
     <unit id="balance.refusal.has_balance">
       <segment>
         <source>balance.refusal.has_balance</source>
-        <target>На счёте остаток — сначала потратьте или выведите его</target>
+        <target>На счёте остались деньги. Сначала потратьте или выведите их</target>
       </segment>
     </unit>
     <unit id="balance.refusal.has_debt">
       <segment>
         <source>balance.refusal.has_debt</source>
-        <target>На счёте долг — сначала погасите его</target>
+        <target>На счёте долг. Сначала погасите его</target>
       </segment>
     </unit>
     <unit id="balance.refusal.kind">
@@ -334,13 +334,13 @@
     <unit id="balance.refusal.short">
       <segment>
         <source>balance.refusal.short</source>
-        <target>На балансе не хватает {sum} — пополните его</target>
+        <target>На балансе не хватает {sum}. Пополните его</target>
       </segment>
     </unit>
     <unit id="balance.refusal.unrevocable">
       <segment>
         <source>balance.refusal.unrevocable</source>
-        <target>Это зачисление не отменить: отменяется только оплата, подтверждённая администратором</target>
+        <target>Отменить можно только оплату, подтверждённую администратором</target>
       </segment>
     </unit>
     <unit id="balance.setting.default_amount">

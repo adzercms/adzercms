@@ -100,7 +100,7 @@
     <unit id="invoices.bank.state">
       <segment>
         <source>invoices.bank.state</source>
-        <target>Согласие не подтверждено — начните заново</target>
+        <target>Согласие не подтверждено. Начните заново</target>
       </segment>
     </unit>
     <unit id="invoices.bank.unreachable">
@@ -838,7 +838,7 @@
     <unit id="invoices.refusal.amount">
       <segment>
         <source>invoices.refusal.amount</source>
-        <target>Сумма счёта — положительное число</target>
+        <target>Введите сумму больше нуля</target>
       </segment>
     </unit>
     <unit id="invoices.refusal.documents">
@@ -862,13 +862,13 @@
     <unit id="invoices.refusal.no_payer">
       <segment>
         <source>invoices.refusal.no_payer</source>
-        <target>Активной организации у пользователя нет</target>
+        <target>У пользователя нет активной организации</target>
       </segment>
     </unit>
     <unit id="invoices.refusal.no_seller">
       <segment>
         <source>invoices.refusal.no_seller</source>
-        <target>Реквизиты оператора не заполнены</target>
+        <target>Выставить счёт пока нельзя: реквизиты продавца не заполнены</target>
       </segment>
     </unit>
     <unit id="invoices.refusal.other_amount">
@@ -898,7 +898,7 @@
     <unit id="invoices.refusal.subject">
       <segment>
         <source>invoices.refusal.subject</source>
-        <target>Модуль, выставивший счёт, выключен: оплату засчитать некому</target>
+        <target>Оплату не засчитать: модуль, выставивший счёт, выключен</target>
       </segment>
     </unit>
     <unit id="invoices.setting.basis">

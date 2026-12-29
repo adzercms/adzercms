@@ -580,37 +580,37 @@
     <unit id="support.refusal.closed">
       <segment>
         <source>support.refusal.closed</source>
-        <target>Обращение закрыто — изменения не принимаются</target>
+        <target>Обращение закрыто, изменить его нельзя</target>
       </segment>
     </unit>
     <unit id="support.refusal.department">
       <segment>
         <source>support.refusal.department</source>
-        <target>Отдел выбран неверно</target>
+        <target>Выберите отдел из списка</target>
       </segment>
     </unit>
     <unit id="support.refusal.read">
       <segment>
         <source>support.refusal.read</source>
-        <target>Ответ прочитан — поправка новым ответом, утечка — вымарыванием</target>
+        <target>Ответ уже прочитан. Отправьте поправку новым ответом или вымарайте лишнее</target>
       </segment>
     </unit>
     <unit id="support.refusal.redaction">
       <segment>
         <source>support.refusal.redaction</source>
-        <target>Вымарывание удаляет один фрагмент текста</target>
+        <target>За раз можно вымарать только один фрагмент</target>
       </segment>
     </unit>
     <unit id="support.refusal.subject">
       <segment>
         <source>support.refusal.subject</source>
-        <target>Тема обращения пуста</target>
+        <target>Введите тему обращения</target>
       </segment>
     </unit>
     <unit id="support.refusal.unread">
       <segment>
         <source>support.refusal.unread</source>
-        <target>Ответ не прочитан — правка без вымарывания</target>
+        <target>Ответ ещё не прочитан: просто исправьте его</target>
       </segment>
     </unit>
     <unit id="support.setting.attachment_max_mb">

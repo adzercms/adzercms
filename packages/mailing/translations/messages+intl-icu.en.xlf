@@ -64,7 +64,7 @@
     <unit id="mailing.event.broadcast">
       <segment>
         <source>mailing.event.broadcast</source>
-        <target>Operator broadcast</target>
+        <target>Broadcast</target>
       </segment>
     </unit>
     <unit id="mailing.flash.dropped">
@@ -190,13 +190,13 @@
     <unit id="mailing.refusal.empty">
       <segment>
         <source>mailing.refusal.empty</source>
-        <target>An empty message is not sent</target>
+        <target>Enter the message text</target>
       </segment>
     </unit>
     <unit id="mailing.refusal.finished">
       <segment>
         <source>mailing.refusal.finished</source>
-        <target>The broadcast is no longer in the queue</target>
+        <target>This broadcast is no longer in the queue</target>
       </segment>
     </unit>
     <unit id="mailing.refusal.long">
@@ -208,13 +208,13 @@
     <unit id="mailing.refusal.nobody">
       <segment>
         <source>mailing.refusal.nobody</source>
-        <target>The scope has no recipients</target>
+        <target>Nobody to send to: the scope has no recipients</target>
       </segment>
     </unit>
     <unit id="mailing.refusal.scope">
       <segment>
         <source>mailing.refusal.scope</source>
-        <target>The chosen scope is gone, choose it again</target>
+        <target>This scope no longer exists. Choose another one</target>
       </segment>
     </unit>
     <unit id="mailing.scope">

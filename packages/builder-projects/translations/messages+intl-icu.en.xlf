@@ -214,7 +214,7 @@
     <unit id="builderprojects.refusal.cover">
       <segment>
         <source>builderprojects.refusal.cover</source>
-        <target>Give the cover of the project</target>
+        <target>Add a project cover</target>
       </segment>
     </unit>
     <unit id="builderprojects.refusal.empty">

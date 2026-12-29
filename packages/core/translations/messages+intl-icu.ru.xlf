@@ -94,19 +94,19 @@
     <unit id="core.attachment.oversize">
       <segment>
         <source>core.attachment.oversize</source>
-        <target>Вложение больше {megabytes} МБ</target>
+        <target>Файл больше {megabytes} МБ</target>
       </segment>
     </unit>
     <unit id="core.attachment.type">
       <segment>
         <source>core.attachment.type</source>
-        <target>Тип вложения не принимается: {extension}</target>
+        <target>Файлы {extension} не принимаются</target>
       </segment>
     </unit>
     <unit id="core.attachment.upload">
       <segment>
         <source>core.attachment.upload</source>
-        <target>Вложение не загрузилось</target>
+        <target>Файл не загрузился. Попробуйте ещё раз</target>
       </segment>
     </unit>
     <unit id="core.bot.linked">
@@ -274,7 +274,7 @@
     <unit id="core.confirmation.too_often">
       <segment>
         <source>core.confirmation.too_often</source>
-        <target>Подтверждение уже отправлено, дождитесь его либо повторите позже</target>
+        <target>Подтверждение уже отправлено. Дождитесь его либо повторите позже</target>
       </segment>
     </unit>
     <unit id="core.consent.accept">
@@ -364,19 +364,19 @@
     <unit id="core.deletion.no_mail">
       <segment>
         <source>core.deletion.no_mail</source>
-        <target>Удаление идёт ссылкой на почту: подтвердите её в контактах</target>
+        <target>Подтвердите почту в контактах: на неё придёт ссылка для удаления</target>
       </segment>
     </unit>
     <unit id="core.deletion.operator">
       <segment>
         <source>core.deletion.operator</source>
-        <target>Запись администратора удаляет другой администратор</target>
+        <target>Запись администратора может удалить только другой администратор</target>
       </segment>
     </unit>
     <unit id="core.deletion.unsent">
       <segment>
         <source>core.deletion.unsent</source>
-        <target>Ссылка удаления не отправилась, повторите позже</target>
+        <target>Не удалось отправить ссылку. Повторите позже</target>
       </segment>
     </unit>
     <unit id="core.event.account_deletion">
@@ -532,7 +532,7 @@
     <unit id="core.form.often">
       <segment>
         <source>core.form.often</source>
-        <target>Слишком много отправок с вашего адреса, повторите позже</target>
+        <target>Слишком много отправок. Повторите позже</target>
       </segment>
     </unit>
     <unit id="core.form.policy">
@@ -568,7 +568,7 @@
     <unit id="core.image.type">
       <segment>
         <source>core.image.type</source>
-        <target>{field} принимается картинкой png, jpeg, svg, webp либо ico</target>
+        <target>{field}: загрузите png, jpeg, svg, webp или ico</target>
       </segment>
     </unit>
     <unit id="core.journal.column.at">
@@ -772,7 +772,7 @@
     <unit id="core.keychain.unreadable">
       <segment>
         <source>core.keychain.unreadable</source>
-        <target>{field}: контейнер не читается — проверьте файл и пароль</target>
+        <target>{field}: файл не открывается. Проверьте файл и пароль</target>
       </segment>
     </unit>
     <unit id="core.kind.admin">
@@ -880,7 +880,7 @@
     <unit id="core.login.alien">
       <segment>
         <source>core.login.alien</source>
-        <target>{service} выдал токен другого приложения</target>
+        <target>Вход через {service} настроен неверно. Напишите в поддержку</target>
       </segment>
     </unit>
     <unit id="core.login.cancelled">
@@ -916,31 +916,31 @@
     <unit id="core.login.expired">
       <segment>
         <source>core.login.expired</source>
-        <target>Вход не подтверждён — начните заново</target>
+        <target>Вход не подтверждён. Начните заново</target>
       </segment>
     </unit>
     <unit id="core.login.invalid">
       <segment>
         <source>core.login.invalid</source>
-        <target>{service} выдал негодный токен</target>
+        <target>{service} прислал неверный ответ. Попробуйте ещё раз</target>
       </segment>
     </unit>
     <unit id="core.login.last_way">
       <segment>
         <source>core.login.last_way</source>
-        <target>Это единственный способ входа — сперва задайте пароль</target>
+        <target>Это единственный способ входа. Сначала задайте пароль</target>
       </segment>
     </unit>
     <unit id="core.login.nameless">
       <segment>
         <source>core.login.nameless</source>
-        <target>{service} не назвал профиль</target>
+        <target>{service} не передал данные профиля. Попробуйте ещё раз</target>
       </segment>
     </unit>
     <unit id="core.login.other">
       <segment>
         <source>core.login.other</source>
-        <target>К записи уже подключён другой профиль {service}</target>
+        <target>У вас уже подключён другой профиль {service}</target>
       </segment>
     </unit>
     <unit id="core.login.silent">
@@ -952,7 +952,7 @@
     <unit id="core.login.taken">
       <segment>
         <source>core.login.taken</source>
-        <target>Этот профиль {service} подключён к другой записи</target>
+        <target>Этот профиль {service} подключён к другому пользователю</target>
       </segment>
     </unit>
     <unit id="core.login.unavailable">
@@ -964,7 +964,7 @@
     <unit id="core.login.unknown">
       <segment>
         <source>core.login.unknown</source>
-        <target>Записи с этим профилем {service} нет: войдите логином и подключите {service} в профиле</target>
+        <target>Этот профиль {service} не подключён. Войдите по логину и подключите его в профиле</target>
       </segment>
     </unit>
     <unit id="core.login_state.ended">
@@ -1042,13 +1042,13 @@
     <unit id="core.moderation.refusal.decision">
       <segment>
         <source>core.moderation.refusal.decision</source>
-        <target>Это решение не подходит текущему состоянию</target>
+        <target>Состояние уже изменилось. Обновите страницу</target>
       </segment>
     </unit>
     <unit id="core.moderation.refusal.reason">
       <segment>
         <source>core.moderation.refusal.reason</source>
-        <target>Отказ и снятие — с причиной</target>
+        <target>Укажите причину</target>
       </segment>
     </unit>
     <unit id="core.module.action.disable">
@@ -1090,13 +1090,13 @@
     <unit id="core.module.refusal.action">
       <segment>
         <source>core.module.refusal.action</source>
-        <target>Это действие пакету недоступно</target>
+        <target>С этим пакетом так сделать нельзя</target>
       </segment>
     </unit>
     <unit id="core.module.refusal.interrupted">
       <segment>
         <source>core.module.refusal.interrupted</source>
-        <target>Операция прервана до завершения</target>
+        <target>Операция прервалась. Повторите её</target>
       </segment>
     </unit>
     <unit id="core.module.refusal.local">
@@ -1108,19 +1108,19 @@
     <unit id="core.module.refusal.migrations">
       <segment>
         <source>core.module.refusal.migrations</source>
-        <target>У темы со своими миграциями нет предпросмотра: включите её</target>
+        <target>Предпросмотра у этой темы нет: включите её</target>
       </segment>
     </unit>
     <unit id="core.module.refusal.moved">
       <segment>
         <source>core.module.refusal.moved</source>
-        <target>Пока шла подготовка, у сайта появился новый коммит: повторите операцию</target>
+        <target>Сайт изменился во время подготовки. Повторите операцию</target>
       </segment>
     </unit>
     <unit id="core.module.refusal.open">
       <segment>
         <source>core.module.refusal.open</source>
-        <target>У пакета {package} уже есть операция в работе</target>
+        <target>С пакетом {package} уже идёт операция</target>
       </segment>
     </unit>
     <unit id="core.module.refusal.provider">
@@ -1150,7 +1150,7 @@
     <unit id="core.module.source.url">
       <segment>
         <source>core.module.source.url</source>
-        <target>Адрес репозитория — ссылка http либо https до {max} символов</target>
+        <target>Введите ссылку http или https до {max} символов</target>
       </segment>
     </unit>
     <unit id="core.module.zip.manifest">
@@ -1168,7 +1168,7 @@
     <unit id="core.module.zip.unreadable">
       <segment>
         <source>core.module.zip.unreadable</source>
-        <target>Архив — не ZIP с composer.json в корне либо в единственной папке верхнего уровня</target>
+        <target>Загрузите ZIP с composer.json в корне либо в единственной папке</target>
       </segment>
     </unit>
     <unit id="core.moment.day">
@@ -1390,7 +1390,7 @@
     <unit id="core.notice.password_issued.body">
       <segment>
         <source>core.notice.password_issued.body</source>
-        <target>Оператор выдал новый пароль от кабинета. Прежний больше не работает.</target>
+        <target>Поддержка выдала вам новый пароль от кабинета. Прежний больше не работает.</target>
       </segment>
     </unit>
     <unit id="core.notice.password_issued.login">
@@ -1576,7 +1576,7 @@
     <unit id="core.once.repeat">
       <segment>
         <source>core.once.repeat</source>
-        <target>Это же действие только что выполнено — повтор пропущен</target>
+        <target>Это действие только что выполнено, повтор пропущен</target>
       </segment>
     </unit>
     <unit id="core.opotopo.name">
@@ -1624,7 +1624,7 @@
     <unit id="core.photo.type">
       <segment>
         <source>core.photo.type</source>
-        <target>{name} — не картинка JPEG, PNG либо WebP</target>
+        <target>{name}: нужна картинка JPEG, PNG или WebP</target>
       </segment>
     </unit>
     <unit id="core.preview.exit">
@@ -1744,7 +1744,7 @@
     <unit id="core.setting.choice">
       <segment>
         <source>core.setting.choice</source>
-        <target>{field}: такого значения нет</target>
+        <target>{field}: выберите значение из списка</target>
       </segment>
     </unit>
     <unit id="core.setting.closed_agents">
@@ -1756,7 +1756,7 @@
     <unit id="core.setting.color">
       <segment>
         <source>core.setting.color</source>
-        <target>{field} — цвет в виде #RRGGBB</target>
+        <target>{field}: введите цвет в виде #RRGGBB</target>
       </segment>
     </unit>
     <unit id="core.setting.confirmation_email_delay_days">
@@ -1780,13 +1780,13 @@
     <unit id="core.setting.decimal">
       <segment>
         <source>core.setting.decimal</source>
-        <target>{field}: нужно число</target>
+        <target>{field}: введите число</target>
       </segment>
     </unit>
     <unit id="core.setting.email">
       <segment>
         <source>core.setting.email</source>
-        <target>{field} — адрес почты</target>
+        <target>{field}: введите адрес почты</target>
       </segment>
     </unit>
     <unit id="core.setting.footer">
@@ -2038,7 +2038,7 @@
     <unit id="core.setting.time">
       <segment>
         <source>core.setting.time</source>
-        <target>{field} — время суток в виде ЧЧ:ММ</target>
+        <target>{field}: введите время в виде ЧЧ:ММ</target>
       </segment>
     </unit>
     <unit id="core.setting.title">
@@ -2068,7 +2068,7 @@
     <unit id="core.setting.url">
       <segment>
         <source>core.setting.url</source>
-        <target>{field} — ссылка http либо https</target>
+        <target>{field}: введите ссылку http или https</target>
       </segment>
     </unit>
     <unit id="core.state.active">
@@ -2134,13 +2134,13 @@
     <unit id="core.text.broken">
       <segment>
         <source>core.text.broken</source>
-        <target>Текст не сохранён: ошибка в подстановке в фигурных скобках</target>
+        <target>Текст не сохранён: проверьте фигурные скобки</target>
       </segment>
     </unit>
     <unit id="core.text_values.unknown">
       <segment>
         <source>core.text_values.unknown</source>
-        <target>{field}: неизвестные величины {values}</target>
+        <target>{field}: неизвестные подстановки {values}</target>
       </segment>
     </unit>
     <unit id="core.theme.dark">
@@ -2188,7 +2188,7 @@
     <unit id="core.user.remove_self">
       <segment>
         <source>core.user.remove_self</source>
-        <target>Свою запись оператор не удаляет</target>
+        <target>Свою запись удалить нельзя</target>
       </segment>
     </unit>
     <unit id="core.volume">

@@ -88,7 +88,7 @@
     <unit id="cabinet.contact.code">
       <segment>
         <source>cabinet.contact.code</source>
-        <target>Код не подошёл либо истёк</target>
+        <target>Код неверный либо устарел</target>
       </segment>
     </unit>
     <unit id="cabinet.contact.code_label">
@@ -148,7 +148,7 @@
     <unit id="cabinet.contact.link">
       <segment>
         <source>cabinet.contact.link</source>
-        <target>Ссылка недействительна либо истекла</target>
+        <target>Ссылка неверная либо устарела</target>
       </segment>
     </unit>
     <unit id="cabinet.contact.malformed">
@@ -172,7 +172,7 @@
     <unit id="cabinet.contact.release_link">
       <segment>
         <source>cabinet.contact.release_link</source>
-        <target>Ссылка согласия недействительна либо истекла</target>
+        <target>Ссылка согласия неверная либо устарела</target>
       </segment>
     </unit>
     <unit id="cabinet.contact.sent">
@@ -184,7 +184,7 @@
     <unit id="cabinet.contact.taken">
       <segment>
         <source>cabinet.contact.taken</source>
-        <target>Контакт занят другим пользователем</target>
+        <target>Этот контакт занят другим пользователем</target>
       </segment>
     </unit>
     <unit id="cabinet.contact.undeliverable">
@@ -232,7 +232,7 @@
     <unit id="cabinet.deletion.link">
       <segment>
         <source>cabinet.deletion.link</source>
-        <target>Ссылка удаления недействительна либо истекла</target>
+        <target>Ссылка удаления неверная либо устарела</target>
       </segment>
     </unit>
     <unit id="cabinet.deletion.request">
@@ -310,7 +310,7 @@
     <unit id="cabinet.email.stranger">
       <segment>
         <source>cabinet.email.stranger</source>
-        <target>Этот профиль {service} не подключён к записи: войдите подключённым</target>
+        <target>Этот профиль {service} не подключён. Войдите через подключённый</target>
       </segment>
     </unit>
     <unit id="cabinet.language.title">
@@ -544,7 +544,7 @@
     <unit id="cabinet.password.unsent">
       <segment>
         <source>cabinet.password.unsent</source>
-        <target>Ссылка не отправилась, повторите позже</target>
+        <target>Не удалось отправить ссылку. Повторите позже</target>
       </segment>
     </unit>
     <unit id="cabinet.profile.first_name">
@@ -682,7 +682,7 @@
     <unit id="cabinet.register.sent">
       <segment>
         <source>cabinet.register.sent</source>
-        <target>Ссылка для входа отправлена на {contact}. Перейдите по ней — кабинет откроется сразу, логин и пароль придут туда же.</target>
+        <target>Ссылка для входа отправлена на {contact}. Логин и пароль придут туда же</target>
       </segment>
     </unit>
     <unit id="cabinet.register.title">
@@ -694,7 +694,7 @@
     <unit id="cabinet.register.unavailable">
       <segment>
         <source>cabinet.register.unavailable</source>
-        <target>Ссылка не отправилась, проверьте контакт либо повторите позже</target>
+        <target>Не удалось отправить ссылку. Проверьте контакт либо повторите позже</target>
       </segment>
     </unit>
     <unit id="cabinet.release.agree">
@@ -718,13 +718,13 @@
     <unit id="cabinet.reset.changed">
       <segment>
         <source>cabinet.reset.changed</source>
-        <target>Пароль изменён, войдите с ним</target>
+        <target>Пароль изменён. Войдите с ним</target>
       </segment>
     </unit>
     <unit id="cabinet.reset.code">
       <segment>
         <source>cabinet.reset.code</source>
-        <target>Код не подошёл либо истёк</target>
+        <target>Код неверный либо устарел</target>
       </segment>
     </unit>
     <unit id="cabinet.reset.code_hint">
@@ -736,19 +736,19 @@
     <unit id="cabinet.reset.code_sent">
       <segment>
         <source>cabinet.reset.code_sent</source>
-        <target>Если пользователь существует, код отправлен на его телефон, а без телефона — ссылка на почту</target>
+        <target>Если такой пользователь есть, код придёт на его телефон, а без телефона — ссылка на почту</target>
       </segment>
     </unit>
     <unit id="cabinet.reset.done">
       <segment>
         <source>cabinet.reset.done</source>
-        <target>Пароль установлен, войдите с ним</target>
+        <target>Пароль установлен. Войдите с ним</target>
       </segment>
     </unit>
     <unit id="cabinet.reset.link">
       <segment>
         <source>cabinet.reset.link</source>
-        <target>Ссылка недействительна либо истекла — запросите смену пароля заново</target>
+        <target>Ссылка устарела. Запросите смену пароля ещё раз</target>
       </segment>
     </unit>
     <unit id="cabinet.reset.link_hint">
@@ -760,7 +760,7 @@
     <unit id="cabinet.reset.link_sent">
       <segment>
         <source>cabinet.reset.link_sent</source>
-        <target>Если пользователь существует, ссылка для смены пароля отправлена на его почту</target>
+        <target>Если такой пользователь есть, ссылка придёт на его почту</target>
       </segment>
     </unit>
     <unit id="cabinet.reset.new_title">

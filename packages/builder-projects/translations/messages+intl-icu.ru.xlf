@@ -214,7 +214,7 @@
     <unit id="builderprojects.refusal.cover">
       <segment>
         <source>builderprojects.refusal.cover</source>
-        <target>Нужна обложка проекта</target>
+        <target>Добавьте обложку проекта</target>
       </segment>
     </unit>
     <unit id="builderprojects.refusal.empty">
@@ -226,7 +226,7 @@
     <unit id="builderprojects.refusal.personal">
       <segment>
         <source>builderprojects.refusal.personal</source>
-        <target>Передаётся только проект с доступом «Только мне»</target>
+        <target>Передать можно только проект с доступом «Только мне»</target>
       </segment>
     </unit>
     <unit id="builderprojects.refusal.projects">

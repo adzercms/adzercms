@@ -976,7 +976,7 @@
     <unit id="shop.refusal.category_parent">
       <segment>
         <source>shop.refusal.category_parent</source>
-        <target>Категория {name} не вкладывается в свою вложенную</target>
+        <target>Категорию {name} нельзя вложить в её же подкатегорию</target>
       </segment>
     </unit>
     <unit id="shop.refusal.category_removed">
@@ -1012,7 +1012,7 @@
     <unit id="shop.refusal.email">
       <segment>
         <source>shop.refusal.email</source>
-        <target>Адрес почты не распознан</target>
+        <target>Проверьте адрес почты</target>
       </segment>
     </unit>
     <unit id="shop.refusal.email_needed">
@@ -1090,7 +1090,7 @@
     <unit id="shop.refusal.phone">
       <segment>
         <source>shop.refusal.phone</source>
-        <target>Номер телефона не распознан</target>
+        <target>Проверьте номер телефона</target>
       </segment>
     </unit>
     <unit id="shop.refusal.point">
@@ -1108,13 +1108,13 @@
     <unit id="shop.refusal.price">
       <segment>
         <source>shop.refusal.price</source>
-        <target>Цена — положительная сумма</target>
+        <target>Введите цену больше нуля</target>
       </segment>
     </unit>
     <unit id="shop.refusal.product_ordered">
       <segment>
         <source>shop.refusal.product_ordered</source>
-        <target>Товар {name} есть в заказах, навсегда он не удаляется</target>
+        <target>Товар {name} есть в заказах, удалить его навсегда нельзя</target>
       </segment>
     </unit>
     <unit id="shop.refusal.product_removed">
@@ -1192,7 +1192,7 @@
     <unit id="shop.refusal.variant">
       <segment>
         <source>shop.refusal.variant</source>
-        <target>У варианта — название до {limit} знаков и положительная цена</target>
+        <target>Введите название варианта до {limit} знаков и цену больше нуля</target>
       </segment>
     </unit>
     <unit id="shop.sales.by_day">

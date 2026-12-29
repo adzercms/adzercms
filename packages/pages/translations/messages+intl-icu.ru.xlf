@@ -133,16 +133,16 @@
         <target>Картинка для ссылок</target>
       </segment>
     </unit>
-    <unit id="pages.field.cards">
-      <segment>
-        <source>pages.field.cards</source>
-        <target>Карточки</target>
-      </segment>
-    </unit>
     <unit id="pages.field.card_link">
       <segment>
         <source>pages.field.card_link</source>
         <target>Ссылка</target>
+      </segment>
+    </unit>
+    <unit id="pages.field.cards">
+      <segment>
+        <source>pages.field.cards</source>
+        <target>Карточки</target>
       </segment>
     </unit>
     <unit id="pages.field.description">
@@ -586,7 +586,7 @@
     <unit id="pages.refusal.style">
       <segment>
         <source>pages.refusal.style</source>
-        <target>В стиле есть правило вне разрешённых свойств и их значений</target>
+        <target>В стиле есть свойство или значение, которое здесь не разрешено</target>
       </segment>
     </unit>
     <unit id="pages.refusal.title">

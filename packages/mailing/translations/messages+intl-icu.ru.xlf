@@ -64,7 +64,7 @@
     <unit id="mailing.event.broadcast">
       <segment>
         <source>mailing.event.broadcast</source>
-        <target>Рассылка оператора</target>
+        <target>Рассылка</target>
       </segment>
     </unit>
     <unit id="mailing.flash.dropped">
@@ -190,13 +190,13 @@
     <unit id="mailing.refusal.empty">
       <segment>
         <source>mailing.refusal.empty</source>
-        <target>Пустое сообщение не отправляется</target>
+        <target>Введите текст сообщения</target>
       </segment>
     </unit>
     <unit id="mailing.refusal.finished">
       <segment>
         <source>mailing.refusal.finished</source>
-        <target>Рассылки в очереди уже нет</target>
+        <target>Этой рассылки уже нет в очереди</target>
       </segment>
     </unit>
     <unit id="mailing.refusal.long">
@@ -208,13 +208,13 @@
     <unit id="mailing.refusal.nobody">
       <segment>
         <source>mailing.refusal.nobody</source>
-        <target>В охвате нет адресатов</target>
+        <target>Отправлять некому: в охвате нет адресатов</target>
       </segment>
     </unit>
     <unit id="mailing.refusal.scope">
       <segment>
         <source>mailing.refusal.scope</source>
-        <target>Выбранного охвата больше нет, выберите его снова</target>
+        <target>Этого охвата больше нет. Выберите другой</target>
       </segment>
     </unit>
     <unit id="mailing.scope">

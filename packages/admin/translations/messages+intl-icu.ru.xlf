@@ -190,7 +190,7 @@
     <unit id="admin.operations.done">
       <segment>
         <source>admin.operations.done</source>
-        <target>Операция подана: задание модулей исполнит её в течение минуты</target>
+        <target>Принято: изменения применятся в течение минуты</target>
       </segment>
     </unit>
     <unit id="admin.operations.empty">

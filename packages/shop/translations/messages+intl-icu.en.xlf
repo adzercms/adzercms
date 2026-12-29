@@ -976,7 +976,7 @@
     <unit id="shop.refusal.category_parent">
       <segment>
         <source>shop.refusal.category_parent</source>
-        <target>Category {name} does not go inside its own nested one</target>
+        <target>The category {name} cannot be placed into its own subcategory</target>
       </segment>
     </unit>
     <unit id="shop.refusal.category_removed">
@@ -1012,7 +1012,7 @@
     <unit id="shop.refusal.email">
       <segment>
         <source>shop.refusal.email</source>
-        <target>The email address is not recognized</target>
+        <target>Check the email address</target>
       </segment>
     </unit>
     <unit id="shop.refusal.email_needed">
@@ -1090,7 +1090,7 @@
     <unit id="shop.refusal.phone">
       <segment>
         <source>shop.refusal.phone</source>
-        <target>The phone number is not recognized</target>
+        <target>Check the phone number</target>
       </segment>
     </unit>
     <unit id="shop.refusal.point">
@@ -1108,13 +1108,13 @@
     <unit id="shop.refusal.price">
       <segment>
         <source>shop.refusal.price</source>
-        <target>The price is a positive amount</target>
+        <target>Enter a price above zero</target>
       </segment>
     </unit>
     <unit id="shop.refusal.product_ordered">
       <segment>
         <source>shop.refusal.product_ordered</source>
-        <target>Product {name} is in orders and can't be deleted for good</target>
+        <target>The product {name} is in orders and cannot be deleted permanently</target>
       </segment>
     </unit>
     <unit id="shop.refusal.product_removed">
@@ -1192,7 +1192,7 @@
     <unit id="shop.refusal.variant">
       <segment>
         <source>shop.refusal.variant</source>
-        <target>A variant needs a name of up to {limit} characters and a positive price</target>
+        <target>Enter a variant name up to {limit} characters and a price above zero</target>
       </segment>
     </unit>
     <unit id="shop.sales.by_day">

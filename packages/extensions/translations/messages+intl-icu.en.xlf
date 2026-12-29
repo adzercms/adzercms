@@ -118,7 +118,7 @@
     <unit id="extensions.flash.missing">
       <segment>
         <source>extensions.flash.missing</source>
-        <target>{name} was saved, but its package metadata wasn't found, so it won't appear on the site</target>
+        <target>{name} is saved but will not appear on the site: the package is not found</target>
       </segment>
     </unit>
     <unit id="extensions.flash.saved">
@@ -130,7 +130,7 @@
     <unit id="extensions.flash.submitted">
       <segment>
         <source>extensions.flash.submitted</source>
-        <target>{name} awaits the decision of the catalog operator</target>
+        <target>{name} is sent for review</target>
       </segment>
     </unit>
     <unit id="extensions.free">

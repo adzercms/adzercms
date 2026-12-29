@@ -100,7 +100,7 @@
     <unit id="invoices.bank.state">
       <segment>
         <source>invoices.bank.state</source>
-        <target>Consent not confirmed — start again</target>
+        <target>The consent is not confirmed. Start again</target>
       </segment>
     </unit>
     <unit id="invoices.bank.unreachable">
@@ -838,7 +838,7 @@
     <unit id="invoices.refusal.amount">
       <segment>
         <source>invoices.refusal.amount</source>
-        <target>The invoice amount is a positive number</target>
+        <target>Enter an amount above zero</target>
       </segment>
     </unit>
     <unit id="invoices.refusal.documents">
@@ -862,13 +862,13 @@
     <unit id="invoices.refusal.no_payer">
       <segment>
         <source>invoices.refusal.no_payer</source>
-        <target>The user has no active organization</target>
+        <target>The user has no active company</target>
       </segment>
     </unit>
     <unit id="invoices.refusal.no_seller">
       <segment>
         <source>invoices.refusal.no_seller</source>
-        <target>Operator requisites are not set</target>
+        <target>An invoice cannot be issued yet: the seller details are not filled in</target>
       </segment>
     </unit>
     <unit id="invoices.refusal.other_amount">
@@ -898,7 +898,7 @@
     <unit id="invoices.refusal.subject">
       <segment>
         <source>invoices.refusal.subject</source>
-        <target>The module that issued the invoice is off: nothing takes the payment</target>
+        <target>The payment cannot be credited: the module that issued the invoice is disabled</target>
       </segment>
     </unit>
     <unit id="invoices.setting.basis">

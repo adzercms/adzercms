@@ -988,19 +988,19 @@
     <unit id="builder.refusal.element">
       <segment>
         <source>builder.refusal.element</source>
-        <target>Свободный блок несёт элемент либо атрибут вне перечня конструктора</target>
+        <target>В свободном блоке есть элемент или атрибут, который конструктор не поддерживает</target>
       </segment>
     </unit>
     <unit id="builder.refusal.file">
       <segment>
         <source>builder.refusal.file</source>
-        <target>Файл — не файл проекта конструктора</target>
+        <target>Это не файл проекта конструктора</target>
       </segment>
     </unit>
     <unit id="builder.refusal.format">
       <segment>
         <source>builder.refusal.format</source>
-        <target>Конструктор этого сайта не знает формат {format} файла проекта</target>
+        <target>Этот файл проекта создан в неподдерживаемом формате {format}</target>
       </segment>
     </unit>
     <unit id="builder.refusal.gallery">

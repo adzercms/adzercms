@@ -118,7 +118,7 @@
     <unit id="extensions.flash.missing">
       <segment>
         <source>extensions.flash.missing</source>
-        <target>{name} сохранено, но метаданные пакета не найдены — на сайте его не будет</target>
+        <target>{name} сохранено, но на сайте не появится: пакет не найден</target>
       </segment>
     </unit>
     <unit id="extensions.flash.saved">
@@ -130,7 +130,7 @@
     <unit id="extensions.flash.submitted">
       <segment>
         <source>extensions.flash.submitted</source>
-        <target>{name} ждёт решения оператора каталога</target>
+        <target>{name} отправлено на проверку</target>
       </segment>
     </unit>
     <unit id="extensions.free">

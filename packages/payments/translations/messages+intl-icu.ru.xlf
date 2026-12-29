@@ -58,7 +58,7 @@
     <unit id="payments.flash.refunding">
       <segment>
         <source>payments.flash.refunding</source>
-        <target>Платёж больше не ждали: деньги вернутся тем же способом</target>
+        <target>Платёж пришёл слишком поздно. Деньги вернутся тем же способом</target>
       </segment>
     </unit>
     <unit id="payments.flash.rejected">
@@ -82,13 +82,13 @@
     <unit id="payments.refusal.binding">
       <segment>
         <source>payments.refusal.binding</source>
-        <target>Привязка карты недоступна</target>
+        <target>Сохранить карту сейчас нельзя</target>
       </segment>
     </unit>
     <unit id="payments.refusal.closing">
       <segment>
         <source>payments.refusal.closing</source>
-        <target>Закрывающий чек — только у платежа предоплатой</target>
+        <target>Закрывающий чек нужен только предоплате</target>
       </segment>
     </unit>
     <unit id="payments.refusal.contact">
@@ -100,13 +100,13 @@
     <unit id="payments.refusal.floor">
       <segment>
         <source>payments.refusal.floor</source>
-        <target>Сумма меньше {floor}</target>
+        <target>Минимальная сумма — {floor}</target>
       </segment>
     </unit>
     <unit id="payments.refusal.method">
       <segment>
         <source>payments.refusal.method</source>
-        <target>Такого способа оплаты нет</target>
+        <target>Выберите способ оплаты из списка</target>
       </segment>
     </unit>
     <unit id="payments.refusal.provider">
@@ -118,7 +118,7 @@
     <unit id="payments.refusal.saving">
       <segment>
         <source>payments.refusal.saving</source>
-        <target>Оплата сохранённой картой недоступна</target>
+        <target>Оплатить сохранённой картой сейчас нельзя</target>
       </segment>
     </unit>
     <unit id="payments.status.cancelled">

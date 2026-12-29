@@ -165,7 +165,7 @@ final class NoticeController extends AbstractController
 
 - `@Theme/_file.html.twig` draws a button in the language of the page and the names of the chosen files next to it. It takes `name` and `accept`, and also `id`, `multiple` for several files and `required`
 - The file goes to the server as soon as the person chooses it, and the field shows the progress. You don't have to do anything for this: the controller gets the file from `$request->files` as usual. If the person sends the form before the file has loaded, the form goes to the server right after the file
-- `accept` only helps to choose a file, the browser doesn't check anything. `Allowance` checks the size in megabytes and the extension on the server and returns a ready reason, such as "The attachment type is not accepted: txt"
+- `accept` only helps to choose a file, the browser doesn't check anything. `Allowance` checks the size in megabytes and the extension on the server and returns a ready reason, such as "txt files are not accepted"
 - Save files only in the directory from the `adzercms.files_dir` parameter. The other directories of the site are replaced by an update, and on a server the site can't write there
 - Visitors can't open this directory by an address. That's why the file is given out by a controller, and you decide in it who may download the file
 

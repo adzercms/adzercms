@@ -190,7 +190,7 @@
     <unit id="admin.operations.done">
       <segment>
         <source>admin.operations.done</source>
-        <target>The operation is filed: the module job applies it within a minute</target>
+        <target>Accepted: the changes will apply within a minute</target>
       </segment>
     </unit>
     <unit id="admin.operations.empty">

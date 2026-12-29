@@ -133,16 +133,16 @@
         <target>Link picture</target>
       </segment>
     </unit>
-    <unit id="pages.field.cards">
-      <segment>
-        <source>pages.field.cards</source>
-        <target>Cards</target>
-      </segment>
-    </unit>
     <unit id="pages.field.card_link">
       <segment>
         <source>pages.field.card_link</source>
         <target>Link</target>
+      </segment>
+    </unit>
+    <unit id="pages.field.cards">
+      <segment>
+        <source>pages.field.cards</source>
+        <target>Cards</target>
       </segment>
     </unit>
     <unit id="pages.field.description">
@@ -586,7 +586,7 @@
     <unit id="pages.refusal.style">
       <segment>
         <source>pages.refusal.style</source>
-        <target>The style holds a rule outside the allowed properties and their values</target>
+        <target>The style has a property or a value that is not allowed here</target>
       </segment>
     </unit>
     <unit id="pages.refusal.title">

@@ -454,7 +454,7 @@
     <unit id="leads.refusal.amount">
       <segment>
         <source>leads.refusal.amount</source>
-        <target>Сумма не распознана</target>
+        <target>Введите сумму числом</target>
       </segment>
     </unit>
     <unit id="leads.refusal.bill">
@@ -478,13 +478,13 @@
     <unit id="leads.refusal.due">
       <segment>
         <source>leads.refusal.due</source>
-        <target>Дата и время не распознаны</target>
+        <target>Проверьте дату и время</target>
       </segment>
     </unit>
     <unit id="leads.refusal.email">
       <segment>
         <source>leads.refusal.email</source>
-        <target>Адрес почты не распознан</target>
+        <target>Проверьте адрес почты</target>
       </segment>
     </unit>
     <unit id="leads.refusal.files">
@@ -502,7 +502,7 @@
     <unit id="leads.refusal.manager">
       <segment>
         <source>leads.refusal.manager</source>
-        <target>Менеджер — один из администраторов</target>
+        <target>Выберите менеджера из списка</target>
       </segment>
     </unit>
     <unit id="leads.refusal.message">
@@ -526,7 +526,7 @@
     <unit id="leads.refusal.phone">
       <segment>
         <source>leads.refusal.phone</source>
-        <target>Номер телефона не распознан</target>
+        <target>Проверьте номер телефона</target>
       </segment>
     </unit>
     <unit id="leads.refusal.reason">
@@ -562,13 +562,13 @@
     <unit id="leads.refusal.stage_last">
       <segment>
         <source>leads.refusal.stage_last</source>
-        <target>Последняя стадия группы остаётся</target>
+        <target>Последнюю стадию группы удалить нельзя</target>
       </segment>
     </unit>
     <unit id="leads.refusal.unawaited">
       <segment>
         <source>leads.refusal.unawaited</source>
-        <target>Оплату по этой ссылке больше не ждут</target>
+        <target>Эта ссылка на оплату больше не действует</target>
       </segment>
     </unit>
     <unit id="leads.setting.attachment_max_mb">

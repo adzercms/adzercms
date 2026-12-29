@@ -49,7 +49,7 @@ The texts are "Opening time", "Closing time" and "We are open now".
 
 `within()` understands a night shift too: with 20:00 and 06:00 the company is open at 23:00 and at 5:00. If one of the times is empty or both are the same, the method returns `false`. The clock runs in the time zone of PHP.
 
-If the administrator types `25:00`, the page of settings answers "Opening time takes a time of day as HH:MM" and doesn't save the value. Every type has a check like this, you don't write it yourself.
+If the administrator types `25:00`, the page of settings answers "Opening time: enter a time as HH:MM" and doesn't save the value. Every type has a check like this, you don't write it yourself.
 
 | Type | What the administrator fills in | How to read the value |
 |---|---|---|

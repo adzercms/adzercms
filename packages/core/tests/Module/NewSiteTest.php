@@ -72,7 +72,7 @@ final class NewSiteTest extends SchemaTestCase
         yield 'chosen requirement goes once' => [['acme/account', 'acme/pay'], ['acme/pay', 'acme/account']];
         yield 'several modules of the kind' => [['acme/print'], 'The module acme/print needs one of the modules: acme/ink, acme/laser'];
         yield 'no module of the kind' => [['acme/void'], 'The module acme/void needs one of the modules: adzercms/absent-implementation'];
-        yield 'module outside the offer' => [['acme/ink'], 'This action is not available for the package'];
+        yield 'module outside the offer' => [['acme/ink'], 'This cannot be done with this package'];
     }
 
     public function testTemplateHoldsTheModulesOfItsManifestAndRunsOnThePhpOfTheCore(): void

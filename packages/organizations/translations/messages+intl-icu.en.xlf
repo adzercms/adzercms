@@ -238,7 +238,7 @@
     <unit id="organizations.lookup.off">
       <segment>
         <source>organizations.lookup.off</source>
-        <target>The organization directory is not connected: requisites are entered by hand</target>
+        <target>The company directory is not connected. Enter the details by hand</target>
       </segment>
     </unit>
     <unit id="organizations.lookup.party">
@@ -274,7 +274,7 @@
     <unit id="organizations.refusal.email">
       <segment>
         <source>organizations.refusal.email</source>
-        <target>The email has a mistake</target>
+        <target>Check the email address</target>
       </segment>
     </unit>
     <unit id="organizations.refusal.inn">

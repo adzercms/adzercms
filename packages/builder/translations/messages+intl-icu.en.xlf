@@ -988,19 +988,19 @@
     <unit id="builder.refusal.element">
       <segment>
         <source>builder.refusal.element</source>
-        <target>The free block holds an element or attribute the builder does not take</target>
+        <target>The free block has an element or an attribute the builder does not support</target>
       </segment>
     </unit>
     <unit id="builder.refusal.file">
       <segment>
         <source>builder.refusal.file</source>
-        <target>The file is not a project file of the builder</target>
+        <target>This is not a builder project file</target>
       </segment>
     </unit>
     <unit id="builder.refusal.format">
       <segment>
         <source>builder.refusal.format</source>
-        <target>The builder of this site does not know the format {format} of the project file</target>
+        <target>This project file has the unsupported format {format}</target>
       </segment>
     </unit>
     <unit id="builder.refusal.gallery">

@@ -58,7 +58,7 @@
     <unit id="payments.flash.refunding">
       <segment>
         <source>payments.flash.refunding</source>
-        <target>The payment was no longer expected: the money returns the same way</target>
+        <target>The payment came too late. The money returns the same way</target>
       </segment>
     </unit>
     <unit id="payments.flash.rejected">
@@ -82,13 +82,13 @@
     <unit id="payments.refusal.binding">
       <segment>
         <source>payments.refusal.binding</source>
-        <target>Card binding is unavailable</target>
+        <target>A card cannot be saved now</target>
       </segment>
     </unit>
     <unit id="payments.refusal.closing">
       <segment>
         <source>payments.refusal.closing</source>
-        <target>A closing receipt is only for a prepaid payment</target>
+        <target>Only a prepayment needs a closing receipt</target>
       </segment>
     </unit>
     <unit id="payments.refusal.contact">
@@ -100,13 +100,13 @@
     <unit id="payments.refusal.floor">
       <segment>
         <source>payments.refusal.floor</source>
-        <target>The amount is less than {floor}</target>
+        <target>The minimum amount is {floor}</target>
       </segment>
     </unit>
     <unit id="payments.refusal.method">
       <segment>
         <source>payments.refusal.method</source>
-        <target>No such payment method</target>
+        <target>Choose a payment method from the list</target>
       </segment>
     </unit>
     <unit id="payments.refusal.provider">
@@ -118,7 +118,7 @@
     <unit id="payments.refusal.saving">
       <segment>
         <source>payments.refusal.saving</source>
-        <target>Payment by a saved card is unavailable</target>
+        <target>Payment with a saved card is not available now</target>
       </segment>
     </unit>
     <unit id="payments.status.cancelled">

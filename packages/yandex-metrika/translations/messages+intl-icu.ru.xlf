@@ -4,7 +4,7 @@
     <unit id="yandexmetrika.closed">
       <segment>
         <source>yandexmetrika.closed</source>
-        <target>Для запроса к Яндекс Метрике нужны номер счётчика и токен</target>
+        <target>Укажите номер счётчика и токен Яндекс Метрики</target>
       </segment>
     </unit>
     <unit id="yandexmetrika.counter">

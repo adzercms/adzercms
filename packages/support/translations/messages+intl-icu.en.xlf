@@ -580,37 +580,37 @@
     <unit id="support.refusal.closed">
       <segment>
         <source>support.refusal.closed</source>
-        <target>The ticket is closed — changes are not accepted</target>
+        <target>The ticket is closed and cannot be changed</target>
       </segment>
     </unit>
     <unit id="support.refusal.department">
       <segment>
         <source>support.refusal.department</source>
-        <target>Wrong department</target>
+        <target>Choose a department from the list</target>
       </segment>
     </unit>
     <unit id="support.refusal.read">
       <segment>
         <source>support.refusal.read</source>
-        <target>The answer is read: correct it with a new answer, redact a leak</target>
+        <target>The answer is already read. Send a correction as a new answer or redact the extra</target>
       </segment>
     </unit>
     <unit id="support.refusal.redaction">
       <segment>
         <source>support.refusal.redaction</source>
-        <target>Redaction removes a single fragment of the text</target>
+        <target>Only one fragment can be redacted at a time</target>
       </segment>
     </unit>
     <unit id="support.refusal.subject">
       <segment>
         <source>support.refusal.subject</source>
-        <target>The ticket subject is empty</target>
+        <target>Enter the ticket subject</target>
       </segment>
     </unit>
     <unit id="support.refusal.unread">
       <segment>
         <source>support.refusal.unread</source>
-        <target>The answer is unread: edit it instead of redacting</target>
+        <target>The answer is not read yet: just edit it</target>
       </segment>
     </unit>
     <unit id="support.setting.attachment_max_mb">
