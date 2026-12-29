@@ -43,11 +43,11 @@ final readonly class InvoiceItems implements Menu, Tabs
             return [];
         }
 
-        $group = t('invoices.menu.business');
+        $record = t('core.menu.record');
 
         return [
-            new MenuItem('cabinet_organizations', t('invoices.menu.organizations'), 400, ['organization_'], $group),
-            new MenuItem('cabinet_invoices', t('invoices.menu.invoices'), 410, ['cabinet_invoice', 'invoice_'], $group),
+            new MenuItem('cabinet_organizations', t('invoices.menu.organizations'), 830, ['organization_'], $record),
+            new MenuItem('cabinet_invoices', t('invoices.menu.invoices'), 840, ['cabinet_invoice', 'invoice_'], $record),
         ];
     }
 

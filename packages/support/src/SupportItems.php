@@ -40,11 +40,11 @@ final readonly class SupportItems implements Menu
             ];
         }
 
-        $group = t('support.menu.group');
+        $record = t('core.menu.record');
 
         return [
-            new MenuItem('support_tickets', t('support.menu.tickets'), 700, ['support_'], $group, $this->tickets->waiting($user), icon: 'chat'),
-            ...$this->help->enabled() ? [new MenuItem(HelpController::WINDOW, t('support.menu.help'), 710, [], $group, dialog: true)] : [],
+            new MenuItem('support_tickets', t('support.menu.tickets'), 860, ['support_'], $record, $this->tickets->waiting($user), icon: 'chat'),
+            ...$this->help->enabled() ? [new MenuItem(HelpController::WINDOW, t('support.menu.help'), 870, [], $record, dialog: true)] : [],
         ];
     }
 }

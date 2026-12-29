@@ -51,12 +51,15 @@ final class InvoiceWebTest extends SchemaTestCase
     #[Group('ACMS-INV-0037')]
     #[Group('ACMS-INV-0046')]
     #[Group('ACMS-US-0006')]
-    public function testBusinessGroupWaitsForActiveOperatorOrganization(): void
+    #[Group('ACMS-UI-0252')]
+    public function testOrganizationsAndInvoicesWaitForActiveOperatorOrganization(): void
     {
         $this->client->loginUser($this->user);
         self::assertSame([], $this->values(), 'the section gives no address of a closed page');
 
-        self::assertArrayNotHasKey(self::phrase('invoices.menu.business'), $this->menu($this->arrive('/')));
+        $items = [self::phrase('invoices.menu.organizations'), self::phrase('invoices.menu.invoices')];
+        $offered = fn (Crawler $page): array => array_values(array_intersect($this->menu($page)[self::phrase('core.menu.record')] ?? [], $items));
+        self::assertSame([], $offered($this->arrive('/profile')));
         foreach (['/invoices', '/invoices/new', '/organizations'] as $path) {
             $this->client->request('GET', $path);
             self::assertResponseStatusCodeSame(404, $path);
@@ -72,7 +75,7 @@ final class InvoiceWebTest extends SchemaTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSame(['list' => 'http://localhost/invoices'], $this->values());
-        self::assertSame([self::phrase('invoices.menu.organizations'), self::phrase('invoices.menu.invoices')], $this->menu($page)[self::phrase('invoices.menu.business')] ?? []);
+        self::assertSame($items, $offered($page));
         self::assertCount(1, $page->filter('.card-head [hx-get="/organizations/mine/new"]'), 'without an own organization the page of invoices asks to add one');
         self::assertCount(0, $page->filter('[hx-get="/invoices/new"]'));
 

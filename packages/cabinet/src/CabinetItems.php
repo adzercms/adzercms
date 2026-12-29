@@ -47,7 +47,7 @@ final readonly class CabinetItems implements Menu
         return [
             // ACMS-UI-0243
             ...$home ? [$this->landings->lead()
-                ? new MenuItem('cabinet_account', t('cabinet.menu.home'), 870, group: $record)
+                ? new MenuItem('cabinet_account', t('cabinet.menu.home'), 800, group: $record)
                 : new MenuItem('cabinet_account', t('cabinet.menu.home'), 0, icon: 'home')] : [],
             ...$user instanceof User ? [new MenuItem(NoticeController::LIST, t('cabinet.menu.notices'), 890, [], $record, $this->inbox->unread($user))] : [],
             new MenuItem('cabinet_profile', t('cabinet.menu.profile'), 900, ['cabinet_profile'], $record, icon: 'user'),

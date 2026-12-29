@@ -811,12 +811,6 @@
         <target>Invoice paid</target>
       </segment>
     </unit>
-    <unit id="invoices.menu.business">
-      <segment>
-        <source>invoices.menu.business</source>
-        <target>Business</target>
-      </segment>
-    </unit>
     <unit id="invoices.menu.invoices">
       <segment>
         <source>invoices.menu.invoices</source>

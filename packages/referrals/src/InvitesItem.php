@@ -13,7 +13,7 @@ use function Symfony\Component\Translation\t;
 
 final readonly class InvitesItem implements Menu
 {
-    private const int WEIGHT = 420;
+    private const int WEIGHT = 850;
 
     public function __construct(private Program $program)
     {
@@ -21,6 +21,6 @@ final readonly class InvitesItem implements Menu
 
     public function items(Area $area): array
     {
-        return Area::Cabinet === $area && $this->program->open() ? [new MenuItem(InvitesController::PAGE, t('referrals.title'), self::WEIGHT)] : [];
+        return Area::Cabinet === $area && $this->program->open() ? [new MenuItem(InvitesController::PAGE, t('referrals.title'), self::WEIGHT, group: t('core.menu.record'))] : [];
     }
 }

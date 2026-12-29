@@ -811,12 +811,6 @@
         <target>Счёт оплачен</target>
       </segment>
     </unit>
-    <unit id="invoices.menu.business">
-      <segment>
-        <source>invoices.menu.business</source>
-        <target>Бизнес</target>
-      </segment>
-    </unit>
     <unit id="invoices.menu.invoices">
       <segment>
         <source>invoices.menu.invoices</source>

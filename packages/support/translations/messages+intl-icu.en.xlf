@@ -403,12 +403,6 @@
         <target>Title: 1 to {limit} characters</target>
       </segment>
     </unit>
-    <unit id="support.menu.group">
-      <segment>
-        <source>support.menu.group</source>
-        <target>Support</target>
-      </segment>
-    </unit>
     <unit id="support.menu.help">
       <segment>
         <source>support.menu.help</source>

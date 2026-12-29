@@ -403,12 +403,6 @@
         <target>Заголовок: от 1 до {limit} знаков</target>
       </segment>
     </unit>
-    <unit id="support.menu.group">
-      <segment>
-        <source>support.menu.group</source>
-        <target>Поддержка</target>
-      </segment>
-    </unit>
     <unit id="support.menu.help">
       <segment>
         <source>support.menu.help</source>
