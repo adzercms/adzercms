@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Leads\Controller;
 
-use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Site\Hosts;
 use AdzerCMS\Core\Ui\Back;
 use AdzerCMS\Leads\Intake;
@@ -13,7 +12,6 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
 #[Route('/lead', defaults: [Hosts::ROLE => Hosts::SITE])]
 final class LeadController extends AbstractController
@@ -33,10 +31,10 @@ final class LeadController extends AbstractController
     }
 
     #[Route('', name: 'leads_take', methods: ['POST'])]
-    public function take(Request $request, #[CurrentUser] ?User $user): Response
+    public function take(Request $request): Response
     {
         $page = (string) parse_url(Back::of($request, self::HOME), \PHP_URL_PATH);
-        $refusals = $this->intake->take($request, $request->files->all(self::FILES), $page, $user);
+        $refusals = $this->intake->take($request, $request->files->all(self::FILES), $page);
 
         return [] === $refusals
             ? $this->render('@Leads/_taken.html.twig', ['topic' => Intake::topic($request->request)])

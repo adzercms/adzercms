@@ -9,7 +9,6 @@ use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Analytics\Marks;
 use AdzerCMS\Core\Attachment\Attachments;
 use AdzerCMS\Core\Entity\StoredFile;
-use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Notice\Notifier;
 use AdzerCMS\Core\Repository\UserRepository;
 use AdzerCMS\Core\Security\CsrfGuard;
@@ -61,15 +60,11 @@ final readonly class Intake
      *
      * @return array<string, Refusal>
      */
-    public function take(Request $request, array $files, string $page, ?User $user): array
+    public function take(Request $request, array $files, string $page): array
     {
         $input = $request->request;
         if (PublicForm::trapped($input)) {
             return [];
-        }
-        $restricted = $user?->getRestriction()?->refusal();
-        if (null !== $restricted) {
-            return [self::FORM => $restricted];
         }
 
         $refusals = $this->subjects->check($input) + self::refusals($input);

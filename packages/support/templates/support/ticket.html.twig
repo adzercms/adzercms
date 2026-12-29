@@ -81,12 +81,10 @@
                 </form>
             {% elseif ticket.status.closed %}
                 <p class="chat-closed">{{ 'support.ticket.closed'|trans }}</p>
-            {% elseif not staff and app.user.restriction %}
-                <p class="chat-closed">{{ app.user.restriction.refusal.reason|trans }}</p>
             {% else %}
                 <form class="chat-reply" method="post" enctype="multipart/form-data" action="{{ path('support_ticket_reply', {id: ticket.id}) }}">
                     {{ csrf_field() }}
-                    {% include '@Theme/_editor.html.twig' with {id: 'reply-body', name: 'body', label: 'support.ticket.message'|trans, rows: 4, value: '', required: true} only %}
+                    {% include '@Theme/_editor.html.twig' with {id: 'reply-body', name: 'body', label: 'support.ticket.message'|trans, rows: 4, value: draft, required: true} only %}
                     {% include '@Theme/_attachments.html.twig' with {label: 'support.ticket.attachments'|trans, allowance: allowance} only %}
                     <div class="button-row">
                         <button type="submit">{{ 'support.ticket.send'|trans }}</button>

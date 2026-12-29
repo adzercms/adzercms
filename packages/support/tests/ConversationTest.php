@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Support\Tests;
 
 use AdzerCMS\Core\Account\LoginNames;
-use AdzerCMS\Core\Account\RestrictionTerm;
-use AdzerCMS\Core\Security\CsrfGuard;
+use AdzerCMS\Core\Ui\PublicForm;
 use AdzerCMS\Support\Repository\TicketRepository;
 use AdzerCMS\Support\SupportSettings;
 use AdzerCMS\Support\Tests\Fixture\SubjectFixture;
@@ -57,26 +56,50 @@ final class ConversationTest extends SupportTestCase
     }
 
     #[Group('ACMS-CORE-1336')]
-    #[Group('ACMS-US-0003')]
-    public function testRestrictedUserNeitherOpensATicketNorReplies(): void
+    #[Group('ACMS-US-0008')]
+    public function testFrequentTicketsAndRepliesOfOneUserAreRefused(): void
     {
         $user = $this->member();
         $ticket = $this->ticket($user, 'Subject');
-        $user->restrict(RestrictionTerm::Endless);
-        $this->em->flush();
+        $often = self::phrase('core.form.often');
         $this->client->loginUser($user);
-        $reason = self::phrase('core.restriction.refusal.endless');
 
-        $new = $this->client->request('GET', '/support/new');
-        self::assertSame([$reason, 0], [$new->filter('.flash')->text(), $new->filter('form[enctype="multipart/form-data"]')->count()]);
-        $page = $this->client->request('GET', \sprintf('/support/%d', $ticket->getId()));
-        self::assertSame([$reason, 0], [$page->filter('.chat-closed')->text(), $page->filter('form.chat-reply')->count()]);
+        for ($opened = 0; $opened < PublicForm::LIMIT; ++$opened) {
+            $this->open(['subject' => 'Ticket '.$opened, 'body' => 'text']);
+        }
+        $this->open(['subject' => 'One more', 'body' => 'Typed ticket']);
+        self::assertSelectorTextContains('.toast-error', $often);
+        self::assertSelectorTextContains('textarea[name="body"]', 'Typed ticket');
+        self::assertCount(PublicForm::LIMIT + 1, self::service(TicketRepository::class)->findBy(['user' => $user]));
 
-        $this->open(['subject' => 'Another', 'body' => 'text']);
-        self::assertSelectorTextContains('.toast-error', $reason);
-        $this->client->request('POST', \sprintf('/support/%d/reply', $ticket->getId()), ['body' => 'text', CsrfGuard::FIELD => $this->formToken(CsrfGuard::TOKEN_ID)]);
-        self::assertCount(1, self::service(TicketRepository::class)->findBy(['user' => $user]));
-        self::assertCount(1, $this->messagesOf($ticket));
+        for ($sent = 0; $sent < PublicForm::SERIES_LIMIT; ++$sent) {
+            $this->answer($ticket, 'Reply '.$sent);
+        }
+        $this->answer($ticket, 'One more');
+        self::assertStringContainsString($often, $this->client->followRedirect()->filter('.toast-error')->text());
+        self::assertCount(PublicForm::SERIES_LIMIT + 1, $this->messagesOf($ticket));
+
+        $this->client->loginUser($this->staff);
+        for ($opened = 0; $opened <= PublicForm::LIMIT; ++$opened) {
+            $this->open(['subject' => 'Ticket '.$opened, 'body' => 'text']);
+        }
+        self::assertCount(PublicForm::LIMIT + 1, self::service(TicketRepository::class)->findBy(['user' => $this->staff]), 'the operator has no limit');
+    }
+
+    #[Group('ACMS-US-0008')]
+    public function testRefusedReplyStaysInTheFormUntilItIsSent(): void
+    {
+        $user = $this->member();
+        $ticket = $this->ticket($user, 'Subject');
+        $this->client->loginUser($user);
+        $typed = fn (): string => $this->see($ticket)->filter('form.chat-reply textarea[name="body"]')->text();
+
+        $this->answer($ticket, 'Typed reply', [$this->scratchFile('dump.exe', 'MZ')]);
+        self::assertSame('Typed reply', $typed());
+
+        $this->answer($ticket, 'Typed reply');
+        self::assertSame('', $typed());
+        self::assertCount(2, $this->messagesOf($ticket));
     }
 
     #[Group('ACMS-SUP-0011')]
@@ -129,7 +152,7 @@ final class ConversationTest extends SupportTestCase
         self::assertResponseRedirects('/support');
         self::assertSame(TicketStatus::Closed, $this->reread($ticket)->getStatus());
 
-        $this->client->request('POST', $page.'/reply', [CsrfGuard::FIELD => $this->formToken(CsrfGuard::TOKEN_ID), 'body' => 'one more question']);
+        $this->answer($ticket, 'one more question');
         $this->client->followRedirect();
 
         self::assertSelectorExists('.toast-error');

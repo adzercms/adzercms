@@ -13,7 +13,6 @@ use AdzerCMS\Core\Account\ConsentKind;
 use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Account\Contacts;
 use AdzerCMS\Core\Account\Password;
-use AdzerCMS\Core\Account\RestrictionTerm;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Account\Roles;
 use AdzerCMS\Core\Account\Status;
@@ -221,33 +220,6 @@ final class UserController extends AbstractController
                 Status::Archived => 'admin.user.archived',
             }, ['id' => $user->getId()]));
         }
-
-        return $this->back($request, $user);
-    }
-
-    #[Route('/{id}/restrict', name: 'admin_user_restrict', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
-    public function restrict(User $user, Request $request): Response
-    {
-        if (Role::User !== $user->getRole()) {
-            throw $this->createNotFoundException();
-        }
-        if (!$request->isMethod('POST')) {
-            return $this->render('@Admin/admin/_user_restrict.html.twig', ['user' => $user, 'terms' => RestrictionTerm::cases()]);
-        }
-
-        $user->restrict($request->request->getEnum('term', RestrictionTerm::class, RestrictionTerm::Hour));
-        $this->em->flush();
-        $this->addFlash('success', t('admin.user.restricted'));
-
-        return Fragment::go(Back::of($request, $this->generateUrl(self::RECORD, ['id' => $user->getId()])));
-    }
-
-    #[Route('/{id}/unrestrict', name: 'admin_user_unrestrict', requirements: ['id' => '\d+'], methods: ['POST'])]
-    public function unrestrict(User $user, Request $request): Response
-    {
-        $user->unrestrict();
-        $this->em->flush();
-        $this->addFlash('success', t('admin.user.unrestricted'));
 
         return $this->back($request, $user);
     }

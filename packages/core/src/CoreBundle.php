@@ -208,7 +208,10 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
             'mailer' => ['dsn' => $test ? self::TEST_MAILER : MailTransport::DSN],
             'asset_mapper' => ['paths' => [self::IMPORTMAP_VENDOR => 'vendor'], 'public_prefix' => '%'.Kernel::ASSETS.'%', 'missing_import_mode' => 'strict', 'importmap_polyfill' => false],
             'lock' => self::LOCK_KIND,
-            'rate_limiter' => [PublicForm::LIMITER => ['policy' => 'fixed_window', 'limit' => PublicForm::LIMIT, 'interval' => PublicForm::INTERVAL]],
+            'rate_limiter' => array_map(
+                static fn (int $limit): array => ['policy' => 'fixed_window', 'limit' => $limit, 'interval' => PublicForm::INTERVAL],
+                [PublicForm::LIMITER => PublicForm::LIMIT, PublicForm::SERIES_LIMITER => PublicForm::SERIES_LIMIT],
+            ),
         ]);
 
         $builder->prependExtensionConfig('twig', ['globals' => ['brand' => '@'.Brand::class, 'password_min' => Password::MIN_LENGTH], 'paths' => $templates]);

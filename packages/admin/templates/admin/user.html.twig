@@ -4,7 +4,7 @@
 
 {% block title %}{{ 'admin.user.title'|trans({id: user.id}) }}{% endblock %}
 
-{% block heading %}<span class="record-title">{{ login(user) }} {{ badge(user.status) }}{% if user.restriction %} {{ badge(user.restriction) }}{% endif %}</span>{% endblock %}
+{% block heading %}<span class="record-title">{{ login(user) }} {{ badge(user.status) }}</span>{% endblock %}
 
 {% block actions %}
     {% if user.enterable and entrance() %}<a class="button secondary" href="{{ entrance({_switch_user: user.id}) }}">{{ 'admin.user.switch'|trans }}</a>{% endif %}

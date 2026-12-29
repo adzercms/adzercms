@@ -244,15 +244,17 @@ final class EmployeesOnly implements UserCreation
 
 The "+ User" button disappears from the "Users" section. If the site has a list of [other sites](#create-users-on-other-sites), the button stays, but "This site" is no longer in the list. Your own code can still create users.
 
-## Respect a restriction of activity
+## Protect a form from spam
 
-The administrator can restrict the activity of a user for an hour, a day, a month or with no end date. The user still signs in and buys but doesn't send tickets, requests, reviews and questions. If customers write something in a form of your module too, check the restriction before you save it:
+A signed-in customer can send a ticket or a question about a product 5 times in 10 minutes, a reply in a ticket or a review 30 times. After that the site answers "Too many submissions. Try again later". If customers write something in a form of your module too, get `AdzerCMS\Core\Ui\PublicForm` in the constructor and call it before you save the text:
 
 ```php
-$refusal = $user->getRestriction()?->refusal();
+$refusal = $this->form->written('pigeon', $user);
 ```
 
-`null` means that the user isn't restricted or the term is over. Otherwise show the `reason` of the refusal: it says until when the restriction lasts. For the administrator, `badge(user.restriction)` in a template draws the same mark as the list of users.
+`null` means that the text can be saved. Otherwise show the `reason` of the refusal and leave what the customer has typed in the form. The first argument is any name of the form: every form has a count of its own.
+
+Customers send messages of a chat many times in a row. For such a form call `series()` instead of `written()`: it allows 30 times. Neither method limits an administrator. For a form that visitors send without signing in, there is [a check with a captcha](services.md#add-a-captcha).
 
 ## Choose a role for a new user
 

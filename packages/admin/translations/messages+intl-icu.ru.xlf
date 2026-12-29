@@ -733,30 +733,6 @@
         <target>Пользователь #{id} удалён</target>
       </segment>
     </unit>
-    <unit id="admin.user.restrict">
-      <segment>
-        <source>admin.user.restrict</source>
-        <target>Спамер</target>
-      </segment>
-    </unit>
-    <unit id="admin.user.restrict_hint">
-      <segment>
-        <source>admin.user.restrict_hint</source>
-        <target>Обращения, заявки, отзывы и вопросы от него не принимаются</target>
-      </segment>
-    </unit>
-    <unit id="admin.user.restrict_term">
-      <segment>
-        <source>admin.user.restrict_term</source>
-        <target>Срок</target>
-      </segment>
-    </unit>
-    <unit id="admin.user.restricted">
-      <segment>
-        <source>admin.user.restricted</source>
-        <target>Отмечен как спамер</target>
-      </segment>
-    </unit>
     <unit id="admin.user.role">
       <segment>
         <source>admin.user.role</source>
@@ -815,18 +791,6 @@
       <segment>
         <source>admin.user.undeliverable</source>
         <target>Письма не доходят с {at, date, ::yMMddjmm}: {reason}</target>
-      </segment>
-    </unit>
-    <unit id="admin.user.unrestrict">
-      <segment>
-        <source>admin.user.unrestrict</source>
-        <target>Не спамер</target>
-      </segment>
-    </unit>
-    <unit id="admin.user.unrestricted">
-      <segment>
-        <source>admin.user.unrestricted</source>
-        <target>Отметка спамера снята</target>
       </segment>
     </unit>
     <unit id="admin.users.add">

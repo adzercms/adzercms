@@ -67,6 +67,12 @@ abstract class SupportTestCase extends SchemaTestCase
         );
     }
 
+    /** @param list<UploadedFile> $files */
+    protected function answer(Ticket $ticket, string $body, array $files = []): void
+    {
+        $this->post(\sprintf('/support/%d/reply', $ticket->getId()), ['body' => $body], ['files' => $files]);
+    }
+
     protected function reply(Ticket $ticket, string $body): void
     {
         $crawler = $this->client->request('GET', \sprintf('/support/%d', $ticket->getId()));

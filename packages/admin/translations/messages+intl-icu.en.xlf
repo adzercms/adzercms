@@ -733,30 +733,6 @@
         <target>User #{id} deleted</target>
       </segment>
     </unit>
-    <unit id="admin.user.restrict">
-      <segment>
-        <source>admin.user.restrict</source>
-        <target>Spammer</target>
-      </segment>
-    </unit>
-    <unit id="admin.user.restrict_hint">
-      <segment>
-        <source>admin.user.restrict_hint</source>
-        <target>Tickets, requests, reviews and questions of the user are not accepted</target>
-      </segment>
-    </unit>
-    <unit id="admin.user.restrict_term">
-      <segment>
-        <source>admin.user.restrict_term</source>
-        <target>Term</target>
-      </segment>
-    </unit>
-    <unit id="admin.user.restricted">
-      <segment>
-        <source>admin.user.restricted</source>
-        <target>Marked as a spammer</target>
-      </segment>
-    </unit>
     <unit id="admin.user.role">
       <segment>
         <source>admin.user.role</source>
@@ -815,18 +791,6 @@
       <segment>
         <source>admin.user.undeliverable</source>
         <target>Letters bounce since {at, date, ::yMMddjmm}: {reason}</target>
-      </segment>
-    </unit>
-    <unit id="admin.user.unrestrict">
-      <segment>
-        <source>admin.user.unrestrict</source>
-        <target>Not a spammer</target>
-      </segment>
-    </unit>
-    <unit id="admin.user.unrestricted">
-      <segment>
-        <source>admin.user.unrestricted</source>
-        <target>The spammer mark is removed</target>
       </segment>
     </unit>
     <unit id="admin.users.add">

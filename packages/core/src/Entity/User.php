@@ -9,8 +9,6 @@ use AdzerCMS\Contracts\Journal\Journaled;
 use AdzerCMS\Contracts\Journal\Observed;
 use AdzerCMS\Core\Account\Avatars;
 use AdzerCMS\Core\Account\ContactKind;
-use AdzerCMS\Core\Account\Restriction;
-use AdzerCMS\Core\Account\RestrictionTerm;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Account\Status;
 use AdzerCMS\Core\Account\Theme;
@@ -112,12 +110,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     #[ORM\Column(length: Notice::ERROR_LIMIT, nullable: true)]
     #[Observed]
     private ?string $undeliverableReason = null;
-
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
-    private ?\DateTimeImmutable $restrictedAt = null;
-
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
-    private ?\DateTimeImmutable $restrictedUntil = null;
 
     public function __construct()
     {
@@ -364,27 +356,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     {
         $this->status = Status::Archived;
         $this->deletedAt = $at ?? now();
-
-        return $this;
-    }
-
-    public function getRestriction(): ?Restriction
-    {
-        return null === $this->restrictedAt || (null !== $this->restrictedUntil && $this->restrictedUntil <= now()) ? null : new Restriction($this->restrictedUntil);
-    }
-
-    public function restrict(RestrictionTerm $term): self
-    {
-        $this->restrictedAt = now();
-        $this->restrictedUntil = $term->until($this->restrictedAt);
-
-        return $this;
-    }
-
-    public function unrestrict(): self
-    {
-        $this->restrictedAt = null;
-        $this->restrictedUntil = null;
 
         return $this;
     }

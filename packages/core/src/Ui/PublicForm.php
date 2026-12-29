@@ -6,7 +6,9 @@ namespace AdzerCMS\Core\Ui;
 
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Account\Consents;
+use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Captcha\Captcha;
+use AdzerCMS\Core\Entity\User;
 use Symfony\Component\HttpFoundation\ParameterBag;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
@@ -20,12 +22,15 @@ final readonly class PublicForm
 {
     public const LIMITER = 'public_form';
     public const LIMIT = 5;
+    public const SERIES_LIMITER = 'form_series';
+    public const SERIES_LIMIT = 30;
     public const INTERVAL = '10 minutes';
     public const TRAP = 'website';
     private const GUARD = '@Core/captcha/guard.html.twig';
 
     public function __construct(
         private RateLimiterFactoryInterface $publicFormLimiter,
+        private RateLimiterFactoryInterface $formSeriesLimiter,
         private Captcha $captcha,
         private Consents $consents,
         private TranslatorInterface $translator,
@@ -46,7 +51,17 @@ final readonly class PublicForm
 
     public function often(string $form, string $address): ?Refusal
     {
-        return $this->publicFormLimiter->create($form.' '.$address)->consume()->isAccepted() ? null : new Refusal(t('core.form.often'));
+        return self::exceeded($this->publicFormLimiter, $form, $address);
+    }
+
+    public function written(string $form, User $author): ?Refusal
+    {
+        return self::authored($this->publicFormLimiter, $form, $author);
+    }
+
+    public function series(string $form, User $author): ?Refusal
+    {
+        return self::authored($this->formSeriesLimiter, $form, $author);
     }
 
     #[AsTwigFunction('form_guard', needsEnvironment: true, isSafe: ['html'])]
@@ -61,5 +76,15 @@ final readonly class PublicForm
         $policy = $this->consents->legal('privacy', $this->translator->trans('core.form.policy'));
 
         return '' === $policy ? '' : sprintf('<p class="hint">%s</p>', $this->translator->trans('core.form.privacy', ['policy' => $policy]));
+    }
+
+    private static function authored(RateLimiterFactoryInterface $limiter, string $form, User $author): ?Refusal
+    {
+        return Role::Admin === $author->getRole() ? null : self::exceeded($limiter, $form, (string) $author->getId());
+    }
+
+    private static function exceeded(RateLimiterFactoryInterface $limiter, string $form, string $sender): ?Refusal
+    {
+        return $limiter->create($form.' '.$sender)->consume()->isAccepted() ? null : new Refusal(t('core.form.often'));
     }
 }

@@ -12,6 +12,7 @@ use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Core\Ui\Fragment;
 use AdzerCMS\Core\Ui\GuardedSave;
+use AdzerCMS\Core\Ui\PublicForm;
 use AdzerCMS\Core\Ui\Stored;
 use AdzerCMS\Core\Ui\Table;
 use AdzerCMS\Support\Entity\Ticket;
@@ -41,6 +42,7 @@ final class SupportController extends AbstractController
 {
     private const EDIT = 'edit';
     private const REDACT = 'redact';
+    private const DRAFT = 'support_reply_';
 
     public function __construct(
         private readonly TicketRepository $tickets,
@@ -52,6 +54,7 @@ final class SupportController extends AbstractController
         private readonly Tickets $service,
         private readonly Help $help,
         private readonly GuardedSave $saves,
+        private readonly PublicForm $form,
     ) {
     }
 
@@ -99,7 +102,7 @@ final class SupportController extends AbstractController
     public function create(#[CurrentUser] User $user, Request $request): Response
     {
         if ($request->isMethod('POST')) {
-            $outcome = $user->getRestriction()?->refusal() ?? $this->subjects->check($user, $request) ?? $this->service->open(
+            $outcome = $this->subjects->check($user, $request) ?? $this->form->written(self::class, $user) ?? $this->service->open(
                 $user,
                 $request->request->getString('subject'),
                 $request->request->getString('department'),
@@ -128,10 +131,11 @@ final class SupportController extends AbstractController
     }
 
     #[Route('/{id}', name: 'support_ticket', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function show(#[CurrentUser] User $user, int $id): Response
+    public function show(#[CurrentUser] User $user, Request $request, int $id): Response
     {
         $ticket = $this->found($this->tickets->conversation($id, $this->owner($user)));
         $staff = $this->staff($user);
+        $draft = $request->getSession()->get(self::DRAFT.$id);
 
         return $this->render('@Support/support/ticket.html.twig', [
             'ticket' => $ticket,
@@ -141,6 +145,7 @@ final class SupportController extends AbstractController
             'support_label' => $ticket->getDepartment(),
             'allowance' => $this->support->attachments(),
             'help' => $this->help->enabled(),
+            'draft' => \is_string($draft) ? $draft : '',
         ]);
     }
 
@@ -159,16 +164,22 @@ final class SupportController extends AbstractController
     public function reply(#[CurrentUser] User $user, Request $request, int $id): Response
     {
         $ticket = $this->found($this->tickets->reachable($id, $this->owner($user)));
-        $staff = $this->staff($user);
-        $refusal = ($staff ? null : $user->getRestriction()?->refusal()) ?? $this->service->reply(
+        $body = $request->request->getString('body');
+        $refusal = $this->form->series(self::class, $user) ?? $this->service->reply(
             $ticket,
             $user,
-            $staff,
-            (string) $request->request->get('body'),
+            $this->staff($user),
+            $body,
             $request->files->all('files'),
         );
 
-        $this->addFlash(...null === $refusal ? ['success', t('support.flash.sent')] : ['error', $refusal->reason]);
+        if (null === $refusal) {
+            $request->getSession()->remove(self::DRAFT.$id);
+            $this->addFlash('success', t('support.flash.sent'));
+        } else {
+            $request->getSession()->set(self::DRAFT.$id, $body);
+            $this->addFlash('error', $refusal->reason);
+        }
 
         return $this->redirectToRoute('support_ticket', ['id' => $id]);
     }
