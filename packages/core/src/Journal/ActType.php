@@ -11,6 +11,12 @@ use Doctrine\DBAL\Types\StringType;
 final class ActType extends StringType
 {
     public const NAME = 'act';
+    private const LENGTH = 255;
+
+    public function getSQLDeclaration(array $column, AbstractPlatform $platform): string
+    {
+        return parent::getSQLDeclaration(['length' => $column['length'] ?? self::LENGTH] + $column, $platform);
+    }
 
     public function convertToDatabaseValue(mixed $value, AbstractPlatform $platform): ?string
     {
