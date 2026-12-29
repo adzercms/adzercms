@@ -6,18 +6,25 @@ namespace AdzerCMS\Core\Ui;
 
 use AdzerCMS\Contracts\Ui\Area;
 use AdzerCMS\Contracts\Ui\Menu;
+use AdzerCMS\Contracts\Ui\MenuGroup;
 use AdzerCMS\Contracts\Ui\MenuItem;
 use AdzerCMS\Core\Module\Bundles;
 use AdzerCMS\Core\Module\Registry;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Service\ResetInterface;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Attribute\AsTwigFunction;
 
+/** @phpstan-type Group array{group: ?TranslatableInterface, key: string, open: bool, count: int, items: list<array{item: MenuItem, active: bool, module: ?string}>} */
 final class Menus implements ResetInterface
 {
-    /** @var array<string, list<array{group: ?TranslatableInterface, items: list<array{item: MenuItem, active: bool, module: ?string}>}>> */
+    // ACMS-UI-0254
+    public const COOKIE = 'menu';
+    private const SEPARATOR = '|';
+
+    /** @var array<string, list<Group>> */
     private array $built = [];
 
     /** @param iterable<Menu> $menus */
@@ -29,7 +36,7 @@ final class Menus implements ResetInterface
     ) {
     }
 
-    /** @return list<array{group: ?TranslatableInterface, items: list<array{item: MenuItem, active: bool, module: ?string}>}> */
+    /** @return list<Group> */
     #[AsTwigFunction('menu')]
     public function of(string $area): array
     {
@@ -54,7 +61,7 @@ final class Menus implements ResetInterface
         $this->built = [];
     }
 
-    /** @return list<array{group: ?TranslatableInterface, items: list<array{item: MenuItem, active: bool, module: ?string}>}> */
+    /** @return list<Group> */
     private function build(Area $area): array
     {
         $route = (string) ($this->requests->getMainRequest()?->attributes->get('_route') ?? '');
@@ -67,9 +74,11 @@ final class Menus implements ResetInterface
                 $modules[spl_object_id($item)] = null === $bundle ? null : Registry::lowerKey($bundle);
             }
         }
-        usort($items, static fn (MenuItem $left, MenuItem $right): int => $left->weight <=> $right->weight);
+        $order = static fn (MenuItem $item): array => [MenuGroup::order($item->group), $item->weight];
+        usort($items, static fn (MenuItem $left, MenuItem $right): int => $order($left) <=> $order($right));
 
         $current = self::current($items, $route);
+        $opened = explode(self::SEPARATOR, (string) $this->requests->getMainRequest()?->cookies->getString(self::COOKIE));
         $labels = [];
         $entries = [];
         foreach ($items as $item) {
@@ -83,7 +92,21 @@ final class Menus implements ResetInterface
             }
         }
 
-        return array_map(static fn (?TranslatableInterface $group, array $items): array => ['group' => $group, 'items' => $items], $labels, $entries);
+        return array_map(static function (?TranslatableInterface $group, array $items) use ($area, $opened): array {
+            $key = match (true) {
+                $group instanceof MenuGroup => $group->value,
+                $group instanceof TranslatableMessage => $group->getMessage(),
+                default => $area->value,
+            };
+
+            return [
+                'group' => $group,
+                'key' => $key,
+                'open' => \in_array($key, $opened, true) || array_any($items, static fn (array $entry): bool => $entry['active']),
+                'count' => array_sum(array_map(static fn (array $entry): int => (int) $entry['item']->count, $items)),
+                'items' => $items,
+            ];
+        }, $labels, $entries);
     }
 
     /**

@@ -10,9 +10,18 @@
 {% block submenu %}{% endblock %}
 
 {% macro items(area, title, class, submenu) %}
-    {% for group in menu(area) %}
-        <div class="nav-section {{ class }}">
-            {% if group.group or title %}<div class="nav-section-title">{{ (group.group ?? title)|trans }}</div>{% endif %}
+    {% set groups = menu(area) %}
+    {% set sole = groups|length == 1 and not is_granted('ROLE_ADMIN') %}
+    {% for group in groups %}
+        {% set label = group.group ?? title %}
+        {% set tag = label ? 'details' : 'div' %}
+        <{{ tag }} class="nav-section {{ class }}"{% if label %} data-group="{{ group.key }}"{{ group.open or sole ? ' open' }}{% endif %}>
+            {% if label %}
+                <summary>
+                    <span class="nav-section-title">{{ label|trans }}</span>
+                    <span class="nav-section-count" id="live-group-{{ area }}-{{ group.key|replace({'.': '-'}) }}" data-live>{% if group.count %}<span class="badge badge-warning">{{ group.count }}</span>{% endif %}</span>
+                </summary>
+            {% endif %}
             {% for entry in group.items %}
                 {% set item = entry.item %}
                 {% if item.dialog %}
@@ -25,14 +34,14 @@
                     {% if entry.active and submenu is not empty %}<div class="nav-submenu">{{ submenu }}</div>{% endif %}
                 {% endif %}
             {% endfor %}
-        </div>
+        </{{ tag }}>
     {% endfor %}
 {% endmacro %}
 
 {% block nav %}
     {% set submenu %}{{ block('submenu') }}{% endset %}
     {% if is_granted('ROLE_ADMIN') %}
-        {{ _self.items('admin', 'theme.admin', 'nav-section-admin', submenu) }}
+        {{ _self.items('admin', null, 'nav-section-admin', submenu) }}
     {% endif %}
     {{ _self.items('cabinet', 'theme.main', '', submenu) }}
 {% endblock %}

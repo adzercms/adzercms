@@ -6,6 +6,7 @@ namespace AdzerCMS\Pages;
 
 use AdzerCMS\Contracts\Ui\Area;
 use AdzerCMS\Contracts\Ui\Menu;
+use AdzerCMS\Contracts\Ui\MenuGroup;
 use AdzerCMS\Contracts\Ui\MenuItem;
 use AdzerCMS\Pages\Controller\Admin\SiteController;
 
@@ -17,6 +18,6 @@ final readonly class SiteItems implements Menu
 
     public function items(Area $area): array
     {
-        return Area::Admin === $area ? [new MenuItem(SiteController::LIST, t('pages.menu'), self::WEIGHT, [SiteController::PAGE])] : [];
+        return Area::Admin === $area ? [new MenuItem(SiteController::LIST, t('pages.menu'), self::WEIGHT, [SiteController::PAGE], MenuGroup::Site)] : [];
     }
 }

@@ -43,7 +43,7 @@ test('[ACMS-US-0004] the owner installs the pages and the builder', async ({ pag
     await installed(page, 'pages');
     await installed(page, 'builder');
     await page.goto('/admin');
-    await expect(page.locator('a.nav-item[href="/admin/pages"]')).toBeVisible();
+    await expect(page.locator('a.nav-item[href="/admin/pages"]')).toBeAttached();
 });
 
 test('[ACMS-US-0071][ACMS-US-0077] the owner builds the home page', async ({ page, browser }) => {

@@ -328,6 +328,17 @@ const closeMenus = keep => document.querySelectorAll('details.menu[open]').forEa
 
 document.addEventListener('click', event => closeMenus(event.target));
 
+// ACMS-UI-0254
+document.addEventListener('click', event => {
+    const group = event.target.closest?.('details.nav-section > summary')?.parentElement;
+    if (!group) {
+        return;
+    }
+    const opened = new Set(document.cookie.match(/(?:^|; )menu=([^;]*)/)?.[1].split('|').filter(Boolean));
+    opened[group.open ? 'delete' : 'add'](group.dataset.group);
+    document.cookie = `menu=${[...opened].join('|')}; path=/; max-age=31536000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
+});
+
 document.addEventListener('keydown', event => {
     const menu = event.key === 'Escape' && event.target.closest?.('details.menu[open]');
     if (menu) {

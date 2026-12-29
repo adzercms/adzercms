@@ -973,10 +973,52 @@
         <target>Ended</target>
       </segment>
     </unit>
+    <unit id="core.menu.clients">
+      <segment>
+        <source>core.menu.clients</source>
+        <target>Clients</target>
+      </segment>
+    </unit>
+    <unit id="core.menu.money">
+      <segment>
+        <source>core.menu.money</source>
+        <target>Money</target>
+      </segment>
+    </unit>
     <unit id="core.menu.record">
       <segment>
         <source>core.menu.record</source>
         <target>Account</target>
+      </segment>
+    </unit>
+    <unit id="core.menu.servers">
+      <segment>
+        <source>core.menu.servers</source>
+        <target>Servers</target>
+      </segment>
+    </unit>
+    <unit id="core.menu.services">
+      <segment>
+        <source>core.menu.services</source>
+        <target>Services</target>
+      </segment>
+    </unit>
+    <unit id="core.menu.shop">
+      <segment>
+        <source>core.menu.shop</source>
+        <target>Shop</target>
+      </segment>
+    </unit>
+    <unit id="core.menu.site">
+      <segment>
+        <source>core.menu.site</source>
+        <target>Site</target>
+      </segment>
+    </unit>
+    <unit id="core.menu.system">
+      <segment>
+        <source>core.menu.system</source>
+        <target>System</target>
       </segment>
     </unit>
     <unit id="core.moderation.decide.published">

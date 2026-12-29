@@ -30,7 +30,7 @@ test('[ACMS-US-0004] the owner installs the shop', async ({ page }) => {
     await installed(page, 'shop', (row, button) => shot(page, 'install', [card(page)], [button]));
     await installed(page, 'stock');
     await page.goto('/admin');
-    await expect(page.locator('a.nav-item[href="/admin/shop/products"]')).toBeVisible();
+    await expect(page.locator('a.nav-item[href="/admin/shop/products"]')).toBeAttached();
 });
 
 test('[ACMS-US-0043] the owner adds a product', async ({ page, browser }) => {

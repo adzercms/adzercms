@@ -32,7 +32,7 @@ test('[ACMS-US-0004] the owner installs the leads', async ({ page }) => {
     await installed(page, 'pages');
     await installed(page, 'leads');
     await page.goto('/admin');
-    await expect(page.locator('a.nav-item[href="/admin/leads"]')).toBeVisible();
+    await expect(page.locator('a.nav-item[href="/admin/leads"]')).toBeAttached();
 });
 
 test('[ACMS-US-0040] the owner puts the form on a page', async ({ page, browser }) => {

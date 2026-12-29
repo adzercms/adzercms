@@ -291,7 +291,7 @@ summary::-webkit-details-marker { display: none; }
 .sidebar-nav { padding: 8px 0; }
 .nav-section { margin-bottom: 4px; }
 
-.nav-section-title {
+.nav-section-title, .nav-section > summary {
     padding: 5px 18px;
     margin-bottom: 2px;
     font-size: 11px;
@@ -301,6 +301,13 @@ summary::-webkit-details-marker { display: none; }
     letter-spacing: 0.5px;
     background: var(--tint);
 }
+.nav-section > summary { display: flex; align-items: center; gap: 6px; min-height: 32px; user-select: none; }
+.nav-section > summary:hover { background: var(--tint-hover); }
+.nav-section > summary::after { content: "▾"; }
+.nav-section:not([open]) > summary::after { content: "▸"; }
+.nav-section[open] > summary .badge { display: none; }
+.nav-section > summary > .nav-section-title { padding: 0; margin: 0; background: none; }
+.nav-section-count { margin-left: auto; letter-spacing: 0; }
 
 .nav-item {
     display: flex;
@@ -1819,7 +1826,8 @@ form[data-steps] [data-step]:not(.current) { display: none; }
     :root.layout-top .panel-sidebar { position: static; align-self: stretch; width: auto; min-width: 0; max-height: none; margin: 0; background: none; border-right: 0; border-radius: 0; }
     :root.layout-top .sidebar-nav { display: flex; flex-wrap: wrap; padding: 0 20px; }
     :root.layout-top .nav-section { display: flex; flex-wrap: wrap; margin-bottom: 0; }
-    :root.layout-top .nav-section-title { display: none; }
+    :root.layout-top .nav-section-title, :root.layout-top .nav-section > summary { display: none; }
+    :root.layout-top .nav-section::details-content { display: contents; content-visibility: visible; }
     :root.layout-top .nav-item { width: auto; padding: 12px 14px; border-width: 0 0 3px; border-style: solid; border-color: transparent; }
     :root.layout-top .nav-item.active { background: none; border-bottom-color: var(--primary); }
 }

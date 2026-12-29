@@ -16,7 +16,7 @@ test('[ACMS-US-0004] the owner installs the channel', async ({ page }) => {
     await installed(page, 'shop');
     await installed(page, 'telegram-channel');
     await page.goto('/admin');
-    await expect(page.locator('a.nav-item[href="/admin/posts"]')).toBeVisible();
+    await expect(page.locator('a.nav-item[href="/admin/posts"]')).toBeAttached();
 });
 
 test('[ACMS-US-0097] the owner connects the channel', async ({ page }) => {

@@ -6,6 +6,7 @@ namespace AdzerCMS\Support;
 
 use AdzerCMS\Contracts\Ui\Area;
 use AdzerCMS\Contracts\Ui\Menu;
+use AdzerCMS\Contracts\Ui\MenuGroup;
 use AdzerCMS\Contracts\Ui\MenuItem;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Support\Controller\Admin\KnowledgeController;
@@ -35,8 +36,8 @@ final readonly class SupportItems implements Menu
 
         if (Area::Admin === $area) {
             return [
-                new MenuItem('support_tickets', t('support.menu.tickets'), 300, ['support_'], count: $this->tickets->waiting(null)),
-                new MenuItem(KnowledgeController::LIST, t('support.knowledge.menu'), self::KNOWLEDGE, [KnowledgeController::LIST]),
+                new MenuItem('support_tickets', t('support.menu.tickets'), 300, ['support_'], MenuGroup::Clients, count: $this->tickets->waiting(null)),
+                new MenuItem(KnowledgeController::LIST, t('support.knowledge.menu'), self::KNOWLEDGE, [KnowledgeController::LIST], MenuGroup::Site),
             ];
         }
 

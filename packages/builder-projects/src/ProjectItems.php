@@ -10,6 +10,7 @@ use AdzerCMS\BuilderProjects\Controller\TemplateController;
 use AdzerCMS\BuilderProjects\Repository\ProjectVersionRepository;
 use AdzerCMS\Contracts\Ui\Area;
 use AdzerCMS\Contracts\Ui\Menu;
+use AdzerCMS\Contracts\Ui\MenuGroup;
 use AdzerCMS\Contracts\Ui\MenuItem;
 use AdzerCMS\Contracts\Ui\SiteSections;
 use AdzerCMS\Core\Moderation\Decision;
@@ -28,7 +29,7 @@ final readonly class ProjectItems implements Menu, SiteSections
     {
         return match ($area) {
             Area::Cabinet => [new MenuItem(ProjectController::LIST, t('builderprojects.projects.menu'), 450, [ProjectController::PROJECT])],
-            Area::Admin => [new MenuItem(TemplateController::LIST, t('builderprojects.templates.menu'), 610, [TemplateController::RECORD], count: $this->versions->count(['decision' => Decision::Pending]))],
+            Area::Admin => [new MenuItem(TemplateController::LIST, t('builderprojects.templates.menu'), 610, [TemplateController::RECORD], MenuGroup::Site, count: $this->versions->count(['decision' => Decision::Pending]))],
         };
     }
 

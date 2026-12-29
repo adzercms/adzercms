@@ -7,6 +7,7 @@ namespace AdzerCMS\BankTransfer;
 use AdzerCMS\BankTransfer\Controller\Admin\TransferController;
 use AdzerCMS\Contracts\Ui\Area;
 use AdzerCMS\Contracts\Ui\Menu;
+use AdzerCMS\Contracts\Ui\MenuGroup;
 use AdzerCMS\Contracts\Ui\MenuItem;
 use AdzerCMS\Payments\PaymentStatus;
 use AdzerCMS\Payments\Repository\PaymentRepository;
@@ -22,7 +23,7 @@ final readonly class TransferItems implements Menu
     public function items(Area $area): array
     {
         return Area::Admin === $area
-            ? [new MenuItem(TransferController::LIST, t('bank_transfer.menu'), 590, [TransferController::ENTRY, TransferController::CANCEL], count: $this->payments->countOfMethod(BankTransferService::METHOD, PaymentStatus::Pending))]
+            ? [new MenuItem(TransferController::LIST, t('bank_transfer.menu'), 590, [TransferController::ENTRY, TransferController::CANCEL], MenuGroup::Money, count: $this->payments->countOfMethod(BankTransferService::METHOD, PaymentStatus::Pending))]
             : [];
     }
 }

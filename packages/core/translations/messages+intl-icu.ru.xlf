@@ -973,10 +973,52 @@
         <target>Завершён</target>
       </segment>
     </unit>
+    <unit id="core.menu.clients">
+      <segment>
+        <source>core.menu.clients</source>
+        <target>Клиенты</target>
+      </segment>
+    </unit>
+    <unit id="core.menu.money">
+      <segment>
+        <source>core.menu.money</source>
+        <target>Деньги</target>
+      </segment>
+    </unit>
     <unit id="core.menu.record">
       <segment>
         <source>core.menu.record</source>
         <target>Аккаунт</target>
+      </segment>
+    </unit>
+    <unit id="core.menu.servers">
+      <segment>
+        <source>core.menu.servers</source>
+        <target>Серверы</target>
+      </segment>
+    </unit>
+    <unit id="core.menu.services">
+      <segment>
+        <source>core.menu.services</source>
+        <target>Услуги</target>
+      </segment>
+    </unit>
+    <unit id="core.menu.shop">
+      <segment>
+        <source>core.menu.shop</source>
+        <target>Магазин</target>
+      </segment>
+    </unit>
+    <unit id="core.menu.site">
+      <segment>
+        <source>core.menu.site</source>
+        <target>Сайт</target>
+      </segment>
+    </unit>
+    <unit id="core.menu.system">
+      <segment>
+        <source>core.menu.system</source>
+        <target>Система</target>
       </segment>
     </unit>
     <unit id="core.moderation.decide.published">
