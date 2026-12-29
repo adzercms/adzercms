@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Core\Tests\Ui\Fixture;
 
 use AdzerCMS\Contracts\Ui\Landing;
+use Symfony\Contracts\Translation\TranslatableInterface;
 
 final class Threshold implements Landing
 {
@@ -21,5 +22,10 @@ final class Threshold implements Landing
     public function landing(int $subject): ?array
     {
         return $this->place;
+    }
+
+    public function group(int $subject): ?TranslatableInterface
+    {
+        return null;
     }
 }

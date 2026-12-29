@@ -518,6 +518,7 @@ By default, the customer lands on the home page of the account area after signin
 
 - `leads()` tells whether the module opens the account area at all. If it returns `true`, the "Home" item moves to the "Account" group of the menu
 - `landing()` takes the ID of the customer and returns the route of the page and its parameters. Return `null` to open the home page
+- `group()` takes the ID of the customer and returns the group of the menu with the sections of your module. Other modules put their items next to your sections: for example, "Domains" goes after "Sites" of the hosting. Return `null` if the customer has no such sections
 
 Show the blocks of `CABINET_LANDING` at the top of your page: `{% for part in fragments('cabinet.landing', app.user.id) %}{% include part.template with part.context only %}{% endfor %}`.
 
