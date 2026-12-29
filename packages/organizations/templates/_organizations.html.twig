@@ -8,7 +8,7 @@
         <tr class="clickable-row"
             data-href="{{ path('organization_form', {scope: everyone ? row.user.id : scope, id: row.id}) }}">
             <td><strong>{{ clip(requisites.name, 34) }}</strong>{{ caption(requisites.address) }}</td>
-            <td>{{ requisites.inn }}{{ caption(requisites.kpp ? 'organizations.kpp'|trans({kpp: requisites.kpp}) : '') }}</td>
+            <td class="{{ table.aside('inn') }}">{{ requisites.inn }}{{ caption(requisites.kpp ? 'organizations.kpp'|trans({kpp: requisites.kpp}) : '') }}</td>
             {% if everyone %}
                 <td>{% include '@Theme/_user.html.twig' with {user: row.user, name: names[row.user.id]} only %}</td>
             {% endif %}
