@@ -70,10 +70,6 @@
                 </li>
             {% endfor %}
         </ul>
-
-        {% if contacts|filter(contact => contact.open)|length == 0 %}
-            <p class="hint">{{ 'cabinet.contact.operator'|trans }}</p>
-        {% endif %}
     {% endif %}
 </div>
 

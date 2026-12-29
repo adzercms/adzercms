@@ -157,12 +157,6 @@
         <target>This is neither a phone nor an email</target>
       </segment>
     </unit>
-    <unit id="cabinet.contact.operator">
-      <segment>
-        <source>cabinet.contact.operator</source>
-        <target>To change the phone or the email, contact support</target>
-      </segment>
-    </unit>
     <unit id="cabinet.contact.own">
       <segment>
         <source>cabinet.contact.own</source>

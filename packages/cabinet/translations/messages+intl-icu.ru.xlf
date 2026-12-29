@@ -157,12 +157,6 @@
         <target>Это не телефон и не почта</target>
       </segment>
     </unit>
-    <unit id="cabinet.contact.operator">
-      <segment>
-        <source>cabinet.contact.operator</source>
-        <target>Чтобы сменить телефон или почту, обратитесь в поддержку</target>
-      </segment>
-    </unit>
     <unit id="cabinet.contact.own">
       <segment>
         <source>cabinet.contact.own</source>
