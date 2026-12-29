@@ -45,7 +45,7 @@ test('[ACMS-UI-0256] all groups of the side menu fold and unfold at once, the ne
 test('[ACMS-UI-0040][ACMS-UI-0257][ACMS-US-0003] the menu of a row opens whole at its button, a click beside it only closes it', async ({ page }, info) => {
     await page.goto('/admin/users', { waitUntil: 'networkidle' });
     const list = page.url();
-    const row = page.locator('tbody tr').last();
+    const row = page.locator('tbody tr').first();
     const opener = row.locator('[popovertarget]');
     const menu = row.locator('.menu');
 
@@ -59,7 +59,7 @@ test('[ACMS-UI-0040][ACMS-UI-0257][ACMS-US-0003] the menu of a row opens whole a
     const [button, shown] = [await opener.boundingBox(), await menu.boundingBox()];
     expect(Math.abs(shown.x + shown.width - button.x - button.width)).toBeLessThan(2);
 
-    await page.locator('tbody tr').first().locator('td').first().click({ position: { x: 2, y: 2 } });
+    await page.locator('tbody tr').last().locator('td').first().click({ position: { x: 2, y: 2 } });
     await expect(menu).toBeHidden();
     expect(page.url(), 'the row under the click stays closed').toBe(list);
 
