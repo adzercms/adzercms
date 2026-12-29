@@ -1570,7 +1570,7 @@
     <unit id="core.number">
       <segment>
         <source>core.number</source>
-        <target>{value, number, ::.#}</target>
+        <target>{value, number, ::.##}</target>
       </segment>
     </unit>
     <unit id="core.once.repeat">
@@ -2195,6 +2195,30 @@
       <segment>
         <source>core.volume</source>
         <target>{unit, select, byte {{value, number, ::measure-unit/digital-byte unit-width-short .#}} kilobyte {{value, number, ::measure-unit/digital-kilobyte unit-width-short .#}} megabyte {{value, number, ::measure-unit/digital-megabyte unit-width-short .#}} gigabyte {{value, number, ::measure-unit/digital-gigabyte unit-width-short .#}} other {{value, number, ::measure-unit/digital-terabyte unit-width-short .#}}}</target>
+      </segment>
+    </unit>
+    <unit id="core.volume_unit">
+      <segment>
+        <source>core.volume_unit</source>
+        <target>{unit, select, byte {B} kilobyte {kB} megabyte {MB} gigabyte {GB} other {TB}}</target>
+      </segment>
+    </unit>
+    <unit id="core.window.day">
+      <segment>
+        <source>core.window.day</source>
+        <target>Day</target>
+      </segment>
+    </unit>
+    <unit id="core.window.month">
+      <segment>
+        <source>core.window.month</source>
+        <target>Month</target>
+      </segment>
+    </unit>
+    <unit id="core.window.week">
+      <segment>
+        <source>core.window.week</source>
+        <target>Week</target>
       </segment>
     </unit>
   </file>

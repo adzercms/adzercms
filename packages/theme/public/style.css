@@ -1691,14 +1691,23 @@ form[data-steps] [data-step]:not(.current) { display: none; }
 }
 
 .chart-windows { display: flex; gap: 0.4rem; margin: 1.2rem 0 1.2rem; }
+.section-head > .chart-windows { margin: 0; }
 .chart-window {
+    min-height: 0;
     padding: 0.3rem 0.8rem;
     border: 1px solid var(--border);
     border-radius: var(--radius);
+    font-weight: 400;
     color: var(--text-muted);
+    background: none;
     text-decoration: none;
 }
+.chart-window:hover { background: var(--tint); }
 .chart-window.is-active { border-color: var(--primary); color: var(--primary-text); }
+
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); column-gap: 1.5rem; }
+.charts > :is(.chart, .chart-slot) { grid-row: span 4; }
+.chart-note { font-size: 0.9rem; color: var(--text-muted); }
 
 .chart-node {
     --chart-gap: 1.5rem;
@@ -1710,7 +1719,8 @@ form[data-steps] [data-step]:not(.current) { display: none; }
 }
 .chart-node h3 { grid-column: 1 / -1; margin: 0 0 0.8rem; font-size: 1rem; }
 
-.chart, .chart-slot { grid-row: span 3; min-width: 0; }
+.chart-node > :is(.chart, .chart-slot), .chart { grid-row: span 3; }
+.chart, .chart-slot { min-width: 0; }
 .chart { --chart-height: 8.5rem; display: grid; grid-template-rows: subgrid; row-gap: 0.4rem; margin: 0 0 1.4rem; }
 .chart-head { display: flex; align-items: baseline; gap: 0.5rem; font-size: 0.9rem; font-weight: 600; }
 .chart-unit { font-size: 0.8rem; font-weight: 400; color: var(--text-muted); }

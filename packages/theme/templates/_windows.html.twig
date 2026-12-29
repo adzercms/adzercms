@@ -1,0 +1,11 @@
+<div class="chart-windows">
+    {% for case in enum('AdzerCMS\\Core\\Ui\\ChartWindow').cases %}
+        {% set address = path(route, params|merge({(query): case.value})) %}
+        {% if target ?? null %}
+            <button type="button" class="chart-window {{ case is same as(window) ? 'is-active' }}"
+                    hx-get="{{ address }}" hx-target="#{{ target }}" hx-swap="outerHTML">{{ case.label|trans }}</button>
+        {% else %}
+            <a class="chart-window {{ case is same as(window) ? 'is-active' }}" href="{{ address }}">{{ case.label|trans }}</a>
+        {% endif %}
+    {% endfor %}
+</div>

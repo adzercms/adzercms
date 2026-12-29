@@ -83,6 +83,15 @@ final readonly class Chart
         return $ticks;
     }
 
+    /** @return Points */
+    public static function points(mixed $rows): array
+    {
+        return array_values(array_map(
+            static fn (mixed $point): array => \is_array($point) ? [(float) ($point[0] ?? 0), (float) ($point[1] ?? 0)] : [0.0, 0.0],
+            \is_array($rows) ? $rows : [],
+        ));
+    }
+
     /** @param list<Line> $lines */
     public static function peak(array $lines): float
     {

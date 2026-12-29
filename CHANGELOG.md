@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- Window of a chart in `adzercms/core`: `ChartWindow` holds a day, a week and a month with the step of their points and the marks of their scale, `@Theme/_windows.html.twig` switches them by the address of a page or by a fragment. `@Theme/_chart.html.twig` takes a `note` under the chart, charts that aren't compared with each other go in a `.charts` grid. `Volume::scale()` picks the unit of a chart of volumes, `Chart::points()` reads the points of an answer or of a snapshot
 - Page the account area opens on: a module that implements `Landing` of `adzercms/contracts` names the page a user sees after signing in, `/cabinet/start` leads there, the home page moves to the "Account" group of the menu. The module names the group of the menu with its sections, an item of another module goes to the same group by `Landings` of `adzercms/core`. Notices of the `CABINET_LANDING` place are shown on that page and on the home page
 - Names of a site for a service of a module: `TrustedHosts::PATTERNS` of `adzercms/core` gives the patterns of the hosts the site answers on as a list, the way `#[Autowire]` takes it
 - Scheduled command that runs beside its earlier process: `Scheduled` of `adzercms/contracts` takes `concurrent: true`, the scheduler starts such a command at every due time instead of skipping it while the earlier run is still working. The number of processes at once is up to a lock of the command
@@ -259,6 +260,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- The scale of a chart names its marks to the hundredth: before, a quarter of the ceiling of 1 stood as 0.3
 - A list without records shows no search and no filters: there is nothing to narrow. The filters stay when one of them is chosen, and in a list with a filter that has neither `on()`, `filled()` nor `by()`. A filter with an option for records the list leaves out by default goes without them, the module reads the option by `Table::value()`. A theme with `_filters.html.twig` of its own takes the fields from `table.shownFilters`
 - The removal of a user stops when a module can't remove its own records, for example while a server doesn't answer: the administrator sees the reason, the user stays, and the next try finishes the removal. `AccountPolicy::removing()` and `UserRemoval::remove()` of `adzercms/core` return `?Refusal` instead of `void`: a module with an `AccountPolicy` changes the signature and returns `null`
 - The way back to a sorted, filtered or paged list shows the whole page: after a record was opened from such a list, the browser took from its cache the table alone, without the menu and the styles. Every GET response has `Vary: HX-Request`, and htmx asks for a page it hasn't kept as for a whole one
