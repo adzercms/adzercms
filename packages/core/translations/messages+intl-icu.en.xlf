@@ -58,7 +58,7 @@
     <unit id="core.action.rescan">
       <segment>
         <source>core.action.rescan</source>
-        <target>Poll</target>
+        <target>Refresh</target>
       </segment>
     </unit>
     <unit id="core.action.save">

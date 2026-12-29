@@ -379,4 +379,4 @@ Put an empty block into `modules/hours/templates/admin/hours.html.twig`, and the
 <div hx-get="{{ path('hours_admin_holidays') }}" hx-trigger="load" hx-swap="outerHTML"></div>
 ```
 
-`@Theme/_rescan.html.twig` draws the "Poll" button. It requests the address of `route` with the `Snapshot::RESCAN` header and replaces the block whose `id` is in `target`. If the address has parameters, pass them in `params`.
+`@Theme/_rescan.html.twig` draws the "Refresh" button. It requests the address of `route` with the `Snapshot::RESCAN` header and replaces the block whose `id` is in `target`. If the address has parameters, pass them in `params`.

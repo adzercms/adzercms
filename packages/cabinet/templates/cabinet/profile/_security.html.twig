@@ -28,7 +28,7 @@
             <td><strong>{{ row.device ?: blank() }}</strong> {{ row.handle == current ? badge(thisLogin) }}{{ caption([row.place, row.address]|filter(part => part)|join(', ')) }}</td>
             <td class="{{ table.aside('entered') }}">{{ moment(row.enteredAt) }}</td>
             <td>{{ moment(row.seenAt) }}</td>
-            <td>{{ badge(row.state) }}</td>
+            <td class="{{ table.aside('state') }}">{{ badge(row.state) }}</td>
             {% embed '@Theme/_row_actions.html.twig' with {login: row, endable: row.live and row.handle != current} only %}
                 {% block before %}
                     {% if endable %}

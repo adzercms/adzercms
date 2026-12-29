@@ -379,4 +379,4 @@ final class HolidaysController extends AbstractController
 <div hx-get="{{ path('hours_admin_holidays') }}" hx-trigger="load" hx-swap="outerHTML"></div>
 ```
 
-`@Theme/_rescan.html.twig` рисует кнопку «Опросить». Она запрашивает адрес маршрута `route` с заголовком `Snapshot::RESCAN` и заменяет блок, `id` которого указан в `target`. Если у адреса есть параметры, передайте их в `params`.
+`@Theme/_rescan.html.twig` рисует кнопку «Обновить». Она запрашивает адрес маршрута `route` с заголовком `Snapshot::RESCAN` и заменяет блок, `id` которого указан в `target`. Если у адреса есть параметры, передайте их в `params`.

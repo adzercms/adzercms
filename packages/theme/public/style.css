@@ -209,7 +209,7 @@ summary::-webkit-details-marker { display: none; }
     border: 1px solid var(--border-light);
     border-radius: var(--radius);
 }
-.menu > summary::after { content: " ▾"; color: var(--text-muted); }
+.menu > summary::after { content: "▾"; margin-left: 0.35rem; color: var(--text-muted); }
 .avatar { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; border-radius: 50%; object-fit: cover; vertical-align: middle; background: var(--primary); color: var(--on-primary); font-size: 12px; font-weight: 600; line-height: 1; }
 .avatar svg { width: 62%; height: 62%; }
 .person { display: inline-flex; align-items: center; gap: 0.4rem; }
@@ -352,7 +352,8 @@ button.nav-item {
     .panel-main { flex-direction: column; }
     .panel-content { padding: 16px 0 calc(var(--bottom-nav-height) + 16px); }
     .menu-toggle { display: inline-flex; order: 3; margin-left: auto; }
-    .header-logo { order: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .header-logo { order: 1; min-width: 0; white-space: nowrap; }
+    .header-logo > span:last-child:not(.brand-mark) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .header-right { order: 2; }
     .header-inner { gap: 0.6rem; padding: 0 12px; }
     .header-right > .menu:not(.account, .service-switch), .balance-display, .service-plan { display: none; }

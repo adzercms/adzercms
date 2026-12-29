@@ -182,7 +182,7 @@ bin/console adzercms:setting sms.pigeon.enabled 1
 
 The name of a setting consists of the kind, the module and the field.
 
-Now open your profile, add a phone number on the "Contacts" tab, and the site will send a code to it. If the message didn't come, look for the reason in the admin panel, under "Notices", on the "Journal" tab. The `mailing` module adds this section. With the made-up address from the example the journal says `Could not resolve host: api.pigeon.example`. The "Poll" button there calls `contract()` and shows the balance.
+Now open your profile, add a phone number on the "Contacts" tab, and the site will send a code to it. If the message didn't come, look for the reason in the admin panel, under "Notices", on the "Journal" tab. The `mailing` module adds this section. With the made-up address from the example the journal says `Could not resolve host: api.pigeon.example`. The "Refresh" button there calls `contract()` and shows the balance.
 
 ### 5. Write a test
 

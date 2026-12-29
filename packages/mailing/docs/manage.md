@@ -59,4 +59,4 @@ Codes and password links come even when all the channels are cleared.
 
 ## Check the SMS balance
 
-With "SMSPilot", open "Notices" → "Journal" → "SMS" and press "Poll" in "Message gateway": the site shows the balance and the sender names. The balance of MTS Marketolog is only in its own account.
+With "SMSPilot", open "Notices" → "Journal" → "SMS" and press "Refresh" in "Message gateway": the site shows the balance and the sender names. The balance of MTS Marketolog is only in its own account.

@@ -38,7 +38,7 @@ final class LoginRows
             Column::of('device', t('cabinet.sessions.column.device'), 'l.device'),
             Column::of('entered', t('cabinet.sessions.column.entered'), 'l.enteredAt')->aside(),
             Column::of('seen', t('cabinet.sessions.column.seen'), 'l.seenAt'),
-            Column::of(self::STATE, t('core.column.status'), 'l.live'),
+            Column::of(self::STATE, t('core.column.status'), 'l.live')->aside(),
             Column::plain('actions'),
         ], self::STATE, t('cabinet.sessions.empty'), false, filters: [
             Filter::search(),
