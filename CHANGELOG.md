@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- Balance on a page of a module: `{% embed '@Balance/_funding.html.twig' %}` of `adzercms/balance` draws the tiles of the account of a user, its `tiles` block adds tiles of the page to the same row
 - One look of an empty list: "No records" with the buttons that add a record under it. `Table::of()` of `adzercms/core` takes `creation`, the buttons of the heading and of the empty list, and `refusal`, the answer of a source that has failed. Its fifth argument, the text of an empty list, is gone: delete it from the lists of your modules together with the key of the text
 - Search in every list: `Table::of()` adds it, `Filter::search()` is gone. `Table::search()` narrows a query by the fields you name, `Table::paginate()` throws an exception if the query leaves the typed text out. `Table::asked()` gives the typed text before the list is declared, `Table::rows()` takes `found: true` from a source that has searched the rows by itself. A public catalog without columns and search is `Table::catalog()`
 - Acts and the reconciliation statement as tabs of "Invoices" in `adzercms/invoices`: the account area and the admin panel list the acts with their files, a customer opens the statement of any of their companies there. The number of an act in the list of invoices leads to the act
