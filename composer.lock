@@ -573,7 +573,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/core",
-                "reference": "9576423e8c9e0ac39db19a91b7564313ff598b5b"
+                "reference": "731aab7d0fdcbc9c8825c2176d644ca359b28d95"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -660,6 +660,7 @@
                 "bin/adzercms-package-console",
                 "bin/adzercms-package-dependencies",
                 "bin/adzercms-package-routes",
+                "bin/adzercms-package-tables",
                 "bin/adzercms-pre-commit",
                 "bin/adzercms-refresh",
                 "bin/adzercms-serve",

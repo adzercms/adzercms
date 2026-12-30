@@ -1,0 +1,20 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use AdzerCMS\Core\Tests\RecordTables;
+
+require $_composer_autoload_path ?? __DIR__.'/../vendor/autoload.php';
+
+$directory = realpath($argv[1] ?? '');
+if (false === $directory || !is_file($directory.'/composer.json')) {
+    fwrite(\STDERR, "usage: adzercms-package-tables <package directory>\n");
+    exit(2);
+}
+
+$found = RecordTables::found($directory);
+foreach ($found as $table) {
+    fwrite(\STDOUT, $table."\n");
+}
+exit([] === $found ? 0 : 1);

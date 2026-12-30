@@ -101,6 +101,7 @@
         "bin/adzercms-package-console",
         "bin/adzercms-package-dependencies",
         "bin/adzercms-package-routes",
+        "bin/adzercms-package-tables",
         "bin/adzercms-pre-commit",
         "bin/adzercms-refresh",
         "bin/adzercms-serve",

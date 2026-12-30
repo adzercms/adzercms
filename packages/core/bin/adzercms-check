@@ -21,6 +21,7 @@ case ${1:-} in
         bin/php vendor/bin/adzercms-package-console "$package" adzercms:catalogs "$package"
         bin/php vendor/bin/adzercms-package-dependencies "$package"
         bin/php vendor/bin/adzercms-package-routes "$package"
+        bin/php vendor/bin/adzercms-package-tables "$package"
         exit ;;
 esac
 

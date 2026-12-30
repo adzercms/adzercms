@@ -64,6 +64,10 @@ for package in $(staged -- '*.php' '*.twig' | while read -r file; do home "$file
     [ "$package" = . ] || { snapshot "$package"; run vendor/bin/adzercms-package-routes "$index$package"; }
 done
 
+for package in $(staged -- '*.twig' | while read -r file; do home "$file"; done | sort -u); do
+    [ "$package" = . ] || { snapshot "$package"; run vendor/bin/adzercms-package-tables "$index$package"; }
+done
+
 for package in $(staged -- '*.php' '*/composer.json' | while read -r file; do home "$file"; done | sort -u); do
     [ "$package" = . ] || { snapshot "$package"; run vendor/bin/adzercms-package-dependencies "$index$package"; }
 done
