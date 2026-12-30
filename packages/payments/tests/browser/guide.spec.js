@@ -70,7 +70,7 @@ test('[ACMS-US-0082] the owner confirms the transfer', async ({ page }) => {
 
 test('[ACMS-US-0082] the owner changes the balance', async ({ page }) => {
     await balance(page);
-    await page.locator('[hx-get$="/entry"]').click();
+    await page.locator('[hx-get$="/entry"]').first().click();
     const dialog = page.locator('#record');
     await dialog.locator('select[name="kind"]').selectOption({ index: 1 });
     await dialog.locator('input[name="amount"]').fill('-200');

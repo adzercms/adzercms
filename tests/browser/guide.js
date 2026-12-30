@@ -22,7 +22,7 @@ const saved = async (page, form) => {
 };
 
 const dialog = async (page, button) => {
-    await button.click();
+    await button.first().click();
     const record = page.locator('#record');
     await expect(record.locator('form button[type="submit"]').last()).toBeVisible();
 

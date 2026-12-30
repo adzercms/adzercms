@@ -25,7 +25,7 @@ const SUBMIT = 'form:not([method="dialog"]) button[type="submit"]';
 const listed = (page) => page.locator('tr.clickable-row');
 
 const asked = async (page, button) => {
-    await button.click();
+    await button.first().click();
     const dialog = page.locator('#record');
     await expect(dialog.locator('.modal-body')).toBeVisible();
 

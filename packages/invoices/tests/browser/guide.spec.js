@@ -23,7 +23,7 @@ const filled = async (form, values) => {
 };
 
 const added = async (page, values) => {
-    await page.locator('[hx-get^="/organizations/"][hx-get$="/new"]').click();
+    await page.locator('[hx-get^="/organizations/"][hx-get$="/new"]').first().click();
     const dialog = page.locator('#record');
     await filled(dialog, values);
 

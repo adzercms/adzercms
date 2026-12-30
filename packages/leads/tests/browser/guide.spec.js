@@ -44,7 +44,7 @@ test('[ACMS-US-0040] the owner puts the form on a page', async ({ page, browser 
     await published.check();
     await saved(page, page.locator('form').filter({ has: published }));
 
-    await page.locator('[hx-get$="/blocks/new"]').click();
+    await page.locator('[hx-get$="/blocks/new"]').first().click();
     await dialog.locator('select[name="type"]').selectOption('lead');
     const topic = dialog.locator('input[name="value[topic]"]');
     await topic.waitFor();
