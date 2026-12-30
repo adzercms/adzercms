@@ -8,6 +8,7 @@ use AdzerCMS\Core\Account\Hostname;
 use AdzerCMS\Core\Ui\Back;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Routing\Exception\ExceptionInterface as Unmatched;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Routing\RouterInterface;
@@ -180,6 +181,16 @@ final readonly class Hosts
             return $router->match($path);
         } finally {
             $router->setContext($own);
+        }
+    }
+
+    /** @return array<string, mixed>|null */
+    public static function find(RouterInterface $router, RequestContext $host, string $url): ?array
+    {
+        try {
+            return self::match($router, $host, explode('?', $url, 2)[0]);
+        } catch (Unmatched) {
+            return null;
         }
     }
 

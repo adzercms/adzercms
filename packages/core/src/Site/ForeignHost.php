@@ -10,7 +10,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
-use Symfony\Component\Routing\Exception\ExceptionInterface as Unmatched;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\RouterInterface;
 
@@ -32,12 +31,9 @@ final readonly class ForeignHost
             return;
         }
 
-        try {
-            $role = Hosts::match($this->router, $other, $request->getPathInfo())[Hosts::ROLE] ?? null;
-        } catch (Unmatched) {
-            return;
-        }
-        if ((null === $role || \is_string($role)) && $this->hosts->serves($role, $own->getHost())) {
+        $found = Hosts::find($this->router, $other, $request->getPathInfo());
+        $role = $found[Hosts::ROLE] ?? null;
+        if (null === $found || ((null === $role || \is_string($role)) && $this->hosts->serves($role, $own->getHost()))) {
             return;
         }
 

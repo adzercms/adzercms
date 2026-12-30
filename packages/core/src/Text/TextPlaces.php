@@ -18,6 +18,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Service\ResetInterface;
 
 use function Symfony\Component\Clock\now;
@@ -35,7 +36,7 @@ final class TextPlaces implements ResetInterface
 
     private bool $page = false;
 
-    /** @var array<string, array{PlaceKind, string, ?string, bool, list<array{string, string}>}> */
+    /** @var array<string, array{PlaceKind, string, ?string, ?string, bool, list<array{string, string}>}> */
     private array $marks = [];
 
     public function __construct(
@@ -43,6 +44,7 @@ final class TextPlaces implements ResetInterface
         private readonly TextPlaceRepository $places,
         private readonly Security $security,
         private readonly Hosts $hosts,
+        private readonly RouterInterface $router,
         #[Autowire(env: 'DATABASE_URL')]
         private readonly string $database,
     ) {
@@ -76,8 +78,9 @@ final class TextPlaces implements ResetInterface
 
         $part = $request->headers->has(self::FRAGMENT);
         $url = self::path($request, $part ? Back::local((string) $request->headers->get(self::CURRENT)) : $request->getRequestUri());
-        if (null !== $url) {
-            $this->mark($part ? PlaceKind::Part : PlaceKind::Page, $route, $url, $this->hosts->isSite($request->getHost()), $keys);
+        $page = $part && null !== $url ? Hosts::find($this->router, $this->router->getContext(), $url)['_route'] ?? null : $route;
+        if (null !== $url && \is_string($page)) {
+            $this->mark($part ? PlaceKind::Part : PlaceKind::Page, $route, $page, $url, $this->hosts->isSite($request->getHost()), $keys);
         }
     }
 
@@ -96,7 +99,7 @@ final class TextPlaces implements ResetInterface
         } finally {
             $keys = $this->texts->close();
         }
-        $this->mark($markup ? PlaceKind::Letter : PlaceKind::Notice, $event, null, false, $keys);
+        $this->mark($markup ? PlaceKind::Letter : PlaceKind::Notice, $event, null, null, false, $keys);
 
         return $result;
     }
@@ -111,8 +114,8 @@ final class TextPlaces implements ResetInterface
 
         $now = now();
         try {
-            foreach ($marks as [$kind, $place, $url, $site, $keys]) {
-                $this->places->confirm($kind, $place, $url, $site, $keys, $now);
+            foreach ($marks as [$kind, $place, $page, $url, $site, $keys]) {
+                $this->places->confirm($kind, $place, $page, $url, $site, $keys, $now);
             }
         } catch (ConnectionException|TableNotFoundException) {
             return;
@@ -126,10 +129,10 @@ final class TextPlaces implements ResetInterface
     }
 
     /** @param list<array{string, string}> $keys */
-    private function mark(PlaceKind $kind, string $place, ?string $url, bool $site, array $keys): void
+    private function mark(PlaceKind $kind, string $place, ?string $page, ?string $url, bool $site, array $keys): void
     {
         if ([] !== $keys) {
-            $this->marks[$kind->value."\0".$place."\0".$url] = [$kind, $place, $url, $site, $keys];
+            $this->marks[$kind->value."\0".$place."\0".$url] = [$kind, $place, $page, $url, $site, $keys];
         }
     }
 

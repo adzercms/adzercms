@@ -30,6 +30,8 @@ class TextPlace
         #[ORM\Id]
         #[ORM\Column(length: self::PLACE)]
         public readonly string $place,
+        #[ORM\Column(length: self::PLACE, nullable: true)]
+        public readonly ?string $page,
         #[ORM\Column(type: Types::TEXT, nullable: true)]
         public readonly ?string $url,
         #[ORM\Column]

@@ -46,9 +46,9 @@ final class TranslationPlacesWebTest extends SchemaTestCase
         self::service(EditedTexts::class)->forget();
         $places = self::service(TextPlaceRepository::class);
         $key = [[self::DOMAIN, self::MESSAGE]];
-        $places->confirm(PlaceKind::Page, 'fixture_shelf', self::SHELF, true, $key, now());
-        $places->confirm(PlaceKind::Part, 'admin_users', self::NOTES, false, $key, now());
-        $places->confirm(PlaceKind::Letter, CoreEvent::PasswordReset->key(), null, false, $key, now());
+        $places->confirm(PlaceKind::Page, 'fixture_shelf', 'fixture_shelf', self::SHELF, true, $key, now());
+        $places->confirm(PlaceKind::Part, 'admin_users', 'admin_users', self::NOTES, false, $key, now());
+        $places->confirm(PlaceKind::Letter, CoreEvent::PasswordReset->key(), null, null, false, $key, now());
 
         $screen = $this->client->request('GET', self::CABINET.'/admin/references?'.http_build_query(['q' => 'Our-crew']));
         self::assertResponseIsSuccessful();
@@ -65,13 +65,14 @@ final class TranslationPlacesWebTest extends SchemaTestCase
 
     #[Group('ACMS-CORE-1385')]
     #[Group('ACMS-US-0004')]
-    public function testAPageWhoseRouteIsGoneIsNoPlaceOfAText(): void
+    public function testAnAddressThatLeadsToNoneOrAnotherPageIsNoPlaceOfAText(): void
     {
         $this->admin();
         $key = [[self::DOMAIN, 'admin.menu.users']];
         $places = self::service(TextPlaceRepository::class);
-        $places->confirm(PlaceKind::Page, 'admin_users', '/admin/users', false, $key, now());
-        $places->confirm(PlaceKind::Page, 'fixture_former', '/admin/former', false, $key, now());
+        $places->confirm(PlaceKind::Page, 'admin_users', 'admin_users', '/admin/users', false, $key, now());
+        $places->confirm(PlaceKind::Page, 'fixture_former', 'fixture_former', '/admin/former', false, $key, now());
+        $places->confirm(PlaceKind::Part, 'admin_users', 'fixture_former', '/admin', false, $key, now());
 
         $row = $this->client->request('GET', self::CABINET.'/admin/references?'.http_build_query(['q' => self::phrase('admin.menu.users')]))
             ->filter('tr.clickable-row[data-record$="/admin.menu.users"]');

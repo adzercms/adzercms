@@ -24,19 +24,19 @@ final class TextPlaceRepository extends ServiceEntityRepository
         parent::__construct($registry, TextPlace::class);
     }
 
-    /** @return array<string, array<string, list<array{kind: PlaceKind, place: string, url: ?string, site: bool}>>> */
+    /** @return array<string, array<string, list<array{kind: PlaceKind, place: string, page: ?string, url: ?string, site: bool}>>> */
     public function shown(): array
     {
         $shown = [];
-        foreach ($this->createQueryBuilder('p')->select('p.domain', 'p.message', 'p.kind', 'p.place', 'p.url', 'p.site')->getQuery()->getArrayResult() as $row) {
-            $shown[$row['domain']][$row['message']][] = ['kind' => $row['kind'], 'place' => $row['place'], 'url' => $row['url'], 'site' => $row['site']];
+        foreach ($this->createQueryBuilder('p')->select('p.domain', 'p.message', 'p.kind', 'p.place', 'p.page', 'p.url', 'p.site')->getQuery()->getArrayResult() as $row) {
+            $shown[$row['domain']][$row['message']][] = ['kind' => $row['kind'], 'place' => $row['place'], 'page' => $row['page'], 'url' => $row['url'], 'site' => $row['site']];
         }
 
         return $shown;
     }
 
     /** @param list<array{string, string}> $keys */
-    public function confirm(PlaceKind $kind, string $place, ?string $url, bool $site, array $keys, \DateTimeImmutable $now): void
+    public function confirm(PlaceKind $kind, string $place, ?string $page, ?string $url, bool $site, array $keys, \DateTimeImmutable $now): void
     {
         $fresh = $now->modify(self::FRESH);
         $added = $stale = $gone = [];
@@ -61,8 +61,8 @@ final class TextPlaceRepository extends ServiceEntityRepository
 
         foreach ($stale as $domain => $messages) {
             $this->at($kind, $place, $domain, $messages)->update()
-                ->set('p.url', ':url')->set('p.site', ':site')->set('p.seenAt', ':now')
-                ->setParameter('url', $url)->setParameter('site', $site)->setParameter('now', $now, Types::DATETIME_IMMUTABLE)
+                ->set('p.page', ':page')->set('p.url', ':url')->set('p.site', ':site')->set('p.seenAt', ':now')
+                ->setParameter('page', $page)->setParameter('url', $url)->setParameter('site', $site)->setParameter('now', $now, Types::DATETIME_IMMUTABLE)
                 ->getQuery()->execute();
         }
         foreach ($gone as $domain => $messages) {
@@ -72,7 +72,7 @@ final class TextPlaceRepository extends ServiceEntityRepository
         $rows = [];
         foreach ($added as $domain => $messages) {
             foreach ($this->open($domain, array_keys($messages)) as $message) {
-                $rows[] = ['domain' => $domain, 'message' => $message, 'kind' => $kind->value, 'place' => $place, 'url' => $url, 'site' => $site, 'seenAt' => $now];
+                $rows[] = ['domain' => $domain, 'message' => $message, 'kind' => $kind->value, 'place' => $place, 'page' => $page, 'url' => $url, 'site' => $site, 'seenAt' => $now];
             }
         }
         $this->insert($rows);
@@ -82,15 +82,13 @@ final class TextPlaceRepository extends ServiceEntityRepository
     /** @param list<string> $routes */
     public function sweep(array $routes): int
     {
-        $shown = [PlaceKind::Page->value, PlaceKind::Part->value];
-        $held = $this->createQueryBuilder('p')->select('DISTINCT p.place')
-            ->where('p.kind IN (:shown)')->setParameter('shown', $shown, ArrayParameterType::STRING)
-            ->getQuery()->getSingleColumnResult();
-        $gone = array_values(array_diff($held, $routes));
+        $held = $this->createQueryBuilder('p')->select('DISTINCT p.place', 'p.page')
+            ->where('p.page IS NOT NULL')
+            ->getQuery()->getArrayResult();
+        $gone = array_values(array_diff(array_unique([...array_column($held, 'place'), ...array_column($held, 'page')]), $routes));
 
         return [] === $gone ? 0 : (int) $this->createQueryBuilder('p')->delete()
-            ->where('p.kind IN (:shown)')->andWhere('p.place IN (:gone)')
-            ->setParameter('shown', $shown, ArrayParameterType::STRING)
+            ->where('p.page IS NOT NULL')->andWhere('p.place IN (:gone) OR p.page IN (:gone)')
             ->setParameter('gone', $gone, ArrayParameterType::STRING)
             ->getQuery()->execute();
     }
