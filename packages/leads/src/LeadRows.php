@@ -42,9 +42,9 @@ final readonly class LeadRows
      *
      * @return array<string, mixed>
      */
-    public function listing(Request $request, string $route, array $slices, array $sticky = []): array
+    public function listing(Request $request, string $route, array $slices, array $sticky = [], bool $tabbed = false): array
     {
-        [$table, $builder, $extra] = $this->selection($request, $route, $slices, $sticky);
+        [$table, $builder, $extra] = $this->selection($request, $route, $slices, $sticky, $tabbed);
 
         /** @var list<Lead> $rows */
         $rows = $table->paginate($builder->getQuery());
@@ -72,16 +72,17 @@ final readonly class LeadRows
      *
      * @return array{Table, QueryBuilder, list<Column>}
      */
-    public function selection(Request $request, string $route, array $slices, array $sticky): array
+    public function selection(Request $request, string $route, array $slices, array $sticky = [], bool $tabbed = false): array
     {
         $first = $slices[0];
-        $rest = \array_slice($slices, 1);
-        $counts = ['' => $this->leads->total($first)];
-        foreach ($rest as $slice) {
-            $counts[$slice->value] = $this->leads->total($slice);
+        $counts = [];
+        foreach ($slices as $slice) {
+            $counts[$tabbed || $first !== $slice ? $slice->value : ''] = $this->leads->total($slice);
         }
-        $tabs = Filter::tabs(self::SLICE, $first->label(), Labels::of($rest), $counts, alert: '');
-        $slice = Slice::tryFrom(Table::values($request, [$tabs])[self::SLICE] ?? '') ?? $first;
+        $cut = $tabbed
+            ? Filter::choice(self::SLICE, Labels::of($slices), $first->value, counts: $counts)
+            : Filter::tabs(self::SLICE, $first->label(), Labels::of(\array_slice($slices, 1)), $counts, alert: '');
+        $slice = Slice::tryFrom(Table::values($request, [$cut])[self::SLICE] ?? '') ?? $first;
 
         $stages = [];
         foreach (array_filter($this->stages->funnel(), static fn (Stage $stage): bool => \in_array($stage->getGroup(), $slice->groups(), true)) as $stage) {
@@ -103,7 +104,7 @@ final readonly class LeadRows
             Column::of('arrived', t('leads.field.arrived'), 'l.arrived')->aside(),
             Column::of('stage', t('leads.field.stage'), 's.position'),
         ], 'arrived', false, filters: array_values(array_filter([
-            $tabs,
+            $cut,
             [] === $topics ? null : Filter::select(self::TOPIC, t('leads.field.topic'), array_combine($topics, $topics))->on('l.topic'),
             [] === $managers ? null : Filter::select(self::MANAGER, t('leads.field.manager'), $managers)->on('l.manager'),
             \count($stages) < 2 ? null : Filter::select(self::STAGE, t('leads.field.stage'), $stages)->on('l.stage'),

@@ -1265,6 +1265,7 @@ td.row-handle:hover { color: var(--text); }
 /* ACMS-UI-0269 */
 @media (pointer: coarse) {
     :root { --control-height: 36px; --control-height-sm: 32px; --control-height-row: 32px; }
+    select:not([multiple]) { align-items: center; }
 }
 
 .icon-act { min-height: var(--control-height-sm); padding: 0 0.4rem; color: var(--text-muted); background: none; }

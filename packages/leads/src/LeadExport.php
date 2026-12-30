@@ -62,7 +62,7 @@ final readonly class LeadExport
      */
     private function lines(Request $request, string $route, array $slices, string $locale): \Generator
     {
-        [, $builder] = $this->rows->selection($request, $route, $slices, []);
+        [, $builder] = $this->rows->selection($request, $route, $slices);
         $extra = $this->modules->columns(LeadSubject::LISTING);
         $managers = $this->handling->managers();
 

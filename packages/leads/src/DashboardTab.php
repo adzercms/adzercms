@@ -31,6 +31,6 @@ final readonly class DashboardTab implements Tabs
 
     public function tab(string $key, ?int $subject, Request $request, array $sticky): array
     {
-        return ['template' => '@Leads/admin/_leads.html.twig', 'context' => $this->rows->listing($request, AdminEntry::Dashboard->route(), Slice::WATCH, $sticky)];
+        return ['template' => '@Leads/admin/_leads.html.twig', 'context' => $this->rows->listing($request, AdminEntry::Dashboard->route(), Slice::WATCH, $sticky, tabbed: true)];
     }
 }

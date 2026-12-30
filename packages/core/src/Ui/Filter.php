@@ -78,10 +78,13 @@ final class Filter
         return new self($name, $any, $options, false, '', false);
     }
 
-    /** @param array<array-key, string|TranslatableInterface> $options */
-    public static function choice(string $name, array $options, string $selected, bool $hidden = false): self
+    /**
+     * @param array<array-key, string|TranslatableInterface> $options
+     * @param array<array-key, int>                          $counts
+     */
+    public static function choice(string $name, array $options, string $selected, bool $hidden = false, array $counts = []): self
     {
-        return new self($name, null, $options, false, $selected, $hidden);
+        return new self($name, null, $options, false, $selected, $hidden, counts: $counts);
     }
 
     /**

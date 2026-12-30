@@ -21,6 +21,8 @@ final class DashboardTest extends LeadsTestCase
     /** @param list<string> $names */
     #[Group('ACMS-LEAD-0016')]
     #[Group('ACMS-LEAD-0021')]
+    #[Group('ACMS-UI-0021')]
+    #[Group('ACMS-UI-0261')]
     #[Group('ACMS-US-0041')]
     #[DataProvider('slices')]
     public function testTileCountsItsSliceWithoutSpamByInstanceDayAndLeadsToItInDashboardTab(Slice $slice, array $names): void
@@ -43,7 +45,9 @@ final class DashboardTest extends LeadsTestCase
         $tile = $page->filter('a.stat-card')->reduce(static fn (Crawler $tile): bool => $label === trim($tile->filter('.stat-label')->text()));
         $query = ['tab' => DashboardTab::KEY] + (Slice::WATCH[0] === $slice ? [] : [LeadRows::SLICE => $slice->value]);
         self::assertSame(self::DASHBOARD.'?'.http_build_query($query), $tile->attr('href'));
-        self::assertEqualsCanonicalizing($names, self::names($this->fragment((string) $tile->attr('href'))));
+        $listing = $this->fragment((string) $tile->attr('href'));
+        self::assertEqualsCanonicalizing($names, self::names($listing));
+        self::assertSame(\sprintf('%s (%d)', self::phrase('leads.slice.'.$slice->value), \count($names)), $listing->filter('select[name="'.LeadRows::SLICE.'"] option[selected]')->text(), 'the page has tabs of its own, the slices go as a list of options');
     }
 
     /** @return iterable<string, array{Slice, list<string>}> */

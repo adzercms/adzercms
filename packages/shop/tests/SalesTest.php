@@ -106,7 +106,7 @@ final class SalesTest extends ShopTestCase
     public function testSalesInSeveralCurrenciesAreNeverAddedTogether(): void
     {
         $this->sell($this->product($this->shelf, 'Кружка'));
-        self::assertCount(0, $this->fragment(self::SALES)->filter('.tabs'), 'one currency leaves nothing to choose');
+        self::assertCount(0, $this->fragment(self::SALES)->filter('select[name="currency"]'), 'one currency leaves nothing to choose');
         $order = new Order('Anna', '79991234567', null, Receipt::Delivery, null, null, 'Main st, 1', null, OnReceiptWay::KEY, null, '90.00', currency: 'USD');
         $order->hold($this->product($this->shelf, 'Тарелка'), 'Тарелка', null, '45.00', 2);
         $order->settle();
@@ -122,7 +122,7 @@ final class SalesTest extends ShopTestCase
         $shown = [];
         foreach ([self::SALES, self::SALES.'&currency=USD'] as $address) {
             $sales = $this->fragment($address);
-            $shown[] = [$sales->filter('.tabs .active')->text(), self::tile($sales, self::phrase('shop.sales.revenue')), $sales->filter('.chart-unit')->text(), self::firstCells($sales), $sales->filter('tbody td')->eq(2)->text()];
+            $shown[] = [$sales->filter('select[name="currency"] option[selected]')->text(), self::tile($sales, self::phrase('shop.sales.revenue')), $sales->filter('.chart-unit')->text(), self::firstCells($sales), $sales->filter('tbody td')->eq(2)->text()];
         }
         self::assertSame([
             ['RUB', self::sum('900'), '₽', ['Кружка'], self::sum('100')],

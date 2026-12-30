@@ -112,7 +112,7 @@ const measure = () => {
     document.querySelectorAll('[id]').forEach((el) => counted.set(el.id, (counted.get(el.id) ?? 0) + 1));
 
     const logo = document.querySelector('.header-logo');
-    const column = [...document.querySelectorAll('.panel-sidebar .nav-item, .panel-content > *')].find(seen);
+    const column = [...document.querySelectorAll('.panel-sidebar .nav-section > summary, .panel-sidebar .nav-item, .panel-content > *')].find(seen);
     const left = column?.getBoundingClientRect().left ?? 0;
 
     return {

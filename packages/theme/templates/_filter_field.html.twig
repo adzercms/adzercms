@@ -15,7 +15,7 @@
             {% if live %}hx-get="{{ action }}" hx-trigger="change" hx-include="closest form"{% endif %}>
         {% if not filter.required %}<option value="">{{ filter.label|trans }}</option>{% endif %}
         {% for option, label in filter.options %}
-            <option value="{{ option }}" {{ value == option ? 'selected' }}>{{ label|trans }}</option>
+            <option value="{{ option }}" {{ value == option ? 'selected' }}>{{ label|trans }}{% if filter.counts[option] is defined %} ({{ filter.counts[option] }}){% endif %}</option>
         {% endfor %}
     </select>
 {% endif %}

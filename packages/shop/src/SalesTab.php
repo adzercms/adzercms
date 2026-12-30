@@ -51,7 +51,7 @@ final readonly class SalesTab implements Tabs
         $totals = $this->revenue->totals($since, $until);
         $labels = array_map(static fn (string $currency): StaticMessage => new StaticMessage($currency), array_combine(array_keys($totals), array_keys($totals)));
         $own = array_key_first($totals);
-        $choice = \count($totals) > 1 ? [Filter::tabs(self::CURRENCY, $labels[$own], \array_slice($labels, 1))] : [];
+        $choice = \count($totals) > 1 ? [Filter::choice(self::CURRENCY, $labels, $own)] : [];
         $currency = Table::values($request, $choice)[self::CURRENCY] ?? $own;
 
         $table = Table::of($request, AdminEntry::Dashboard->route(), [
