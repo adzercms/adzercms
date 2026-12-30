@@ -8,6 +8,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 - Acts and the reconciliation statement as tabs of "Invoices" in `adzercms/invoices`: the account area and the admin panel list the acts with their files, a customer opens the statement of any of their companies there. The number of an act in the list of invoices leads to the act
 - Place of a column of a module: `Column` of `adzercms/contracts` takes `weight`, the columns of all modules in a list go from the lighter one
+- Pages of a module under its settings: a module that implements `Tabs` of `adzercms/contracts` for `ADMIN_SETTINGS_MODULE` with its key puts pages of its own into the menu of the settings, with their lists, tabs and buttons
 - Sections of the admin panel with tabs: `MenuItem` of `adzercms/contracts` takes `section`, a case of `AdminSection`, and its page becomes a tab of that section in place of an item of the menu, with the text of `tab` or of the item. `Menus::entries()` of `adzercms/core` lists the items of an area, `Menus::pages()` lists them with the tabs
 - Denser tables in `adzercms/theme`: a row of one line is as high as its "⋯" button, every other row is shaded. The list of users of `adzercms/admin` tells administrators by the color of the name and has no contacts: mail and phone are on the page of a user and in the search
 - Cells of modules in a list: `Cell` of `adzercms/contracts` takes `share`, a bar of the used part of a limit, `hint`, lines shown over the value, and `icon`, a glyph of the theme in place of the text

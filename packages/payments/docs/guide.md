@@ -82,9 +82,9 @@ Check the payment with a small amount of your own money.
    ![The transfer page: phone number, comment and amount, the comment is outlined](images/en/transfer.png)
 
 5. Press "Back to admin" at the top of the page.
-6. When the transfer comes, open "Finance", go to the "Transfer payments" tab and press "Credit".
+6. When the transfer comes, open "Transfer payments" and press "Credit".
 
-   ![The Transfer payments tab with one transfer, the number of transfers in the menu and the Credit button are outlined](images/en/transfers.png)
+   ![The Transfer payments section with one transfer, the number of transfers in the menu and the Credit button are outlined](images/en/transfers.png)
 
 Payment works. How to credit transfers, return money and change a balance is in [Working with payments and balances](manage.md).
 

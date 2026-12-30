@@ -441,12 +441,13 @@ final readonly class HoursTab implements Tabs
   - `ADMIN_DASHBOARD`: "Dashboard" in the admin panel
   - `ADMIN_USER`: the page of a user in the admin panel
   - `ADMIN_REFERENCES`: "References" in the admin panel
+  - `ADMIN_SETTINGS_MODULE` with the key of your module at the end, such as `self::ADMIN_SETTINGS_MODULE.'hours'`: the settings of the module. Such a tab is a page of its own: its link stands in the menu of the settings under your module, and its address ends with the key of the tab
   - `CABINET_HOME`: the home page of the customer. If there is only one tab, the customer sees its contents without the row of tabs
 - `tabs()` lists the tabs: a key, a text, a weight and, if you need it, a number next to the text. The site calls this method each time the page opens, so don't load the contents of the tab here. Start the key with the name of the module: two tabs with the same key break the page
-- `tab()` returns the template of the tab that is open and the variables for it. On `CABINET_HOME` it can also return `actions`, the buttons next to the heading, such as `[['href' => '/hours/new', 'label' => t('hours.add')]]`
+- `tab()` returns the template of the tab that is open and the variables for it. On `CABINET_HOME` and `ADMIN_SETTINGS_MODULE` it can also return `actions`, the buttons next to the heading, such as `[['href' => '/hours/new', 'label' => t('hours.add')]]`
 - A tab of `CABINET_HOME` can open a page of your module: pass the name of its route as `route` and the beginnings of the names of its other routes as `routes`. Extend `@Theme/home.html.twig` in the template of this page, put the contents in the `pane` block and pass the key of the tab as `tab`: the row of tabs stays in place
 - `$subject` is the ID of the user. On `ADMIN_USER` it's the user whose page is open, on `CABINET_HOME` it's the customer. On the other pages it's `null`
-- `$sticky` holds the parameters of the address that keep your tab open. If the tab has links that sort or page a list, add `$sticky` to their parameters, otherwise such a link opens the first tab. The name of the route for these links is returned by `AdminEntry::Dashboard->route()`, and on the page of a user by `AdminEntry::User->route()`
+- `$sticky` holds the parameters of the address that keep your tab open. If the tab has links that sort or page a list, add `$sticky` to their parameters, otherwise such a link opens the first tab. The name of the route for these links is returned by `AdminEntry::Dashboard->route()`, on the page of a user by `AdminEntry::User->route()`, in the settings of a module by `AdminEntry::ModuleSettings->route()`
 
 ## Show a block on a page of the site
 
