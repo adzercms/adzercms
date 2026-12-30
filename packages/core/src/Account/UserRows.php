@@ -32,16 +32,13 @@ final readonly class UserRows
     /**
      * @param array<string, mixed>                 $sticky
      * @param (\Closure(QueryBuilder): mixed)|null $narrow
+     * @param list<array<string, mixed>>           $creation
      *
      * @return array<string, mixed>
      */
-    public function listing(Request $request, string $route, bool $archive = false, array $sticky = [], ?\Closure $narrow = null): array
+    public function listing(Request $request, string $route, bool $archive = false, array $sticky = [], ?\Closure $narrow = null, array $creation = []): array
     {
-        $filters = [Filter::search()];
-        if (!$archive) {
-            $filters[] = Filter::cases(self::STATE, t('core.column.status'), [Status::Active, Status::Stopped])->on('s.status');
-        }
-
+        $filters = $archive ? [] : [Filter::cases(self::STATE, t('core.column.status'), [Status::Active, Status::Stopped])->on('s.status')];
         $extra = $this->modules->columns(Columns::ADMIN_USERS);
 
         $table = Table::of($request, $route, [
@@ -50,7 +47,7 @@ final readonly class UserRows
             Column::of('created', t('core.user.created'), 's.createdAt')->aside(),
             Column::of('state', t('core.column.status'), 's.status'),
             Column::plain('actions'),
-        ], 'created', t('core.user.empty'), false, filters: $filters, sticky: $sticky);
+        ], 'created', false, filters: $filters, sticky: $sticky, creation: $creation);
 
         $term = trim($table->term());
 

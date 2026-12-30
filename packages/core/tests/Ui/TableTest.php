@@ -28,7 +28,7 @@ final class TableTest extends TestCase
     {
         $initial = Filter::select('initial', t('initial'), ['a' => 'a', 'b' => 'b', 'z' => 'z'])->by(static fn (string $row): string => $row[0]);
         $table = Table::of(new Request($query), 'list', [Column::live('name', t('name'), static fn (string $row): string => $row)], 'name',
-            filters: [Filter::search(), $initial], live: true);
+            filters: [$initial], live: true);
 
         self::assertSame($expected, $table->rows(['beta', 'alpha', 'gamma'], ['zeta']));
     }
@@ -84,6 +84,28 @@ final class TableTest extends TestCase
         self::assertSame($shown, array_map(static fn (Filter $filter): string => $filter->name, $table->shownFilters()));
     }
 
+    #[Group('ACMS-UI-0265')]
+    #[Group('ACMS-UI-0266')]
+    public function testEveryListIsSearchedAndTheCatalogOfTheSiteIsNot(): void
+    {
+        $request = new Request(['q' => 'alpha']);
+        $names = static fn (Table $table): array => array_map(static fn (Filter $filter): string => $filter->name, $table->total(1)->shownFilters());
+        $list = Table::of($request, 'list', [Column::of('name', t('name'), 'e.name')], 'name');
+
+        self::assertSame('alpha', $list->term());
+        self::assertSame(['q'], $names($list));
+        self::assertSame([], $names(Table::catalog($request, 'catalog')));
+    }
+
+    #[Group('ACMS-UI-0265')]
+    public function testSelectionThatLeavesTheSearchOutIsRefused(): void
+    {
+        $table = Table::of(new Request(['q' => 'alpha']), 'list', [Column::of('name', t('name'), 'e.name')], 'name');
+
+        $this->expectException(\LogicException::class);
+        $table->total(1);
+    }
+
     /** @return iterable<string, array{array<string, string>, list<Filter>, int, list<string>}> */
     public static function fields(): iterable
     {
@@ -91,11 +113,11 @@ final class TableTest extends TestCase
         $state = Filter::select('state', t('state'), ['closed' => 'closed']);
         $tabs = Filter::tabs('cut', t('cut'), ['new' => 'new']);
 
-        yield 'records' => [[], [$tabs, Filter::search(), $kind], 1, ['q', 'kind']];
-        yield 'nothing to narrow' => [[], [Filter::search(), $kind], 0, []];
+        yield 'records' => [[], [$tabs, $kind], 1, ['q', 'kind']];
+        yield 'nothing to narrow' => [[], [$kind], 0, []];
         yield 'nothing under the tab' => [['cut' => 'new'], [$tabs, $kind], 0, []];
-        yield 'narrowed to nothing' => [['kind' => 'a'], [Filter::search(), $kind], 0, ['q', 'kind']];
-        yield 'an option beyond the default selection' => [[], [$kind, $state], 0, ['kind', 'state']];
+        yield 'narrowed to nothing' => [['kind' => 'a'], [$kind], 0, ['q', 'kind']];
+        yield 'an option beyond the default selection' => [[], [$kind, $state], 0, ['q', 'kind', 'state']];
     }
 
     /**

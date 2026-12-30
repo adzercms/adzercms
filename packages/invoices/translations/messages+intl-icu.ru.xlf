@@ -529,18 +529,6 @@
         <target>{words} {padded} {kopecks, plural, one {копейка} few {копейки} many {копеек} other {копейки}}</target>
       </segment>
     </unit>
-    <unit id="invoices.empty">
-      <segment>
-        <source>invoices.empty</source>
-        <target>Нет счетов</target>
-      </segment>
-    </unit>
-    <unit id="invoices.empty_acts">
-      <segment>
-        <source>invoices.empty_acts</source>
-        <target>Нет актов</target>
-      </segment>
-    </unit>
     <unit id="invoices.event.issued">
       <segment>
         <source>invoices.event.issued</source>
@@ -719,12 +707,6 @@
       <segment>
         <source>invoices.inflow_column.purpose</source>
         <target>Назначение</target>
-      </segment>
-    </unit>
-    <unit id="invoices.inflow_empty">
-      <segment>
-        <source>invoices.inflow_empty</source>
-        <target>Нет поступлений</target>
       </segment>
     </unit>
     <unit id="invoices.inflows">

@@ -40,7 +40,7 @@ final class HeadController extends AbstractController
             Column::live(Heads::TITLE, t('pages.field.title'), static fn (array $row): ?string => $row['head']?->getTitle()),
             Column::live(Heads::DESCRIPTION, t('pages.field.description'), static fn (array $row): ?string => $row['head']?->getDescription())->aside(),
             Column::plain('actions'),
-        ], 'path', t('pages.seo.empty'), sticky: [ZoneTabs::PARAMETER => $zone], live: true);
+        ], 'path', sticky: [ZoneTabs::PARAMETER => $zone], live: true);
 
         return $this->render(
             $request->headers->has('HX-Request') ? '@Pages/admin/_heads.html.twig' : '@Pages/admin/heads.html.twig',

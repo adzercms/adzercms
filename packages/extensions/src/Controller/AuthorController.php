@@ -97,7 +97,7 @@ final class AuthorController extends AbstractController
             Column::of('price', t('extensions.column.price'), 'e.price'),
             Column::of('version', t('extensions.column.version'), 'e.version')->aside(),
             Column::of('state', t('core.column.status'), 'e.state'),
-        ], 'name', t('extensions.mine.empty'));
+        ], 'name', creation: [['route' => 'extensions_mine_new', 'params' => [], 'label' => t('extensions.add')]]);
 
         return ['table' => $table, 'rows' => $this->extensions->authored($author, $table)];
     }

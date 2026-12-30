@@ -108,7 +108,7 @@ final class StorefrontController extends AbstractController
         $kept = $this->filters->accept($request->query->all(), [(int) $id => $category] + $nested + $tops);
         $values = $kept[(int) $id];
 
-        $table = Table::of($request, $route, [], '', sticky: ['id' => $id] + $values, size: self::SIZE);
+        $table = Table::catalog($request, $route, sticky: ['id' => $id] + $values, size: self::SIZE);
         $groups = $this->products->catalog($table, $category, null === $category ? null : array_keys(array_filter($shown, static fn (Category $nested): bool => $nested->within($category))), $values);
         if ([] === $groups && $table->page > 1) {
             throw $this->createNotFoundException();

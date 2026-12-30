@@ -31,7 +31,7 @@ class BroadcastRepository extends ServiceEntityRepository
     public function listing(Table $table): array
     {
         $builder = $this->createQueryBuilder('b');
-        $table->apply($builder);
+        $table->search($builder, 'b.body')->apply($builder);
 
         return $table->paginate($builder->addOrderBy('b.id', \SortDirection::Ascending)->getQuery());
     }

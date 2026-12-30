@@ -31,12 +31,11 @@ final readonly class Categories
             ->from(Category::class, 'c')
             ->leftJoin(Product::class, 'p', 'WITH', 'p.category = c AND p.removed IS NULL')
             ->groupBy('c.id');
-        $table->total(\count($this->all()));
-        $table->apply($builder);
+        $table->search($builder, 'c.name')->apply($builder);
 
         return array_map(
             static fn (array $row): array => ['category' => $row['category'], 'products' => (int) $row['products']],
-            $builder->addOrderBy('c.id')->setMaxResults($table->size)->setFirstResult($table->offset())->getQuery()->getResult(),
+            $table->paginate($builder->addOrderBy('c.id')->getQuery()),
         );
     }
 

@@ -67,10 +67,10 @@ final readonly class TrafficTab implements Tabs
             Column::live('visitors', t('admin.traffic.visitors'), static fn (array $row): int => $row['visits']->visitors),
             Column::live('visits', t('admin.traffic.visits'), static fn (array $row): int => $row['visits']->visits),
             Column::live('views', t('admin.traffic.views'), static fn (array $row): int => $row['visits']->views),
-        ], 'step', null === $report || $report instanceof Report ? t('admin.traffic.empty') : $report->reason, filters: [
+        ], 'step', filters: [
             ...$period->filters((int) ($report instanceof Report ? $report->since : $today)->format('Y'), $now),
             $steps,
-        ], size: \count($rows) + 1, sticky: $sticky, live: true);
+        ], size: \count($rows) + 1, sticky: $sticky, live: true, refusal: null === $report || $report instanceof Report ? null : $report->reason);
 
         return ['template' => '@Admin/admin/_traffic.html.twig', 'context' => ['table' => $table, 'rows' => $table->rows($rows, $lead)]];
     }

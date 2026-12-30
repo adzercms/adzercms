@@ -40,22 +40,23 @@ final readonly class Operations
     }
 
     /**
-     * @param array<string, mixed> $sticky
+     * @param array<string, mixed>       $sticky
+     * @param list<array<string, mixed>> $creation
      *
      * @return array<string, mixed>
      */
-    public function listing(Request $request, string $route, ?User $user, array $sticky, ?Period $period = null, ?LedgerKind $only = null): array
+    public function listing(Request $request, string $route, ?User $user, array $sticky, ?Period $period = null, ?LedgerKind $only = null, array $creation = []): array
     {
         $now = now();
         $period ??= Period::ledger($request, $now);
-        $table = Table::of($request, $route, self::columns(null === $user), 'at', t('balance.empty'), false,
+        $table = Table::of($request, $route, self::columns(null === $user), 'at', false,
             filters: [
-                Filter::search(),
                 ...null === $only ? [Filter::select('kind', t('balance.column.kind'), $this->kinds->labels())->on('kind')] : [],
                 Filter::select('status', t('core.column.status'), [self::DONE => State::Done->label()] + Labels::of([PaymentStatus::Pending, PaymentStatus::Confirmed, PaymentStatus::Rejected, PaymentStatus::Cancelled]))->on('status'),
                 ...$period->filters($this->entries->firstYear($now, $user), $now),
             ],
             sticky: $sticky,
+            creation: $creation,
         );
 
         return [

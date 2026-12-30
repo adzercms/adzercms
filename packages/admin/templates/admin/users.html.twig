@@ -2,10 +2,6 @@
 
 {% block title %}{{ 'admin.menu.users'|trans }}{% endblock %}
 
-{% block actions %}
-    {% if creation %}<button type="button" hx-get="{{ path('admin_user_new') }}" hx-target="#record">{{ 'admin.users.add'|trans }}</button>{% endif %}
-{% endblock %}
-
 {% block page %}
 {% include '@Theme/_tabs.html.twig' with {tabs: [
     {label: t('admin.users.tab', {count: counts.users}), href: path('admin_users'), active: not archive},

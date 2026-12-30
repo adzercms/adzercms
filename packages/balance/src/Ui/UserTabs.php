@@ -42,7 +42,8 @@ final readonly class UserTabs implements Tabs
         return ['template' => '@Balance/admin/_user_balance.html.twig', 'context' => [
             'user' => $user,
             'heading' => t('balance.tab.operations'),
-            'actions' => [['route' => EntryController::FORM, 'params' => ['id' => $user->getId()], 'label' => t('balance.entry.title')]],
-        ] + $this->operations->listing($request, AdminEntry::User->route(), $user, $sticky)];
+        ] + $this->operations->listing($request, AdminEntry::User->route(), $user, $sticky, creation: [
+            ['route' => EntryController::FORM, 'params' => ['id' => $user->getId()], 'label' => t('balance.entry.title')],
+        ])];
     }
 }

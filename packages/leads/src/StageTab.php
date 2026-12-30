@@ -10,8 +10,10 @@ use AdzerCMS\Contracts\Ui\Tabs;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\Order;
 use AdzerCMS\Core\Ui\Table;
+use AdzerCMS\Leads\Entity\Stage;
 use AdzerCMS\Leads\Repository\StageRepository;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Contracts\Translation\TranslatableInterface;
 
 use function Symfony\Component\Translation\t;
 
@@ -43,15 +45,11 @@ final readonly class StageTab implements Tabs
     public function listing(Request $request): array
     {
         $table = Table::of($request, AdminEntry::References->route(), [
-            Column::plain('label', t('leads.stage.title')),
-            Column::plain('group', t('leads.stage.group')),
+            Column::live('label', t('leads.stage.title'), static fn (Stage $row): TranslatableInterface => $row->label()),
+            Column::live('group', t('leads.stage.group'), static fn (Stage $row): TranslatableInterface => $row->getGroup()->label()),
             Column::plain('actions'),
-        ], 'label', t('leads.stage.empty'), sticky: ['tab' => self::KEY], order: Order::of('admin_lead_stages_order', 's.position', 's.id'));
+        ], 'label', sticky: ['tab' => self::KEY], order: Order::of('admin_lead_stages_order'), live: true, creation: [['route' => 'admin_lead_stage_new', 'params' => [], 'label' => t('leads.stage.add')]]);
 
-        return [
-            'table' => $table,
-            'rows' => $table->rows($this->stages->funnel()),
-            'actions' => [['route' => 'admin_lead_stage_new', 'params' => [], 'label' => t('leads.stage.add')]],
-        ];
+        return ['table' => $table, 'rows' => $table->rows($this->stages->funnel())];
     }
 }

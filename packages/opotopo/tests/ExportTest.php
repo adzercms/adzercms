@@ -222,7 +222,7 @@ final class ExportTest extends SchemaTestCase
         self::assertSame(Command::FAILURE, self::command('adzercms:opotopo')->execute([]), 'the run breaks off after the answer about the item');
 
         $this->denied = [];
-        $listed = $this->client->request('GET', self::SETTINGS)->filter('#sources input')->each(static fn (Crawler $field): string => (string) $field->attr('value'));
+        $listed = $this->client->request('GET', self::SETTINGS)->filter('#sources td input')->each(static fn (Crawler $field): string => (string) $field->attr('value'));
         self::assertSame([$this->gitSources['P-1']['deployPublicKey'], $this->gitSources['P-1']['webhookUrl']], $listed);
         $refusals = self::service(GitDigest::class)->lines();
         $page = 'http://localhost'.self::SETTINGS.'#sources';

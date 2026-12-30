@@ -41,11 +41,11 @@ final class InvoiceController extends AbstractController
         $this->open();
         $now = now();
         $period = Period::ledger($request, $now);
-        $context = $this->rows->listing($request, 'cabinet_invoices', $user, $period, $period->filters((int) $now->format('Y') - 1, $now)) + [
-            'actions' => [[] === $this->invoices->payers($user)
+        $context = $this->rows->listing($request, 'cabinet_invoices', $user, $period, $period->filters((int) $now->format('Y') - 1, $now), creation: [
+            [] === $this->invoices->payers($user)
                 ? Organizations::adding(Organizations::MINE)
-                : ['route' => 'cabinet_invoice_form', 'params' => [], 'label' => t('invoices.action.issue')]],
-        ];
+                : ['route' => 'cabinet_invoice_form', 'params' => [], 'label' => t('invoices.action.issue')],
+        ]);
 
         return $this->listed($request, $user, InvoiceRows::TEMPLATE, $context + ['tab' => 'invoices']);
     }

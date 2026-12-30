@@ -529,18 +529,6 @@
         <target>{words} {padded} {kopecks, plural, one {kopeck} other {kopecks}}</target>
       </segment>
     </unit>
-    <unit id="invoices.empty">
-      <segment>
-        <source>invoices.empty</source>
-        <target>No invoices</target>
-      </segment>
-    </unit>
-    <unit id="invoices.empty_acts">
-      <segment>
-        <source>invoices.empty_acts</source>
-        <target>No acts</target>
-      </segment>
-    </unit>
     <unit id="invoices.event.issued">
       <segment>
         <source>invoices.event.issued</source>
@@ -719,12 +707,6 @@
       <segment>
         <source>invoices.inflow_column.purpose</source>
         <target>Purpose</target>
-      </segment>
-    </unit>
-    <unit id="invoices.inflow_empty">
-      <segment>
-        <source>invoices.inflow_empty</source>
-        <target>No inflows</target>
       </segment>
     </unit>
     <unit id="invoices.inflows">

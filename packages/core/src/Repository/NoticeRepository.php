@@ -98,7 +98,10 @@ final class NoticeRepository extends ServiceEntityRepository
     /** @return list<Notice> */
     public function ofUser(int $user, Table $table): array
     {
-        return self::page($this->createQueryBuilder('n')->where('n.user = :user')->setParameter('user', $user), $table);
+        $builder = $this->createQueryBuilder('n')->where('n.user = :user')->setParameter('user', $user);
+        $table->search($builder, 'n.recipient', 'n.body');
+
+        return self::page($builder, $table);
     }
 
     /** @return list<Notice> */

@@ -35,7 +35,7 @@ final class InvitesController extends AbstractController
             Column::of('name', t('referrals.column.name'), 'u.firstName', 'u.id'),
             Column::of('since', t('referrals.column.since'), 'u.createdAt', 'u.id'),
             Column::plain('brought'),
-        ], 'since', t('referrals.empty'), ascending: false);
+        ], 'since', ascending: false);
         $rows = $invites->page($user, $table);
 
         return $this->render($request->headers->has('HX-Request') ? '@Referrals/cabinet/_invited.html.twig' : '@Referrals/cabinet/invites.html.twig', [

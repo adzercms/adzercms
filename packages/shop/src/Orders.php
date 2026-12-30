@@ -161,28 +161,14 @@ final readonly class Orders
             Column::of('payment', t('shop.field.payment'), 'o.payment')->aside(),
             Column::of('arrived', t('shop.column.arrived'), 'o.arrived')->aside(),
             Column::of('status', t('core.column.status'), 'o.status'),
-        ], 'arrived', t('shop.orders.empty'), false, filters: [
+        ], 'arrived', false, filters: [
             ...$tabs,
-            Filter::search(),
+
             Filter::select('payment', t('shop.field.payment'), $payments)->on('o.payment'),
             ...$period->filters((int) ($first ?? $now)->format('Y'), $now),
         ], sticky: $sticky);
 
         $period->narrow($builder->select('o')->from(Order::class, 'o'), 'o.arrived');
-        $term = trim($table->term());
-        if ('' !== $term) {
-            $match = Filter::matching($builder, $term, ['o.name', 'o.email']);
-            $phone = Filter::phone($builder, $term, 'o.phone');
-            if (null !== $phone) {
-                $match->add($phone);
-            }
-            $number = Filter::number($term);
-            if (null !== $number) {
-                $match->add('o.id = :number');
-                $builder->setParameter('number', $number);
-            }
-            $builder->andWhere($match);
-        }
 
         return self::found($table, $builder);
     }
@@ -218,7 +204,7 @@ final readonly class Orders
             Column::of('payment', t('shop.field.payment'), 'o.payment')->aside(),
             Column::of('arrived', t('shop.column.arrived'), 'o.arrived')->aside(),
             Column::of('status', t('core.column.status'), 'o.status'),
-        ], 'arrived', t('shop.orders.empty'), false);
+        ], 'arrived', false);
 
         return self::found($table, $this->em->createQueryBuilder()
             ->select('o')
@@ -322,6 +308,20 @@ final readonly class Orders
     /** @return array{table: Table, rows: list<Order>} */
     private static function found(Table $table, QueryBuilder $orders): array
     {
+        $term = trim($table->term());
+        if ('' !== $term) {
+            $match = Filter::matching($orders, $term, ['o.name', 'o.email']);
+            $phone = Filter::phone($orders, $term, 'o.phone');
+            if (null !== $phone) {
+                $match->add($phone);
+            }
+            $number = Filter::number($term);
+            if (null !== $number) {
+                $match->add('o.id = :number');
+                $orders->setParameter('number', $number);
+            }
+            $orders->andWhere($match);
+        }
         $table->apply($orders);
         $orders->addOrderBy('o.id', \SortDirection::Descending);
 

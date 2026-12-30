@@ -91,12 +91,6 @@
         <target>Overdue leads: {count}</target>
       </segment>
     </unit>
-    <unit id="leads.empty">
-      <segment>
-        <source>leads.empty</source>
-        <target>No leads</target>
-      </segment>
-    </unit>
     <unit id="leads.event.lead_paid">
       <segment>
         <source>leads.event.lead_paid</source>
@@ -647,12 +641,6 @@
       <segment>
         <source>leads.stage.confirm_drop</source>
         <target>Remove the stage {label}?</target>
-      </segment>
-    </unit>
-    <unit id="leads.stage.empty">
-      <segment>
-        <source>leads.stage.empty</source>
-        <target>No stages</target>
       </segment>
     </unit>
     <unit id="leads.stage.group">

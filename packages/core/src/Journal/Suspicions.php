@@ -6,7 +6,6 @@ namespace AdzerCMS\Core\Journal;
 
 use AdzerCMS\Core\Account\LoginNames;
 use AdzerCMS\Core\Ui\Column;
-use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Core\Ui\Table;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\Request;
@@ -53,7 +52,7 @@ final readonly class Suspicions
             Column::live('user', t('core.journal.column.user'), static fn (Suspicion $row): string => $names[(int) $row->user?->getId()] ?? ''),
             Column::live('record', t('core.journal.column.record'), static fn (Suspicion $row): string => Column::scalar($row->record))->aside(),
             Column::live('number', t('core.journal.column.number'), static fn (Suspicion $row): int => $row->number),
-        ], 'day', t('core.journal.unsuspicious'), false, filters: [Filter::search()], live: true);
+        ], 'day', false, live: true);
 
         return ['table' => $table, 'rows' => $table->rows($suspicions)];
     }

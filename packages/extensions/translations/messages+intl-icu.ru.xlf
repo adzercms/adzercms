@@ -73,12 +73,6 @@
         <target>Убрать {name} из каталога?</target>
       </segment>
     </unit>
-    <unit id="extensions.empty">
-      <segment>
-        <source>extensions.empty</source>
-        <target>Расширений пока нет</target>
-      </segment>
-    </unit>
     <unit id="extensions.event.decision">
       <segment>
         <source>extensions.event.decision</source>
@@ -173,12 +167,6 @@
       <segment>
         <source>extensions.menu</source>
         <target>Каталог расширений</target>
-      </segment>
-    </unit>
-    <unit id="extensions.mine.empty">
-      <segment>
-        <source>extensions.mine.empty</source>
-        <target>Записей пока нет</target>
       </segment>
     </unit>
     <unit id="extensions.mine.entries">

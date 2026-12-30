@@ -31,12 +31,6 @@
         <target>Earned</target>
       </segment>
     </unit>
-    <unit id="referrals.empty">
-      <segment>
-        <source>referrals.empty</source>
-        <target>Nobody has signed up by your link yet</target>
-      </segment>
-    </unit>
     <unit id="referrals.invited">
       <segment>
         <source>referrals.invited</source>

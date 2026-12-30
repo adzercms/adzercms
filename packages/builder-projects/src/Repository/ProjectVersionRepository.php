@@ -8,7 +8,6 @@ use AdzerCMS\BuilderProjects\Entity\Project;
 use AdzerCMS\BuilderProjects\Entity\ProjectVersion;
 use AdzerCMS\BuilderProjects\ProjectAccess;
 use AdzerCMS\Core\Moderation\Decision;
-use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Core\Ui\Table;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
@@ -27,9 +26,7 @@ class ProjectVersionRepository extends ServiceEntityRepository
     {
         $builder = $this->createQueryBuilder('v')->join('v.project', 'p')->join('p.owner', 'u')->addSelect('p', 'u')
             ->addSelect(\sprintf("CASE WHEN v.decision = '%s' THEN 0 ELSE 1 END AS HIDDEN waiting", Decision::Pending->value))->orderBy('waiting');
-        if ('' !== $table->term()) {
-            $builder->andWhere(Filter::matching($builder, $table->term(), ['v.name']));
-        }
+        $table->search($builder, 'v.name');
         $table->apply($builder);
 
         return $table->paginate($builder->addOrderBy('v.id')->getQuery());

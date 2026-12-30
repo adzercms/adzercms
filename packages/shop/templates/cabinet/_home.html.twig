@@ -26,7 +26,7 @@
             {% endfor %}
         </div>
     {% else %}
-        <p class="empty-state">{{ 'shop.orders.none'|trans }}</p>
+        {% include '@Theme/_empty.html.twig' only %}
         {% include '@Shop/_browse.html.twig' only %}
     {% endif %}
 </section>

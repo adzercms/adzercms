@@ -61,8 +61,7 @@ final class BankController extends AbstractController
             Column::of('payer', t('invoices.inflow_column.payer'), 'f.payerName')->aside(),
             Column::of('purpose', t('invoices.inflow_column.purpose'), 'f.purpose')->aside(),
             Column::of(self::INFLOW_STATE, t('core.column.status'), 'f.state'),
-        ], 'day', t('invoices.inflow_empty'), false, filters: [
-            Filter::search(),
+        ], 'day', false, filters: [
             Filter::cases(self::INFLOW_STATE, t('core.column.status'), InflowState::cases())->on('f.state'),
         ]);
 

@@ -73,12 +73,6 @@
         <target>User</target>
       </segment>
     </unit>
-    <unit id="balance.empty">
-      <segment>
-        <source>balance.empty</source>
-        <target>No operations</target>
-      </segment>
-    </unit>
     <unit id="balance.entry.amount_hint">
       <segment>
         <source>balance.entry.amount_hint</source>

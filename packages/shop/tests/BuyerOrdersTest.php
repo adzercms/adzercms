@@ -69,7 +69,7 @@ final class BuyerOrdersTest extends ShopTestCase
 
         $this->client->loginUser($newcomer);
         $home = $this->arrive('/cabinet')->filter(self::HOME);
-        self::assertStringContainsString(self::phrase('shop.orders.none'), $home->text());
+        self::assertStringContainsString(self::phrase('theme.empty'), $home->text());
         self::assertSame(['/shop'], $home->filter('a')->extract(['href']));
 
         $this->client->loginUser($this->reread($buyer));

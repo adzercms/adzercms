@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace AdzerCMS\Core\Tests\Ui\Fixture;
 
 use AdzerCMS\Core\Ui\Column;
-use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Core\Ui\Order;
 use AdzerCMS\Core\Ui\Table;
 use Symfony\Component\HttpFoundation\Request;
@@ -30,6 +29,7 @@ final class ListController
         TWIG;
 
     public const CREATE = '/fixture/list/new';
+    public const REFUSAL = 'core.form.stale';
 
     private const HEADED = <<<'TWIG'
         {% embed '@Theme/_table.html.twig' %}
@@ -40,7 +40,7 @@ final class ListController
     #[Route('/fixture/list', name: 'fixture_list', methods: ['GET'])]
     public function list(Request $request, Environment $twig): Response
     {
-        $table = Table::of($request, 'fixture_list', [Column::of('name', t('core.menu.record'), 'name')], 'name', t('core.menu.record'), filters: [Filter::search()], order: Order::of('fixture_list_order', 'position'));
+        $table = Table::of($request, 'fixture_list', [Column::of('name', t('core.menu.record'), 'name')], 'name', order: Order::of('fixture_list_order', 'position'));
 
         return new Response($twig->createTemplate(self::PAGE)->render(['table' => $table, 'rows' => self::ROWS]));
     }
@@ -70,12 +70,13 @@ final class ListController
     /** @param array<string, mixed> $context */
     private function creating(Request $request, Environment $twig, string $route, string $template, array $context): Response
     {
-        $table = Table::of($request, $route, [Column::of('name', t('core.menu.record'), 'name')], 'name', t('core.menu.record'), filters: [Filter::search()]);
+        $table = Table::of($request, $route, [Column::of('name', t('core.menu.record'), 'name')], 'name',
+            creation: [['href' => self::CREATE, 'label' => 'core.menu.record']],
+            refusal: $request->query->has('refused') ? t(self::REFUSAL) : null);
 
         return new Response($twig->createTemplate($template)->render($context + [
             'table' => $table,
-            'rows' => $request->query->has('none') ? [] : self::ROWS,
-            'actions' => [['href' => self::CREATE, 'label' => 'core.menu.record']],
+            'rows' => $request->query->count() > 0 ? [] : self::ROWS,
         ]));
     }
 

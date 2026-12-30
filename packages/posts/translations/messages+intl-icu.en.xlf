@@ -61,12 +61,6 @@
         <target>The publication is removed</target>
       </segment>
     </unit>
-    <unit id="posts.empty">
-      <segment>
-        <source>posts.empty</source>
-        <target>No publications yet</target>
-      </segment>
-    </unit>
     <unit id="posts.interrupted">
       <segment>
         <source>posts.interrupted</source>

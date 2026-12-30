@@ -34,6 +34,6 @@ final class OrganizationController extends AbstractController
             'cabinet_organizations',
             Organizations::MINE,
             $user,
-        ) + ['actions' => [Organizations::adding(Organizations::MINE)]]);
+        ));
     }
 }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace AdzerCMS\Extensions\Repository;
 
 use AdzerCMS\Contracts\Module\Category;
-use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Core\Ui\Table;
 use AdzerCMS\Extensions\Entity\Extension;
 use AdzerCMS\Extensions\Entity\ExtensionAuthor;
@@ -28,9 +27,7 @@ class ExtensionRepository extends ServiceEntityRepository
     {
         $builder = $this->createQueryBuilder('e')->leftJoin('e.author', 'a')->leftJoin('a.user', 'u')->addSelect('a', 'u');
 
-        if ('' !== $table->term()) {
-            $builder->andWhere(Filter::matching($builder, $table->term(), ['e.name']));
-        }
+        $table->search($builder, 'e.name');
         $table->apply($builder);
 
         return $table->paginate($builder->getQuery());
@@ -46,7 +43,7 @@ class ExtensionRepository extends ServiceEntityRepository
     public function authored(ExtensionAuthor $author, Table $table): array
     {
         $builder = $this->createQueryBuilder('e')->andWhere('e.author = :author')->setParameter('author', $author);
-        $table->apply($builder);
+        $table->search($builder, 'e.name')->apply($builder);
 
         return $table->paginate($builder->addOrderBy('e.id')->getQuery());
     }

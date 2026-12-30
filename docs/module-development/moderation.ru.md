@@ -209,7 +209,7 @@ class ReviewRepository extends ServiceEntityRepository
     public function listing(Table $table): array
     {
         $builder = $this->createQueryBuilder('r')->join('r.author', 'u')->addSelect('u');
-        $table->apply($builder);
+        $table->search($builder, 'r.text')->apply($builder);
 
         return $table->paginate($builder->addOrderBy('r.id', 'DESC')->getQuery());
     }
@@ -402,7 +402,7 @@ final class ReviewController extends AbstractController
             Column::of('author', t('hours.review.author'), 'r.author'),
             Column::of('decision', t('hours.review.state'), 'r.decision'),
             Column::plain('actions'),
-        ], 'decision', t('hours.review.empty'), filters: [
+        ], 'decision', filters: [
             Filter::cases('decision', t('hours.review.state'), Decision::cases())->on('r.decision'),
         ]);
 
@@ -609,7 +609,6 @@ public function page(HoursSettings $settings, ShortDayRepository $days, ReviewRe
 | `hours.review.state` | Состояние |
 | `hours.review.send` | Отправить |
 | `hours.review.open` | Открыть |
-| `hours.review.empty` | Отзывов нет |
 | `hours.review.sent` | Спасибо! Отзыв появится на сайте после проверки |
 | `hours.review.unfilled` | Напишите отзыв, до {length} знаков |
 | `hours.review.decided` | Ваш отзыв: {decision} |

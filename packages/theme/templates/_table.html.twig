@@ -1,12 +1,12 @@
 {% import '@Theme/_icons.html.twig' as icon %}
 {% set headed = heading|default(null) is not null %}
-{% set added = actions|default([]) and (headed or tabbed|default(false)) %}
+{% set buttons = headed or tabbed|default(false) ? table.creation|merge(actions|default([])) : [] %}
 <div id="{{ table.id }}" {% if headed %}class="section" {% endif %}{% if live|default(false) %}data-live {% endif %}hx-target="#{{ table.id }}" hx-swap="outerHTML">
-    {% if headed or added %}
+    {% if headed or buttons %}
         <div class="section-head">
             {% if headed %}<h3>{{ heading|trans }}</h3>{% endif %}
-            {% if added %}
-                <div class="card-actions">{% include '@Theme/_actions.html.twig' %}</div>
+            {% if buttons %}
+                <div class="card-actions">{% include '@Theme/_actions.html.twig' with {actions: buttons} only %}</div>
             {% endif %}
         </div>
     {% endif %}
@@ -17,7 +17,7 @@
 
     <div id="{{ table.id }}-data">
         {% if rows is empty %}
-            <p class="empty-state">{{ table.empty|trans }}</p>
+            {% include '@Theme/_empty.html.twig' with {refusal: table.refusal, actions: table.creation} only %}
         {% else %}
             {% block items %}
             {% if table.manual %}

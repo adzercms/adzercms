@@ -81,7 +81,7 @@ final class InvoiceWebTest extends SchemaTestCase
 
         $organizations = $this->client->request('GET', '/organizations');
         self::assertResponseIsSuccessful();
-        self::assertSame(self::phrase('organizations.empty'), trim($organizations->filter('.empty-state')->text()));
+        self::assertSame(self::phrase('theme.empty'), trim($organizations->filter('.empty-state p')->text()));
         self::assertCount(1, $organizations->filter('.card-head [hx-get="/organizations/mine/new"]'));
     }
 

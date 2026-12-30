@@ -170,10 +170,10 @@ final class KnowledgeController extends AbstractController
     private function listing(Request $request): array
     {
         $table = Table::of($request, self::LIST, [
-            Column::plain(KnowledgeForm::TITLE, t('support.knowledge.field.title')),
-            Column::plain(KnowledgeForm::SLUG, t('support.knowledge.field.slug')),
-            Column::plain('articles', t('support.knowledge.column.articles')),
-        ], KnowledgeForm::TITLE, t('support.knowledge.category.empty'), order: Order::of(self::ORDER, 'c.position', 'c.id'));
+            Column::live(KnowledgeForm::TITLE, t('support.knowledge.field.title'), static fn (array $row): string => $row['title']),
+            Column::live(KnowledgeForm::SLUG, t('support.knowledge.field.slug'), static fn (array $row): string => $row['slug']),
+            Column::live('articles', t('support.knowledge.column.articles'), static fn (array $row): int => $row['articles']),
+        ], KnowledgeForm::TITLE, order: Order::of(self::ORDER), live: true, creation: [['route' => 'admin_help_category_new', 'params' => [], 'label' => t('support.knowledge.category.add')]]);
         $counts = $this->articles->counts();
 
         return ['table' => $table, 'rows' => $table->rows(array_map(static fn (HelpCategory $category): array => [
@@ -188,16 +188,15 @@ final class KnowledgeController extends AbstractController
     private function articleListing(HelpCategory $category, Request $request): array
     {
         $table = Table::of($request, self::CATEGORY, [
-            Column::plain(KnowledgeForm::TITLE, t('support.knowledge.field.title')),
-            Column::plain(KnowledgeForm::SLUG, t('support.knowledge.field.slug')),
-            Column::plain(KnowledgeForm::PUBLISHED, t('support.knowledge.field.published')),
-        ], KnowledgeForm::TITLE, t('support.knowledge.article.empty'), sticky: ['id' => $category->getId()], id: 'articles', order: Order::of(self::ARTICLES_ORDER, 'a.position', 'a.id'));
+            Column::live(KnowledgeForm::TITLE, t('support.knowledge.field.title'), static fn (HelpArticle $row): string => $row->getTitle()),
+            Column::live(KnowledgeForm::SLUG, t('support.knowledge.field.slug'), static fn (HelpArticle $row): string => $row->getSlug()),
+            Column::live(KnowledgeForm::PUBLISHED, t('support.knowledge.field.published'), static fn (HelpArticle $row): bool => $row->isPublished()),
+        ], KnowledgeForm::TITLE, sticky: ['id' => $category->getId()], id: 'articles', order: Order::of(self::ARTICLES_ORDER), live: true, creation: [['route' => self::ARTICLE_NEW, 'params' => ['id' => $category->getId()], 'label' => t('support.knowledge.article.add')]]);
 
         return [
             'table' => $table,
             'rows' => $table->rows($this->articles->of($category)),
             'heading' => t('support.knowledge.articles'),
-            'actions' => [['route' => self::ARTICLE_NEW, 'params' => ['id' => $category->getId()], 'label' => t('support.knowledge.article.add')]],
         ];
     }
 

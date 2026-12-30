@@ -89,8 +89,7 @@ final class ModuleController extends AbstractController
             Column::live('repository', t('admin.modules.repository'), static fn (array $row): string => $row['repository'])->aside(),
             Column::live('state', t('core.column.status'), static fn (array $row): TranslatableInterface => $row['state']->label()),
             Column::plain('actions'),
-        ], '', t('admin.modules.empty'), filters: [
-            Filter::search(),
+        ], '', filters: [
             Filter::cases(self::STATUS, t('core.column.status'), ModuleScope::cases()),
             Filter::cases(self::CATEGORY, t('admin.modules.category'), Category::cases()),
         ], sticky: ['tab' => $type?->value], live: true);
@@ -113,7 +112,7 @@ final class ModuleController extends AbstractController
             Column::of('filed', t('admin.operations.filed'), 'o.id'),
             Column::of('finished', t('admin.operations.finished'), 'o.finished')->aside(),
             Column::of('state', t('core.column.status'), 'o.state'),
-        ], 'filed', t('admin.operations.empty'), ascending: false, filters: [
+        ], 'filed', ascending: false, filters: [
             Filter::cases('action', t('admin.operations.action'), ModuleAction::cases())->on('o.action'),
             Filter::cases('state', t('core.column.status'), OperationState::cases())->on('o.state'),
         ], sticky: ['tab' => self::OPERATIONS], id: self::OPERATIONS);

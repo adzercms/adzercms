@@ -73,7 +73,7 @@ final readonly class TranslationsTab implements Tabs
         $table = Table::of($request, AdminEntry::References->route(), [
             Column::live('text', t('admin.translations.text'), static fn (array $row): string => $row['text']),
             Column::live('places', t('admin.translations.places'), static fn (array $row): string => implode(', ', array_column($row['places'], 'label'))),
-        ], self::ORDER, t('admin.translations.empty'), filters: [Filter::search(), $language], sticky: $sticky, live: true);
+        ], self::ORDER, filters: [$language], sticky: $sticky, live: true);
 
         $locale = $language->pick($table->value(self::LANGUAGE));
         $stored = $this->texts->stored($locale);

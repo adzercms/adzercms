@@ -30,8 +30,6 @@ final class OrganizationController extends AbstractController
     #[Route('/organizations/operator', name: 'admin_organizations_operator', methods: ['GET'])]
     public function operator(Request $request): Response
     {
-        return $this->render('@Organizations/admin/operator.html.twig', $this->rows->listing($request, 'admin_organizations_operator', Organizations::OPERATOR) + [
-            'actions' => [Organizations::adding(Organizations::OPERATOR)],
-        ]);
+        return $this->render('@Organizations/admin/operator.html.twig', $this->rows->listing($request, 'admin_organizations_operator', Organizations::OPERATOR));
     }
 }

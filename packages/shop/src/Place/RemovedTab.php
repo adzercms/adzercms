@@ -46,8 +46,7 @@ final readonly class RemovedTab implements Tabs
             Column::of('price', t('shop.column.price'), 'p.lowest')->aside(),
             Column::of('removed', t('shop.column.removed'), 'p.removed'),
             Column::plain('actions'),
-        ], 'removed', t('shop.product.empty'), ascending: false, filters: [
-            Filter::search(),
+        ], 'removed', ascending: false, filters: [
             Filter::select(Products::CATEGORY, t('shop.filter.category'), $this->categories->titles()),
         ], sticky: $sticky);
 

@@ -41,7 +41,6 @@ final readonly class SentMessages
         $now = now();
         $period = Period::ledger($request, $now);
         $table = self::table($request, $route, Column::of('user', t('mailing.column.user'), 'n.user'), [
-            Filter::search(),
             Filter::select('event', t('mailing.column.event'), $events)->on('n.event'),
             ...$period->filters($this->notices->firstYear($channel, $now), $now),
         ], $sticky);
@@ -80,7 +79,7 @@ final readonly class SentMessages
             Column::of('recipient', t('mailing.column.recipient'), 'n.recipient')->aside(),
             Column::of('body', t('mailing.column.body'), 'n.body')->aside(),
             Column::of('status', t('core.column.status'), 'n.status'),
-        ], 'at', t('mailing.empty'), false,
+        ], 'at', false,
             filters: [...$filters, Filter::cases('status', t('core.column.status'), Status::cases())->on('n.status')],
             sticky: $sticky,
         );

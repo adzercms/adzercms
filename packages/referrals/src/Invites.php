@@ -61,7 +61,7 @@ final readonly class Invites
     {
         $invited = $this->invited($inviter);
 
-        return $table->apply($invited)->paginate($invited->getQuery());
+        return $table->search($invited, 'u.firstName', 'u.lastName')->apply($invited)->paginate($invited->getQuery());
     }
 
     private function code(User $user): string

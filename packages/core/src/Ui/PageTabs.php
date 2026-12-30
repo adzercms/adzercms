@@ -50,7 +50,7 @@ final readonly class PageTabs
      * @return array{
      *     tabs: array<string, array{tab: Tab, owner: Tabs}>,
      *     tab: string,
-     *     fragment: array{template: string, context: array<string, mixed>, actions?: list<array<string, mixed>>},
+     *     fragment: array{template: string, context: array<string, mixed>, actions: list<array<string, mixed>>},
      * }|null
      */
     public function opened(string $page, ?int $subject, Request $request): ?array
@@ -63,14 +63,21 @@ final readonly class PageTabs
         return null === $fragment ? null : ['tabs' => $tabs, 'tab' => $tab, 'fragment' => $fragment];
     }
 
+    // ACMS-UI-0263
     /**
      * @param array<string, array{tab: Tab, owner: Tabs}> $tabs
      * @param array<string, mixed>                        $sticky
      *
-     * @return array{template: string, context: array<string, mixed>, actions?: list<array<string, mixed>>}|null
+     * @return array{template: string, context: array<string, mixed>, actions: list<array<string, mixed>>}|null
      */
     public function render(array $tabs, string $key, ?int $subject, Request $request, array $sticky): ?array
     {
-        return isset($tabs[$key]) ? $tabs[$key]['owner']->tab($key, $subject, $request, $sticky) : null;
+        if (!isset($tabs[$key])) {
+            return null;
+        }
+        $fragment = $tabs[$key]['owner']->tab($key, $subject, $request, $sticky);
+        $table = $fragment['context']['table'] ?? null;
+
+        return ['actions' => [...$table instanceof Table ? $table->creation : [], ...$fragment['actions'] ?? []]] + $fragment;
     }
 }

@@ -209,7 +209,7 @@ class ReviewRepository extends ServiceEntityRepository
     public function listing(Table $table): array
     {
         $builder = $this->createQueryBuilder('r')->join('r.author', 'u')->addSelect('u');
-        $table->apply($builder);
+        $table->search($builder, 'r.text')->apply($builder);
 
         return $table->paginate($builder->addOrderBy('r.id', 'DESC')->getQuery());
     }
@@ -402,7 +402,7 @@ final class ReviewController extends AbstractController
             Column::of('author', t('hours.review.author'), 'r.author'),
             Column::of('decision', t('hours.review.state'), 'r.decision'),
             Column::plain('actions'),
-        ], 'decision', t('hours.review.empty'), filters: [
+        ], 'decision', filters: [
             Filter::cases('decision', t('hours.review.state'), Decision::cases())->on('r.decision'),
         ]);
 
@@ -609,7 +609,6 @@ The texts:
 | `hours.review.state` | State |
 | `hours.review.send` | Send |
 | `hours.review.open` | Open |
-| `hours.review.empty` | There are no reviews |
 | `hours.review.sent` | Thank you! The review will appear on the site after a check |
 | `hours.review.unfilled` | Write the review, up to {length} characters |
 | `hours.review.decided` | Your review: {decision} |

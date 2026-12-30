@@ -74,13 +74,13 @@ final class SupportController extends AbstractController
             Column::of('department', t('support.column.department'), 't.department')->aside(),
             Column::of('at', t('support.column.at'), 't.lastMessageAt')->aside(),
             Column::of('status', t('core.column.status'), 't.status'),
-        ])), 'at', t('support.empty'), false,
+        ])), 'at', false,
             filters: array_filter([
-                Filter::search(),
                 Filter::select('department', t('support.column.department'), array_combine($departments, $departments))->on('t.department'),
                 $archive ? null : Filter::cases('status', t('core.column.status'), TicketStatus::active())->on('t.status'),
             ]),
             sticky: $archive ? ['tab' => 'archive'] : [],
+            creation: [['href' => $this->generateUrl('support_ticket_new'), 'label' => t('support.ticket.new')]],
         );
 
         $context = [

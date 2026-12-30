@@ -14,6 +14,7 @@ use AdzerCMS\Pages\Entity\Page;
 use AdzerCMS\Pages\Entity\PageBlock;
 use AdzerCMS\Pages\Repository\PageBlockRepository;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Contracts\Translation\TranslatableInterface;
 
 use function Symfony\Component\Translation\t;
 
@@ -33,10 +34,10 @@ final readonly class BlockRows
     public function listing(Page $page, Request $request): array
     {
         $table = Table::of($request, SiteController::PAGE, [
-            Column::plain(BlockForm::TYPE, t('pages.column.type')),
-            Column::plain('summary', t('pages.column.summary')),
+            Column::live(BlockForm::TYPE, t('pages.column.type'), static fn (array $row): string|TranslatableInterface => $row['type']?->label() ?? $row['block']->getType()),
+            Column::live('summary', t('pages.column.summary'), static fn (array $row): string => $row['summary']),
             Column::plain('actions'),
-        ], BlockForm::TYPE, t('pages.block.empty'), sticky: ['id' => $page->getId()], id: self::ID, order: Order::of(BlockController::ORDER, 'b.position', 'b.id'));
+        ], BlockForm::TYPE, sticky: ['id' => $page->getId()], id: self::ID, order: Order::of(BlockController::ORDER), live: true, creation: [['route' => BlockController::NEW, 'params' => ['id' => $page->getId()], 'label' => t('pages.block.add')]]);
 
         $rows = array_map(function (PageBlock $block): array {
             $type = $this->types->find($block->getType());
@@ -49,7 +50,6 @@ final readonly class BlockRows
             'rows' => $table->rows($rows),
             'unavailable' => Badge::idle(t('pages.block.unavailable')),
             'heading' => t('pages.blocks'),
-            'actions' => [['route' => BlockController::NEW, 'params' => ['id' => $page->getId()], 'label' => t('pages.block.add')]],
         ];
     }
 }

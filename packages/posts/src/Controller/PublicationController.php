@@ -41,10 +41,9 @@ final class PublicationController extends AbstractController
             Column::of('channel', t('posts.column.channel'), 'p.channel')->aside(),
             Column::of('state', t('core.column.status'), 'p.state'),
             Column::plain('actions'),
-        ], 'at', t([] === $channels ? 'posts.unconnected' : 'posts.empty'), false, filters: [
-            Filter::search(),
+        ], 'at', false, filters: [
             Filter::cases('state', t('core.column.status'), PublicationState::cases())->on('p.state'),
-        ]);
+        ], refusal: [] === $channels ? t('posts.unconnected') : null);
         $context = ['table' => $table, 'rows' => $this->repository->listing($table), 'channels' => $channels];
 
         if ($request->headers->has('HX-Request')) {

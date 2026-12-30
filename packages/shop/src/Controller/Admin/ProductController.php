@@ -69,11 +69,10 @@ final class ProductController extends AbstractController
             Column::of('category', t('shop.column.category'), 'c.name')->aside(),
             Column::of('price', t('shop.column.price'), 'p.lowest'),
             Column::plain('actions'),
-        ], 'name', t('shop.product.empty'), order: Order::of('admin_shop_products_order', 'c.position', 'c.id', 'p.position'), filters: [
-            Filter::search(),
+        ], 'name', order: Order::of('admin_shop_products_order', 'c.position', 'c.id', 'p.position'), filters: [
             Filter::select(Products::CATEGORY, t('shop.filter.category'), $this->categories->titles()),
             Filter::select(Products::STATE, t('shop.filter.state'), [Products::ACTIVE => t('shop.filter.active'), Products::INACTIVE => t('shop.filter.inactive')]),
-        ]);
+        ], creation: [['route' => 'admin_shop_product_new', 'params' => [], 'label' => t('shop.product.add')]]);
 
         return $this->render($request->headers->has('HX-Request') ? '@Shop/admin/_products.html.twig' : '@Shop/admin/products.html.twig', ['table' => $table, 'rows' => $this->products->listing($table)]);
     }

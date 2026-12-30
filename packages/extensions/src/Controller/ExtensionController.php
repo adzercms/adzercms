@@ -141,13 +141,13 @@ final class ExtensionController extends AbstractController
             Column::plain('author', t('extensions.column.author'))->aside(),
             Column::plain('state', t('core.column.status')),
             Column::plain('actions'),
-        ], 'name', t('extensions.empty'),
+        ], 'name',
             filters: [
-                Filter::search(),
                 Filter::cases('type', t('extensions.filter.type'), ExtensionType::cases())->on('e.type'),
                 Filter::cases('state', t('core.column.status'), ExtensionState::cases())->on('e.state'),
             ],
             order: Order::of('admin_extensions_order', 'e.decision', 'e.position', 'e.id'),
+            creation: [['route' => 'admin_extension_new', 'params' => [], 'label' => t('extensions.add')]],
         );
 
         return ['table' => $table, 'rows' => $this->extensions->page($table)];

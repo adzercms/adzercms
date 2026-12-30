@@ -80,7 +80,7 @@ final class SettingsController extends AbstractController
                 'menu' => $this->pages->menu(null, $key, $page),
                 'label' => $tabs[$page]['tab']->label,
                 'fragment' => $fragment,
-                'actions' => $fragment['actions'] ?? [],
+                'actions' => $fragment['actions'],
             ]);
     }
 

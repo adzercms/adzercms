@@ -79,16 +79,14 @@ final class UserController extends AbstractController
     public function index(Request $request): Response
     {
         $archive = 'archive' === $request->query->get('tab');
-        $context = $this->rows->listing($request, 'admin_users', $archive, $archive ? ['tab' => 'archive'] : []);
+        $offered = $this->here() || [] !== ($this->places?->places() ?? []);
+        $context = $this->rows->listing($request, 'admin_users', $archive, $archive ? ['tab' => 'archive'] : [], creation: $offered ? [['route' => 'admin_user_new', 'params' => [], 'label' => t('admin.users.add')]] : []);
 
         if ($request->headers->has('HX-Request')) {
             return $this->render(UserRows::TEMPLATE, $context);
         }
 
-        return $this->render('@Admin/admin/users.html.twig', $context + [
-            'counts' => $this->users->counts(),
-            'creation' => $this->here() || [] !== ($this->places?->places() ?? []),
-        ]);
+        return $this->render('@Admin/admin/users.html.twig', $context + ['counts' => $this->users->counts()]);
     }
 
     #[Route('/new', name: 'admin_user_new', methods: ['GET', 'POST'])]

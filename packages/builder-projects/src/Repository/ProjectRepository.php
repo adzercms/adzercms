@@ -30,7 +30,7 @@ class ProjectRepository extends ServiceEntityRepository
     {
         $builder = $this->createQueryBuilder('p')->andWhere('p.owner = :owner')->setParameter('owner', $owner)
             ->addSelect(\sprintf('(SELECT w.decision FROM %1$s w WHERE w.project = p AND w.id = (SELECT MAX(x.id) FROM %1$s x WHERE x.project = p)) AS HIDDEN %2$s', ProjectVersion::class, self::DECISION));
-        $table->apply($builder);
+        $table->search($builder, 'p.name')->apply($builder);
 
         return $table->paginate($builder->addOrderBy('p.id')->getQuery());
     }

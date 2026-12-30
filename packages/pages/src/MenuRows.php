@@ -34,11 +34,11 @@ final readonly class MenuRows
         $placed = $this->zones->within($zone, fn (): array => $this->menu->placed($this->nav->sections()));
         $own = null !== ($placed[0]['entry'] ?? null);
         $table = Table::of($request, MenuController::LIST, [
-            Column::plain(MenuForm::LABEL, t('pages.menu.label')),
-            Column::plain(MenuForm::ADDRESS, t('pages.menu.address')),
-            Column::plain('shown', t('pages.menu.shown')),
+            Column::live(MenuForm::LABEL, t('pages.menu.label'), static fn (array $row): string => $row['label']),
+            Column::live(MenuForm::ADDRESS, t('pages.menu.address'), static fn (array $row): string => $row['address']),
+            Column::live('shown', t('pages.menu.shown'), static fn (array $row): bool => $row['shown']),
             Column::plain('actions'),
-        ], MenuForm::LABEL, t('pages.menu.empty'), sticky: [ZoneTabs::PARAMETER => $zone], order: Order::of(MenuController::ORDER, 'm.position', 'm.id'));
+        ], MenuForm::LABEL, sticky: [ZoneTabs::PARAMETER => $zone], order: Order::of(MenuController::ORDER), live: true, creation: [['route' => 'admin_pages_menu_new', 'params' => [ZoneTabs::PARAMETER => $zone], 'label' => t('pages.menu.add')]]);
 
         $rows = array_map(function (array $item): array {
             ['entry' => $entry, 'links' => $links] = $item;

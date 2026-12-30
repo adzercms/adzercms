@@ -55,12 +55,6 @@
         <target>Пользователь</target>
       </segment>
     </unit>
-    <unit id="mailing.empty">
-      <segment>
-        <source>mailing.empty</source>
-        <target>Нет уведомлений</target>
-      </segment>
-    </unit>
     <unit id="mailing.event.broadcast">
       <segment>
         <source>mailing.event.broadcast</source>

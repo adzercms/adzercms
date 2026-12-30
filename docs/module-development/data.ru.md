@@ -303,7 +303,6 @@ declare(strict_types=1);
 namespace Acme\Hours\Repository;
 
 use Acme\Hours\Entity\ShortDay;
-use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Core\Ui\Table;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
@@ -323,10 +322,7 @@ class ShortDayRepository extends ServiceEntityRepository
     public function listing(Table $table): array
     {
         $builder = $this->createQueryBuilder('d');
-        if ('' !== $table->term()) {
-            $builder->andWhere(Filter::matching($builder, $table->term(), ['d.hours']));
-        }
-        $table->apply($builder);
+        $table->search($builder, 'd.hours')->apply($builder);
 
         return $table->paginate($builder->addOrderBy('d.id')->getQuery());
     }
@@ -355,8 +351,8 @@ class ShortDayRepository extends ServiceEntityRepository
 }
 ```
 
-- `listing()` возвращает одну страницу списка для админки. `Table` знает, что выбрал администратор: `term()` возвращает текст из поиска, `apply()` добавляет к запросу порядок и отборы, `paginate()` загружает записи открытой страницы
-- `Filter::matching()` ищет текст в перечисленных колонках и не различает большие и маленькие буквы
+- `listing()` возвращает одну страницу списка для админки. `Table` знает, что выбрал администратор: `search()` ищет набранный текст в перечисленных полях и не различает большие и маленькие буквы, `apply()` добавляет к запросу порядок и отборы, `paginate()` загружает записи открытой страницы
+- Поиск есть у каждого списка. Если запрос не учёл набранный текст, `paginate()` бросит исключение. Для своего условия, например поиска по номеру записи, возьмите текст из `$table->term()`
 - Порядок по `d.id` стоит последним. Без него записи с одинаковым значением могли бы попасть сразу на две страницы
 - `upcoming()` возвращает дни для страницы сайта, `dropPast()` удаляет прошедшие дни. Он понадобится [ночной команде](#выполняйте-код-по-расписанию)
 
@@ -435,7 +431,6 @@ use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Ui\Back;
 use AdzerCMS\Core\Ui\Column;
-use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Core\Ui\Fragment;
 use AdzerCMS\Core\Ui\GuardedSave;
 use AdzerCMS\Core\Ui\Stored;
@@ -465,7 +460,7 @@ final class ShortDayController extends AbstractController
             Column::of('day', t('hours.short_day.day'), 'd.day'),
             Column::of('hours', t('hours.short_day.hours'), 'd.hours'),
             Column::plain('actions'),
-        ], 'day', t('hours.short_day.empty'), filters: [Filter::search()]);
+        ], 'day', creation: [['route' => 'hours_admin_short_day_new', 'params' => [], 'label' => t('hours.short_day.add')]]);
 
         return $this->render('@Hours/admin/short_days.html.twig', ['table' => $table, 'rows' => $repository->listing($table)]);
     }
@@ -526,7 +521,7 @@ final class ShortDayController extends AbstractController
 }
 ```
 
-- `Table::of()` описывает список: маршрут страницы, колонки, колонку, по которой список отсортирован сначала, и текст для пустого списка. Администратор сортирует список щелчком по заголовку, а сайт делит его на страницы по 50 строк
+- `Table::of()` описывает список: маршрут страницы, колонки, колонку, по которой список отсортирован сначала, а в `creation` — кнопки, которые добавляют запись. Сайт ставит их рядом с заголовком страницы, а в пустом списке показывает ещё раз под строкой «Записей нет». Администратор сортирует список щелчком по заголовку, а сайт делит его на страницы по 50 строк
 - В `Column::of()` передайте ключ колонки, заголовок и поле сущности, по которому её сортировать. `Column::plain()` — колонка без заголовка, здесь в ней стоят кнопки
 - `Back::of()` возвращает администратора на ту же страницу списка с тем же порядком. Адрес этой страницы передаёт кнопка из шаблона ниже
 - `GuardedSave` защищает от такого случая: два администратора открыли один и тот же день, первый изменил часы, а второй нажал «Сохранить» в старом окне. Без защиты вторая форма стёрла бы изменение. С ней сайт не сохранит форму и попросит открыть её заново. В `Stored` перечислены значения, которые нужно сравнить, а `opened_field()` в шаблоне их запоминает
@@ -537,10 +532,6 @@ final class ShortDayController extends AbstractController
 {% extends '@Theme/panel.html.twig' %}
 
 {% block title %}{{ 'hours.short_day.title'|trans }}{% endblock %}
-
-{% block actions %}
-    <button type="button" data-record="{{ path('hours_admin_short_day_new') }}">{{ 'hours.short_day.add'|trans }}</button>
-{% endblock %}
 
 {% block page %}
 {% embed '@Theme/_table.html.twig' %}
@@ -620,7 +611,6 @@ public function page(HoursSettings $settings, ShortDayRepository $days): Respons
 | `hours.short_day.day` | День |
 | `hours.short_day.hours` | Часы работы |
 | `hours.short_day.notice` | {day, date, ::MMMMd}: {hours} |
-| `hours.short_day.empty` | Сокращённых дней нет |
 | `hours.short_day.confirm` | Удалить {day, date, ::MMMMd}? |
 | `hours.short_day.saved` | День сохранён |
 | `hours.short_day.dropped` | День удалён |

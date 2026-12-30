@@ -127,12 +127,6 @@
         <target>Remove the category {name}?</target>
       </segment>
     </unit>
-    <unit id="shop.category.empty">
-      <segment>
-        <source>shop.category.empty</source>
-        <target>No categories</target>
-      </segment>
-    </unit>
     <unit id="shop.category.new">
       <segment>
         <source>shop.category.new</source>
@@ -757,18 +751,6 @@
         <target>All orders</target>
       </segment>
     </unit>
-    <unit id="shop.orders.empty">
-      <segment>
-        <source>shop.orders.empty</source>
-        <target>No orders</target>
-      </segment>
-    </unit>
-    <unit id="shop.orders.none">
-      <segment>
-        <source>shop.orders.none</source>
-        <target>You have no purchases yet</target>
-      </segment>
-    </unit>
     <unit id="shop.page.category">
       <segment>
         <source>shop.page.category</source>
@@ -851,12 +833,6 @@
       <segment>
         <source>shop.product.description</source>
         <target>{name}: buy at {site}</target>
-      </segment>
-    </unit>
-    <unit id="shop.product.empty">
-      <segment>
-        <source>shop.product.empty</source>
-        <target>No products</target>
       </segment>
     </unit>
     <unit id="shop.product.inactive">
@@ -1199,12 +1175,6 @@
       <segment>
         <source>shop.sales.by_day</source>
         <target>Revenue by day</target>
-      </segment>
-    </unit>
-    <unit id="shop.sales.empty">
-      <segment>
-        <source>shop.sales.empty</source>
-        <target>No sales</target>
       </segment>
     </unit>
     <unit id="shop.sales.month">

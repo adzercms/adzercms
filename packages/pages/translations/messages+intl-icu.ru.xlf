@@ -37,12 +37,6 @@
         <target>Удалить блок {type}?</target>
       </segment>
     </unit>
-    <unit id="pages.block.empty">
-      <segment>
-        <source>pages.block.empty</source>
-        <target>Блоков нет</target>
-      </segment>
-    </unit>
     <unit id="pages.block.hero">
       <segment>
         <source>pages.block.hero</source>
@@ -107,12 +101,6 @@
       <segment>
         <source>pages.column.type</source>
         <target>Блок</target>
-      </segment>
-    </unit>
-    <unit id="pages.empty">
-      <segment>
-        <source>pages.empty</source>
-        <target>Страниц нет</target>
       </segment>
     </unit>
     <unit id="pages.field.answer">
@@ -373,12 +361,6 @@
         <target>Убрать «{label}» из меню?</target>
       </segment>
     </unit>
-    <unit id="pages.menu.empty">
-      <segment>
-        <source>pages.menu.empty</source>
-        <target>Пунктов нет</target>
-      </segment>
-    </unit>
     <unit id="pages.menu.entry">
       <segment>
         <source>pages.menu.entry</source>
@@ -599,12 +581,6 @@
       <segment>
         <source>pages.seo.default</source>
         <target>Текст модуля</target>
-      </segment>
-    </unit>
-    <unit id="pages.seo.empty">
-      <segment>
-        <source>pages.seo.empty</source>
-        <target>Страниц модулей нет</target>
       </segment>
     </unit>
     <unit id="pages.seo.page">

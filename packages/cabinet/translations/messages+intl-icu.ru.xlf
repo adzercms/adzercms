@@ -421,18 +421,6 @@
         <target>Когда</target>
       </segment>
     </unit>
-    <unit id="cabinet.notice.none">
-      <segment>
-        <source>cabinet.notice.none</source>
-        <target>Уведомлений пока нет</target>
-      </segment>
-    </unit>
-    <unit id="cabinet.notice.none_unread">
-      <segment>
-        <source>cabinet.notice.none_unread</source>
-        <target>Непрочитанных уведомлений нет</target>
-      </segment>
-    </unit>
     <unit id="cabinet.notice.read_all">
       <segment>
         <source>cabinet.notice.read_all</source>
@@ -845,12 +833,6 @@
       <segment>
         <source>cabinet.sessions.column.seen</source>
         <target>Был в сети</target>
-      </segment>
-    </unit>
-    <unit id="cabinet.sessions.empty">
-      <segment>
-        <source>cabinet.sessions.empty</source>
-        <target>Нет входов</target>
       </segment>
     </unit>
     <unit id="cabinet.sessions.end">

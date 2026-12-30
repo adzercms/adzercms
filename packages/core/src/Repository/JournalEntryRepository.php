@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace AdzerCMS\Core\Repository;
 
 use AdzerCMS\Core\Entity\JournalEntry;
-use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Core\Ui\Period;
 use AdzerCMS\Core\Ui\Table;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -32,9 +31,7 @@ final class JournalEntryRepository extends ServiceEntityRepository
             [$kind, $id] = $record;
             $builder->andWhere('e.kind = :record_kind AND e.recordId = :record_id')->setParameter('record_kind', $kind)->setParameter('record_id', $id);
         }
-        if ('' !== $table->term()) {
-            $builder->andWhere(Filter::matching($builder, $table->term(), ['e.record', 'e.was', 'e.became', 'e.actor']));
-        }
+        $table->search($builder, 'e.record', 'e.was', 'e.became', 'e.actor');
         $table->apply($builder);
 
         return $table->paginate($builder->addOrderBy('e.id', \SortDirection::Descending)->getQuery());

@@ -49,7 +49,7 @@ final readonly class ModuleSources implements Fragment
             Column::live('source', t('admin.sources.source'), static fn (array $row): string => $row['source']),
             Column::live('access', t('admin.sources.access'), static fn (array $row): bool => $row['access']),
             Column::plain('actions'),
-        ], 'source', sticky: ['page' => self::PAGE->value], live: true, id: 'sources');
+        ], 'source', sticky: ['page' => self::PAGE->value], live: true, id: 'sources', creation: [['route' => 'admin_source_new', 'params' => [], 'label' => t('admin.sources.add')], ['route' => 'admin_source_zip', 'params' => [], 'label' => t('admin.sources.upload')]]);
         [$base, $own] = $this->origins($this->catalog->rows()['down']);
 
         return ['template' => '@Admin/admin/_sources.html.twig', 'context' => ['table' => $table, 'rows' => $table->rows($own, $base)]];

@@ -85,12 +85,6 @@
         <target>Категория</target>
       </segment>
     </unit>
-    <unit id="admin.modules.empty">
-      <segment>
-        <source>admin.modules.empty</source>
-        <target>Нет модулей</target>
-      </segment>
-    </unit>
     <unit id="admin.modules.guide">
       <segment>
         <source>admin.modules.guide</source>
@@ -191,12 +185,6 @@
       <segment>
         <source>admin.operations.done</source>
         <target>Принято: изменения применятся в течение минуты</target>
-      </segment>
-    </unit>
-    <unit id="admin.operations.empty">
-      <segment>
-        <source>admin.operations.empty</source>
-        <target>Нет операций</target>
       </segment>
     </unit>
     <unit id="admin.operations.filed">
@@ -485,12 +473,6 @@
       <segment>
         <source>admin.translation.value</source>
         <target>Текст</target>
-      </segment>
-    </unit>
-    <unit id="admin.translations.empty">
-      <segment>
-        <source>admin.translations.empty</source>
-        <target>Тексты не найдены</target>
       </segment>
     </unit>
     <unit id="admin.translations.letter">

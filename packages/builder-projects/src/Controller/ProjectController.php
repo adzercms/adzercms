@@ -73,7 +73,7 @@ final class ProjectController extends AbstractController
             Column::of(Projects::ACCESS, t('builderprojects.access.column'), 'p.access'),
             Column::of('version', t('builderprojects.version.column'), ProjectRepository::DECISION),
             Column::of('edited', t('builderprojects.project.edited'), 'p.edited'),
-        ], 'edited', t('builderprojects.projects.empty'), ascending: false);
+        ], 'edited', ascending: false, creation: [['route' => self::NEW, 'params' => [], 'label' => t('builderprojects.project.new')]]);
         $rows = $this->projects->owned($user, $table);
         $context = ['table' => $table, 'rows' => $rows, 'versions' => $this->versions->latest($rows)];
 
@@ -258,10 +258,10 @@ final class ProjectController extends AbstractController
     private function listing(Project $project, Request $request): array
     {
         $table = Table::of($request, self::PROJECT, [
-            Column::plain(Projects::TITLE, t('pages.field.title')),
-            Column::plain(Projects::PATH, t('pages.field.path')),
+            Column::live(Projects::TITLE, t('pages.field.title'), static fn (ProjectPage $row): string => $row->getTitle()),
+            Column::live(Projects::PATH, t('pages.field.path'), static fn (ProjectPage $row): string => $row->getPath()),
             Column::plain('actions'),
-        ], Projects::TITLE, t('pages.empty'), sticky: ['id' => $project->getId()], order: Order::of(self::ORDER, 'p.position', 'p.id'));
+        ], Projects::TITLE, sticky: ['id' => $project->getId()], order: Order::of(self::ORDER), live: true, creation: [['route' => 'builder_project_page_new', 'params' => ['id' => $project->getId()], 'label' => t('pages.new')]]);
 
         return ['project' => $project, 'table' => $table, 'rows' => $table->rows($this->pages->of($project))];
     }

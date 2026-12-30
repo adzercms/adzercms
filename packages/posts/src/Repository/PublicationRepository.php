@@ -71,7 +71,7 @@ class PublicationRepository extends ServiceEntityRepository
         if ('' !== $term) {
             $builder->andWhere(Filter::matching($builder, $term, ['p.title']));
         }
-        $table->apply($builder);
+        $table->search($builder, 'p.title')->apply($builder);
 
         return $table->paginate($builder->addOrderBy('p.id', \SortDirection::Descending)->getQuery());
     }

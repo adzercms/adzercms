@@ -745,6 +745,8 @@ button:disabled { opacity: 0.5; pointer-events: none; }
 .value-row-actions > .reveal[open] { flex: 1 1 100%; }
 
 .empty-state { margin: 0; padding: 2.5rem 1rem; font-size: 1.2rem; font-weight: 600; text-align: center; }
+.empty-state > p { margin: 0; }
+.empty-state > .card-actions { justify-content: center; margin-top: 1rem; font-size: 1rem; font-weight: 400; }
 
 .fields > .field { display: flex; flex-direction: column; margin-bottom: 0.9rem; }
 .inline-change-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem; }

@@ -3,7 +3,7 @@
 {% block title %}{{ 'pages.menu'|trans }}{% endblock %}
 
 {% block actions %}
-    <button type="button" hx-get="{{ path('admin_pages_menu_new', zone_query()) }}" hx-target="#record">{{ 'pages.menu.add'|trans }}</button>
+    {{ parent() }}
     {% if not own and rows %}
         <form method="post" action="{{ path('admin_pages_menu_settle', zone_query()) }}">
             {{ csrf_field() }}<button type="submit" class="secondary">{{ 'pages.menu.settle'|trans }}</button>

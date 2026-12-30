@@ -66,7 +66,7 @@ final class TrafficWebTest extends SchemaTestCase
         self::assertEquals([[$from, $today, Step::Week]], $footfall->asked, 'days after today stay out of the period');
 
         $footfall->asked = [];
-        self::assertSame(self::phrase('admin.traffic.empty'), trim($this->arrive(self::PAGE.'&scale=year&year='.($year + 1))->filter('.empty-state')->text()));
+        self::assertSame(self::phrase('theme.empty'), trim($this->arrive(self::PAGE.'&scale=year&year='.($year + 1))->filter('.empty-state')->text()));
         self::assertSame([], $footfall->asked, 'a period ahead asks nothing');
 
         $footfall->refusal = new Refusal(new TranslatableMessage('Counter is offline'));

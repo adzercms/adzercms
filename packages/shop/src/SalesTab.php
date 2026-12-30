@@ -58,12 +58,10 @@ final readonly class SalesTab implements Tabs
             Column::of('name', t('shop.column.name'), 'name'),
             Column::of('units', t('shop.sales.units'), 'units'),
             Column::of('revenue', t('shop.sales.revenue'), 'revenue'),
-        ], 'revenue', t('shop.sales.empty'), false, filters: [...$choice, ...$period->filters((int) ($first ?? $now)->format('Y'), $now), Filter::search()], sticky: $sticky);
+        ], 'revenue', false, filters: [...$choice, ...$period->filters((int) ($first ?? $now)->format('Y'), $now)], sticky: $sticky);
 
         $products = $period->narrow($this->revenue->products($currency), 'o.soldAt');
-        if ('' !== $table->term()) {
-            $products->andWhere(Filter::matching($products, $table->term(), ['p.name', 'i.name']));
-        }
+        $table->search($products, 'p.name', 'i.name');
         $table->apply($products);
 
         return ['template' => '@Shop/admin/_sales.html.twig', 'context' => [

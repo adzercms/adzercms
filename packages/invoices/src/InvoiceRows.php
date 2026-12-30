@@ -27,12 +27,13 @@ final readonly class InvoiceRows
     }
 
     /**
-     * @param list<Filter>         $dates
-     * @param array<string, mixed> $sticky
+     * @param list<Filter>               $dates
+     * @param array<string, mixed>       $sticky
+     * @param list<array<string, mixed>> $creation
      *
      * @return array<string, mixed>
      */
-    public function listing(Request $request, string $route, ?User $user, Period $period, array $dates, bool $operator = false, array $sticky = []): array
+    public function listing(Request $request, string $route, ?User $user, Period $period, array $dates, bool $operator = false, array $sticky = [], array $creation = []): array
     {
         $table = Table::of($request, $route, array_values(array_filter([
             Column::of('number', t('invoices.column.number'), 'i.number'),
@@ -42,10 +43,10 @@ final readonly class InvoiceRows
             Column::of('amount', t('invoices.column.amount'), 'i.amount'),
             Column::of(self::STATUS, t('core.column.status'), 'i.status'),
             Column::plain('actions'),
-        ])), 'issued', t('invoices.empty'), false, filters: array_merge(
-            [Filter::search(), Filter::cases(self::STATUS, t('core.column.status'), InvoiceStatus::cases())->on('i.status')],
+        ])), 'issued', false, filters: array_merge(
+            [Filter::cases(self::STATUS, t('core.column.status'), InvoiceStatus::cases())->on('i.status')],
             $dates,
-        ), sticky: $sticky);
+        ), sticky: $sticky, creation: $creation);
 
         $builder = $this->records->searchQuery($table->term(), $user, $period);
         $table->apply($builder);
@@ -77,7 +78,7 @@ final readonly class InvoiceRows
             Column::of('paid', t('invoices.column.paid'), 'i.paidAt')->aside(),
             Column::of('amount', t('invoices.column.amount'), 'i.amount'),
             Column::plain('actions'),
-        ])), 'paid', t('invoices.empty_acts'), false, filters: [Filter::search(), ...$dates]);
+        ])), 'paid', false, filters: [...$dates]);
 
         $builder = $this->records->actsQuery($table->term(), $user, $period);
         $table->apply($builder);

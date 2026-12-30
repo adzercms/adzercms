@@ -73,12 +73,6 @@
         <target>Remove {name} from the catalog?</target>
       </segment>
     </unit>
-    <unit id="extensions.empty">
-      <segment>
-        <source>extensions.empty</source>
-        <target>No extensions yet</target>
-      </segment>
-    </unit>
     <unit id="extensions.event.decision">
       <segment>
         <source>extensions.event.decision</source>
@@ -173,12 +167,6 @@
       <segment>
         <source>extensions.menu</source>
         <target>Extension catalog</target>
-      </segment>
-    </unit>
-    <unit id="extensions.mine.empty">
-      <segment>
-        <source>extensions.mine.empty</source>
-        <target>No entries yet</target>
       </segment>
     </unit>
     <unit id="extensions.mine.entries">

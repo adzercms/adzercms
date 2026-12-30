@@ -85,12 +85,6 @@
         <target>Category</target>
       </segment>
     </unit>
-    <unit id="admin.modules.empty">
-      <segment>
-        <source>admin.modules.empty</source>
-        <target>No modules</target>
-      </segment>
-    </unit>
     <unit id="admin.modules.guide">
       <segment>
         <source>admin.modules.guide</source>
@@ -191,12 +185,6 @@
       <segment>
         <source>admin.operations.done</source>
         <target>Accepted: the changes will apply within a minute</target>
-      </segment>
-    </unit>
-    <unit id="admin.operations.empty">
-      <segment>
-        <source>admin.operations.empty</source>
-        <target>No operations</target>
       </segment>
     </unit>
     <unit id="admin.operations.filed">
@@ -485,12 +473,6 @@
       <segment>
         <source>admin.translation.value</source>
         <target>Text</target>
-      </segment>
-    </unit>
-    <unit id="admin.translations.empty">
-      <segment>
-        <source>admin.translations.empty</source>
-        <target>No texts found</target>
       </segment>
     </unit>
     <unit id="admin.translations.letter">

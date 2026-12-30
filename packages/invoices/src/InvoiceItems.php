@@ -64,10 +64,7 @@ final readonly class InvoiceItems implements Menu, Tabs
         $scope = (string) $user->getId();
 
         if (self::ORGANIZATIONS === $key) {
-            return ['template' => OrganizationRows::TEMPLATE, 'context' => $this->organizationRows->listing($request, AdminEntry::User->route(), $scope, $user, $sticky) + [
-                'tabbed' => true,
-                'actions' => [Organizations::adding($scope)],
-            ]];
+            return ['template' => OrganizationRows::TEMPLATE, 'context' => $this->organizationRows->listing($request, AdminEntry::User->route(), $scope, $user, $sticky) + ['tabbed' => true]];
         }
 
         $now = now();
@@ -81,11 +78,9 @@ final readonly class InvoiceItems implements Menu, Tabs
             $period->filters((int) $now->format('Y') - 1, $now),
             operator: true,
             sticky: $sticky,
-        ) + [
-            'tabbed' => true,
-            'actions' => [[] === $this->invoices->payers($user)
+            creation: [[] === $this->invoices->payers($user)
                 ? Organizations::adding($scope)
                 : ['route' => 'admin_user_invoice_form', 'params' => ['id' => $user->getId()], 'label' => t('invoices.action.issue')]],
-        ]];
+        ) + ['tabbed' => true]];
     }
 }

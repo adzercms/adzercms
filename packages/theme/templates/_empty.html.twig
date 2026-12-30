@@ -1,0 +1,6 @@
+<div class="empty-state">
+    <p>{{ refusal|default('theme.empty')|trans }}</p>
+    {% if not refusal|default(null) and actions|default([]) %}
+        <div class="card-actions">{% include '@Theme/_actions.html.twig' with {actions: actions} only %}</div>
+    {% endif %}
+</div>

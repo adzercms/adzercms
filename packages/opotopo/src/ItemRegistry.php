@@ -140,7 +140,7 @@ final class ItemRegistry implements ItemStore, ResetInterface
     private function listed(Table $table, string $condition): array
     {
         $builder = $this->em->createQueryBuilder()->select('i')->from(Item::class, 'i')->where($condition);
-        $table->apply($builder);
+        $table->search($builder, 'i.sku', 'i.catalog')->apply($builder);
 
         return $table->paginate($builder->getQuery());
     }

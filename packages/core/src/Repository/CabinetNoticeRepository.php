@@ -30,7 +30,7 @@ final class CabinetNoticeRepository extends ServiceEntityRepository
         if ($unread) {
             $builder->andWhere('n.readAt IS NULL');
         }
-        $table->apply($builder);
+        $table->search($builder, 'n.title', 'n.body')->apply($builder);
 
         return $table->paginate($builder->addOrderBy('n.id', \SortDirection::Descending)->getQuery());
     }

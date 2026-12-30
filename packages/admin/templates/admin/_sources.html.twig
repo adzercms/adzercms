@@ -1,7 +1,4 @@
-{% embed '@Theme/_table.html.twig' with {heading: 'admin.sources.title', actions: [
-    {label: 'admin.sources.add', route: 'admin_source_new', params: {}},
-    {label: 'admin.sources.upload', route: 'admin_source_zip', params: {}},
-]} %}
+{% embed '@Theme/_table.html.twig' with {heading: 'admin.sources.title'} %}
     {% block row %}
         <tr>
             <td class="{{ table.aside('source') }}"><strong>{{ clip(row.source, 60) }}</strong>{% if row.down %} {{ badge(row.down) }}{% endif %}</td>

@@ -31,12 +31,6 @@
         <target>Заработано</target>
       </segment>
     </unit>
-    <unit id="referrals.empty">
-      <segment>
-        <source>referrals.empty</source>
-        <target>По вашей ссылке пока никто не зарегистрировался</target>
-      </segment>
-    </unit>
     <unit id="referrals.invited">
       <segment>
         <source>referrals.invited</source>

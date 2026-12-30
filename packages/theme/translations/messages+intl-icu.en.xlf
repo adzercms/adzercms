@@ -97,6 +97,12 @@
         <target>Markdown source</target>
       </segment>
     </unit>
+    <unit id="theme.empty">
+      <segment>
+        <source>theme.empty</source>
+        <target>No records</target>
+      </segment>
+    </unit>
     <unit id="theme.error.home">
       <segment>
         <source>theme.error.home</source>

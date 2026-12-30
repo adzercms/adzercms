@@ -79,7 +79,7 @@ final class NoticeController extends AbstractController
         $table = Table::of($request, self::LIST, [
             Column::of('title', t('cabinet.notice.title'), 'n.title'),
             Column::of('at', t('cabinet.notice.at'), 'n.createdAt'),
-        ], 'at', $all ? t('cabinet.notice.none') : t('cabinet.notice.none_unread'), false, sticky: $all ? [self::TAB => self::ALL] : []);
+        ], 'at', false, sticky: $all ? [self::TAB => self::ALL] : []);
 
         return [
             'table' => $table,

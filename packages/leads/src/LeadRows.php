@@ -100,13 +100,13 @@ final readonly class LeadRows
             Column::of('due', t('leads.field.due'), 'l.due'),
             Column::of('arrived', t('leads.field.arrived'), 'l.arrived')->aside(),
             Column::of('stage', t('leads.field.stage'), 's.position'),
-        ], 'arrived', t('leads.empty'), false, filters: array_values(array_filter([
+        ], 'arrived', false, filters: array_values(array_filter([
             $tabs,
-            Filter::search(),
+
             [] === $topics ? null : Filter::select(self::TOPIC, t('leads.field.topic'), array_combine($topics, $topics))->on('l.topic'),
             [] === $managers ? null : Filter::select(self::MANAGER, t('leads.field.manager'), $managers)->on('l.manager'),
             \count($stages) < 2 ? null : Filter::select(self::STAGE, t('leads.field.stage'), $stages)->on('l.stage'),
-        ])), sticky: $sticky);
+        ])), sticky: $sticky, creation: [['route' => 'admin_lead_new', 'params' => [], 'label' => t('leads.add')]]);
 
         $term = trim($table->term());
 

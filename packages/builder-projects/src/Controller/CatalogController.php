@@ -15,8 +15,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-use function Symfony\Component\Translation\t;
-
 final class CatalogController extends AbstractController
 {
     public const CATALOG = 'builder_catalog';
@@ -31,7 +29,7 @@ final class CatalogController extends AbstractController
     #[Route('/templates', name: self::CATALOG, methods: ['GET'], defaults: [Hosts::ROLE => Hosts::SITE])]
     public function index(Request $request): Response
     {
-        $table = Table::of($request, self::CATALOG, [], '', t('builderprojects.catalog.empty'));
+        $table = Table::catalog($request, self::CATALOG);
 
         return $this->render('@BuilderProjects/catalog.html.twig', [
             'table' => $table,

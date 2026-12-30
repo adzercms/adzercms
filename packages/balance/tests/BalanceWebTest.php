@@ -189,7 +189,7 @@ final class BalanceWebTest extends SchemaTestCase
         $this->admin();
         $page = \sprintf('/admin/users/%d?tab=balance', $this->user->getId());
         $url = \sprintf('/admin/users/%d/entry', $this->user->getId());
-        self::assertCount(1, $this->client->request('GET', $page)->filter(\sprintf('[hx-get="%s"]', $url)));
+        self::assertCount(1, $this->client->request('GET', $page)->filter(\sprintf('.section-head [hx-get="%s"]', $url)));
 
         $dialog = $this->client->request('GET', $url);
         self::assertSame(['payment', 'adjustment'], $dialog->filter('[name="kind"] option')->each(static fn (Crawler $option): ?string => $option->attr('value')));

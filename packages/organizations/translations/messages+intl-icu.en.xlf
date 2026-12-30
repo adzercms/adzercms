@@ -55,12 +55,6 @@
         <target>User</target>
       </segment>
     </unit>
-    <unit id="organizations.empty">
-      <segment>
-        <source>organizations.empty</source>
-        <target>No organizations</target>
-      </segment>
-    </unit>
     <unit id="organizations.facsimile.drop">
       <segment>
         <source>organizations.facsimile.drop</source>

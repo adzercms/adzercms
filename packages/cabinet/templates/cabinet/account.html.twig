@@ -3,5 +3,5 @@
 {% block title %}{{ 'cabinet.menu.home'|trans }}{% endblock %}
 
 {% block pane %}
-{% if fragment %}{% include fragment.template with fragment.context %}{% endif %}
+{% if fragment %}{% include fragment.template with fragment.context only %}{% endif %}
 {% endblock %}

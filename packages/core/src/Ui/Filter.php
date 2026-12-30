@@ -9,8 +9,6 @@ use Doctrine\ORM\Query\Expr\Orx;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
-use function Symfony\Component\Translation\t;
-
 final class Filter
 {
     public const TERM = 'q';
@@ -62,11 +60,6 @@ final class Filter
             \is_scalar($value) => (string) $value,
             default => '',
         };
-    }
-
-    public static function search(): self
-    {
-        return self::text(self::TERM, t('core.filter.search'));
     }
 
     public static function text(string $name, TranslatableInterface $label): self

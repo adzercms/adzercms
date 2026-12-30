@@ -50,8 +50,7 @@ final class TemplateController extends AbstractController
             Column::of('author', t('builderprojects.templates.author'), 'u.id')->aside(),
             Column::of('submitted', t('builderprojects.templates.submitted'), 'v.submitted'),
             Column::of('decision', t('core.column.status'), 'v.decision'),
-        ], 'submitted', t('builderprojects.templates.empty'), ascending: false, filters: [
-            Filter::search(),
+        ], 'submitted', ascending: false, filters: [
             Filter::cases('decision', t('core.column.status'), Decision::cases())->on('v.decision'),
         ]);
         $context = ['table' => $table, 'rows' => $this->versions->page($table)];

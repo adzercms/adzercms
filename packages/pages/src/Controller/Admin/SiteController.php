@@ -125,10 +125,10 @@ final class SiteController extends AbstractController
     {
         $zone = $this->zones->chosen();
         $table = Table::of($request, self::LIST, [
-            Column::plain(PageForm::TITLE, t('pages.field.title')),
-            Column::plain(PageForm::PATH, t('pages.field.path')),
-            Column::plain(PageForm::PUBLISHED, t('pages.field.published')),
-        ], PageForm::TITLE, t('pages.empty'), sticky: [ZoneTabs::PARAMETER => $zone], order: Order::of(self::ORDER, 'p.position', 'p.id'));
+            Column::live(PageForm::TITLE, t('pages.field.title'), static fn (array $row): string => $row['title']),
+            Column::live(PageForm::PATH, t('pages.field.path'), static fn (array $row): string => $row['path']),
+            Column::live(PageForm::PUBLISHED, t('pages.field.published'), static fn (array $row): bool => $row['published']),
+        ], PageForm::TITLE, sticky: [ZoneTabs::PARAMETER => $zone], order: Order::of(self::ORDER), live: true, creation: [['route' => 'admin_page_new', 'params' => [ZoneTabs::PARAMETER => $zone], 'label' => t('pages.add')]]);
 
         $home = $this->map->home();
         $rows = array_map(fn (Page $page): array => [

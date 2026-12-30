@@ -5,7 +5,7 @@
 {% block heading %}<span class="record-title">{{ project.name }}</span>{% endblock %}
 
 {% block actions %}
-    <button type="button" hx-get="{{ path('builder_project_page_new', {id: project.id}) }}" hx-target="#record">{{ 'pages.new'|trans }}</button>
+    {{ parent() }}
     <button type="button" class="secondary" hx-get="{{ path('builder_project_access', {id: project.id}) }}" hx-target="#record">{{ 'builderprojects.access.current'|trans({access: project.access.label|trans}) }}</button>
     {% if project.access != constant('AdzerCMS\\BuilderProjects\\ProjectAccess::Personal') %}
         <button type="button" class="secondary" hx-get="{{ path('builder_project_version', {id: project.id}) }}" hx-target="#record">{{ 'builderprojects.version.action'|trans }}</button>

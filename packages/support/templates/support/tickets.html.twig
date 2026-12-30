@@ -2,10 +2,6 @@
 
 {% block title %}{{ 'support.menu.tickets'|trans }}{% endblock %}
 
-{% block actions %}
-    <a class="button" href="{{ path('support_ticket_new') }}">{{ 'support.ticket.new'|trans }}</a>
-{% endblock %}
-
 {% block page %}
 {% include '@Theme/_tabs.html.twig' with {id: 'live-ticket-tabs', tabs: [
     {label: t('support.tab.active', {count: counts.active|default(0)}), href: path('support_tickets'), active: not archive},

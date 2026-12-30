@@ -55,12 +55,6 @@
         <target>Конструктор сайтов {brand}: соберите сайт из готовых блоков в визуальном редакторе или начните с шаблона</target>
       </segment>
     </unit>
-    <unit id="builderprojects.catalog.empty">
-      <segment>
-        <source>builderprojects.catalog.empty</source>
-        <target>Шаблонов пока нет — начните с пустого проекта</target>
-      </segment>
-    </unit>
     <unit id="builderprojects.catalog.lead">
       <segment>
         <source>builderprojects.catalog.lead</source>
@@ -199,12 +193,6 @@
         <target>Новый проект</target>
       </segment>
     </unit>
-    <unit id="builderprojects.projects.empty">
-      <segment>
-        <source>builderprojects.projects.empty</source>
-        <target>Проектов нет</target>
-      </segment>
-    </unit>
     <unit id="builderprojects.projects.menu">
       <segment>
         <source>builderprojects.projects.menu</source>
@@ -263,12 +251,6 @@
       <segment>
         <source>builderprojects.templates.author</source>
         <target>Автор</target>
-      </segment>
-    </unit>
-    <unit id="builderprojects.templates.empty">
-      <segment>
-        <source>builderprojects.templates.empty</source>
-        <target>Версий проектов на одобрение нет</target>
       </segment>
     </unit>
     <unit id="builderprojects.templates.menu">

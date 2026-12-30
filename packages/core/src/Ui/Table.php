@@ -14,6 +14,8 @@ use Doctrine\ORM\Tools\Pagination\Window;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
+use function Symfony\Component\Translation\t;
+
 final class Table
 {
     public const SIZE = 50;
@@ -23,14 +25,17 @@ final class Table
     /** @var array<string, string> */
     private array $values = [];
 
+    private bool $searched = false;
+
     public private(set) int $total = 0;
 
     /**
-     * @param list<Column>         $columns
-     * @param list<Filter>         $filters
-     * @param array<string, mixed> $sticky
-     * @param positive-int         $page
-     * @param positive-int         $size
+     * @param list<Column>               $columns
+     * @param list<Filter>               $filters
+     * @param array<string, mixed>       $sticky
+     * @param positive-int               $page
+     * @param positive-int               $size
+     * @param list<array<string, mixed>> $creation
      */
     private function __construct(
         public readonly array $columns,
@@ -38,28 +43,31 @@ final class Table
         public readonly string $route,
         public readonly array $sticky,
         public readonly string $key,
-        public readonly ?TranslatableInterface $empty,
         public readonly bool $ascending,
         public readonly int $page,
         public readonly int $size,
         public readonly bool $live,
         public readonly string $id,
         public readonly ?Order $order,
+        public readonly array $creation,
+        public readonly ?TranslatableInterface $refusal,
     ) {
     }
 
+    // ACMS-UI-0265
+    // ACMS-UI-0263
     /**
-     * @param list<Column>         $columns
-     * @param list<Filter>         $filters
-     * @param array<string, mixed> $sticky
-     * @param positive-int         $size
+     * @param list<Column>               $columns
+     * @param list<Filter>               $filters
+     * @param array<string, mixed>       $sticky
+     * @param positive-int               $size
+     * @param list<array<string, mixed>> $creation
      */
     public static function of(
         Request $request,
         string $route,
         array $columns,
         string $key,
-        ?TranslatableInterface $empty = null,
         bool $ascending = true,
         array $filters = [],
         array $sticky = [],
@@ -67,6 +75,46 @@ final class Table
         bool $live = false,
         string $id = self::ROWS,
         ?Order $order = null,
+        array $creation = [],
+        ?TranslatableInterface $refusal = null,
+    ): self {
+        array_unshift($filters, Filter::text(Filter::TERM, t('core.filter.search')));
+
+        return self::declared($request, $route, $columns, $key, $ascending, $filters, $sticky, $size, $live, $id, $order, $creation, $refusal);
+    }
+
+    // ACMS-UI-0266
+    /**
+     * @param list<Filter>         $filters
+     * @param array<string, mixed> $sticky
+     * @param positive-int         $size
+     */
+    public static function catalog(Request $request, string $route, array $filters = [], array $sticky = [], int $size = self::SIZE): self
+    {
+        return self::declared($request, $route, [], '', true, $filters, $sticky, $size, false, self::ROWS, null, [], null);
+    }
+
+    /**
+     * @param list<Column>               $columns
+     * @param list<Filter>               $filters
+     * @param array<string, mixed>       $sticky
+     * @param positive-int               $size
+     * @param list<array<string, mixed>> $creation
+     */
+    private static function declared(
+        Request $request,
+        string $route,
+        array $columns,
+        string $key,
+        bool $ascending,
+        array $filters,
+        array $sticky,
+        int $size,
+        bool $live,
+        string $id,
+        ?Order $order,
+        array $creation,
+        ?TranslatableInterface $refusal,
     ): self {
         $sortable = [];
         foreach ($columns as $column) {
@@ -93,13 +141,14 @@ final class Table
             $route,
             array_filter($sticky, static fn (mixed $value): bool => '' !== $value && null !== $value),
             $key,
-            $empty,
             $ascending,
             max(1, $request->query->getInt(self::param($id, 'page'), 1)),
             $size,
             $live,
             $id,
             $order,
+            $creation,
+            $refusal,
         );
         $table->values = self::values($request, $filters, $id);
 
@@ -134,7 +183,19 @@ final class Table
 
     public function term(): string
     {
+        $this->searched = true;
+
         return $this->value(Filter::TERM);
+    }
+
+    public function search(QueryBuilder $builder, string $field, string ...$fields): self
+    {
+        $term = $this->term();
+        if ('' !== $term) {
+            $builder->andWhere(Filter::matching($builder, $term, [$field, ...array_values($fields)]));
+        }
+
+        return $this;
     }
 
     public function value(string $name): string
@@ -236,6 +297,9 @@ final class Table
 
     public function total(int $total): self
     {
+        if (!$this->searched && '' !== $this->value(Filter::TERM)) {
+            throw new \LogicException(\sprintf('selection of listing %s leaves its search out', $this->route));
+        }
         $this->total = $total;
 
         return $this;
@@ -310,7 +374,7 @@ final class Table
         $grouped = self::grouped($query);
 
         $page = (new OffsetPaginator($multiplied && !$grouped, $multiplied || $grouped ? null : false))->paginate($query, Window::fromPageNumberAndSize($this->page, $this->size));
-        $this->total = $page->getTotalCount();
+        $this->total($page->getTotalCount());
 
         return array_values($page->getItems());
     }
@@ -419,7 +483,7 @@ final class Table
         }
 
         $rows = [...array_values($lead), ...array_values($rows)];
-        $this->total = \count($rows);
+        $this->total(\count($rows));
 
         return \array_slice($rows, $this->offset(), $this->size);
     }

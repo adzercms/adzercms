@@ -45,7 +45,7 @@ final class CategoryController extends AbstractController
             Column::of('name', t('shop.column.name'), 'c.name'),
             Column::of('products', t('shop.column.products'), 'products'),
             Column::plain('actions'),
-        ], 'name', t('shop.category.empty'), order: Order::of('admin_shop_categories_order', 'c.position'));
+        ], 'name', order: Order::of('admin_shop_categories_order', 'c.position'), creation: [['route' => 'admin_shop_category_new', 'params' => [], 'label' => t('shop.category.add')]]);
 
         $record = Table::record($request);
 

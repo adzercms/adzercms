@@ -69,7 +69,7 @@ class ModuleOperationRepository extends ServiceEntityRepository
     public function page(Table $table): array
     {
         $builder = $this->createQueryBuilder('o');
-        $table->apply($builder);
+        $table->search($builder, 'o.package')->apply($builder);
 
         return $table->paginate($builder->addOrderBy('o.id', \SortDirection::Descending)->getQuery());
     }

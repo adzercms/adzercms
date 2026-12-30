@@ -61,12 +61,6 @@
         <target>Публикация снята</target>
       </segment>
     </unit>
-    <unit id="posts.empty">
-      <segment>
-        <source>posts.empty</source>
-        <target>Публикаций пока нет</target>
-      </segment>
-    </unit>
     <unit id="posts.interrupted">
       <segment>
         <source>posts.interrupted</source>

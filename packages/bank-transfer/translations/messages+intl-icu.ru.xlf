@@ -79,12 +79,6 @@
         <target>Срок оплаты, дней</target>
       </segment>
     </unit>
-    <unit id="bank_transfer.empty">
-      <segment>
-        <source>bank_transfer.empty</source>
-        <target>Переводов нет</target>
-      </segment>
-    </unit>
     <unit id="bank_transfer.menu">
       <segment>
         <source>bank_transfer.menu</source>

@@ -637,12 +637,6 @@
         <target>Added</target>
       </segment>
     </unit>
-    <unit id="core.journal.empty">
-      <segment>
-        <source>core.journal.empty</source>
-        <target>No changes</target>
-      </segment>
-    </unit>
     <unit id="core.journal.guest">
       <segment>
         <source>core.journal.guest</source>
@@ -683,12 +677,6 @@
       <segment>
         <source>core.journal.translation</source>
         <target>{field}, {language}</target>
-      </segment>
-    </unit>
-    <unit id="core.journal.unsuspicious">
-      <segment>
-        <source>core.journal.unsuspicious</source>
-        <target>Nothing suspicious</target>
       </segment>
     </unit>
     <unit id="core.journal.user">
@@ -2105,12 +2093,6 @@
       <segment>
         <source>core.user.created</source>
         <target>Registered</target>
-      </segment>
-    </unit>
-    <unit id="core.user.empty">
-      <segment>
-        <source>core.user.empty</source>
-        <target>No users</target>
       </segment>
     </unit>
     <unit id="core.user.login">

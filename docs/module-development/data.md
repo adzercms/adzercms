@@ -303,7 +303,6 @@ declare(strict_types=1);
 namespace Acme\Hours\Repository;
 
 use Acme\Hours\Entity\ShortDay;
-use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Core\Ui\Table;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
@@ -323,10 +322,7 @@ class ShortDayRepository extends ServiceEntityRepository
     public function listing(Table $table): array
     {
         $builder = $this->createQueryBuilder('d');
-        if ('' !== $table->term()) {
-            $builder->andWhere(Filter::matching($builder, $table->term(), ['d.hours']));
-        }
-        $table->apply($builder);
+        $table->search($builder, 'd.hours')->apply($builder);
 
         return $table->paginate($builder->addOrderBy('d.id')->getQuery());
     }
@@ -355,8 +351,8 @@ class ShortDayRepository extends ServiceEntityRepository
 }
 ```
 
-- `listing()` returns one page of the list for the admin panel. `Table` knows what the administrator has picked: `term()` returns the text of the search, `apply()` adds the order and the filters to the query, `paginate()` loads the records of the open page
-- `Filter::matching()` looks for the text in the columns you list and ignores the case of the letters
+- `listing()` returns one page of the list for the admin panel. `Table` knows what the administrator has picked: `search()` looks for the text of the search in the fields you list and ignores the case of the letters, `apply()` adds the order and the filters to the query, `paginate()` loads the records of the open page
+- Every list has a search. If the query leaves out the text, `paginate()` throws an exception. For a condition of your own, such as a number of a record, take the text from `$table->term()`
 - The order by `d.id` comes last. Without it, records with the same value could get on two pages at once
 - `upcoming()` returns the days for the page of the site, `dropPast()` deletes the days that have passed. You will need it for [the nightly command](#run-code-on-a-schedule)
 
@@ -435,7 +431,6 @@ use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Ui\Back;
 use AdzerCMS\Core\Ui\Column;
-use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Core\Ui\Fragment;
 use AdzerCMS\Core\Ui\GuardedSave;
 use AdzerCMS\Core\Ui\Stored;
@@ -465,7 +460,7 @@ final class ShortDayController extends AbstractController
             Column::of('day', t('hours.short_day.day'), 'd.day'),
             Column::of('hours', t('hours.short_day.hours'), 'd.hours'),
             Column::plain('actions'),
-        ], 'day', t('hours.short_day.empty'), filters: [Filter::search()]);
+        ], 'day', creation: [['route' => 'hours_admin_short_day_new', 'params' => [], 'label' => t('hours.short_day.add')]]);
 
         return $this->render('@Hours/admin/short_days.html.twig', ['table' => $table, 'rows' => $repository->listing($table)]);
     }
@@ -526,7 +521,7 @@ final class ShortDayController extends AbstractController
 }
 ```
 
-- `Table::of()` describes the list: the route of the page, the columns, the column the list is sorted by at first, and the text for an empty list. The administrator sorts the list by a click on a heading, and the site splits it into pages of 50 rows
+- `Table::of()` describes the list: the route of the page, the columns, the column the list is sorted by at first, and in `creation` the buttons that add a record. The site puts them next to the heading of the page, and an empty list shows them once more under the line "No records". The administrator sorts the list by a click on a heading, and the site splits it into pages of 50 rows
 - `Column::of()` takes the key of the column, its heading and the field of the entity to sort by. `Column::plain()` is a column without a heading, here it holds the buttons
 - `Back::of()` returns the administrator to the same page of the list with the same order. It works together with the button from the template below
 - `GuardedSave` protects from this case: two administrators have opened the same day, one has changed the hours, and the other one presses "Save" in the old window. Without the protection the second form would erase the change. With it, the site doesn't save the form and asks to open it again. `Stored` names the values to compare, `opened_field()` in the template remembers them
@@ -537,10 +532,6 @@ The page is `modules/hours/templates/admin/short_days.html.twig`:
 {% extends '@Theme/panel.html.twig' %}
 
 {% block title %}{{ 'hours.short_day.title'|trans }}{% endblock %}
-
-{% block actions %}
-    <button type="button" data-record="{{ path('hours_admin_short_day_new') }}">{{ 'hours.short_day.add'|trans }}</button>
-{% endblock %}
 
 {% block page %}
 {% embed '@Theme/_table.html.twig' %}
@@ -620,7 +611,6 @@ The texts:
 | `hours.short_day.day` | Day |
 | `hours.short_day.hours` | Opening hours |
 | `hours.short_day.notice` | {day, date, ::MMMMd}: {hours} |
-| `hours.short_day.empty` | There are no short days |
 | `hours.short_day.confirm` | Delete {day, date, ::MMMMd}? |
 | `hours.short_day.saved` | The day is saved |
 | `hours.short_day.dropped` | The day is deleted |

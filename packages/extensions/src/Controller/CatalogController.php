@@ -47,7 +47,7 @@ final class CatalogController extends AbstractController
     #[Route('/extensions', name: self::PAGE, methods: ['GET'], defaults: [Hosts::ROLE => Hosts::SITE, Language::VISITOR => true])]
     public function index(Request $request): Response
     {
-        $table = Table::of($request, self::PAGE, [], '', t('extensions.empty'), filters: [
+        $table = Table::catalog($request, self::PAGE, filters: [
             Filter::tabs('type', ExtensionType::all(), ExtensionType::tabs())->on('e.type'),
             Filter::cases('category', t('extensions.filter.category'), Category::cases()),
             Filter::cases('price', t('extensions.filter.price'), ExtensionPrice::cases())->filled('e.price', ExtensionPrice::Paid),

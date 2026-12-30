@@ -28,7 +28,7 @@ final class PagingTest extends CatalogTestCase
             $this->entry($name, $type, package: self::package('Kit', categories: [Category::Commerce, Category::Content]));
         }
         $this->em->clear();
-        $table = Table::of(new Request(['page' => '2']), 'extensions', [], '', size: $size);
+        $table = Table::catalog(new Request(['page' => '2']), 'extensions', size: $size);
         $holder = self::service(DebugDataHolder::class, 'doctrine.debug_data_holder');
         $holder->reset();
 

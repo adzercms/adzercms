@@ -637,12 +637,6 @@
         <target>Добавлена</target>
       </segment>
     </unit>
-    <unit id="core.journal.empty">
-      <segment>
-        <source>core.journal.empty</source>
-        <target>Изменений нет</target>
-      </segment>
-    </unit>
     <unit id="core.journal.guest">
       <segment>
         <source>core.journal.guest</source>
@@ -683,12 +677,6 @@
       <segment>
         <source>core.journal.translation</source>
         <target>{field}, {language}</target>
-      </segment>
-    </unit>
-    <unit id="core.journal.unsuspicious">
-      <segment>
-        <source>core.journal.unsuspicious</source>
-        <target>Подозрительного не замечено</target>
       </segment>
     </unit>
     <unit id="core.journal.user">
@@ -2105,12 +2093,6 @@
       <segment>
         <source>core.user.created</source>
         <target>Регистрация</target>
-      </segment>
-    </unit>
-    <unit id="core.user.empty">
-      <segment>
-        <source>core.user.empty</source>
-        <target>Нет пользователей</target>
       </segment>
     </unit>
     <unit id="core.user.login">

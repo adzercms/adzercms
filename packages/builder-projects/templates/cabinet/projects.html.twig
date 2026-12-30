@@ -2,10 +2,6 @@
 
 {% block title %}{{ 'builderprojects.projects.menu'|trans }}{% endblock %}
 
-{% block actions %}
-    <button type="button" hx-get="{{ path('builder_project_new') }}" hx-target="#record">{{ 'builderprojects.project.new'|trans }}</button>
-{% endblock %}
-
 {% block page %}
 {% if offers %}
 <div class="section">

@@ -86,8 +86,7 @@ final readonly class JournalRows
             Column::of('field', t('core.journal.column.field'), 'e.field'),
             Column::of('was', t('core.journal.column.was'), 'e.was')->aside(),
             Column::of('became', t('core.journal.column.became'), 'e.became'),
-        ], 'at', t('core.journal.empty'), false, filters: [
-            Filter::search(),
+        ], 'at', false, filters: [
             ...null === $record ? [
                 Filter::select('kind', t('core.journal.column.kind'), array_map(static fn (string $kind): TranslatableInterface => t($kind), array_combine(array_keys($kinds), array_keys($kinds))))->on('e.kind'),
             ] : [],

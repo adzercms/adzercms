@@ -55,12 +55,6 @@
         <target>ticket No. {number}, user No. {user}, waiting {hours} h, {subject}{overdue, select, yes { — overdue} other {}}</target>
       </segment>
     </unit>
-    <unit id="support.empty">
-      <segment>
-        <source>support.empty</source>
-        <target>No tickets</target>
-      </segment>
-    </unit>
     <unit id="support.event.staff_digest">
       <segment>
         <source>support.event.staff_digest</source>
@@ -235,12 +229,6 @@
         <target>Article «{title}» deleted</target>
       </segment>
     </unit>
-    <unit id="support.knowledge.article.empty">
-      <segment>
-        <source>support.knowledge.article.empty</source>
-        <target>No articles</target>
-      </segment>
-    </unit>
     <unit id="support.knowledge.article.new">
       <segment>
         <source>support.knowledge.article.new</source>
@@ -293,12 +281,6 @@
       <segment>
         <source>support.knowledge.category.dropped</source>
         <target>Category «{title}» deleted</target>
-      </segment>
-    </unit>
-    <unit id="support.knowledge.category.empty">
-      <segment>
-        <source>support.knowledge.category.empty</source>
-        <target>No categories</target>
       </segment>
     </unit>
     <unit id="support.knowledge.category.new">
