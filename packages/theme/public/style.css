@@ -1774,7 +1774,7 @@ form[data-steps] [data-step]:not(.current) { display: none; }
 .chart-head { display: flex; align-items: baseline; gap: 0.5rem; font-size: 0.9rem; font-weight: 600; }
 .chart-unit { font-size: 0.8rem; font-weight: 400; color: var(--text-muted); }
 .chart-legend { display: flex; flex-wrap: wrap; align-content: start; gap: 0.2rem 0.9rem; font-size: 0.8rem; color: var(--text-muted); }
-.chart-toggle { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; }
+.chart-toggle { display: inline-flex; align-items: center; gap: 0.35rem; margin: 0; cursor: pointer; }
 
 .chart-area { --chart-axis: max(2.4rem, var(--chart-digits) * 6.5px + 0.4rem); position: relative; padding: 0 0.9rem 0 var(--chart-axis); container-type: inline-size; }
 .chart-axis { position: absolute; top: 0; left: 0; width: calc(var(--chart-axis) - 0.4rem); height: var(--chart-height); }
