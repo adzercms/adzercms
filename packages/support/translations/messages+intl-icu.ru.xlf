@@ -622,13 +622,13 @@
     <unit id="support.tab.active">
       <segment>
         <source>support.tab.active</source>
-        <target>Активные ({count})</target>
+        <target>Активные</target>
       </segment>
     </unit>
     <unit id="support.tab.archive">
       <segment>
         <source>support.tab.archive</source>
-        <target>Архив ({count})</target>
+        <target>Архив</target>
       </segment>
     </unit>
     <unit id="support.ticket.attachments">

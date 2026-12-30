@@ -16,7 +16,7 @@
         <details class="nav-section {{ class }}{{ group.items|filter(entry => entry.active) ? ' nav-section-current' }}" data-group="{{ group.key }}"{{ group.open or sole ? ' open' }}>
             <summary>
                 <span class="nav-section-title">{{ group.group|trans }}</span>
-                <span class="nav-section-count" id="live-group-{{ area }}-{{ group.key|replace({'.': '-'}) }}" data-live>{% if group.count %}<span class="badge badge-warning">{{ group.count }}</span>{% endif %}</span>
+                <span class="nav-section-count" id="live-group-{{ area }}-{{ group.key|replace({'.': '-'}) }}" data-live>{% if group.count %}<span class="count count-alert">{{ group.count }}</span>{% endif %}</span>
             </summary>
             {% for entry in group.items %}
                 {% set item = entry.item %}
@@ -25,7 +25,7 @@
                 {% else %}
                     <a class="nav-item {{ entry.active ? 'active' }}" href="{{ path(item.route) }}"
                        {% if entry.count is not null or item.value is not null %}id="live-menu-{{ area }}-{{ item.route }}" data-live{% endif %}>
-                        {{ item.label|trans }}{% if item.value is not null %} <span class="nav-item-value">{{ item.value }}</span>{% endif %}{% if entry.count %} <span class="badge badge-warning">{{ entry.count }}</span>{% endif %}
+                        {{ item.label|trans }}{% if item.value is not null %} <span class="nav-item-value">{{ item.value }}</span>{% endif %}{% if entry.count %} <span class="count count-alert">{{ entry.count }}</span>{% endif %}
                     </a>
                     {% if entry.active and submenu is not empty %}<div class="nav-submenu">{{ submenu }}</div>{% endif %}
                 {% endif %}
@@ -61,6 +61,7 @@
         {% include '@Theme/_tabs.html.twig' with {id: 'live-section', tabs: nav_section.tabs|map(entry => {
             label: entry.item.tab ?? entry.item.label,
             count: entry.item.count,
+            alert: true,
             href: path(entry.item.route),
             active: entry.active,
         })} only %}

@@ -11,7 +11,7 @@
 
 {% block page %}
 {% include '@Theme/_tabs.html.twig' with {id: 'live-notices-tabs', tabs: [
-    {label: 'cabinet.notice.unread', count: counts.unread, href: path('cabinet_notices'), active: not all},
+    {label: 'cabinet.notice.unread', count: counts.unread, alert: true, href: path('cabinet_notices'), active: not all},
     {label: 'cabinet.notice.all', count: counts.all, href: path('cabinet_notices', {tab: 'all'}), active: all},
 ]} only %}
 

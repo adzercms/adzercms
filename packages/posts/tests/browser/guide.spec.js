@@ -44,5 +44,5 @@ test('[ACMS-US-0097] the owner repeats a refused post', async ({ page }) => {
     await page.goto('/admin/posts', { waitUntil: 'networkidle' });
     const menu = page.locator('a.nav-item[href="/admin/posts"]');
     const repeat = page.locator('.row-actions button.secondary');
-    await shot(page, 'refused', [menu, card(page)], [menu.locator('.badge'), repeat]);
+    await shot(page, 'refused', [menu, card(page)], [menu.locator('.count'), repeat]);
 });

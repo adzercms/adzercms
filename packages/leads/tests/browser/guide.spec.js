@@ -83,7 +83,7 @@ test('[ACMS-US-0040] the owner puts the button in the menu', async ({ page, brow
 
     await page.goto('/admin/leads', { waitUntil: 'networkidle' });
     const menu = page.locator('a.nav-item[href="/admin/leads"]');
-    await shot(page, 'leads', [menu, card(page)], [menu.locator('.badge')]);
+    await shot(page, 'leads', [menu, card(page)], [menu.locator('.count')]);
 });
 
 test('[ACMS-US-0041] the owner adds a stage and the reasons', async ({ page }) => {

@@ -118,7 +118,7 @@ final class ListingTest extends SupportTestCase
     /** @return list<string> */
     private function menuCounter(): array
     {
-        return $this->client->request('GET', '/support')->filter('a.nav-item[href="/support"] .badge')->each(static fn (Crawler $badge): string => $badge->text());
+        return $this->client->request('GET', '/support')->filter('a.nav-item[href="/support"] .count')->each(static fn (Crawler $count): string => $count->text());
     }
 
     /** @return list<string> */

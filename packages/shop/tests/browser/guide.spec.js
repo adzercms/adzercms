@@ -65,7 +65,7 @@ test('[ACMS-US-0042] the buyer places a test order', async ({ page, browser }) =
 
     await page.goto('/admin/shop/orders', { waitUntil: 'networkidle' });
     const menu = page.locator('a.nav-item[href="/admin/shop/orders"]');
-    await shot(page, 'orders', [menu, card(page)], [menu.locator('.badge')]);
+    await shot(page, 'orders', [menu, card(page)], [menu.locator('.count')]);
 });
 
 test('[ACMS-US-0043] the owner fulfils the order', async ({ page }) => {

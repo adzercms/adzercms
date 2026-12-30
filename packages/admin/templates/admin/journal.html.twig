@@ -5,7 +5,7 @@
 {% block page %}
 {% include '@Theme/_tabs.html.twig' with {tabs: [
     {label: 'admin.journal.changes', href: path('admin_journal'), active: not suspicious},
-    {label: 'admin.journal.suspicious', href: path('admin_journal_suspicions'), active: suspicious, count: suspicions},
+    {label: 'admin.journal.suspicious', href: path('admin_journal_suspicions'), active: suspicious, count: suspicions, alert: true},
 ]} only %}
 {% include suspicious ? '@Admin/admin/_suspicions.html.twig' : '@Admin/admin/_journal.html.twig' %}
 {% endblock %}

@@ -796,13 +796,7 @@
     <unit id="admin.users.archive">
       <segment>
         <source>admin.users.archive</source>
-        <target>Archive ({count})</target>
-      </segment>
-    </unit>
-    <unit id="admin.users.tab">
-      <segment>
-        <source>admin.users.tab</source>
-        <target>Users ({count})</target>
+        <target>Archive</target>
       </segment>
     </unit>
   </file>

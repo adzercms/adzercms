@@ -82,7 +82,7 @@ test('[ACMS-US-0008] the client writes to the support', async ({ page, browser }
 
     await page.goto('/support', { waitUntil: 'networkidle' });
     const menu = page.locator('a.nav-item[href="/support"]').first();
-    await shot(page, 'tickets', [menu, card(page)], [menu.locator('.badge')]);
+    await shot(page, 'tickets', [menu, card(page)], [menu.locator('.count')]);
 });
 
 test('[ACMS-US-0008] the owner answers with an article', async ({ page }) => {

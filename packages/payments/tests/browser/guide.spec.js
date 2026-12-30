@@ -65,7 +65,7 @@ test('[ACMS-US-0081] the customer tops up the balance', async ({ page }) => {
 
 test('[ACMS-US-0082] the owner confirms the transfer', async ({ page }) => {
     const menu = page.locator('a.nav-item[href="/admin/finance"]');
-    await credited(page, (credit) => shot(page, 'transfers', [menu, card(page)], [menu.locator('.badge'), credit]));
+    await credited(page, (credit) => shot(page, 'transfers', [menu, card(page)], [menu.locator('.count'), credit]));
 });
 
 test('[ACMS-US-0082] the owner changes the balance', async ({ page }) => {

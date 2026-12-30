@@ -120,7 +120,7 @@ final class CatalogAdminTest extends CatalogTestCase
         $this->entry('acme/first', package: self::package('First'));
         $author = $this->author('79990000002');
         $this->entry('vendor/waiting', author: $author);
-        self::assertSame('1', $this->client->request('GET', self::LIST)->filter('a.nav-item[href="'.self::LIST.'"] .badge')->text());
+        self::assertSame('1', $this->client->request('GET', self::LIST)->filter('a.nav-item[href="'.self::LIST.'"] .count')->text());
 
         $listing = $this->fragment(self::LIST);
 

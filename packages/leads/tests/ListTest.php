@@ -42,7 +42,7 @@ final class ListTest extends LeadsTestCase
 
         $page = $this->arrive(self::LIST);
 
-        self::assertSame('2', trim($page->filter('a.nav-item[href="'.self::LIST.'"] .badge')->text()));
+        self::assertSame('2', trim($page->filter('a.nav-item[href="'.self::LIST.'"] .count')->text()));
         self::assertSame(
             [self::phrase('leads.slice.new', ['count' => 2]), self::phrase('leads.slice.work', ['count' => 1]), self::phrase('leads.slice.closed', ['count' => 2]), self::phrase('leads.slice.spam', ['count' => 1])],
             $page->filter('nav.tabs a[hx-select]')->each(static fn (Crawler $tab): string => trim($tab->text())),

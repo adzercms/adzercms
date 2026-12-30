@@ -58,7 +58,7 @@ const measure = () => {
         .filter(({ gap }) => gap > 4)
         .map(({ el, gap }) => `«${el.innerText.trim().split('\n')[0]}» ${gap}px`);
 
-    const title = (el) => el.innerText.replace(/\s*\(\d+\)$/, '').trim().toLowerCase();
+    const title = (el) => [...el.childNodes].filter((node) => !node.classList?.contains('count')).map((node) => node.textContent).join('').trim().toLowerCase();
     const titles = [...document.querySelectorAll('.card-head h1, .tabs .tab.active')].filter(seen).map(title);
     const echoed = [...document.querySelectorAll('.section-head h3')]
         .filter((el) => seen(el) && titles.includes(title(el)))

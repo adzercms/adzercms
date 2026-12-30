@@ -4,8 +4,8 @@
 
 {% block page %}
 {% include '@Theme/_tabs.html.twig' with {id: 'live-ticket-tabs', tabs: [
-    {label: t('support.tab.active', {count: counts.active|default(0)}), href: path('support_tickets'), active: not archive},
-    {label: t('support.tab.archive', {count: counts.archive|default(0)}), href: path('support_tickets', {tab: 'archive'}), active: archive},
+    {label: 'support.tab.active', count: counts.active|default(0), href: path('support_tickets'), active: not archive},
+    {label: 'support.tab.archive', count: counts.archive|default(0), href: path('support_tickets', {tab: 'archive'}), active: archive},
 ]} only %}
 
 {% include '@Support/support/_tickets.html.twig' %}

@@ -313,7 +313,7 @@ summary::-webkit-details-marker { display: none; }
 .nav-section > summary:hover { background: var(--tint-hover); }
 .nav-section > summary::after { content: "▾"; }
 .nav-section:not([open]) > summary::after { content: "▸"; }
-.nav-section[open] > summary .badge { display: none; }
+.nav-section[open] > summary .count { display: none; }
 .nav-section > summary > .nav-section-title { padding: 0; margin: 0; background: none; }
 .nav-section-count { margin-left: auto; letter-spacing: 0; }
 
@@ -346,7 +346,7 @@ summary::-webkit-details-marker { display: none; }
 
 .nav-item:hover { background: var(--tint-hover); text-decoration: none; }
 
-.nav-item .badge, .nav-item-value { margin-left: auto; }
+.nav-item .count, .nav-item-value { margin-left: auto; }
 .nav-item-value { color: var(--text-muted); white-space: nowrap; }
 
 .nav-item.active {
@@ -433,7 +433,7 @@ button.nav-item {
         min-width: 16px;
         padding: 0 4px;
         border-radius: 8px;
-        background: var(--warning);
+        background: var(--error);
         color: var(--on-fill);
         font-size: 10px;
         line-height: 16px;
@@ -845,6 +845,7 @@ td select[form] { min-width: 10rem; }
 
 .tab:hover { background: none; color: var(--text); text-decoration: none; }
 .tab.active { color: var(--text); border-bottom-color: var(--primary); }
+.tab .count { margin-left: 0.45rem; }
 
 button.tab { cursor: pointer; }
 
@@ -929,6 +930,9 @@ td:has(> .limit-bar) { line-height: 1.25; }
 .badge-danger { background: var(--error-soft); color: var(--error-strong); }
 .badge-info { background: var(--info-soft); color: var(--primary-text); }
 .badge-secondary { background: var(--bg-light); color: var(--text-muted); }
+
+.count { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 10px; background: color-mix(in oklab, var(--text) 14%, transparent); color: var(--text); font-size: 12px; font-weight: 600; line-height: 20px; text-align: center; white-space: nowrap; }
+.count-alert { background: var(--error); color: var(--on-fill); }
 
 .offer-grid {
     --offer-gap: 1.35rem;

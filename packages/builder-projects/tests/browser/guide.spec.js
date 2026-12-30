@@ -109,7 +109,7 @@ test('[ACMS-US-0078] the client sends the site for approval', async ({ browser }
 test('[ACMS-US-0080] the owner approves the site', async ({ page, browser }) => {
     await page.goto(TEMPLATES, { waitUntil: 'networkidle' });
     const menu = page.locator(`a.nav-item[href="${TEMPLATES}"]`);
-    await shot(page, 'templates', [menu, card(page)], [menu.locator('.badge')]);
+    await shot(page, 'templates', [menu, card(page)], [menu.locator('.count')]);
     const dialog = await asked(page, listed(page).getByText(sample.project, { exact: true }));
     const publish = dialog.locator('button[value="published"]');
     await shot(page, 'decision', [dialog], [dialog.locator('[data-pages]'), publish]);

@@ -272,10 +272,10 @@ final class ProductAdminTest extends ShopTestCase
         $page = $this->arrive(self::LIST.'?tab='.Weights::KEY);
 
         self::assertSame(
-            [[self::phrase('shop.tab.products').' (0)', self::LIST], [self::phrase('shop.tab.categories').' (1)', self::CATEGORIES], [Weights::TITLE.' (7)', self::LIST.'?tab='.Weights::KEY]],
+            [[self::phrase('shop.tab.products').' 0', self::LIST], [self::phrase('shop.tab.categories').' 1', self::CATEGORIES], [Weights::TITLE.' 7', self::LIST.'?tab='.Weights::KEY]],
             $page->filter('nav.tabs a')->each(static fn (Crawler $tab): array => [$tab->text(), $tab->attr('href')]),
         );
-        self::assertSame(Weights::TITLE.' (7)', $page->filter('nav.tabs a.active')->text());
+        self::assertSame(Weights::TITLE.' 7', $page->filter('nav.tabs a.active')->text());
         self::assertSame('tab', $page->filter('input[name="part"]')->attr('value'));
     }
 
@@ -342,7 +342,7 @@ final class ProductAdminTest extends ShopTestCase
         $products = $this->client->followRedirect();
         self::assertSame(self::phrase('shop.flash.product_dropped', ['name' => 'Кружка']), self::toast($products, 'success'));
         self::assertSame(['Чашка'], self::named($products));
-        self::assertSame([self::phrase('shop.tab.products').' (1)', self::phrase('shop.tab.categories').' (1)', self::phrase('shop.tab.removed').' (1)'], $products->filter('nav.tabs a')->each(static fn (Crawler $tab): string => $tab->text()));
+        self::assertSame([self::phrase('shop.tab.products').' 1', self::phrase('shop.tab.categories').' 1', self::phrase('shop.tab.removed').' 1'], $products->filter('nav.tabs a')->each(static fn (Crawler $tab): string => $tab->text()));
         self::assertSame('1', self::cell($this->arrive(self::CATEGORIES), 'Кружки', self::phrase('shop.column.products'))->text());
 
         $this->post($mug, $this->fields() + $opened);

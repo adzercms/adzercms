@@ -100,7 +100,7 @@ final class NoticesTest extends SchemaTestCase
     {
         return array_map(static fn (string $place): string => $page->filter($place)->count() > 0 ? $page->filter($place)->text() : '', [
             '#live-notices',
-            '#live-notices-menu .badge',
+            '#live-notices-menu .count',
         ]);
     }
 

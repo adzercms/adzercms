@@ -91,7 +91,7 @@ final class OrderAdminTest extends ShopTestCase
 
         $page = $this->arrive(self::LIST);
 
-        self::assertSame('2', trim($page->filter('a.nav-item[href="'.self::LIST.'"] .badge')->text()));
+        self::assertSame('2', trim($page->filter('a.nav-item[href="'.self::LIST.'"] .count')->text()));
         self::assertSame(
             [self::phrase('shop.slice.new', ['count' => 2]), self::phrase('shop.slice.progress', ['count' => 1]), self::phrase('shop.slice.awaiting', ['count' => 1]), self::phrase('shop.slice.closed', ['count' => 2])],
             $page->filter('nav.tabs a[hx-select]')->each(static fn (Crawler $tab): string => trim($tab->text())),

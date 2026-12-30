@@ -394,7 +394,7 @@ final class AdminWebTest extends SchemaTestCase
         $this->client->loginUser($this->admin);
 
         self::assertSame(
-            [self::phrase('admin.users.tab', ['count' => 3]), self::phrase('admin.users.archive', ['count' => 1])],
+            [self::phrase('admin.menu.users').' 3', self::phrase('admin.users.archive').' 1'],
             $this->client->request('GET', '/admin/users')->filter('.tabs .tab')->each(static fn (Crawler $tab): string => trim($tab->text())),
         );
         self::assertEqualsCanonicalizing([$this->admin->getId(), $served->getId(), $stopped->getId()], self::ids($this->fragment('/admin/users')));

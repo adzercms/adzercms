@@ -167,7 +167,7 @@ final class JournalWebTest extends SchemaTestCase
         ] as [$limit, $rows]) {
             $this->configure([LoginWatch::ADDRESSES => (string) $limit]);
             $tab = $this->arrive(self::LIST)->filter('.tabs a')->last();
-            self::assertSame(\sprintf('%s (%d)', self::phrase('admin.journal.suspicious'), \count($rows)), trim($tab->text()));
+            self::assertSame(\sprintf('%s %d', self::phrase('admin.journal.suspicious'), \count($rows)), trim($tab->text()));
             self::assertSame($rows, $this->client->click($tab->link())->filter('tbody tr')->each(
                 static fn (Crawler $found): array => $found->filter('td')->each(static fn (Crawler $cell): string => trim($cell->text())),
             ));

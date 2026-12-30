@@ -4,8 +4,8 @@
 
 {% block page %}
 {% include '@Theme/_tabs.html.twig' with {tabs: [
-    {label: t('admin.users.tab', {count: counts.users}), href: path('admin_users'), active: not archive},
-    {label: t('admin.users.archive', {count: counts.archive}), href: path('admin_users', {tab: 'archive'}), active: archive},
+    {label: 'admin.menu.users', count: counts.users, href: path('admin_users'), active: not archive},
+    {label: 'admin.users.archive', count: counts.archive, href: path('admin_users', {tab: 'archive'}), active: archive},
 ]} only %}
 
 {% include '@Admin/admin/_users.html.twig' %}
