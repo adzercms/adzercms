@@ -133,12 +133,6 @@
         <target>Шлюз ещё не опрошен.</target>
       </segment>
     </unit>
-    <unit id="mailing.journal">
-      <segment>
-        <source>mailing.journal</source>
-        <target>Журнал</target>
-      </segment>
-    </unit>
     <unit id="mailing.menu.notices">
       <segment>
         <source>mailing.menu.notices</source>

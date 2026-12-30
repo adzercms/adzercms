@@ -24,7 +24,7 @@ Don't send advertising this way. It needs the consent of the client, and a maili
 
 ## See what has arrived
 
-"Notices" → "Journal" keeps all messages of the site, not only mailings. Choose a channel, then find a client or select a period and a result.
+"Notices" keeps all messages of the site, not only mailings: each channel has a tab with its journal. Open the tab of the channel, then find a client or select a period and a result.
 
 ![The journal of email: the letters of the mailing, the Sent mark is outlined](images/en/journal.png)
 

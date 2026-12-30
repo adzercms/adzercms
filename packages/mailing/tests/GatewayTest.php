@@ -51,7 +51,7 @@ final class GatewayTest extends SchemaTestCase
 
         $this->relay->contract['balance'] = '10.00';
         self::assertSame('152.40', self::tile($this->gateway(false), self::phrase('mailing.gateway.balance')), 'the shown contract holds until the next poll');
-        self::assertSame('152.40', self::tile($this->client->request('GET', '/admin/notices?view=journal&tab=sms'), self::phrase('mailing.gateway.balance')), 'the tab of messages shows the held contract');
+        self::assertSame('152.40', self::tile($this->client->request('GET', '/admin/notices?tab=sms'), self::phrase('mailing.gateway.balance')), 'the tab of messages shows the held contract');
         self::assertSame(1, $this->relay->polled, 'showing the held contract asks the gateway nothing');
 
         self::assertSame('10.00', self::tile($this->gateway(true), self::phrase('mailing.gateway.balance')));

@@ -80,7 +80,7 @@ test('[ACMS-US-0005] the owner sends a broadcast', async ({ page }) => {
     await shot(page, 'queue', [queue], [queue.locator('.row-actions button').last()]);
 
     scheduled('adzercms:mailing');
-    await page.goto('/admin/notices?view=journal&tab=mail', { waitUntil: 'networkidle' });
+    await page.goto('/admin/notices?tab=mail', { waitUntil: 'networkidle' });
     await expect(page.locator('main .badge-success')).toHaveCount(2);
     await page.evaluate(([from, to]) => {
         const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

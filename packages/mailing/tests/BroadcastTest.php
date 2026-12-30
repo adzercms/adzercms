@@ -117,7 +117,7 @@ final class BroadcastTest extends SchemaTestCase
         self::assertSame('', $this->mailing(), 'a sent broadcast leaves the queue');
         self::assertSame(['chime', 'mail'], [$this->notice($chimed)->getChannel(), $this->notice($mailed)->getChannel()]);
         self::assertSame([['chime-1', self::BODY]], self::service(ChimeGateway::class)->sent);
-        self::assertCount(1, $this->client->request('GET', '/admin/notices?view=journal&tab=mail')->filter('tbody tr')->reduce(static fn (Crawler $row): bool => str_contains($row->text(), 'mailed@example.org')));
+        self::assertCount(1, $this->client->request('GET', '/admin/notices?tab=mail')->filter('tbody tr')->reduce(static fn (Crawler $row): bool => str_contains($row->text(), 'mailed@example.org')));
     }
 
     #[Group('ACMS-CORE-0146')]
@@ -241,18 +241,24 @@ final class BroadcastTest extends SchemaTestCase
         self::assertSame(0, self::queued($refused));
     }
 
+    #[Group('ACMS-UI-0261')]
     #[Group('ACMS-US-0005')]
-    public function testJournalTabWarnsOfChannelNotSetUp(): void
+    public function testJournalOfEveryChannelIsATabNextToTheBroadcast(): void
     {
         $this->configure(self::RELAY);
 
-        $mail = $this->client->request('GET', '/admin/notices?view=journal&tab=mail');
-        self::assertSame(array_map(static fn (Channel $channel): string => $channel->key(), self::service(Channels::class)->all()), $mail->filter('.tabs')->last()->filter('a')->each(static fn (Crawler $tab): string => self::tab((string) $tab->attr('href'))), 'the journal has a tab of every channel');
+        $mail = $this->client->request('GET', '/admin/notices?tab=mail');
+        $row = $mail->filter('main .tabs');
+        self::assertCount(1, $row);
+        self::assertSame(
+            ['', ...array_map(static fn (Channel $channel): string => $channel->key(), self::service(Channels::class)->all())],
+            $row->filter('a')->each(static fn (Crawler $tab): string => self::tab((string) $tab->attr('href'))),
+        );
         self::assertSame(self::phrase('mailing.unconfigured'), trim($mail->filter('.flash-error')->text()));
 
-        $default = $this->client->request('GET', '/admin/notices?view=journal&tab=unknown');
-        self::assertSame('sms', self::tab((string) $default->filter('.tabs')->last()->filter('a.active')->attr('href')), 'an unknown tab opens the first channel set up');
-        self::assertCount(0, $default->filter('.flash-error'));
+        $sms = $this->client->request('GET', '/admin/notices?tab=sms');
+        self::assertSame('sms', self::tab((string) $sms->filter('main .tabs a.active')->attr('href')));
+        self::assertCount(0, $sms->filter('.flash-error'));
     }
 
     #[Group('ACMS-FLOW-0002')]
@@ -264,7 +270,7 @@ final class BroadcastTest extends SchemaTestCase
         self::mockTime('2026-12-01 10:00');
         $this->em->persist(new Notice(null, MailingEvent::Broadcast->key(), 'mail', 'december@example.org', self::BODY));
         $this->em->flush();
-        $journal = '/admin/notices?view=journal&tab=mail';
+        $journal = '/admin/notices?tab=mail';
 
         $all = $this->fragment($journal);
         $march = $this->fragment($journal.'&scale=month&year=2025&month=3');

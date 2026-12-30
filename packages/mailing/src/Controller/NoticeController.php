@@ -43,22 +43,18 @@ final class NoticeController extends AbstractController
         $channels = $this->channels->all();
         $keys = array_map(static fn (Channel $channel): string => $channel->key(), $channels);
         $tab = $request->query->getString('tab');
-        if (!\in_array($tab, $keys, true)) {
-            $tab = ($this->channels->offered()[0] ?? $channels[0])->key();
-        }
 
-        if ('journal' !== $request->query->get('view')) {
-            return $this->render('@Mailing/admin/notices.html.twig', ['view' => 'broadcast', 'tab' => $tab, 'limit' => Broadcasts::LIMIT, 'channels' => $channels] + $this->queue($request) + $this->scope($request));
+        if (!\in_array($tab, $keys, true)) {
+            return $this->render('@Mailing/admin/notices.html.twig', ['tab' => null, 'limit' => Broadcasts::LIMIT, 'channels' => $channels] + $this->queue($request) + $this->scope($request));
         }
 
         $sms = ContactKind::Phone->channel();
         $context = [
             'tab' => $tab,
-            'view' => 'journal',
             'channels' => $channels,
             'configured' => null !== $this->channels->ready($tab),
             'sms' => $sms,
-        ] + $this->sent->ofChannel($tab, $request, 'admin_notices', ['tab' => $tab, 'view' => 'journal']);
+        ] + $this->sent->ofChannel($tab, $request, 'admin_notices', ['tab' => $tab]);
 
         if ($request->headers->has('HX-Request')) {
             return $this->render('@Mailing/admin/_notices.html.twig', $context);

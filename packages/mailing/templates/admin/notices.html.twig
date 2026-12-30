@@ -3,12 +3,13 @@
 {% block title %}{{ 'mailing.title'|trans }}{% endblock %}
 
 {% block page %}
-{% include '@Theme/_tabs.html.twig' with {tabs: [
-    {label: 'mailing.broadcast', href: path('admin_notices'), active: view == 'broadcast'},
-    {label: 'mailing.journal', href: path('admin_notices', {view: 'journal', tab: tab}), active: view == 'journal'},
-]} only %}
+{% include '@Theme/_tabs.html.twig' with {tabs: [{label: 'mailing.broadcast', href: path('admin_notices'), active: tab is null}]|merge(channels|map(item => {
+    label: item.label,
+    href: path('admin_notices', {tab: item.key}),
+    active: tab == item.key,
+}))} only %}
 
-{% if view == 'broadcast' %}
+{% if tab is null %}
     <form method="post" action="{{ path('admin_broadcast') }}">
         {{ csrf_field() }}
 
@@ -25,8 +26,6 @@
         {% include '@Mailing/admin/_queue.html.twig' %}
     {% endif %}
 {% else %}
-    {% include '@Theme/_tabs.html.twig' with {tabs: channels|map(item => {label: item.label, href: path('admin_notices', {view: 'journal', tab: item.key}), active: tab == item.key})} only %}
-
     {% if not configured %}
         <p class="flash flash-error">{{ 'mailing.unconfigured'|trans }}</p>
     {% elseif tab == sms %}

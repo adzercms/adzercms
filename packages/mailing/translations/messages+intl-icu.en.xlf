@@ -133,12 +133,6 @@
         <target>The gateway has not been polled yet.</target>
       </segment>
     </unit>
-    <unit id="mailing.journal">
-      <segment>
-        <source>mailing.journal</source>
-        <target>Journal</target>
-      </segment>
-    </unit>
     <unit id="mailing.menu.notices">
       <segment>
         <source>mailing.menu.notices</source>
