@@ -151,7 +151,7 @@ trait Browser
             $subgroups = [];
             $label = null;
             $items = [];
-            foreach ($group->children()->each(static fn (Crawler $node): array => [(string) $node->attr('class'), trim($node->text())]) as [$class, $text]) {
+            foreach ($group->children(':not(.subnav-nested)')->each(static fn (Crawler $node): array => [(string) $node->attr('class'), trim($node->text())]) as [$class, $text]) {
                 if (str_contains($class, 'subnav-subtitle')) {
                     if (null !== $label || [] !== $items) {
                         $subgroups[] = [$label, $items];

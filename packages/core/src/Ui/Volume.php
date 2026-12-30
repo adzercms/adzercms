@@ -8,8 +8,6 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Attribute\AsTwigFilter;
 
-use function Symfony\Component\Translation\t;
-
 final readonly class Volume implements TranslatableInterface
 {
     public const MEBIBYTE = self::STEP ** 2;
@@ -30,20 +28,16 @@ final readonly class Volume implements TranslatableInterface
         return new self(self::UNITS[$unit], round($value, $unit > 0 && round($value, 1) < 10 ? 1 : 0));
     }
 
-    // ACMS-UI-0251
-    /** @return array{int, TranslatableInterface} */
-    public static function scale(int $bytes, bool $whole): array
+    public static function divisor(int $bytes): int
     {
-        $unit = self::unit($bytes, $whole);
-
-        return [self::STEP ** $unit, t('core.volume_unit', ['unit' => self::UNITS[$unit]])];
+        return self::STEP ** self::unit($bytes);
     }
 
-    private static function unit(int $bytes, bool $whole = false): int
+    private static function unit(int $bytes): int
     {
         $unit = 0;
 
-        while ($bytes >= self::STEP ** ($unit + 1) && $unit < \count(self::UNITS) - 1 && (!$whole || 0 === $bytes % self::STEP ** ($unit + 1))) {
+        while ($bytes >= self::STEP ** ($unit + 1) && $unit < \count(self::UNITS) - 1) {
             ++$unit;
         }
 

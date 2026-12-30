@@ -986,6 +986,9 @@ const probe = event => {
         const value = line.dataset.values.split(',')[at];
         row.hidden = value === '' || line.classList.contains('is-off');
         row.querySelector('output').textContent = value === '' ? '' : number.format(Number(value));
+        if (line.dataset.amounts) {
+            row.querySelector('small').textContent = line.dataset.amounts.split('|')[at];
+        }
     }
 
     shown.style.left = `${shares[at] * 100}%`;

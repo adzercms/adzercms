@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\StaticMessage;
+use Symfony\Contracts\Translation\TranslatableInterface;
 
 final class ChartTest extends TestCase
 {
@@ -43,6 +44,16 @@ final class ChartTest extends TestCase
         self::assertSame([[1.0, 2.0, 3.0, null, 4.0], [null, null, null, 5.0, 6.0]], array_column($chart->lines, 'values'));
         self::assertSame([[[1000.0, 1.0], [1100.0, 2.0], [1200.0, 3.0]], [[2000.0, 4.0]]], $chart->lines[0]['segments']);
         self::assertCount(1, $chart->lines[1]['segments']);
+        self::assertSame([[], []], array_column($chart->lines, 'amounts'));
+    }
+
+    #[Group('ACMS-UI-0174')]
+    public function testLineWithItsOwnAmountNamesItAtEveryPoint(): void
+    {
+        $line = ['key' => 'ram', 'label' => null, 'points' => [[1500.0, 50.0]], 'shown' => static fn (float $share): StaticMessage => new StaticMessage($share.' of 100')];
+        $chart = Chart::of(new StaticMessage('Load'), '%', [['key' => 'disk', 'label' => null, 'points' => [[1000.0, 1.0]]], $line], 1000.0, 1000.0, [], self::DAY);
+
+        self::assertSame([null, '50 of 100'], array_map(static fn (?TranslatableInterface $amount): ?string => $amount instanceof StaticMessage ? $amount->getMessage() : null, $chart->lines[1]['amounts']));
     }
 
     #[Group('ACMS-UI-0231')]

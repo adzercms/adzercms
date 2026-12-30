@@ -11,8 +11,8 @@ use function Symfony\Component\Translation\t;
 
 /**
  * @phpstan-type Points list<array{float, float}>
- * @phpstan-type Line array{key: string, label: TranslatableInterface|null, points: Points}
- * @phpstan-type Drawn array{key: string, label: TranslatableInterface|null, segments: list<Points>, values: list<float|null>}
+ * @phpstan-type Line array{key: string, label: TranslatableInterface|null, points: Points, shown?: \Closure(float): TranslatableInterface}
+ * @phpstan-type Drawn array{key: string, label: TranslatableInterface|null, segments: list<Points>, values: list<float|null>, amounts: list<TranslatableInterface|null>}
  * @phpstan-type Tick array{share: float, label: TranslatableInterface}
  */
 final readonly class Chart
@@ -61,13 +61,27 @@ final readonly class Chart
             $ticks,
             array_map(static fn (float $at): TranslatableInterface => t($moment, ['at' => now()->setTimestamp((int) $at)]), $moments),
             array_map(static fn (float $at): float => ($at - $from) / $span, $moments),
-            array_map(static fn (array $line): array => [
-                'key' => $line['key'],
-                'label' => $line['label'],
-                'segments' => self::segments($line['points']),
-                'values' => self::values($line['points'], $moments),
-            ], $lines),
+            array_map(static fn (array $line): array => self::drawn($line, self::values($line['points'], $moments)), $lines),
         );
+    }
+
+    /**
+     * @param Line             $line
+     * @param list<float|null> $values
+     *
+     * @return Drawn
+     */
+    private static function drawn(array $line, array $values): array
+    {
+        $shown = $line['shown'] ?? null;
+
+        return [
+            'key' => $line['key'],
+            'label' => $line['label'],
+            'segments' => self::segments($line['points']),
+            'values' => $values,
+            'amounts' => null === $shown ? [] : array_map(static fn (?float $value): ?TranslatableInterface => null === $value ? null : $shown($value), $values),
+        ];
     }
 
     /** @return list<Tick> */
