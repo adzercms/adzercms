@@ -24,9 +24,14 @@ final class OrganizationController extends AbstractController
     #[Route('/organizations', name: 'admin_organizations', methods: ['GET'])]
     public function index(Request $request): Response
     {
-        return $this->render($request->headers->has('HX-Request') ? '@Organizations/admin/_sections.html.twig' : '@Organizations/admin/organizations.html.twig', [
-            'own' => $this->rows->listing($request, 'admin_organizations', Organizations::OPERATOR) + ['actions' => [Organizations::adding(Organizations::OPERATOR)]],
-            'everyone' => $this->rows->listing($request, 'admin_organizations', OrganizationRows::EVERYONE),
+        return $this->render('@Organizations/admin/organizations.html.twig', $this->rows->listing($request, 'admin_organizations', OrganizationRows::EVERYONE));
+    }
+
+    #[Route('/organizations/operator', name: 'admin_organizations_operator', methods: ['GET'])]
+    public function operator(Request $request): Response
+    {
+        return $this->render('@Organizations/admin/operator.html.twig', $this->rows->listing($request, 'admin_organizations_operator', Organizations::OPERATOR) + [
+            'actions' => [Organizations::adding(Organizations::OPERATOR)],
         ]);
     }
 }

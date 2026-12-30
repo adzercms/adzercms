@@ -61,12 +61,6 @@
         <target>No organizations</target>
       </segment>
     </unit>
-    <unit id="organizations.everyone">
-      <segment>
-        <source>organizations.everyone</source>
-        <target>Organizations of users</target>
-      </segment>
-    </unit>
     <unit id="organizations.facsimile.drop">
       <segment>
         <source>organizations.facsimile.drop</source>
@@ -253,16 +247,16 @@
         <target>No organization with this INN found</target>
       </segment>
     </unit>
+    <unit id="organizations.menu.operator">
+      <segment>
+        <source>organizations.menu.operator</source>
+        <target>Operator</target>
+      </segment>
+    </unit>
     <unit id="organizations.menu.organizations">
       <segment>
         <source>organizations.menu.organizations</source>
         <target>Organizations</target>
-      </segment>
-    </unit>
-    <unit id="organizations.own">
-      <segment>
-        <source>organizations.own</source>
-        <target>Own organizations</target>
       </segment>
     </unit>
     <unit id="organizations.refusal.account">

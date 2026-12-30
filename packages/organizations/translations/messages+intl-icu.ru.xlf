@@ -61,12 +61,6 @@
         <target>Организаций нет</target>
       </segment>
     </unit>
-    <unit id="organizations.everyone">
-      <segment>
-        <source>organizations.everyone</source>
-        <target>Организации пользователей</target>
-      </segment>
-    </unit>
     <unit id="organizations.facsimile.drop">
       <segment>
         <source>organizations.facsimile.drop</source>
@@ -253,16 +247,16 @@
         <target>Организация с таким ИНН не найдена</target>
       </segment>
     </unit>
+    <unit id="organizations.menu.operator">
+      <segment>
+        <source>organizations.menu.operator</source>
+        <target>Оператор</target>
+      </segment>
+    </unit>
     <unit id="organizations.menu.organizations">
       <segment>
         <source>organizations.menu.organizations</source>
         <target>Организации</target>
-      </segment>
-    </unit>
-    <unit id="organizations.own">
-      <segment>
-        <source>organizations.own</source>
-        <target>Свои организации</target>
       </segment>
     </unit>
     <unit id="organizations.refusal.account">

@@ -3,5 +3,5 @@
 {% block title %}{{ 'organizations.title'|trans }}{% endblock %}
 
 {% block page %}
-{% include '@Organizations/admin/_sections.html.twig' with {own: own, everyone: everyone} only %}
+{% include '@Organizations/_organizations.html.twig' with {table: table, rows: rows, scope: scope} only %}
 {% endblock %}

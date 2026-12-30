@@ -37,7 +37,7 @@ final class OrganizationTest extends SchemaTestCase
     ];
     private const CONTACTS = ['phone' => '8 (800) 555-35-35', 'email' => 'Info@Operator.test', 'site' => 'https://operator.test'];
     private const SAVED_CONTACTS = ['phone' => '78005553535', 'email' => 'info@operator.test', 'site' => 'https://operator.test'];
-    private const OPERATOR = '/admin/organizations';
+    private const OPERATOR = '/admin/organizations/operator';
 
     private User $user;
     private User $admin;
@@ -210,7 +210,10 @@ final class OrganizationTest extends SchemaTestCase
         $this->client->loginUser($this->admin);
         $settings = $this->client->request('GET', '/admin/settings/modules/organizations');
         self::assertSame([1, 0], [$settings->filter(\sprintf('.subnav-page form [name="value[%s]"]', SiteOperator::PHONE_MASKED))->count(), $settings->filter('tbody tr')->count()], 'the page of the module has its fields only');
-        $instance = $this->client->request('GET', self::OPERATOR)->filter('#operator');
+        $everyone = $this->client->request('GET', '/admin/organizations');
+        self::assertSame(['/admin/organizations', self::OPERATOR], $everyone->filter('.section-tabs a')->each(static fn (Crawler $tab): string => (string) $tab->attr('href')), 'the organizations of users and of the instance are tabs of the section');
+        self::assertCount(2, $everyone->filter('tbody tr'), 'the organization of the instance is on its own tab');
+        $instance = $this->client->request('GET', self::OPERATOR);
         self::assertSame([\sprintf('/organizations/operator/%d', $operator->getId())], $instance->filter('tbody tr')->each(static fn (Crawler $row): string => (string) $row->attr('data-href')));
         self::assertStringContainsString('40702810000000000009', self::cell($instance, 'Operator LLC', self::phrase('organizations.column.bank'))->text(), 'the instance lists its bank with the account');
         self::assertCount(1, $instance->filter('[hx-get="/organizations/operator/new"]'));
@@ -223,8 +226,8 @@ final class OrganizationTest extends SchemaTestCase
         $this->organization(null, 'Signed LLC', '7701234568')->setSignature('signature.png');
         $this->em->flush();
         $this->client->loginUser($this->admin);
-        $names = fn (string $order): array => $this->client->request('GET', self::OPERATOR.'?operator_sort=facsimile&operator_order='.$order)
-            ->filter('#operator tbody tr strong')->each(static fn (Crawler $name): string => $name->text());
+        $names = fn (string $order): array => $this->client->request('GET', self::OPERATOR.'?sort=facsimile&order='.$order)
+            ->filter('#rows tbody tr strong')->each(static fn (Crawler $name): string => $name->text());
 
         self::assertSame(['Bare LLC', 'Signed LLC'], $names('asc'), 'the facsimile column sorts by the marks present');
         self::assertSame(['Signed LLC', 'Bare LLC'], $names('desc'));

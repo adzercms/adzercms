@@ -44,7 +44,7 @@ final class OrganizationRows
         ])), $everyone ? 'name' : self::STATE, t('organizations.empty'), $everyone, filters: $operator ? [] : [
             Filter::search(),
             Filter::cases(self::STATE, t('core.column.status'), Activity::cases())->on('o.active'),
-        ], sticky: $sticky, id: $operator ? Organizations::OPERATOR : Table::ROWS);
+        ], sticky: $sticky);
 
         $builder = $this->organizations->searchQuery($owner, $everyone, $table->term());
         $table->apply($builder);

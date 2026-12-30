@@ -215,6 +215,10 @@ final class OrganizationController extends AbstractController
 
     private function listing(string $scope): string
     {
-        return $this->generateUrl(Organizations::MINE === $scope ? 'cabinet_organizations' : 'admin_organizations');
+        return $this->generateUrl(match ($scope) {
+            Organizations::MINE => 'cabinet_organizations',
+            Organizations::OPERATOR => 'admin_organizations_operator',
+            default => 'admin_organizations',
+        });
     }
 }

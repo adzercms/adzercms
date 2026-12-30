@@ -64,6 +64,11 @@ const measure = () => {
         .filter((el) => seen(el) && titles.includes(title(el)))
         .map((el) => `«${el.innerText.trim()}»`);
 
+    const listed = '.panel-content [id$="-data"], .panel-content .table-responsive';
+    const crowded = [...document.querySelectorAll(listed)]
+        .filter((el) => seen(el) && el.closest('details, dialog') === null && el.parentElement.closest(listed) === null)
+        .map((el) => el.closest('[id]')?.id ?? 'table');
+
     const cells = [...document.querySelectorAll('td, th')]
         .filter(seen)
         .filter((el) => getComputedStyle(el).display !== 'table-cell')
@@ -111,6 +116,7 @@ const measure = () => {
         short: [...new Set(short)].slice(0, 4),
         echoed: [...new Set(echoed)].slice(0, 4),
         cells: [...new Set(cells)].slice(0, 4),
+        crowded: crowded.length > 1 ? crowded : [],
         lists,
         cropped,
     };
@@ -125,7 +131,7 @@ const unfold = () => {
 
 const drawn = (page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 
-const defects = ({ edge, repeated, overflow, outside, stretched, bare, native, spilled, short, echoed, cells, lists, cropped }) => [
+const defects = ({ edge, repeated, overflow, outside, stretched, bare, native, spilled, short, echoed, cells, crowded, lists, cropped }) => [
     overflow > 0 || outside.length > 0 ? `+${overflow}px ${outside.join(', ')}` : null,
     edge !== 0 ? `column ${edge}px off the logo` : null,
     stretched.length > 0 ? `stretched switch — ${stretched.join(', ')}` : null,
@@ -135,6 +141,7 @@ const defects = ({ edge, repeated, overflow, outside, stretched, bare, native, s
     short.length > 0 ? `row of fields short of the edge — ${short.join(', ')}` : null,
     echoed.length > 0 ? `heading repeats the title or the open tab — ${echoed.join(', ')}` : null,
     cells.length > 0 ? `table cell out of the cell role — ${cells.join(', ')}` : null,
+    crowded.length > 0 ? `several lists on one page — ${crowded.join(', ')}` : null,
     lists.length > 0 ? `list scrolls sideways — ${lists.join(', ')}` : null,
     cropped.length > 0 ? `document wider than its frame — ${cropped.join(', ')}` : null,
     repeated.length > 0 ? `repeated id — ${repeated.join(', ')}` : null,
@@ -165,7 +172,7 @@ const laidOut = (faults) => async (page, path) => {
     return false;
 };
 
-test('[ACMS-TEST-0016][ACMS-TEST-0017][ACMS-TEST-0071][ACMS-TEST-0114][ACMS-TEST-0160][ACMS-TEST-0169][ACMS-TEST-0196][ACMS-TEST-0198][ACMS-TEST-0199][ACMS-TEST-0200][ACMS-TEST-0201][ACMS-UI-0045] screens fit the window width with a clean console', async ({ page }) => {
+test('[ACMS-TEST-0016][ACMS-TEST-0017][ACMS-TEST-0071][ACMS-TEST-0114][ACMS-TEST-0160][ACMS-TEST-0169][ACMS-TEST-0196][ACMS-TEST-0198][ACMS-TEST-0199][ACMS-TEST-0200][ACMS-TEST-0201][ACMS-UI-0045][ACMS-UI-0261] screens fit the window width with a clean console', async ({ page }) => {
     test.setTimeout(900000);
 
     const faults = [];
