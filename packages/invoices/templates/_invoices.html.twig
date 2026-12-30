@@ -31,7 +31,7 @@
             <td>{{ amount(row.amount, signed = false) }}</td>
             <td>
                 {{ badge(row.status) }}
-                {% if row.actNumber %}<br>{{ clip('invoices.act_number'|trans({number: row.actNumber}), 20, 'muted') }}{% endif %}
+                {% if row.actNumber %}<br><a href="{{ path('invoice_act', {id: row.id}) }}">{{ clip('invoices.act_number'|trans({number: row.actNumber}), 20, 'muted') }}</a>{% endif %}
             </td>
             <td class="row-actions">
                 {% include '@Invoices/_actions.html.twig' with {invoice: row, operator: operator} only %}

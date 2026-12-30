@@ -1,5 +1,8 @@
 {% include '@Theme/_tabs.html.twig' with {tabs: [
     {label: 'invoices.menu.invoices', href: path('admin_invoices'), active: tab == 'invoices'},
-    {label: 'invoices.inflows', href: path('admin_bank'), active: tab == 'inflows'},
-    {label: 'invoices.bank.link', href: path('admin_bank', {tab: 'link'}), active: tab == 'link'},
+    {label: 'invoices.menu.acts', href: path('admin_invoice_acts'), active: tab == 'acts'},
+    ...(bank|default(true) ? [
+        {label: 'invoices.inflows', href: path('admin_bank'), active: tab == 'inflows'},
+        {label: 'invoices.bank.link', href: path('admin_bank', {tab: 'link'}), active: tab == 'link'},
+    ] : []),
 ]} only %}

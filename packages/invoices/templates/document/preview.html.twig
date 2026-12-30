@@ -2,7 +2,9 @@
 
 {% block title %}{{ title|trans }}{% endblock %}
 
-{% block heading %}<span class="record-title">{{ title|trans }} {% if document == constant('AdzerCMS\\Invoices\\Documents::INVOICE') %}{{ badge(invoice.status) }}{% endif %}</span>{% endblock %}
+{% set own = own|default(false) %}
+
+{% block heading %}<span class="record-title">{{ own ? 'invoices.title'|trans : title|trans }} {% if document == constant('AdzerCMS\\Invoices\\Documents::INVOICE') %}{{ badge(invoice.status) }}{% endif %}</span>{% endblock %}
 
 {% block actions %}
     {% if document == constant('AdzerCMS\\Invoices\\Documents::INVOICE') %}{% include '@Invoices/_actions.html.twig' with {invoice: invoice, operator: is_granted('ROLE_ADMIN')} only %}{% endif %}
@@ -13,12 +15,13 @@
     {% elseif invoice is defined and invoice.actNumber %}
         <a class="button secondary" href="{{ path('invoice_show', {id: invoice.id}) }}">{{ 'invoices.document.invoice'|trans }}</a>
     {% endif %}
-    <a class="button secondary" href="{{ back }}">{{ 'invoices.document.back'|trans }}</a>
+    {% if back %}<a class="button secondary" href="{{ back }}">{{ 'invoices.document.back'|trans }}</a>{% endif %}
 {% endblock %}
 
 {% block page %}
+{% if own %}{% include '@Invoices/cabinet/_tabs.html.twig' with {tab: 'statement', stated: true} %}{% endif %}
 {% if periods is defined %}
-    {% include '@Theme/_period.html.twig' with {route: 'invoice_statement', params: {organization: payer_id}} %}
+    {% include '@Theme/_period.html.twig' with {route: 'invoice_statement', params: kept} %}
 {% endif %}
 
 <div class="doc-sheet">

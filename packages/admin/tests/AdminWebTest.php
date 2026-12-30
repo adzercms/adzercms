@@ -439,7 +439,7 @@ final class AdminWebTest extends SchemaTestCase
         $name = self::cell($listing, $row, $login)->filter('a');
         self::assertSame($row, trim($name->text()), 'the login of the module names the record');
         self::assertSame(\sprintf('/admin/users/%d', $owing->getId()), $name->attr('href'), 'the login leads to the card');
-        $marks = static fn (User $of): array => self::cell($listing, 'u'.$of->getId(), $login)->filter('.badge')->each(static fn (Crawler $mark): string => $mark->text());
+        $marks = static fn (User $of): array => self::cell($listing, 'u'.$of->getId(), $login)->filter('.person-admin')->extract(['title']);
         self::assertSame([[self::phrase('admin.user.admin')], []], [$marks($this->admin), $marks($owing)], 'an administrator is told apart');
         self::assertSame('-150', trim(self::cell($listing, $row, Ledger::LABEL)->filter('.minus')->text()));
         self::assertSame([self::ids($listing)], $ledger->asked, 'the module gives the cells of the page at once');

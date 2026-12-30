@@ -122,8 +122,7 @@ test('[ACMS-US-0007] the owner marks the invoice paid', async ({ page }) => {
     await pay.click();
     await page.locator('#confirm button[value="yes"]').click();
     await expect(page.locator('.toast-success').first()).toBeVisible();
-    await page.locator('main table a[href^="/invoices/"]').first().click();
-    await page.locator('a[href$="/act"]').click();
+    await page.locator('main table a[href$="/act"]').click();
     await documented(page, 'act');
 });
 

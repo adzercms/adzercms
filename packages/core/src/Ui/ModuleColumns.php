@@ -104,6 +104,7 @@ final readonly class ModuleColumns
         foreach ($this->modules($listing) as $module) {
             $declared = [...$declared, ...$module->columns()];
         }
+        usort($declared, static fn (Declared $left, Declared $right): int => $left->weight <=> $right->weight);
 
         return $declared;
     }

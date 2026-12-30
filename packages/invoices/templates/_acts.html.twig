@@ -1,0 +1,16 @@
+{% set names = withUser ? logins(rows|map(row => row.user)) : [] %}
+{% embed '@Theme/_table.html.twig' %}
+    {% block row %}
+        <tr>
+            <td><a href="{{ path('invoice_act', {id: row.id}) }}"><strong>{{ row.actNumber }}</strong></a></td>
+            {% if withUser %}
+                <td class="{{ table.aside('user') }}">{% include '@Theme/_user.html.twig' with {user: row.user, name: names[row.user.id]} only %}</td>
+            {% endif %}
+            <td class="{{ table.aside('invoice') }}"><a href="{{ path('invoice_show', {id: row.id}) }}">{{ row.number }}</a></td>
+            <td class="{{ table.aside('payer') }}">{{ clip(row.payerRequisites.name, 30) }}</td>
+            <td class="{{ table.aside('paid') }}">{{ 'core.moment.day'|trans({at: row.paidAt}) }}</td>
+            <td>{{ amount(row.amount, signed = false) }}</td>
+            <td class="row-actions"><a class="button secondary" href="{{ path('invoice_act_file', {id: row.id}) }}">{{ 'invoices.document.download'|trans }}</a></td>
+        </tr>
+    {% endblock %}
+{% endembed %}

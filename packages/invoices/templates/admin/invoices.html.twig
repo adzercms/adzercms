@@ -3,6 +3,6 @@
 {% block title %}{{ 'invoices.title'|trans }}{% endblock %}
 
 {% block page %}
-{% if bank %}{% include '@Invoices/admin/_tabs.html.twig' with {tab: 'invoices'} %}{% endif %}
-{% include '@Invoices/_invoices.html.twig' %}
+{% include '@Invoices/admin/_tabs.html.twig' %}
+{% include template %}
 {% endblock %}

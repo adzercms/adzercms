@@ -47,7 +47,23 @@ final class InvoiceController extends AbstractController
                 : ['route' => 'cabinet_invoice_form', 'params' => [], 'label' => t('invoices.action.issue')]],
         ];
 
-        return $this->render($request->headers->has('HX-Request') ? InvoiceRows::TEMPLATE : '@Invoices/cabinet/invoices.html.twig', $context);
+        return $this->listed($request, $user, InvoiceRows::TEMPLATE, $context + ['tab' => 'invoices']);
+    }
+
+    #[Route('/invoices/acts', name: 'cabinet_invoice_acts', methods: ['GET'])]
+    public function acts(#[CurrentUser] User $user, Request $request): Response
+    {
+        $this->open();
+        $now = now();
+        $period = Period::ledger($request, $now);
+
+        return $this->listed($request, $user, InvoiceRows::ACTS, $this->rows->acts(
+            $request,
+            'cabinet_invoice_acts',
+            $user,
+            $period,
+            $period->filters((int) $now->format('Y') - 1, $now),
+        ) + ['tab' => 'acts']);
     }
 
     #[Route('/invoices/new', name: 'cabinet_invoice_form', methods: ['GET'])]
@@ -111,6 +127,14 @@ final class InvoiceController extends AbstractController
             null === $amount || !Money::isPositive($amount) => new Refusal(t('invoices.refusal.amount')),
             default => $once->act('invoice.issue', [$user->getId(), $payer->getId(), $amount, $purpose], static fn () => $invoices->issue($user, $payer, $seller, $amount, purpose: $purpose)),
         };
+    }
+
+    /** @param array<string, mixed> $context */
+    private function listed(Request $request, User $user, string $template, array $context): Response
+    {
+        return $request->headers->has('HX-Request')
+            ? $this->render($template, $context)
+            : $this->render('@Invoices/cabinet/invoices.html.twig', $context + ['template' => $template, 'stated' => [] !== $this->invoices->payers($user)]);
     }
 
     private function open(): void

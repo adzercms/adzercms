@@ -51,7 +51,7 @@ When the money comes, open "Invoices" and press "Paid" in the row of the invoice
 
 ![The Invoices section with one invoice, the Paid button is outlined](images/en/invoices.png)
 
-The site makes an act dated today and sends it to the customer. To see it, press the number of the invoice, then "Act".
+The site makes an act dated today and sends it to the customer. To see it, press the number of the act in the row of the invoice. All the acts are on the "Acts" tab.
 
 ![The act of the paid invoice](images/en/act.png)
 

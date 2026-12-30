@@ -39,7 +39,7 @@ The site shows only the payments of the companies your customers added. If you'v
 
 ## Make a reconciliation statement
 
-Open the customer in "Users", on the "Organizations" tab press the row of the company, then "Statement". Choose the period above the document. The statement shows the invoices, the payments and who owes whom. The customer can download the same statement in their account.
+Open the customer in "Users", on the "Organizations" tab press the row of the company, then "Statement". Choose the period above the document. The statement shows the invoices, the payments and who owes whom. The customer can download the same statement in their account: the "Statement" tab of "Invoices".
 
 ![A reconciliation statement with invoices, payments and the balance](images/en/statement.png)
 

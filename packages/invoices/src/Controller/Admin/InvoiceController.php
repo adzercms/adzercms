@@ -52,11 +52,22 @@ final class InvoiceController extends AbstractController
             operator: true,
         );
 
-        if ($request->headers->has('HX-Request')) {
-            return $this->render(InvoiceRows::TEMPLATE, $context);
-        }
+        return $this->listed($request, InvoiceRows::TEMPLATE, $context + ['tab' => 'invoices']);
+    }
 
-        return $this->render('@Invoices/admin/invoices.html.twig', $context + ['period' => $period, 'bank' => null !== $this->bank->module()]);
+    #[Route('/invoices/acts', name: 'admin_invoice_acts', methods: ['GET'])]
+    public function acts(Request $request): Response
+    {
+        $now = now();
+        $period = Period::ledger($request, $now);
+
+        return $this->listed($request, InvoiceRows::ACTS, $this->rows->acts(
+            $request,
+            'admin_invoice_acts',
+            null,
+            $period,
+            $period->filters((int) $now->format('Y') - 1, $now),
+        ) + ['tab' => 'acts']);
     }
 
     #[Route('/invoices/{id}/pay', name: 'admin_invoice_pay', requirements: ['id' => '\d+'], methods: ['POST'])]
@@ -111,5 +122,13 @@ final class InvoiceController extends AbstractController
         $this->addFlash('error', $outcome->reason);
 
         return $this->redirect(Back::of($request, $entries->url(AdminEntry::User, ['id' => $user->getId()]) ?? $this->generateUrl('admin_invoices')));
+    }
+
+    /** @param array<string, mixed> $context */
+    private function listed(Request $request, string $template, array $context): Response
+    {
+        return $request->headers->has('HX-Request')
+            ? $this->render($template, $context)
+            : $this->render('@Invoices/admin/invoices.html.twig', $context + ['template' => $template, 'bank' => null !== $this->bank->module()]);
     }
 }

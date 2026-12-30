@@ -139,6 +139,12 @@
         <target>No.</target>
       </segment>
     </unit>
+    <unit id="invoices.column.paid">
+      <segment>
+        <source>invoices.column.paid</source>
+        <target>Date</target>
+      </segment>
+    </unit>
     <unit id="invoices.column.payer">
       <segment>
         <source>invoices.column.payer</source>
@@ -529,6 +535,12 @@
         <target>No invoices</target>
       </segment>
     </unit>
+    <unit id="invoices.empty_acts">
+      <segment>
+        <source>invoices.empty_acts</source>
+        <target>No acts</target>
+      </segment>
+    </unit>
     <unit id="invoices.event.issued">
       <segment>
         <source>invoices.event.issued</source>
@@ -809,6 +821,12 @@
       <segment>
         <source>invoices.mail.paid.title</source>
         <target>Invoice paid</target>
+      </segment>
+    </unit>
+    <unit id="invoices.menu.acts">
+      <segment>
+        <source>invoices.menu.acts</source>
+        <target>Acts</target>
       </segment>
     </unit>
     <unit id="invoices.menu.invoices">

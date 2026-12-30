@@ -217,6 +217,7 @@ summary::-webkit-details-marker { display: none; }
 .avatar svg { width: 62%; height: 62%; }
 .person { display: inline-flex; align-items: center; gap: 0.4rem; vertical-align: middle; }
 .person > :has(> a, > strong) { min-width: 4.5em; }
+.person-admin > a { color: color-mix(in oklab, var(--warning) 80%, var(--text)); }
 .account { position: relative; min-height: 0; padding: 0; background: none; border: 0; border-radius: 50%; transition: box-shadow 0.15s; }
 .account:hover, .account:has(+ :popover-open) { background: none; box-shadow: 0 0 0 3px var(--border); }
 .account > .avatar { width: var(--control-height-sm); height: var(--control-height-sm); font-size: 15px; }

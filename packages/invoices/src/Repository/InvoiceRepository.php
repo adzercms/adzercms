@@ -29,14 +29,25 @@ class InvoiceRepository extends ServiceEntityRepository
 
     public function searchQuery(string $term, ?User $user, Period $period): QueryBuilder
     {
-        $builder = $period->narrow($this->createQueryBuilder('i')->join('i.user', 's')->addSelect('s'), 'i.issuedAt');
+        return $this->found($term, $user, $period, 'i.issuedAt', 'i.number');
+    }
+
+    // ACMS-INV-0061
+    public function actsQuery(string $term, ?User $user, Period $period): QueryBuilder
+    {
+        return $this->found($term, $user, $period, 'i.paidAt', 'i.actNumber')->andWhere('i.actNumber IS NOT NULL');
+    }
+
+    private function found(string $term, ?User $user, Period $period, string $day, string $number): QueryBuilder
+    {
+        $builder = $period->narrow($this->createQueryBuilder('i')->join('i.user', 's')->addSelect('s'), $day);
 
         if (null !== $user) {
             $builder->andWhere('i.user = :user')->setParameter('user', $user);
         }
 
         if ('' !== trim($term)) {
-            $fields = ['i.number', 'i.payerRequisites.name', 'i.payerRequisites.inn'];
+            $fields = [$number, 'i.payerRequisites.name', 'i.payerRequisites.inn'];
             $builder->andWhere(null === $user ? $this->users->matchTerm($builder, 's', $term, fields: $fields) : Filter::matching($builder, $term, $fields));
         }
 

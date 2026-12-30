@@ -1,0 +1,5 @@
+{% include '@Theme/_tabs.html.twig' with {tabs: [
+    {label: 'invoices.menu.invoices', href: path('cabinet_invoices'), active: tab == 'invoices'},
+    {label: 'invoices.menu.acts', href: path('cabinet_invoice_acts'), active: tab == 'acts'},
+    ...(stated ? [{label: 'invoices.file.statement', href: path('invoice_statement'), active: tab == 'statement'}] : []),
+]} only %}

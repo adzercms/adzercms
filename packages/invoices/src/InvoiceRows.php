@@ -19,6 +19,7 @@ use function Symfony\Component\Translation\t;
 final readonly class InvoiceRows
 {
     public const TEMPLATE = '@Invoices/_invoices.html.twig';
+    public const ACTS = '@Invoices/_acts.html.twig';
     public const STATUS = 'status';
 
     public function __construct(private InvoiceRepository $records, private Invoices $invoices)
@@ -58,6 +59,33 @@ final readonly class InvoiceRows
             'rows' => $rows,
             'links' => $this->invoices->links($rows, $operator ? Area::Admin : Area::Cabinet),
             'totals' => $this->records->totals($user, $period),
+        ];
+    }
+
+    /**
+     * @param list<Filter> $dates
+     *
+     * @return array<string, mixed>
+     */
+    public function acts(Request $request, string $route, ?User $user, Period $period, array $dates): array
+    {
+        $table = Table::of($request, $route, array_values(array_filter([
+            Column::of('number', t('invoices.column.number'), 'i.actNumber'),
+            null === $user ? Column::of('user', t('invoices.column.user'), 's.id')->aside() : null,
+            Column::of('invoice', t('invoices.file.invoice'), 'i.number')->aside(),
+            Column::of('payer', t('invoices.column.payer'), 'i.payerRequisites.name')->aside(),
+            Column::of('paid', t('invoices.column.paid'), 'i.paidAt')->aside(),
+            Column::of('amount', t('invoices.column.amount'), 'i.amount'),
+            Column::plain('actions'),
+        ])), 'paid', t('invoices.empty_acts'), false, filters: [Filter::search(), ...$dates]);
+
+        $builder = $this->records->actsQuery($table->term(), $user, $period);
+        $table->apply($builder);
+
+        return [
+            'table' => $table,
+            'withUser' => null === $user,
+            'rows' => $table->paginate($builder->addOrderBy('i.id', \SortDirection::Descending)->getQuery()),
         ];
     }
 }

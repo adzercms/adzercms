@@ -384,6 +384,51 @@ final class InvoiceWebTest extends SchemaTestCase
         }
     }
 
+    #[Group('ACMS-INV-0061')]
+    #[Group('ACMS-INV-0062')]
+    #[Group('ACMS-US-0006')]
+    #[Group('ACMS-US-0007')]
+    public function testActsAndStatementAreTabsOfInvoices(): void
+    {
+        $paid = $this->invoice();
+        $pending = $this->invoice($this->user, '7712345600');
+        $foreign = $this->invoice($this->record('79990000020'), '7712345699');
+        $act = \sprintf('/invoices/%d/act', $paid->getId());
+        $tabs = static fn (Crawler $page): array => $page->filter('.tabs a')->each(static fn (Crawler $tab): string => (string) $tab->attr('href'));
+        $this->client->loginUser($this->admin);
+        foreach ([$paid, $foreign] as $invoice) {
+            $this->post(\sprintf('/admin/invoices/%d/pay', $invoice->getId()));
+        }
+        $numbers = array_map(fn (Invoice $invoice): ?string => $this->reread($invoice)->getActNumber(), [$paid, $foreign]);
+
+        self::assertSame(['/admin/invoices', '/admin/invoices/acts'], \array_slice($tabs($this->client->request('GET', '/admin/invoices')), 0, 2));
+        self::assertEqualsCanonicalizing($numbers, self::firstCells($this->fragment('/admin/invoices/acts'), 'strong'));
+
+        $this->client->loginUser($this->user);
+        $page = $this->client->request('GET', '/invoices');
+        self::assertSame(['/invoices', '/invoices/acts', '/invoices/statement'], $tabs($page));
+        self::assertCount(1, $page->filter(\sprintf('tbody a[href="%s"]', $act)), 'the row of the paid invoice leads to its act');
+
+        $acts = $this->client->request('GET', '/invoices/acts');
+        self::assertSame([$numbers[0]], self::firstCells($acts, 'strong'), 'only the own acts');
+        self::assertCount(1, $acts->filter(\sprintf('tbody a[href="%s/file"]', $act)));
+        self::assertSame([], self::firstCells($this->fragment('/invoices/acts?scale=year&year=2020'), 'strong'), 'the period goes by the day of the payment');
+
+        $named = static fn (Crawler $sheet, Invoice $invoice): bool => str_contains(self::sheet($sheet)->text(), self::phrase('invoices.document.statement_invoice', ['number' => $invoice->getNumber()]));
+        $second = $pending->getPayer() ?? self::fail('the invoice has no payer');
+        $statement = $this->client->request('GET', '/invoices/statement?organization='.$second->getId());
+        self::assertSame([false, true], [$named($statement, $paid), $named($statement, $pending)]);
+        self::assertCount(2, $statement->filter('select[name="organization"] option'), 'one of several organizations is chosen');
+        self::assertSame((string) $second->getId(), $statement->filter('select[name="organization"] option[selected]')->attr('value'));
+        $this->client->request('GET', '/invoices/statement');
+        self::assertResponseIsSuccessful();
+
+        $this->client->loginUser($this->record('79990000030'));
+        self::assertSame(['/invoices', '/invoices/acts'], $tabs($this->client->request('GET', '/invoices')), 'no organization — no statement');
+        $this->client->request('GET', '/invoices/statement');
+        self::assertResponseStatusCodeSame(404);
+    }
+
     #[Group('ACMS-CORE-0072')]
     #[Group('ACMS-UI-0030')]
     #[Group('ACMS-US-0003')]

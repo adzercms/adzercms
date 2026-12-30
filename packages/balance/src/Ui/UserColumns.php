@@ -38,7 +38,7 @@ final readonly class UserColumns implements Columns
             AccountBalance::class,
             $user,
             Money::CURRENCY,
-        ))];
+        ), weight: 210)];
     }
 
     public function cells(array $subjects): array

@@ -8,6 +8,7 @@ use AdzerCMS\Contracts\Ui\AdminEntry;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Ui\Entries;
+use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Core\Ui\PdfDocuments;
 use AdzerCMS\Core\Ui\Period;
 use AdzerCMS\Invoices\Documents;
@@ -47,16 +48,29 @@ final class DocumentController extends AbstractController
         $period = Period::of($request, $now);
         $payer = $this->payer($request);
         $owner = $payer->getUser();
+        $own = $owner === $this->getUser();
+        $chosen = ['organization' => $payer->getId()];
+        $choices = [];
+        foreach ($own && null !== $owner ? [...$this->invoices->payers($owner), $payer] : [] as $organization) {
+            $choices[(int) $organization->getId()] = $organization->getRequisites()->getName();
+        }
+        $several = \count($choices) > 1;
 
         return $this->preview(Documents::STATEMENT, $this->sheet($payer, $request) + [
             'title' => t('invoices.file.statement'),
             'file' => 'invoice_statement_file',
-            'params' => $request->query->all(),
-            'back' => $owner === $this->getUser() || null === $owner
-                ? $this->generateUrl('cabinet_organizations')
-                : $this->entries->url(AdminEntry::User, ['id' => $owner->getId()]) ?? $this->listing(),
-            'payer_id' => $payer->getId(),
-            'periods' => $period->filters((int) $now->format('Y') - 1, $now),
+            'params' => $chosen + $request->query->all(),
+            'own' => $own,
+            'back' => match (true) {
+                $own => null,
+                null === $owner => $this->listing(),
+                default => $this->entries->url(AdminEntry::User, ['id' => $owner->getId()]) ?? $this->listing(),
+            },
+            'kept' => $several ? [] : $chosen,
+            'periods' => [
+                ...$several ? [Filter::choice('organization', $choices, (string) $payer->getId())] : [],
+                ...$period->filters((int) $now->format('Y') - 1, $now),
+            ],
         ]);
     }
 
@@ -120,9 +134,16 @@ final class DocumentController extends AbstractController
         );
     }
 
+    // ACMS-INV-0062
     private function payer(Request $request): Organization
     {
-        $payer = $this->organizations->find($request->query->getInt('organization'));
+        $id = $request->query->getInt('organization');
+        $user = $this->getUser();
+        $payer = match (true) {
+            0 !== $id => $this->organizations->find($id),
+            $user instanceof User => $this->invoices->payers($user)[0] ?? null,
+            default => null,
+        };
 
         if (null === $payer) {
             throw $this->createNotFoundException();
