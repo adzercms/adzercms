@@ -65,8 +65,9 @@ const measure = () => {
         .map((el) => `«${el.innerText.trim()}»`);
 
     const listed = '.panel-content [id$="-data"], .panel-content .table-responsive';
-    const crowded = [...document.querySelectorAll(listed)]
+    const crowded = [...new Set([...document.querySelectorAll(listed)]
         .filter((el) => seen(el) && el.closest('details, dialog') === null && el.parentElement.closest(listed) === null)
+        .map((el) => el.closest('[role="group"]') ?? el))]
         .map((el) => el.closest('[id]')?.id ?? 'table');
 
     const stacked = [...document.querySelectorAll('.panel-content .tabs')]
