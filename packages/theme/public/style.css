@@ -883,6 +883,7 @@ thead th + th:not(:empty) { background: linear-gradient(var(--border), var(--bor
 tbody tr:nth-child(odd) { background: var(--tint); }
 
 tbody tr:hover { background: var(--tint-hover); }
+.row-inner td:first-child { padding-inline-start: 1.75rem; }
 .clickable-row { cursor: pointer; }
 .clickable-row:hover { background: var(--picked); }
 
