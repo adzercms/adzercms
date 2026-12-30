@@ -520,7 +520,11 @@ final class ModuleWebTest extends SchemaTestCase
         $page = $this->client->request('GET', self::OPERATIONS);
         self::assertSame(
             [[$idle->name, self::phrase(ModuleAction::Enable->label()), self::phrase(OperationState::Pending->label())], ['acme/shop', self::phrase(ModuleAction::Install->label()), self::phrase(OperationState::Pending->label())]],
-            $page->filter('#operations tbody tr')->each(static fn (Crawler $row): array => \array_slice($row->filter('td')->each(static fn (Crawler $cell): string => trim($cell->text())), 0, 3)),
+            $page->filter('#operations tbody tr')->each(static function (Crawler $row): array {
+                $cells = $row->filter('td')->each(static fn (Crawler $cell): string => trim($cell->text()));
+
+                return [...\array_slice($cells, 0, 2), array_last($cells)];
+            }),
         );
         self::assertSame(
             [$idle->name],

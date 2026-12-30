@@ -431,7 +431,7 @@ final class AdminWebTest extends SchemaTestCase
 
         $login = self::phrase('core.user.login');
         self::assertSame(
-            [$login, Ledger::LABEL, self::phrase('core.column.status'), self::phrase('core.user.created'), ''],
+            [$login, Ledger::LABEL, self::phrase('core.user.created'), self::phrase('core.column.status'), ''],
             $listing->filter('thead th')->each(static fn (Crawler $head): string => trim($head->text())),
         );
 
