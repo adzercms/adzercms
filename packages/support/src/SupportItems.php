@@ -35,7 +35,7 @@ final readonly class SupportItems implements Menu
 
         if (Area::Admin === $area) {
             return [
-                new MenuItem('support_tickets', t('support.menu.tickets'), 140, ['support_'], count: $this->tickets->waiting(null)),
+                new MenuItem('support_tickets', t('support.menu.tickets'), 460, ['support_'], count: $this->tickets->waiting(null)),
                 new MenuItem(KnowledgeController::LIST, t('support.knowledge.menu'), self::KNOWLEDGE, [KnowledgeController::LIST]),
             ];
         }

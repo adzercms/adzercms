@@ -44,7 +44,6 @@ final readonly class TranslationsTab implements Tabs
         private Texts $texts,
         private Language $language,
         private SettingPages $pages,
-        private SettingForm $form,
         private Settings $settings,
         private TranslatorInterface $translator,
         private TextPlaceRepository $places,
@@ -126,8 +125,8 @@ final readonly class TranslationsTab implements Tabs
     {
         $rows = [];
         foreach ($this->pages->pages() as $page) {
-            foreach ($this->form->sections($page['fields']) as $section) {
-                foreach ($section['fields'] as $field) {
+            foreach ($page['blocks'] as $block) {
+                foreach (SettingForm::own($block['fields']) as $field) {
                     $value = $this->settings->get($field->name);
                     if ('' !== $value && \in_array($field->type, self::SETTINGS, true) && $this->editor->accepts($value)) {
                         $rows[] = [
@@ -135,8 +134,8 @@ final readonly class TranslationsTab implements Tabs
                             'message' => $field->name,
                             'text' => $value,
                             'stored' => false,
-                            'href' => $page['href'].'#setting-'.$field->name,
-                            'places' => [['label' => t('admin.translations.setting', ['page' => $page['label'], 'field' => $field->label])->trans($this->translator), 'href' => null]],
+                            'href' => $block['href'].'#setting-'.$field->name,
+                            'places' => [['label' => t('admin.translations.setting', ['page' => $page['title'], 'field' => $field->label])->trans($this->translator), 'href' => null]],
                         ];
                     }
                 }

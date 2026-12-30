@@ -8,6 +8,7 @@ use AdzerCMS\Contracts\Module\Module;
 use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Owner;
 use AdzerCMS\Contracts\Setting\Page;
+use AdzerCMS\Contracts\Setting\Section;
 use AdzerCMS\Contracts\Ui\Fragment;
 use AdzerCMS\Core\Module\Bundles;
 use AdzerCMS\Core\Module\Registry;
@@ -51,6 +52,23 @@ final readonly class Catalog
     public static function main(array $fields): array
     {
         return array_values(array_filter($fields, static fn (Field $field): bool => !$field->zoneOnly));
+    }
+
+    // ACMS-CORE-1383
+    /**
+     * @param list<Field> $fields
+     *
+     * @return array<string, array{section: ?Section, fields: list<Field>}> by the keys of the blocks, the fields outside of them first by an empty one
+     */
+    public static function blocks(array $fields): array
+    {
+        $blocks = [];
+        foreach ($fields as $field) {
+            $key = $field->section->key ?? '';
+            $blocks[$key] = ['section' => $field->section, 'fields' => [...$blocks[$key]['fields'] ?? [], $field]];
+        }
+
+        return array_intersect_key($blocks, ['' => true]) + $blocks;
     }
 
     /**

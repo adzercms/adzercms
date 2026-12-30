@@ -24,7 +24,7 @@ final readonly class Field
         public bool $required = false,
         private array|\Closure $choices = [],
         public ?string $group = null,
-        public ?TranslatableInterface $section = null,
+        public ?Section $section = null,
         public ?Page $page = null,
         public array $schemes = [],
         public array $fields = [],

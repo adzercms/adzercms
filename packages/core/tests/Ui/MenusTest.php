@@ -8,7 +8,6 @@ use AdzerCMS\Contracts\Ui\AdminSection;
 use AdzerCMS\Contracts\Ui\Area;
 use AdzerCMS\Contracts\Ui\Menu;
 use AdzerCMS\Contracts\Ui\MenuItem;
-use AdzerCMS\Core\Module\Bundles;
 use AdzerCMS\Core\Ui\Menus;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -46,7 +45,7 @@ final class MenusTest extends TestCase
         $requests = new RequestStack();
         $requests->push(new Request(attributes: ['_route' => $route]));
 
-        $items = array_merge(...array_column((new Menus([$menu], $requests, new Bundles([])))->of(Area::Admin->value), 'items'));
+        $items = array_merge(...array_column((new Menus([$menu], $requests))->of(Area::Admin->value), 'items'));
 
         self::assertSame($active, array_values(array_map(
             static fn (array $entry): string => $entry['item']->route,
@@ -76,7 +75,7 @@ final class MenusTest extends TestCase
         };
         $requests = new RequestStack();
         $requests->push(new Request(attributes: ['_route' => 'cabinet_sites'], cookies: [Menus::COOKIE => 'mirror|core.menu.admin']));
-        $menus = new Menus([$menu], $requests, new Bundles([]));
+        $menus = new Menus([$menu], $requests);
         $groups = static fn (Area $area): array => array_map(
             static fn (array $group): array => [$group['key'], $group['open'], $group['count'], array_map(static fn (array $entry): string => $entry['item']->route, $group['items'])],
             $menus->of($area->value),
@@ -122,7 +121,7 @@ final class MenusTest extends TestCase
         };
         $requests = new RequestStack();
         $requests->push(new Request(attributes: ['_route' => $route, '_route_params' => $parameters]));
-        $menus = new Menus([$menu], $requests, new Bundles([]));
+        $menus = new Menus([$menu], $requests);
         $routes = static fn (array $entries): array => array_map(static fn (array $entry): string => $entry['item']->route, $entries);
 
         self::assertSame([['admin_nodes', 3], ['admin_bans', null]], array_map(

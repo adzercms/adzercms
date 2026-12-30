@@ -864,7 +864,12 @@ button.tab { cursor: pointer; }
 .subnav-nested { padding-left: 1.75rem; }
 .subnav-item:hover { background: var(--tint-hover); text-decoration: none; }
 .subnav-item.active { background: var(--tint); color: var(--primary-text); font-weight: 500; }
+.subnav-search { flex: none; margin-bottom: 0.5rem; }
+.subnav-found { display: grid; gap: 2px; }
+.subnav-found:not(:empty) ~ .subnav-group { display: none; }
+.subnav-found .muted { display: block; margin: 0; font-size: 12px; }
 .subnav-page > h2 { margin-top: 0; }
+.subnav-page :target { scroll-margin-top: calc(var(--chrome-height) + 4rem); outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 table { --cell-pad: 0.25rem 0.5rem; width: 100%; border-collapse: collapse; }
 thead { --cell-pad: 0.45rem 0.5rem; }

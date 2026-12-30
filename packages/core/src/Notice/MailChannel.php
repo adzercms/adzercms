@@ -7,6 +7,7 @@ namespace AdzerCMS\Core\Notice;
 use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Owner;
 use AdzerCMS\Contracts\Setting\Page;
+use AdzerCMS\Contracts\Setting\Section;
 use AdzerCMS\Contracts\Setting\Type;
 use AdzerCMS\Core\Account\ContactKind;
 use AdzerCMS\Core\Setting\Brand;
@@ -45,8 +46,8 @@ final class MailChannel extends ContactChannel implements Owner
 
     public function settingFields(): array
     {
-        $section = t('core.setting.section.mail');
-        $bounces = t('core.setting.section.bounces');
+        $section = new Section('server', t('core.setting.section.mail'));
+        $bounces = new Section('bounces', t('core.setting.section.bounces'));
 
         return [
             new Field(self::HOST, t('core.setting.mail_host'), section: $section, page: Page::Mail),

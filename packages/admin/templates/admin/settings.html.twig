@@ -4,7 +4,7 @@
 
 {% block title %}{{ 'admin.menu.settings'|trans }}{% endblock %}
 
-{% block submenu %}{% include '@Theme/_subnav.html.twig' with {groups: menu} only %}{% endblock %}
+{% block submenu %}{% include '@Theme/_subnav.html.twig' with {groups: menu, search: path('admin_settings_search')} only %}{% endblock %}
 
 {% block page %}
 <div class="subnav-layout">
@@ -31,12 +31,12 @@
             </div>
         {% endif %}
 
-        {% if sections %}
+        {% if block.fields or block.credentials %}
             {{ refusal.stale(refusals) }}
             <form method="post" enctype="multipart/form-data">
                 {{ csrf_field() }}{{ opened_field(stored) }}
-                {% include '@Admin/admin/_setting_fields.html.twig' with {sections: sections, values: values, inherited: inherited} %}
-                {% if sections|filter(block => block.fields)|length %}
+                {% include '@Admin/admin/_setting_fields.html.twig' with {block: block, values: values, inherited: inherited} %}
+                {% if block.fields %}
                     <button type="submit">{{ 'core.action.save'|trans }}</button>
                 {% endif %}
             </form>

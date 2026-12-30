@@ -59,8 +59,13 @@ final readonly class PageTabs
         $asked = $request->query->getString('tab');
         $tab = isset($tabs[$asked]) ? $asked : (string) array_key_first($tabs);
         $fragment = $this->render($tabs, $tab, $subject, $request, ['tab' => $tab]);
+        if (null === $fragment) {
+            return null;
+        }
+        // ACMS-CORE-1384
+        $request->attributes->set(self::class, ['screen' => $page.'/'.$tab, 'owner' => $tabs[$tab]['tab']->owner ?? $tabs[$tab]['owner']]);
 
-        return null === $fragment ? null : ['tabs' => $tabs, 'tab' => $tab, 'fragment' => $fragment];
+        return ['tabs' => $tabs, 'tab' => $tab, 'fragment' => $fragment];
     }
 
     // ACMS-UI-0263

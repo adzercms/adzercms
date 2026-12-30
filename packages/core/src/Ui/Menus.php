@@ -7,8 +7,6 @@ namespace AdzerCMS\Core\Ui;
 use AdzerCMS\Contracts\Ui\Area;
 use AdzerCMS\Contracts\Ui\Menu;
 use AdzerCMS\Contracts\Ui\MenuItem;
-use AdzerCMS\Core\Module\Bundles;
-use AdzerCMS\Core\Module\Registry;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Translation\TranslatableMessage;
@@ -19,8 +17,8 @@ use Twig\Attribute\AsTwigFunction;
 use function Symfony\Component\Translation\t;
 
 /**
- * @phpstan-type Page array{item: MenuItem, active: bool, module: ?string}
- * @phpstan-type Entry array{item: MenuItem, active: bool, module: ?string, count: ?int, tabs: list<Page>}
+ * @phpstan-type Page array{item: MenuItem, active: bool}
+ * @phpstan-type Entry array{item: MenuItem, active: bool, count: ?int, tabs: list<Page>}
  * @phpstan-type Group array{group: TranslatableInterface, key: string, open: bool, count: int, items: list<Entry>}
  */
 final class Menus implements ResetInterface
@@ -37,7 +35,6 @@ final class Menus implements ResetInterface
         #[AutowireIterator(Menu::class)]
         private readonly iterable $menus,
         private readonly RequestStack $requests,
-        private readonly Bundles $bundles,
     ) {
     }
 
@@ -92,13 +89,8 @@ final class Menus implements ResetInterface
     {
         $route = (string) ($this->requests->getMainRequest()?->attributes->get('_route') ?? '');
         $items = [];
-        $modules = [];
         foreach ($this->menus as $menu) {
-            $bundle = $this->bundles->find($menu);
-            foreach ($menu->items($area) as $item) {
-                $items[] = $item;
-                $modules[spl_object_id($item)] = null === $bundle ? null : Registry::lowerKey($bundle);
-            }
+            $items = [...$items, ...$menu->items($area)];
         }
         // ACMS-UI-0253
         $order = static fn (MenuItem $item): array => [null === $item->group, $item->weight];
@@ -112,11 +104,7 @@ final class Menus implements ResetInterface
         $opened = explode(self::SEPARATOR, (string) $this->requests->getMainRequest()?->cookies->getString(self::COOKIE));
         $labels = [];
         $entries = [];
-        foreach (self::sectioned(array_map(static fn (MenuItem $item): array => [
-            'item' => $item,
-            'active' => $item === $current,
-            'module' => $modules[spl_object_id($item)],
-        ], $items)) as $entry) {
+        foreach (self::sectioned(array_map(static fn (MenuItem $item): array => ['item' => $item, 'active' => $item === $current], $items)) as $entry) {
             $group = $entry['item']->group ?? $own;
             $index = array_search($group, $labels, false);
             if (false === $index) {
@@ -170,7 +158,6 @@ final class Menus implements ResetInterface
             return [
                 'item' => $page['item'],
                 'active' => array_any($own, static fn (array $tab): bool => $tab['active']),
-                'module' => $page['module'],
                 'count' => [] === $counts ? null : array_sum($counts),
                 'tabs' => \count($own) > 1 ? $own : [],
             ];

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace AdzerCMS\Core\Tests\Ui;
 
 use AdzerCMS\Contracts\Ui\PageEditor;
-use AdzerCMS\Core\Module\Bundles;
 use AdzerCMS\Core\Site\Hosts;
 use AdzerCMS\Core\Ui\Menus;
 use AdzerCMS\Core\Ui\SitePanel;
@@ -29,7 +28,7 @@ final class SitePanelTest extends TestCase
         $administrator = self::createStub(AuthorizationCheckerInterface::class);
         $administrator->method('isGranted')->willReturn(true);
         $requests = new RequestStack();
-        $panel = new SitePanel([$editor], new Menus([], $requests, new Bundles([])), $requests, $administrator);
+        $panel = new SitePanel([$editor], new Menus([], $requests), $requests, $administrator);
 
         $requests->push(new Request(attributes: [Hosts::ROLE => Hosts::SITE, '_route' => 'product', '_route_params' => ['id' => '7']]));
         self::assertSame('/admin/product/7', $panel->shown()['edit'] ?? null);

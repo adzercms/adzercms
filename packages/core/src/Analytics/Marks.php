@@ -7,6 +7,7 @@ namespace AdzerCMS\Core\Analytics;
 use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Owner;
 use AdzerCMS\Contracts\Setting\Page;
+use AdzerCMS\Contracts\Setting\Section;
 use AdzerCMS\Core\Entity\Origin;
 use AdzerCMS\Core\Session\Logins;
 use AdzerCMS\Core\Setting\Settings;
@@ -49,7 +50,7 @@ final readonly class Marks implements Owner
 
     public function settingFields(): array
     {
-        return [new Field(self::COOKIE, t('core.setting.marks_cookie'), section: t('core.setting.section.analytics'), page: Page::General)];
+        return [new Field(self::COOKIE, t('core.setting.marks_cookie'), section: new Section('analytics', t('core.setting.section.analytics')), page: Page::General)];
     }
 
     public function __invoke(RequestEvent $event): void

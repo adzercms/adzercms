@@ -39,9 +39,15 @@ final readonly class Bundles
     /** @return class-string<Module>|null */
     public function find(object $service): ?string
     {
+        return $this->of($service::class);
+    }
+
+    /** @return class-string<Module>|null */
+    public function of(string $class): ?string
+    {
         $owner = null;
         foreach ($this->namespaces as $bundle => $namespace) {
-            if (str_starts_with($service::class, $namespace.'\\') && (null === $owner || \strlen($namespace) > \strlen($this->namespaces[$owner]))) {
+            if (str_starts_with($class, $namespace.'\\') && (null === $owner || \strlen($namespace) > \strlen($this->namespaces[$owner]))) {
                 $owner = $bundle;
             }
         }

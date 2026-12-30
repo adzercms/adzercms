@@ -10,7 +10,6 @@ use AdzerCMS\Admin\SettingPages;
 use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Page;
 use AdzerCMS\Contracts\Setting\Type;
-use AdzerCMS\Contracts\Ui\Fragment;
 use AdzerCMS\Contracts\Ui\Tabs;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Notice\Channels;
@@ -26,10 +25,13 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\EnumRequirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Contracts\Translation\TranslatableInterface;
 
 use function Symfony\Component\Translation\t;
 
+/**
+ * @phpstan-import-type Block from SettingPages
+ * @phpstan-import-type Entry from SettingPages
+ */
 #[Route('/admin/settings')]
 #[IsGranted(Role::ADMIN)]
 final class SettingsController extends AbstractController
@@ -47,25 +49,42 @@ final class SettingsController extends AbstractController
     ) {
     }
 
-    #[Route('/{page?}', name: 'admin_settings', requirements: ['page' => new EnumRequirement(Page::class)], methods: ['GET', 'POST'])]
-    public function system(?Page $page, Request $request): Response
+    // ACMS-CORE-1382
+    #[Route('/search', name: 'admin_settings_search', methods: ['GET'])]
+    public function search(Request $request): Response
     {
-        $system = $this->pages->system();
-        $page ??= Page::from((string) array_key_first($system));
-        $fields = $system[$page->value] ?? throw $this->createNotFoundException();
+        $term = trim($request->query->getString('q'));
 
-        return $this->page($request, $fields, $page->label(), [], $this->pages->menu($page, null), 'admin_settings', ['page' => $page->value], Fragment::ADMIN_SETTINGS.$page->value);
+        return $this->render('@Admin/admin/_settings_found.html.twig', ['asked' => '' !== $term, 'found' => $this->pages->found($term)]);
+    }
+
+    #[Route('/{page?}/{section?}', name: SettingPages::SYSTEM_ROUTE, requirements: ['page' => new EnumRequirement(Page::class)], methods: ['GET', 'POST'])]
+    public function system(?Page $page, ?string $section, Request $request): Response
+    {
+        $entry = array_find($this->pages->pages(), static fn (array $entry): bool => null !== $entry['page'] && $entry['page'] === ($page ?? $entry['page']));
+
+        return $this->opened($request, $entry, $section) ?? throw $this->createNotFoundException();
     }
 
     #[Route('/modules/{key}/{page?}', name: SettingPages::MODULE_ROUTE, methods: ['GET', 'POST'])]
     public function module(string $key, ?string $page, Request $request): Response
     {
-        $fields = $this->catalog->modules()[$key] ?? throw $this->createNotFoundException();
-        $title = $this->pages->title($key) ?? throw $this->createNotFoundException();
+        $entry = array_find($this->pages->pages(), static fn (array $entry): bool => $entry['module'] === $key) ?? throw $this->createNotFoundException();
 
-        return null === $page
-            ? $this->page($request, $fields, $title, $this->pages->guide($key), $this->pages->menu(null, $key), SettingPages::MODULE_ROUTE, ['key' => $key], Fragment::ADMIN_SETTINGS_MODULE.$key, $this->guides->link($key))
-            : $this->sheet($request, $key, $page);
+        return $this->opened($request, $entry, $page) ?? $this->sheet($request, $key, (string) $page);
+    }
+
+    // ACMS-CORE-1383
+    /** @param ?Entry $entry */
+    private function opened(Request $request, ?array $entry, ?string $key): ?Response
+    {
+        $block = null === $entry ? null : $entry['blocks'][$key ?? array_key_first($entry['blocks'])] ?? null;
+
+        return match (true) {
+            null === $entry, null === $block => null,
+            null === $key && '' !== $block['key'] => $this->redirect($block['href']),
+            default => $this->page($request, $entry, $block),
+        };
     }
 
     // ACMS-CORE-1381
@@ -142,15 +161,16 @@ final class SettingsController extends AbstractController
     }
 
     /**
-     * @param list<Field>                 $fields
-     * @param list<TranslatableInterface> $guide
-     * @param list<mixed>                 $menu
-     * @param array<string, string>       $params
+     * @param Entry $entry
+     * @param Block $block
      */
-    private function page(Request $request, array $fields, TranslatableInterface $label, array $guide, array $menu, string $route, array $params, string $place, ?string $manual = null): Response
+    private function page(Request $request, array $entry, array $block): Response
     {
+        ['route' => $route, 'module' => $module] = $entry;
+        ['fields' => $fields, 'params' => $params] = $block;
         $zone = $this->zones->chosen();
         $zones = array_any($fields, static fn (Field $field): bool => $field->zoned) ? $this->zones->tabs($route, $params) : [];
+        $place = rtrim($entry['place'].'/'.$block['key'], '/');
         $record = $place;
         if (null === $zone) {
             $fields = Catalog::main($fields);
@@ -177,17 +197,17 @@ final class SettingsController extends AbstractController
         }
 
         return $this->render('@Admin/admin/settings.html.twig', [
-            'menu' => $menu,
-            'label' => $label,
-            'manual' => $manual,
+            'menu' => $this->pages->menu($entry['page'], $module, $block['key']),
+            'label' => $block['label'],
+            'manual' => null === $module ? null : $this->guides->link($module),
             'zones' => $zones,
-            'guide' => null === $zone ? $guide : [],
+            'guide' => null !== $module && null === $zone && array_key_first($entry['blocks']) === $block['key'] ? $this->pages->guide($module) : [],
             'stored' => $this->form->stored($record, SettingForm::own($fields)),
             'refusals' => null === $saved ? [] : StaleGuard::fields($saved),
             'values' => $this->form->values($fields, $request->request->all('value')),
             'inherited' => $this->form->inherited($fields, $zone),
-            'sections' => $this->form->sections($fields),
-            'place' => null === $zone ? $place : null,
+            'block' => $this->form->block($fields),
+            'place' => null === $zone && '' === $block['key'] ? $place : null,
         ], new Response(status: null === $saved ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY));
     }
 }

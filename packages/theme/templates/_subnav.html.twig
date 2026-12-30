@@ -1,4 +1,9 @@
 <nav class="subnav">
+    {%- if search|default(null) %}
+        <input type="search" class="subnav-search" name="q" placeholder="{{ 'core.filter.search'|trans }}" autocomplete="off"
+               hx-get="{{ search }}" hx-trigger="input changed delay:300ms" hx-target="next .subnav-found">
+        <div class="subnav-found"></div>
+    {%- endif %}
     {%- for group in groups %}
         <div class="subnav-group">
             <div class="subnav-title">{{ group.label|trans }}</div>

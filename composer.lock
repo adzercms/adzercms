@@ -12,7 +12,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/admin",
-                "reference": "3ad201862a3043cccb05711f7f50edc7c277f107"
+                "reference": "4a9edea962bce9c0acdd4a5c6d0219d59774ef5f"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -21,6 +21,7 @@
                 "doctrine/migrations": "^3.9",
                 "doctrine/orm": "^3.7",
                 "ext-intl": "*",
+                "ext-mbstring": "*",
                 "php": ">=8.4",
                 "symfony/clock": "7.4.*",
                 "symfony/dependency-injection": "7.4.*",

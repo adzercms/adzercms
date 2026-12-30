@@ -7,6 +7,7 @@ namespace AdzerCMS\Core\Account;
 use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Owner;
 use AdzerCMS\Contracts\Setting\Page;
+use AdzerCMS\Contracts\Setting\Section;
 use AdzerCMS\Contracts\Setting\Type;
 use AdzerCMS\Core\Entity\Consent;
 use AdzerCMS\Core\Entity\User;
@@ -14,7 +15,6 @@ use AdzerCMS\Core\Setting\Settings;
 use AdzerCMS\Core\Setting\Values;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Attribute\AsTwigFunction;
 
@@ -139,8 +139,8 @@ final class Consents implements Owner
         ]);
     }
 
-    private static function section(): TranslatableInterface
+    private static function section(): Section
     {
-        return t('core.setting.section.legal');
+        return new Section('documents', t('core.setting.section.legal'));
     }
 }

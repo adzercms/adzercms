@@ -1,0 +1,5 @@
+{%- for row in found -%}
+    <a class="subnav-item" href="{{ row.href }}">{{ row.label }}{% if row.place %}<span class="muted">{{ row.place }}</span>{% endif %}</a>
+{%- else -%}
+    {%- if asked %}<p class="muted">{{ 'theme.empty'|trans }}</p>{% endif -%}
+{%- endfor -%}
