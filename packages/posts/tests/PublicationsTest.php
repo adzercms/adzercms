@@ -84,7 +84,7 @@ final class PublicationsTest extends SchemaTestCase
         self::assertSame([], $this->send(), 'a refused post waits for the owner');
         $page = $this->client->request('GET', self::LISTING);
         self::assertStringContainsString('the bot is not an administrator', $page->filter('tbody')->text());
-        self::assertSame('1', trim($page->filter('a[href="'.self::LISTING.'"] .badge')->first()->text()));
+        self::assertSame('1', trim($page->filter('a.nav-item[href="'.self::LISTING.'"] .count')->text()));
 
         unset($board->failures['Gate']);
         self::service(Diary::class)->records['1'] = new Post('Gate', 'Steel, painted');
