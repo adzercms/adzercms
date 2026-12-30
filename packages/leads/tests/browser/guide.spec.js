@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { language, card, section, configured, opened, saved, installed, guest, shot } = require('../../../../tests/browser/guide');
+const { language, card, section, dialog, configured, opened, saved, installed, guest, shot } = require('../../../../tests/browser/guide');
 
 const sample = {
     en: {
@@ -14,11 +14,8 @@ const sample = {
 
 const record = async (page, path, create = '.card-actions button') => {
     await page.goto(path, { waitUntil: 'networkidle' });
-    await page.locator(create).first().click();
-    const dialog = page.locator('#record');
-    await expect(dialog.locator('form[hx-post]')).toBeVisible();
 
-    return dialog;
+    return dialog(page, page.locator(create));
 };
 
 const LEAD = '/admin/leads/1';

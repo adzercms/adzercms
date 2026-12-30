@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { language, card, configured, opened, saved, installed, scheduled, registered, customer, shot } = require('../../../../tests/browser/guide');
+const { language, card, dialog, configured, opened, saved, installed, scheduled, registered, customer, shot } = require('../../../../tests/browser/guide');
 
 const sample = {
     en: {
@@ -23,11 +23,10 @@ const filled = async (form, values) => {
 };
 
 const added = async (page, values) => {
-    await page.locator('[hx-get^="/organizations/"][hx-get$="/new"]').first().click();
-    const dialog = page.locator('#record');
-    await filled(dialog, values);
+    const record = await dialog(page, page.locator('[hx-get^="/organizations/"][hx-get$="/new"]'));
+    await filled(record, values);
 
-    return dialog;
+    return record;
 };
 
 const settled = async (page) => {
@@ -99,11 +98,10 @@ test('[ACMS-US-0007] the owner issues an invoice', async ({ page }) => {
     await expect(page.locator('.toast-success').first()).toBeVisible();
 
     await customer(page, email, 'invoices');
-    await page.locator('[hx-get$="/invoice"]').click();
-    const dialog = page.locator('#record');
-    await filled(dialog, { purpose: sample.service, amount: '30000' });
-    await shot(page, 'issue', [dialog], [dialog.locator('input[name="purpose"]')]);
-    await dialog.locator('button[type="submit"]').last().click();
+    const record = await dialog(page, page.locator('[hx-get$="/invoice"]'));
+    await filled(record, { purpose: sample.service, amount: '30000' });
+    await shot(page, 'issue', [record], [record.locator('input[name="purpose"]')]);
+    await record.locator('button[type="submit"]').last().click();
     await documented(page, 'invoice');
 });
 

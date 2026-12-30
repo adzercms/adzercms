@@ -2,7 +2,7 @@ const { spawn } = require('child_process');
 const { once } = require('events');
 const { join } = require('path');
 const { test, expect } = require('@playwright/test');
-const { language, card, section, configured, opened, saved, installed, scheduled, registered, shot } = require('../../../../tests/browser/guide');
+const { language, card, configured, opened, saved, installed, scheduled, registered, shot } = require('../../../../tests/browser/guide');
 
 const sample = {
     en: { site: 'Clay House', name: 'Anna', surname: 'Smith', body: 'The studio is closed on Saturday. Your class moves to Sunday, January 17, at the same time.' },
@@ -24,11 +24,10 @@ test('[ACMS-US-0004] the owner connects the mail server', async ({ page }) => {
     await opened(page, sample.site);
     await installed(page, 'support');
     await installed(page, 'mailing');
-    const { form, field } = await configured(page, 'mail', {
+    const { form, field } = await configured(page, 'mail/server', {
         '[mail.host]': 'smtp.example.com', '[mail.port]': '465', '[mail.sender]': 'studio@example.com',
     });
-    const server = section(page, '[name="value[mail.host]"]');
-    await shot(page, 'mail', [server], [field('[mail.host]'), field('[mail.sender]'), server.locator('.credential button')]);
+    await shot(page, 'mail', [page.locator('.subnav-page')], [field('[mail.host]'), field('[mail.sender]'), form.locator('.credential button')]);
 
     const { hostname } = new URL(page.url());
     mailbox = spawn(process.execPath, [join(__dirname, 'mailbox.js'), hostname], { stdio: ['ignore', 'pipe', 'inherit'] });

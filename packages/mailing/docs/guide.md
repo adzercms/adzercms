@@ -16,7 +16,7 @@ If a message fails, the site takes the next way. Email is enough to start with, 
 
 ## Connect email
 
-1. Open "Settings" → "Mail and notices".
+1. Open "Settings" → "Mail and notices" → "Mail server".
 2. Type the outgoing mail server, the port and the sender address and press "Save". Your mail service gives them.
 3. Press "Change" under "Credentials", type the login and the password and save.
 

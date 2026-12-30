@@ -70,7 +70,7 @@ Modules of payments, SMS, sign-in, bots, captcha and counters need the keys of t
 3. Turn on "Active", paste the keys and press "Save". If the page has "Credentials" in place of the fields for the keys, enter the keys with the "Change" button.
 
 - If two SMS modules are on, messages are sent by the one that was installed first. Captcha is chosen the same way. Sign-in services, bots and counters all work at the same time
-- Together with a counter, a cookie notice with an "Accept" button appears at the bottom of the pages. The counter starts counting at once, it doesn't wait for the button. Set the address of the policy for the notice in "Settings" → "General" → "Privacy policy link"
+- Together with a counter, a cookie notice with an "Accept" button appears at the bottom of the pages. The counter starts counting at once, it doesn't wait for the button. Set the address of the policy for the notice in "Settings" → "General" → "Documents" → "Privacy policy link"
 - Counters don't count visits of an administrator, and an administrator doesn't see the notice, even when signed in as a customer
 
 ## Add a source of modules

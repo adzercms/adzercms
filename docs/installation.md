@@ -179,7 +179,7 @@ Sign in to the server as `root`.
 Sign in at `https://example.com/login` and open the admin panel, `https://example.com/admin`. In "Settings":
 
 1. "Branding" — enter the name of the site and upload the logo.
-2. "Mail and notices" — enter the outgoing mail server, its port, the sender address, the login and the password. Your mail service provides them. Without them the site sends no emails, and a customer can't recover a forgotten password by email.
+2. "Mail and notices" → "Mail server" — enter the outgoing mail server, its port, the sender address, the login and the password. Your mail service provides them. Without them the site sends no emails, and a customer can't recover a forgotten password by email.
 3. "General" → "Site language" — choose the language. Without a choice each visitor sees the language of their browser.
 4. "General" → "Search engine indexing" — turn it on when the site is ready. Until then the site asks search engines not to visit it.
 

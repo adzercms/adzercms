@@ -91,8 +91,7 @@ const installed = async (page, name, seen = async () => {}) => {
 
 const registered = async (page, fields) => {
     await page.goto('/admin/users');
-    await page.locator('.card-actions button').click();
-    const user = page.locator('#record');
+    const user = await dialog(page, page.locator('.card-actions button'));
     for (const [name, value] of Object.entries(fields)) {
         await user.locator(`input[name="${name}"]`).fill(value);
     }

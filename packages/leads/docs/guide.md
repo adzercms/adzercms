@@ -41,7 +41,7 @@ A request from such a window comes without a topic.
 ## Set up the form
 
 - Files. In "Settings" → "Website leads" fill in "Lead file size up to, MB", and the visitor can attach up to five files. While the field is empty, the form takes no files
-- Data policy. Type its address in "Settings" → "General" → "Privacy policy link", and the line under the button leads to the policy
+- Data policy. Type its address in "Settings" → "General" → "Documents" → "Privacy policy link", and the line under the button leads to the policy
 
 ## Leave a test request
 

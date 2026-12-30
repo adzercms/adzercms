@@ -80,7 +80,7 @@ A privacy policy, an offer and other documents are ordinary pages with the "Text
    ![The text of a privacy policy on the page, the formatting buttons at the top are outlined](images/en/document.png)
 
 3. Publish the page.
-4. Type `/privacy` in "Settings" → "General" → "Privacy policy link" and save. The address of the offer goes to "Offer link".
+4. Type `/privacy` in "Settings" → "General" → "Documents" → "Privacy policy link" and save. The address of the offer goes to "Offer link".
 
 The site puts the links to both documents under the registration form. The link to the policy also appears under the request form and in the cookie notice. Add the links to the site footer yourself, in "Settings" → "Branding" → "Site footer": `[Privacy policy](/privacy)`.
 

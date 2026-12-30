@@ -1,11 +1,11 @@
 const path = require('path');
 const { expect } = require('@playwright/test');
+const { dialog } = require('../../../../tests/browser/guide');
 
 const opened = async (page, path) => {
     await page.goto(path);
-    await page.locator('.card-actions button').click();
 
-    return page.locator('#record');
+    return dialog(page, page.locator('.card-actions button'));
 };
 
 const added = async (page, { name, price }, seen = async () => {}) => {

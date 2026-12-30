@@ -1,6 +1,6 @@
 const path = require('path');
 const { test, expect } = require('@playwright/test');
-const { language, configured, opened, saved, installed, guest, shot } = require('../../../../tests/browser/guide');
+const { language, dialog, configured, opened, saved, installed, guest, shot } = require('../../../../tests/browser/guide');
 const { canvas, blocks, element, tool, tile, trait, property, settings, edited, chosen, dropped, placed, filled, uploaded, kept } = require('../../../builder/tests/browser/canvas');
 
 const MUG = path.join(__dirname, '../../../shop/tests/browser/mug.jpg');
@@ -24,11 +24,10 @@ const sample = {
 
 const created = async (page, title, address) => {
     await page.goto('/admin/pages', { waitUntil: 'networkidle' });
-    await page.locator('.card-actions button').first().click();
-    const dialog = page.locator('#record');
-    await dialog.locator('input[name="title"]').fill(title);
-    await dialog.locator('input[name="path"]').fill(address);
-    await dialog.locator('button[type="submit"]').click();
+    const record = await dialog(page, page.locator('.card-actions button'));
+    await record.locator('input[name="title"]').fill(title);
+    await record.locator('input[name="path"]').fill(address);
+    await record.locator('button[type="submit"]').click();
     await expect(page.locator('input[name="published"]')).toBeVisible();
     await edited(page);
 };
@@ -77,12 +76,11 @@ test('[ACMS-US-0071] the owner adds a page and the menu', async ({ page, browser
     await filled(page, { '[title]': sample.lesson, '[text]': sample.about });
     await kept(page, { description: sample.description, published: true });
 
-    const dialog = page.locator('#record');
     for (const at of [0, 1]) {
         await page.goto('/admin/pages/menu', { waitUntil: 'networkidle' });
-        await page.locator('.card-actions button').first().click();
-        await dialog.locator('select[name="target"]').selectOption({ index: 0 });
-        await dialog.locator('button[type="submit"]').click();
+        const record = await dialog(page, page.locator('.card-actions button'));
+        await record.locator('select[name="target"]').selectOption({ index: 0 });
+        await record.locator('button[type="submit"]').click();
         await expect(page.locator('tr[data-record]')).toHaveCount(at + 1);
     }
 
@@ -108,10 +106,14 @@ test('[ACMS-US-0071] the owner publishes a document', async ({ page, browser }) 
     await shot(page, 'document', [page.locator('.builder-bar'), page.locator('[data-canvas]')], [page.locator('[data-marks]')]);
     await kept(page, { published: true });
 
-    const general = await configured(page, 'general', { '[legal.privacy_url]': '/privacy', '[seo.indexing]': '1' });
-    await saved(page, general.form);
-    const brand = await configured(page, 'brand', { '[brand.footer]': `[${sample.privacy}](/privacy)`, '[brand.title_ending]': sample.ending });
-    await saved(page, brand.form);
+    for (const [group, values] of [
+        ['general/documents', { '[legal.privacy_url]': '/privacy' }],
+        ['general', { '[seo.indexing]': '1' }],
+        ['brand', { '[brand.footer]': `[${sample.privacy}](/privacy)`, '[brand.title_ending]': sample.ending }],
+    ]) {
+        const { form } = await configured(page, group, values);
+        await saved(page, form);
+    }
 
     const visitor = await guest(browser);
     await visitor.goto('/class', { waitUntil: 'networkidle' });
@@ -122,7 +124,7 @@ test('[ACMS-US-0071] the owner publishes a document', async ({ page, browser }) 
 });
 
 test('[ACMS-US-0071] the owner dates the document', async ({ page, browser }) => {
-    const { form } = await configured(page, 'general', { '[legal.editions][0][effective]': '2026-01-15' });
+    const { form } = await configured(page, 'general/documents', { '[legal.editions][0][effective]': '2026-01-15' });
     await saved(page, form);
     await page.goto('/privacy');
     await page.locator('#site-panel [data-edit]').click();

@@ -82,7 +82,7 @@ The shop, the knowledge base and other modules write the titles and descriptions
 
 ## Show the date of a document
 
-1. Type when the document comes into force in "Settings" → "General" → "Document editions" and save.
+1. Type when the document comes into force in "Settings" → "General" → "Documents" → "Document editions" and save.
 2. In the builder, select the text of the document, click the pencil above it and type `{{core.edition}}` as the first line. Leave an empty line below it.
 
 A visitor sees "Edition in force since January 15, 2026" there. When you prepare a new edition, replace the text of the document and add two dates of the edition in the same place: when it is published and when it comes into force. Until it comes into force, a visitor sees that the text below is of the new edition and when it starts to apply. The editions are common to all documents of the site.
