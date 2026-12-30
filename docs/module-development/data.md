@@ -690,6 +690,7 @@ Add [the test of migrations](../module-development.md#tests) to the test suite t
 ### What else a list can do
 
 - Filters. `Filter::select('status', t('hours.status.any'), ['new' => t('hours.status.new')])->on('d.status')` adds a list of options and narrows the query by the `d.status` field. `Filter::cases()` takes the options from an enum with the `AdzerCMS\Contracts\Ui\Titled` interface, `Filter::tabs()` shows them as tabs above the list
+- Numbers on the tabs. `Filter::tabs('status', t('hours.status.new'), ['closed' => t('hours.status.closed')], ['' => 3, 'closed' => 12], alert: '')` puts the number of records in a circle after the label of a tab. The numbers go by the value of the option, the first tab has an empty key. `alert` names the tab whose number above zero is red, such as the records the menu counts
 - Filters of an empty list. A list without records hides the search and the filters with `on()`. If an option of a filter shows records the list leaves out by default, such as closed ones, don't call `on()`: read the option with `$table->value('status')` and narrow the query yourself, and the filter stays in place
 - Narrow screens. `Column::of(…)->aside()` hides a column on a phone. Give the class to its cell too: `<td class="{{ table.aside('hours') }}">`
 - Two lists on one page. Give the second one a name, `id: 'archive'`, and the order and the page of each list change separately. A heading above a list is `{% embed '@Theme/_table.html.twig' with {heading: 'hours.archive'} %}`

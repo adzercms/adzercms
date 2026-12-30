@@ -8,6 +8,7 @@ use AdzerCMS\Core\Account\LoginNames;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\Filter;
+use AdzerCMS\Core\Ui\Labels;
 use AdzerCMS\Core\Ui\ModuleColumns;
 use AdzerCMS\Core\Ui\Table;
 use AdzerCMS\Leads\Entity\Lead;
@@ -74,11 +75,12 @@ final readonly class LeadRows
     public function selection(Request $request, string $route, array $slices, array $sticky): array
     {
         $first = $slices[0];
-        $labels = [];
-        foreach (\array_slice($slices, 1) as $slice) {
-            $labels[$slice->value] = $slice->label($this->leads->total($slice));
+        $rest = \array_slice($slices, 1);
+        $counts = ['' => $this->leads->total($first)];
+        foreach ($rest as $slice) {
+            $counts[$slice->value] = $this->leads->total($slice);
         }
-        $tabs = Filter::tabs(self::SLICE, $first->label($this->leads->total($first)), $labels);
+        $tabs = Filter::tabs(self::SLICE, $first->label(), Labels::of($rest), $counts, alert: '');
         $slice = Slice::tryFrom(Table::values($request, [$tabs])[self::SLICE] ?? '') ?? $first;
 
         $stages = [];

@@ -1276,25 +1276,25 @@
     <unit id="shop.slice.awaiting">
       <segment>
         <source>shop.slice.awaiting</source>
-        <target>Awaiting payment ({count})</target>
+        <target>Awaiting payment</target>
       </segment>
     </unit>
     <unit id="shop.slice.closed">
       <segment>
         <source>shop.slice.closed</source>
-        <target>Closed ({count})</target>
+        <target>Closed</target>
       </segment>
     </unit>
     <unit id="shop.slice.new">
       <segment>
         <source>shop.slice.new</source>
-        <target>New ({count})</target>
+        <target>New</target>
       </segment>
     </unit>
     <unit id="shop.slice.progress">
       <segment>
         <source>shop.slice.progress</source>
-        <target>In progress ({count})</target>
+        <target>In progress</target>
       </segment>
     </unit>
     <unit id="shop.status.awaiting">

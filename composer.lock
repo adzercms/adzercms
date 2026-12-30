@@ -172,7 +172,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/bank-transfer",
-                "reference": "b2beff27331932dc623cae6f1688e985ae0cd3a8"
+                "reference": "5afbf33aca4468d4e63615d6ce1cca7675c8f0b8"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -186,8 +186,7 @@
                 "symfony/polyfill-php86": "^1.43",
                 "symfony/routing": "7.4.*",
                 "symfony/security-http": "7.4.*",
-                "symfony/translation": "7.4.*",
-                "symfony/translation-contracts": "^3.7"
+                "symfony/translation": "7.4.*"
             },
             "provide": {
                 "adzercms/payment-implementation": "self.version"

@@ -10,6 +10,7 @@ use AdzerCMS\Core\Notice\Notifier;
 use AdzerCMS\Core\Repository\UserRepository;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\Filter;
+use AdzerCMS\Core\Ui\Labels;
 use AdzerCMS\Core\Ui\Period;
 use AdzerCMS\Core\Ui\Table;
 use AdzerCMS\Shop\Entity\Order;
@@ -107,12 +108,13 @@ final readonly class Orders
     /** @return array{table: Table, rows: list<Order>} */
     public function listing(Request $request, string $route): array
     {
-        $counts = $this->counts();
-        $labels = [];
-        foreach (\array_slice(OrderSlice::cases(), 1) as $slice) {
-            $labels[$slice->value] = $slice->label($counts);
+        $statuses = $this->counts();
+        $rest = \array_slice(OrderSlice::cases(), 1);
+        $counts = ['' => OrderSlice::Fresh->total($statuses)];
+        foreach ($rest as $slice) {
+            $counts[$slice->value] = $slice->total($statuses);
         }
-        $tabs = Filter::tabs(self::SLICE, OrderSlice::Fresh->label($counts), $labels);
+        $tabs = Filter::tabs(self::SLICE, OrderSlice::Fresh->label(), Labels::of($rest), $counts, alert: '');
         $slice = OrderSlice::tryFrom(Table::values($request, [$tabs])[self::SLICE] ?? '') ?? OrderSlice::Fresh;
 
         return $this->received($request, $route, [$tabs], [], $this->em->createQueryBuilder()

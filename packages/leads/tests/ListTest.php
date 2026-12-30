@@ -30,6 +30,7 @@ final class ListTest extends LeadsTestCase
 
     #[Group('ACMS-LEAD-0005')]
     #[Group('ACMS-LEAD-0021')]
+    #[Group('ACMS-UI-0021')]
     #[Group('ACMS-US-0041')]
     public function testSlicesSplitLeadsByStageGroupsWithCountsAndMenuCountsNewOnes(): void
     {
@@ -44,9 +45,10 @@ final class ListTest extends LeadsTestCase
 
         self::assertSame('2', trim($page->filter('a.nav-item[href="'.self::LIST.'"] .count')->text()));
         self::assertSame(
-            [self::phrase('leads.slice.new', ['count' => 2]), self::phrase('leads.slice.work', ['count' => 1]), self::phrase('leads.slice.closed', ['count' => 2]), self::phrase('leads.slice.spam', ['count' => 1])],
+            [self::phrase('leads.slice.new').' 2', self::phrase('leads.slice.work').' 1', self::phrase('leads.slice.closed').' 2', self::phrase('leads.slice.spam').' 1'],
             $page->filter('nav.tabs a[hx-select]')->each(static fn (Crawler $tab): string => trim($tab->text())),
         );
+        self::assertSame(['2'], $page->filter('nav.tabs .count-alert')->each(static fn (Crawler $count): string => $count->text()), 'the tab the menu counts stands out');
         self::assertEqualsCanonicalizing(['Анна', 'Борис'], self::names($page));
         self::assertEqualsCanonicalizing(['Глеб', 'Дина'], self::names($this->fragment(self::LIST.'?'.LeadRows::SLICE.'='.Slice::Closed->value)));
         self::assertSame(['Ева'], self::names($this->fragment(self::LIST.'?'.LeadRows::SLICE.'='.Slice::Spam->value)));

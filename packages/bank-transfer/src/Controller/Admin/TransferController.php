@@ -23,7 +23,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Contracts\Translation\TranslatableInterface;
 
 use function Symfony\Component\Translation\t;
 
@@ -55,7 +54,10 @@ final class TransferController extends AbstractController
             Column::of('expires', t('bank_transfer.column.expires'), 'p.expiresAt'),
             Column::plain('actions'),
         ], 'created', false, filters: [
-            Filter::tabs(self::STATUS, $this->tab(PaymentStatus::Pending), [PaymentStatus::Cancelled->value => $this->tab(PaymentStatus::Cancelled)]),
+            Filter::tabs(self::STATUS, t('bank_transfer.tab.pending'), [PaymentStatus::Cancelled->value => t('bank_transfer.tab.cancelled')], [
+                '' => $this->payments->countOfMethod(BankTransferService::METHOD, PaymentStatus::Pending),
+                PaymentStatus::Cancelled->value => $this->payments->countOfMethod(BankTransferService::METHOD, PaymentStatus::Cancelled),
+            ], alert: ''),
         ]);
 
         $builder = $this->payments->ofMethod(BankTransferService::METHOD, PaymentStatus::tryFrom($table->value(self::STATUS)) ?? PaymentStatus::Pending, trim($table->term()));
@@ -122,10 +124,5 @@ final class TransferController extends AbstractController
         }
 
         return $payment;
-    }
-
-    private function tab(PaymentStatus $status): TranslatableInterface
-    {
-        return t('bank_transfer.tab.'.$status->value, ['count' => $this->payments->countOfMethod(BankTransferService::METHOD, $status)]);
     }
 }

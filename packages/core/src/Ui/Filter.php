@@ -16,7 +16,10 @@ final class Filter
     private const PHONE = '/^[\d\s\p{Pd}+().]+$/u';
     private const INTEGER_MAX = 2147483647;
 
-    /** @param array<array-key, string|TranslatableInterface> $options */
+    /**
+     * @param array<array-key, string|TranslatableInterface> $options
+     * @param array<array-key, int>                          $counts
+     */
     private function __construct(
         public readonly string $name,
         public readonly ?TranslatableInterface $label,
@@ -29,6 +32,8 @@ final class Filter
         public readonly ?string $field = null,
         public readonly ?\Closure $value = null,
         public readonly ?string $filled = null,
+        public readonly array $counts = [],
+        public readonly ?string $alert = null,
     ) {
     }
 
@@ -49,7 +54,7 @@ final class Filter
 
     private function sourced(?string $field, ?\Closure $value, ?string $filled): self
     {
-        return new self($this->name, $this->label, $this->options, $this->search, $this->selected, $this->hidden, $this->day, $this->tabs, $field, $value, $filled);
+        return new self($this->name, $this->label, $this->options, $this->search, $this->selected, $this->hidden, $this->day, $this->tabs, $field, $value, $filled, $this->counts, $this->alert);
     }
 
     public static function key(mixed $value): string
@@ -79,10 +84,13 @@ final class Filter
         return new self($name, null, $options, false, $selected, $hidden);
     }
 
-    /** @param array<array-key, string|TranslatableInterface> $options */
-    public static function tabs(string $name, TranslatableInterface $any, array $options): self
+    /**
+     * @param array<array-key, string|TranslatableInterface> $options
+     * @param array<array-key, int>                          $counts
+     */
+    public static function tabs(string $name, TranslatableInterface $any, array $options, array $counts = [], ?string $alert = null): self
     {
-        return new self($name, $any, $options, false, '', false, tabs: true);
+        return new self($name, $any, $options, false, '', false, tabs: true, counts: $counts, alert: $alert);
     }
 
     public static function date(string $name, string $selected, bool $hidden = false): self

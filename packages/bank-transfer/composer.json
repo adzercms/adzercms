@@ -22,8 +22,7 @@
         "symfony/polyfill-php86": "^1.43",
         "symfony/routing": "7.4.*",
         "symfony/security-http": "7.4.*",
-        "symfony/translation": "7.4.*",
-        "symfony/translation-contracts": "^3.7"
+        "symfony/translation": "7.4.*"
     },
     "require-dev": {
         "adzercms/admin": "^1.0"

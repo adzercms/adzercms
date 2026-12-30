@@ -592,43 +592,43 @@
     <unit id="leads.slice.closed">
       <segment>
         <source>leads.slice.closed</source>
-        <target>Закрытые ({count})</target>
+        <target>Закрытые</target>
       </segment>
     </unit>
     <unit id="leads.slice.new">
       <segment>
         <source>leads.slice.new</source>
-        <target>Новые ({count})</target>
+        <target>Новые</target>
       </segment>
     </unit>
     <unit id="leads.slice.overdue">
       <segment>
         <source>leads.slice.overdue</source>
-        <target>Просроченные ({count})</target>
+        <target>Просроченные</target>
       </segment>
     </unit>
     <unit id="leads.slice.spam">
       <segment>
         <source>leads.slice.spam</source>
-        <target>Спам ({count})</target>
+        <target>Спам</target>
       </segment>
     </unit>
     <unit id="leads.slice.today">
       <segment>
         <source>leads.slice.today</source>
-        <target>Сегодня ({count})</target>
+        <target>Сегодня</target>
       </segment>
     </unit>
     <unit id="leads.slice.week">
       <segment>
         <source>leads.slice.week</source>
-        <target>За неделю ({count})</target>
+        <target>За неделю</target>
       </segment>
     </unit>
     <unit id="leads.slice.work">
       <segment>
         <source>leads.slice.work</source>
-        <target>В работе ({count})</target>
+        <target>В работе</target>
       </segment>
     </unit>
     <unit id="leads.stage.add">

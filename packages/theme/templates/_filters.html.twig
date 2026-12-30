@@ -1,6 +1,8 @@
 {% for filter in table.filters|filter(filter => filter.tabs) %}
     {% include '@Theme/_tabs.html.twig' with {tabs: [{value: '', label: filter.label}]|merge(filter.options|map((label, value) => {value: value, label: label}))|map(option => {
         label: option.label,
+        count: filter.counts[option.value] ?? null,
+        alert: filter.alert is same as(option.value ~ ''),
         href: path(table.route, table.tab(filter, option.value)),
         select: table.id,
         active: table.value(filter.name) == option.value,

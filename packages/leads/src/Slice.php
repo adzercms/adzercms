@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Leads;
 
+use AdzerCMS\Contracts\Ui\Titled;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
 use function Symfony\Component\Clock\now;
 use function Symfony\Component\Translation\t;
 
-enum Slice: string
+enum Slice: string implements Titled
 {
     case Fresh = 'new';
     case Work = 'work';
@@ -24,9 +25,9 @@ enum Slice: string
 
     private const WEEK = 7;
 
-    public function label(int $count): TranslatableInterface
+    public function label(): TranslatableInterface
     {
-        return t('leads.slice.'.$this->value, ['count' => $count]);
+        return t('leads.slice.'.$this->value);
     }
 
     /** @return list<StageGroup> */
