@@ -634,7 +634,10 @@ final class AdminWebTest extends SchemaTestCase
         $this->em->flush();
         $this->client->loginUser($this->admin);
 
-        self::assertSame('2', self::tile($this->client->request('GET', '/admin'), self::phrase('admin.dashboard.users')));
+        $page = $this->client->request('GET', '/admin');
+
+        self::assertSame('2', self::tile($page, self::phrase('admin.dashboard.users')));
+        self::assertSame('1', self::tile($page, self::phrase('core.state.archived')), 'the archive is counted by its own tile');
     }
 
     #[Group('ACMS-CORE-0053')]
