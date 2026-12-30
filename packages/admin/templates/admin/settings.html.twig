@@ -12,6 +12,7 @@
 
     <div class="subnav-page">
         <h2>{{ label|trans }}</h2>
+        {% block sheet %}
         {% import '@Admin/admin/_extension.html.twig' as extension %}
         {% if manual %}<p>{{ extension.guide({guide: manual}) }}</p>{% endif %}
 
@@ -42,6 +43,7 @@
         {% endif %}
 
         {% for part in place ? fragments(place) : [] %}{% include part.template with part.context only %}{% endfor %}
+        {% endblock %}
     </div>
 </div>
 {% endblock %}

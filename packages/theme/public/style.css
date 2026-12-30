@@ -463,8 +463,8 @@ button.nav-item {
 }
 
 .card-head h1 { margin: 0; }
-.card-head:has(+ :is(.tabs, .section-tabs)) { min-height: 0; margin-bottom: 0; padding-bottom: 0.25rem; border-bottom: 0; }
-:is(.card-head, .section-tabs) + .tabs { margin-inline: calc(-1 * var(--card-pad)); padding-inline: var(--card-pad); }
+.card-head:has(+ .tabs) { min-height: 0; margin-bottom: 0; padding-bottom: 0.25rem; border-bottom: 0; }
+.card-head + .tabs { margin-inline: calc(-1 * var(--card-pad)); padding-inline: var(--card-pad); }
 
 .section-head {
     display: flex;
@@ -843,34 +843,6 @@ td select[form] { min-width: 10rem; }
 
 button.tab { cursor: pointer; }
 
-.section-tabs {
-    display: flex;
-    gap: 0.25rem;
-    width: fit-content;
-    max-width: 100%;
-    margin: 0.5rem 0 1.25rem;
-    padding: 0.25rem;
-    overflow-x: auto;
-    scrollbar-width: thin;
-    background: var(--bg-light);
-    border-radius: var(--radius);
-}
-.section-tabs:has(+ .tabs) { margin-bottom: 0.25rem; }
-.section-tabs > a {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: var(--control-height-sm);
-    padding: 0 0.85rem;
-    border-radius: calc(var(--radius) - 0.25rem);
-    color: var(--text-muted);
-    font-weight: 500;
-    white-space: nowrap;
-}
-.section-tabs > a:hover { color: var(--text); text-decoration: none; }
-.section-tabs > a[aria-current] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
-
 .subnav-layout { display: grid; grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
 .subnav {
     position: sticky;
@@ -887,6 +859,7 @@ button.tab { cursor: pointer; }
 .subnav-title { padding: 0 0.75rem 0.25rem; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-muted); }
 .subnav-subtitle { padding: 0.4rem 0.75rem 0.1rem; font-size: 12px; color: var(--text-muted); }
 .subnav-item { padding: 0.45rem 0.75rem; border-radius: calc(var(--radius) - 4px); color: var(--text); font-size: 14px; }
+.subnav-nested { padding-left: 1.75rem; }
 .subnav-item:hover { background: var(--tint-hover); text-decoration: none; }
 .subnav-item.active { background: var(--tint); color: var(--primary-text); font-weight: 500; }
 .subnav-page > h2 { margin-top: 0; }

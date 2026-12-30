@@ -20,15 +20,10 @@ final class ReferencesController extends AbstractController
     #[Route('', name: 'admin_references', methods: ['GET'])]
     public function references(Request $request, PageTabs $pages): Response
     {
-        $tabs = $pages->of(Tabs::ADMIN_REFERENCES, null);
-        $asked = $request->query->getString('tab');
-        $tab = isset($tabs[$asked]) ? $asked : (string) array_key_first($tabs);
-        $fragment = $pages->render($tabs, $tab, null, $request, ['tab' => $tab]) ?? throw $this->createNotFoundException();
+        $opened = $pages->opened(Tabs::ADMIN_REFERENCES, null, $request) ?? throw $this->createNotFoundException();
 
-        if ($request->headers->has('HX-Request')) {
-            return $this->render($fragment['template'], $fragment['context']);
-        }
-
-        return $this->render('@Admin/admin/references.html.twig', ['tabs' => $tabs, 'tab' => $tab, 'fragment' => $fragment]);
+        return $request->headers->has('HX-Request')
+            ? $this->render($opened['fragment']['template'], $opened['fragment']['context'])
+            : $this->render('@Admin/admin/references.html.twig', $opened);
     }
 }

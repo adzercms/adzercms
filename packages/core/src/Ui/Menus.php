@@ -63,11 +63,11 @@ final class Menus implements ResetInterface
     // ACMS-UI-0260
     /** @return Entry|null */
     #[AsTwigFunction('admin_section')]
-    public function section(bool $record = false): ?array
+    public function section(): ?array
     {
         $parameters = array_keys((array) $this->requests->getMainRequest()?->attributes->get('_route_params'));
 
-        return !$record && array_any($parameters, static fn (string $name): bool => !str_starts_with($name, '_'))
+        return array_any($parameters, static fn (string $name): bool => !str_starts_with($name, '_'))
             ? null
             : array_find($this->entries(Area::Admin), static fn (array $entry): bool => $entry['active'] && [] !== $entry['tabs']);
     }

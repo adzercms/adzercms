@@ -36,16 +36,11 @@ final class FinanceController extends AbstractController
     #[Route('', name: self::PAGE, methods: ['GET'])]
     public function page(Request $request, PageTabs $pages): Response
     {
-        $tabs = $pages->of(Places::FINANCE, null);
-        $asked = $request->query->getString('tab');
-        $tab = isset($tabs[$asked]) ? $asked : (string) array_key_first($tabs);
-        $fragment = $pages->render($tabs, $tab, null, $request, ['tab' => $tab]) ?? throw $this->createNotFoundException();
+        $opened = $pages->opened(Places::FINANCE, null, $request) ?? throw $this->createNotFoundException();
 
-        if ($request->headers->has('HX-Request')) {
-            return $this->render($fragment['template'], $fragment['context']);
-        }
-
-        return $this->render('@Balance/admin/finance.html.twig', ['tabs' => $tabs, 'tab' => $tab, 'fragment' => $fragment, 'period' => Period::ledger($request, now())->query()]);
+        return $request->headers->has('HX-Request')
+            ? $this->render($opened['fragment']['template'], $opened['fragment']['context'])
+            : $this->render('@Balance/admin/finance.html.twig', $opened + ['period' => Period::ledger($request, now())->query()]);
     }
 
     #[Route('/entry/{id}', name: 'admin_finance_entry', requirements: ['id' => '\d+'], methods: ['POST'])]

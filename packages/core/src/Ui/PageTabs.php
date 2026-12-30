@@ -38,6 +38,31 @@ final readonly class PageTabs
         return $found;
     }
 
+    // ACMS-CORE-1380
+    /** @return list<string> */
+    public function routes(string $page): array
+    {
+        return array_merge(...array_values(array_map(static fn (array $entry): array => $entry['tab']->routes, $this->of($page, null))));
+    }
+
+    // ACMS-CORE-0022
+    /**
+     * @return array{
+     *     tabs: array<string, array{tab: Tab, owner: Tabs}>,
+     *     tab: string,
+     *     fragment: array{template: string, context: array<string, mixed>, actions?: list<array<string, mixed>>},
+     * }|null
+     */
+    public function opened(string $page, ?int $subject, Request $request): ?array
+    {
+        $tabs = $this->of($page, $subject);
+        $asked = $request->query->getString('tab');
+        $tab = isset($tabs[$asked]) ? $asked : (string) array_key_first($tabs);
+        $fragment = $this->render($tabs, $tab, $subject, $request, ['tab' => $tab]);
+
+        return null === $fragment ? null : ['tabs' => $tabs, 'tab' => $tab, 'fragment' => $fragment];
+    }
+
     /**
      * @param array<string, array{tab: Tab, owner: Tabs}> $tabs
      * @param array<string, mixed>                        $sticky

@@ -47,7 +47,7 @@
 {% endblock %}
 
 {% block body %}
-{% set nav_section = is_granted('ROLE_ADMIN') ? admin_section(in_section|default(false)) : null %}
+{% set nav_section = is_granted('ROLE_ADMIN') ? admin_section() : null %}
 <section class="card">
     <header class="card-head">
         <h1>{% if nav_section %}{{ nav_section.item.label|trans }}{% else %}{% block heading %}{{ block('title') }}{% endblock %}{% endif %}</h1>
@@ -58,13 +58,12 @@
         </div>
     </header>
     {% if nav_section %}
-        <nav class="section-tabs" aria-label="{{ nav_section.item.label|trans }}">
-            {% for entry in nav_section.tabs %}
-                <a href="{{ path(entry.item.route) }}"{{ entry.active ? ' aria-current="page"' }}{% if entry.item.count is not null %} id="live-section-{{ entry.item.route }}" data-live{% endif %}>
-                    {{ entry.item.label|trans }}{% if entry.item.count %} <span class="badge badge-warning">{{ entry.item.count }}</span>{% endif %}
-                </a>
-            {% endfor %}
-        </nav>
+        {% include '@Theme/_tabs.html.twig' with {id: 'live-section', tabs: nav_section.tabs|map(entry => {
+            label: entry.item.tab ?? entry.item.label,
+            count: entry.item.count,
+            href: path(entry.item.route),
+            active: entry.active,
+        })} only %}
     {% endif %}
 
     {% block page %}{% endblock %}

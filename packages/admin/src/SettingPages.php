@@ -8,10 +8,12 @@ use AdzerCMS\Contracts\Module\CoreKind;
 use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Guided;
 use AdzerCMS\Contracts\Setting\Page;
+use AdzerCMS\Contracts\Ui\Tabs;
 use AdzerCMS\Core\Module\Bundles;
 use AdzerCMS\Core\Module\Registry;
 use AdzerCMS\Core\Security\ModuleVoter;
 use AdzerCMS\Core\Setting\Catalog;
+use AdzerCMS\Core\Ui\PageTabs;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -21,7 +23,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use function Symfony\Component\Translation\t;
 
 /**
- * @phpstan-type Item array{label: TranslatableInterface, href: string, active: bool}
+ * @phpstan-type Sheet array{label: TranslatableInterface, href: string, active: bool}
+ * @phpstan-type Item array{label: TranslatableInterface, href: string, active: bool, pages: list<Sheet>}
  * @phpstan-type Group array{label: TranslatableInterface, subgroups: list<array{label: ?TranslatableInterface, items: list<Item>}>}
  */
 final readonly class SettingPages
@@ -36,6 +39,7 @@ final readonly class SettingPages
         private UrlGeneratorInterface $urls,
         private TranslatorInterface $translator,
         private AuthorizationCheckerInterface $authorization,
+        private PageTabs $sheets,
         #[AutowireIterator(Guided::class)]
         private iterable $guides,
     ) {
@@ -68,19 +72,21 @@ final readonly class SettingPages
     }
 
     /** @return list<Group> */
-    public function menu(?Page $page, ?string $module): array
+    public function menu(?Page $page, ?string $module, ?string $sheet = null): array
     {
         $assembled = $this->assembled->modules();
         $system = [];
         $features = [];
         $kinds = [];
         foreach ($this->pages() as $entry) {
-            $item = ['label' => $entry['label'], 'href' => $entry['href'], 'active' => null === $entry['module'] ? $entry['page'] === $page : $entry['module'] === $module];
+            $item = ['label' => $entry['label'], 'href' => $entry['href']];
             if (null === $entry['module']) {
-                $system[] = $item;
+                $system[] = $item + ['active' => $entry['page'] === $page, 'pages' => []];
 
                 continue;
             }
+            $open = $entry['module'] === $module;
+            $item += ['active' => $open && null === $sheet, 'pages' => $this->sheets($entry['module'], $open ? $sheet : null)];
             $kind = $assembled[$entry['module']]['kind'];
             if (CoreKind::Feature === $kind) {
                 $features[] = $item;
@@ -98,6 +104,17 @@ final readonly class SettingPages
             ['label' => t('admin.settings.modules'), 'subgroups' => [['label' => null, 'items' => $this->sorted($features)]]],
             ['label' => t('admin.settings.integrations'), 'subgroups' => array_map(fn (array $kind): array => ['label' => $kind['label'], 'items' => $this->sorted($kind['items'])], $kinds)],
         ], static fn (array $group): bool => array_any($group['subgroups'], static fn (array $subgroup): bool => [] !== $subgroup['items'])));
+    }
+
+    // ACMS-CORE-1381
+    /** @return list<Sheet> */
+    private function sheets(string $module, ?string $open): array
+    {
+        return array_values(array_map(fn (array $entry): array => [
+            'label' => $entry['tab']->label,
+            'href' => $this->urls->generate(self::MODULE_ROUTE, ['key' => $module, 'page' => $entry['tab']->key]),
+            'active' => $entry['tab']->key === $open,
+        ], $this->sheets->of(Tabs::ADMIN_SETTINGS_MODULE.$module, null)));
     }
 
     public function title(string $module): ?TranslatableInterface

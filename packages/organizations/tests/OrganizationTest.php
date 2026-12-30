@@ -211,7 +211,7 @@ final class OrganizationTest extends SchemaTestCase
         $settings = $this->client->request('GET', '/admin/settings/modules/organizations');
         self::assertSame([1, 0], [$settings->filter(\sprintf('.subnav-page form [name="value[%s]"]', SiteOperator::PHONE_MASKED))->count(), $settings->filter('tbody tr')->count()], 'the page of the module has its fields only');
         $everyone = $this->client->request('GET', '/admin/organizations');
-        self::assertSame(['/admin/organizations', self::OPERATOR], $everyone->filter('.section-tabs a')->each(static fn (Crawler $tab): string => (string) $tab->attr('href')), 'the organizations of users and of the instance are tabs of the section');
+        self::assertSame(['/admin/organizations', self::OPERATOR], $everyone->filter('.card-head + nav.tabs a')->each(static fn (Crawler $tab): string => (string) $tab->attr('href')), 'the organizations of users and of the instance are tabs of the section');
         self::assertCount(2, $everyone->filter('tbody tr'), 'the organization of the instance is on its own tab');
         $instance = $this->client->request('GET', self::OPERATOR);
         self::assertSame([\sprintf('/organizations/operator/%d', $operator->getId())], $instance->filter('tbody tr')->each(static fn (Crawler $row): string => (string) $row->attr('data-href')));

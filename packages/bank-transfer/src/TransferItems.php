@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace AdzerCMS\BankTransfer;
 
 use AdzerCMS\BankTransfer\Controller\Admin\TransferController;
-use AdzerCMS\Contracts\Ui\AdminSection;
 use AdzerCMS\Contracts\Ui\Area;
 use AdzerCMS\Contracts\Ui\Menu;
 use AdzerCMS\Contracts\Ui\MenuItem;
@@ -29,7 +28,6 @@ final readonly class TransferItems implements Menu
                 420,
                 [TransferController::ENTRY, TransferController::CANCEL],
                 count: $this->payments->countOfMethod(BankTransferService::METHOD, PaymentStatus::Pending),
-                section: AdminSection::Finance,
             )]
             : [];
     }

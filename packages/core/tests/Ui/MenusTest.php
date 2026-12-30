@@ -93,10 +93,10 @@ final class MenusTest extends TestCase
     /** @return iterable<string, array{string, array<string, string>, list<string>, list<string>}> */
     public static function sections(): iterable
     {
-        yield 'page of a tab' => ['admin_transfers', ['_locale' => 'en'], ['admin_transfers'], ['admin_finance', 'admin_invoices', 'admin_transfers']];
-        yield 'page of the section' => ['admin_finance', [], ['admin_finance'], ['admin_finance', 'admin_invoices', 'admin_transfers']];
-        yield 'record of a tab' => ['admin_invoice', ['id' => '1'], ['admin_invoices'], []];
-        yield 'item of an absent section' => ['admin_load', [], ['admin_load'], []];
+        yield 'page of a tab' => ['admin_load', ['_locale' => 'en'], ['admin_load'], ['admin_nodes', 'admin_machines', 'admin_load']];
+        yield 'page of the section' => ['admin_nodes', [], ['admin_nodes'], ['admin_nodes', 'admin_machines', 'admin_load']];
+        yield 'record of a tab' => ['admin_machine', ['id' => '1'], ['admin_machines'], []];
+        yield 'item of an absent section' => ['admin_bans', [], ['admin_bans'], []];
     }
 
     /**
@@ -113,10 +113,10 @@ final class MenusTest extends TestCase
             public function items(Area $area): array
             {
                 return Area::Admin === $area ? [
-                    new MenuItem('admin_invoices', t('invoices'), 300, ['admin_invoice'], section: AdminSection::Finance),
-                    new MenuItem('admin_finance', t('finance'), 400, count: 1),
-                    new MenuItem('admin_transfers', t('transfers'), 420, count: 2, section: AdminSection::Finance),
-                    new MenuItem('admin_load', t('load'), 520, section: AdminSection::Nodes),
+                    new MenuItem('admin_machines', t('machines'), 300, ['admin_machine'], section: AdminSection::Nodes),
+                    new MenuItem('admin_nodes', t('nodes'), 400, count: 1),
+                    new MenuItem('admin_load', t('load'), 420, count: 2, section: AdminSection::Nodes),
+                    new MenuItem('admin_bans', t('bans'), 520, section: AdminSection::Security),
                 ] : [];
             }
         };
@@ -125,12 +125,11 @@ final class MenusTest extends TestCase
         $menus = new Menus([$menu], $requests, new Bundles([]));
         $routes = static fn (array $entries): array => array_map(static fn (array $entry): string => $entry['item']->route, $entries);
 
-        self::assertSame([['admin_finance', 3], ['admin_load', null]], array_map(
+        self::assertSame([['admin_nodes', 3], ['admin_bans', null]], array_map(
             static fn (array $entry): array => [$entry['item']->route, $entry['count']],
             $menus->entries(Area::Admin),
         ));
         self::assertSame($active, $routes(array_values(array_filter($menus->pages(Area::Admin), static fn (array $page): bool => $page['active']))));
         self::assertSame($tabs, $routes($menus->section()['tabs'] ?? []));
-        self::assertSame('admin_load' === $route ? null : 'admin_finance', ($menus->section(true)['item'] ?? null)?->route);
     }
 }

@@ -11,12 +11,14 @@ use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Page;
 use AdzerCMS\Contracts\Setting\Type;
 use AdzerCMS\Contracts\Ui\Fragment;
+use AdzerCMS\Contracts\Ui\Tabs;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Notice\Channels;
 use AdzerCMS\Core\Setting\Catalog;
 use AdzerCMS\Core\Site\ZoneTabs;
 use AdzerCMS\Core\Ui\Back;
 use AdzerCMS\Core\Ui\Fragment as Ui;
+use AdzerCMS\Core\Ui\PageTabs;
 use AdzerCMS\Core\Ui\StaleGuard;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -41,6 +43,7 @@ final class SettingsController extends AbstractController
         private readonly Channels $channels,
         private readonly ZoneTabs $zones,
         private readonly ModuleGuides $guides,
+        private readonly PageTabs $sheets,
     ) {
     }
 
@@ -54,13 +57,31 @@ final class SettingsController extends AbstractController
         return $this->page($request, $fields, $page->label(), [], $this->pages->menu($page, null), 'admin_settings', ['page' => $page->value], Fragment::ADMIN_SETTINGS.$page->value);
     }
 
-    #[Route('/modules/{key}', name: SettingPages::MODULE_ROUTE, methods: ['GET', 'POST'])]
-    public function module(string $key, Request $request): Response
+    #[Route('/modules/{key}/{page?}', name: SettingPages::MODULE_ROUTE, methods: ['GET', 'POST'])]
+    public function module(string $key, ?string $page, Request $request): Response
     {
         $fields = $this->catalog->modules()[$key] ?? throw $this->createNotFoundException();
         $title = $this->pages->title($key) ?? throw $this->createNotFoundException();
 
-        return $this->page($request, $fields, $title, $this->pages->guide($key), $this->pages->menu(null, $key), SettingPages::MODULE_ROUTE, ['key' => $key], Fragment::ADMIN_SETTINGS_MODULE.$key, $this->guides->link($key));
+        return null === $page
+            ? $this->page($request, $fields, $title, $this->pages->guide($key), $this->pages->menu(null, $key), SettingPages::MODULE_ROUTE, ['key' => $key], Fragment::ADMIN_SETTINGS_MODULE.$key, $this->guides->link($key))
+            : $this->sheet($request, $key, $page);
+    }
+
+    // ACMS-CORE-1381
+    private function sheet(Request $request, string $key, string $page): Response
+    {
+        $tabs = $this->sheets->of(Tabs::ADMIN_SETTINGS_MODULE.$key, null);
+        $fragment = $this->sheets->render($tabs, $page, null, $request, ['key' => $key, 'page' => $page]) ?? throw $this->createNotFoundException();
+
+        return $request->headers->has('HX-Request')
+            ? $this->render($fragment['template'], $fragment['context'])
+            : $this->render('@Admin/admin/settings_sheet.html.twig', [
+                'menu' => $this->pages->menu(null, $key, $page),
+                'label' => $tabs[$page]['tab']->label,
+                'fragment' => $fragment,
+                'actions' => $fragment['actions'] ?? [],
+            ]);
     }
 
     #[Route('/credentials/{key}', name: 'admin_settings_credentials', methods: ['GET', 'POST'])]

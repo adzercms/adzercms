@@ -1080,7 +1080,7 @@ const hashed = location.hash.length > 1 && document.querySelector(`[data-pane="$
 if (hashed) {
     openPane(hashed);
 }
-document.querySelectorAll('.tabs > .tab.active, .section-tabs > [aria-current]').forEach(tab => reveal(tab));
+document.querySelectorAll('.tabs > .tab.active').forEach(tab => reveal(tab));
 enhance(document);
 const addressed = document.querySelector('#record[data-open]');
 if (addressed) {

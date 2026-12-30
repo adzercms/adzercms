@@ -37,8 +37,7 @@ final readonly class CabinetItems implements Menu
             return [];
         }
 
-        $tabs = $this->pages->of(Tabs::CABINET_HOME, null);
-        $home = $this->security->getUser() instanceof User && ([] !== $tabs || $this->fragments->declares(Fragment::CABINET_HOME));
+        $home = $this->security->getUser() instanceof User && ([] !== $this->pages->of(Tabs::CABINET_HOME, null) || $this->fragments->declares(Fragment::CABINET_HOME));
 
         return [
             // ACMS-UI-0258
@@ -46,7 +45,7 @@ final readonly class CabinetItems implements Menu
                 'cabinet_account',
                 t('cabinet.menu.home'),
                 0,
-                array_merge(...array_values(array_map(static fn (array $entry): array => $entry['tab']->routes, $tabs))),
+                $this->pages->routes(Tabs::CABINET_HOME),
                 icon: $this->landings->lead() ? null : 'home',
             )] : [],
             new MenuItem('cabinet_profile', t('cabinet.menu.profile'), 900, ['cabinet_profile'], icon: 'user'),

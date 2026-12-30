@@ -6,6 +6,9 @@
                 {%- if subgroup.label %}<div class="subnav-subtitle">{{ subgroup.label|trans }}</div>{% endif %}
                 {%- for item in subgroup.items %}
                     <a class="subnav-item {{ item.active ? 'active' }}" href="{{ item.href }}">{{ item.label|trans }}</a>
+                    {%- for page in item.pages|default([]) %}
+                        <a class="subnav-item subnav-nested {{ page.active ? 'active' }}" href="{{ page.href }}">{{ page.label|trans }}</a>
+                    {%- endfor %}
                 {%- endfor %}
             {%- endfor %}
         </div>

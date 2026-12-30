@@ -296,27 +296,24 @@ final class BalanceWebTest extends SchemaTestCase
         self::assertCount(1, $this->client->request('GET', '/admin/finance?page=2')->filter('#rows tr[data-record]'));
     }
 
-    #[Group('ACMS-CORE-1378')]
-    #[Group('ACMS-UI-0260')]
+    #[Group('ACMS-UI-0261')]
     #[Group('ACMS-US-0003')]
     #[Group('ACMS-US-0066')]
-    public function testPagesOfFinanceAreTabsOfOneMenuItem(): void
+    public function testPagesOfMoneyAreMenuItemsWithOneRowOfTabsAtMost(): void
     {
         $this->acquire();
         $this->topUp($this->user, '300');
         $this->admin();
         $finance = self::phrase('balance.menu.finance');
-        $transfers = self::phrase('bank_transfer.menu').' 1';
+        $transfers = self::phrase('bank_transfer.menu');
         $texts = static fn (Crawler $nodes): array => $nodes->each(static fn (Crawler $node): string => trim($node->text()));
 
-        foreach (['/admin/finance' => $finance, '/admin/transfers' => $transfers] as $address => $tab) {
+        foreach (['/admin/finance' => [$finance, $finance], '/admin/transfers' => [$transfers, $transfers.' 1']] as $address => [$heading, $item]) {
             $page = $this->client->request('GET', $address);
 
-            self::assertSame([$finance], $texts($page->filter('.card-head h1')));
-            self::assertSame([$finance, $transfers], $texts($page->filter('.card-head + .section-tabs > a')));
-            self::assertSame([$tab], $texts($page->filter('.section-tabs > [aria-current="page"]')));
-            self::assertSame([$finance.' 1'], $texts($page->filter('.nav-section-admin .nav-item.active')), 'the section holds the number of its tabs');
-            self::assertCount(0, $page->filter('.nav-section-admin .nav-item[href="/admin/transfers"]'));
+            self::assertSame([$heading], $texts($page->filter('.card-head h1')));
+            self::assertSame([$item], $texts($page->filter('.nav-section-admin .nav-item.active')), 'the item holds the number of the waiting ones');
+            self::assertLessThan(2, $page->filter('nav.tabs')->count());
         }
     }
 

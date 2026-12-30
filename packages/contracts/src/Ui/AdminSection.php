@@ -8,7 +8,6 @@ namespace AdzerCMS\Contracts\Ui;
 enum AdminSection: string
 {
     case Organizations = 'admin_organizations';
-    case Services = 'admin_services';
-    case Finance = 'admin_finance';
+    case Security = 'admin_hosting_security';
     case Nodes = 'admin_nodes';
 }
