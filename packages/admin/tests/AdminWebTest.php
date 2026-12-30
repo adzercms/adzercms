@@ -667,9 +667,8 @@ final class AdminWebTest extends SchemaTestCase
                 self::assertSame($sorted, $labels, 'the kinds and the module pages go by their title');
             }
         }
-        $top = $general->filter('form .section')->first();
-        self::assertCount(0, $top->filter('.section-head'), 'the fields without a section go first without a heading');
-        self::assertCount(1, $top->filter(\sprintf('select[name="value[%s]"]', Language::NAME)));
+        self::assertCount(0, $general->filter('.subnav-page .section-head'), 'the page has the fields of one block');
+        self::assertCount(1, $general->filter(\sprintf('.subnav-page select[name="value[%s]"]', Language::NAME)));
         self::assertSame(Toggle::Off->value, $general->filter(\sprintf('select[name="value[%s]"] option[selected]', Indexing::NAME))->attr('value'),
             'an unset switch shows its off state');
 
