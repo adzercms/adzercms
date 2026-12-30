@@ -90,6 +90,25 @@ final class TextPlacesTest extends SchemaTestCase
         ], $this->places());
     }
 
+    #[Group('ACMS-CORE-1385')]
+    public function testSweepDropsThePagesWhoseRouteIsGoneAndKeepsTheLetters(): void
+    {
+        $day = new \DateTimeImmutable(self::DAY);
+        $letter = CoreEvent::PasswordReset->key();
+        self::confirm('fixture_places', '/fixture/places', false, ['a'], $day);
+        self::confirm('fixture_former', '/fixture/former', false, ['a', 'b'], $day);
+        self::service(TextPlaceRepository::class)->confirm(PlaceKind::Letter, $letter, null, false, [[self::DOMAIN, 'a']], $day);
+
+        $sweep = self::command('adzercms:sweep');
+        $sweep->execute([]);
+
+        self::assertStringContainsString('places of texts removed: 2', $sweep->getDisplay());
+        self::assertSame(self::sorted([
+            [self::DOMAIN, 'a', 'letter', $letter, null, false],
+            [self::DOMAIN, 'a', 'page', 'fixture_places', '/fixture/places', false],
+        ]), $this->places());
+    }
+
     /** @param list<string> $messages */
     private static function confirm(string $place, string $url, bool $site, array $messages, \DateTimeImmutable $now): void
     {

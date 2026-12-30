@@ -147,7 +147,7 @@ final readonly class TranslationsTab implements Tabs
 
     /**
      * @param list<array{kind: PlaceKind, place: string, url: ?string, site: bool}> $places
-     * @param \Closure(string, bool): string                                        $labelOf
+     * @param \Closure(string, bool): ?string                                       $labelOf
      *
      * @return list<array{label: string, href: ?string}>
      */
@@ -160,8 +160,13 @@ final readonly class TranslationsTab implements Tabs
                 $cells[$label] = ['label' => $label, 'href' => null];
             } else {
                 $path = explode('?', $place['url'], 2)[0];
+                $label = $labelOf($path, $place['site']);
+                // ACMS-CORE-1385
+                if (null === $label) {
+                    continue;
+                }
                 $cells[(int) $place['site']."\0".$path] = [
-                    'label' => $labelOf($path, $place['site']),
+                    'label' => $label,
                     'href' => ($place['site'] && null !== $site ? Hosts::url($site, $place['url']) : $this->context->getBaseUrl().$place['url']).$fragment,
                 ];
             }
@@ -171,16 +176,16 @@ final readonly class TranslationsTab implements Tabs
         return array_values($cells);
     }
 
-    /** @return \Closure(string, bool): string */
+    /** @return \Closure(string, bool): ?string */
     private function placeLabels(?RequestContext $site): \Closure
     {
         $items = array_column($this->menus->pages(Area::Admin), 'item');
         $pages = $this->pageMap->all();
         $labels = [];
 
-        return function (string $path, bool $onSite) use ($site, $items, $pages, &$labels): string {
+        return function (string $path, bool $onSite) use ($site, $items, $pages, &$labels): ?string {
             $key = (int) $onSite."\0".$path;
-            if (isset($labels[$key])) {
+            if (\array_key_exists($key, $labels)) {
                 return $labels[$key];
             }
 
@@ -188,7 +193,7 @@ final readonly class TranslationsTab implements Tabs
             try {
                 $parameters = Hosts::match($this->router, $context, $path);
             } catch (ResourceNotFoundException|MethodNotAllowedException) {
-                return $labels[$key] = rawurldecode($path);
+                return $labels[$key] = null;
             }
 
             $route = (string) $parameters['_route'];

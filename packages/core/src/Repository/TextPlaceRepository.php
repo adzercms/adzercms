@@ -78,6 +78,23 @@ final class TextPlaceRepository extends ServiceEntityRepository
         $this->insert($rows);
     }
 
+    // ACMS-CORE-1385
+    /** @param list<string> $routes */
+    public function sweep(array $routes): int
+    {
+        $shown = [PlaceKind::Page->value, PlaceKind::Part->value];
+        $held = $this->createQueryBuilder('p')->select('DISTINCT p.place')
+            ->where('p.kind IN (:shown)')->setParameter('shown', $shown, ArrayParameterType::STRING)
+            ->getQuery()->getSingleColumnResult();
+        $gone = array_values(array_diff($held, $routes));
+
+        return [] === $gone ? 0 : (int) $this->createQueryBuilder('p')->delete()
+            ->where('p.kind IN (:shown)')->andWhere('p.place IN (:gone)')
+            ->setParameter('shown', $shown, ArrayParameterType::STRING)
+            ->setParameter('gone', $gone, ArrayParameterType::STRING)
+            ->getQuery()->execute();
+    }
+
     /** @param list<string> $messages */
     private function at(PlaceKind $kind, string $place, string $domain, array $messages): QueryBuilder
     {
