@@ -1,11 +1,6 @@
-<div class="chart-windows">
+<select class="chart-windows" name="{{ query }}" hx-get="{{ path(route, params|filter((value, name) => name != query)) }}"
+        hx-target="{{ area }}" hx-select="{{ area }}" hx-swap="outerHTML"{% if pushed ?? false %} hx-push-url="true"{% endif %}>
     {% for case in enum('AdzerCMS\\Core\\Ui\\ChartWindow').cases %}
-        {% set address = path(route, params|merge({(query): case.value})) %}
-        {% if target ?? null %}
-            <button type="button" class="chart-window {{ case is same as(window) ? 'is-active' }}"
-                    hx-get="{{ address }}" hx-target="#{{ target }}" hx-swap="outerHTML">{{ case.label|trans }}</button>
-        {% else %}
-            <a class="chart-window {{ case is same as(window) ? 'is-active' }}" href="{{ address }}">{{ case.label|trans }}</a>
-        {% endif %}
+        <option value="{{ case.value }}"{{ case is same as(window) ? ' selected' }}>{{ case.label|trans }}</option>
     {% endfor %}
-</div>
+</select>

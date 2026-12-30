@@ -31,7 +31,7 @@ final readonly class Chart
      * @param list<Drawn>                 $lines
      */
     private function __construct(
-        public TranslatableInterface $title,
+        public ?TranslatableInterface $title,
         public string|TranslatableInterface $unit,
         public float $from,
         public float $span,
@@ -48,7 +48,7 @@ final readonly class Chart
      * @param list<Line> $lines
      * @param list<Tick> $ticks
      */
-    public static function of(TranslatableInterface $title, string|TranslatableInterface $unit, array $lines, float $from, float $span, array $ticks, string $moment, ?float $ceiling = null): self
+    public static function of(?TranslatableInterface $title, string|TranslatableInterface $unit, array $lines, float $from, float $span, array $ticks, string $moment, ?float $ceiling = null): self
     {
         $moments = self::moments($lines);
 

@@ -479,7 +479,7 @@ button.nav-item {
 }
 
 .section-head > :first-child { margin: 0; }
-.section-head:has(> .card-actions:only-child) { justify-content: flex-end; padding-bottom: 0; border-bottom: 0; }
+.section-head:has(> :is(.card-actions, .chart-windows):only-child) { justify-content: flex-end; padding-bottom: 0; border-bottom: 0; }
 .section-head hgroup > * { margin: 0; }
 .section-head hgroup > p { margin-top: 0.2rem; }
 .alerts:has(> *) { margin-bottom: 1rem; }
@@ -1155,6 +1155,7 @@ label.switch {
 .flash ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
 .flash a { color: inherit; text-decoration: underline; }
 .flash:last-child { margin-bottom: 0; }
+.flash + .card-actions:not(:last-child) { margin-bottom: 1rem; }
 
 .toasts {
     position: fixed;
@@ -1752,20 +1753,8 @@ form[data-steps] [data-step]:not(.current) { display: none; }
     .offer-grid { grid-template-columns: 1fr; }
 }
 
-.chart-windows { display: flex; gap: 0.4rem; margin: 1.2rem 0 1.2rem; }
+.chart-windows { width: auto; margin: 1.2rem 0; }
 .section-head > .chart-windows { margin: 0; }
-.chart-window {
-    min-height: 0;
-    padding: 0.3rem 0.8rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    font-weight: 400;
-    color: var(--text-muted);
-    background: none;
-    text-decoration: none;
-}
-.chart-window:hover { background: var(--tint); }
-.chart-window.is-active { border-color: var(--primary); color: var(--primary-text); }
 
 .chart-note { font-size: 0.9rem; color: var(--text-muted); }
 
@@ -1797,6 +1786,7 @@ form[data-steps] [data-step]:not(.current) { display: none; }
     font-size: 11px;
     line-height: 1;
     color: var(--text-muted);
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
 
@@ -1820,7 +1810,7 @@ form[data-steps] [data-step]:not(.current) { display: none; }
 .chart-field { position: relative; touch-action: pan-y; }
 .chart-plot { display: block; width: 100%; height: var(--chart-height); overflow: visible; background: var(--bg-gray); border-radius: var(--radius); }
 .chart-grid { stroke: var(--border-light); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.chart-line { fill: none; stroke: var(--tone); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.chart-line { fill: none; stroke: var(--tone); stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
 .chart-line path { vector-effect: non-scaling-stroke; }
 .chart-line .chart-point { stroke-width: 6; }
 .chart-line.is-off { display: none; }
@@ -1861,11 +1851,12 @@ form[data-steps] [data-step]:not(.current) { display: none; }
 .share-label { min-width: 0; overflow-wrap: anywhere; }
 .share-value { margin-left: auto; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-:is(.chart-toggle, .chart-line, .chart-value, .shares-arc, .share):nth-of-type(5n + 1) { --tone: var(--primary); }
-:is(.chart-toggle, .chart-line, .chart-value, .shares-arc, .share):nth-of-type(5n + 2) { --tone: var(--warning); }
-:is(.chart-toggle, .chart-line, .chart-value, .shares-arc, .share):nth-of-type(5n + 3) { --tone: var(--success); }
-:is(.chart-toggle, .chart-line, .chart-value, .shares-arc, .share):nth-of-type(5n + 4) { --tone: oklch(from var(--primary) l 0.16 calc(h + 60)); }
-:is(.chart-toggle, .chart-line, .chart-value, .shares-arc, .share):nth-of-type(5n) { --tone: oklch(from var(--primary) l 0.16 calc(h + 120)); }
+:is(.chart-toggle, .chart-line, .chart-value, .shares-arc, .share):nth-of-type(6n + 1) { --tone: var(--primary); }
+:is(.chart-toggle, .chart-line, .chart-value, .shares-arc, .share):nth-of-type(6n + 2) { --tone: var(--warning); }
+:is(.chart-toggle, .chart-line, .chart-value, .shares-arc, .share):nth-of-type(6n + 3) { --tone: var(--success); }
+:is(.chart-toggle, .chart-line, .chart-value, .shares-arc, .share):nth-of-type(6n + 4) { --tone: oklch(from var(--primary) l 0.16 calc(h + 60)); }
+:is(.chart-toggle, .chart-line, .chart-value, .shares-arc, .share):nth-of-type(6n + 5) { --tone: oklch(from var(--primary) l 0.16 calc(h + 120)); }
+:is(.chart-toggle, .chart-line, .chart-value, .shares-arc, .share):nth-of-type(6n) { --tone: oklch(from var(--primary) l 0.1 calc(h - 55)); }
 :is(.shares-arc, .share).is-rest { --tone: var(--shares-rest); }
 
 .doc-sheet { padding: 1.5rem; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); }

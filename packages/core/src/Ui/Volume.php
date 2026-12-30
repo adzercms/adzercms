@@ -28,6 +28,11 @@ final readonly class Volume implements TranslatableInterface
         return new self(self::UNITS[$unit], round($value, $unit > 0 && round($value, 1) < 10 ? 1 : 0));
     }
 
+    public static function megabytes(int $bytes): self
+    {
+        return new self('megabyte', round($bytes / self::MEBIBYTE));
+    }
+
     public static function divisor(int $bytes): int
     {
         return self::STEP ** self::unit($bytes);

@@ -1,20 +1,15 @@
 {%- set w = 600 -%}
 {%- set h = 120 -%}
 {%- set levels = chart.levels|reverse -%}
-{%- set marks = levels|map(level => 'core.number'|trans({value: level})) -%}
+{%- set unit = chart.unit|trans -%}
+{%- set marks = levels|map(level => 'core.number'|trans({value: level}) ~ (chart.title ? '' : ' ' ~ unit)) -%}
 <figure class="chart">
-    <figcaption class="chart-head">
-        <span class="chart-title">{{ chart.title|trans }}</span>
-        <span class="chart-unit">{{ chart.unit|trans }}</span>
-    </figcaption>
-
-    <div class="chart-legend">
-        {% for line in chart.lines|filter(line => line.label) %}
-            <label class="chart-toggle">
-                <input type="checkbox" checked data-line="{{ id }}-{{ line.key }}">{{ line.label|trans }}
-            </label>
-        {% endfor %}
-    </div>
+    {% if chart.title %}
+        <figcaption class="chart-head">
+            <span class="chart-title">{{ chart.title|trans }}</span>
+            <span class="chart-unit">{{ unit }}</span>
+        </figcaption>
+    {% endif %}
 
     <div class="chart-area" style="--chart-digits: {{ max(marks|map(mark => mark|length)) }}">
         <div class="chart-axis">
@@ -51,7 +46,7 @@
                     <strong class="chart-moment"></strong>
                     {% for line in chart.lines %}
                         <span class="chart-value" data-of="{{ id }}-{{ line.key }}">
-                            {{- line.label ? line.label|trans : '' }} <output></output> {{ chart.unit|trans }}{% if line.amounts %} <small></small>{% endif -%}
+                            {{- line.label ? line.label|trans : '' }} <output></output> {{ unit }}{% if line.amounts %} <small></small>{% endif -%}
                         </span>
                     {% endfor %}
                 </div>
@@ -63,6 +58,14 @@
                 <span class="chart-time" style="left: {{ (tick.share * 100)|round(2) }}%">{{ tick.label|trans }}</span>
             {% endfor %}
         </div>
+    </div>
+
+    <div class="chart-legend">
+        {% for line in chart.lines|filter(line => line.label) %}
+            <label class="chart-toggle">
+                <input type="checkbox" checked data-line="{{ id }}-{{ line.key }}">{{ line.label|trans }}
+            </label>
+        {% endfor %}
     </div>
     {% if note ?? null %}<div class="chart-note">{{ note }}</div>{% endif %}
 </figure>
