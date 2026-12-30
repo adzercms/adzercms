@@ -40,7 +40,7 @@
     <unit id="admin.menu.dashboard">
       <segment>
         <source>admin.menu.dashboard</source>
-        <target>Саммари</target>
+        <target>Сводка</target>
       </segment>
     </unit>
     <unit id="admin.menu.journal">
