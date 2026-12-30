@@ -47,8 +47,8 @@ final readonly class UserRows
         $table = Table::of($request, $route, [
             Column::of('id', t('core.user.login'), 's.id'),
             ...$extra,
-            Column::of('state', t('core.column.status'), 's.status'),
             Column::of('created', t('core.user.created'), 's.createdAt')->aside(),
+            Column::of('state', t('core.column.status'), 's.status'),
             Column::plain('actions'),
         ], 'created', t('core.user.empty'), false, filters: $filters, sticky: $sticky);
 

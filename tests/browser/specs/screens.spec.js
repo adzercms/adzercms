@@ -69,6 +69,12 @@ const measure = () => {
         .filter((el) => seen(el) && el.closest('details, dialog') === null && el.parentElement.closest(listed) === null)
         .map((el) => el.closest('[id]')?.id ?? 'table');
 
+    const followed = [...document.querySelectorAll('.table-responsive thead tr')]
+        .filter(seen)
+        .map((row) => [...row.children].filter((head) => head.textContent.trim() !== ''))
+        .filter((heads) => heads.slice(0, -1).some((head) => /[?&](\w+_)?sort=(state|status)(&|$)/.test(head.querySelector('a')?.getAttribute('href') ?? '')))
+        .map((heads) => `«${heads.at(-1).textContent.trim()}»`);
+
     const cells = [...document.querySelectorAll('td, th')]
         .filter(seen)
         .filter((el) => getComputedStyle(el).display !== 'table-cell')
@@ -117,6 +123,7 @@ const measure = () => {
         echoed: [...new Set(echoed)].slice(0, 4),
         cells: [...new Set(cells)].slice(0, 4),
         crowded: crowded.length > 1 ? crowded : [],
+        followed: [...new Set(followed)].slice(0, 4),
         lists,
         cropped,
     };
@@ -131,7 +138,7 @@ const unfold = () => {
 
 const drawn = (page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 
-const defects = ({ edge, repeated, overflow, outside, stretched, bare, native, spilled, short, echoed, cells, crowded, lists, cropped }) => [
+const defects = ({ edge, repeated, overflow, outside, stretched, bare, native, spilled, short, echoed, cells, crowded, followed, lists, cropped }) => [
     overflow > 0 || outside.length > 0 ? `+${overflow}px ${outside.join(', ')}` : null,
     edge !== 0 ? `column ${edge}px off the logo` : null,
     stretched.length > 0 ? `stretched switch — ${stretched.join(', ')}` : null,
@@ -142,6 +149,7 @@ const defects = ({ edge, repeated, overflow, outside, stretched, bare, native, s
     echoed.length > 0 ? `heading repeats the title or the open tab — ${echoed.join(', ')}` : null,
     cells.length > 0 ? `table cell out of the cell role — ${cells.join(', ')}` : null,
     crowded.length > 0 ? `several lists on one page — ${crowded.join(', ')}` : null,
+    followed.length > 0 ? `column after the status — ${followed.join(', ')}` : null,
     lists.length > 0 ? `list scrolls sideways — ${lists.join(', ')}` : null,
     cropped.length > 0 ? `document wider than its frame — ${cropped.join(', ')}` : null,
     repeated.length > 0 ? `repeated id — ${repeated.join(', ')}` : null,

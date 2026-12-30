@@ -110,9 +110,9 @@ final class ModuleController extends AbstractController
         $table = Table::of($request, 'admin_modules', [
             Column::of('package', t('admin.operations.package'), 'o.package'),
             Column::of('action', t('admin.operations.action'), 'o.action'),
-            Column::of('state', t('core.column.status'), 'o.state'),
             Column::of('filed', t('admin.operations.filed'), 'o.id'),
             Column::of('finished', t('admin.operations.finished'), 'o.finished')->aside(),
+            Column::of('state', t('core.column.status'), 'o.state'),
         ], 'filed', t('admin.operations.empty'), ascending: false, filters: [
             Filter::cases('action', t('admin.operations.action'), ModuleAction::cases())->on('o.action'),
             Filter::cases('state', t('core.column.status'), OperationState::cases())->on('o.state'),
