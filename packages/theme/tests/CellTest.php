@@ -19,7 +19,7 @@ final class CellTest extends KernelTestCase
         self::assertInstanceOf(Environment::class, $twig);
         $drawn = static fn (Cell $cell): Crawler => new Crawler('<table><tr><td>'.$twig->createTemplate('{{ cell(cell) }}')->render(['cell' => $cell]).'</td></tr></table>');
 
-        foreach (['share' => 0.5, 'share minus' => 0.95] as $class => $share) {
+        foreach (['limit-bar' => 0.5, 'limit-bar minus' => 0.95] as $class => $share) {
             self::assertSame($class, $drawn(new Cell('5 of 10', share: $share))->filter('progress')->attr('class'));
         }
 

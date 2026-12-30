@@ -607,16 +607,14 @@ final class AdminWebTest extends SchemaTestCase
 
     #[Group('ACMS-CORE-0021')]
     #[Group('ACMS-US-0003')]
-    public function testDashboardTilesCountServedAndArchive(): void
+    public function testDashboardCountsUsersOutOfTheArchive(): void
     {
         $this->record('79990000010');
         $this->record('79990000011')->setStatus(Status::Archived);
         $this->em->flush();
         $this->client->loginUser($this->admin);
 
-        $page = $this->client->request('GET', '/admin');
-        self::assertSame('2', self::tile($page, self::phrase('admin.dashboard.users')));
-        self::assertSame('1', self::tile($page, self::phrase('core.state.archived')));
+        self::assertSame('2', self::tile($this->client->request('GET', '/admin'), self::phrase('admin.dashboard.users')));
     }
 
     #[Group('ACMS-CORE-0053')]

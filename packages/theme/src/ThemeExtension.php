@@ -150,7 +150,7 @@ final class ThemeExtension extends AbstractExtension
         $html = null === $cell->icon ? self::value($cell) : $this->sign($twig, $cell, $cell->icon);
 
         if (null !== $cell->share) {
-            $html .= sprintf('<progress class="share%s" value="%.3F" aria-hidden="true"></progress>', $cell->share < self::TIGHT ? '' : ' minus', min(1, $cell->share));
+            $html .= sprintf('<progress class="limit-bar%s" value="%.3F" aria-hidden="true"></progress>', $cell->share < self::TIGHT ? '' : ' minus', min(1, $cell->share));
         }
 
         if (null !== $cell->note) {

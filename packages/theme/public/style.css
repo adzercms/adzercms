@@ -909,13 +909,13 @@ tbody tr:hover { background: var(--tint-hover); }
 .is-narrow .hide-sm { display: none; }
 .clip { overflow-wrap: anywhere; }
 td:has(> .clip) { min-width: 6.5em; }
-td:has(> :is(.share, .glyph)) { white-space: nowrap; }
-td:has(> .share) { line-height: 1.25; }
-.share { display: block; width: 100%; height: 4px; margin-top: 2px; border: 0; border-radius: 2px; overflow: hidden; appearance: none; background: var(--border-light); color: var(--primary); }
-.share.minus { color: var(--error); }
-.share::-webkit-progress-bar { background: none; }
-.share::-webkit-progress-value { background: currentColor; }
-.share::-moz-progress-bar { background: currentColor; }
+td:has(> :is(.limit-bar, .glyph)) { white-space: nowrap; }
+td:has(> .limit-bar) { line-height: 1.25; }
+.limit-bar { display: block; width: 100%; height: 4px; margin-top: 2px; border: 0; border-radius: 2px; overflow: hidden; appearance: none; background: var(--border-light); color: var(--primary); }
+.limit-bar.minus { color: var(--error); }
+.limit-bar::-webkit-progress-bar { background: none; }
+.limit-bar::-webkit-progress-value { background: currentColor; }
+.limit-bar::-moz-progress-bar { background: currentColor; }
 .glyph { display: inline-flex; vertical-align: middle; }
 .glyph.faint { opacity: 0.3; }
 .glyph svg { width: 18px; height: 18px; }
