@@ -19,7 +19,7 @@
             </select>
         </label>
         {% for field in subjects %}{{ field|raw }}{% endfor %}
-        <label>{{ 'support.ticket.subject'|trans }}
+        <label class="field-wide">{{ 'support.ticket.subject'|trans }}
             <input type="text" name="subject" maxlength="190" value="{{ subject }}" required>
         </label>
     </div>
