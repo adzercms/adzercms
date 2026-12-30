@@ -32,6 +32,9 @@ class Ticket
     #[ORM\Column(length: 64)]
     private string $department;
 
+    #[ORM\Column(length: 64, nullable: true)]
+    private ?string $kind;
+
     #[ORM\Column(length: 24, enumType: TicketStatus::class)]
     private TicketStatus $status = TicketStatus::Open;
 
@@ -49,11 +52,12 @@ class Ticket
     #[ORM\OrderBy(['id' => \SortDirection::Ascending])]
     private Collection $messages;
 
-    public function __construct(User $user, string $subject, string $department, \DateTimeImmutable $moment)
+    public function __construct(User $user, string $subject, string $department, \DateTimeImmutable $moment, ?string $kind = null)
     {
         $this->user = $user;
         $this->subject = $subject;
         $this->department = $department;
+        $this->kind = $kind;
         $this->createdAt = $moment;
         $this->lastMessageAt = $moment;
         $this->messages = new ArrayCollection();
@@ -77,6 +81,11 @@ class Ticket
     public function getDepartment(): string
     {
         return $this->department;
+    }
+
+    public function getKind(): ?string
+    {
+        return $this->kind;
     }
 
     public function getStatus(): TicketStatus

@@ -2595,7 +2595,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/support",
-                "reference": "6abfc2e22dcca5ec27a584edb6389255fbefda4d"
+                "reference": "21e2d119dd932d6adf59a263971cd9b24c4d5594"
             },
             "require": {
                 "adzercms/contracts": "^1.0",
@@ -2620,7 +2620,8 @@
                 "symfony/security-core": "7.4.*",
                 "symfony/security-http": "7.4.*",
                 "symfony/translation": "7.4.*",
-                "symfony/translation-contracts": "^3.7"
+                "symfony/translation-contracts": "^3.7",
+                "twig/twig": "^3.30"
             },
             "require-dev": {
                 "adzercms/admin": "^1.0",

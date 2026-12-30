@@ -6,7 +6,7 @@
 {% block fields %}
 {{ 'support.ticket.user'|trans }}: {{ login(ticket.user) }}
 {{ 'support.ticket.department'|trans }}: {{ ticket.department }}
-{{ 'support.ticket.subject'|trans }}: {{ ticket.subject }}
+{{ 'support.ticket.subject'|trans }}: {{ ticket_subject(ticket)|trans }}
 {% endblock %}
 
 {% block text %}

@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- Kind of a ticket in `adzercms/support`: a module opens a ticket with `kind` of `Tickets::open()`, a case of an enum that implements `TicketKind`, and lists its kinds in `TicketKindSource`. Administrators see the label before the subject in the list, in the ticket, in the letter and in the daily digest and filter the list by it, the author of the ticket doesn't see it
 - Value of a hidden column under the name of a record in `adzercms/theme`: the `show-sm` class shows an element of a list only while the columns with `aside()` are hidden, on a phone or in a narrow place
 - Counts in circles in `adzercms/theme`: the number of a tab stands in a circle after the label in place of brackets. `alert: true` of an item of `@Theme/_tabs.html.twig` paints a number above zero red, as the counts of the menu and of the notices are. `Filter::tabs()` of `adzercms/core` takes `counts`, the numbers by the value of the option, and `alert`, the tab with the red number: take the number out of the texts of the tabs of your modules. `Filter::choice()` takes `counts` too and puts them in brackets after the options: use it for the parts of a list on a page that has tabs of its own
 - Balance on a page of a module: `{% embed '@Balance/_funding.html.twig' %}` of `adzercms/balance` draws the tiles of the account of a user, its `tiles` block adds tiles of the page to the same row

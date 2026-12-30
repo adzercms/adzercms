@@ -13,6 +13,12 @@
         <target>Отдел</target>
       </segment>
     </unit>
+    <unit id="support.column.kind">
+      <segment>
+        <source>support.column.kind</source>
+        <target>Вид</target>
+      </segment>
+    </unit>
     <unit id="support.column.number">
       <segment>
         <source>support.column.number</source>
@@ -713,6 +719,12 @@
       <segment>
         <source>support.ticket.title</source>
         <target>Обращение №{id}</target>
+      </segment>
+    </unit>
+    <unit id="support.ticket.titled">
+      <segment>
+        <source>support.ticket.titled</source>
+        <target>{kind, select, none {{subject}} other {{kind}: {subject}}}</target>
       </segment>
     </unit>
     <unit id="support.ticket.updated">

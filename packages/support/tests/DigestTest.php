@@ -8,11 +8,16 @@ use AdzerCMS\Core\Account\LoginNames;
 use AdzerCMS\Core\Entity\Notice;
 use AdzerCMS\Core\Repository\NoticeRepository;
 use AdzerCMS\Support\DigestLine;
+use AdzerCMS\Support\Entity\Ticket;
 use AdzerCMS\Support\StaffDigest;
 use AdzerCMS\Support\SupportEvent;
+use AdzerCMS\Support\Tests\Fixture\KindFixture;
+use AdzerCMS\Support\TicketKinds;
 use AdzerCMS\Support\Tickets;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function Symfony\Component\Translation\t;
 
@@ -46,7 +51,41 @@ final class DigestTest extends SupportTestCase
         $digest = self::service(StaffDigest::class);
 
         $page = 'http://localhost/support/'.$ticket->getId();
-        self::assertEquals([new DigestLine(t('support.digest.waiting', ['number' => $ticket->getId(), 'user' => $user->getId(), 'hours' => 72, 'subject' => 'No connection', 'overdue' => 'yes']), $page)], $digest->collect($now)['lines']);
+        self::assertEquals([new DigestLine(t('support.digest.waiting', ['number' => $ticket->getId(), 'user' => $user->getId(), 'hours' => 72, 'subject' => self::service(TicketKinds::class)->titled($ticket), 'overdue' => 'yes']), $page)], $digest->collect($now)['lines']);
+    }
+
+    #[Group('ACMS-SUP-0041')]
+    #[Group('ACMS-US-0008')]
+    #[Group('ACMS-US-0010')]
+    public function testKindGivenByAModuleMarksTheTicketForStaffOnly(): void
+    {
+        $this->staff->setEmail('staff@site.test');
+        $owner = $this->member();
+        $plain = $this->ticket($owner, 'No {connection}');
+        $marked = self::service(Tickets::class)->open($owner, 'Lamp {red}', self::support()->departments()[0], 'It blinks', kind: KindFixture::Repair);
+        self::assertInstanceOf(Ticket::class, $marked);
+        $page = \sprintf('/support/%d', $marked->getId());
+        $texts = static fn (Crawler $nodes): array => $nodes->each(static fn (Crawler $node): string => trim($node->text()));
+
+        $this->client->loginUser($this->staff);
+        self::assertSame(['Repair'], $texts($this->client->request('GET', '/support')->filter('#rows tbody .badge-info')), 'a ticket of the form has no kind');
+        self::assertSame(['Repair Lamp {red}'], $texts($this->client->request('GET', $page)->filter('.ticket-main h3')));
+        self::assertSame([(string) $marked->getId()], self::firstCells($this->client->request('GET', '/support?kind='.KindFixture::Repair->value)->filter('#rows')));
+        self::assertSame([], self::firstCells($this->client->request('GET', '/support?kind='.KindFixture::Return->value)->filter('#rows')));
+
+        $this->client->loginUser($owner);
+        $list = $this->client->request('GET', '/support');
+        self::assertCount(0, $list->filter('#rows .badge-info, select[name="kind"]'), 'the owner sees neither the kind nor its filter');
+        self::assertSame(['Lamp {red}'], $texts($this->client->request('GET', $page)->filter('.ticket-main h3')));
+
+        $translator = self::service(TranslatorInterface::class);
+        $lines = implode("\n", array_map(static fn (DigestLine $line): string => $line->text->trans($translator), self::service(StaffDigest::class)->collect()['lines']));
+        $letters = implode("\n", array_map(static fn (Notice $notice): string => $notice->getBody(), $this->told(SupportEvent::TicketWaiting)));
+        foreach ([$lines, $letters] as $text) {
+            self::assertStringContainsString('Repair: Lamp {red}', $text);
+            self::assertStringContainsString($plain->getSubject(), $text);
+            self::assertStringNotContainsString('none', $text);
+        }
     }
 
     #[Group('ACMS-SUP-0012')]

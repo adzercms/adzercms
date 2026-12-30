@@ -34,7 +34,7 @@ final readonly class Tickets
     }
 
     /** @param array<mixed> $files */
-    public function open(User $user, string $subject, string $department, string $body, array $files = []): Ticket|Refusal
+    public function open(User $user, string $subject, string $department, string $body, array $files = [], ?TicketKind $kind = null): Ticket|Refusal
     {
         $subject = trim($subject);
         $body = self::text($body);
@@ -55,7 +55,7 @@ final readonly class Tickets
         }
 
         $moment = now();
-        $ticket = new Ticket($user, mb_substr($subject, 0, self::SUBJECT_MAX), $department, $moment);
+        $ticket = new Ticket($user, mb_substr($subject, 0, self::SUBJECT_MAX), $department, $moment, null === $kind ? null : (string) $kind->value);
         $this->em->persist($ticket);
 
         $message = $this->say($ticket, $user, false, $body, $moment);

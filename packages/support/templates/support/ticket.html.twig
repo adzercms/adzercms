@@ -15,12 +15,13 @@
 {% block page %}
 {% import '@Theme/_icons.html.twig' as icon %}
 {% set author = login(ticket.user) %}
+{% set kind = staff ? ticket_kind(ticket) : null %}
 {% set redacted = constant('AdzerCMS\\Support\\Entity\\TicketMessage::REDACTED') %}
 {% set redaction %}<span class="chat-redacted">{{ 'support.message.redacted'|trans }}</span>{% endset %}
 <div class="ticket-layout">
     <div class="ticket-main">
         <div class="section-head">
-            <h3>{{ ticket.subject }}</h3>
+            <h3>{% if kind %}{{ badge(kind) }} {% endif %}{{ ticket.subject }}</h3>
         </div>
 
         <div class="chat" id="live-chat" data-live>

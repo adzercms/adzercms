@@ -23,6 +23,7 @@ final readonly class StaffDigest
     public function __construct(
         private TicketRepository $tickets,
         private SupportSettings $support,
+        private TicketKinds $kinds,
         private UrlGeneratorInterface $urls,
         #[AutowireIterator(DigestSection::class)]
         private iterable $sections,
@@ -42,7 +43,7 @@ final readonly class StaffDigest
             $summary[] = t('support.digest.tickets', ['count' => \count($tickets)]);
             $lines = self::shown(array_map(
                 fn (Ticket $ticket): DigestLine => new DigestLine(
-                    self::waiting($ticket, $now, $deadline),
+                    $this->waiting($ticket, $now, $deadline),
                     $this->urls->generate('support_ticket', ['id' => $ticket->getId()], UrlGeneratorInterface::ABSOLUTE_URL),
                 ),
                 $tickets,
@@ -72,13 +73,13 @@ final readonly class StaffDigest
         return $rest > 0 ? [...\array_slice($lines, 0, self::SHOWN), new DigestLine(t('support.digest.more', ['count' => $rest]))] : $lines;
     }
 
-    private static function waiting(Ticket $ticket, \DateTimeImmutable $now, \DateTimeImmutable $deadline): TranslatableInterface
+    private function waiting(Ticket $ticket, \DateTimeImmutable $now, \DateTimeImmutable $deadline): TranslatableInterface
     {
         return t('support.digest.waiting', [
             'number' => $ticket->getId(),
             'user' => $ticket->getUser()->getId(),
             'hours' => intdiv(max(0, $now->getTimestamp() - $ticket->getLastMessageAt()->getTimestamp()), self::HOUR),
-            'subject' => $ticket->getSubject(),
+            'subject' => $this->kinds->titled($ticket),
             'overdue' => $ticket->getLastMessageAt() < $deadline ? 'yes' : 'no',
         ]);
     }

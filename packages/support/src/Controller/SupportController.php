@@ -24,6 +24,7 @@ use AdzerCMS\Support\Repository\TicketMessageRepository;
 use AdzerCMS\Support\Repository\TicketRepository;
 use AdzerCMS\Support\Subjects;
 use AdzerCMS\Support\SupportSettings;
+use AdzerCMS\Support\TicketKinds;
 use AdzerCMS\Support\Tickets;
 use AdzerCMS\Support\TicketStatus;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -50,6 +51,7 @@ final class SupportController extends AbstractController
         private readonly TicketAttachmentRepository $attachments,
         private readonly Attachments $files,
         private readonly Subjects $subjects,
+        private readonly TicketKinds $kinds,
         private readonly SupportSettings $support,
         private readonly Tickets $service,
         private readonly Help $help,
@@ -66,6 +68,7 @@ final class SupportController extends AbstractController
         $archive = 'archive' === $request->query->get('tab');
 
         $departments = $this->tickets->departments($owner);
+        $kinds = $staff ? $this->kinds->all() : [];
 
         $table = Table::of($request, 'support_tickets', array_values(array_filter([
             Column::of('number', t('support.column.number'), 't.id')->aside(),
@@ -75,10 +78,11 @@ final class SupportController extends AbstractController
             Column::of('at', t('support.column.at'), 't.lastMessageAt')->aside(),
             Column::of('status', t('core.column.status'), 't.status'),
         ])), 'at', false,
-            filters: array_filter([
+            filters: array_values(array_filter([
                 Filter::select('department', t('support.column.department'), array_combine($departments, $departments))->on('t.department'),
+                [] === $kinds ? null : Filter::cases('kind', t('support.column.kind'), $kinds)->on('t.kind'),
                 $archive ? null : Filter::cases('status', t('core.column.status'), TicketStatus::active())->on('t.status'),
-            ]),
+            ])),
             sticky: $archive ? ['tab' => 'archive'] : [],
             creation: [['href' => $this->generateUrl('support_ticket_new'), 'label' => t('support.ticket.new')]],
         );
