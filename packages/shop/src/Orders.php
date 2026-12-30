@@ -163,7 +163,6 @@ final readonly class Orders
             Column::of('status', t('core.column.status'), 'o.status'),
         ], 'arrived', false, filters: [
             ...$tabs,
-
             Filter::select('payment', t('shop.field.payment'), $payments)->on('o.payment'),
             ...$period->filters((int) ($first ?? $now)->format('Y'), $now),
         ], sticky: $sticky);

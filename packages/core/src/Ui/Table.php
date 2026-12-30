@@ -78,9 +78,17 @@ final class Table
         array $creation = [],
         ?TranslatableInterface $refusal = null,
     ): self {
-        array_unshift($filters, Filter::text(Filter::TERM, t('core.filter.search')));
+        return self::declared($request, $route, $columns, $key, $ascending, [self::searching(), ...$filters], $sticky, $size, $live, $id, $order, $creation, $refusal);
+    }
 
-        return self::declared($request, $route, $columns, $key, $ascending, $filters, $sticky, $size, $live, $id, $order, $creation, $refusal);
+    public static function asked(Request $request, string $id = self::ROWS): string
+    {
+        return self::values($request, [self::searching()], $id)[Filter::TERM] ?? '';
+    }
+
+    private static function searching(): Filter
+    {
+        return Filter::text(Filter::TERM, t('core.filter.search'));
     }
 
     // ACMS-UI-0266
@@ -450,17 +458,18 @@ final class Table
     /**
      * @param list<mixed> $rows
      * @param list<mixed> $lead
+     * @param bool        $found the source has searched the rows by itself
      *
      * @return list<mixed>
      */
-    public function rows(array $rows, array $lead = []): array
+    public function rows(array $rows, array $lead = [], bool $found = false): array
     {
         $term = $this->term();
 
-        if ('' !== $term) {
-            $found = fn (mixed $row): bool => $this->matches($row, $term);
-            $rows = array_filter($rows, $found);
-            $lead = array_filter($lead, $found);
+        if ('' !== $term && !$found) {
+            $matching = fn (mixed $row): bool => $this->matches($row, $term);
+            $rows = array_filter($rows, $matching);
+            $lead = array_filter($lead, $matching);
         }
 
         foreach ($this->filters as $filter) {

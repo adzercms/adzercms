@@ -98,6 +98,17 @@ final class TableTest extends TestCase
     }
 
     #[Group('ACMS-UI-0265')]
+    public function testRowsAreSearchedByTheirShownValuesUnlessTheSourceHasSearchedThem(): void
+    {
+        $request = new Request(['q' => 'other', 'side_q' => 'alpha']);
+        $list = static fn (string $id): Table => Table::of($request, 'list', [Column::live('name', t('name'), static fn (string $row): string => $row)], 'name', live: true, id: $id);
+
+        self::assertSame('alpha', Table::asked($request, 'side'));
+        self::assertSame(['Alpha'], $list('side')->rows(['Alpha', 'Beta']));
+        self::assertSame(['Alpha', 'Beta'], $list('side')->rows(['Alpha', 'Beta'], found: true));
+    }
+
+    #[Group('ACMS-UI-0265')]
     public function testSelectionThatLeavesTheSearchOutIsRefused(): void
     {
         $table = Table::of(new Request(['q' => 'alpha']), 'list', [Column::of('name', t('name'), 'e.name')], 'name');

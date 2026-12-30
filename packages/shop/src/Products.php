@@ -155,11 +155,14 @@ final readonly class Products
      */
     public function kept(string $record, string $moment, User $user, Table $table): array
     {
-        return $table->paginate(self::filled($this->shown()
+        $products = $this->shown()
             ->join($record, 'kept', 'WITH', 'kept.product = p AND kept.user = :user')
             ->setParameter('user', $user)
             ->orderBy('kept.'.$moment, 'DESC')
-            ->addOrderBy('p.id', 'DESC')));
+            ->addOrderBy('p.id', 'DESC');
+        $table->search($products, 'p.name');
+
+        return $table->paginate(self::filled($products));
     }
 
     /**

@@ -102,7 +102,6 @@ final readonly class LeadRows
             Column::of('stage', t('leads.field.stage'), 's.position'),
         ], 'arrived', false, filters: array_values(array_filter([
             $tabs,
-
             [] === $topics ? null : Filter::select(self::TOPIC, t('leads.field.topic'), array_combine($topics, $topics))->on('l.topic'),
             [] === $managers ? null : Filter::select(self::MANAGER, t('leads.field.manager'), $managers)->on('l.manager'),
             \count($stages) < 2 ? null : Filter::select(self::STAGE, t('leads.field.stage'), $stages)->on('l.stage'),
