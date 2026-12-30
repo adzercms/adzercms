@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Core\Tests\Ui;
 
 use AdzerCMS\Core\Tests\Container;
+use AdzerCMS\Core\Ui\Volume;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -22,6 +23,18 @@ final class VolumeTest extends KernelTestCase
         self::service(LocaleAwareInterface::class, 'translator')->setLocale($locale);
 
         self::assertSame($shown, self::service(Environment::class, 'twig')->createTemplate('{{ bytes|volume|trans }}')->render(['bytes' => $bytes]));
+    }
+
+    #[Group('ACMS-CORE-1286')]
+    public function testPartOfALimitGoesInTheUnitOfTheLimitWithATenth(): void
+    {
+        self::service(LocaleAwareInterface::class, 'translator')->setLocale('ru');
+        $limit = 64 * 1024 ** 3;
+
+        self::assertSame(["0,5\u{a0}ГБ", "31,4\u{a0}ГБ"], array_map(
+            static fn (int $bytes): string => self::service(Environment::class, 'twig')->createTemplate('{{ part|trans }}')->render(['part' => Volume::within($bytes, $limit)]),
+            [512 * Volume::MEBIBYTE, (int) (31.42 * 1024 ** 3)],
+        ));
     }
 
     /** @return iterable<string, array{string, int, string}> */

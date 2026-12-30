@@ -892,6 +892,8 @@ tbody tr:hover { background: var(--tint-hover); }
 .is-tight .badge { white-space: normal; hyphens: manual; }
 .is-narrow .hide-sm { display: none; }
 .clip { overflow-wrap: anywhere; }
+td > strong > .clip { overflow-wrap: break-word; }
+.is-tight td > strong > .clip { overflow-wrap: anywhere; }
 td:has(> .clip) { min-width: 6.5em; }
 td:has(> :is(.limit-bar, .glyph)) { white-space: nowrap; }
 td:has(> .limit-bar) { line-height: 1.25; }
@@ -1244,6 +1246,8 @@ label.switch {
 .awaiting > .pay { margin-bottom: 1rem; }
 
 td.row-actions { width: 1%; text-align: right; white-space: nowrap; }
+td.row-actions:has(> :not(.menu, .icon-act) + :not(.menu, .icon-act)):not(:has(> form > .icon-act)) { width: auto; white-space: normal; }
+td.row-actions:has(> :not(.menu, .icon-act) + :not(.menu, .icon-act)) > form { margin-block: 0.1rem; }
 th.row-handle, td.row-handle { width: 1%; padding-right: 0; }
 td.row-handle { color: var(--text-muted); cursor: grab; touch-action: none; }
 td.row-handle:hover { color: var(--text); }
