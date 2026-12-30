@@ -891,7 +891,8 @@ tbody tr:hover { background: var(--tint-hover); }
 .table-responsive { overflow-x: auto; margin-bottom: 1rem; border: 1px solid var(--border-light); border-radius: var(--radius); }
 .is-tight :is(th, td, td.row-actions) { white-space: normal; hyphens: auto; }
 .is-tight .badge { white-space: normal; hyphens: manual; }
-.is-narrow .hide-sm { display: none; }
+.show-sm, .is-narrow .hide-sm { display: none; }
+.is-narrow .show-sm { display: block; }
 .clip { overflow-wrap: anywhere; }
 td > strong > .clip { overflow-wrap: break-word; }
 .is-tight td > strong > .clip { overflow-wrap: anywhere; }
@@ -1755,6 +1756,7 @@ form[data-steps] [data-step]:not(.current) { display: none; }
     td.row-actions, .row-actions :is(button, .button):not(.menu *) { white-space: normal; }
     .row-actions :is(button, .button):not(.icon-act, .menu *) { padding-inline: 0.4rem; }
     .hide-sm { display: none; }
+    .show-sm { display: block; }
 
     .ticket-layout { flex-direction: column; }
     .ticket-side { width: 100%; }
