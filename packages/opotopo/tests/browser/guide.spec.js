@@ -20,6 +20,8 @@ const STOCK = 5;
 const SOLD = 2;
 const DAY = 86400000;
 const CHECKED = { timeout: 120000, intervals: [3000] };
+// ACMS-OTO-0032
+const MODERATED = { ...CHECKED, timeout: 600000 };
 
 const marketplace = (...args) => JSON.parse(execFileSync('sh', ['-c', `${process.env.ADZERCMS_SANDBOX} "$@"`, 'sandbox', ...args], { encoding: 'utf8' }) || 'null');
 const called = (method, path, body, ...access) => marketplace('call', ...access, method, path, ...body ? [JSON.stringify(body)] : []).body;
@@ -100,10 +102,10 @@ test('[ACMS-US-0038] the owner gives a product code to the category and to the p
 });
 
 test('[ACMS-US-0106] the owner sends an order of the marketplace', async ({ page }) => {
-    test.setTimeout(300000);
+    test.setTimeout(2 * MODERATED.timeout + 2 * CHECKED.timeout);
     scheduled('adzercms:opotopo-events');
     const [{ id }] = cabinet('GET', ADS).content;
-    await expect.poll(() => cabinet('GET', `${ADS}/${id}`).status, CHECKED).toBe('ACTIVE');
+    await expect.poll(() => cabinet('GET', `${ADS}/${id}`).status, MODERATED).toBe('ACTIVE');
     cabinet('PATCH', `${ADS}/${id}`, { sellerDeliveryPrice: 300 });
     cabinet('POST', `${ADS}/${id}/publish-changes`);
     scheduled('adzercms:opotopo --full');
@@ -116,7 +118,7 @@ test('[ACMS-US-0106] the owner sends an order of the marketplace', async ({ page
         } catch (refusal) {
             return JSON.parse(refusal.stdout).body.title;
         }
-    }, CHECKED).toBeNull();
+    }, MODERATED).toBeNull();
 
     await expect.poll(async () => {
         scheduled('adzercms:opotopo-events');
