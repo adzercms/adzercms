@@ -22,9 +22,14 @@ const timing = async (task) => {
     const [navigation] = performance.getEntriesByType('navigation');
     const resources = performance.getEntriesByType('resource');
     const asked = ({ initiatorType }) => ['fetch', 'xmlhttprequest'].includes(initiatorType);
+    const answered = ({ serverTiming }) => ({
+        route: serverTiming.find(({ name }) => name === 'route')?.description,
+        server: Object.fromEntries(serverTiming.filter(({ name }) => name !== 'route').map(({ name, duration }) => [name, duration])),
+    });
     const [paints, tasks] = await Promise.all([observed('largest-contentful-paint'), observed('longtask')]);
 
     return {
+        ...answered(navigation),
         ttfb: navigation.responseStart - navigation.requestStart,
         connect: navigation.requestStart - navigation.startTime,
         fcp: performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0,
@@ -37,13 +42,13 @@ const timing = async (task) => {
         sent: [navigation, ...resources].reduce((sum, { transferSize }) => sum + transferSize, 0),
         files: resources.filter((entry) => !asked(entry)).length,
         loaded: resources.filter((entry) => !asked(entry) && entry.transferSize > 0).length,
-        fragments: resources.filter(asked).map(({ name, startTime, duration }) => ({
-            path: name.replace(location.origin, ''), start: Math.round(startTime), duration: Math.round(duration),
+        fragments: resources.filter(asked).map((entry) => ({
+            path: entry.name.replace(location.origin, ''), start: Math.round(entry.startTime), duration: Math.round(entry.duration), ...answered(entry),
         })),
     };
 };
 
-const middle = (visits, key) => Math.round(visits.map((visit) => visit[key]).sort((a, b) => a - b)[Math.floor(visits.length / 2)]);
+const middle = (values) => values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
 
 test.skip(!pace, 'ADZERCMS_PACE names the directory of the timings');
 
@@ -63,8 +68,15 @@ test('[ACMS-TEST-0211] pages are timed', async ({ page, isMobile }, info) => {
             await page.goto(path, { waitUntil: 'networkidle' });
             visits.push(await page.evaluate(timing, TASK));
         }
-        const { fragments, ...numbers } = visits.at(-1);
-        pages.push({ path, ...Object.fromEntries(Object.keys(numbers).map((key) => [key, middle(visits, key)])), fragments });
+        const { route, server, fragments, ...numbers } = visits.at(-1);
+        const shares = new Set(visits.flatMap((visit) => Object.keys(visit.server)));
+        pages.push({
+            path,
+            route,
+            ...Object.fromEntries(Object.keys(numbers).map((key) => [key, Math.round(middle(visits.map((visit) => visit[key])))])),
+            server: Object.fromEntries([...shares].map((share) => [share, middle(visits.map((visit) => visit.server[share] ?? 0))])),
+            fragments,
+        });
         writeFileSync(`${pace}/${info.project.name}.json`, `${JSON.stringify(pages, null, 1)}\n`);
 
         return false;

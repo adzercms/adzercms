@@ -62,6 +62,8 @@ use AdzerCMS\Core\Site\SiteMatcher;
 use AdzerCMS\Core\Site\SiteUrls;
 use AdzerCMS\Core\Site\TrustedHosts;
 use AdzerCMS\Core\Text\Texts;
+use AdzerCMS\Core\Timing\TimedTemplates;
+use AdzerCMS\Core\Timing\Timings;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\PublicForm;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
@@ -100,6 +102,7 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
     private const LOCK_FACTORY = 'lock.default.factory';
     private const SYSTEM_CACHE = 'adzercms.cache.system';
     private const CACHE_SEED = 'adzercms';
+    private const TEMPLATES = 'twig';
     private const TEMPLATE_CACHE = 'twig.template_cache.chain';
     private const TEMPLATE_CACHE_BUILT = 'twig.template_cache.readonly_cache';
     private const TRANSLATOR = 'adzercms.translator';
@@ -275,6 +278,9 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
         self::texts($container);
         Schedule::collect($container);
         $container->getDefinition(self::LOCK_FACTORY)->replaceArgument(0, new Reference(self::LOCKS));
+        if ($container->hasDefinition(self::TEMPLATES)) {
+            $container->getDefinition(self::TEMPLATES)->setClass(TimedTemplates::class)->addArgument(new Reference(Timings::class));
+        }
         if ($container->hasDefinition(self::TEMPLATE_CACHE)) {
             $container->getDefinition(self::TEMPLATE_CACHE)->replaceArgument(0, [new Reference(self::TEMPLATE_CACHE_BUILT)]);
         }

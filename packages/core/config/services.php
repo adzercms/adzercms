@@ -63,6 +63,7 @@ return static function (ContainerConfigurator $container): void {
     $services->load('AdzerCMS\\Core\\Setting\\', '../src/Setting/');
     $services->load('AdzerCMS\\Core\\Site\\', '../src/Site/')->exclude('../src/Site/{SiteMatcher,SiteUrls}.php');
     $services->load('AdzerCMS\\Core\\Text\\', '../src/Text/');
+    $services->load('AdzerCMS\\Core\\Timing\\', '../src/Timing/')->exclude('../src/Timing/{TimedConnection,TimedStatement,TimedTemplates}.php');
     $services->load('AdzerCMS\\Core\\Ui\\', '../src/Ui/');
     $services->load('AdzerCMS\\Core\\Upload\\', '../src/Upload/');
     $services->set(Repositories::CLIENT, RetryableHttpClient::class)
