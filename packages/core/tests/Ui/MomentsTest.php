@@ -31,4 +31,21 @@ final class MomentsTest extends KernelTestCase
 
         self::assertSame([$shown, [['messages', self::TEXT]]], [$moments, $texts->close()]);
     }
+
+    #[Group('ACMS-UI-0283')]
+    public function testSeriesOfAnotherLocaleOrOtherMomentsIsLabelledAnew(): void
+    {
+        $texts = self::service(ShownTexts::class);
+        $moments = self::service(Moments::class);
+        $day = new \DateTimeImmutable('2026-12-31')->getTimestamp();
+        $next = new \DateTimeImmutable('2027-01-01')->getTimestamp();
+
+        $labelled = [];
+        foreach ([['ru', $day], ['ru', $day], ['en', $day], ['en', $next]] as [$locale, $at]) {
+            $texts->setLocale($locale);
+            $labelled[] = $moments->of([$at], self::TEXT);
+        }
+
+        self::assertSame([['31.12.2026'], ['31.12.2026'], ['12/31/2026'], ['01/01/2027']], $labelled);
+    }
 }

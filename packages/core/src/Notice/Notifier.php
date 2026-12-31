@@ -16,10 +16,12 @@ use AdzerCMS\Core\Site\ZonedRecord;
 use AdzerCMS\Core\Site\Zones;
 use AdzerCMS\Core\Text\TextPlaces;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Lazy;
 use Twig\Environment;
 
 use function Symfony\Component\Clock\now;
 
+#[Lazy]
 final class Notifier
 {
     private const HIDDEN = '••••••';

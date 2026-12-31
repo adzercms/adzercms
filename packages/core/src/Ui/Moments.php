@@ -8,9 +8,15 @@ use AdzerCMS\Core\Text\ShownTexts;
 use Twig\Attribute\AsTwigFilter;
 
 // ACMS-UI-0283
-final readonly class Moments
+final class Moments
 {
-    public function __construct(private ShownTexts $texts)
+    /** @var array{string, string, list<int>}|null */
+    private ?array $series = null;
+
+    /** @var list<string> */
+    private array $shown = [];
+
+    public function __construct(private readonly ShownTexts $texts)
     {
     }
 
@@ -23,12 +29,18 @@ final readonly class Moments
     public function of(array $moments, string $text): array
     {
         $pattern = $this->texts->pattern($text);
-        $formatter = new \MessageFormatter($this->texts->getLocale(), $pattern);
+        $series = [$this->texts->getLocale(), $pattern, $moments];
 
-        return array_map(
-            static fn (int $at): string => $formatter->format(['at' => $at])
-                ?: throw new \LogicException(\sprintf('ICU refused the pattern %s of a moment', $pattern)),
-            $moments,
-        );
+        if ($series !== $this->series) {
+            $formatter = new \MessageFormatter($series[0], $pattern);
+            $this->shown = array_map(
+                static fn (int $at): string => $formatter->format(['at' => $at])
+                    ?: throw new \LogicException(\sprintf('ICU refused the pattern %s of a moment', $pattern)),
+                $moments,
+            );
+            $this->series = $series;
+        }
+
+        return $this->shown;
     }
 }
