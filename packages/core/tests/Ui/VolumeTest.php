@@ -25,16 +25,24 @@ final class VolumeTest extends KernelTestCase
         self::assertSame($shown, self::service(Environment::class, 'twig')->createTemplate('{{ bytes|volume|trans }}')->render(['bytes' => $bytes]));
     }
 
-    #[Group('ACMS-CORE-1286')]
-    public function testPartOfALimitGoesInTheUnitOfTheLimitWithATenth(): void
+    #[Group('ACMS-CORE-1387')]
+    #[DataProvider('parts')]
+    public function testPartOfALimitGoesInTheUnitOfTheLimitFromAGigabyte(int $mebibytes, int $limit, string $shown): void
     {
         self::service(LocaleAwareInterface::class, 'translator')->setLocale('ru');
-        $limit = 64 * 1024 ** 3;
 
-        self::assertSame(["0,5\u{a0}ГБ", "31,4\u{a0}ГБ"], array_map(
-            static fn (int $bytes): string => self::service(Environment::class, 'twig')->createTemplate('{{ part|trans }}')->render(['part' => Volume::within($bytes, $limit)]),
-            [512 * Volume::MEBIBYTE, (int) (31.42 * 1024 ** 3)],
-        ));
+        self::assertSame($shown, self::service(Environment::class, 'twig')->createTemplate('{{ part|trans }}')->render([
+            'part' => Volume::within($mebibytes * Volume::MEBIBYTE, $limit * Volume::MEBIBYTE),
+        ]));
+    }
+
+    /** @return iterable<string, array{int, int, string}> */
+    public static function parts(): iterable
+    {
+        yield 'a tenth of a wide limit' => [512, 64 * 1024, "0,5\u{a0}ГБ"];
+        yield 'a hundredth below ten' => [317, 5 * 1024, "0,31\u{a0}ГБ"];
+        yield 'a limit below the gigabyte' => [512, 512, "0,5\u{a0}ГБ"];
+        yield 'a limit of terabytes' => [1536 * 1024, 2 * 1024 ** 2, "1,5\u{a0}ТБ"];
     }
 
     /** @return iterable<string, array{string, int, string}> */
