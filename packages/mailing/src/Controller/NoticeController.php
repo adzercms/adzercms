@@ -45,7 +45,7 @@ final class NoticeController extends AbstractController
         $tab = $request->query->getString('tab');
 
         if (!\in_array($tab, $keys, true)) {
-            return $this->render('@Mailing/admin/notices.html.twig', ['tab' => null, 'limit' => Broadcasts::LIMIT, 'channels' => $channels] + $this->queue($request) + $this->scope($request));
+            return $this->render('@Mailing/admin/notices.html.twig', ['tab' => null, 'limit' => Broadcasts::LIMIT, 'channels' => $channels] + $this->queue($request) + $this->scope($request, false));
         }
 
         $sms = ContactKind::Phone->channel();
@@ -75,7 +75,7 @@ final class NoticeController extends AbstractController
     #[Route('/recipients', name: 'admin_broadcast_recipients', methods: ['GET'])]
     public function recipients(Request $request): Response
     {
-        return $this->render('@Mailing/admin/_broadcast_scope.html.twig', $this->scope($request));
+        return $this->render('@Mailing/admin/_broadcast_scope.html.twig', $this->scope($request, true));
     }
 
     #[Route('/broadcast', name: 'admin_broadcast', methods: ['POST'])]
@@ -112,7 +112,7 @@ final class NoticeController extends AbstractController
     }
 
     /** @return array<string, mixed> */
-    private function scope(Request $request): array
+    private function scope(Request $request, bool $counted): array
     {
         $scope = $request->query->getString('scope', Broadcasts::EVERYONE);
         $filter = $this->broadcasts->filter($scope);
@@ -127,7 +127,7 @@ final class NoticeController extends AbstractController
             'value' => $value,
             'channel' => $channel?->key(),
             'sendable' => $this->channels->offered(),
-            'recipients' => \count($this->broadcasts->reachable($scope, $value, $channel)),
+            'recipients' => $counted ? \count($this->broadcasts->reachable($scope, $value, $channel)) : null,
         ];
     }
 }

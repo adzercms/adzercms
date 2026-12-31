@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Core\Module;
 
+use AdzerCMS\Contracts\Refusal;
 use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Component\HttpFoundation\Request;
 
 use function Symfony\Component\Clock\now;
 
@@ -38,5 +40,28 @@ final class Snapshot
         $this->cache->save($item);
 
         return $taken;
+    }
+
+    // ACMS-CORE-1400
+    /**
+     * @param \Closure(): (array<string, mixed>|Refusal) $asked
+     *
+     * @return array<string, mixed>|Refusal|null null of a page whose fragment is to ask
+     */
+    public function answer(string $key, Request $request, \Closure $asked, int $lifetime = self::LIFETIME): array|Refusal|null
+    {
+        $held = $request->headers->has(self::RESCAN) ? null : $this->read($key);
+
+        if (null !== $held || !$request->headers->has('HX-Request')) {
+            return $held['rows'] ?? null;
+        }
+
+        $rows = $asked();
+
+        if (\is_array($rows)) {
+            $this->write($key, $rows, $lifetime);
+        }
+
+        return $rows;
     }
 }

@@ -8,14 +8,18 @@ use AdzerCMS\Contracts\Analytics\Report;
 use AdzerCMS\Contracts\Analytics\Step;
 use AdzerCMS\Contracts\Analytics\Traffic;
 use AdzerCMS\Contracts\Analytics\Visits;
+use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Contracts\Ui\AdminEntry;
 use AdzerCMS\Contracts\Ui\Tab;
 use AdzerCMS\Contracts\Ui\Tabs;
+use AdzerCMS\Core\Kernel;
+use AdzerCMS\Core\Module\Snapshot;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\Filter;
 use AdzerCMS\Core\Ui\Period;
 use AdzerCMS\Core\Ui\PeriodScale;
 use AdzerCMS\Core\Ui\Table;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Translation\TranslatableInterface;
@@ -28,11 +32,16 @@ final readonly class TrafficTab implements Tabs
     private const KEY = 'traffic';
     private const STEP = 'step';
     private const DAY = 'Y-m-d';
+    private const SNAPSHOT = 'admin.traffic.';
+    private const REPORT = 'report';
 
     /** @param iterable<Traffic> $reports */
     public function __construct(
         #[AutowireIterator(Traffic::class)]
         private iterable $reports,
+        private Snapshot $store,
+        #[Autowire(service: 'kernel')]
+        private Kernel $kernel,
     ) {
     }
 
@@ -58,7 +67,8 @@ final readonly class TrafficTab implements Tabs
         ), Step::Day->value);
         $from = $period->since();
         $last = min($period->until()->modify('-1 day'), $today);
-        $report = $from > $last ? null : $traffic->report($from, $last, Step::from($steps->pick((string) $request->query->get(self::STEP))));
+        $ahead = $from > $last;
+        $report = $ahead ? null : $this->report($traffic, $from, $last, Step::from($steps->pick((string) $request->query->get(self::STEP))), $request);
         $lead = $report instanceof Report ? [self::row($report->total, t('admin.traffic.total'), true)] : [];
         $rows = $report instanceof Report ? array_map(static fn (Visits $visits): array => self::row($visits, self::label($visits)), $report->steps) : [];
 
@@ -72,7 +82,21 @@ final readonly class TrafficTab implements Tabs
             $steps,
         ], size: \count($rows) + 1, sticky: $sticky, live: true, refusal: null === $report || $report instanceof Report ? null : $report->reason);
 
-        return ['template' => '@Admin/admin/_traffic.html.twig', 'context' => ['table' => $table, 'rows' => $table->rows($rows, $lead)]];
+        return ['template' => '@Admin/admin/_traffic.html.twig', 'context' => ['table' => $table, 'rows' => $ahead || null !== $report ? $table->rows($rows, $lead) : null]];
+    }
+
+    // ACMS-CORE-1399
+    private function report(Traffic $traffic, \DateTimeImmutable $from, \DateTimeImmutable $last, Step $step, Request $request): Report|Refusal|null
+    {
+        $key = self::SNAPSHOT.hash('xxh128', implode("\n", [$traffic::class, $from->format(self::DAY), $last->format(self::DAY), $step->value, $this->kernel->cacheBuild()]));
+        $answer = $this->store->answer($key, $request, static function () use ($traffic, $from, $last, $step): array|Refusal {
+            $report = $traffic->report($from, $last, $step);
+
+            return $report instanceof Report ? [self::REPORT => $report] : $report;
+        });
+        $report = \is_array($answer) ? $answer[self::REPORT] ?? null : $answer;
+
+        return $report instanceof Report || $report instanceof Refusal ? $report : null;
     }
 
     private function available(): ?Traffic

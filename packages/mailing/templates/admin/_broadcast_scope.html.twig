@@ -4,9 +4,9 @@
      hx-target="#scope"
      hx-swap="outerHTML"
      hx-include="#scope">
-    <div class="stats">
+    <div class="stats" id="recipients"{% if recipients is null %}{{ awaited(path('admin_broadcast_recipients'), 'recipients') }}{% endif %}>
         <div class="stat-card">
-            <span class="stat-value">{{ recipients }}</span>
+            <span class="stat-value">{{ recipients ?? '…' }}</span>
             <span class="stat-label">{{ 'mailing.recipients'|trans }}</span>
         </div>
     </div>

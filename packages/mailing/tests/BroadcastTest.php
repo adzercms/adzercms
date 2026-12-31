@@ -82,6 +82,18 @@ final class BroadcastTest extends SchemaTestCase
         self::assertCount(isset($query['scope']) ? 1 : 0, $scope->filter(\sprintf('select[name="%s"]', CommentAudience::KEY)), 'the selection of a module brings its field');
     }
 
+    #[Group('ACMS-CORE-1398')]
+    #[Group('ACMS-US-0005')]
+    public function testRecipientsAreCountedByTheFragmentOfThePage(): void
+    {
+        $this->configure(self::MAIL + self::RELAY);
+        $this->record('79991234561');
+
+        $page = $this->arrive('/admin/notices');
+        self::assertSame('…', self::tile($page, self::phrase('mailing.recipients')));
+        self::assertSame('2', self::tile($this->fragment((string) $page->filter('#recipients[hx-trigger="load"]')->attr('hx-get')), self::phrase('mailing.recipients')));
+    }
+
     #[Group('ACMS-TEST-0034')]
     #[Group('ACMS-US-0005')]
     public function testRecipientsAreCountedByOneQuery(): void
