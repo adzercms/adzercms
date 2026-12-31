@@ -31,6 +31,26 @@ final class CellTest extends KernelTestCase
         $signs = $drawn(new Cell('Used', strong: true, more: [new Cell('Allowed', icon: 'lock'), new Cell('Failed', -1, icon: 'lock')], icon: 'lock'))->filter('.glyph');
         self::assertSame(['glyph', 'glyph faint', 'glyph minus'], $signs->extract(['class']));
         self::assertSame(['Used', 'Allowed', 'Failed'], $signs->each(static fn (Crawler $sign): string => $sign->filter('svg + .tip-text')->text()));
+
+        $warned = $drawn(new Cell('Valid', 1, warning: 'Ends soon', icon: 'lock'));
+        self::assertSame([['glyph warned', 'Valid. Ends soon']], $warned->filter('.glyph')->extract(['class', 'aria-label']));
+        self::assertSame(['Valid<br>Ends soon', 0], [$warned->filter('.tip-text')->html(), $warned->filter('.tip.mark')->count()]);
+    }
+
+    #[Group('ACMS-UI-0031')]
+    #[TestWith([true, false])]
+    #[TestWith([false, false])]
+    #[TestWith([true, true])]
+    public function testSwitchTellsItsStateAndSendsItOnlyWhenItMayBeChanged(bool $on, bool $disabled): void
+    {
+        $twig = self::getContainer()->get(Environment::class);
+        self::assertInstanceOf(Environment::class, $twig);
+
+        $switch = new Crawler($twig->render('@Theme/_switch.html.twig', ['name' => 'on', 'on' => $on, 'tip' => 'on', 'disabled' => $disabled]));
+        $box = $switch->filter('input[type="checkbox"]');
+        self::assertSame([$on ? 1 : 0, $disabled ? 1 : 0], [$box->filter('[checked]')->count(), $box->filter('[disabled]')->count()]);
+        self::assertSame($disabled ? [] : ['on', 'on'], $switch->filter('input[name]')->extract(['name']));
+        self::assertSame(array_fill(0, 2, $on ? 'yes' : 'no'), [$box->attr('aria-label'), $switch->filter('.switch > .tip-text')->text()]);
     }
 
     #[Group('ACMS-UI-0272')]

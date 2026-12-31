@@ -265,6 +265,12 @@
         <target>На связи</target>
       </segment>
     </unit>
+    <unit id="core.column.state">
+      <segment>
+        <source>core.column.state</source>
+        <target>Состояние</target>
+      </segment>
+    </unit>
     <unit id="core.column.status">
       <segment>
         <source>core.column.status</source>

@@ -164,7 +164,7 @@ final class ThemeExtension extends AbstractExtension
             $html .= sprintf(' <span class="muted">(%s)</span>', htmlspecialchars($cell->note, \ENT_QUOTES));
         }
 
-        if (null !== $cell->warning) {
+        if (null !== $cell->warning && null === $cell->icon) {
             $html .= ' '.$this->tip($cell->warning, 'tip mark');
         }
 
@@ -190,7 +190,8 @@ final class ThemeExtension extends AbstractExtension
 
     private function sign(Environment $twig, Cell $cell, string $icon): string
     {
-        $tone = self::tone($cell);
+        $tone = null === $cell->warning ? self::tone($cell) : 'warned';
+        $lines = [...[] === $cell->hint ? [new Cell($cell->text)] : $cell->hint, ...null === $cell->warning ? [] : [new Cell($cell->warning)]];
 
         return sprintf(
             '<span class="glyph%s" role="img" aria-label="%s">%s%s</span>',
@@ -199,9 +200,9 @@ final class ThemeExtension extends AbstractExtension
                 $cell->strong => '',
                 default => ' faint',
             },
-            htmlspecialchars($cell->text, \ENT_QUOTES),
+            htmlspecialchars(implode('. ', array_filter([$cell->text, (string) $cell->warning])), \ENT_QUOTES),
             $this->glyphs[$icon] ??= trim($twig->render('@Theme/_glyph.html.twig', ['name' => $icon])),
-            self::hinted([] === $cell->hint ? [new Cell($cell->text)] : $cell->hint),
+            self::hinted($lines),
         );
     }
 

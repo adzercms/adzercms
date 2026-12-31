@@ -1,5 +1,9 @@
-<input type="hidden" name="{{ name }}" value="0">
+{% import '@Theme/_icons.html.twig' as icon %}
+{% set told = tip|trans({on: on ? 'yes' : 'no'}) %}
+{% set sealed = disabled ?? false %}
+{% if not sealed %}<input type="hidden" name="{{ name }}" value="0">{% endif %}
 <label class="switch">
-    <input type="checkbox" name="{{ name }}" value="1" data-submit {{ on ? 'checked' }}>
-    <span class="switch-slider"></span>
+    <input type="checkbox" role="switch" aria-label="{{ told }}" {{ on ? 'checked' }}{% if sealed %} disabled{% else %} name="{{ name }}" value="1" data-submit{% endif %}>
+    <span class="switch-slider"><span class="switch-knob">{{ icon.glyph('check') }}{{ icon.glyph('close') }}</span></span>
+    <span class="tip-text" popover="manual">{{ told }}</span>
 </label>

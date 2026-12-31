@@ -925,7 +925,7 @@ td > strong > .clip { overflow-wrap: break-word; }
 .is-tight td > strong > .clip { overflow-wrap: anywhere; }
 td:has(> .clip) { min-width: 6.5em; }
 .is-broken td { min-width: 0; }
-td:has(> :is(.limit-bar, .glyph)) { white-space: nowrap; }
+td:has(> :is(.limit-bar, .glyph, a > .glyph)) { white-space: nowrap; }
 td:has(> .limit-bar) { line-height: 1.25; }
 .limit-bar { display: block; width: 100%; height: 4px; margin-top: 2px; border: 0; border-radius: 2px; overflow: hidden; appearance: none; background: var(--border-light); color: var(--primary); }
 .limit-bar.minus { color: var(--error); }
@@ -934,6 +934,8 @@ td:has(> .limit-bar) { line-height: 1.25; }
 .limit-bar::-moz-progress-bar { background: currentColor; }
 .glyph { display: inline-flex; vertical-align: middle; }
 .glyph.faint { opacity: 0.3; }
+.glyph.warned { color: var(--warning); }
+a:has(> .glyph) { color: inherit; }
 .glyph svg { width: 18px; height: 18px; }
 
 .sortable-header { padding: 0; user-select: none; }
@@ -1105,12 +1107,13 @@ td:has(> .limit-bar) { line-height: 1.25; }
 label.switch {
     position: relative;
     display: inline-block;
-    width: 38px;
-    height: 22px;
+    width: 30px;
+    height: 17px;
     flex-shrink: 0;
     margin: 0;
     vertical-align: middle;
 }
+label.switch::after { content: ''; position: absolute; inset: -8px; }
 .switch input {
     position: absolute;
     opacity: 0;
@@ -1124,27 +1127,32 @@ label.switch {
 .switch-slider {
     position: absolute;
     inset: 0;
-    background: var(--border);
+    background: var(--surface);
     border-radius: 999px;
-    cursor: pointer;
-    transition: background 0.15s;
+    box-shadow: inset 0 0 0 1px var(--text-muted);
+    transition: background 0.15s, box-shadow 0.15s;
 }
-.switch-slider::before {
-    content: '';
+.switch-knob {
     position: absolute;
-    width: 16px;
-    height: 16px;
-    left: 3px;
-    top: 3px;
-    background: var(--on-fill);
+    inset: 3px auto auto 3px;
+    display: grid;
+    place-items: center;
+    width: 11px;
+    height: 11px;
+    color: var(--surface);
+    background: var(--text-muted);
     border-radius: 50%;
-    box-shadow: var(--shadow-sm);
-    transition: transform 0.15s;
+    transition: translate 0.3s cubic-bezier(0, 1.8, 0.4, 0.9), scale 0.1s, background 0.15s;
 }
-.switch input:checked + .switch-slider { background: var(--primary); }
-.switch input:checked + .switch-slider::before { transform: translateX(16px); }
+.switch-knob svg { width: 7px; height: 7px; stroke-width: 4; }
+.switch input:not(:checked) + .switch-slider svg:first-child, .switch input:checked + .switch-slider svg:last-child { display: none; }
+.switch input:checked + .switch-slider { background: var(--primary); box-shadow: none; }
+.switch input:checked + .switch-slider .switch-knob { translate: 13px; color: var(--primary); background: var(--on-fill); }
 .switch input:focus-visible + .switch-slider { outline: 2px solid var(--primary); outline-offset: 2px; }
-.switch input:disabled + .switch-slider { opacity: 0.5; cursor: default; }
+.switch input:disabled + .switch-slider { opacity: 0.5; }
+label.switch:has(input:enabled) { cursor: pointer; }
+label.switch:has(input:enabled):hover .switch-knob { scale: 1.18; }
+label.switch:hover input:enabled:checked + .switch-slider { background: var(--primary-hover); }
 
 .console {
     margin: 0;
