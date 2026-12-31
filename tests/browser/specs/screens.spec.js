@@ -108,6 +108,18 @@ const measure = () => {
         .filter(({ sheet }) => sheet.scrollWidth > sheet.clientWidth)
         .map(({ el, sheet }) => `${el.id} +${sheet.scrollWidth - sheet.clientWidth}px`);
 
+    const floor = innerHeight - ([...document.querySelectorAll('.bottom-nav')].find(seen)?.offsetHeight ?? 0);
+    const afloat = [...document.querySelectorAll('body :last-child')]
+        .filter((el) => seen(el) && getComputedStyle(el).position === 'sticky' && getComputedStyle(el).bottom !== 'auto' && !scrolled(el))
+        .filter((el) => {
+            const { top, bottom } = el.parentElement.getBoundingClientRect();
+
+            return top + el.offsetHeight <= floor && bottom > floor + 1;
+        })
+        .map((el) => ({ el, gap: Math.round(floor - el.getBoundingClientRect().bottom) }))
+        .filter(({ gap }) => Math.abs(gap) > 1)
+        .map(({ el, gap }) => `${named(el)} ${gap}px`);
+
     const counted = new Map();
     document.querySelectorAll('[id]').forEach((el) => counted.set(el.id, (counted.get(el.id) ?? 0) + 1));
 
@@ -132,6 +144,7 @@ const measure = () => {
         followed: [...new Set(followed)].slice(0, 4),
         lists,
         cropped,
+        afloat,
     };
 };
 
@@ -144,7 +157,7 @@ const unfold = () => {
 
 const drawn = (page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 
-const defects = ({ edge, repeated, overflow, outside, stretched, bare, native, spilled, short, echoed, cells, crowded, stacked, followed, lists, cropped }) => [
+const defects = ({ edge, repeated, overflow, outside, stretched, bare, native, spilled, short, echoed, cells, crowded, stacked, followed, lists, cropped, afloat }) => [
     overflow > 0 || outside.length > 0 ? `+${overflow}px ${outside.join(', ')}` : null,
     edge !== 0 ? `column ${edge}px off the logo` : null,
     stretched.length > 0 ? `stretched switch — ${stretched.join(', ')}` : null,
@@ -159,6 +172,7 @@ const defects = ({ edge, repeated, overflow, outside, stretched, bare, native, s
     followed.length > 0 ? `column after the status — ${followed.join(', ')}` : null,
     lists.length > 0 ? `list scrolls sideways — ${lists.join(', ')}` : null,
     cropped.length > 0 ? `document wider than its frame — ${cropped.join(', ')}` : null,
+    afloat.length > 0 ? `bar off the bottom of the window — ${afloat.join(', ')}` : null,
     repeated.length > 0 ? `repeated id — ${repeated.join(', ')}` : null,
 ].filter((defect) => defect !== null);
 
@@ -187,7 +201,7 @@ const laidOut = (faults) => async (page, path) => {
     return false;
 };
 
-test('[ACMS-TEST-0016][ACMS-TEST-0017][ACMS-TEST-0071][ACMS-TEST-0114][ACMS-TEST-0160][ACMS-TEST-0169][ACMS-TEST-0196][ACMS-TEST-0198][ACMS-TEST-0199][ACMS-TEST-0200][ACMS-TEST-0201][ACMS-UI-0045][ACMS-UI-0261] screens fit the window width with a clean console', async ({ page }) => {
+test('[ACMS-TEST-0016][ACMS-TEST-0017][ACMS-TEST-0071][ACMS-TEST-0114][ACMS-TEST-0160][ACMS-TEST-0169][ACMS-TEST-0196][ACMS-TEST-0198][ACMS-TEST-0199][ACMS-TEST-0200][ACMS-TEST-0201][ACMS-TEST-0210][ACMS-UI-0045][ACMS-UI-0261] screens fit the window width with a clean console', async ({ page }) => {
     test.setTimeout(900000);
 
     const faults = [];

@@ -1,7 +1,7 @@
 {% import '@Theme/_icons.html.twig' as icon %}
 {% set headed = heading|default(null) is not null %}
 {% set tools = tools|default(null) %}
-{% set buttons = headed or tabbed|default(false) ? (tools ? [] : table.creation)|merge(actions|default([])) : [] %}
+{% set buttons = headed or tabbed|default(false) ? table.creation|merge(actions|default([])) : [] %}
 <div id="{{ table.id }}" {% if headed %}class="section" {% endif %}{% if live|default(false) %}data-live {% endif %}{% if tools %}data-tools {% endif %}hx-target="#{{ table.id }}" hx-swap="outerHTML">
     {% if headed or buttons %}
         <div class="section-head">
@@ -14,9 +14,9 @@
 
     {% block above %}{% endblock %}
 
-    {% if tools %}
+    {% if tools and (rows is not empty or table.shownFilters) %}
         <div class="table-head">
-            {% include '@Theme/_tools.html.twig' with {table: table, tools: tools, rows: rows} only %}
+            {% if rows is not empty %}{% include '@Theme/_tools.html.twig' with {table: table, tools: tools} only %}{% endif %}
             {% include '@Theme/_filters.html.twig' %}
         </div>
     {% else %}
@@ -25,7 +25,7 @@
 
     <div id="{{ table.id }}-data">
         {% if rows is empty %}
-            {% include '@Theme/_empty.html.twig' with {refusal: table.refusal, actions: tools ? [] : table.creation} only %}
+            {% include '@Theme/_empty.html.twig' with {refusal: table.refusal, actions: table.creation} only %}
         {% else %}
             {% block items %}
             {% if table.manual %}

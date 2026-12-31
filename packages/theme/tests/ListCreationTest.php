@@ -20,7 +20,7 @@ final class ListCreationTest extends SchemaTestCase
     /** @return iterable<string, array{string, string, string, list<string>, int}> */
     public static function sets(): iterable
     {
-        foreach (['section' => ['headed', '.section-head'], 'page' => ['paged', '.card-head']] as $place => [$list, $title]) {
+        foreach (['section' => ['headed', '.section-head'], 'page' => ['paged', '.card-head'], 'page with tools' => ['tooled', '.card-head']] as $place => [$list, $title]) {
             yield $place.' records' => [$list, $title, '', [], 0];
             yield $place.' empty set' => [$list, $title, '?none=1', ['theme.empty'], 1];
             yield $place.' refused source' => [$list, $title, '?refused=1', [ListController::REFUSAL], 0];
@@ -41,15 +41,12 @@ final class ListCreationTest extends SchemaTestCase
         self::assertSame(array_map(self::phrase(...), $texts), $page->filter('.empty-state p')->each(static fn (Crawler $text): string => trim($text->text())));
     }
 
-    #[Group('ACMS-FLOW-0001')]
     #[Group('ACMS-UI-0277')]
-    public function testToolsOfAListKeepItsOnlyCreationAndActOnThePickedRows(): void
+    public function testToolsOfAListActOnThePickedRows(): void
     {
         $this->client->loginUser($this->record('+7 900 000-00-03'));
-        $link = \sprintf('a[href="%s"]', ListController::CREATE);
         $page = $this->client->request('GET', '/fixture/list/tooled');
 
-        self::assertSame([1, 1], [$page->filter('.table-tools > '.$link)->count(), $page->filter($link)->count()]);
         self::assertSame([['edit', 'button', null], ['remove', 'submit', 'remove']],
             $page->filter('form.table-tools button[disabled]')->each(static fn (Crawler $tool): array => [$tool->attr('data-tool'), $tool->attr('type'), $tool->attr('value')]),
             'the tools wait for a picked row, a tool of many rows is sent with their ids');
@@ -57,7 +54,6 @@ final class ListCreationTest extends SchemaTestCase
             $page->filter('tbody [data-pick]')->extract(['name', 'value', 'form']));
         self::assertCount(\count(ListController::ROWS), $page->filter('tbody button[hx-get][data-act="edit"]'), 'a dialog of a row carries the key of its tool');
 
-        $page = $this->client->request('GET', '/fixture/list/tooled?none=1');
-        self::assertSame([1, 1, 0], [$page->filter('.table-tools > '.$link)->count(), $page->filter($link)->count(), $page->filter('[data-tool]')->count()], 'an empty list has its creation in the tools only');
+        self::assertCount(0, $this->client->request('GET', '/fixture/list/tooled?none=1')->filter('.table-tools'), 'an empty list has no tools');
     }
 }

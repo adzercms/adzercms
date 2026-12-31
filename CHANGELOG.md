@@ -6,7 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
-- Tools of a list in `adzercms/theme`: `tools` of `@Theme/_table.html.twig` puts the creation, the actions on the rows picked by checkboxes and the search in one line above the list, `@Theme/_row_pick.html.twig` is the first cell of a row. A tool runs the action of the "⋯" menu of the picked row with the same `act`, a tool with `many` sends the `ids[]` of all picked rows to `action`
+- Tools of a list in `adzercms/theme`: `tools` of `@Theme/_table.html.twig` puts the actions on the rows picked by checkboxes and the search in one line above the list, the creation stays in the title, `@Theme/_row_pick.html.twig` is the first cell of a row. A tool runs the action of the "⋯" menu of the picked row with the same `act`, a tool with `many` sends the `ids[]` of all picked rows to `action`
 - Form in a column in `adzercms/theme`: a form with the `form-column` class stacks its fields in one column, `@Theme/_form_part.html.twig` folds a part of it under a heading, `@Theme/_form_bar.html.twig` keeps "Save" and "Close" at the bottom of the window
 - Tone of a line and of a share in `adzercms/core`: a line of `Chart::of()` and a share of `@Theme/_shares.html.twig` take `tone`, a case of `ChartTone`, without it the tones go by the order. `ChartTone::PROCESSOR`, `ChartTone::MEMORY` and `ChartTone::DISK` keep one color of a resource on every chart. A share under the pointer is highlighted and names its value
 - Breaks of a free value in `adzercms/theme`: a domain, an address of mail or a path that `clip()` draws breaks before a dot, after `@` and after `/` when its place is narrow, and at any letter only when a piece is wider than the place
