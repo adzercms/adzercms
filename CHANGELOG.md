@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- Packages of the engine before their release: `vendor/bin/adzercms-refresh --pour <directory>` builds the site on the packages of the directory in its copy and puts them into `vendor/` together with the build, the pages answer from the previous code until then
 - State in the switch of `adzercms/theme`: the knob of `@Theme/_switch.html.twig` carries a check or a cross, `tip` is the key of its hint with the `on` parameter, `yes` or `no`, `disabled` shows the state without a change. Add `tip` to the switches of your modules. The column of a switch is headed by `core.column.state`
 - Warning of an icon in a list: `warning` of a `Cell` with `icon` paints the icon and becomes a line of its hint. New glyphs of the theme are `check`, `valid`, `absent` and `alert`
 - Tools of a list in `adzercms/theme`: `tools` of `@Theme/_table.html.twig` puts the actions on the rows picked by checkboxes and the search in one line above the list, the creation stays in the title, `@Theme/_row_pick.html.twig` is the first cell of a row. A tool runs the action of the "⋯" menu of the picked row with the same `act`, a tool with `many` sends the `ids[]` of all picked rows to `action`

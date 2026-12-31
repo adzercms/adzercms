@@ -172,6 +172,38 @@ final class RefreshTest extends TestCase
         self::assertFileExists($this->root.self::INSTALLED);
     }
 
+    #[Group('ACMS-CORE-1395')]
+    #[DataProvider('pours')]
+    public function testPouredPackagesReachLiveTreeOnlyWithTheirBuild(?string $refused): void
+    {
+        $files = new Filesystem();
+        $files->dumpFile($this->root.'/var/composer.installed', hash('sha256', self::LOCK)."\n");
+        $files->dumpFile($this->root.'/vendor/composer/installed.json', '{}');
+        $files->dumpFile($this->root.'/vendor/adzercms/widget/src/Retired.php', '');
+        $files->dumpFile($this->root.'/vendor/adzercms/other/src/Kept.php', '');
+        $files->dumpFile($this->base.'/pour/widget/src/Added.php', '');
+        null === $refused || $files->dumpFile($this->root.'/var/refused', $refused);
+        $before = $this->contents();
+
+        $refresh = new Process([self::SCRIPTS.'adzercms-refresh', '--pour', $this->base.'/pour'], $this->root, ['PHP_BINARY' => \PHP_BINARY]);
+        $refresh->run();
+
+        self::assertSame(null === $refused, $refresh->isSuccessful(), $refresh->getErrorOutput());
+        self::assertSame(
+            null === $refused ? ['vendor/adzercms/other/src/Kept.php', 'vendor/adzercms/widget/src/Added.php'] : ['vendor/adzercms/other/src/Kept.php', 'vendor/adzercms/widget/src/Retired.php'],
+            array_values(preg_grep('#^vendor/adzercms/#', array_keys($this->contents())) ?: []),
+        );
+        null === $refused || self::assertSame($before, $this->contents(), 'a refused build leaves the live tree untouched');
+        self::assertSame(['dump-autoload'], array_values(array_filter(['install', 'dump-autoload', 'verify'], fn (string $step): bool => [] !== preg_grep('/(^|composer |copy )'.$step.' /', $this->calls()))), 'the copy takes the class map of the packages past the installation and the check of a kept lock');
+    }
+
+    /** @return iterable<string, array{?string}> */
+    public static function pours(): iterable
+    {
+        yield 'build of the copy' => [null];
+        yield 'build refused' => ['copy bin/console cache:warmup'];
+    }
+
     #[Group('ACMS-CORE-1180')]
     #[DataProvider('repositories')]
     public function testRevisionReachesLiveTreeByFastForwardAfterItsCopyIsBuilt(bool $nested): void

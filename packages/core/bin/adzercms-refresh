@@ -11,6 +11,7 @@ nl='
 '
 revision=
 unchecked=
+poured=
 sets=
 aheads=
 while [ $# -gt 0 ]; do
@@ -23,8 +24,9 @@ while [ $# -gt 0 ]; do
         --set) sets=$sets${2:?environment of the set}$nl; shift 2 ;;
         --ahead) aheads=$aheads${2:?environment of the set}$nl; shift 2 ;;
         --unchecked) unchecked=--unchecked; shift ;;
+        --pour) poured=$(cd "${2:?directory of the packages}" && pwd -P); shift 2 ;;
         --) shift; break ;;
-        *) printf 'usage: %s [--revision REVISION] [--set "NAME=VALUE ..."]... [--ahead "NAME=VALUE ..."]... [--unchecked] [-- COMMAND...]\n' "$0" >&2; exit 2 ;;
+        *) printf 'usage: %s [--revision REVISION] [--pour DIRECTORY] [--set "NAME=VALUE ..."]... [--ahead "NAME=VALUE ..."]... [--unchecked] [-- COMMAND...]\n' "$0" >&2; exit 2 ;;
     esac
 done
 switched=
@@ -74,7 +76,7 @@ fi
 APP_BUILD=$(date -u +%Y%m%d%H%M%S)-$$
 export APP_BUILD
 # shellcheck disable=SC2086
-(IFS=$nl && set -f && exec "$scripts/adzercms-prepare" $unchecked "$next" $sets $aheads)
+(IFS=$nl && set -f && exec "$scripts/adzercms-prepare" $unchecked ${poured:+--pour} ${poured:+"$poured"} "$next" $sets $aheads)
 # shellcheck disable=SC2086
 [ -n "$switched" ] || (IFS=$nl && set -f && exec "$scripts/adzercms-failing" "$next/var/failing" $sets)
 # shellcheck disable=SC2086

@@ -2,5 +2,6 @@
 set -eu
 
 copy=${1:?copy of the instance}
+[ ! -d "$copy/var/poured" ] || exit 0
 [ "$(cat var/composer.installed 2>/dev/null || true)" != "$(sha256sum "$copy/composer.lock" | cut -d' ' -f1)" ] \
     || { { [ -f "$copy/patches.lock.json" ] || [ -f var/patches.installed ]; } && ! cmp -s "$copy/patches.lock.json" var/patches.installed; }

@@ -3,10 +3,12 @@ set -eu
 
 checked=1
 installed=
+poured=
 while :; do
     case ${1:-} in
         --unchecked) checked= ;;
         --installed) installed=1 ;;
+        --pour) poured=${2:?directory of the packages}; shift ;;
         *) break ;;
     esac
     shift
@@ -23,6 +25,18 @@ if "$scripts/adzercms-stale" "$copy"; then
     # shellcheck disable=SC2086
     [ -z "$changed" ] || bin/php "$(command -v composer)" reinstall --working-dir="$copy" --no-interaction --no-progress $changed
     find "$copy/vendor" -mindepth 2 -maxdepth 2 -xtype l -delete
+else
+    checked=
+fi
+if [ -n "$poured" ]; then
+    # ACMS-CORE-1395
+    mkdir -p "$copy/var/poured"
+    for package in "$poured"/*/; do
+        rsync -a --delete "$package" "$copy/vendor/adzercms/$(basename "$package")/"
+    done
+    touch "$copy/vendor/composer/installed.json"
+fi
+if "$scripts/adzercms-stale" "$copy"; then
     bin/php "$(command -v composer)" dump-autoload --working-dir="$copy" --no-interaction --no-scripts --optimize
     [ -z "$checked" ] || "$copy/vendor/bin/adzercms-verify" "$copy"
 fi

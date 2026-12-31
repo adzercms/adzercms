@@ -202,5 +202,6 @@ Options of `vendor/bin/adzercms-refresh`:
 
 - `--unchecked` — skip the tests, if CI has already run them
 - `-- <command>` — run your command before the site opens to visitors again. If it fails, the site goes back to the previous version
+- `--pour <directory>` — try packages of the engine before their release. The site takes `<directory>/core` instead of `vendor/adzercms/core`, and so on for each package in the directory. A released package comes back when you update to its next version
 - `--set 'NAME=VALUE ...'` — update several sites that share one directory but have different modules and databases. Repeat `--set` for each site with its environment variables
 - `--ahead 'NAME=VALUE ...'` — the same for a site without visitors, such as a demo. Its tables change in advance, and the other sites are closed for less time
