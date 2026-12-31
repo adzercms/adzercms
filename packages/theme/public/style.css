@@ -473,8 +473,8 @@ button.nav-item {
 }
 
 .card-head h1 { margin: 0; }
-.title-value { display: inline-block; margin-left: 0.3rem; color: var(--text-muted); font-size: 15px; line-height: 1.3; white-space: nowrap; vertical-align: 0.16em; }
-.title-value-warning { padding: 0.1rem 0.5rem; border-radius: 4px; background: var(--warning-soft); color: var(--warning-strong); }
+.title-value { display: inline-block; margin-left: 0.3rem; padding: 0.1rem 0.5rem; border-radius: 4px; background: var(--bg-light); color: var(--text-muted); font-size: 15px; line-height: 1.3; white-space: nowrap; vertical-align: 0.16em; }
+.title-value-warning { background: var(--warning-soft); color: var(--warning-strong); }
 .card-head h1 .button { margin-left: 0.3rem; vertical-align: middle; }
 .card-head:has(+ .tabs) { min-height: 0; margin-bottom: 0; padding-bottom: 0.25rem; border-bottom: 0; }
 .card-head + .tabs { margin-inline: calc(-1 * var(--card-pad)); padding-inline: var(--card-pad); }
