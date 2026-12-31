@@ -59,7 +59,9 @@ final class BalanceWebTest extends SchemaTestCase
 
         self::assertResponseRedirects('/cabinet');
         $home = $this->client->followRedirect();
-        self::assertStringContainsString('120', $home->filter('.balance-display[data-live]')->text());
+        $shown = $home->filter('a.balance-display[data-live]');
+        self::assertStringContainsString('120', $shown->text());
+        self::assertSame('/payment', $shown->attr('href'), 'the balance of the header leads to its section');
         self::assertSame(self::rubles('120'), self::tile($home, self::phrase('balance.title')), 'a narrow screen has the balance on the first page');
 
         $page = $this->client->request('GET', '/payment');
