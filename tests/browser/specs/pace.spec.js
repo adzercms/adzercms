@@ -1,0 +1,68 @@
+const { mkdirSync, writeFileSync } = require('fs');
+const { test, expect } = require('@playwright/test');
+const { walk } = require('../crawl');
+
+const pace = process.env.ADZERCMS_PACE;
+const VISITS = 3;
+const TASK = 50;
+
+const timing = async (task) => {
+    const observed = (type) => new Promise((resolve) => {
+        const observer = new PerformanceObserver((list) => {
+            observer.disconnect();
+            resolve(list.getEntries());
+        });
+        observer.observe({ type, buffered: true });
+        setTimeout(() => {
+            observer.disconnect();
+            resolve([]);
+        }, 100);
+    });
+    const [navigation] = performance.getEntriesByType('navigation');
+    const resources = performance.getEntriesByType('resource');
+    const asked = ({ initiatorType }) => ['fetch', 'xmlhttprequest'].includes(initiatorType);
+    const [paints, tasks] = await Promise.all([observed('largest-contentful-paint'), observed('longtask')]);
+
+    return {
+        ttfb: navigation.responseStart - navigation.requestStart,
+        connect: navigation.requestStart - navigation.startTime,
+        fcp: performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0,
+        lcp: paints.at(-1)?.startTime ?? 0,
+        ready: navigation.domContentLoadedEventEnd,
+        settled: Math.max(navigation.responseEnd, ...resources.map(({ responseEnd }) => responseEnd)),
+        blocked: tasks.reduce((sum, { duration }) => sum + duration - task, 0),
+        elements: document.querySelectorAll('*').length,
+        weight: navigation.decodedBodySize,
+        sent: [navigation, ...resources].reduce((sum, { transferSize }) => sum + transferSize, 0),
+        files: resources.filter((entry) => !asked(entry)).length,
+        loaded: resources.filter((entry) => !asked(entry) && entry.transferSize > 0).length,
+        fragments: resources.filter(asked).map(({ name, startTime, duration }) => ({
+            path: name.replace(location.origin, ''), start: Math.round(startTime), duration: Math.round(duration),
+        })),
+    };
+};
+
+const middle = (visits, key) => Math.round(visits.map((visit) => visit[key]).sort((a, b) => a - b)[Math.floor(visits.length / 2)]);
+
+test.skip(!pace, 'ADZERCMS_PACE names the directory of the timings');
+
+test('[ACMS-TEST-0211] pages are timed', async ({ page }, info) => {
+    test.setTimeout(0);
+    const pages = [];
+
+    await walk(page, [], async (_, path) => {
+        const visits = [await page.evaluate(timing, TASK)];
+        while (visits.length < VISITS) {
+            await page.goto(path, { waitUntil: 'networkidle' });
+            visits.push(await page.evaluate(timing, TASK));
+        }
+        const { fragments, ...numbers } = visits.at(-1);
+        pages.push({ path, ...Object.fromEntries(Object.keys(numbers).map((key) => [key, middle(visits, key)])), fragments });
+
+        return false;
+    });
+
+    mkdirSync(pace, { recursive: true });
+    writeFileSync(`${pace}/${info.project.name}.json`, `${JSON.stringify(pages, null, 1)}\n`);
+    expect(pages.length, 'the walk times no page').toBeGreaterThan(0);
+});
