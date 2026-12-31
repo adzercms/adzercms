@@ -31,7 +31,7 @@
                           x2="{{ (tick.share * w)|round(1) }}" y2="{{ h }}"/>
                 {% endfor %}
                 {% for line in chart.lines %}
-                    <g id="{{ id }}-{{ line.key }}" class="chart-line"
+                    <g id="{{ id }}-{{ line.key }}" class="chart-line" style="--tone: var(--tone-{{ line.tone.value }})"
                        data-values="{{ line.values|map(value => value is null ? '' : value|round(3))|join(',') }}"
                        {%- if line.amounts %} data-amounts="{{ line.amounts|map(amount => amount ? amount|trans : '')|join('|') }}"{% endif %}>
                         {% for segment in line.segments %}
@@ -45,7 +45,7 @@
                 <div class="chart-readout">
                     <strong class="chart-moment"></strong>
                     {% for line in chart.lines %}
-                        <span class="chart-value" data-of="{{ id }}-{{ line.key }}">
+                        <span class="chart-value" style="--tone: var(--tone-{{ line.tone.value }})" data-of="{{ id }}-{{ line.key }}">
                             {{- line.label ? line.label|trans : '' }} <output></output> {{ unit }}{% if line.amounts %} <small></small>{% endif -%}
                         </span>
                     {% endfor %}
@@ -62,7 +62,7 @@
 
     <div class="chart-legend">
         {% for line in chart.lines|filter(line => line.label) %}
-            <label class="chart-toggle">
+            <label class="chart-toggle" style="--tone: var(--tone-{{ line.tone.value }})">
                 <input type="checkbox" checked data-line="{{ id }}-{{ line.key }}">{{ line.label|trans }}
             </label>
         {% endfor %}

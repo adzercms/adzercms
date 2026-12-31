@@ -5,15 +5,15 @@ const TIP = '.tip-text';
 let tipped = null;
 let pointed = null;
 
-const placeTip = () => {
-    const text = tipped.querySelector(TIP);
-    const spot = tipped.getBoundingClientRect();
+export const placeOver = (text, spot) => {
     const box = text.getBoundingClientRect();
     const above = spot.top - box.height - TIP_GAP;
 
     text.style.left = `${Math.min(Math.max(spot.left + (spot.width - box.width) / 2, TIP_GAP), innerWidth - box.width - TIP_GAP)}px`;
     text.style.top = `${above < TIP_GAP ? spot.bottom + TIP_GAP : above}px`;
 };
+
+const placeTip = () => placeOver(tipped.querySelector(TIP), tipped.getBoundingClientRect());
 
 const tip = owner => {
     if (owner === tipped) {

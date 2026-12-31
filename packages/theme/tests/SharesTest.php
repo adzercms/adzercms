@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Theme\Tests;
 
 use AdzerCMS\Core\Tests\Container;
+use AdzerCMS\Core\Ui\ChartTone;
 use AdzerCMS\Core\Ui\Volume;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -30,6 +31,7 @@ final class SharesTest extends KernelTestCase
      * @param list<array{string, string}> $arcs
      */
     #[Group('ACMS-UI-0240')]
+    #[Group('ACMS-UI-0273')]
     #[DataProvider('wholes')]
     public function testArcOfAShareFollowsThePreviousOnesAndItsLegendNamesTheValue(array $values, array $arcs): void
     {
@@ -39,7 +41,7 @@ final class SharesTest extends KernelTestCase
             'taken' => Volume::of($files + $mail),
             'shares' => [
                 ['label' => t('core.state.archived'), 'value' => $files, 'text' => Volume::of($files)],
-                ['label' => t('core.state.archived'), 'value' => $mail, 'text' => Volume::of($mail)],
+                ['label' => t('core.state.archived'), 'value' => $mail, 'text' => Volume::of($mail), 'tone' => ChartTone::Yellow],
                 ['label' => t('core.state.archived'), 'value' => $free, 'text' => Volume::of($free), 'rest' => true],
             ],
         ]));
@@ -50,7 +52,7 @@ final class SharesTest extends KernelTestCase
             $ring->filter('.share-value')->each(static fn (Crawler $value): string => $value->text(normalizeWhitespace: false)),
         );
         self::assertSame(self::phrase(Volume::of($files + $mail)), $ring->filter('.shares-taken')->text(normalizeWhitespace: false));
-        self::assertSame([2], array_keys(array_filter($ring->filter('.share')->extract(['class']), static fn (string $class): bool => str_contains($class, 'is-rest'))));
-        self::assertCount(1, $ring->filter('.shares-arc.is-rest'));
+        $tones = ['--tone: var(--tone-1)', '--tone: var(--tone-7)', '--tone: var(--shares-rest)'];
+        self::assertSame([$tones, $tones], [$ring->filter('.shares-arc')->extract(['style']), $ring->filter('.share')->extract(['style'])], 'a share has the tone it names or the tone of its place, the rest has its own');
     }
 }

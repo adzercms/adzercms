@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Core\Tests\Ui;
 
 use AdzerCMS\Core\Ui\Chart;
+use AdzerCMS\Core\Ui\ChartTone;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -45,6 +46,18 @@ final class ChartTest extends TestCase
         self::assertSame([[[1000.0, 1.0], [1100.0, 2.0], [1200.0, 3.0]], [[2000.0, 4.0]]], $chart->lines[0]['segments']);
         self::assertCount(1, $chart->lines[1]['segments']);
         self::assertSame([[], []], array_column($chart->lines, 'amounts'));
+    }
+
+    #[Group('ACMS-UI-0273')]
+    public function testLineHasTheToneItNamesOrTheToneOfItsPlace(): void
+    {
+        $line = static fn (?ChartTone $tone): array => ['key' => 'ram', 'label' => null, 'points' => [], 'tone' => $tone];
+        $lines = [$line(ChartTone::Teal), ...array_fill(0, \count(ChartTone::cases()), $line(null))];
+
+        self::assertSame(
+            [ChartTone::Teal, ...\array_slice(ChartTone::cases(), 1), ChartTone::Accent],
+            array_column(Chart::of(null, '%', $lines, 0.0, 1.0, [], self::DAY)->lines, 'tone'),
+        );
     }
 
     #[Group('ACMS-UI-0174')]

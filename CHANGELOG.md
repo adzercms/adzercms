@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- Tone of a line and of a share in `adzercms/core`: a line of `Chart::of()` and a share of `@Theme/_shares.html.twig` take `tone`, a case of `ChartTone`, without it the tones go by the order. `ChartTone::PROCESSOR`, `ChartTone::MEMORY` and `ChartTone::DISK` keep one color of a resource on every chart. A share under the pointer is highlighted and names its value
 - Breaks of a free value in `adzercms/theme`: a domain, an address of mail or a path that `clip()` draws breaks before a dot, after `@` and after `/` when its place is narrow, and at any letter only when a piece is wider than the place
 - Kind of a ticket in `adzercms/support`: a module opens a ticket with `kind` of `Tickets::open()`, a case of an enum that implements `TicketKind`, and lists its kinds in `TicketKindSource`. Administrators see the label before the subject in the list, in the ticket, in the letter and in the daily digest and filter the list by it, the author of the ticket doesn't see it
 - Value of a hidden column under the name of a record in `adzercms/theme`: the `show-sm` class shows an element of a list only while the columns with `aside()` are hidden, on a phone or in a narrow place

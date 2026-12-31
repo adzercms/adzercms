@@ -1,5 +1,7 @@
 {%- set whole = shares|reduce((sum, share) => sum + share.value, 0) -%}
 {%- set before = 0 -%}
+{%- set palette = enum('AdzerCMS\\Core\\Ui\\ChartTone') -%}
+{%- set tones = shares|map((share, place) => share.rest|default(false) ? '--shares-rest' : '--tone-' ~ (share.tone ?? palette.at(place)).value) -%}
 <div class="shares">
     <div class="shares-ring">
         <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
@@ -7,18 +9,19 @@
             <g>
                 {% for share in shares %}
                     {% set part = whole > 0 ? share.value / whole * 100 : 0 %}
-                    <circle class="shares-arc{{ share.rest|default(false) ? ' is-rest' }}" cx="50" cy="50" r="42" pathLength="100"
+                    <circle class="shares-arc" style="--tone: var({{ tones[loop.index0] }})" cx="50" cy="50" r="42" pathLength="100"
                             stroke-dasharray="{{ part|round(3) }} 100" stroke-dashoffset="{{ (0 - before)|round(3) }}"/>
                     {% set before = before + part %}
                 {% endfor %}
             </g>
         </svg>
         <strong class="shares-taken">{{ taken|trans }}</strong>
+        <div class="shares-readout" popover="manual"><strong></strong><span></span></div>
     </div>
 
     <ul class="shares-legend">
         {% for share in shares %}
-            <li class="share{{ share.rest|default(false) ? ' is-rest' }}">
+            <li class="share" style="--tone: var({{ tones[loop.index0] }})">
                 {% if share.href|default %}<a class="share-label" href="{{ share.href }}">{{ share.label|trans }}</a>
                 {% else %}<span class="share-label">{{ share.label|trans }}</span>{% endif %}
                 <span class="share-value">{{ share.text|trans }}</span>

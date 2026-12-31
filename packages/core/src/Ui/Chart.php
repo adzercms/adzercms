@@ -11,8 +11,8 @@ use function Symfony\Component\Translation\t;
 
 /**
  * @phpstan-type Points list<array{float, float}>
- * @phpstan-type Line array{key: string, label: TranslatableInterface|null, points: Points, shown?: \Closure(float): TranslatableInterface}
- * @phpstan-type Drawn array{key: string, label: TranslatableInterface|null, segments: list<Points>, values: list<float|null>, amounts: list<TranslatableInterface|null>}
+ * @phpstan-type Line array{key: string, label: TranslatableInterface|null, points: Points, tone?: ChartTone|null, shown?: \Closure(float): TranslatableInterface}
+ * @phpstan-type Drawn array{key: string, label: TranslatableInterface|null, tone: ChartTone, segments: list<Points>, values: list<float|null>, amounts: list<TranslatableInterface|null>}
  * @phpstan-type Tick array{share: float, label: TranslatableInterface}
  */
 final readonly class Chart
@@ -61,7 +61,7 @@ final readonly class Chart
             $ticks,
             array_map(static fn (float $at): TranslatableInterface => t($moment, ['at' => now()->setTimestamp((int) $at)]), $moments),
             array_map(static fn (float $at): float => ($at - $from) / $span, $moments),
-            array_map(static fn (array $line): array => self::drawn($line, self::values($line['points'], $moments)), $lines),
+            array_map(static fn (array $line, int $place): array => self::drawn($line, $line['tone'] ?? ChartTone::at($place), self::values($line['points'], $moments)), $lines, array_keys($lines)),
         );
     }
 
@@ -71,13 +71,14 @@ final readonly class Chart
      *
      * @return Drawn
      */
-    private static function drawn(array $line, array $values): array
+    private static function drawn(array $line, ChartTone $tone, array $values): array
     {
         $shown = $line['shown'] ?? null;
 
         return [
             'key' => $line['key'],
             'label' => $line['label'],
+            'tone' => $tone,
             'segments' => self::segments($line['points']),
             'values' => $values,
             'amounts' => null === $shown ? [] : array_map(static fn (?float $value): ?TranslatableInterface => null === $value ? null : $shown($value), $values),

@@ -1,7 +1,7 @@
 import 'adzercms/anchors';
 import 'adzercms/dialogs';
 import 'adzercms/photos';
-import 'adzercms/tips';
+import {placeOver} from 'adzercms/tips';
 import {conditions} from 'adzercms/conditions';
 import htmx from 'htmx.org';
 import Sortable from 'sortablejs';
@@ -1009,6 +1009,68 @@ document.addEventListener('pointerout', event => {
         unprobe();
     }
 });
+
+// ACMS-UI-0275
+let pointedShare = null;
+
+const leaveShare = () => {
+    const shares = pointedShare?.closest('.shares');
+    shares?.classList.remove('is-picking');
+    shares?.querySelectorAll('.is-picked').forEach(part => part.classList.remove('is-picked'));
+    shares?.querySelector('.shares-readout').hidePopover();
+    pointedShare = null;
+};
+
+const shareAt = (ring, event) => {
+    const box = ring.getBoundingClientRect();
+    const x = event.clientX - box.left - box.width / 2;
+    const y = event.clientY - box.top - box.height / 2;
+    if (Math.hypot(x, y) > box.width / 2) {
+        return -1;
+    }
+
+    const turn = (Math.atan2(x, -y) / (2 * Math.PI) + 1) % 1 * 100;
+    let end = 0;
+
+    return [...ring.querySelectorAll('.shares-arc')].findIndex(arc => {
+        end += parseFloat(arc.getAttribute('stroke-dasharray'));
+
+        return turn < end;
+    });
+};
+
+const pointShare = event => {
+    const part = event.target.closest?.('.shares-ring, .share');
+    const shares = part?.closest('.shares');
+    const rows = [...shares?.querySelectorAll('.share') ?? []];
+    const ringed = part?.matches('.shares-ring') ?? false;
+    const at = ringed ? shareAt(part, event) : rows.indexOf(part);
+    const row = rows[at] ?? null;
+
+    if (row !== pointedShare) {
+        leaveShare();
+        pointedShare = row;
+        shares?.classList.toggle('is-picking', row !== null);
+        row?.classList.add('is-picked');
+        shares?.querySelectorAll('.shares-arc')[at]?.classList.add('is-picked');
+    }
+
+    const readout = shares?.querySelector('.shares-readout');
+    if (ringed && row) {
+        readout.querySelector('strong').textContent = row.querySelector('.share-label').textContent;
+        readout.querySelector('span').textContent = row.querySelector('.share-value').textContent;
+        readout.style.setProperty('--tone', row.style.getPropertyValue('--tone'));
+        readout.togglePopover(true);
+        placeOver(readout, new DOMRect(event.clientX, event.clientY));
+    } else {
+        readout?.hidePopover();
+    }
+};
+
+document.addEventListener('pointermove', pointShare);
+document.addEventListener('pointerdown', pointShare);
+document.addEventListener('pointerout', event => event.pointerType !== 'touch' && !event.relatedTarget && leaveShare());
+document.addEventListener('pointercancel', leaveShare);
 
 document.addEventListener('input', event => {
     const palette = event.target.closest('.palette');

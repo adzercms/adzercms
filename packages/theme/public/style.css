@@ -24,6 +24,14 @@
     --success-strong: color-mix(in oklab, var(--success) 60%, var(--text));
     --warning-strong: color-mix(in oklab, var(--warning) 60%, var(--text));
     --promo: color-mix(in oklab, var(--error) 85%, var(--text));
+    /* ACMS-UI-0273 */
+    --tone-1: var(--primary);
+    --tone-2: var(--warning);
+    --tone-3: var(--success);
+    --tone-4: oklch(from var(--primary) l 0.16 calc(h + 60));
+    --tone-5: oklch(from var(--primary) l 0.16 calc(h + 120));
+    --tone-6: oklch(from var(--primary) l 0.1 calc(h - 55));
+    --tone-7: light-dark(#e5b800, #ffd84a);
     --bg-gray: light-dark(color-mix(in oklab, var(--text) 2.5%, var(--bg)), color-mix(in oklab, var(--text) 8%, var(--bg)));
     --bg-light: light-dark(color-mix(in oklab, var(--text) 4%, var(--bg)), color-mix(in oklab, var(--text) 11%, var(--bg)));
     --bg-hover: light-dark(color-mix(in oklab, var(--text) 6%, var(--bg)), color-mix(in oklab, var(--text) 15%, var(--bg)));
@@ -1830,14 +1838,11 @@ form[data-steps] [data-step]:not(.current) { display: none; }
 .chart-line.is-off { display: none; }
 
 .chart-probe { position: absolute; top: 0; height: var(--chart-height); border-left: 1px solid var(--text-muted); pointer-events: none; }
-.chart-readout {
-    position: absolute;
-    top: 0.3rem;
-    left: 0.5rem;
-    z-index: 1;
-    display: grid;
-    gap: 0.15rem;
+.chart-readout { position: absolute; top: 0.3rem; left: 0.5rem; z-index: 1; }
+.chart-readout, .shares-readout:popover-open { display: grid; gap: 0.15rem; }
+.chart-readout, .shares-readout {
     padding: 0.4rem 0.6rem;
+    color: var(--text);
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -1852,9 +1857,9 @@ form[data-steps] [data-step]:not(.current) { display: none; }
 
 .chart-toggle input { accent-color: var(--tone); }
 
-.shares { --shares-rest: var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.25rem 1.75rem; }
+.shares { --shares-rest: color-mix(in oklab, var(--primary) 25%, var(--surface)); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.25rem 1.75rem; }
 .shares-ring { position: relative; flex: none; width: 10rem; }
-.shares-ring svg { display: block; transform: rotate(-90deg); }
+.shares-ring svg { display: block; overflow: visible; transform: rotate(-90deg); }
 .shares-track, .shares-arc { stroke-width: 14; }
 .shares-track { stroke: var(--shares-rest); }
 .shares-arc { stroke: var(--tone); }
@@ -1865,13 +1870,13 @@ form[data-steps] [data-step]:not(.current) { display: none; }
 .share-label { min-width: 0; overflow-wrap: anywhere; }
 .share-value { margin-left: auto; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-:is(.chart-toggle, .chart-line, .chart-value, .shares-arc, .share):nth-of-type(6n + 1) { --tone: var(--primary); }
-:is(.chart-toggle, .chart-line, .chart-value, .shares-arc, .share):nth-of-type(6n + 2) { --tone: var(--warning); }
-:is(.chart-toggle, .chart-line, .chart-value, .shares-arc, .share):nth-of-type(6n + 3) { --tone: var(--success); }
-:is(.chart-toggle, .chart-line, .chart-value, .shares-arc, .share):nth-of-type(6n + 4) { --tone: oklch(from var(--primary) l 0.16 calc(h + 60)); }
-:is(.chart-toggle, .chart-line, .chart-value, .shares-arc, .share):nth-of-type(6n + 5) { --tone: oklch(from var(--primary) l 0.16 calc(h + 120)); }
-:is(.chart-toggle, .chart-line, .chart-value, .shares-arc, .share):nth-of-type(6n) { --tone: oklch(from var(--primary) l 0.1 calc(h - 55)); }
-:is(.shares-arc, .share).is-rest { --tone: var(--shares-rest); }
+/* ACMS-UI-0275 */
+:is(.shares-track, .shares-arc, .share) { transition: opacity 0.15s, stroke-width 0.15s; }
+.shares.is-picking :is(.shares-track, .shares-arc, .share):not(.is-picked) { opacity: 0.35; }
+.shares-arc.is-picked { stroke-width: 18; }
+.shares-readout { inset: 0 auto auto 0; margin: 0; pointer-events: none; }
+.shares-readout > span { display: flex; align-items: center; gap: 0.4rem; font-variant-numeric: tabular-nums; }
+.shares-readout > span::before { content: ''; width: 0.7rem; height: 0.7rem; border-radius: 3px; background: var(--tone); }
 
 .doc-sheet { padding: 1.5rem; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); }
 .doc-sheet > iframe { display: block; width: 100%; border: 0; }
