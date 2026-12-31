@@ -72,7 +72,7 @@ final class ListController
         {% block title %}{{ 'core.menu.record'|trans }}{% endblock %}
         {% block page %}
         {% embed '@Theme/_table.html.twig' %}
-            {% block row %}<tr>{% include '@Theme/_row_pick.html.twig' with {id: row.id} %}<td>{{ row.name }}</td></tr>{% endblock %}
+            {% block row %}<tr>{% include '@Theme/_row_pick.html.twig' with {id: row.id} %}<td>{{ row.name }}</td><td>{% include '@Theme/_actions.html.twig' with {actions: [{route: 'fixture_list', params: {}, label: 'core.action.edit', act: 'edit'}]} only %}</td></tr>{% endblock %}
         {% endembed %}
         {% endblock %}
         TWIG;

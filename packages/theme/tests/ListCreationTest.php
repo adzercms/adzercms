@@ -55,6 +55,7 @@ final class ListCreationTest extends SchemaTestCase
             'the tools wait for a picked row, a tool of many rows is sent with their ids');
         self::assertSame(array_map(static fn (array $row): array => ['ids[]', (string) $row['id'], $page->filter('form.table-tools')->attr('id')], ListController::ROWS),
             $page->filter('tbody [data-pick]')->extract(['name', 'value', 'form']));
+        self::assertCount(\count(ListController::ROWS), $page->filter('tbody button[hx-get][data-act="edit"]'), 'a dialog of a row carries the key of its tool');
 
         $page = $this->client->request('GET', '/fixture/list/tooled?none=1');
         self::assertSame([1, 1, 0], [$page->filter('.table-tools > '.$link)->count(), $page->filter($link)->count(), $page->filter('[data-tool]')->count()], 'an empty list has its creation in the tools only');

@@ -118,11 +118,11 @@ trait Browser
 
     protected static function cell(Crawler $listing, string $row, string $column): Crawler
     {
-        $index = array_search($column, $listing->filter('thead th')->each(static fn (Crawler $head): string => trim($head->text())), true);
+        $index = array_search($column, $listing->filter('thead th:not(.row-pick)')->each(static fn (Crawler $head): string => trim($head->text())), true);
         $line = $listing->filter('tbody tr')->reduce(static fn (Crawler $line): bool => str_contains($line->text(), $row));
 
         return \is_int($index) && $line->count() > 0
-            ? $line->first()->filter('td')->eq($index)
+            ? $line->first()->filter('td:not(.row-pick)')->eq($index)
             : self::fail(\sprintf('the listing carries no cell %s of the row %s', $column, $row));
     }
 

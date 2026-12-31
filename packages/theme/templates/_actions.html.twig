@@ -10,6 +10,6 @@
             <button type="submit"{% if action.act|default(null) %} data-act="{{ action.act }}"{% endif %}{% if action.danger|default(false) %} class="danger"{% elseif action.secondary|default(false) %} class="secondary"{% endif %}{% if action.confirm|default(null) %} data-confirm="{{ action.confirm|trans }}"{% endif %}>{{ action.label|trans }}</button>
         </form>
     {% else %}
-        <button type="button" hx-get="{{ path(action.route, action.params) }}" hx-target="#record">{{ action.label|trans }}</button>
+        <button type="button" hx-get="{{ path(action.route, action.params) }}" hx-target="#record"{% if action.act|default(null) %} data-act="{{ action.act }}"{% endif %}>{{ action.label|trans }}</button>
     {% endif %}
 {% endfor %}
