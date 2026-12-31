@@ -7,6 +7,7 @@ const VISITS = 3;
 const SAMPLE = 3;
 const TASK = 50;
 const PHONE_SLOWDOWN = 4;
+const BUSY = { all: 'TaskDuration', script: 'ScriptDuration', style: 'RecalcStyleDuration', layout: 'LayoutDuration' };
 
 const timing = async (task) => {
     const observed = (type) => new Promise((resolve) => {
@@ -51,29 +52,46 @@ const timing = async (task) => {
 
 const middle = (values) => values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
 
+const middles = (groups) => {
+    const shares = new Set(groups.flatMap(Object.keys));
+
+    return Object.fromEntries([...shares].map((share) => [share, middle(groups.map((group) => group[share] ?? 0))]));
+};
+
 const prepare = async (page, isMobile) => {
     test.setTimeout(0);
     mkdirSync(pace, { recursive: true });
 
+    const browser = await page.context().newCDPSession(page);
+    await browser.send('Performance.enable');
     if (isMobile) {
-        const browser = await page.context().newCDPSession(page);
         await browser.send('Emulation.setCPUThrottlingRate', { rate: PHONE_SLOWDOWN });
     }
+
+    return browser;
 };
 
-const timed = async (page, path, visits, address) => {
+const spent = async (browser) => {
+    const { metrics } = await browser.send('Performance.getMetrics');
+
+    return Object.fromEntries(Object.entries(BUSY).map(([share, metric]) => [share, Math.round(metrics.find(({ name }) => name === metric).value * 1000)]));
+};
+
+const timed = async (page, browser, path, visits, address) => {
+    const busy = [];
     while (visits.length < VISITS) {
         await page.goto(address(), { waitUntil: 'networkidle' });
         visits.push(await page.evaluate(timing, TASK));
+        busy.push(await spent(browser));
     }
     const { route, server, fragments, ...numbers } = visits.at(-1);
-    const shares = new Set(visits.flatMap((visit) => Object.keys(visit.server)));
 
     return {
         path,
         route,
         ...Object.fromEntries(Object.keys(numbers).map((key) => [key, Math.round(middle(visits.map((visit) => visit[key])))])),
-        server: Object.fromEntries([...shares].map((share) => [share, middle(visits.map((visit) => visit.server[share] ?? 0))])),
+        server: middles(visits.map((visit) => visit.server)),
+        busy: middles(busy),
         fragments,
     };
 };
@@ -94,10 +112,10 @@ test.skip(!pace, 'ADZERCMS_PACE names the directory of the timings');
 test('[ACMS-TEST-0211] pages are timed', async ({ page, isMobile }, info) => {
     test.skip(paths.length > 0 && paths.every(sited), 'ADZERCMS_PATHS names no page of the admin and the cabinet');
     const pages = [];
-    await prepare(page, isMobile);
+    const browser = await prepare(page, isMobile);
 
     await walk(page, [], async (_, path) => {
-        pages.push(await timed(page, path, [await page.evaluate(timing, TASK)], () => path));
+        pages.push(await timed(page, browser, path, [await page.evaluate(timing, TASK)], () => path));
         save(info.project.name, pages);
 
         return false;
@@ -115,7 +133,7 @@ test.describe('site', () => {
         test.skip(paths.length > 0 && named.length === 0, 'ADZERCMS_PATHS names no page of the site');
         const routes = new Map();
         const pages = [];
-        await prepare(page, isMobile);
+        const browser = await prepare(page, isMobile);
 
         await crawl(page, named.length > 0 ? named : '/', [], {
             ...WALK,
@@ -131,7 +149,7 @@ test.describe('site', () => {
         for (const found of routes.values()) {
             const slowest = found.sort((a, b) => b.total - a.total).slice(0, named.length || SAMPLE);
             for (const { path } of slowest) {
-                pages.push({ ...await timed(page, path, [], () => uncached(path, origin)), alike: found.length });
+                pages.push({ ...await timed(page, browser, path, [], () => uncached(path, origin)), alike: found.length });
                 save(`${info.project.name}-site`, pages);
             }
         }
