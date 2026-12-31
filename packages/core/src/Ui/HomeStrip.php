@@ -9,7 +9,6 @@ use AdzerCMS\Contracts\Ui\Tab;
 use AdzerCMS\Contracts\Ui\Tabs;
 use AdzerCMS\Core\Entity\User;
 use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Attribute\AsTwigFunction;
 
@@ -19,7 +18,6 @@ final readonly class HomeStrip
     public function __construct(
         private PageTabs $pages,
         private Entries $entries,
-        private UrlGeneratorInterface $urls,
         private Security $security,
     ) {
     }
@@ -35,7 +33,7 @@ final readonly class HomeStrip
         $user = $this->security->getUser();
         $strip = [];
         foreach ($tabs ?? ($user instanceof User ? $this->pages->of(Tabs::CABINET_HOME, $user->getId()) : []) as $key => ['tab' => $tab]) {
-            $href = null === $tab->route ? $this->entries->url(CabinetEntry::Home, ['tab' => $key]) : $this->urls->generate($tab->route);
+            $href = $this->entries->url(CabinetEntry::Home, ['tab' => $key]);
             if (null !== $href) {
                 $strip[] = ['label' => $tab->label, 'count' => $tab->count, 'href' => $href, 'active' => $key === $active];
             }

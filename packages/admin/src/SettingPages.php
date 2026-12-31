@@ -9,13 +9,11 @@ use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Guided;
 use AdzerCMS\Contracts\Setting\Page;
 use AdzerCMS\Contracts\Ui\Fragment;
-use AdzerCMS\Contracts\Ui\Tabs;
 use AdzerCMS\Core\Module\Bundles;
 use AdzerCMS\Core\Module\Registry;
 use AdzerCMS\Core\Security\ModuleVoter;
 use AdzerCMS\Core\Setting\Catalog;
 use AdzerCMS\Core\Ui\Fragments;
-use AdzerCMS\Core\Ui\PageTabs;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -44,7 +42,6 @@ final readonly class SettingPages
         private UrlGeneratorInterface $urls,
         private TranslatorInterface $translator,
         private AuthorizationCheckerInterface $authorization,
-        private PageTabs $sheets,
         private Fragments $fragments,
         #[AutowireIterator(Guided::class)]
         private iterable $guides,
@@ -134,7 +131,7 @@ final readonly class SettingPages
         ], static fn (array $group): bool => array_any($group['subgroups'], static fn (array $subgroup): bool => [] !== $subgroup['items'])));
     }
 
-    // ACMS-CORE-1381
+    // ACMS-CORE-1383
     /**
      * @param Entry $entry
      *
@@ -142,16 +139,7 @@ final readonly class SettingPages
      */
     private function nested(array $entry): array
     {
-        $module = $entry['module'];
-
-        return [
-            ...array_values(array_map(static fn (array $block): array => ['key' => $block['key'], 'label' => $block['label'], 'href' => $block['href']], array_diff_key($entry['blocks'], ['' => true]))),
-            ...null === $module ? [] : array_values(array_map(fn (array $sheet): array => [
-                'key' => $sheet['tab']->key,
-                'label' => $sheet['tab']->label,
-                'href' => $this->urls->generate(self::MODULE_ROUTE, ['key' => $module, 'page' => $sheet['tab']->key]),
-            ], $this->sheets->of(Tabs::ADMIN_SETTINGS_MODULE.$module, null))),
-        ];
+        return array_values(array_map(static fn (array $block): array => ['key' => $block['key'], 'label' => $block['label'], 'href' => $block['href']], array_diff_key($entry['blocks'], ['' => true])));
     }
 
     // ACMS-CORE-1382

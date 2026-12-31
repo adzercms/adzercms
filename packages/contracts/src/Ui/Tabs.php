@@ -11,7 +11,6 @@ interface Tabs
     public const ADMIN_DASHBOARD = 'admin.dashboard';
     public const ADMIN_USER = 'admin.user';
     public const ADMIN_REFERENCES = 'admin.references';
-    public const ADMIN_SETTINGS_MODULE = 'admin.settings.module.';
     public const CABINET_HOME = 'cabinet.home';
 
     public function page(): string;

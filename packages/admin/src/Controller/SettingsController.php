@@ -10,14 +10,12 @@ use AdzerCMS\Admin\SettingPages;
 use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Page;
 use AdzerCMS\Contracts\Setting\Type;
-use AdzerCMS\Contracts\Ui\Tabs;
 use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Notice\Channels;
 use AdzerCMS\Core\Setting\Catalog;
 use AdzerCMS\Core\Site\ZoneTabs;
 use AdzerCMS\Core\Ui\Back;
 use AdzerCMS\Core\Ui\Fragment as Ui;
-use AdzerCMS\Core\Ui\PageTabs;
 use AdzerCMS\Core\Ui\StaleGuard;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -45,7 +43,6 @@ final class SettingsController extends AbstractController
         private readonly Channels $channels,
         private readonly ZoneTabs $zones,
         private readonly ModuleGuides $guides,
-        private readonly PageTabs $sheets,
     ) {
     }
 
@@ -71,7 +68,7 @@ final class SettingsController extends AbstractController
     {
         $entry = array_find($this->pages->pages(), static fn (array $entry): bool => $entry['module'] === $key) ?? throw $this->createNotFoundException();
 
-        return $this->opened($request, $entry, $page) ?? $this->sheet($request, $key, (string) $page);
+        return $this->opened($request, $entry, $page) ?? throw $this->createNotFoundException();
     }
 
     // ACMS-CORE-1383
@@ -85,22 +82,6 @@ final class SettingsController extends AbstractController
             null === $key && '' !== $block['key'] => $this->redirect($block['href']),
             default => $this->page($request, $entry, $block),
         };
-    }
-
-    // ACMS-CORE-1381
-    private function sheet(Request $request, string $key, string $page): Response
-    {
-        $tabs = $this->sheets->of(Tabs::ADMIN_SETTINGS_MODULE.$key, null);
-        $fragment = $this->sheets->render($tabs, $page, null, $request, ['key' => $key, 'page' => $page]) ?? throw $this->createNotFoundException();
-
-        return $request->headers->has('HX-Request')
-            ? $this->render($fragment['template'], $fragment['context'])
-            : $this->render('@Admin/admin/settings_sheet.html.twig', [
-                'menu' => $this->pages->menu(null, $key, $page),
-                'label' => $tabs[$page]['tab']->label,
-                'fragment' => $fragment,
-                'actions' => $fragment['actions'],
-            ]);
     }
 
     #[Route('/credentials/{key}', name: 'admin_settings_credentials', methods: ['GET', 'POST'])]
