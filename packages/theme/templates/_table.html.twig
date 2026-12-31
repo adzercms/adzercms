@@ -1,7 +1,8 @@
 {% import '@Theme/_icons.html.twig' as icon %}
 {% set headed = heading|default(null) is not null %}
-{% set buttons = headed or tabbed|default(false) ? table.creation|merge(actions|default([])) : [] %}
-<div id="{{ table.id }}" {% if headed %}class="section" {% endif %}{% if live|default(false) %}data-live {% endif %}hx-target="#{{ table.id }}" hx-swap="outerHTML">
+{% set tools = tools|default(null) %}
+{% set buttons = headed or tabbed|default(false) ? (tools ? [] : table.creation)|merge(actions|default([])) : [] %}
+<div id="{{ table.id }}" {% if headed %}class="section" {% endif %}{% if live|default(false) %}data-live {% endif %}{% if tools %}data-tools {% endif %}hx-target="#{{ table.id }}" hx-swap="outerHTML">
     {% if headed or buttons %}
         <div class="section-head">
             {% if headed %}<h3>{{ heading|trans }}</h3>{% endif %}
@@ -13,11 +14,18 @@
 
     {% block above %}{% endblock %}
 
-    {% include '@Theme/_filters.html.twig' %}
+    {% if tools %}
+        <div class="table-head">
+            {% include '@Theme/_tools.html.twig' with {table: table, tools: tools, rows: rows} only %}
+            {% include '@Theme/_filters.html.twig' %}
+        </div>
+    {% else %}
+        {% include '@Theme/_filters.html.twig' %}
+    {% endif %}
 
     <div id="{{ table.id }}-data">
         {% if rows is empty %}
-            {% include '@Theme/_empty.html.twig' with {refusal: table.refusal, actions: table.creation} only %}
+            {% include '@Theme/_empty.html.twig' with {refusal: table.refusal, actions: tools ? [] : table.creation} only %}
         {% else %}
             {% block items %}
             {% if table.manual %}
@@ -28,6 +36,7 @@
                     <thead>
                     <tr>
                         {%- if table.manual -%}<th class="row-handle"></th>{%- endif -%}
+                        {%- if tools -%}<th class="row-pick"><label><input type="checkbox" data-pick aria-label="{{ 'theme.pick_all'|trans }}"></label></th>{%- endif -%}
                         {%- for column in table.columns -%}
                             {%- set aside = table.aside(column.key) -%}
                             {%- if table.sortable(column) -%}

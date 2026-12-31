@@ -229,6 +229,18 @@
         <target>Свой цвет</target>
       </segment>
     </unit>
+    <unit id="theme.pick">
+      <segment>
+        <source>theme.pick</source>
+        <target>Выбрать</target>
+      </segment>
+    </unit>
+    <unit id="theme.pick_all">
+      <segment>
+        <source>theme.pick_all</source>
+        <target>Выбрать все</target>
+      </segment>
+    </unit>
     <unit id="theme.picture.choose">
       <segment>
         <source>theme.picture.choose</source>

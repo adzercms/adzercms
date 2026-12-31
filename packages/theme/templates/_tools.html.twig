@@ -1,0 +1,18 @@
+{% import '@Theme/_icons.html.twig' as icon %}
+{# ACMS-UI-0277 #}
+<div class="table-tools">
+    {% include '@Theme/_actions.html.twig' with {actions: table.creation} only %}
+    {% if rows is not empty %}
+        <form class="table-tools" id="{{ table.id }}-tools" method="post" action="{{ tools.action }}">
+            {{ csrf_field() }}{{ back_field() }}
+            {% for tool in tools.items %}
+                {% set many = tool.many|default(false) %}
+                {% set named = tool.named|default(false) %}
+                <button type="{{ many ? 'submit' : 'button' }}" class="secondary{{ named ? '' : ' tool' }}" data-tool="{{ tool.act }}"
+                    {%- if many %} data-many name="op" value="{{ tool.act }}"{% endif %}
+                    {%- if tool.confirm|default(null) %} data-confirm="{{ tool.confirm|trans }}"{% endif %}
+                    {%- if not named %} aria-label="{{ tool.label|trans }}" title="{{ tool.label|trans }}"{% endif %} disabled>{{ icon.glyph(tool.icon) }}{% if named %}{{ tool.label|trans }}{% endif %}</button>
+            {% endfor %}
+        </form>
+    {% endif %}
+</div>

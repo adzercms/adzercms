@@ -67,6 +67,25 @@ final class ListController
         return $this->creating($request, $twig, 'fixture_list_paged', self::PAGED, []);
     }
 
+    private const TOOLED = <<<'TWIG'
+        {% extends '@Theme/panel.html.twig' %}
+        {% block title %}{{ 'core.menu.record'|trans }}{% endblock %}
+        {% block page %}
+        {% embed '@Theme/_table.html.twig' %}
+            {% block row %}<tr>{% include '@Theme/_row_pick.html.twig' with {id: row.id} %}<td>{{ row.name }}</td></tr>{% endblock %}
+        {% endembed %}
+        {% endblock %}
+        TWIG;
+
+    #[Route('/fixture/list/tooled', name: 'fixture_list_tooled', methods: ['GET'])]
+    public function tooled(Request $request, Environment $twig): Response
+    {
+        return $this->creating($request, $twig, 'fixture_list_tooled', self::TOOLED, ['tools' => ['action' => self::CREATE, 'items' => [
+            ['act' => 'edit', 'label' => 'core.action.edit', 'icon' => 'edit'],
+            ['act' => 'remove', 'label' => 'core.action.drop', 'icon' => 'drop', 'many' => true, 'confirm' => 'core.action.drop'],
+        ]]]);
+    }
+
     /** @param array<string, mixed> $context */
     private function creating(Request $request, Environment $twig, string $route, string $template, array $context): Response
     {

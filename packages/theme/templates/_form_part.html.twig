@@ -1,0 +1,7 @@
+{# ACMS-UI-0276 #}
+<details class="form-part"{% if open ?? true %} open{% endif %}>
+    <summary>{{ title|trans }}</summary>
+    <div class="fields">
+        {% block fields %}{% endblock %}
+    </div>
+</details>

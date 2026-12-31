@@ -40,4 +40,23 @@ final class ListCreationTest extends SchemaTestCase
         self::assertSame([1, $repeated, 1 + $repeated], [$page->filter($title.$link)->count(), $page->filter('.empty-state'.$link)->count(), $page->filter($link)->count()]);
         self::assertSame(array_map(self::phrase(...), $texts), $page->filter('.empty-state p')->each(static fn (Crawler $text): string => trim($text->text())));
     }
+
+    #[Group('ACMS-FLOW-0001')]
+    #[Group('ACMS-UI-0277')]
+    public function testToolsOfAListKeepItsOnlyCreationAndActOnThePickedRows(): void
+    {
+        $this->client->loginUser($this->record('+7 900 000-00-03'));
+        $link = \sprintf('a[href="%s"]', ListController::CREATE);
+        $page = $this->client->request('GET', '/fixture/list/tooled');
+
+        self::assertSame([1, 1], [$page->filter('.table-tools > '.$link)->count(), $page->filter($link)->count()]);
+        self::assertSame([['edit', 'button', null], ['remove', 'submit', 'remove']],
+            $page->filter('form.table-tools button[disabled]')->each(static fn (Crawler $tool): array => [$tool->attr('data-tool'), $tool->attr('type'), $tool->attr('value')]),
+            'the tools wait for a picked row, a tool of many rows is sent with their ids');
+        self::assertSame(array_map(static fn (array $row): array => ['ids[]', (string) $row['id'], $page->filter('form.table-tools')->attr('id')], ListController::ROWS),
+            $page->filter('tbody [data-pick]')->extract(['name', 'value', 'form']));
+
+        $page = $this->client->request('GET', '/fixture/list/tooled?none=1');
+        self::assertSame([1, 1, 0], [$page->filter('.table-tools > '.$link)->count(), $page->filter($link)->count(), $page->filter('[data-tool]')->count()], 'an empty list has its creation in the tools only');
+    }
 }

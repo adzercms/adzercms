@@ -1,0 +1,5 @@
+{# ACMS-UI-0276 #}
+<div class="form-bar">
+    {% if not hidden|default(false) %}<button type="submit"{% if disabled|default(false) %} disabled{% endif %}>{{ submit|default('core.action.save')|trans }}</button>{% endif %}
+    <a class="button secondary" href="{{ close }}">{{ 'core.action.close'|trans }}</a>
+</div>

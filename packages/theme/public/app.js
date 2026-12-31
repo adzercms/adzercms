@@ -34,7 +34,7 @@ document.addEventListener('pointerdown', event => {
     dismissing = document.querySelector('.menu:popover-open') !== null && !event.target.closest('.menu');
 }, true);
 
-const opensRow = target => !dismissing && !target.closest('a, button, input, select, form, .menu, [data-order-id]');
+const opensRow = target => !dismissing && !target.closest('a, button, input, select, form, .menu, .row-pick, [data-order-id]');
 
 document.addEventListener('click', event => {
     const preset = event.target.closest('.amounts button[data-amount]');
@@ -1117,6 +1117,49 @@ const seen = scope => {
 
 document.addEventListener('visibilitychange', report);
 
+// ACMS-UI-0277
+const PICK = '[data-pick]';
+const TOOLED = '[data-tools]';
+const picks = list => [...list.querySelectorAll(`tbody ${PICK}`)];
+const pickedRows = list => picks(list).filter(box => box.checked).map(box => box.closest('tr'));
+const rowAct = (row, act) => row.querySelector(`[data-act="${CSS.escape(act)}"]`);
+
+const arm = list => {
+    const rows = pickedRows(list);
+    const all = list.querySelector(`thead ${PICK}`);
+    if (all) {
+        all.checked = rows.length > 0 && rows.length === picks(list).length;
+        all.indeterminate = rows.length > 0 && !all.checked;
+    }
+    list.querySelectorAll('[data-tool]').forEach(tool => {
+        const isSole = tool.dataset.many === undefined;
+        tool.disabled = !rows.some(row => rowAct(row, tool.dataset.tool)) || (isSole && rows.length > 1);
+    });
+};
+
+document.addEventListener('change', event => {
+    const pick = event.target.closest?.(PICK);
+    if (!pick) {
+        return;
+    }
+    const list = pick.closest(TOOLED);
+    if (pick.closest('thead')) {
+        picks(list).forEach(box => {
+            box.checked = pick.checked;
+        });
+    }
+    arm(list);
+});
+
+document.addEventListener('click', event => {
+    const tool = event.target.closest?.('[data-tool]:not([data-many])');
+    if (tool) {
+        rowAct(pickedRows(tool.closest(TOOLED))[0], tool.dataset.tool).click();
+    }
+});
+
+const tooled = scope => [scope, ...scope.querySelectorAll(TOOLED)].filter(node => node.matches?.(TOOLED)).forEach(arm);
+
 const FITS = ['is-tight', 'is-narrow'];
 
 const lists = new ResizeObserver(entries => entries.forEach(({target}) => {
@@ -1137,6 +1180,7 @@ const enhance = scope => {
     steppers(scope);
     arrange(scope);
     photos(scope);
+    tooled(scope);
 };
 
 document.addEventListener('htmx:load', event => enhance(event.target));

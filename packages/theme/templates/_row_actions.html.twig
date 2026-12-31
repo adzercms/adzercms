@@ -8,16 +8,16 @@
         <button type="button" class="secondary" data-record="{{ action.record }}">{{ action.label|trans }}</button>
     {% endfor %}
     {% if edit|default(null) %}
-        <button type="button" class="icon-act" data-record="{{ edit }}" aria-label="{{ 'core.action.edit'|trans }}" title="{{ 'core.action.edit'|trans }}">{{ icon.edit() }}</button>
+        <button type="button" class="icon-act" data-act="edit" data-record="{{ edit }}" aria-label="{{ 'core.action.edit'|trans }}" title="{{ 'core.action.edit'|trans }}">{{ icon.edit() }}</button>
     {% endif %}
     {% if drop|default(null) %}
         <form method="post" action="{{ drop }}" data-confirm="{{ confirm }}">
             {{ csrf_field() }}{{ back_field() }}
             {% for name, value in hidden|default({}) %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
-            <button type="submit" class="icon-act" aria-label="{{ 'core.action.drop'|trans }}" title="{{ 'core.action.drop'|trans }}">{{ icon.drop() }}</button>
+            <button type="submit" class="icon-act" data-act="remove" aria-label="{{ 'core.action.drop'|trans }}" title="{{ 'core.action.drop'|trans }}">{{ icon.drop() }}</button>
         </form>
     {% elseif drop_dialog|default(null) %}
-        <button type="button" class="icon-act" data-record="{{ drop_dialog }}" aria-label="{{ 'core.action.drop'|trans }}" title="{{ 'core.action.drop'|trans }}">{{ icon.drop() }}</button>
+        <button type="button" class="icon-act" data-act="remove" data-record="{{ drop_dialog }}" aria-label="{{ 'core.action.drop'|trans }}" title="{{ 'core.action.drop'|trans }}">{{ icon.drop() }}</button>
     {% endif %}
     {% if menu|default(null) %}{% include '@Theme/_menu.html.twig' with menu only %}{% endif %}
 </td>
