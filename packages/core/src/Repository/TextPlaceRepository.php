@@ -24,11 +24,27 @@ final class TextPlaceRepository extends ServiceEntityRepository
         parent::__construct($registry, TextPlace::class);
     }
 
-    /** @return array<string, array<string, list<array{kind: PlaceKind, place: string, page: ?string, url: ?string, site: bool}>>> */
-    public function shown(): array
+    /**
+     * @param array<string, list<string>>|null $keys messages by their domain, null for every text
+     *
+     * @return array<string, array<string, list<array{kind: PlaceKind, place: string, page: ?string, url: ?string, site: bool}>>>
+     */
+    public function shown(?array $keys = null): array
     {
+        if ([] === $keys) {
+            return [];
+        }
+
+        $held = $this->createQueryBuilder('p')->select('p.domain', 'p.message', 'p.kind', 'p.place', 'p.page', 'p.url', 'p.site');
+        $at = 0;
+        foreach ($keys ?? [] as $domain => $messages) {
+            ++$at;
+            $held->orWhere("p.domain = :domain$at AND p.message IN (:messages$at)")
+                ->setParameter("domain$at", $domain)->setParameter("messages$at", $messages, ArrayParameterType::STRING);
+        }
+
         $shown = [];
-        foreach ($this->createQueryBuilder('p')->select('p.domain', 'p.message', 'p.kind', 'p.place', 'p.page', 'p.url', 'p.site')->getQuery()->getArrayResult() as $row) {
+        foreach ($held->getQuery()->getArrayResult() as $row) {
             $shown[$row['domain']][$row['message']][] = ['kind' => $row['kind'], 'place' => $row['place'], 'page' => $row['page'], 'url' => $row['url'], 'site' => $row['site']];
         }
 

@@ -47,10 +47,15 @@ final class TranslationsWebTest extends SchemaTestCase
         $instance = $language->instance();
         $other = (string) array_key_first(array_diff_key($language->choices(), [$instance => true]));
         $catalog = self::phrase(self::MESSAGE);
-        $files = glob(self::parameter('kernel.build_dir').'/translations/catalogue.*.php') ?: self::fail('the build holds no catalogs');
-        $built = array_map(fileinode(...), $files);
+        $built = static function (): array {
+            clearstatcache();
+            $files = glob(self::parameter('kernel.build_dir').'/translations/{,engine/}catalogue.*.php', \GLOB_BRACE) ?: self::fail('the build holds no catalogs');
 
+            return array_combine($files, array_map(fileinode(...), $files));
+        };
         self::assertSame([[self::text($instance), $catalog]], $this->rows('', $catalog), 'the site language comes first');
+        self::assertSame([], $this->rows($other, $catalog));
+        $catalogs = $built();
 
         $this->edit(self::text($other), ['value' => 'Crew']);
         self::assertSame([[self::text($other), 'Crew']], $this->rows($other, 'Crew'));
@@ -66,8 +71,9 @@ final class TranslationsWebTest extends SchemaTestCase
 
         $this->edit(self::text($instance), ['reset' => '1']);
         self::assertSame($catalog, $this->label());
-        clearstatcache();
-        self::assertSame($built, array_map(fileinode(...), $files), 'the edits leave the catalogs of the build alone');
+        $this->client->request('GET', self::text('de'));
+        self::assertResponseStatusCodeSame(404);
+        self::assertSame($catalogs, $built(), 'the edits and an unknown language leave the catalogs of the build alone');
     }
 
     #[Group('ACMS-CORE-1264')]

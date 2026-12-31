@@ -107,6 +107,8 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
     private const TEMPLATE_CACHE_BUILT = 'twig.template_cache.readonly_cache';
     private const TRANSLATOR = 'adzercms.translator';
     private const TRANSLATOR_DEFAULT = 'translator.default';
+    private const TRANSLATOR_WARMER = 'translation.warmer';
+    private const ENGINE_CATALOGS = '/engine';
     private const IMPORTMAP_READER = 'asset_mapper.importmap.config_reader';
     private const IMPORTMAPS = 'adzercms.importmaps';
     private const IMPORTMAP_FILES = 'adzercms.importmap_files';
@@ -327,21 +329,21 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
 
     private static function texts(ContainerBuilder $container): void
     {
-        $roots = array_column(self::engineBundles($container), 'path');
-        $files = [];
+        $roots = [...array_column(self::engineBundles($container), 'path'), $container->getParameterBag()->resolveValue('%translator.default_path%')];
+        $options = $container->getDefinition(self::TRANSLATOR_DEFAULT)->getArgument(4);
+        $options['cache_dir'] .= self::ENGINE_CATALOGS;
+        $options['resource_files'] = array_filter(array_map(
+            static fn (array $paths): array => array_values(array_filter($paths, static fn (string $path): bool => array_any($roots, static fn (string $root): bool => str_starts_with($path, $root.'/')))),
+            $options['resource_files'],
+        ));
 
-        if ($container->hasDefinition(self::TRANSLATOR_DEFAULT)) {
-            $translator = $container->getDefinition(self::TRANSLATOR_DEFAULT);
-            foreach ($translator->getArgument(4)['resource_files'] ?? [] as $locale => $paths) {
-                foreach ($paths as $path) {
-                    if (str_ends_with($path, '.xlf') && array_any($roots, static fn (string $root): bool => str_starts_with($path, $root.'/'))) {
-                        $files[$locale][] = $path;
-                    }
-                }
-            }
-        }
-
-        $container->setParameter(Texts::FILES, $files);
+        // ACMS-CORE-1392
+        $container->setDefinition(Texts::CATALOGUE, new ChildDefinition(self::TRANSLATOR_DEFAULT))
+            ->replaceArgument(4, $options)
+            ->addMethodCall('setFallbackLocales', [[]]);
+        $container->setDefinition(Texts::CATALOGUE.'.warmer', new ChildDefinition(self::TRANSLATOR_WARMER))
+            ->addTag('container.service_subscriber', ['key' => 'translator', 'id' => Texts::CATALOGUE])
+            ->addTag('kernel.cache_warmer');
     }
 
     /** @return array<string, array{class: class-string, path: string, namespace: string}> */

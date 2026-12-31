@@ -45,6 +45,36 @@ final class TableTest extends TestCase
     }
 
     /**
+     * @param list<mixed> $values
+     * @param list<mixed> $ordered
+     */
+    #[Group('ACMS-UI-0098')]
+    #[DataProvider('orders')]
+    public function testRowsInMemoryGoInTheOrderOfTheLanguageAndOfTheirAmount(array $values, array $ordered): void
+    {
+        $locale = \Locale::getDefault();
+        \Locale::setDefault('ru');
+        try {
+            $table = static fn (string $order): Table => Table::of(new Request(['sort' => 'value', 'order' => $order]), 'list', [Column::live('value', t('value'), static fn (mixed $row): mixed => $row)], 'value', live: true);
+
+            self::assertSame($ordered, $table('asc')->rows($values));
+            self::assertSame(array_reverse($ordered), $table('desc')->rows($values));
+        } finally {
+            \Locale::setDefault($locale);
+        }
+    }
+
+    /** @return iterable<string, array{list<mixed>, list<mixed>}> */
+    public static function orders(): iterable
+    {
+        [$early, $late] = [new \DateTimeImmutable('2026-01-02'), new \DateTimeImmutable('2026-10-01')];
+
+        yield 'words' => [['Яблоко', 'арбуз', 'Ёлка', '10 мест', '9 мест'], ['9 мест', '10 мест', 'арбуз', 'Ёлка', 'Яблоко']];
+        yield 'numbers' => [[10, null, '9.5', -3], [null, -3, '9.5', 10]];
+        yield 'moments' => [[$late, null, $early], [null, $early, $late]];
+    }
+
+    /**
      * @param array<string, string>                      $query
      * @param array{list<string>, array<string, string>} $expected
      */

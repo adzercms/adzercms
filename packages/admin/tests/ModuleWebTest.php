@@ -121,7 +121,7 @@ final class ModuleWebTest extends SchemaTestCase
             'a row of an assembled module opens its card',
         );
         self::assertEqualsCanonicalizing(
-            array_map(static fn (string $key): string => self::SETTINGS.$key, array_values(array_filter($assembled, static fn (string $key): bool => $modules[$key]['settings']))),
+            array_map(static fn (string $key): string => self::SETTINGS.$key, array_values(array_intersect($assembled, self::service(AssembledModules::class)->configurable()))),
             $listing->filter('#rows td.row-actions a')->each(static fn (Crawler $link): string => (string) $link->attr('href')),
             'a module with settings leads to its settings page',
         );

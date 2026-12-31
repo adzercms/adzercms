@@ -484,11 +484,10 @@ final class Table
         $column = $this->column($this->key);
 
         if (null !== $column?->value) {
-            $direction = $this->ascending ? 1 : -1;
-            usort($rows, static fn (mixed $left, mixed $right): int => $direction * self::compare(
-                ($column->value)($left),
-                ($column->value)($right),
-            ));
+            $ranks = self::ranks(array_map($column->value, $rows));
+            $kind = \is_string(reset($ranks)) ? \SORT_STRING : \SORT_NUMERIC;
+            $this->ascending ? asort($ranks, $kind) : arsort($ranks, $kind);
+            $rows = array_map(static fn (int $at): mixed => $rows[$at], array_keys($ranks));
         }
 
         $rows = [...array_values($lead), ...array_values($rows)];
@@ -535,21 +534,21 @@ final class Table
         return false;
     }
 
-    private static function compare(mixed $left, mixed $right): int
+    /**
+     * @param array<int, mixed> $values
+     *
+     * @return array<int, float>|array<int, string>
+     */
+    private static function ranks(array $values): array
     {
-        if ($left instanceof \DateTimeInterface || $right instanceof \DateTimeInterface) {
-            return self::moment($left) <=> self::moment($right);
+        $texts = array_map(static fn (mixed $value): string => $value instanceof \DateTimeInterface ? $value->format('U.u') : Column::scalar($value), $values);
+        if (array_all($texts, static fn (string $text): bool => '' === $text || is_numeric($text))) {
+            return array_map(static fn (string $text): float => '' === $text ? -\INF : (float) $text, $texts);
         }
 
-        if (is_numeric($left) && is_numeric($right)) {
-            return (float) $left <=> (float) $right;
-        }
+        $collator = new \Collator(\Locale::getDefault());
+        $collator->setAttribute(\Collator::NUMERIC_COLLATION, \Collator::ON);
 
-        return strnatcasecmp(Column::scalar($left), Column::scalar($right));
-    }
-
-    private static function moment(mixed $value): int
-    {
-        return $value instanceof \DateTimeInterface ? $value->getTimestamp() : 0;
+        return array_map(static fn (string $text): string => (string) $collator->getSortKey($text), $texts);
     }
 }

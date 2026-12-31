@@ -15,8 +15,11 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Translation\Extractor\ExtractorInterface;
+use Symfony\Component\Translation\Loader\XliffFileLoader;
 use Symfony\Component\Translation\MessageCatalogue;
+use Symfony\Component\Translation\MessageCatalogueInterface;
 use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\Component\Translation\TranslatorBagInterface;
 
 #[AsCommand(name: 'adzercms:catalogs', description: 'Translation catalogs of a package: the same keys in every language, keys of its code and templates in the source catalogs of the package and of the selected modules, the description and the title of a module package in every engine language')]
 final readonly class Catalogs
@@ -36,9 +39,14 @@ final readonly class Catalogs
         }
 
         $refusals = [];
-        $catalogue = Texts::load(self::SOURCE, $own[self::SOURCE] ?? []);
-        $source = self::keys($catalogue);
+        $source = self::keys(self::load(self::SOURCE, $own[self::SOURCE] ?? []));
         $container = $this->kernel->getContainer();
+        $services = $container->get('test.service_container');
+        $extractor = $services instanceof ContainerInterface ? $services->get('translation.extractor') : null;
+        $engine = $services instanceof ContainerInterface ? $services->get(Texts::CATALOGUE) : null;
+        if (!$extractor instanceof ExtractorInterface || !$engine instanceof TranslatorBagInterface) {
+            throw new \LogicException('translation extractor is in the test environment only');
+        }
         $manifest = json_decode((string) file_get_contents($package.'/composer.json'), true, flags: \JSON_THROW_ON_ERROR);
         if (\is_array($manifest) && null !== Registry::installed()->package(\is_string($manifest['name'] ?? null) ? $manifest['name'] : '')) {
             /** @var list<string> $locales */
@@ -52,10 +60,8 @@ final readonly class Catalogs
                 }
             }
         }
-        /** @var array<string, list<string>> $files */
-        $files = $container->getParameter(Texts::FILES);
         foreach ($own as $locale => $owned) {
-            $catalogue = Texts::load($locale, $owned);
+            $catalogue = self::load($locale, $owned);
             $keys = self::keys($catalogue);
             foreach (array_diff($source, $keys) as $key) {
                 $refusals[] = \sprintf('%s catalog lacks %s of %s', $locale, $key, self::SOURCE);
@@ -63,7 +69,7 @@ final readonly class Catalogs
             foreach (array_diff($keys, $source) as $key) {
                 $refusals[] = \sprintf('%s catalog has %s beyond %s', $locale, $key, self::SOURCE);
             }
-            $words = self::vocabulary(Texts::load($locale, [...$files[$locale] ?? [], ...$owned]));
+            $words = self::vocabulary(self::load($locale, $owned, $engine->getCatalogue($locale)));
             foreach ($catalogue->all() as $messages) {
                 foreach ($messages as $key => $text) {
                     if (\is_string($text) && 1 === preg_match('/::(?=[^{}]*\bpercent\b)(?![^{}]*\bscale\/100\b)/', $text)) {
@@ -77,16 +83,11 @@ final readonly class Catalogs
             }
         }
 
-        $services = $container->get('test.service_container');
-        $extractor = $services instanceof ContainerInterface ? $services->get('translation.extractor') : null;
-        if (!$extractor instanceof ExtractorInterface) {
-            throw new \LogicException('translation extractor is in the test environment only');
-        }
         $extracted = new MessageCatalogue(self::SOURCE);
         foreach (array_filter([$package.'/src', $package.'/templates'], is_dir(...)) as $directory) {
             $extractor->extract($directory, $extracted);
         }
-        $defined = Texts::load(self::SOURCE, [...$files[self::SOURCE] ?? [], ...$own[self::SOURCE] ?? []]);
+        $defined = self::load(self::SOURCE, $own[self::SOURCE] ?? [], $engine->getCatalogue(self::SOURCE));
         foreach ($extracted->all() as $domain => $messages) {
             foreach (array_map(strval(...), array_keys($messages)) as $key) {
                 if (!$defined->defines($key, $domain)) {
@@ -99,6 +100,21 @@ final readonly class Catalogs
         }
 
         return [] === $refusals ? Command::SUCCESS : Command::FAILURE;
+    }
+
+    /** @param list<string> $files */
+    private static function load(string $locale, array $files, ?MessageCatalogueInterface $base = null): MessageCatalogue
+    {
+        $catalogue = new MessageCatalogue($locale);
+        if (null !== $base) {
+            $catalogue->addCatalogue($base);
+        }
+        $loader = new XliffFileLoader();
+        foreach ($files as $file) {
+            $catalogue->addCatalogue($loader->load($file, $locale, basename($file, ".$locale.xlf")));
+        }
+
+        return $catalogue;
     }
 
     /** @return array<string, string> */

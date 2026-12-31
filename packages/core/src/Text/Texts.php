@@ -10,45 +10,31 @@ use AdzerCMS\Core\Ui\GuardedSave;
 use AdzerCMS\Core\Ui\Stored;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\Translation\Loader\XliffFileLoader;
 use Symfony\Component\Translation\MessageCatalogue;
+use Symfony\Component\Translation\MessageCatalogueInterface;
+use Symfony\Component\Translation\TranslatorBagInterface;
 
 use function Symfony\Component\Translation\t;
 
 final readonly class Texts
 {
-    public const FILES = 'adzercms.text_files';
+    public const CATALOGUE = 'adzercms.catalogue';
 
-    /** @param array<string, list<string>> $files */
+    /** @param list<string> $locales */
     public function __construct(
         private EntityManagerInterface $em,
-        #[Autowire(param: self::FILES)]
-        private array $files,
+        #[Autowire(service: self::CATALOGUE)]
+        private TranslatorBagInterface $engine,
+        #[Autowire(param: 'kernel.enabled_locales')]
+        private array $locales,
         private EditedTexts $edited,
         private GuardedSave $saves,
     ) {
     }
 
-    public static function domain(string $file): string
+    public function catalogue(string $locale): MessageCatalogueInterface
     {
-        return implode('.', \array_slice(explode('.', basename($file)), 0, -2));
-    }
-
-    public function catalogue(string $locale): MessageCatalogue
-    {
-        return self::load($locale, $this->files[$locale] ?? []);
-    }
-
-    /** @param list<string> $files */
-    public static function load(string $locale, array $files): MessageCatalogue
-    {
-        $catalogue = new MessageCatalogue($locale);
-        $loader = new XliffFileLoader();
-        foreach ($files as $file) {
-            $catalogue->addCatalogue($loader->load($file, $locale, self::domain($file)));
-        }
-
-        return $catalogue;
+        return \in_array($locale, $this->locales, true) ? $this->engine->getCatalogue($locale) : new MessageCatalogue($locale);
     }
 
     /** @return array<string, array<string, string>> */

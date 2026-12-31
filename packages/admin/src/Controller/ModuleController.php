@@ -154,6 +154,7 @@ final class ModuleController extends AbstractController
     private function offers(array $rows, array $all, ?Category $category, ?ExtensionType $type, TranslatorInterface $translator): array
     {
         $assembled = $this->assembled->modules();
+        $configurable = $this->assembled->configurable();
         $opened = $this->filings->opened();
         $titles = [];
         foreach ($all as $row) {
@@ -192,7 +193,7 @@ final class ModuleController extends AbstractController
                 'operation' => $operation?->getAction()->label(),
                 'actions' => [
                     ...null === $card ? [] : [['label' => t('admin.modules.buy'), 'href' => $card, 'external' => true]],
-                    ...null !== $module && $module['settings'] ? [['label' => t('admin.modules.settings'), 'href' => $this->generateUrl(SettingPages::MODULE_ROUTE, ['key' => $key])]] : [],
+                    ...null !== $module && \in_array($key, $configurable, true) ? [['label' => t('admin.modules.settings'), 'href' => $this->generateUrl(SettingPages::MODULE_ROUTE, ['key' => $key])]] : [],
                     ...null === $operation && $this->operations->previewed($row) ? [['label' => t('admin.modules.preview'), 'route' => 'admin_module_preview', 'params' => ['package' => $row->name], 'post' => true]] : [],
                     ...array_map(static fn (ModuleAction $action): array => [
                         'label' => $action->label(),
@@ -232,6 +233,7 @@ final class ModuleController extends AbstractController
         return $this->render('@Admin/admin/module.html.twig', [
             'module' => $module,
             'key' => $key,
+            'configurable' => \in_array($key, $this->assembled->configurable(), true),
             'schema' => $this->assembled->schema($module['namespace']),
             'demo' => $row?->demo,
             'guide' => null === $module['guide'] ? null : $this->generateUrl(GuideController::PAGE, ['key' => $module['guide']]),
