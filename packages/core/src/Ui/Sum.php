@@ -22,9 +22,13 @@ final readonly class Sum implements TranslatableInterface
 
     public function trans(TranslatorInterface $translator, ?string $locale = null): string
     {
+        /** @var array<string, array<string, \MessageFormatter>> $formatters */
+        static $formatters = [];
+        $locale ??= $translator->getLocale();
         $pattern = \sprintf(self::PATTERN, $this->currency, $this->kopecks ? self::KOPECKS : self::WHOLE);
+        $formatter = $formatters[$locale][$pattern] ??= new \MessageFormatter($locale, $pattern);
 
-        return \MessageFormatter::formatMessage($locale ?? $translator->getLocale(), $pattern, [(float) $this->value])
+        return $formatter->format([(float) $this->value])
             ?: throw new \LogicException(\sprintf('ICU refused the sum pattern %s', $pattern));
     }
 }
