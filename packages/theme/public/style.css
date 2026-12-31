@@ -49,9 +49,9 @@
     --header-height: 54px;
     --impersonate-height: 0px;
     --bottom-nav-height: 0px;
-    --control-height: 30px;
-    --control-height-sm: 26px;
-    --control-height-row: 22px;
+    /* ACMS-UI-0269 */
+    --control-height: 36px;
+    --control-height-sm: 32px;
     --page-width: 1330px;
     --font: 'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
     accent-color: var(--primary);
@@ -654,6 +654,7 @@ select[multiple] { min-height: 7rem; }
 
 select:not([multiple]) {
     appearance: base-select;
+    align-items: center;
     justify-content: space-between;
     text-align: left;
 }
@@ -701,9 +702,9 @@ button, .button {
     justify-content: center;
     gap: 0.4rem;
     min-height: var(--control-height);
-    padding: 0 0.75rem;
+    padding: 0 0.9rem;
     font-family: var(--font);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 500;
     line-height: 1.5;
     color: var(--on-primary);
@@ -727,7 +728,7 @@ button:hover, .button:hover { background: var(--primary-hover); text-decoration:
 .warning { background: var(--warning); }
 .warning:hover { background: var(--warning); filter: brightness(0.92); }
 .small { min-height: var(--control-height-sm); }
-.small, .row-actions :is(button, .button):not(.icon-act, .menu *) { padding: 0 0.5rem; font-size: 12px; }
+.small, .row-actions :is(button, .button):not(.icon-act, .menu *) { padding: 0 0.65rem; font-size: 13px; }
 button:disabled { opacity: 0.5; pointer-events: none; }
 
 .section + .section, .section + form, form + .section { margin-top: 1.5rem; }
@@ -1262,15 +1263,10 @@ td.row-handle:hover { color: var(--text); }
 .row-actions > form { display: inline-block; }
 .row-actions > * + :not(.menu) { margin-left: 0.4rem; }
 .row-actions > .icon-act + :not(.menu), .row-actions > * + .icon-act { margin-left: 0.1rem; }
-.row-actions :is(button, .button):not(.menu *) { min-height: var(--control-height-row); white-space: nowrap; hyphens: manual; }
-/* ACMS-UI-0269 */
-@media (pointer: coarse) {
-    :root { --control-height: 36px; --control-height-sm: 32px; --control-height-row: 32px; }
-    select:not([multiple]) { align-items: center; }
-}
+.row-actions :is(button, .button):not(.menu *) { min-height: var(--control-height-sm); white-space: nowrap; hyphens: manual; }
 
 .icon-act { min-height: var(--control-height-sm); padding: 0 0.4rem; color: var(--text-muted); background: none; }
-.icon-act svg { width: 1rem; height: 1rem; }
+.icon-act svg { width: 1.25rem; height: 1.25rem; }
 .icon-act:hover { color: var(--text); background: var(--bg-light); }
 
 .qr { display: block; margin: 0 auto 0.8rem; }

@@ -4,7 +4,7 @@
     {% elseif action.rescan|default(false) %}
         {% include '@Theme/_rescan.html.twig' with {route: action.route, params: action.params} only %}
     {% elseif action.post|default(false) %}
-        <form method="post" action="{{ path(action.route, action.params) }}"{% for name, value in action.data|default({}) %} data-{{ name }}="{{ value }}"{% endfor %}>
+        <form method="post" action="{{ path(action.route, action.params) }}"{% if action.external|default(false) %} target="_blank"{% endif %}{% for name, value in action.data|default({}) %} data-{{ name }}="{{ value }}"{% endfor %}>
             {{ csrf_field() }}{% if action.back ?? true %}{{ back_field() }}{% endif %}
             {% for name, value in action.hidden|default({}) %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
             <button type="submit"{% if action.danger|default(false) %} class="danger"{% elseif action.secondary|default(false) %} class="secondary"{% endif %}{% if action.confirm|default(null) %} data-confirm="{{ action.confirm|trans }}"{% endif %}>{{ action.label|trans }}</button>
