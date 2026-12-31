@@ -58,6 +58,7 @@ final class CellTest extends KernelTestCase
     #[TestWith(['mail@shop.example', 'mail@|shop|.example'])]
     #[TestWith(['/var/www/a&b', '/var/|www/|a&amp;b'])]
     #[TestWith(['https://shop.example/', 'https://shop|.example/'])]
+    #[TestWith(['h1_shop', 'h1_|shop'])]
     #[TestWith(['Done. Next', 'Done. Next'])]
     public function testFreeValueBreaksAtItsSeparators(string $value, string $pieces): void
     {

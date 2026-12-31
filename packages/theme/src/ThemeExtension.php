@@ -23,7 +23,7 @@ final class ThemeExtension extends AbstractExtension
     private const LINK = '~https?://[^\s<>"\'«»]+~iu';
     private const LINK_TAIL = '~[.,;:!?)\]}]+$~u';
     private const TIGHT = 0.9;
-    private const JOINT = '~(?<=\w)(?=\.\w)|(?<=\w[@/])(?=\w)~u';
+    private const JOINT = '~(?<=\w)(?=\.\w)|(?<=\w[@/_])(?=\w)~u';
 
     /** @var array<string, string> */
     private array $glyphs = [];
