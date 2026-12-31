@@ -55,6 +55,7 @@ final class RefreshTest extends TestCase
     #[Group('ACMS-CORE-1022')]
     #[Group('ACMS-CORE-1031')]
     #[Group('ACMS-CORE-1176')]
+    #[Group('ACMS-CORE-1391')]
     #[DataProvider('checks')]
     public function testChangedLockReachesLiveTreeOnlyAfterCheckOfCopy(?string $refusal): void
     {
@@ -63,10 +64,11 @@ final class RefreshTest extends TestCase
         $calls = $this->refresh($refusal);
 
         self::assertStringContainsString('install --working-dir='.$this->root.'/var/next --no-interaction --no-progress --no-scripts', $calls[0]);
-        self::assertSame('copy verify '.$this->root.'/var/next', $calls[1], 'the copy is checked by the check script of its own core');
+        self::assertStringEndsWith('dump-autoload --working-dir='.$this->root.'/var/next --no-interaction --no-scripts --optimize', $calls[1]);
+        self::assertSame('copy verify '.$this->root.'/var/next', $calls[2], 'the copy is checked by the check script of its own core');
         self::assertSame(
             ['copy bin/console cache:warmup --env=test', 'copy bin/console importmap:install --no-interaction --env=test'],
-            \array_slice($calls, 2, 2),
+            \array_slice($calls, 3, 2),
             'the copy warms its cache and takes the importmap packages of the test environment',
         );
         self::assertSame(
