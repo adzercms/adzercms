@@ -23,6 +23,7 @@ final class ThemeExtension extends AbstractExtension
     private const LINK = '~https?://[^\s<>"\'«»]+~iu';
     private const LINK_TAIL = '~[.,;:!?)\]}]+$~u';
     private const TIGHT = 0.9;
+    private const JOINT = '~(?<=\w)(?=\.\w)|(?<=\w[@/])(?=\w)~u';
 
     /** @var array<string, string> */
     private array $glyphs = [];
@@ -96,15 +97,21 @@ final class ThemeExtension extends AbstractExtension
         }
 
         if (null === $length || mb_strlen($value) <= $length) {
-            return sprintf('<span class="%s">%s</span>', $classes, htmlspecialchars($value, \ENT_QUOTES));
+            return sprintf('<span class="%s">%s</span>', $classes, self::breakable($value));
         }
 
         return sprintf(
             '<span class="%s" title="%s">%s…</span>',
             $classes,
             htmlspecialchars($value, \ENT_QUOTES),
-            htmlspecialchars(rtrim(mb_substr($value, 0, $length)), \ENT_QUOTES),
+            self::breakable(rtrim(mb_substr($value, 0, $length))),
         );
+    }
+
+    // ACMS-UI-0272
+    private static function breakable(string $value): string
+    {
+        return implode('<wbr>', array_map(static fn (string $piece): string => htmlspecialchars($piece, \ENT_QUOTES), preg_split(self::JOINT, $value) ?: [$value]));
     }
 
     public function amount(string|float|int $value, bool $signed = true, bool $precise = false, string $currency = Money::CURRENCY): string
