@@ -107,6 +107,7 @@ const save = (name, pages) => {
     writeFileSync(`${pace}/${name}.json`, `${JSON.stringify(pages, null, 1)}\n`);
 };
 
+test.use({ trace: 'off' });
 test.skip(!pace, 'ADZERCMS_PACE names the directory of the timings');
 
 test('[ACMS-TEST-0211] pages are timed', async ({ page, isMobile }, info) => {

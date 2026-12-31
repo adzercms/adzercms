@@ -1163,7 +1163,14 @@ const tooled = scope => [scope, ...scope.querySelectorAll(TOOLED)].filter(node =
 // ACMS-UI-0278
 const FITS = ['is-tight', 'is-narrow', 'is-broken'];
 
+const fitted = new WeakMap();
+const sizeOf = list => `${list.clientWidth} ${list.clientHeight}`;
+
 const lists = new ResizeObserver(entries => entries.forEach(({target}) => {
+    if (fitted.get(target) === sizeOf(target)) {
+        return;
+    }
+
     target.classList.remove(...FITS);
     for (const step of FITS) {
         if (target.scrollWidth <= target.clientWidth) {
@@ -1171,6 +1178,7 @@ const lists = new ResizeObserver(entries => entries.forEach(({target}) => {
         }
         target.classList.add(step);
     }
+    fitted.set(target, sizeOf(target));
 }));
 
 const enhance = scope => {
@@ -1184,7 +1192,7 @@ const enhance = scope => {
     tooled(scope);
 };
 
-document.addEventListener('htmx:load', event => enhance(event.target));
+document.addEventListener('htmx:load', event => event.target === document.body || enhance(event.target));
 
 const hashed = location.hash.length > 1 && document.querySelector(`[data-pane="${CSS.escape(location.hash.slice(1))}"]`);
 if (hashed) {
