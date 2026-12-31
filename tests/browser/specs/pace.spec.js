@@ -1,9 +1,10 @@
 const { mkdirSync, writeFileSync } = require('fs');
 const { test, expect } = require('@playwright/test');
-const { walk } = require('../crawl');
+const { WALK, crawl, paths, sited, walk } = require('../crawl');
 
 const pace = process.env.ADZERCMS_PACE;
 const VISITS = 3;
+const SAMPLE = 3;
 const TASK = 50;
 const PHONE_SLOWDOWN = 4;
 
@@ -50,37 +51,91 @@ const timing = async (task) => {
 
 const middle = (values) => values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
 
-test.skip(!pace, 'ADZERCMS_PACE names the directory of the timings');
-
-test('[ACMS-TEST-0211] pages are timed', async ({ page, isMobile }, info) => {
+const prepare = async (page, isMobile) => {
     test.setTimeout(0);
-    const pages = [];
     mkdirSync(pace, { recursive: true });
 
     if (isMobile) {
         const browser = await page.context().newCDPSession(page);
         await browser.send('Emulation.setCPUThrottlingRate', { rate: PHONE_SLOWDOWN });
     }
+};
+
+const timed = async (page, path, visits, address) => {
+    while (visits.length < VISITS) {
+        await page.goto(address(), { waitUntil: 'networkidle' });
+        visits.push(await page.evaluate(timing, TASK));
+    }
+    const { route, server, fragments, ...numbers } = visits.at(-1);
+    const shares = new Set(visits.flatMap((visit) => Object.keys(visit.server)));
+
+    return {
+        path,
+        route,
+        ...Object.fromEntries(Object.keys(numbers).map((key) => [key, Math.round(middle(visits.map((visit) => visit[key])))])),
+        server: Object.fromEntries([...shares].map((share) => [share, middle(visits.map((visit) => visit.server[share] ?? 0))])),
+        fragments,
+    };
+};
+
+const uncached = (path, origin) => {
+    const address = new URL(path, origin);
+    address.searchParams.set('pace', Date.now());
+
+    return address.href;
+};
+
+const save = (name, pages) => {
+    writeFileSync(`${pace}/${name}.json`, `${JSON.stringify(pages, null, 1)}\n`);
+};
+
+test.skip(!pace, 'ADZERCMS_PACE names the directory of the timings');
+
+test('[ACMS-TEST-0211] pages are timed', async ({ page, isMobile }, info) => {
+    test.skip(paths.length > 0 && paths.every(sited), 'ADZERCMS_PATHS names no page of the admin and the cabinet');
+    const pages = [];
+    await prepare(page, isMobile);
 
     await walk(page, [], async (_, path) => {
-        const visits = [await page.evaluate(timing, TASK)];
-        while (visits.length < VISITS) {
-            await page.goto(path, { waitUntil: 'networkidle' });
-            visits.push(await page.evaluate(timing, TASK));
-        }
-        const { route, server, fragments, ...numbers } = visits.at(-1);
-        const shares = new Set(visits.flatMap((visit) => Object.keys(visit.server)));
-        pages.push({
-            path,
-            route,
-            ...Object.fromEntries(Object.keys(numbers).map((key) => [key, Math.round(middle(visits.map((visit) => visit[key])))])),
-            server: Object.fromEntries([...shares].map((share) => [share, middle(visits.map((visit) => visit.server[share] ?? 0))])),
-            fragments,
-        });
-        writeFileSync(`${pace}/${info.project.name}.json`, `${JSON.stringify(pages, null, 1)}\n`);
+        pages.push(await timed(page, path, [await page.evaluate(timing, TASK)], () => path));
+        save(info.project.name, pages);
 
         return false;
     });
 
     expect(pages.length, 'the walk times no page').toBeGreaterThan(0);
+});
+
+test.describe('site', () => {
+    const origin = process.env.ADZERCMS_SITE ?? process.env.ADZERCMS_URL;
+    const named = paths.filter(sited);
+    test.use({ baseURL: origin, serviceWorkers: 'block', storageState: { cookies: [], origins: [] } });
+
+    test('[ACMS-TEST-0213] pages of the site are timed as a guest', async ({ page, isMobile }, info) => {
+        test.skip(paths.length > 0 && named.length === 0, 'ADZERCMS_PATHS names no page of the site');
+        const routes = new Map();
+        const pages = [];
+        await prepare(page, isMobile);
+
+        await crawl(page, named.length > 0 ? named : '/', [], {
+            ...WALK,
+            follow: named.length === 0,
+            visit: async (_, path) => {
+                const { route, server } = await page.evaluate(timing, TASK);
+                routes.set(route, [...routes.get(route) ?? [], { path, total: server.total ?? 0 }]);
+
+                return false;
+            },
+        });
+
+        for (const found of routes.values()) {
+            const slowest = found.sort((a, b) => b.total - a.total).slice(0, named.length || SAMPLE);
+            for (const { path } of slowest) {
+                pages.push({ ...await timed(page, path, [], () => uncached(path, origin)), alike: found.length });
+                save(`${info.project.name}-site`, pages);
+            }
+        }
+
+        expect(pages.length, 'the walk times no page of the site').toBeGreaterThan(0);
+    });
 });

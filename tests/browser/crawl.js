@@ -142,10 +142,11 @@ const impersonate = async (page) => {
 
 const paths = (process.env.ADZERCMS_PATHS ?? '').split(/\s+/).filter(Boolean);
 const operated = (path) => /^\/admin(?=[/?#]|$)/.test(path);
+const sited = (path) => /^https?:\/\//.test(path);
 
 const walk = async (page, faults, visit) => {
     const named = paths.length > 0;
-    const served = paths.filter((path) => !operated(path));
+    const served = paths.filter((path) => !operated(path) && !sited(path));
     const options = { ...WALK, visit, follow: !named };
     const operator = await crawl(page, named ? paths.filter(operated) : '/admin', faults, options);
 
@@ -170,4 +171,4 @@ const walk = async (page, faults, visit) => {
         'the walk hits its limit — part of the screens stays unseen').toBeLessThan(WALK.limit);
 };
 
-module.exports = { WALK, crawl, impersonate, operated, paths, walk };
+module.exports = { WALK, crawl, impersonate, operated, paths, sited, walk };
