@@ -1,5 +1,5 @@
-{%- set w = 600 -%}
-{%- set h = 120 -%}
+{%- set w = constant('WIDTH', chart) -%}
+{%- set h = constant('HEIGHT', chart) -%}
 {%- set levels = chart.levels|reverse -%}
 {%- set unit = chart.unit|trans -%}
 {%- set marks = levels|map(level => 'core.number'|trans({value: level}) ~ (chart.title ? '' : ' ' ~ unit)) -%}
@@ -35,7 +35,7 @@
                        data-values="{{ line.values|map(value => value is null ? '' : value|round(3))|join(',') }}"
                        {%- if line.amounts %} data-amounts="{{ line.amounts|map(amount => amount ? amount|trans : '')|join('|') }}"{% endif %}>
                         {% for segment in line.segments %}
-                            <path {% if segment|length == 1 %}class="chart-point" {% endif %}d="M{% for point in segment %}{{ ((point.0 - chart.from) / chart.span * w)|round(2) }},{{ (h - min(point.1, chart.ceiling) / chart.ceiling * h)|round(2) }} {% endfor %}{{ segment|length == 1 ? 'h0' }}"/>
+                            <path {% if segment|length == 1 %}class="chart-point" {% endif %}d="{{ chart.path(segment) }}"/>
                         {% endfor %}
                     </g>
                 {% endfor %}

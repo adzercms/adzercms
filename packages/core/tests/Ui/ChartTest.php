@@ -48,6 +48,14 @@ final class ChartTest extends TestCase
         self::assertSame([[], []], array_column($chart->lines, 'amounts'));
     }
 
+    #[Group('ACMS-UI-0151')]
+    public function testPathGoesToTheCeilingAndTheOnlyPointOfASegmentIsAVisibleMark(): void
+    {
+        $chart = self::chart(['disk' => [[1000.0, 1.0], [1100.0, 2.0], [1200.0, 3.0], [2000.0, 5.0]]], 4.0);
+
+        self::assertSame(['M0,90 60,60 120,30', 'M600,0 h0'], array_map($chart->path(...), $chart->lines[0]['segments']));
+    }
+
     #[Group('ACMS-UI-0273')]
     public function testLineHasTheToneItNamesOrTheToneOfItsPlace(): void
     {

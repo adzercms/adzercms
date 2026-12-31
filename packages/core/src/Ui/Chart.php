@@ -17,6 +17,8 @@ use function Symfony\Component\Translation\t;
  */
 final readonly class Chart
 {
+    public const int WIDTH = 600;
+    public const int HEIGHT = 120;
     private const float GAP = 1.5;
     private const int MARKS = 4;
     private const array ROUND = [1, 2, 2.5, 5, 10];
@@ -83,6 +85,18 @@ final readonly class Chart
             'values' => $values,
             'amounts' => null === $shown ? [] : array_map(static fn (?float $value): ?TranslatableInterface => null === $value ? null : $shown($value), $values),
         ];
+    }
+
+    /** @param Points $segment */
+    public function path(array $segment): string
+    {
+        $points = array_map(fn (array $point): string => \sprintf(
+            '%s,%s',
+            round(($point[0] - $this->from) / $this->span * self::WIDTH, 2),
+            round(self::HEIGHT - min($point[1], $this->ceiling) / $this->ceiling * self::HEIGHT, 2),
+        ), $segment);
+
+        return 'M'.implode(' ', $points).(1 === \count($segment) ? ' h0' : '');
     }
 
     /** @return list<Tick> */
