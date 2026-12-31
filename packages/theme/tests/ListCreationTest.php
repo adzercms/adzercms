@@ -42,6 +42,7 @@ final class ListCreationTest extends SchemaTestCase
     }
 
     #[Group('ACMS-UI-0277')]
+    #[Group('ACMS-UI-0279')]
     public function testToolsOfAListActOnThePickedRows(): void
     {
         $this->client->loginUser($this->record('+7 900 000-00-03'));
@@ -54,6 +55,8 @@ final class ListCreationTest extends SchemaTestCase
             $page->filter('tbody [data-pick]')->extract(['name', 'value', 'form']));
         self::assertCount(\count(ListController::ROWS), $page->filter('tbody button[hx-get][data-act="edit"]'), 'a dialog of a row carries the key of its tool');
 
-        self::assertCount(0, $this->client->request('GET', '/fixture/list/tooled?none=1')->filter('.table-tools'), 'an empty list has no tools');
+        $empty = $this->client->request('GET', '/fixture/list/tooled?none=1');
+        $links = static fn (Crawler $list): array => $list->filter('.table-tools a')->extract(['href']);
+        self::assertSame([['/fixture/list'], ['/fixture/list'], 0], [$links($page), $links($empty), $empty->filter('.table-tools button')->count()], 'an empty list keeps the links of its tools only');
     }
 }

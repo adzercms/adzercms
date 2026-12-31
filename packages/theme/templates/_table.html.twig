@@ -14,9 +14,10 @@
 
     {% block above %}{% endblock %}
 
-    {% if tools and (rows is not empty or table.shownFilters) %}
+    {% set items = tools ? tools.items|filter(tool => rows is not empty or tool.href is defined) : [] %}
+    {% if items or (tools and table.shownFilters) %}
         <div class="table-head">
-            {% if rows is not empty %}{% include '@Theme/_tools.html.twig' with {table: table, tools: tools} only %}{% endif %}
+            {% if items %}{% include '@Theme/_tools.html.twig' with {table: table, tools: tools|merge({items: items})} only %}{% endif %}
             {% include '@Theme/_filters.html.twig' %}
         </div>
     {% else %}

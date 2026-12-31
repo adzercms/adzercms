@@ -3,11 +3,16 @@
 <form class="table-tools" id="{{ table.id }}-tools" method="post" action="{{ tools.action }}">
     {{ csrf_field() }}{{ back_field() }}
     {% for tool in tools.items %}
-        {% set many = tool.many|default(false) %}
-        {% set named = tool.named|default(false) %}
-        <button type="{{ many ? 'submit' : 'button' }}" class="secondary{{ named ? '' : ' tool' }}" data-tool="{{ tool.act }}"
-            {%- if many %} data-many name="op" value="{{ tool.act }}"{% endif %}
-            {%- if tool.confirm|default(null) %} data-confirm="{{ tool.confirm|trans }}"{% endif %}
-            {%- if not named %} aria-label="{{ tool.label|trans }}" title="{{ tool.label|trans }}"{% endif %} disabled>{{ icon.glyph(tool.icon) }}{% if named %}{{ tool.label|trans }}{% endif %}</button>
+        {% if tool.href is defined %}
+            {# ACMS-UI-0279 #}
+            <a class="button secondary" href="{{ tool.href }}">{{ icon.glyph(tool.icon) }}{{ tool.label|trans }}</a>
+        {% else %}
+            {% set many = tool.many|default(false) %}
+            {% set named = tool.named|default(false) %}
+            <button type="{{ many ? 'submit' : 'button' }}" class="secondary{{ named ? '' : ' tool' }}" data-tool="{{ tool.act }}"
+                {%- if many %} data-many name="op" value="{{ tool.act }}"{% endif %}
+                {%- if tool.confirm|default(null) %} data-confirm="{{ tool.confirm|trans }}"{% endif %}
+                {%- if not named %} aria-label="{{ tool.label|trans }}" title="{{ tool.label|trans }}"{% endif %} disabled>{{ icon.glyph(tool.icon) }}{% if named %}{{ tool.label|trans }}{% endif %}</button>
+        {% endif %}
     {% endfor %}
 </form>

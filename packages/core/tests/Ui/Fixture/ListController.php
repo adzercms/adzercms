@@ -83,6 +83,7 @@ final class ListController
         return $this->creating($request, $twig, 'fixture_list_tooled', self::TOOLED, ['tools' => ['action' => self::CREATE, 'items' => [
             ['act' => 'edit', 'label' => 'core.action.edit', 'icon' => 'edit'],
             ['act' => 'remove', 'label' => 'core.action.drop', 'icon' => 'drop', 'many' => true, 'confirm' => 'core.action.drop'],
+            ['href' => '/fixture/list', 'label' => 'core.menu.record', 'icon' => 'file'],
         ]]]);
     }
 
