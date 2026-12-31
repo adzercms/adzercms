@@ -31,6 +31,7 @@ return static function (string $root): void {
             }
             opcache_reset();
         }
+        $GLOBALS['adzercms.swept'] = null !== $since && '' === (string) ini_get('opcache.file_cache');
     }
     flock($entry, \LOCK_SH);
     fclose($hold);

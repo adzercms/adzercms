@@ -286,6 +286,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- A request of a site no longer asks the disk whether the PHP files in OPcache have changed, a page of a site with rare visits takes about a sixth less of the processor. An edit of the code opens with a commit or `vendor/bin/adzercms-refresh`, as an edit of a template does
 - The "Translation" tab of the admin panel opens at once and shows a text the way the site does: before, every visit read the catalogs of all packages, and a text overridden in `translations/` of the site stood there as its package has it
 - A list of `Table::rows()` in `adzercms/core` is sorted by the rules of the language of the reader: before, a word with a small letter went after all the capitalized ones
 - Requests of one session run side by side when `adzercms/core` keeps sessions in files: before, PHP locked the file for the whole request, and a click waited for the slow parts of the page before it. A request that changes nothing leaves the session as it is: before, leaving the account of a user could be undone by a part of the page that was still loading. Delete `$request->getSession()->save()` that released the lock from the controllers of your modules

@@ -12,6 +12,7 @@ final readonly class Builds
 {
     public const ENV = 'APP_BUILD';
 
+    private const SWEPT = 'adzercms.swept';
     private const POINTER = 'build';
     private const LOCK = '.lock';
     private const FLAT = 'flat';
@@ -90,6 +91,11 @@ final readonly class Builds
             $stat = fstat($lock);
 
             if (false !== $stat && $stat['nlink'] > 0) {
+                // ACMS-CORE-1394
+                if (true === ($GLOBALS[self::SWEPT] ?? null)) {
+                    ini_set('opcache.validate_timestamps', '0');
+                }
+
                 return new HeldBuild($build, $lock);
             }
 

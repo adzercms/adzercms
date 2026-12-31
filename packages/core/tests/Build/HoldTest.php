@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Core\Tests\Build;
 
+use AdzerCMS\Core\Build\Builds;
 use AdzerCMS\Core\Module\Tree;
 use Composer\Autoload\ClassLoader;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -45,6 +46,13 @@ final class HoldTest extends TestCase
     private const CODE = <<<'PHP'
         <?php
         require_once dirname(__DIR__).'/config/hold.php';
+        echo require dirname(__DIR__).'/code.php';
+        PHP;
+    private const BUILT = <<<'PHP'
+        <?php
+        require_once dirname(__DIR__).'/config/hold.php';
+        require getenv('AUTOLOAD');
+        $held = (new AdzerCMS\Core\Build\Builds(dirname(__DIR__).'/var/build/prod', dirname(__DIR__).'/var/cache/prod'))->hold(null);
         echo require dirname(__DIR__).'/code.php';
         PHP;
     private const STEP = __DIR__.'/Fixture/step';
@@ -215,10 +223,39 @@ final class HoldTest extends TestCase
         self::assertSame([200, false, 'after'], $this->get($address), 'the reset cache serves the swapped code');
     }
 
+    /** @param list<string> $settings */
+    #[Group('ACMS-CORE-1394')]
+    #[DataProvider('edits')]
+    public function testRequestOnABuildOpensAnEditOfTheCodeOnlyWithARefresh(bool $built, array $settings, string $served): void
+    {
+        $files = new Filesystem();
+        $files->dumpFile($this->root.'/public/index.php', self::BUILT);
+        $files->dumpFile($this->root.'/code.php', "<?php return 'before';\n");
+        touch($this->root.'/code.php', time() - 60);
+        $files->mkdir($this->root.'/file-cache');
+        !$built || (new Builds($this->root.'/var/build/prod', $this->root.'/var/cache/prod'))->switchTo('b1');
+        $address = $this->serve('opcache.enable=1', 'opcache.validate_timestamps=1', 'opcache.revalidate_freq=0', ...str_replace('%root%', $this->root, $settings));
+        self::assertSame([200, false, 'before'], $this->get($address));
+
+        $files->dumpFile($this->root.'/code.php', "<?php return 'after';\n");
+        touch($this->root.'/code.php', time() - 30);
+
+        self::assertSame([200, false, $served], $this->get($address));
+    }
+
+    /** @return iterable<string, array{bool, list<string>, string}> */
+    public static function edits(): iterable
+    {
+        yield 'build of the pointer' => [true, [], 'before'];
+        yield 'cache without a build' => [false, [], 'after'];
+        yield 'state of the cache is closed' => [true, ['opcache.restrict_api=/closed'], 'after'];
+        yield 'cache in files outlives the reset' => [true, ['opcache.file_cache=%root%/file-cache'], 'after'];
+    }
+
     #[Group('ACMS-CORE-0967')]
     public function testDescendantsOfEnteredProcessAndCoveredConsolePassClosedEntry(): void
     {
-        $parent = $this->console('spawn', \dirname((string) (new \ReflectionClass(ClassLoader::class))->getFileName(), 2).'/autoload.php');
+        $parent = $this->console('spawn', self::autoload());
         $parent->start();
         $parent->waitUntil(static fn (string $type, string $output): bool => str_contains($output, 'entered'));
         $this->close();
@@ -252,6 +289,11 @@ final class HoldTest extends TestCase
         $files->dumpFile($tree.'/composer.lock', '{}');
     }
 
+    private static function autoload(): string
+    {
+        return \dirname((string) (new \ReflectionClass(ClassLoader::class))->getFileName(), 2).'/autoload.php';
+    }
+
     private function console(string ...$arguments): Process
     {
         return new Process([\PHP_BINARY, $this->root.'/bin/console', ...$arguments], timeout: 10);
@@ -259,7 +301,7 @@ final class HoldTest extends TestCase
 
     private function serve(string ...$settings): string
     {
-        $this->server = new Process([\PHP_BINARY, ...array_merge(...array_map(static fn (string $setting): array => ['-d', $setting], $settings)), '-S', '127.0.0.1:0', $this->root.'/public/index.php'], $this->root);
+        $this->server = new Process([\PHP_BINARY, ...array_merge(...array_map(static fn (string $setting): array => ['-d', $setting], $settings)), '-S', '127.0.0.1:0', $this->root.'/public/index.php'], $this->root, ['AUTOLOAD' => self::autoload()]);
         $this->server->start();
         $address = '';
         $this->server->waitUntil(static function (string $type, string $output) use (&$address): bool {
