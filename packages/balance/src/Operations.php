@@ -68,9 +68,10 @@ final readonly class Operations
 
     public function find(?User $user, string $source, int $id): ?Operation
     {
-        $row = $this->connection->fetchAssociative(
-            \sprintf('%s WHERE ordinal = :id AND source = :source%s', self::union(), null === $user ? '' : ' AND owner_id = :owner'),
-            ['id' => $id, 'source' => $source] + (null === $user ? [] : ['owner' => $user->getId()]),
+        $selection = self::selections()[$source] ?? null;
+        $row = null === $selection ? false : $this->connection->fetchAssociative(
+            \sprintf('SELECT * FROM (%s) operations WHERE ordinal = :id%s', $selection, null === $user ? '' : ' AND owner_id = :owner'),
+            ['id' => $id] + (null === $user ? [] : ['owner' => $user->getId()]),
         );
 
         return false === $row ? null : $this->operation($row);
@@ -90,32 +91,48 @@ final readonly class Operations
         ]));
     }
 
+    // ACMS-BAL-0023
     /** @return list<Operation> */
     private function page(Table $table, ?User $user, Period $period, ?LedgerKind $only): array
     {
         [$where, $params] = self::narrowing($table, $user, $period, $only);
-        $table->total((int) $this->connection->fetchOne(\sprintf('SELECT COUNT(*) FROM (%s %s) counted', self::union(), $where), $params));
+        $counts = array_map(
+            static fn (string $selection): string => \sprintf('(SELECT COUNT(*) FROM (%s) operations %s)', $selection, $where),
+            self::selections('' !== $table->term()),
+        );
+        $table->total((int) $this->connection->fetchOne('SELECT '.implode(' + ', $counts), $params));
+
+        $pages = array_map(
+            static fn (string $selection): string => \sprintf('(SELECT * FROM (%s) operations %s %s LIMIT %d)', $selection, $where, $table->order('ordinal DESC'), $table->offset() + $table->size),
+            self::selections(),
+        );
 
         return array_map($this->operation(...), $this->connection->fetchAllAssociative(
-            \sprintf('%s %s %s LIMIT %d OFFSET %d', self::union(), $where, $table->order('source ASC, ordinal DESC'), $table->size, $table->offset()),
+            \sprintf('%s %s LIMIT %d OFFSET %d', implode(' UNION ALL ', $pages), $table->order('source ASC, ordinal DESC'), $table->size, $table->offset()),
             $params,
         ));
     }
 
-    private static function union(): string
+    /** @return array<string, string> by the source */
+    private static function selections(bool $linked = true): array
     {
-        return 'SELECT * FROM ('
-            .'SELECT e.occurred_at AS at, \''.self::ENTRY.'\' AS source, e.id AS ordinal, e.kind, e.description, e.amount, e.currency,'
-            .' c.number AS payment, \''.self::DONE.'\' AS status, e.manual,'
-            .' a.number, s.comment AS owner_comment, s.id AS owner_id, c.method AS method, c.operation_id AS operation_id'
-            .' FROM ledger_entry e JOIN users s ON s.id = e.user_id JOIN balance_account a ON a.user_id = s.id'
-            .' LEFT JOIN payment c ON c.id = e.payment_id'
-            .' UNION ALL '
-            .'SELECT p.created_at, \''.self::ORDER.'\', p.id, \''.EntryKind::Payment->value.'\', \'\', COALESCE(t.amount, p.amount), COALESCE(t.currency, \''.Money::CURRENCY.'\'),'
-            .' p.number, p.status, FALSE, a.number, s.comment, s.id, p.method, p.operation_id'
-            .' FROM payment p JOIN balance_account a ON a.number = p.payer JOIN users s ON s.id = a.user_id LEFT JOIN top_up_sum t ON t.payment_id = p.id'
-            .' WHERE p.method <> \''.Payment::BINDING.'\' AND NOT EXISTS (SELECT 1 FROM ledger_entry l WHERE l.payment_id = p.id)'
-            .') operations';
+        $entries = ['e.occurred_at AS at', '\''.self::ENTRY.'\' AS source', 'e.id AS ordinal', 'e.kind', 'e.description', '\''.self::DONE.'\' AS status', 'e.manual', 'e.user_id AS owner_id'];
+        $orders = ['p.created_at AS at', '\''.self::ORDER.'\' AS source', 'p.id AS ordinal', '\''.EntryKind::Payment->value.'\' AS kind', '\'\' AS description', 'p.status', 'FALSE AS manual', 'a.user_id AS owner_id'];
+        $entry = ' FROM ledger_entry e';
+        $order = ' FROM payment p JOIN balance_account a ON a.number = p.payer';
+
+        if ($linked) {
+            $entries = [...$entries, 'e.amount', 'e.currency', 'a.number', 's.comment AS owner_comment', 'c.number AS payment', 'c.method', 'c.operation_id'];
+            $orders = [...$orders, 'COALESCE(t.amount, p.amount) AS amount', 'COALESCE(t.currency, \''.Money::CURRENCY.'\') AS currency', 'a.number', 's.comment AS owner_comment', 'p.number AS payment', 'p.method', 'p.operation_id'];
+            $entry .= ' LEFT JOIN users s ON s.id = e.user_id LEFT JOIN balance_account a ON a.user_id = e.user_id LEFT JOIN payment c ON c.id = e.payment_id';
+            $order .= ' LEFT JOIN users s ON s.id = a.user_id LEFT JOIN top_up_sum t ON t.payment_id = p.id';
+        }
+
+        return [
+            self::ENTRY => 'SELECT '.implode(', ', $entries).$entry,
+            self::ORDER => 'SELECT '.implode(', ', $orders).$order
+                .' WHERE p.method <> \''.Payment::BINDING.'\' AND NOT EXISTS (SELECT 1 FROM ledger_entry l WHERE l.payment_id = p.id)',
+        ];
     }
 
     /** @return array{string, array<string, mixed>} */

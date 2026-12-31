@@ -18,6 +18,7 @@ use function Symfony\Component\Clock\now;
 #[ORM\Table(name: 'ledger_entry')]
 #[ORM\Index(name: 'idx_ledger_user_time', columns: ['user_id', 'occurred_at'])]
 #[ORM\Index(name: 'idx_ledger_time', columns: ['occurred_at'])]
+#[ORM\Index(name: 'idx_ledger_kind_sum', columns: ['currency', 'kind', 'user_id', 'amount'])]
 class LedgerEntry
 {
     public const DESCRIPTION_LIMIT = 255;

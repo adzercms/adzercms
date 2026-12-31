@@ -285,17 +285,24 @@ final class BalanceWebTest extends SchemaTestCase
         self::assertSame(Status::Archived, $this->reread($this->user)->getStatus());
     }
 
+    #[Group('ACMS-BAL-0023')]
     #[Group('ACMS-UI-0009')]
     #[Group('ACMS-US-0082')]
     public function testLongListIsSplitIntoPages(): void
     {
-        foreach (range(1, Table::SIZE + 1) as $number) {
+        $this->acquire();
+        $this->topUp($this->user, '300');
+        foreach (range(1, Table::SIZE) as $number) {
             self::service(Ledger::class)->record($this->user, EntryKind::Adjustment, '1', 'Operation '.$number);
         }
         $this->admin();
+        $states = fn (string $address): array => array_unique($this->client->request('GET', $address)->filter('#rows tr[data-record]')->each(static fn (Crawler $row): string => trim($row->filter('td')->last()->text())));
 
-        self::assertCount(Table::SIZE, $this->client->request('GET', '/admin/finance')->filter('#rows tr[data-record]'));
-        self::assertCount(1, $this->client->request('GET', '/admin/finance?page=2')->filter('#rows tr[data-record]'));
+        self::assertSame([self::phrase('core.state.done')], $states('/admin/finance'));
+        self::assertCount(Table::SIZE, $this->client->getCrawler()->filter('#rows tr[data-record]'));
+        self::assertSame([self::phrase(PaymentStatus::Pending->label())], $states('/admin/finance?page=2'), 'the unpaid order, older than the entries, ends the list of both');
+        self::assertCount(1, $this->client->getCrawler()->filter('#rows tr[data-record]'));
+        self::assertSame([self::phrase(PaymentStatus::Pending->label())], $states('/admin/finance?sort=status&order=desc&status=pending'));
     }
 
     #[Group('ACMS-UI-0261')]
