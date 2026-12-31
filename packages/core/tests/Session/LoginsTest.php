@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Core\Tests\Session;
 
+use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Entity\Login;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Repository\LoginRepository;
@@ -12,6 +13,7 @@ use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Browser;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bridge\Doctrine\Middleware\Debug\DebugDataHolder;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\BrowserKit\Cookie as PlantedCookie;
@@ -231,11 +233,19 @@ final class LoginsTest extends SchemaTestCase
     }
 
     #[Group('ACMS-CORE-1288')]
-    public function testRequestThatChangesNothingLeavesTheStoredSessionAsItIs(): void
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function testRequestThatChangesNothingLeavesTheStoredSessionAsItIs(bool $impersonated): void
     {
-        $this->record('+7 900 111-22-33');
+        $this->record('+7 900 111-22-33')->setRole($impersonated ? Role::Admin : Role::User);
+        $served = $this->record('+7 900 444-55-66');
+        $this->em->flush();
         $this->signIn(self::LOGIN, self::PASSWORD);
+        if ($impersonated) {
+            $this->client->request('GET', '/fixture/account?_switch_user='.$served->getUserIdentifier());
+        }
         $this->visit($this->client);
+        self::assertSame($impersonated, $served->getUserIdentifier() === $this->client->getResponse()->getContent());
         $directory = self::getContainer()->getParameter('kernel.cache_dir');
         self::assertIsString($directory);
         $file = \sprintf('%s/sessions/%s.mocksess', $directory, $this->client->getRequest()->getSession()->getId());

@@ -53,6 +53,7 @@ use AdzerCMS\Core\Security\RecordProvider;
 use AdzerCMS\Core\Security\UserChecker;
 use AdzerCMS\Core\Security\UserProvider;
 use AdzerCMS\Core\Security\ZoneArrival;
+use AdzerCMS\Core\Session\FileSessions;
 use AdzerCMS\Core\Session\Logins;
 use AdzerCMS\Core\Setting\Brand;
 use AdzerCMS\Core\Site\Home;
@@ -192,12 +193,12 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
         $builder->setParameter(self::IMPORTMAP_FILES, $files);
         $builder->setParameter('adzercms.files_default', '%kernel.project_dir%/var/files/%kernel.environment%');
         $builder->setParameter('adzercms.files_dir', '%env(default:adzercms.files_default:FILES_DIR)%');
-        $builder->setParameter('adzercms.session_files', 'file://%adzercms.files_dir%/sessions');
+        $builder->setParameter('adzercms.session_files', FileSessions::SCHEME.'%adzercms.files_dir%/sessions');
         $builder->prependExtensionConfig('framework', [
             'trusted_hosts' => TrustedHosts::PATTERN,
             'csrf_protection' => ['stateless_token_ids' => [CsrfGuard::TOKEN_ID, CsrfGuard::LOGIN_ID]],
             'session' => [
-                'handler_id' => '%env(default:adzercms.session_files:SESSION_DSN)%',
+                'handler_id' => FileSessions::HANDLER,
                 'cookie_lifetime' => Logins::LIFETIME,
                 'gc_maxlifetime' => Logins::LIFETIME,
                 'metadata_update_threshold' => Logins::LIFETIME,

@@ -84,6 +84,12 @@ final class CabinetWebTest extends SchemaTestCase
         $this->signIn('79990000012', self::PASSWORD);
 
         self::assertResponseRedirects('/cabinet');
+
+        $threshold = self::service(Threshold::class);
+        $threshold->asked = 0;
+        $this->post('/notices/read');
+        self::assertResponseRedirects();
+        self::assertSame(0, $threshold->asked, 'a request without a login does not look for its target');
     }
 
     #[Group('ACMS-UI-0243')]

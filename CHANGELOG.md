@@ -286,6 +286,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- Requests of one session run side by side when `adzercms/core` keeps sessions in files: before, PHP locked the file for the whole request, and a click waited for the slow parts of the page before it. A request that changes nothing leaves the session as it is: before, leaving the account of a user could be undone by a part of the page that was still loading. Delete `$request->getSession()->save()` that released the lock from the controllers of your modules
 - A form sent by htmx with `data-confirm` asks its question once: before, the question came back after "Yes" while the request was already on its way, and the question of a button of such a form wasn't asked at all
 - The scale of a chart names its marks to the hundredth: before, a quarter of the ceiling of 1 stood as 0.3
 - A list without records shows no search and no filters: there is nothing to narrow. The filters stay when one of them is chosen, and in a list with a filter that has neither `on()`, `filled()` nor `by()`. A filter with an option for records the list leaves out by default goes without them, the module reads the option by `Table::value()`. A theme with `_filters.html.twig` of its own takes the fields from `table.shownFilters`

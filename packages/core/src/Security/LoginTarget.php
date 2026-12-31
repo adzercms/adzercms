@@ -25,12 +25,6 @@ final class LoginTarget extends DefaultAuthenticationSuccessHandler
         parent::__construct($httpUtils);
     }
 
-    /** @param array<string, mixed> $options */
-    public function setOptions(array $options): void
-    {
-        parent::setOptions([...$options, 'default_target_path' => $this->entries->home()]);
-    }
-
     public function onAuthenticationSuccess(Request $request, TokenInterface $token): ?Response
     {
         $response = parent::onAuthenticationSuccess($request, $token);
@@ -42,5 +36,12 @@ final class LoginTarget extends DefaultAuthenticationSuccessHandler
         return Back::local($target) === Back::local((string) $request->headers->get('HX-Current-URL'))
             ? Fragment::refresh()
             : Fragment::go($target);
+    }
+
+    protected function determineTargetUrl(Request $request): string
+    {
+        $this->options['default_target_path'] = $this->entries->home();
+
+        return parent::determineTargetUrl($request);
     }
 }

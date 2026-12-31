@@ -26,6 +26,7 @@ use AdzerCMS\Core\Module\Tree;
 use AdzerCMS\Core\Notice\Bounces;
 use AdzerCMS\Core\Schema\MigrationOrder;
 use AdzerCMS\Core\Schema\SqlMode;
+use AdzerCMS\Core\Session\FileSessions;
 use DirectoryTree\ImapEngine\MailboxInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -55,7 +56,10 @@ return static function (ContainerConfigurator $container): void {
     $services->load('AdzerCMS\\Core\\Repository\\', '../src/Repository/');
     $services->load('AdzerCMS\\Core\\Security\\', '../src/Security/');
     $services->load('AdzerCMS\\Core\\Seo\\', '../src/Seo/')->exclude('../src/Seo/Head.php');
-    $services->load('AdzerCMS\\Core\\Session\\', '../src/Session/');
+    $services->load('AdzerCMS\\Core\\Session\\', '../src/Session/')->exclude('../src/Session/FileSessions.php');
+    $services->set(FileSessions::HANDLER, SessionHandlerInterface::class)
+        ->factory([FileSessions::class, 'handler'])
+        ->args(['%env(default:adzercms.session_files:SESSION_DSN)%']);
     $services->load('AdzerCMS\\Core\\Setting\\', '../src/Setting/');
     $services->load('AdzerCMS\\Core\\Site\\', '../src/Site/')->exclude('../src/Site/{SiteMatcher,SiteUrls}.php');
     $services->load('AdzerCMS\\Core\\Text\\', '../src/Text/');

@@ -5,6 +5,7 @@ const { walk } = require('../crawl');
 const pace = process.env.ADZERCMS_PACE;
 const VISITS = 3;
 const TASK = 50;
+const PHONE_SLOWDOWN = 4;
 
 const timing = async (task) => {
     const observed = (type) => new Promise((resolve) => {
@@ -46,9 +47,15 @@ const middle = (visits, key) => Math.round(visits.map((visit) => visit[key]).sor
 
 test.skip(!pace, 'ADZERCMS_PACE names the directory of the timings');
 
-test('[ACMS-TEST-0211] pages are timed', async ({ page }, info) => {
+test('[ACMS-TEST-0211] pages are timed', async ({ page, isMobile }, info) => {
     test.setTimeout(0);
     const pages = [];
+    mkdirSync(pace, { recursive: true });
+
+    if (isMobile) {
+        const browser = await page.context().newCDPSession(page);
+        await browser.send('Emulation.setCPUThrottlingRate', { rate: PHONE_SLOWDOWN });
+    }
 
     await walk(page, [], async (_, path) => {
         const visits = [await page.evaluate(timing, TASK)];
@@ -58,11 +65,10 @@ test('[ACMS-TEST-0211] pages are timed', async ({ page }, info) => {
         }
         const { fragments, ...numbers } = visits.at(-1);
         pages.push({ path, ...Object.fromEntries(Object.keys(numbers).map((key) => [key, middle(visits, key)])), fragments });
+        writeFileSync(`${pace}/${info.project.name}.json`, `${JSON.stringify(pages, null, 1)}\n`);
 
         return false;
     });
 
-    mkdirSync(pace, { recursive: true });
-    writeFileSync(`${pace}/${info.project.name}.json`, `${JSON.stringify(pages, null, 1)}\n`);
     expect(pages.length, 'the walk times no page').toBeGreaterThan(0);
 });
