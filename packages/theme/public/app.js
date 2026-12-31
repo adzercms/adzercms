@@ -1160,7 +1160,8 @@ document.addEventListener('click', event => {
 
 const tooled = scope => [scope, ...scope.querySelectorAll(TOOLED)].filter(node => node.matches?.(TOOLED)).forEach(arm);
 
-const FITS = ['is-tight', 'is-narrow'];
+// ACMS-UI-0278
+const FITS = ['is-tight', 'is-narrow', 'is-broken'];
 
 const lists = new ResizeObserver(entries => entries.forEach(({target}) => {
     target.classList.remove(...FITS);

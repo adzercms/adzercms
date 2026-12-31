@@ -8,7 +8,7 @@
     {% embed '@Theme/_table.html.twig' %}
         {% block row %}
             <tr>
-                <td class="{{ table.aside('package') }}"><strong>{{ row.package }}</strong></td>
+                <td class="{{ table.aside('package') }}"><strong>{{ clip(row.package) }}</strong><span class="show-sm muted">{{ 'core.moment.day_time'|trans({at: row.filed}) }}</span></td>
                 <td class="{{ table.aside('action') }}">{{ row.action.label|trans }}</td>
                 <td class="{{ table.aside('filed') }}">{{ 'core.moment.day_time'|trans({at: row.filed}) }}</td>
                 <td class="{{ table.aside('finished') }}">{{ row.finished ? 'core.moment.day_time'|trans({at: row.finished}) : blank() }}</td>

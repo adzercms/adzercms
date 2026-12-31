@@ -523,13 +523,13 @@ final class ModuleWebTest extends SchemaTestCase
             $page->filter('#operations tbody tr')->each(static function (Crawler $row): array {
                 $cells = $row->filter('td')->each(static fn (Crawler $cell): string => trim($cell->text()));
 
-                return [...\array_slice($cells, 0, 2), array_last($cells)];
+                return [$row->filter('td strong')->text(), $cells[1], array_last($cells)];
             }),
         );
         self::assertSame(
             [$idle->name],
             $this->client->request('GET', self::OPERATIONS.'&operations_action='.ModuleAction::Enable->value)
-                ->filter('#operations tbody tr td:first-child')->each(static fn (Crawler $cell): string => trim($cell->text())),
+                ->filter('#operations tbody tr td:first-child strong')->each(static fn (Crawler $cell): string => trim($cell->text())),
             'the action filter narrows the operations by their field',
         );
 

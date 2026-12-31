@@ -898,8 +898,8 @@ button.tab { cursor: pointer; }
 .subnav-page > h2 { margin-top: 0; }
 .subnav-page :target { scroll-margin-top: calc(var(--chrome-height) + 4rem); outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
-table { --cell-pad: 0.25rem 0.5rem; width: 100%; border-collapse: collapse; }
-thead { --cell-pad: 0.45rem 0.5rem; }
+table { --cell-side: 0.5rem; --cell-pad: 0.25rem var(--cell-side); width: 100%; border-collapse: collapse; }
+thead { --cell-pad: 0.45rem var(--cell-side); }
 th, td { padding: var(--cell-pad); text-align: left; vertical-align: middle; }
 th { font-weight: 500; color: var(--text-muted); font-size: 12px; white-space: nowrap; }
 thead th { border-bottom: 1px solid var(--border); }
@@ -916,10 +916,15 @@ tbody tr:hover { background: var(--tint-hover); }
 .is-tight .badge { white-space: normal; hyphens: manual; }
 .show-sm, .is-narrow .hide-sm { display: none; }
 .is-narrow .show-sm { display: block; }
+.is-narrow table { --cell-side: 0.25rem; }
+.is-narrow .sortable-header:not(.sorted-asc, .sorted-desc) svg { display: none; }
+.is-broken :is(th, td) { overflow-wrap: anywhere; }
+.is-broken .badge { overflow-wrap: normal; }
 .clip { overflow-wrap: anywhere; }
 td > strong > .clip { overflow-wrap: break-word; }
 .is-tight td > strong > .clip { overflow-wrap: anywhere; }
 td:has(> .clip) { min-width: 6.5em; }
+.is-broken td { min-width: 0; }
 td:has(> :is(.limit-bar, .glyph)) { white-space: nowrap; }
 td:has(> .limit-bar) { line-height: 1.25; }
 .limit-bar { display: block; width: 100%; height: 4px; margin-top: 2px; border: 0; border-radius: 2px; overflow: hidden; appearance: none; background: var(--border-light); color: var(--primary); }
@@ -1776,7 +1781,7 @@ form[data-steps] [data-step]:not(.current) { display: none; }
     .subscribe { justify-items: stretch; }
     .subscribe .qr { justify-self: center; }
 
-    table { --cell-pad: 0.5rem 0.4rem; }
+    table { --cell-side: 0.4rem; --cell-pad: 0.5rem var(--cell-side); }
     th, td { overflow-wrap: normal; }
     th { font-size: 10px; letter-spacing: 0; white-space: normal; hyphens: auto; }
     td .badge { white-space: normal; }
