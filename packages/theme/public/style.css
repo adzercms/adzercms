@@ -525,8 +525,9 @@ label { display: block; margin-bottom: 0.9rem; font-size: 13px; font-weight: 500
 .fields.aligned > .field { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-items: start; margin-bottom: 0.9rem; }
 .fields.aligned > .field > :first-child { align-self: end; margin: 0; }
 .form-column .fields { grid-template-columns: minmax(0, 1fr); max-width: 32rem; }
-.form-column .fields > :is(label, .field), .form-column .fields > div > label { margin-bottom: 1.15rem; }
-.form-column .checks { flex-direction: column; gap: 1.15rem; }
+.form-column .fields > :is(label, .field), .form-column .fields > div > :is(label, .section) { margin-bottom: 1.15rem; }
+.form-column .checks { flex-direction: column; gap: 0; margin-bottom: 0; }
+.form-column :is(input, select, textarea):disabled { background: transparent; color: var(--text-muted); }
 .form-column .value-row { margin-bottom: 1.15rem; }
 .form-part > summary { display: flex; align-items: center; gap: 0.75rem; min-height: var(--control-height-sm); margin-bottom: 1.15rem; padding: 0 0.9rem; border-radius: calc(var(--radius) - 4px); background: var(--info-soft); font-size: 14px; font-weight: 500; }
 .form-part > summary::before { content: ""; flex: none; width: 0.45rem; height: 0.45rem; border-right: 2px solid var(--primary-text); border-bottom: 2px solid var(--primary-text); transform: rotate(-45deg); }
