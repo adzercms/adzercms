@@ -43,16 +43,31 @@ final class ShownTexts implements TranslatorInterface, TranslatorBagInterface, L
     /** @param array<array-key, mixed> $parameters */
     public function trans(string $id, array $parameters = [], ?string $domain = null, ?string $locale = null): string
     {
-        $this->edited->apply();
-        $top = array_key_last($this->shown);
-        if (null !== $top) {
-            $plain = str_replace(MessageCatalogue::INTL_DOMAIN_SUFFIX, '', $domain ?? self::DOMAIN);
-            if ($this->translator->getCatalogue($locale)->has($id, $plain)) {
-                $this->shown[$top][$plain."\0".$id] = [$plain, $id];
-            }
-        }
+        $this->show($id, $domain, $locale);
 
         return $this->translator->trans($id, $parameters, $domain, $locale);
+    }
+
+    // ACMS-UI-0283
+    public function pattern(string $id): string
+    {
+        $this->show($id, null, null);
+
+        return $this->translator->getCatalogue()->get($id, self::DOMAIN);
+    }
+
+    private function show(string $id, ?string $domain, ?string $locale): void
+    {
+        $this->edited->apply();
+        $top = array_key_last($this->shown);
+        if (null === $top) {
+            return;
+        }
+
+        $plain = str_replace(MessageCatalogue::INTL_DOMAIN_SUFFIX, '', $domain ?? self::DOMAIN);
+        if ($this->translator->getCatalogue($locale)->has($id, $plain)) {
+            $this->shown[$top][$plain."\0".$id] = [$plain, $id];
+        }
     }
 
     public function getCatalogue(?string $locale = null): MessageCatalogueInterface

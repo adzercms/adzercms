@@ -65,6 +65,7 @@ use AdzerCMS\Core\Text\Texts;
 use AdzerCMS\Core\Timing\TimedTemplates;
 use AdzerCMS\Core\Timing\Timings;
 use AdzerCMS\Core\Ui\Column;
+use AdzerCMS\Core\Ui\OwnersPass;
 use AdzerCMS\Core\Ui\PublicForm;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\Migrations\Metadata\Storage\MetadataStorage;
@@ -273,6 +274,7 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
     public function build(ContainerBuilder $container): void
     {
         $container->addCompilerPass($this);
+        $container->addCompilerPass(new OwnersPass());
     }
 
     public function process(ContainerBuilder $container): void

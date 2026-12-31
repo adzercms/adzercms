@@ -22,6 +22,7 @@ use AdzerCMS\Core\Tests\Notice\Fixture\Relay\RelayGateway;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Core\Tests\Setting\Fixture\Shop;
 use AdzerCMS\Core\Ui\Fragments;
+use AdzerCMS\Core\Ui\Owners;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Console\Command\Command;
@@ -231,7 +232,7 @@ final class SettingCommandTest extends SchemaTestCase
 
         $this->expectExceptionObject(new \LogicException('setting key shop.title is declared by two owners'));
 
-        (new Catalog([new Shop(), $twin], new Bundles([]), new Fragments([]), new Hosts(null, 'https://example.org')))->fields();
+        (new Catalog([new Shop(), $twin], new Bundles([]), new Fragments(new Owners([], [])), new Hosts(null, 'https://example.org')))->fields();
     }
 
     #[Group('ACMS-CORE-1164')]
@@ -246,6 +247,6 @@ final class SettingCommandTest extends SchemaTestCase
 
         $this->expectExceptionObject(new \LogicException('setting key shop.gallery: a photo cell of a group of rows belongs to page block types'));
 
-        (new Catalog([$gallery], new Bundles([]), new Fragments([]), new Hosts(null, 'https://example.org')))->fields();
+        (new Catalog([$gallery], new Bundles([]), new Fragments(new Owners([], [])), new Hosts(null, 'https://example.org')))->fields();
     }
 }

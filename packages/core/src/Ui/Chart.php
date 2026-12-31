@@ -6,7 +6,6 @@ namespace AdzerCMS\Core\Ui;
 
 use Symfony\Contracts\Translation\TranslatableInterface;
 
-use function Symfony\Component\Clock\now;
 use function Symfony\Component\Translation\t;
 
 /**
@@ -26,11 +25,11 @@ final readonly class Chart
     public float $ceiling;
 
     /**
-     * @param list<float>                 $levels
-     * @param list<Tick>                  $ticks
-     * @param list<TranslatableInterface> $moments
-     * @param list<float>                 $shares
-     * @param list<Drawn>                 $lines
+     * @param list<float> $levels
+     * @param list<Tick>  $ticks
+     * @param list<int>   $moments
+     * @param list<float> $shares
+     * @param list<Drawn> $lines
      */
     private function __construct(
         public ?TranslatableInterface $title,
@@ -39,6 +38,7 @@ final readonly class Chart
         public float $span,
         public array $levels,
         public array $ticks,
+        public string $moment,
         public array $moments,
         public array $shares,
         public array $lines,
@@ -61,7 +61,8 @@ final readonly class Chart
             $span,
             null === $ceiling ? self::levels(self::peak($lines)) : self::marks($ceiling / self::MARKS, self::MARKS),
             $ticks,
-            array_map(static fn (float $at): TranslatableInterface => t($moment, ['at' => now()->setTimestamp((int) $at)]), $moments),
+            $moment,
+            array_map(intval(...), $moments),
             array_map(static fn (float $at): float => ($at - $from) / $span, $moments),
             array_map(static fn (array $line, int $place): array => self::drawn($line, $line['tone'] ?? ChartTone::at($place), self::values($line['points'], $moments)), $lines, array_keys($lines)),
         );

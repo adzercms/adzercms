@@ -6,23 +6,20 @@ namespace AdzerCMS\Core\Ui;
 
 use AdzerCMS\Contracts\Ui\Tab;
 use AdzerCMS\Contracts\Ui\Tabs;
-use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\Request;
 
 final readonly class PageTabs
 {
-    /** @param iterable<Tabs> $owners */
-    public function __construct(
-        #[AutowireIterator(Tabs::class)]
-        private iterable $owners,
-    ) {
+    /** @param Owners<Tabs> $owners */
+    public function __construct(private Owners $owners)
+    {
     }
 
     /** @return array<string, array{tab: Tab, owner: Tabs}> */
     public function of(string $page, ?int $subject): array
     {
         $found = [];
-        foreach ($this->owners as $owner) {
+        foreach ($this->owners->of($page) as $owner) {
             if ($owner->page() !== $page) {
                 continue;
             }

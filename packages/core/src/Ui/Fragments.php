@@ -5,16 +5,13 @@ declare(strict_types=1);
 namespace AdzerCMS\Core\Ui;
 
 use AdzerCMS\Contracts\Ui\Fragment;
-use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Twig\Attribute\AsTwigFunction;
 
 final readonly class Fragments
 {
-    /** @param iterable<Fragment> $fragments */
-    public function __construct(
-        #[AutowireIterator(Fragment::class)]
-        private iterable $fragments,
-    ) {
+    /** @param Owners<Fragment> $owners */
+    public function __construct(private Owners $owners)
+    {
     }
 
     /** @return list<array{template: string, context: array<string, mixed>}> */
@@ -22,7 +19,7 @@ final readonly class Fragments
     public function of(string $place, ?int $subject = null): array
     {
         $parts = [];
-        foreach ($this->fragments as $fragment) {
+        foreach ($this->owners->of($place) as $fragment) {
             $part = $place === $fragment->place() ? $fragment->fragment($subject) : null;
             if (null !== $part) {
                 $parts[] = $part;
@@ -34,7 +31,7 @@ final readonly class Fragments
 
     public function declares(string $place): bool
     {
-        foreach ($this->fragments as $fragment) {
+        foreach ($this->owners->of($place) as $fragment) {
             if ($place === $fragment->place()) {
                 return true;
             }
