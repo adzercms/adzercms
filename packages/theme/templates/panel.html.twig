@@ -21,19 +21,15 @@
         <div class="nav-section {{ class }}" role="group" aria-label="{{ group.group|trans }}">
             {# ACMS-UI-0254 #}
             {% if area == 'cabinet' and is_granted('ROLE_ADMIN') %}<div class="nav-section-title" aria-hidden="true"><span>{{ group.group|trans }}</span></div>{% endif %}
-            {% for part in group.parts %}
-                <div class="nav-part">
-                    {% for entry in part %}
-                        {% set item = entry.item %}
-                        {% if item.dialog %}
-                            <button type="button" class="nav-item" data-record="{{ path(item.route) }}">{{ _self.item_content(item, entry.count) }}</button>
-                        {% else %}
-                            <a class="nav-item {{ entry.active ? 'active' }}" href="{{ path(item.route) }}"
-                               {% if entry.count is not null or item.value is not null %}id="live-menu-{{ area }}-{{ item.route }}" data-live{% endif %}>{{ _self.item_content(item, entry.count) }}</a>
-                            {% if entry.active and submenu is not empty %}<div class="nav-submenu">{{ submenu }}</div>{% endif %}
-                        {% endif %}
-                    {% endfor %}
-                </div>
+            {% for entry in group.items %}
+                {% set item = entry.item %}
+                {% if item.dialog %}
+                    <button type="button" class="nav-item" data-record="{{ path(item.route) }}">{{ _self.item_content(item, entry.count) }}</button>
+                {% else %}
+                    <a class="nav-item {{ entry.active ? 'active' }}" href="{{ path(item.route) }}"
+                       {% if entry.count is not null or item.value is not null %}id="live-menu-{{ area }}-{{ item.route }}" data-live{% endif %}>{{ _self.item_content(item, entry.count) }}</a>
+                    {% if entry.active and submenu is not empty %}<div class="nav-submenu">{{ submenu }}</div>{% endif %}
+                {% endif %}
             {% endfor %}
         </div>
     {% endfor %}
@@ -46,7 +42,7 @@
 
 {% block nav %}
     {% set submenu %}{{ block('submenu') }}{% endset %}
-    {% set size = [...(is_granted('ROLE_ADMIN') ? menu('admin') : []), ...menu('cabinet')]|reduce((sum, group) => group.parts|reduce((items, part) => items + part|length, sum), 0) %}
+    {% set size = [...(is_granted('ROLE_ADMIN') ? menu('admin') : []), ...menu('cabinet')]|reduce((sum, group) => sum + group.items|length, 0) %}
     {# ACMS-UI-0294 #}
     <div class="nav-tools" data-cookie="{{ constant('AdzerCMS\\Core\\Ui\\Menus::FOLDED') }}">
         {{ _self.tool('nav-fold', 'menu', 'theme.menu_fold'|trans) }}

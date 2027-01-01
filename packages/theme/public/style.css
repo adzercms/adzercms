@@ -17,6 +17,8 @@
     --primary-hover: light-dark(oklch(from var(--primary) calc(l - 0.07) c h), oklch(from var(--primary) calc(l + 0.06) c h));
     --info-soft: color-mix(in oklab, var(--primary) 12%, var(--surface));
     --picked: light-dark(color-mix(in oklab, var(--primary) 6%, transparent), color-mix(in oklab, var(--primary) 12%, transparent));
+    /* ACMS-UI-0298 */
+    --row-picked: light-dark(oklch(from var(--primary) 0.84 calc(c * 0.45) h), oklch(from var(--primary) 0.46 calc(c * 0.53) h));
     --focus-ring: color-mix(in oklab, var(--primary) 30%, transparent);
     --glow: color-mix(in oklab, var(--primary) 16%, transparent);
     --chat-own-border: color-mix(in oklab, var(--primary) 25%, var(--surface));
@@ -314,14 +316,14 @@ summary::-webkit-details-marker { display: none; }
 .sidebar-nav { padding: 8px 0; }
 
 /* ACMS-UI-0254 */
-.nav-part + .nav-part::before, .nav-section + .nav-section:not(:has(> .nav-section-title))::before { content: ""; display: block; height: 1px; margin: 8px 15px; background: var(--border-light); }
+.nav-section + .nav-section:not(:has(> .nav-section-title))::before { content: ""; display: block; height: 1px; margin: 8px 15px; background: var(--border-light); }
 .nav-section-title { display: flex; align-items: center; gap: 10px; margin: 8px 15px 2px 18px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-muted); }
 .nav-section-title::after { content: ""; flex: 1; height: 1px; background: var(--border-light); }
 
 .nav-tools { display: flex; align-items: center; gap: 4px; margin: 6px 12px 8px; }
 .nav-tools > button { display: none; }
 .nav-search { flex: 1; min-width: 0; margin: 0; }
-.nav-sought .nav-submenu, .nav-sought .nav-section-title, .nav-sought :is(.nav-section, .nav-part)::before { display: none; }
+.nav-sought :is(.nav-submenu, .nav-section-title), .nav-sought .nav-section + .nav-section::before { display: none; }
 
 .nav-item {
     position: relative;
@@ -910,7 +912,15 @@ tbody tr:nth-child(odd) { background: var(--tint); }
 tbody tr:hover { background: var(--tint-hover); }
 .row-inner td:first-child { padding-inline-start: 1.75rem; }
 .clickable-row { cursor: pointer; }
-.clickable-row:hover { background: var(--picked); }
+/* ACMS-UI-0298 */
+:is(.clickable-row:hover, tr:has(> .row-pick :checked)) { background: var(--row-picked); }
+:is(.clickable-row:hover, tr:has(> .row-pick :checked)) > :is(td:not(.row-actions), .row-actions > .icon-act) {
+    --text-muted: var(--text);
+    --primary-text: var(--text);
+    --success: var(--text);
+    --warning: var(--text);
+    --error: var(--text);
+}
 
 .table-responsive { overflow-x: auto; margin-bottom: 1rem; border: 1px solid var(--border-light); border-radius: var(--radius); }
 .is-tight :is(th, td, td.row-actions) { white-space: normal; hyphens: auto; }
@@ -1311,7 +1321,6 @@ td.row-actions:has(> :not(.menu, .icon-act) + :not(.menu, .icon-act)) > form { m
 :is(th, td):is(.row-handle, .row-pick) { width: 1%; padding-right: 0; }
 .row-pick > label { display: flex; margin: 0; cursor: pointer; }
 .row-pick input { margin: 0; }
-tr:has(> .row-pick :checked) { background: var(--picked); }
 td.row-handle { color: var(--text-muted); cursor: grab; touch-action: none; }
 td.row-handle:hover { color: var(--text); }
 .row-handle svg { display: block; width: 1rem; height: 1rem; }
@@ -1938,8 +1947,7 @@ form[data-steps] [data-step]:not(.current) { display: none; }
     :root.layout-top .panel-sidebar { position: static; align-self: stretch; width: auto; min-width: 0; max-height: none; margin: 0; background: none; border-bottom: 1px solid var(--border-light); }
     :root.layout-top .sidebar-nav { display: flex; flex-wrap: wrap; padding: 0 20px; }
     :root.layout-top .nav-section { display: flex; flex-wrap: wrap; }
-    :root.layout-top .nav-part { display: contents; }
-    :root.layout-top :is(.nav-section-title, .nav-tools, .nav-item > svg), :root.layout-top :is(.nav-section, .nav-part)::before { display: none; }
+    :root.layout-top :is(.nav-section-title, .nav-tools, .nav-item > svg), :root.layout-top .nav-section::before { display: none; }
     :root.layout-top .nav-item { width: auto; padding: 12px 14px; border-width: 0 0 3px; border-style: solid; border-color: transparent; }
     :root.layout-top .nav-item.active { background: none; border-bottom-color: var(--primary); }
 }

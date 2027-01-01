@@ -18,14 +18,12 @@ use function Symfony\Component\Translation\t;
 /**
  * @phpstan-type Page array{item: MenuItem, active: bool}
  * @phpstan-type Entry array{item: MenuItem, active: bool, count: ?int, tabs: list<Page>}
- * @phpstan-type Group array{group: TranslatableInterface, parts: list<list<Entry>>}
+ * @phpstan-type Group array{group: TranslatableInterface, items: list<Entry>}
  */
 final class Menus implements ResetInterface
 {
     // ACMS-UI-0294
     public const FOLDED = 'menu_folded';
-    // ACMS-UI-0254
-    private const PART = 100;
 
     /** @var array<string, list<Group>> */
     private array $built = [];
@@ -48,7 +46,7 @@ final class Menus implements ResetInterface
     /** @return list<Entry> */
     public function entries(Area $area): array
     {
-        return array_merge(...array_merge(...array_column($this->of($area->value), 'parts')));
+        return array_merge(...array_column($this->of($area->value), 'items'));
     }
 
     /** @return list<Page> */
@@ -108,7 +106,7 @@ final class Menus implements ResetInterface
         };
         $current = self::current($items, $route);
         $labels = [];
-        $parts = [];
+        $entries = [];
         foreach (self::sectioned(array_map(static fn (MenuItem $item): array => ['item' => $item, 'active' => $item === $current], $items)) as $entry) {
             $group = $entry['item']->group ?? $own;
             $index = array_search($group, $labels, false);
@@ -116,14 +114,10 @@ final class Menus implements ResetInterface
                 $index = \count($labels);
                 $labels[] = $group;
             }
-            $parts[$index][intdiv($entry['item']->weight, self::PART)][] = $entry;
+            $entries[$index][] = $entry;
         }
 
-        return array_map(
-            static fn (TranslatableInterface $group, array $parts): array => ['group' => $group, 'parts' => array_values($parts)],
-            $labels,
-            $parts,
-        );
+        return array_map(static fn (TranslatableInterface $group, array $items): array => ['group' => $group, 'items' => $items], $labels, $entries);
     }
 
     // ACMS-CORE-1378

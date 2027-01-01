@@ -6,7 +6,8 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
-- Side menu of icons in `adzercms/theme`: a button over the menu leaves a column of icons with the text of an item in its hint, the browser remembers the choice. `MenuItem` of `adzercms/contracts` takes `bar`, the mark of the bottom bar of a phone: give an `icon` to every item and `bar: true` to those of the bar. Lines stand between the groups and between the hundreds of `weight` in place of the headings, a group doesn't fold: `Menus::of()` of `adzercms/core` gives `parts` in place of `items`, `Menus::COOKIE` is gone. "Log out" is only in the menu of the avatar
+- Side menu of icons in `adzercms/theme`: a button over the menu leaves a column of icons with the text of an item in its hint, the browser remembers the choice. `MenuItem` of `adzercms/contracts` takes `bar`, the mark of the bottom bar of a phone: give an `icon` to every item and `bar: true` to those of the bar. Lines stand between the groups in place of the headings, a group doesn't fold, `Menus::COOKIE` of `adzercms/core` is gone. "Log out" is only in the menu of the avatar
+- Row under the pointer in `adzercms/theme`: a row that opens a record and a row picked by its checkbox stand on a solid fill of the accent, `--row-picked`, with everything in the row in the color of the text
 - Scrollbar of a page in `adzercms/theme`: it stands on short pages too, so the header ends at one place everywhere
 - Search of the side menu in `adzercms/theme`: a field over the items leaves those with the typed text, Enter opens the first one
 - System theme in `adzercms/core`: a person picks the light, the dark or the system theme in the menu of the header, with the system one the browser decides. `Brand::logos()` takes the place of `Brand::mark()` and `Brand::picture()`, `Theme::other()` is gone. `@Theme/_theme.html.twig` takes `theme_menu`, the id of its menu, for a page that draws it twice

@@ -55,10 +55,9 @@ final class MenusTest extends TestCase
     }
 
     #[Group('ACMS-UI-0253')]
-    #[Group('ACMS-UI-0254')]
     #[Group('ACMS-UI-0066')]
     #[Group('ACMS-CORE-1103')]
-    public function testItemsGoToTheGroupOfTheirAreaUnderTheGroupsOfServicesAndToPartsByTheHundredsOfWeight(): void
+    public function testItemsGoToTheGroupOfTheirAreaUnderTheGroupsOfServices(): void
     {
         $menu = new class implements Menu {
             public function items(Area $area): array
@@ -79,15 +78,15 @@ final class MenusTest extends TestCase
         $menus = new Menus([$menu], new RequestStack());
         $routes = static fn (array $entries): array => array_map(static fn (array $entry): string => $entry['item']->route, $entries);
         $groups = static fn (Area $area): array => array_map(
-            static fn (array $group): array => [$group['group']->trans(new IdentityTranslator()), array_map($routes, $group['parts'])],
+            static fn (array $group): array => [$group['group']->trans(new IdentityTranslator()), $routes($group['items'])],
             $menus->of($area->value),
         );
 
-        self::assertSame([['core.menu.admin', [['admin_dashboard'], ['admin_domains', 'admin_nodes'], ['admin_finance']]]], $groups(Area::Admin));
+        self::assertSame([['core.menu.admin', ['admin_dashboard', 'admin_domains', 'admin_nodes', 'admin_finance']]], $groups(Area::Admin));
         self::assertSame([
-            ['hosting', [['cabinet_sites'], ['cabinet_backups']]],
-            ['mirror', [['cabinet_mirrors']]],
-            ['core.menu.record', [['cabinet_account']]],
+            ['hosting', ['cabinet_sites', 'cabinet_backups']],
+            ['mirror', ['cabinet_mirrors']],
+            ['core.menu.record', ['cabinet_account']],
         ], $groups(Area::Cabinet));
         self::assertSame(['cabinet_account', 'cabinet_sites'], $routes($menus->bar(Area::Cabinet->value)), 'the bottom bar takes the items marked for it by the weight over the groups');
     }
