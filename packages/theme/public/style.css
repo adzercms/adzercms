@@ -940,6 +940,9 @@ td:has(> .clip) { min-width: 6.5em; }
 .path-text { display: flex; overflow: hidden; white-space: nowrap; }
 .path-head { overflow: hidden; text-overflow: ellipsis; }
 .path-text > .tip-text { overflow-wrap: anywhere; white-space: normal; }
+/* ACMS-UI-0290 */
+.path-name { display: inline-grid; min-width: 8rem; max-width: 20rem; contain: none; vertical-align: bottom; }
+.path-text > strong { display: contents; }
 
 .is-broken td { min-width: 0; }
 td:has(> :is(.limit-bar, .glyph, a > .glyph)) { white-space: nowrap; }

@@ -62,7 +62,7 @@ const tip = owner => {
 
 // ACMS-UI-0288
 const isWhole = owner => {
-    const head = owner.querySelector(':scope > .path-head');
+    const head = owner.matches('.path-text') ? owner.querySelector('.path-head') : null;
 
     return head !== null && head.scrollWidth <= head.clientWidth;
 };

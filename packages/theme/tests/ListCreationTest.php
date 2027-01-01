@@ -81,5 +81,10 @@ final class ListCreationTest extends SchemaTestCase
         $empty = $this->client->request('GET', '/fixture/list/tooled?none=1');
         $links = static fn (Crawler $list): array => $list->filter('.table-tools a')->extract(['href']);
         self::assertSame([['/fixture/list'], ['/fixture/list'], 0], [$links($page), $links($empty), $empty->filter('.table-tools button')->count()], 'an empty list keeps the links of its tools only');
+
+        $linked = $this->client->request('GET', '/fixture/list/linked');
+        self::assertSame([ListController::CREATE], $linked->filter('.table-tools button')->extract(['data-record']), 'a window of the whole list opens without a picked row');
+        self::assertSame([['/fixture/list'], 0, 1], [$links($linked), $linked->filter('[data-tools], form.table-tools, .row-pick')->count(), $linked->filter('.card-head input[type="search"]')->count()],
+            'the rows under the links alone are not picked');
     }
 }

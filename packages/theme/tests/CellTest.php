@@ -66,6 +66,16 @@ final class CellTest extends KernelTestCase
         self::assertSame($path, $drawn->filter((string) $drawn->filter('button[aria-label]')->attr('data-copy'))->text());
     }
 
+    #[Group('ACMS-UI-0290')]
+    public function testNameIsOneWholeTextWithoutACopyButton(): void
+    {
+        $twig = self::getContainer()->get(Environment::class);
+        self::assertInstanceOf(Environment::class, $twig);
+
+        $drawn = new Crawler($twig->render('@Theme/_path.html.twig', ['value' => 'backend.shop.example', 'name' => true]));
+        self::assertSame(['backend.shop.example', 'backend.shop.example', 0], [$drawn->filter('strong')->text(), $drawn->filter('.path-text > .tip-text')->text(), $drawn->filter('button')->count()]);
+    }
+
     #[Group('ACMS-UI-0272')]
     #[TestWith(['shop.example', 'shop|.example'])]
     #[TestWith(['mail@shop.example', 'mail@|shop|.example'])]

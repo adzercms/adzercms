@@ -1,12 +1,16 @@
 {% import '@Theme/_icons.html.twig' as icon %}
 {# ACMS-UI-0277 #}
+{% set acts = tools.items|filter(tool => tool.act is defined) is not empty %}
 {% if tools.items %}
-    <form class="table-tools" id="{{ table.id }}-tools" method="post" action="{{ tools.action }}">
-        {{ csrf_field() }}{{ back_field() }}
+    <{{ acts ? 'form' : 'div' }} class="table-tools"{% if acts %} id="{{ table.id }}-tools" method="post" action="{{ tools.action }}"{% endif %}>
+        {% if acts %}{{ csrf_field() }}{{ back_field() }}{% endif %}
         {% for tool in tools.items %}
             {% if tool.href is defined %}
                 {# ACMS-UI-0279 #}
                 <a class="button secondary" href="{{ tool.href }}">{{ icon.glyph(tool.icon) }}{{ tool.label|trans }}</a>
+            {% elseif tool.dialog is defined %}
+                {# ACMS-UI-0279 #}
+                <button type="button" class="secondary" data-record="{{ tool.dialog }}">{{ icon.glyph(tool.icon) }}{{ tool.label|trans }}</button>
             {% elseif tool.items is defined %}
                 {# ACMS-UI-0285 #}
                 {% embed '@Theme/_menu.html.twig' with {id: table.id ~ '-' ~ tool.act, class: 'secondary', disabled: true, name: tool.label|trans, tool: tool} only %}
@@ -19,5 +23,5 @@
                 {% include '@Theme/_tool.html.twig' with {tool: tool, class: 'secondary'} only %}
             {% endif %}
         {% endfor %}
-    </form>
+    </{{ acts ? 'form' : 'div' }}>
 {% endif %}

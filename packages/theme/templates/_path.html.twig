@@ -1,6 +1,8 @@
 {# ACMS-UI-0288 #}
 {% set end = -10 %}
-<span class="path">
-    <span class="path-text"><span class="path-head">{{ value|slice(0, end) }}</span><span>{{ value|slice(end) }}</span><span class="tip-text" id="{{ id }}" popover="manual">{{ value }}</span></span>
-    {% include '@Theme/_copy.html.twig' with {target: '#' ~ id, drawn: true} only %}
+{# ACMS-UI-0290 #}
+{% set name = name|default(false) %}
+<span class="path{{ name ? ' path-name' }}">
+    <span class="path-text">{% if name %}<strong>{% endif %}<span class="path-head">{{ value|slice(0, end) }}</span><span>{{ value|slice(end) }}</span>{% if name %}</strong>{% endif %}<span class="tip-text"{% if not name %} id="{{ id }}"{% endif %} popover="manual">{{ value }}</span></span>
+    {% if not name %}{% include '@Theme/_copy.html.twig' with {target: '#' ~ id, drawn: true} only %}{% endif %}
 </span>

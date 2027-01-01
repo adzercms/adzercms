@@ -90,6 +90,25 @@ final class ListController
         ]]]);
     }
 
+    private const LINKED = <<<'TWIG'
+        {% extends '@Theme/panel.html.twig' %}
+        {% block title %}{{ 'core.menu.record'|trans }}{% endblock %}
+        {% block page %}
+        {% embed '@Theme/_table.html.twig' %}
+            {% block row %}<tr>{% if tools %}{% include '@Theme/_row_pick.html.twig' with {id: row.id} %}{% endif %}<td>{{ row.name }}</td></tr>{% endblock %}
+        {% endembed %}
+        {% endblock %}
+        TWIG;
+
+    #[Route('/fixture/list/linked', name: 'fixture_list_linked', methods: ['GET'])]
+    public function linked(Request $request, Environment $twig): Response
+    {
+        return $this->creating($request, $twig, 'fixture_list_linked', self::LINKED, ['tools' => ['items' => [
+            ['href' => '/fixture/list', 'label' => 'core.menu.record', 'icon' => 'file'],
+            ['dialog' => self::CREATE, 'label' => 'core.menu.record', 'icon' => 'file'],
+        ]]]);
+    }
+
     public const KIND = 'core.menu.record';
     public const KINDS = [['href' => self::CREATE, 'label' => 'core.action.edit'], ['href' => self::CREATE.'/other', 'label' => 'core.action.drop']];
 
