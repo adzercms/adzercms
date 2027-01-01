@@ -54,6 +54,7 @@ test('[ACMS-US-0008][ACMS-UI-0190][ACMS-TEST-0018] the message takes the marks o
     await expect(message.area.locator('strong')).toHaveText('Bold words');
     await expect(message.mark('bold')).toHaveAttribute('aria-pressed', 'true');
     await page.keyboard.press('End');
+    await expect.poll(() => message.area.evaluate((area) => area.editor.state.selection.empty), 'the editor takes the place of the caret').toBe(true);
     await page.keyboard.press('Enter');
     await message.mark('bold').click();
     await message.mark('numbers').click();
