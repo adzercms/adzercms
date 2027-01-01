@@ -1,3 +1,2 @@
-<link rel="preload" href="{{ asset('bundles/theme/fonts/golos-text-cyrillic.woff2') }}" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{{ asset('bundles/theme/fonts/golos-text-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+{% for subset in ['cyrillic', 'latin', 'rouble'] %}<link rel="preload" href="{{ asset('bundles/theme/fonts/golos-text-' ~ subset ~ '.woff2') }}" as="font" type="font/woff2" crossorigin>{% endfor %}
 <link rel="stylesheet" href="{{ asset('bundles/theme/fonts/golos-text.css') }}">

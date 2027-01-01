@@ -59,17 +59,32 @@ final class FrameTest extends SchemaTestCase
         $page = $this->frame();
         $published = self::published();
 
-        $taken = [];
+        $taken = $drawing = [];
         foreach ($page->filter('link[rel="stylesheet"]')->each(static fn (Crawler $link): string => (string) $link->attr('href')) as $style) {
-            preg_match_all(self::FONT, (string) $published[$style]->content, $fonts);
-            foreach ($fonts[1] as $font) {
-                $taken[] = \dirname($style).'/'.$font;
+            preg_match_all('~@font-face\s*{[^}]+}~', (string) $published[$style]->content, $faces);
+            foreach ($faces[0] as $face) {
+                preg_match(self::FONT, $face, $font);
+                $taken[] = $font = \dirname($style).'/'.($font[1] ?? '');
+                foreach (array_filter(['Я', 'z', '9', '₽'], static fn (string $sign): bool => self::covers($face, $sign)) as $sign) {
+                    $drawing[$sign] = $font;
+                }
             }
         }
         $preloaded = $page->filter('link[rel="preload"][as="font"]')->each(static fn (Crawler $link): string => (string) $link->attr('href'));
 
-        self::assertNotSame([], $preloaded);
         self::assertSame([], array_diff($preloaded, $taken));
+        self::assertEqualsCanonicalizing($preloaded, array_values(array_unique($drawing)), 'the last face covering a sign draws it, a sum is drawn with the page');
+    }
+
+    private static function covers(string $face, string $sign): bool
+    {
+        preg_match('~unicode-range:\s*([^;]+);~', $face, $ranges);
+
+        return array_any(preg_split('~\s*,\s*~', $ranges[1] ?? '') ?: [], static function (string $range) use ($sign): bool {
+            $ends = array_map(hexdec(...), explode('-', substr($range, 2)));
+
+            return $ends[0] <= mb_ord($sign) && mb_ord($sign) <= array_last($ends);
+        });
     }
 
     #[Group('ACMS-UI-0068')]

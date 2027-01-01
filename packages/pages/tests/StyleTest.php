@@ -241,7 +241,7 @@ final class StyleTest extends SchemaTestCase
         $id = 'block-'.$block->getId();
         self::assertSame(BlockStyle::BASE.'#'.$id.$face.'@media (max-width:'.Screen::Phone->width().'px){#'.$id.' [data-element=title]'.$face.'}', $page->filter('head style')->last()->text(), 'the font of a block takes the place of the faces of the design in it');
         $files = array_map(static fn (string $address): string => preg_replace('~^.*/pages/fonts/([a-z-]+)-[\w-]{7}\.~', '$1.', $address) ?? '', $page->filter('head link[href*="/pages/fonts/"]')->extract(['href']));
-        self::assertSame(['playfair-display-cyrillic.woff2', 'playfair-display-latin.woff2', 'playfair-display.css'], $files);
+        self::assertSame(['playfair-display-cyrillic.woff2', 'playfair-display-latin.woff2', 'playfair-display-rouble.woff2', 'playfair-display.css'], $files);
     }
 
     #[Group('ACMS-PAGE-0046')]
@@ -254,7 +254,7 @@ final class StyleTest extends SchemaTestCase
             preg_match_all("/url\('([^']+)'\)/", $sheet, $named);
 
             self::assertSame([$font->family()], array_values(array_unique($families[1])));
-            self::assertEqualsCanonicalizing(array_map(basename(...), glob($files.'-{cyrillic,latin,latin-ext,italic-cyrillic,italic-latin,italic-latin-ext}.woff2', \GLOB_BRACE) ?: []), $named[1]);
+            self::assertEqualsCanonicalizing(array_map(basename(...), glob($files.'-{,italic-}{cyrillic,latin,latin-ext,rouble}.woff2', \GLOB_BRACE) ?: []), $named[1]);
             self::assertFileExists($files.'.txt');
         }
     }
