@@ -148,12 +148,10 @@ a:hover { text-decoration: underline; }
     height: var(--header-height);
     display: flex;
     justify-content: center;
-    color-scheme: dark;
-    color: var(--text);
-    background: var(--deep);
+    background: var(--bg);
+    border-bottom: 1px solid var(--border-light);
     z-index: 1000;
 }
-.panel-header :is(.balance-display, .menu-opener) { border-color: transparent; }
 
 .header-inner {
     display: flex;
@@ -196,18 +194,18 @@ a:hover { text-decoration: underline; }
 }
 
 .balance-display:hover { background: var(--tint); text-decoration: none; }
-.balance-label { color: var(--text-muted); font-size: 13px; }
+.balance-label, .service-label { color: var(--text-muted); font-size: 13px; }
 .balance-amount { font-weight: 600; }
 
 .menu-toggle { display: none; align-items: center; justify-content: center; margin: 0; padding: 6px; background: none; border: 0; border-radius: var(--radius); color: var(--text); cursor: pointer; }
 .menu-toggle:hover { background: none; }
 .menu-toggle svg { width: 26px; height: 26px; }
 
-.theme-switch { min-height: var(--control-height-sm); padding: 0 0.45rem; background: none; color: var(--warning); }
-.theme-switch:hover { background: var(--tint-hover); }
+.theme-switch { display: flex; margin: 0; }
+.theme-switch button { min-height: var(--control-height-sm); padding: 0 0.45rem; background: none; color: var(--warning); }
+.panel-header .theme-switch button { border: 1px solid var(--border-light); }
+.theme-switch button:hover { background: var(--tint-hover); }
 .theme-switch svg { width: 20px; height: 20px; }
-.theme-menu button { gap: 0.6rem; }
-.theme-menu svg { flex: none; width: 18px; height: 18px; color: var(--warning); }
 
 .picker { display: flex; gap: 0.5rem; }
 
@@ -287,10 +285,10 @@ summary::-webkit-details-marker { display: none; }
 }
 .card-actions > .menu-opener:hover { background: var(--bg-light); }
 
-.service-switch { white-space: nowrap; }
-.service-plan { color: var(--text-muted); }
+.service-switch { display: flex; align-items: center; white-space: nowrap; }
+.service-label { margin-right: 0.4rem; }
 
-.panel-main { display: flex; width: 100%; max-width: var(--page-width); margin: 0 auto; }
+.panel-main { display: flex; flex: 1 0 auto; width: 100%; max-width: var(--page-width); margin: 0 auto; }
 
 .panel-sidebar {
     position: sticky;
@@ -303,14 +301,10 @@ summary::-webkit-details-marker { display: none; }
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
-    background: var(--bg-gray);
 }
 @media (min-width: 901px) {
     /* ACMS-UI-0292 */
-    :root.layout-side body:not(.storefront) > .panel-layout:has(.panel-sidebar) {
-        --sidebar-start: calc(max(0px, 50% - var(--page-width) / 2) + 20px);
-        background: linear-gradient(90deg, transparent var(--sidebar-start), var(--bg-gray) 0 calc(var(--sidebar-start) + var(--sidebar-width)), transparent 0);
-    }
+    :root.layout-side .panel-sidebar + .panel-content { border-left: 1px solid var(--border-light); }
 }
 
 .sidebar-nav { padding: 8px 0; }
@@ -346,7 +340,7 @@ summary::-webkit-details-marker { display: none; }
 .nav-item-value { color: var(--text-muted); white-space: nowrap; }
 
 .nav-item.active {
-    background: var(--bg);
+    background: var(--bg-gray);
     color: var(--primary-text);
     font-weight: 500;
     border-left-color: var(--primary);
@@ -400,7 +394,7 @@ button.nav-item {
     .header-logo > span:last-child:not(.brand-mark) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .header-right { order: 2; }
     .header-inner { gap: 0.6rem; padding: 0 12px; }
-    .header-right > .menu-opener, .balance-display, .service-plan { display: none; }
+    .header-right > .menu-opener, .balance-display, .service-label { display: none; }
     .impersonate-bar { gap: 0.5rem; font-size: 12px; }
     .preview-bar { bottom: calc(var(--bottom-nav-height) + 20px); }
 
@@ -1944,7 +1938,7 @@ form[data-steps] [data-step]:not(.current) { display: none; }
     :root.layout-top { --pinned: 0px; }
     :root.layout-top .panel-header { position: static; }
     :root.layout-top .panel-main { flex-direction: column; padding-left: 0; }
-    :root.layout-top .panel-sidebar { position: static; align-self: stretch; width: auto; min-width: 0; max-height: none; margin: 0; background: none; border-bottom: 1px solid var(--border-light); }
+    :root.layout-top .panel-sidebar { position: static; align-self: stretch; width: auto; min-width: 0; max-height: none; margin: 0; border-bottom: 1px solid var(--border-light); }
     :root.layout-top .sidebar-nav { display: flex; flex-wrap: wrap; padding: 0 20px; }
     :root.layout-top .nav-section { display: flex; flex-wrap: wrap; }
     :root.layout-top :is(.nav-section-title, .nav-tools, .nav-item > svg), :root.layout-top .nav-section::before { display: none; }

@@ -39,6 +39,39 @@ test('[ACMS-UI-0087] the text on the accent is black or white by its lightness',
     await expect.poll(() => ink(save)).toBe('0,0,0');
 });
 
+test('[ACMS-UI-0292] the header and the side menu stand on the background of the page in both themes, lines part them from the content', async ({ page }, info) => {
+    await page.goto('/admin/users');
+    const header = page.locator('.panel-header');
+
+    for (const theme of ['light', 'dark']) {
+        await page.evaluate((chosen) => { document.documentElement.dataset.theme = chosen; }, theme);
+        const ground = await painted(page.locator('body'), 'backgroundColor');
+
+        expect(await painted(header, 'backgroundColor'), theme).toEqual(ground);
+        expect(await painted(header, 'borderBottomColor'), theme).not.toEqual(ground);
+        if (info.project.name !== 'phone') {
+            expect((await painted(page.locator('.panel-sidebar'), 'backgroundColor'))[3], theme).toBe(0);
+            expect(await painted(page.locator('.panel-content'), 'borderLeftColor'), theme).not.toEqual(ground);
+        }
+    }
+});
+
+test('[ACMS-UI-0038][ACMS-US-0002] one press on the sign of the header changes light and dark', async ({ page }) => {
+    await page.goto('/admin/users');
+    const root = page.locator('html');
+    const sign = page.locator('.panel-header .theme-switch button').filter({ visible: true });
+    const kept = await root.getAttribute('data-theme');
+    const next = await sign.getAttribute('value');
+
+    await expect(sign).toHaveCount(1);
+    await sign.click();
+    await expect(root).toHaveAttribute('data-theme', next);
+    await sign.click();
+    await expect(root).toHaveAttribute('data-theme', next === 'dark' ? 'light' : 'dark');
+
+    await page.evaluate((theme) => fetch('/profile/theme', { method: 'POST', body: new URLSearchParams({ theme }) }), kept);
+});
+
 test('[ACMS-UI-0298] a row under the pointer stands on an opaque fill of the accent and its text is read with any accent of both themes', async ({ page }, info) => {
     test.skip(info.project.name === 'phone', 'the pointer belongs to the wide screen');
 

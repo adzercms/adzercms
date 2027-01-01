@@ -307,13 +307,20 @@ final class CabinetWebTest extends SchemaTestCase
         self::assertSame(Theme::Light, $this->reread($user)->getTheme());
         $page = $this->client->followRedirect();
         self::assertSame(Theme::Light->value, $page->filter('html')->attr('data-theme'), 'the record of the user outweighs the cookie');
-        self::assertSame(['light', 'dark', 'system'], $page->filter('.panel-header .theme-menu button')->extract(['value']));
-        self::assertSame([Theme::Light->value], $page->filter('.theme-menu [aria-current]')->extract(['value']));
+        $offered = static fn (Crawler $page): array => $page->filter('.panel-header .theme-switch button')->extract(['value']);
+        self::assertSame([Theme::Dark->value], $offered($page), 'a press leads to the other theme');
 
-        $this->client->submit($page->filter('.theme-menu button[value="system"]')->form());
+        $this->client->submit($page->filter('.panel-header .theme-switch button')->form());
+
+        self::assertSame(Theme::Dark, $this->reread($user)->getTheme());
+        self::assertSame([Theme::Light->value], $offered($this->client->followRedirect()));
+
+        $this->client->request('POST', '/profile/theme', ['theme' => Theme::System->value, Back::FIELD => '/profile']);
 
         self::assertSame(Theme::System, $this->reread($user)->getTheme());
-        self::assertSame(Theme::System->value, $this->client->followRedirect()->filter('html')->attr('data-theme'));
+        $page = $this->client->followRedirect();
+        self::assertSame(Theme::System->value, $page->filter('html')->attr('data-theme'));
+        self::assertSame([Theme::Dark->value, Theme::Light->value], $offered($page), 'the browser shows the button of its own theme');
     }
 
     #[Group('ACMS-US-0002')]

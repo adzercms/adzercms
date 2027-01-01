@@ -1,24 +1,13 @@
 {% set switch = embedded() ? null : cabinet('theme') %}
 {% if switch %}
 {# ACMS-UI-0038 #}
-{% embed '@Theme/_menu.html.twig' with {
-    id: theme_menu|default('theme-menu'),
-    class: 'theme-switch',
-    kind: 'theme-menu',
-    name: 'theme.mode'|trans,
-    action: switch,
-    themes: brand.themes,
-    current: brand.theme.value,
-    glyphs: {light: 'sun', dark: 'moon', system: 'sun-moon'},
-} only %}
-    {% block opener %}{% include '@Theme/_glyph.html.twig' with {name: glyphs[current]} only %}{% endblock %}
-    {% block items %}
-        <form method="post" action="{{ action }}">
-            {{ back_field() }}
-            {% for value, label in themes %}
-                <button type="submit" name="theme" value="{{ value }}"{% if value == current %} aria-current="true"{% endif %}>{% include '@Theme/_glyph.html.twig' with {name: glyphs[value]} only %}{{ label|trans }}</button>
-            {% endfor %}
-        </form>
-    {% endblock %}
-{% endembed %}
+{% set current = brand.theme.value %}
+<form class="theme-switch" method="post" action="{{ switch }}">
+    {{ back_field() }}
+    {% for shown, next in {light: 'dark', dark: 'light'}|filter((next, shown) => current in [shown, 'system']) %}
+        <span{% if current == 'system' %} class="on-{{ shown }}"{% endif %}>
+            <button type="submit" name="theme" value="{{ next }}" aria-label="{{ 'theme.mode'|trans }}: {{ brand.themes[next]|trans }}">{% include '@Theme/_glyph.html.twig' with {name: {light: 'sun', dark: 'moon'}[shown]} only %}</button>
+        </span>
+    {% endfor %}
+</form>
 {% endif %}

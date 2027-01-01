@@ -842,15 +842,15 @@ final class AdminWebTest extends SchemaTestCase
         $dark = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8" fill="#000"/></svg>';
         $this->edit($brand, [], ['value' => [Brand::LOGO_DARK => $this->scratchFile('logo-dark.svg', $dark)]]);
         $drawn = 'data:image/svg+xml;base64,'.base64_encode($dark);
-        foreach (Theme::cases() as $theme) {
-            $this->configure([Brand::THEME => $theme->value]);
-            self::assertSame([$drawn], $this->client->request('GET', '/admin')->filter('.header-logo img')->extract(['src']), 'the header is dark in every theme');
-        }
+        $themed = function (string $path, string $place) use ($light, $drawn): void {
+            foreach ([[Theme::Light, [$light]], [Theme::Dark, [$drawn]], [Theme::System, [$light, $drawn]]] as [$theme, $logos]) {
+                $this->configure([Brand::THEME => $theme->value]);
+                self::assertSame($logos, $this->client->request('GET', $path)->filter($place.' img')->extract(['src']), $path.' '.$theme->value);
+            }
+        };
+        $themed('/admin', '.header-logo');
         $this->client->restart();
-        foreach ([[Theme::Light, [$light]], [Theme::Dark, [$drawn]], [Theme::System, [$light, $drawn]]] as [$theme, $logos]) {
-            $this->configure([Brand::THEME => $theme->value]);
-            self::assertSame($logos, $this->client->request('GET', '/login')->filter('.auth-logo img')->extract(['src']), $theme->value);
-        }
+        $themed('/login', '.auth-logo');
         $this->client->loginUser($this->admin);
 
         $this->edit($brand, ['drop' => [Brand::ICON => '1']]);
