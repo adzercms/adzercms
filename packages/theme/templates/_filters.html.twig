@@ -8,11 +8,15 @@
         active: table.value(filter.name) == option.value,
     })} only %}
 {% endfor %}
-{% set fields = table.shownFilters %}
-{% if fields %}
-    {% set action = path(table.route, table.base()) %}
-    <form class="table-filters" hx-get="{{ action }}" hx-target="#{{ table.id }}" hx-select="#{{ table.id }}" hx-swap="outerHTML"
+{% set apart = apart|default(false) %}
+{% set fields = table.shownFilters|filter(filter => not (apart and filter.search)) %}
+{% if fields or apart %}
+    {% set action = path(table.route, apart ? table.sticky : table.base()) %}
+    <form class="table-filters"{% if apart %} id="{{ table.id }}-filters"{{ fields ? '' : ' hidden' }}{% endif %} hx-get="{{ action }}" hx-target="#{{ table.id }}" hx-select="#{{ table.id }}" hx-swap="outerHTML"
           hx-push-url="true" hx-sync="closest form:replace" hx-trigger="submit">
+        {% for name, value in apart ? table.ordering : [] %}
+            <input type="hidden" name="{{ name }}" value="{{ value }}">
+        {% endfor %}
         {% for filter in table.filters|filter(filter => filter.tabs and table.value(filter.name)) %}
             <input type="hidden" name="{{ table.field(filter) }}" value="{{ table.value(filter.name) }}">
         {% endfor %}

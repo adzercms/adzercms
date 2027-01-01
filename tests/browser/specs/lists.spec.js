@@ -28,7 +28,7 @@ const variants = ({ today, search }) => {
     const sorts = [...document.querySelectorAll('th.sortable-header a[href^="/"]')]
         .map((link) => link.getAttribute('href'))
         .flatMap((href) => [href, flipped(href)]);
-    const filters = [...document.querySelectorAll('form.table-filters [name][hx-get^="/"]')]
+    const filters = [...document.querySelectorAll(':is(form.table-filters [name], .card-search)[hx-get^="/"]')]
         .flatMap((field) => values(field).map((value) => {
             const url = new URL(field.getAttribute('hx-get'), location.origin);
             url.searchParams.set(field.name, value);

@@ -1244,12 +1244,12 @@ label.switch:hover input:enabled:checked + .switch-slider { background: var(--pr
 .table-filters > .check { margin: 0; }
 .table-filters > :is(.fields, .setup-more) { flex: 1 1 100%; }
 .table-filters .field-rows > input, .table-filters .fields select { width: 100%; }
-.table-head, .table-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-.table-head { gap: 0.5rem 1.5rem; margin-bottom: 1rem; }
+.table-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
 .table-head > .table-filters { flex: 0 1 20rem; margin: 0 0 0 auto; }
-.table-tools { margin: 0; }
+.table-tools { display: contents; }
 .table-tools svg { width: 1.15rem; height: 1.15rem; }
 .table-tools .tool { min-width: var(--control-height); padding: 0; }
+.card-search { width: 20rem; max-width: 100%; margin: 0; }
 
 .amounts {
     display: grid;
@@ -1796,6 +1796,8 @@ form[data-steps] [data-step]:not(.current) { display: none; }
     td.row-actions, .row-actions :is(button, .button):not(.menu *) { white-space: normal; }
     .row-actions :is(button, .button):not(.icon-act, .menu *) { padding-inline: 0.4rem; }
     .table-head > .table-filters { flex-basis: 100%; }
+    .card-actions:has(> .card-search) { flex: 1 1 100%; }
+    .card-search { flex: 1 1 12rem; width: auto; }
     .hide-sm { display: none; }
     .show-sm { display: block; }
 

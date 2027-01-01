@@ -1,0 +1,7 @@
+{# ACMS-UI-0284 #}
+{% for filter in table.filters|filter(filter => filter.search) %}
+    <input type="search" class="card-search" id="{{ table.id }}-{{ filter.name }}" name="{{ table.field(filter) }}" value="{{ table.value(filter.name) }}"
+           placeholder="{{ filter.label|trans }}" form="{{ table.id }}-filters" hx-get="{{ path(table.route, table.sticky) }}"
+           hx-trigger="input changed delay:300ms" hx-include="#{{ table.id }}-filters" hx-target="#{{ table.id }}" hx-select="#{{ table.id }}"
+           hx-swap="outerHTML" hx-push-url="true" hx-sync="this:replace">
+{% endfor %}

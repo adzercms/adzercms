@@ -1144,6 +1144,10 @@ const arm = list => {
         const isSole = tool.dataset.many === undefined;
         tool.disabled = !rows.some(row => rowAct(row, tool.dataset.tool)) || (isSole && rows.length > 1);
     });
+    // ACMS-UI-0285
+    list.querySelectorAll('.table-tools .menu').forEach(menu => {
+        list.querySelector(`[popovertarget="${menu.id}"]`).disabled = !menu.querySelector('[data-tool]:enabled');
+    });
 };
 
 document.addEventListener('change', event => {

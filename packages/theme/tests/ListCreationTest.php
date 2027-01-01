@@ -20,7 +20,7 @@ final class ListCreationTest extends SchemaTestCase
     /** @return iterable<string, array{string, string, string, list<string>, int}> */
     public static function sets(): iterable
     {
-        foreach (['section' => ['headed', '.section-head'], 'page' => ['paged', '.card-head'], 'page with tools' => ['tooled', '.card-head']] as $place => [$list, $title]) {
+        foreach (['section' => ['headed', '.section-head'], 'page' => ['paged', '.card-head'], 'page with tools' => ['tooled', '.table-head']] as $place => [$list, $title]) {
             yield $place.' records' => [$list, $title, '', [], 0];
             yield $place.' empty set' => [$list, $title, '?none=1', ['theme.empty'], 1];
             yield $place.' refused source' => [$list, $title, '?refused=1', [ListController::REFUSAL], 0];
@@ -31,7 +31,7 @@ final class ListCreationTest extends SchemaTestCase
     #[Group('ACMS-FLOW-0001')]
     #[Group('ACMS-UI-0263')]
     #[DataProvider('sets')]
-    public function testCreationStaysInTheTitleAndUnderTheEmptySet(string $list, string $title, string $query, array $texts, int $repeated): void
+    public function testCreationStaysInItsPlaceAndUnderTheEmptySet(string $list, string $title, string $query, array $texts, int $repeated): void
     {
         $this->client->loginUser($this->record('+7 900 000-00-03'));
         $page = $this->client->request('GET', '/fixture/list/'.$list.$query);
@@ -43,13 +43,24 @@ final class ListCreationTest extends SchemaTestCase
 
     #[Group('ACMS-UI-0277')]
     #[Group('ACMS-UI-0279')]
+    #[Group('ACMS-UI-0284')]
+    #[Group('ACMS-UI-0285')]
     public function testToolsOfAListActOnThePickedRows(): void
     {
         $this->client->loginUser($this->record('+7 900 000-00-03'));
         $page = $this->client->request('GET', '/fixture/list/tooled');
 
-        self::assertSame([['edit', 'button', null], ['remove', 'submit', 'remove']],
-            $page->filter('form.table-tools button[disabled]')->each(static fn (Crawler $tool): array => [$tool->attr('data-tool'), $tool->attr('type'), $tool->attr('value')]),
+        $search = $page->filter('.card-head input[type="search"]');
+        $filters = $page->filter('#rows form.table-filters[hidden]');
+        self::assertSame([$filters->attr('id'), '#'.$filters->attr('id'), '/fixture/list/tooled', '#rows'], array_map($search->attr(...), ['form', 'hx-include', 'hx-get', 'hx-target']));
+        self::assertSame([['sort', 'name'], ['order', 'asc']], $filters->filter('input')->extract(['name', 'value']), 'the search out of the list takes the order from its form');
+        self::assertCount(1, $page->filter('input[type="search"]'));
+
+        $menu = $page->filter('form.table-tools nav.menu');
+        self::assertSame(['open'], $menu->filter('[data-tool]')->extract(['data-tool']));
+        self::assertCount(1, $page->filter(\sprintf('form.table-tools button[popovertarget="%s"][disabled]', $menu->attr('id'))), 'a group waits for its tools');
+        self::assertSame([['edit', 'button', null], ['remove', 'submit', 'remove'], ['open', 'button', null]],
+            $page->filter('form.table-tools button[data-tool][disabled]')->each(static fn (Crawler $tool): array => [$tool->attr('data-tool'), $tool->attr('type'), $tool->attr('value')]),
             'the tools wait for a picked row, a tool of many rows is sent with their ids');
         self::assertSame(array_map(static fn (array $row): array => ['ids[]', (string) $row['id'], $page->filter('form.table-tools')->attr('id')], ListController::ROWS),
             $page->filter('tbody [data-pick]')->extract(['name', 'value', 'form']));

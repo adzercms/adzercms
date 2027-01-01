@@ -1,7 +1,10 @@
 {% import '@Theme/_icons.html.twig' as icon %}
 {% set headed = heading|default(null) is not null %}
 {% set tools = tools|default(null) %}
-{% set buttons = headed or tabbed|default(false) ? table.creation|merge(actions|default([])) : [] %}
+{% set inner = headed or tabbed|default(false) %}
+{% set buttons = inner ? (tools ? [] : table.creation)|merge(actions|default([])) : [] %}
+{# ACMS-UI-0284 #}
+{% set apart = tools and not inner %}
 <div id="{{ table.id }}" {% if headed %}class="section" {% endif %}{% if live|default(false) %}data-live {% endif %}{% if tools %}data-tools {% endif %}hx-target="#{{ table.id }}" hx-swap="outerHTML">
     {% if headed or buttons %}
         <div class="section-head">
@@ -15,9 +18,9 @@
     {% block above %}{% endblock %}
 
     {% set items = tools ? tools.items|filter(tool => rows is not empty or tool.href is defined) : [] %}
-    {% if items or (tools and table.shownFilters) %}
+    {% if items or tools and (table.creation or inner and table.shownFilters) %}
         <div class="table-head">
-            {% if items %}{% include '@Theme/_tools.html.twig' with {table: table, tools: tools|merge({items: items})} only %}{% endif %}
+            {% include '@Theme/_tools.html.twig' with {table: table, tools: tools|merge({items: items})} only %}
             {% include '@Theme/_filters.html.twig' %}
         </div>
     {% else %}

@@ -219,11 +219,13 @@ final class Table
     /** @return array<string, mixed> */
     public function base(): array
     {
-        if ('' === $this->key || !array_any($this->columns, $this->sortable(...))) {
-            return $this->sticky;
-        }
+        return $this->sticky + $this->ordering();
+    }
 
-        return $this->sticky + [
+    /** @return array<string, string> */
+    public function ordering(): array
+    {
+        return '' === $this->key || !array_any($this->columns, $this->sortable(...)) ? [] : [
             self::param($this->id, 'sort') => $this->key,
             self::param($this->id, 'order') => $this->ascending ? 'asc' : 'desc',
         ];

@@ -52,9 +52,10 @@
     <header class="card-head">
         <h1>{% if nav_section %}{{ nav_section.item.label|trans }}{% else %}{% block heading %}{{ block('title') }}{% endblock %}{% endif %}</h1>
         <div class="card-actions">
-            {%- block actions %}{% include '@Theme/_actions.html.twig' with {actions: table.creation|default([])|merge(actions|default([]))} only %}{% endblock -%}
+            {%- block actions %}{% include '@Theme/_actions.html.twig' with {actions: (tools|default(null) ? [] : table.creation|default([]))|merge(actions|default([]))} only %}{% endblock -%}
             {%- set settings = is_granted('ROLE_ADMIN') ? section_settings() : null %}
             {%- if settings %}<a class="button secondary" href="{{ settings }}">{{ 'theme.settings'|trans }}</a>{% endif -%}
+            {%- if table is defined and tools|default(null) %}{% include '@Theme/_search.html.twig' with {table: table} only %}{% endif -%}
         </div>
     </header>
     {% if nav_section %}

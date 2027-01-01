@@ -1,18 +1,30 @@
 {% import '@Theme/_icons.html.twig' as icon %}
 {# ACMS-UI-0277 #}
-<form class="table-tools" id="{{ table.id }}-tools" method="post" action="{{ tools.action }}">
-    {{ csrf_field() }}{{ back_field() }}
-    {% for tool in tools.items %}
-        {% if tool.href is defined %}
-            {# ACMS-UI-0279 #}
-            <a class="button secondary" href="{{ tool.href }}">{{ icon.glyph(tool.icon) }}{{ tool.label|trans }}</a>
-        {% else %}
-            {% set many = tool.many|default(false) %}
-            {% set named = tool.named|default(false) %}
-            <button type="{{ many ? 'submit' : 'button' }}" class="secondary{{ named ? '' : ' tool' }}" data-tool="{{ tool.act }}"
-                {%- if many %} data-many name="op" value="{{ tool.act }}"{% endif %}
-                {%- if tool.confirm|default(null) %} data-confirm="{{ tool.confirm|trans }}"{% endif %}
-                {%- if not named %} aria-label="{{ tool.label|trans }}" title="{{ tool.label|trans }}"{% endif %} disabled>{{ icon.glyph(tool.icon) }}{% if named %}{{ tool.label|trans }}{% endif %}</button>
-        {% endif %}
-    {% endfor %}
-</form>
+{% if table.creation|length > 1 %}
+    {% embed '@Theme/_menu.html.twig' with {id: table.id ~ '-new', class: 'button', groups: [table.creation], name: tools.creation|trans} only %}
+        {% block opener %}+ {{ name }} ▾{% endblock %}
+    {% endembed %}
+{% else %}
+    {% include '@Theme/_actions.html.twig' with {actions: table.creation} only %}
+{% endif %}
+{% if tools.items %}
+    <form class="table-tools" id="{{ table.id }}-tools" method="post" action="{{ tools.action }}">
+        {{ csrf_field() }}{{ back_field() }}
+        {% for tool in tools.items %}
+            {% if tool.href is defined %}
+                {# ACMS-UI-0279 #}
+                <a class="button secondary" href="{{ tool.href }}">{{ icon.glyph(tool.icon) }}{{ tool.label|trans }}</a>
+            {% elseif tool.items is defined %}
+                {# ACMS-UI-0285 #}
+                {% embed '@Theme/_menu.html.twig' with {id: table.id ~ '-' ~ tool.act, class: 'secondary', disabled: true, name: tool.label|trans, tool: tool} only %}
+                    {% block opener %}{% import '@Theme/_icons.html.twig' as icon %}{{ icon.glyph(tool.icon) }}{{ name }} ▾{% endblock %}
+                    {% block items %}
+                        <div class="menu-group">{% for item in tool.items %}{% include '@Theme/_tool.html.twig' with {tool: item, class: ''} only %}{% endfor %}</div>
+                    {% endblock %}
+                {% endembed %}
+            {% else %}
+                {% include '@Theme/_tool.html.twig' with {tool: tool, class: 'secondary'} only %}
+            {% endif %}
+        {% endfor %}
+    </form>
+{% endif %}

@@ -1,6 +1,6 @@
 {% import '@Theme/_icons.html.twig' as icon %}
 {% set titled = label|default(null) is not null %}
-<button type="button" class="{{ class|default(titled ? 'menu-opener' : 'icon-act') }}" popovertarget="{{ id }}"{% if not titled %} aria-label="{{ name|default('core.action.more'|trans) }}"{% endif %}>{% block opener %}{{ titled ? label|trans : icon.more() }}{% endblock %}</button>
+<button type="button" class="{{ class|default(titled ? 'menu-opener' : 'icon-act') }}" popovertarget="{{ id }}"{% if not titled %} aria-label="{{ name|default('core.action.more'|trans) }}"{% endif %}{% if disabled|default(false) %} disabled{% endif %}>{% block opener %}{{ titled ? label|trans : icon.more() }}{% endblock %}</button>
 <nav class="menu{{ kind|default('') ? ' ' ~ kind }}" id="{{ id }}" popover>
     {%- block items -%}
         {% for group in groups|default([])|filter(group => group) %}
