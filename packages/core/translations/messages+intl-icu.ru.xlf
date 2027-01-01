@@ -565,6 +565,354 @@
         <target>Перевод — до {limit} знаков</target>
       </segment>
     </unit>
+    <unit id="core.icon.activity">
+      <segment>
+        <source>core.icon.activity</source>
+        <target>Пульс</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.at">
+      <segment>
+        <source>core.icon.at</source>
+        <target>Знак @</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.bank">
+      <segment>
+        <source>core.icon.bank</source>
+        <target>Банк</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.banknote">
+      <segment>
+        <source>core.icon.banknote</source>
+        <target>Купюра</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.bell">
+      <segment>
+        <source>core.icon.bell</source>
+        <target>Колокольчик</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.blocks">
+      <segment>
+        <source>core.icon.blocks</source>
+        <target>Блоки</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.book">
+      <segment>
+        <source>core.icon.book</source>
+        <target>Книга</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.building">
+      <segment>
+        <source>core.icon.building</source>
+        <target>Здание</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.calculator">
+      <segment>
+        <source>core.icon.calculator</source>
+        <target>Калькулятор</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.calendar">
+      <segment>
+        <source>core.icon.calendar</source>
+        <target>Календарь</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.call">
+      <segment>
+        <source>core.icon.call</source>
+        <target>Телефон</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.card">
+      <segment>
+        <source>core.icon.card</source>
+        <target>Карта</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.cart">
+      <segment>
+        <source>core.icon.cart</source>
+        <target>Корзина</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.chat">
+      <segment>
+        <source>core.icon.chat</source>
+        <target>Сообщение</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.clock">
+      <segment>
+        <source>core.icon.clock</source>
+        <target>Часы</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.database">
+      <segment>
+        <source>core.icon.database</source>
+        <target>База данных</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.desktop">
+      <segment>
+        <source>core.icon.desktop</source>
+        <target>Монитор</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.dns">
+      <segment>
+        <source>core.icon.dns</source>
+        <target>DNS</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.export">
+      <segment>
+        <source>core.icon.export</source>
+        <target>Скачивание</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.folder">
+      <segment>
+        <source>core.icon.folder</source>
+        <target>Папка</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.ftp">
+      <segment>
+        <source>core.icon.ftp</source>
+        <target>FTP</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.gauge">
+      <segment>
+        <source>core.icon.gauge</source>
+        <target>Спидометр</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.gift">
+      <segment>
+        <source>core.icon.gift</source>
+        <target>Подарок</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.globe">
+      <segment>
+        <source>core.icon.globe</source>
+        <target>Глобус</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.heart">
+      <segment>
+        <source>core.icon.heart</source>
+        <target>Сердце</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.home">
+      <segment>
+        <source>core.icon.home</source>
+        <target>Каталог</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.invoice">
+      <segment>
+        <source>core.icon.invoice</source>
+        <target>Счёт</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.ip">
+      <segment>
+        <source>core.icon.ip</source>
+        <target>IP-адрес</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.layers">
+      <segment>
+        <source>core.icon.layers</source>
+        <target>Слои</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.lead">
+      <segment>
+        <source>core.icon.lead</source>
+        <target>Анкета</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.library">
+      <segment>
+        <source>core.icon.library</source>
+        <target>Книжная полка</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.lock">
+      <segment>
+        <source>core.icon.lock</source>
+        <target>Замок</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.mail">
+      <segment>
+        <source>core.icon.mail</source>
+        <target>Письмо</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.megaphone">
+      <segment>
+        <source>core.icon.megaphone</source>
+        <target>Рупор</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.network">
+      <segment>
+        <source>core.icon.network</source>
+        <target>Сеть</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.newspaper">
+      <segment>
+        <source>core.icon.newspaper</source>
+        <target>Газета</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.notebook">
+      <segment>
+        <source>core.icon.notebook</source>
+        <target>Блокнот</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.package">
+      <segment>
+        <source>core.icon.package</source>
+        <target>Коробка</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.picture">
+      <segment>
+        <source>core.icon.picture</source>
+        <target>Фото</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.pin">
+      <segment>
+        <source>core.icon.pin</source>
+        <target>Адрес</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.puzzle">
+      <segment>
+        <source>core.icon.puzzle</source>
+        <target>Пазл</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.question">
+      <segment>
+        <source>core.icon.question</source>
+        <target>Вопрос</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.restore">
+      <segment>
+        <source>core.icon.restore</source>
+        <target>Часы со стрелкой</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.router">
+      <segment>
+        <source>core.icon.router</source>
+        <target>Роутер</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.scroll">
+      <segment>
+        <source>core.icon.scroll</source>
+        <target>Свиток</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.send">
+      <segment>
+        <source>core.icon.send</source>
+        <target>Бумажный самолётик</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.server">
+      <segment>
+        <source>core.icon.server</source>
+        <target>Сервер</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.settings">
+      <segment>
+        <source>core.icon.settings</source>
+        <target>Шестерёнка</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.shapes">
+      <segment>
+        <source>core.icon.shapes</source>
+        <target>Фигуры</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.shield">
+      <segment>
+        <source>core.icon.shield</source>
+        <target>Щит</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.star">
+      <segment>
+        <source>core.icon.star</source>
+        <target>Звезда</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.start">
+      <segment>
+        <source>core.icon.start</source>
+        <target>Пуск</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.tag">
+      <segment>
+        <source>core.icon.tag</source>
+        <target>Ценник</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.template">
+      <segment>
+        <source>core.icon.template</source>
+        <target>Макет</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.terminal">
+      <segment>
+        <source>core.icon.terminal</source>
+        <target>Терминал</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.user">
+      <segment>
+        <source>core.icon.user</source>
+        <target>Человек</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.user-plus">
+      <segment>
+        <source>core.icon.user-plus</source>
+        <target>Человек с плюсом</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.users">
+      <segment>
+        <source>core.icon.users</source>
+        <target>Люди</target>
+      </segment>
+    </unit>
     <unit id="core.image.size">
       <segment>
         <source>core.image.size</source>
@@ -1901,6 +2249,12 @@
       <segment>
         <source>core.setting.page.mail</source>
         <target>Почта и уведомления</target>
+      </segment>
+    </unit>
+    <unit id="core.setting.page.menu">
+      <segment>
+        <source>core.setting.page.menu</source>
+        <target>Меню</target>
       </segment>
     </unit>
     <unit id="core.setting.privacy_url">

@@ -1,0 +1,9 @@
+{% embed '@Theme/_table.html.twig' %}
+    {% block row %}
+        {% import '@Theme/_icons.html.twig' as icon %}
+        <tr class="clickable-row" data-record="{{ path('admin_setting_menu_item', {area: row.area, route: row.item.route}) }}">
+            <td class="{{ table.aside('name') }}"><span class="glyph">{{ icon.glyph(row.item.icon) }}</span> <strong>{{ clip(row.item.label) }}</strong></td>
+            <td class="{{ table.aside('group') }}">{{ clip(row.group) }}</td>
+        </tr>
+    {% endblock %}
+{% endembed %}

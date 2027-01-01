@@ -83,6 +83,35 @@ test('[ACMS-UI-0294][ACMS-US-0003] the side menu folds into a column of signs wi
     expect(await width()).toBe(wide);
 });
 
+test('[ACMS-UI-0295][ACMS-UI-0307][ACMS-US-0004] an item of the menu page opens its dialog, the icon picked from the drawn list goes to the menu', async ({ page }, info) => {
+    const path = '/admin/settings/menu';
+    await page.goto(path, { waitUntil: 'networkidle' });
+    const shoot = (name) => process.env.ADZERCMS_SHOTS && page.screenshot({ path: `${process.env.ADZERCMS_SHOTS}/${new URL(page.url()).hostname}-${info.project.name}-${name}.png` });
+    await shoot('menu-items');
+    const sign = () => page.locator('.sidebar-nav .nav-item[href="/admin/journal"] svg').evaluate((node) => node.innerHTML);
+    const own = await sign();
+    const dialog = page.locator('#record');
+    const icon = dialog.locator('select[name="icon"]');
+    const pick = async (value) => {
+        await page.locator('tr[data-record$="/menu/admin/admin_journal"] td').first().click();
+        await expect(icon.locator('selectedcontent svg')).toBeVisible();
+        await shoot('menu-item');
+        await icon.click();
+        const option = icon.locator(`option[value="${value}"]`);
+        await expect(option.locator('svg')).toBeVisible();
+        await shoot('menu-icons');
+        await option.click();
+        await expect(icon).toHaveValue(value);
+        await Promise.all([page.waitForResponse((response) => new URL(response.url()).pathname === path), dialog.locator('button[type="submit"]').click()]);
+        await expect(dialog).toBeHidden();
+    };
+
+    await pick('star');
+    await expect.poll(sign).not.toBe(own);
+    await pick('');
+    await expect.poll(sign).toBe(own);
+});
+
 test('[ACMS-UI-0040][ACMS-UI-0257][ACMS-US-0003] the menu of a row opens whole at its button, a click beside it only closes it', async ({ page }, info) => {
     await page.goto('/admin/users', { waitUntil: 'networkidle' });
     const list = page.url();

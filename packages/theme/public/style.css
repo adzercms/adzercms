@@ -705,6 +705,7 @@ select:not([multiple]):open::picker-icon { rotate: 180deg; }
 select[data-submit] { width: auto; margin-top: 0; }
 
 select:not([multiple])::picker(select) {
+    appearance: base-select;
     max-height: 18rem;
     padding: 0.25rem;
     background: var(--surface);
@@ -732,6 +733,11 @@ select:not([multiple]) option {
 select:not([multiple]) option::checkmark { display: none; }
 select:not([multiple]) option:hover, select:not([multiple]) option:focus { background: var(--info-soft); }
 select:not([multiple]) option:checked { color: var(--primary-text); font-weight: 500; }
+
+/* ACMS-UI-0307 */
+select > button { all: unset; display: contents; }
+select selectedcontent { display: flex; align-items: center; gap: 0.5rem; }
+select :is(option, selectedcontent) svg { flex: none; align-self: center; width: 18px; height: 18px; }
 
 .hint { display: block; margin: 0.25rem 0 0.75rem; font-size: 13px; font-weight: 400; color: var(--text-muted); }
 .field-refusal { display: block; margin-top: 0.25rem; font-size: 13px; font-weight: 400; color: var(--error-strong); }

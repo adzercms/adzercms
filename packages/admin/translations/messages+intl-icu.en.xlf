@@ -73,6 +73,18 @@
         <target>Users</target>
       </segment>
     </unit>
+    <unit id="admin.menu_items.group">
+      <segment>
+        <source>admin.menu_items.group</source>
+        <target>Group</target>
+      </segment>
+    </unit>
+    <unit id="admin.menu_items.name">
+      <segment>
+        <source>admin.menu_items.name</source>
+        <target>Name</target>
+      </segment>
+    </unit>
     <unit id="admin.modules.buy">
       <segment>
         <source>admin.modules.buy</source>

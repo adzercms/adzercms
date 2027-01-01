@@ -13,6 +13,7 @@ enum Page: string implements Titled
 {
     case General = 'general';
     case Brand = 'brand';
+    case Menu = 'menu';
     case Mail = 'mail';
     case Extensions = 'extensions';
 

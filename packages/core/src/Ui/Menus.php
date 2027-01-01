@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Core\Ui;
 
+use AdzerCMS\Contracts\Setting\Field;
+use AdzerCMS\Contracts\Setting\Type;
 use AdzerCMS\Contracts\Ui\Area;
 use AdzerCMS\Contracts\Ui\Menu;
+use AdzerCMS\Contracts\Ui\MenuCatalog;
+use AdzerCMS\Contracts\Ui\MenuIcon;
 use AdzerCMS\Contracts\Ui\MenuItem;
+use AdzerCMS\Core\Setting\Settings;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\Service\ResetInterface;
@@ -24,15 +29,22 @@ final class Menus implements ResetInterface
 {
     // ACMS-UI-0294
     public const FOLDED = 'menu_folded';
+    private const ICON = 'menu.';
 
     /** @var array<string, list<Group>> */
     private array $built = [];
 
-    /** @param iterable<Menu> $menus */
+    /**
+     * @param iterable<Menu>        $menus
+     * @param iterable<MenuCatalog> $catalogs
+     */
     public function __construct(
         #[AutowireIterator(Menu::class)]
         private readonly iterable $menus,
+        #[AutowireIterator(MenuCatalog::class)]
+        private readonly iterable $catalogs,
         private readonly RequestStack $requests,
+        private readonly Settings $settings,
     ) {
     }
 
@@ -88,14 +100,57 @@ final class Menus implements ResetInterface
         $this->built = [];
     }
 
+    // ACMS-UI-0295
+    /** @return list<Group> */
+    public function whole(Area $area): array
+    {
+        $items = [];
+        foreach ([$this->offered($area), ...array_map(static fn (MenuCatalog $catalog): array => $catalog->catalog($area), [...$this->catalogs])] as $part) {
+            foreach ($part as $item) {
+                $items[$item->route] ??= $item;
+            }
+        }
+
+        return self::grouped($area, array_values($items), '');
+    }
+
+    // ACMS-UI-0308
+    public static function icon(MenuItem $item): Field
+    {
+        return new Field(self::ICON.$item->route, $item->label, Type::Choice, choices: Labels::of(MenuIcon::cases()));
+    }
+
+    public function drawn(MenuItem $item): MenuItem
+    {
+        $icon = MenuIcon::tryFrom($this->settings->get(self::ICON.$item->route));
+
+        return null === $icon ? $item : $item->drawn($icon);
+    }
+
     /** @return list<Group> */
     private function build(Area $area): array
     {
-        $route = (string) ($this->requests->getMainRequest()?->attributes->get('_route') ?? '');
+        return self::grouped($area, array_map($this->drawn(...), $this->offered($area)), (string) ($this->requests->getMainRequest()?->attributes->get('_route') ?? ''));
+    }
+
+    /** @return list<MenuItem> */
+    private function offered(Area $area): array
+    {
         $items = [];
         foreach ($this->menus as $menu) {
             $items = [...$items, ...$menu->items($area)];
         }
+
+        return $items;
+    }
+
+    /**
+     * @param list<MenuItem> $items
+     *
+     * @return list<Group>
+     */
+    private static function grouped(Area $area, array $items, string $route): array
+    {
         // ACMS-UI-0253
         $order = static fn (MenuItem $item): array => [null === $item->group, $item->weight];
         usort($items, static fn (MenuItem $left, MenuItem $right): int => $order($left) <=> $order($right));

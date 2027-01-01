@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Pages;
 
 use AdzerCMS\Contracts\Refusal;
+use AdzerCMS\Contracts\Ui\MenuIcon;
 use AdzerCMS\Contracts\Ui\SiteLink;
 use AdzerCMS\Core\Http\RouteKey;
 use AdzerCMS\Core\Site\Zones;

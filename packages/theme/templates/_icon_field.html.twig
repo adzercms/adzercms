@@ -1,0 +1,11 @@
+{# ACMS-UI-0307 #}
+{% import '@Theme/_icons.html.twig' as icons %}
+{% import '@Theme/_refusal.html.twig' as refusal %}
+<label{% if when is defined %} data-when="{{ when }}"{% endif %}>{{ 'theme.icon'|trans }}
+    <select name="icon">
+        <button type="button"><selectedcontent></selectedcontent></button>
+        <option value="">{% if own ?? '' %}{{ icons.glyph(own) }}{% endif %}{{ 'theme.icon_default'|trans }}</option>
+        {% for case in enum('AdzerCMS\\Contracts\\Ui\\MenuIcon').cases %}<option value="{{ case.value }}" {{ case.value == value ? 'selected' }}>{{ icons.glyph(case.value) }}{{ case.label|trans }}</option>{% endfor %}
+    </select>
+    {{ refusal.of(refusals ?? {}, 'icon') }}
+</label>

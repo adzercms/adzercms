@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Pages\Entity;
 
+use AdzerCMS\Contracts\Ui\MenuIcon;
 use AdzerCMS\Core\Http\RouteKey;
 use AdzerCMS\Core\Ui\Placed;
-use AdzerCMS\Pages\MenuIcon;
 use AdzerCMS\Pages\Repository\MenuEntryRepository;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -19,6 +19,7 @@ class MenuEntry implements Placed
     use Zoned;
 
     public const ADDRESS = 2048;
+    private const ICON = 20;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -41,7 +42,7 @@ class MenuEntry implements Placed
     #[ORM\Column(length: self::ADDRESS, nullable: true)]
     private ?string $address = null;
 
-    #[ORM\Column(length: MenuIcon::LENGTH, nullable: true, enumType: MenuIcon::class)]
+    #[ORM\Column(length: self::ICON, nullable: true, enumType: MenuIcon::class)]
     private ?MenuIcon $icon = null;
 
     private function __construct(?string $zone)

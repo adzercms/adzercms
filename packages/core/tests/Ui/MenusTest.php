@@ -7,18 +7,21 @@ namespace AdzerCMS\Core\Tests\Ui;
 use AdzerCMS\Contracts\Ui\AdminSection;
 use AdzerCMS\Contracts\Ui\Area;
 use AdzerCMS\Contracts\Ui\Menu;
+use AdzerCMS\Contracts\Ui\MenuCatalog;
+use AdzerCMS\Contracts\Ui\MenuIcon;
 use AdzerCMS\Contracts\Ui\MenuItem;
+use AdzerCMS\Core\Setting\Settings;
+use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Core\Ui\Menus;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Translation\IdentityTranslator;
 
 use function Symfony\Component\Translation\t;
 
-final class MenusTest extends TestCase
+final class MenusTest extends SchemaTestCase
 {
     /** @return iterable<string, array{string, list<string>}> */
     public static function routes(): iterable
@@ -46,7 +49,7 @@ final class MenusTest extends TestCase
         $requests = new RequestStack();
         $requests->push(new Request(attributes: ['_route' => $route]));
 
-        $items = (new Menus([$menu], $requests))->entries(Area::Admin);
+        $items = self::menus($menu, $requests)->entries(Area::Admin);
 
         self::assertSame($active, array_values(array_map(
             static fn (array $entry): string => $entry['item']->route,
@@ -75,7 +78,7 @@ final class MenusTest extends TestCase
                 ];
             }
         };
-        $menus = new Menus([$menu], new RequestStack());
+        $menus = self::menus($menu, new RequestStack());
         $routes = static fn (array $entries): array => array_map(static fn (array $entry): string => $entry['item']->route, $entries);
         $groups = static fn (Area $area): array => array_map(
             static fn (array $group): array => [$group['group']->trans(new IdentityTranslator()), $routes($group['items'])],
@@ -123,7 +126,7 @@ final class MenusTest extends TestCase
         };
         $requests = new RequestStack();
         $requests->push(new Request(attributes: ['_route' => $route, '_route_params' => $parameters]));
-        $menus = new Menus([$menu], $requests);
+        $menus = self::menus($menu, $requests);
         $routes = static fn (array $entries): array => array_map(static fn (array $entry): string => $entry['item']->route, $entries);
 
         self::assertSame([['admin_nodes', 3], ['admin_bans', null]], array_map(
@@ -132,5 +135,35 @@ final class MenusTest extends TestCase
         ));
         self::assertSame($active, $routes(array_values(array_filter($menus->pages(Area::Admin), static fn (array $page): bool => $page['active']))));
         self::assertSame($tabs, $routes($menus->section()['tabs'] ?? []));
+    }
+
+    #[Group('ACMS-UI-0308')]
+    #[Group('ACMS-CORE-1406')]
+    public function testChosenIconIsDrawnInTheMenuAndTheWholeListHoldsTheItemsTheReaderDoesNotSee(): void
+    {
+        $menu = new class implements Menu, MenuCatalog {
+            public function items(Area $area): array
+            {
+                return Area::Cabinet === $area ? [new MenuItem('cabinet_sites', t('sites'), 100, icon: 'globe', bar: true)] : [];
+            }
+
+            public function catalog(Area $area): array
+            {
+                return Area::Cabinet === $area ? [new MenuItem('cabinet_dbs', t('dbs'), 50, icon: 'database'), ...$this->items($area)] : [];
+            }
+        };
+        $icon = Menus::icon($menu->items(Area::Cabinet)[0]);
+        self::service(Settings::class)->save($icon, MenuIcon::Star->value);
+        $menus = self::menus($menu, new RequestStack(), $menu);
+        $icons = static fn (array $entries): array => array_map(static fn (array $entry): array => [$entry['item']->route, $entry['item']->icon], $entries);
+
+        self::assertSame([['cabinet_sites', 'star']], $icons($menus->entries(Area::Cabinet)));
+        self::assertSame([['cabinet_sites', 'star']], $icons($menus->bar(Area::Cabinet->value)));
+        self::assertSame([['cabinet_dbs', 'database'], ['cabinet_sites', 'globe']], $icons($menus->whole(Area::Cabinet)[0]['items']));
+    }
+
+    private static function menus(Menu $menu, RequestStack $requests, MenuCatalog ...$catalogs): Menus
+    {
+        return new Menus([$menu], $catalogs, $requests, self::service(Settings::class));
     }
 }

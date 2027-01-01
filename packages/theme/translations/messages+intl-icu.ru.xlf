@@ -169,6 +169,18 @@
         <target>Картинка {number}</target>
       </segment>
     </unit>
+    <unit id="theme.icon">
+      <segment>
+        <source>theme.icon</source>
+        <target>Значок</target>
+      </segment>
+    </unit>
+    <unit id="theme.icon_default">
+      <segment>
+        <source>theme.icon_default</source>
+        <target>По умолчанию</target>
+      </segment>
+    </unit>
     <unit id="theme.impersonate_exit">
       <segment>
         <source>theme.impersonate_exit</source>

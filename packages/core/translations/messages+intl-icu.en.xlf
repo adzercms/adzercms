@@ -565,6 +565,354 @@
         <target>Keep the translation within {limit} characters</target>
       </segment>
     </unit>
+    <unit id="core.icon.activity">
+      <segment>
+        <source>core.icon.activity</source>
+        <target>Pulse</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.at">
+      <segment>
+        <source>core.icon.at</source>
+        <target>At sign</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.bank">
+      <segment>
+        <source>core.icon.bank</source>
+        <target>Bank</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.banknote">
+      <segment>
+        <source>core.icon.banknote</source>
+        <target>Banknote</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.bell">
+      <segment>
+        <source>core.icon.bell</source>
+        <target>Bell</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.blocks">
+      <segment>
+        <source>core.icon.blocks</source>
+        <target>Blocks</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.book">
+      <segment>
+        <source>core.icon.book</source>
+        <target>Book</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.building">
+      <segment>
+        <source>core.icon.building</source>
+        <target>Building</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.calculator">
+      <segment>
+        <source>core.icon.calculator</source>
+        <target>Calculator</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.calendar">
+      <segment>
+        <source>core.icon.calendar</source>
+        <target>Calendar</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.call">
+      <segment>
+        <source>core.icon.call</source>
+        <target>Phone</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.card">
+      <segment>
+        <source>core.icon.card</source>
+        <target>Card</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.cart">
+      <segment>
+        <source>core.icon.cart</source>
+        <target>Cart</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.chat">
+      <segment>
+        <source>core.icon.chat</source>
+        <target>Message</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.clock">
+      <segment>
+        <source>core.icon.clock</source>
+        <target>Clock</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.database">
+      <segment>
+        <source>core.icon.database</source>
+        <target>Database</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.desktop">
+      <segment>
+        <source>core.icon.desktop</source>
+        <target>Monitor</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.dns">
+      <segment>
+        <source>core.icon.dns</source>
+        <target>DNS</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.export">
+      <segment>
+        <source>core.icon.export</source>
+        <target>Download</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.folder">
+      <segment>
+        <source>core.icon.folder</source>
+        <target>Folder</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.ftp">
+      <segment>
+        <source>core.icon.ftp</source>
+        <target>FTP</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.gauge">
+      <segment>
+        <source>core.icon.gauge</source>
+        <target>Gauge</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.gift">
+      <segment>
+        <source>core.icon.gift</source>
+        <target>Gift</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.globe">
+      <segment>
+        <source>core.icon.globe</source>
+        <target>Globe</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.heart">
+      <segment>
+        <source>core.icon.heart</source>
+        <target>Heart</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.home">
+      <segment>
+        <source>core.icon.home</source>
+        <target>Catalog</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.invoice">
+      <segment>
+        <source>core.icon.invoice</source>
+        <target>Invoice</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.ip">
+      <segment>
+        <source>core.icon.ip</source>
+        <target>IP address</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.layers">
+      <segment>
+        <source>core.icon.layers</source>
+        <target>Layers</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.lead">
+      <segment>
+        <source>core.icon.lead</source>
+        <target>Form</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.library">
+      <segment>
+        <source>core.icon.library</source>
+        <target>Bookshelf</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.lock">
+      <segment>
+        <source>core.icon.lock</source>
+        <target>Lock</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.mail">
+      <segment>
+        <source>core.icon.mail</source>
+        <target>Letter</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.megaphone">
+      <segment>
+        <source>core.icon.megaphone</source>
+        <target>Megaphone</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.network">
+      <segment>
+        <source>core.icon.network</source>
+        <target>Network</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.newspaper">
+      <segment>
+        <source>core.icon.newspaper</source>
+        <target>Newspaper</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.notebook">
+      <segment>
+        <source>core.icon.notebook</source>
+        <target>Notebook</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.package">
+      <segment>
+        <source>core.icon.package</source>
+        <target>Box</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.picture">
+      <segment>
+        <source>core.icon.picture</source>
+        <target>Photo</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.pin">
+      <segment>
+        <source>core.icon.pin</source>
+        <target>Address</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.puzzle">
+      <segment>
+        <source>core.icon.puzzle</source>
+        <target>Puzzle</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.question">
+      <segment>
+        <source>core.icon.question</source>
+        <target>Question</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.restore">
+      <segment>
+        <source>core.icon.restore</source>
+        <target>Clock with an arrow</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.router">
+      <segment>
+        <source>core.icon.router</source>
+        <target>Router</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.scroll">
+      <segment>
+        <source>core.icon.scroll</source>
+        <target>Scroll</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.send">
+      <segment>
+        <source>core.icon.send</source>
+        <target>Paper plane</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.server">
+      <segment>
+        <source>core.icon.server</source>
+        <target>Server</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.settings">
+      <segment>
+        <source>core.icon.settings</source>
+        <target>Gear</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.shapes">
+      <segment>
+        <source>core.icon.shapes</source>
+        <target>Shapes</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.shield">
+      <segment>
+        <source>core.icon.shield</source>
+        <target>Shield</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.star">
+      <segment>
+        <source>core.icon.star</source>
+        <target>Star</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.start">
+      <segment>
+        <source>core.icon.start</source>
+        <target>Play</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.tag">
+      <segment>
+        <source>core.icon.tag</source>
+        <target>Price tag</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.template">
+      <segment>
+        <source>core.icon.template</source>
+        <target>Layout</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.terminal">
+      <segment>
+        <source>core.icon.terminal</source>
+        <target>Terminal</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.user">
+      <segment>
+        <source>core.icon.user</source>
+        <target>Person</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.user-plus">
+      <segment>
+        <source>core.icon.user-plus</source>
+        <target>Person with a plus</target>
+      </segment>
+    </unit>
+    <unit id="core.icon.users">
+      <segment>
+        <source>core.icon.users</source>
+        <target>People</target>
+      </segment>
+    </unit>
     <unit id="core.image.size">
       <segment>
         <source>core.image.size</source>
@@ -1901,6 +2249,12 @@
       <segment>
         <source>core.setting.page.mail</source>
         <target>Mail and notices</target>
+      </segment>
+    </unit>
+    <unit id="core.setting.page.menu">
+      <segment>
+        <source>core.setting.page.menu</source>
+        <target>Menu</target>
       </segment>
     </unit>
     <unit id="core.setting.privacy_url">

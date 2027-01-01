@@ -73,6 +73,18 @@
         <target>Пользователи</target>
       </segment>
     </unit>
+    <unit id="admin.menu_items.group">
+      <segment>
+        <source>admin.menu_items.group</source>
+        <target>Группа</target>
+      </segment>
+    </unit>
+    <unit id="admin.menu_items.name">
+      <segment>
+        <source>admin.menu_items.name</source>
+        <target>Название</target>
+      </segment>
+    </unit>
     <unit id="admin.modules.buy">
       <segment>
         <source>admin.modules.buy</source>

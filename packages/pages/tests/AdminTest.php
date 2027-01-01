@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AdzerCMS\Pages\Tests;
 
+use AdzerCMS\Contracts\Ui\MenuIcon;
 use AdzerCMS\Core\Photo\Photos;
 use AdzerCMS\Core\Seo\Indexing;
 use AdzerCMS\Core\Site\Home;
@@ -17,7 +18,6 @@ use AdzerCMS\Pages\Entity\MenuEntry;
 use AdzerCMS\Pages\Entity\Page;
 use AdzerCMS\Pages\Entity\PageBlock;
 use AdzerCMS\Pages\MenuForm;
-use AdzerCMS\Pages\MenuIcon;
 use AdzerCMS\Pages\Pictures;
 use AdzerCMS\Pages\Repository\MenuEntryRepository;
 use AdzerCMS\Pages\Repository\PageBlockRepository;

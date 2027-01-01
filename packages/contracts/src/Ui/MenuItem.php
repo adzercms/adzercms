@@ -29,4 +29,9 @@ final readonly class MenuItem
         public bool $bar = false,
     ) {
     }
+
+    public function drawn(MenuIcon $icon): self
+    {
+        return new self(...[...get_object_vars($this), 'icon' => $icon->value]);
+    }
 }

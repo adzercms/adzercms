@@ -5,17 +5,21 @@ declare(strict_types=1);
 namespace AdzerCMS\Core\Tests\Ui;
 
 use AdzerCMS\Contracts\Ui\PageEditor;
+use AdzerCMS\Core\Setting\Settings;
 use AdzerCMS\Core\Site\Hosts;
+use AdzerCMS\Core\Tests\Container;
 use AdzerCMS\Core\Ui\Menus;
 use AdzerCMS\Core\Ui\SitePanel;
 use PHPUnit\Framework\Attributes\Group;
-use PHPUnit\Framework\TestCase;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
-final class SitePanelTest extends TestCase
+final class SitePanelTest extends KernelTestCase
 {
+    use Container;
+
     #[Group('ACMS-UI-0233')]
     public function testErrorPageHasNoRecordToEdit(): void
     {
@@ -28,7 +32,7 @@ final class SitePanelTest extends TestCase
         $administrator = self::createStub(AuthorizationCheckerInterface::class);
         $administrator->method('isGranted')->willReturn(true);
         $requests = new RequestStack();
-        $panel = new SitePanel([$editor], new Menus([], $requests), $requests, $administrator);
+        $panel = new SitePanel([$editor], new Menus([], [], $requests, self::service(Settings::class)), $requests, $administrator);
 
         $requests->push(new Request(attributes: [Hosts::ROLE => Hosts::SITE, '_route' => 'product', '_route_params' => ['id' => '7']]));
         self::assertSame('/admin/product/7', $panel->shown()['edit'] ?? null);

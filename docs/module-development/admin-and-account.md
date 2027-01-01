@@ -396,6 +396,8 @@ If the page shows something personal, such as orders or files, take the customer
 - `value`: a text at the end of the item, such as the balance of the customer
 - `parameters` and `fragment`: parameters of the route and an anchor on the page. They work only in the menu of the public site
 
+The administrator gives an item another icon and another name in "Settings", "Menu". If your module returns some items only to some people, such as the owners of a service, this page doesn't show them to an administrator without the service. Implement [`AdzerCMS\Contracts\Ui\MenuCatalog`](../../packages/contracts/src/Ui/MenuCatalog.php) too and return all the items from `catalog()`: only this page calls it, the menu of a person holds the items of `items()`.
+
 The menu of the public site takes the same `MenuItem`, but from a class with the `SiteSections` interface, such as `HoursLink` from the first module. It shows the icon and the number too, and doesn't use `group`, `section`, `dialog`, `value` and `bar`. With `parameters` and `fragment` a module gives several links to different parts of one page.
 
 ## Add a tab to a page of the site

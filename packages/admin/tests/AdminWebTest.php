@@ -8,7 +8,6 @@ use AdzerCMS\Admin\Tests\Fixture\Branches;
 use AdzerCMS\Contracts\Account\Newcomer;
 use AdzerCMS\Contracts\Captcha\Key;
 use AdzerCMS\Contracts\Refusal;
-use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Page;
 use AdzerCMS\Contracts\Ui\Scheme;
 use AdzerCMS\Core\Account\Avatars;
@@ -658,11 +657,10 @@ final class AdminWebTest extends SchemaTestCase
         $general = $this->client->request('GET', '/admin/settings');
         self::assertSame(self::phrase(Page::General->label()), trim($general->filter('.subnav-item.active')->text()), 'the settings open on the general page');
         $menu = self::subnav($general);
-        $named = array_map(static fn (Field $field): ?Page => $field->page, self::service(Catalog::class)->fields());
         self::assertSame(
-            [self::phrase('admin.settings.system'), [[null, array_map(static fn (Page $page): string => self::phrase($page->label()), array_values(array_filter(Page::cases(), static fn (Page $page): bool => \in_array($page, $named, true))))]]],
+            [self::phrase('admin.settings.system'), [[null, array_map(static fn (Page $page): string => self::phrase($page->label()), Page::cases())]]],
             $menu[0],
-            'the system pages with fields go first in their order',
+            'the system pages go first in their order, with fields or with a block of their owner alone',
         );
         $collator = new \Collator(self::service(Language::class)->instance());
         foreach (\array_slice($menu, 1) as [, $subgroups]) {

@@ -28,6 +28,7 @@ use AdzerCMS\Contracts\Ui\ContentSource;
 use AdzerCMS\Contracts\Ui\Fragment;
 use AdzerCMS\Contracts\Ui\Landing;
 use AdzerCMS\Contracts\Ui\Menu;
+use AdzerCMS\Contracts\Ui\MenuCatalog;
 use AdzerCMS\Contracts\Ui\PageEditor;
 use AdzerCMS\Contracts\Ui\Palette;
 use AdzerCMS\Contracts\Ui\RecordMenu;
@@ -265,7 +266,7 @@ final class CoreBundle extends AbstractBundle implements CompilerPassInterface
         $builder->register(self::MIGRATION_MARKS, \Closure::class)
             ->setFactory([MigrationMarks::class, 'factory'])
             ->setArguments(['%'.self::MIGRATION_RECEIVERS.'%']);
-        foreach ([Owner::class, Rule::class, Guided::class, Identifier::class, UserPlaces::class, UserCreation::class, Traffic::class, Switchable::class, ModuleManagement::class, ContentSource::class, Fragment::class, Landing::class, Menu::class, SiteSections::class, SiteMenu::class, PageEditor::class, Tabs::class, Columns::class, RecordMenu::class, Palette::class, BotListener::class, Advertiser::class, LoginListener::class, ProfileSender::class, ProfileReceiver::class, Channel::class, Pages::class, PageTexts::class, ValueSection::class] as $contract) {
+        foreach ([Owner::class, Rule::class, Guided::class, Identifier::class, UserPlaces::class, UserCreation::class, Traffic::class, Switchable::class, ModuleManagement::class, ContentSource::class, Fragment::class, Landing::class, Menu::class, MenuCatalog::class, SiteSections::class, SiteMenu::class, PageEditor::class, Tabs::class, Columns::class, RecordMenu::class, Palette::class, BotListener::class, Advertiser::class, LoginListener::class, ProfileSender::class, ProfileReceiver::class, Channel::class, Pages::class, PageTexts::class, ValueSection::class] as $contract) {
             $builder->registerForAutoconfiguration($contract)->addTag($contract);
         }
         Schedule::declare($builder);

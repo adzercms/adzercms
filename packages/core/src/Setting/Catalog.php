@@ -81,7 +81,8 @@ final readonly class Catalog
         return array_values(array_map(static fn (Field $field): Field => $field->at($zone), array_filter($fields, static fn (Field $field): bool => $field->zoned)));
     }
 
-    /** @return array<string, non-empty-list<Field>> */
+    // ACMS-CORE-1049
+    /** @return array<string, list<Field>> */
     public function system(): array
     {
         $pages = array_fill_keys(array_column(Page::cases(), 'value'), []);
@@ -91,7 +92,7 @@ final readonly class Catalog
             }
         }
 
-        return array_filter($pages);
+        return array_filter($pages, fn (array $fields, string $page): bool => [] !== $fields || $this->fragments->declares(Fragment::ADMIN_SETTINGS.$page), \ARRAY_FILTER_USE_BOTH);
     }
 
     /** @return array<string, list<Field>> */

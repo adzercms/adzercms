@@ -1,0 +1,18 @@
+{% import '@Theme/_refusal.html.twig' as refusal %}
+{% include '@Theme/_modal_header.html.twig' with {title: item.label|trans} only %}
+
+<div class="modal-body">
+    <form hx-post="{{ path('admin_setting_menu_item', {area: area, route: item.route}) }}" hx-target="#record">
+        {{ csrf_field() }}{{ back_field() }}{{ opened_field(opened) }}{% for name in names %}{{ opened_field(name.text.opened) }}{% endfor %}
+        <div class="fields">
+            {% include '@Theme/_icon_field.html.twig' with {value: icon, own: item.icon, refusals: refusals} only %}
+            {% for locale, name in names %}
+                <label>{{ 'admin.menu_items.name'|trans }}, {{ name.language|trans }}
+                    <input type="text" name="name[{{ locale }}]" lang="{{ locale }}" value="{{ entered[locale] ?? name.text.stored ?? name.text.source }}" placeholder="{{ name.text.source }}">
+                    {{ refusal.of(refusals, 'name.' ~ locale) }}
+                </label>
+            {% endfor %}
+        </div>
+        <button type="submit">{{ 'core.action.save'|trans }}</button>
+    </form>
+</div>
