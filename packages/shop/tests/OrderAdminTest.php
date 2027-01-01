@@ -462,6 +462,6 @@ final class OrderAdminTest extends ShopTestCase
     /** @return list<string> */
     private static function names(Crawler $listing): array
     {
-        return self::firstCells($listing, '.clip');
+        return self::firstCells($listing, '.line');
     }
 }

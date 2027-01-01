@@ -60,17 +60,29 @@ const tip = owner => {
     }
 };
 
-// ACMS-UI-0288
+// ACMS-UI-0288 ACMS-UI-0306
 const isWhole = owner => {
-    const head = owner.matches('.path-text') ? owner.querySelector('.path-head') : null;
+    const text = owner.matches('.path-text, .line') ? owner.querySelector('.path-head, .line-text') : null;
 
-    return head !== null && head.scrollWidth <= head.clientWidth;
+    return text !== null && text.scrollWidth <= text.clientWidth;
+};
+
+// ACMS-UI-0306
+const tell = line => {
+    if (line && !line.querySelector(TIP) && !isWhole(line)) {
+        const text = document.createElement('span');
+        text.className = 'tip-text';
+        text.popover = 'manual';
+        text.textContent = line.textContent;
+        line.append(text);
+    }
 };
 
 // ACMS-UI-0294
 const inPlace = owner => getComputedStyle(owner.querySelector(TIP)).position === 'static';
 
 const tipOf = target => {
+    tell(target.closest?.('.line'));
     const owner = target.closest?.(`:has(> ${TIP})`) ?? null;
 
     return owner && !isWhole(owner) && !inPlace(owner) ? owner : null;

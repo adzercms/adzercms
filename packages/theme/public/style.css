@@ -954,13 +954,18 @@ tbody tr:hover { background: var(--tint-hover); }
 .clip { overflow-wrap: anywhere; }
 td > strong > .clip { overflow-wrap: break-word; }
 .is-tight td > strong > .clip { overflow-wrap: anywhere; }
-td:has(> .clip) { min-width: 6.5em; }
+td:has(> :is(.clip, .line)) { min-width: 6.5em; }
+
+/* ACMS-UI-0306 */
+.line { display: grid; grid-template-columns: minmax(0, max-content); }
+td .line { max-width: 12rem; }
+.line-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ACMS-UI-0288 */
 .path { display: grid; grid-template-columns: minmax(0, max-content) auto; align-items: center; min-width: 12rem; contain: inline-size; }
 .path-text { display: flex; overflow: hidden; white-space: nowrap; }
 .path-head { overflow: hidden; text-overflow: ellipsis; }
-.path-text > .tip-text { overflow-wrap: anywhere; white-space: normal; }
+:is(.path-text, .line) > .tip-text { overflow-wrap: anywhere; white-space: normal; }
 /* ACMS-UI-0290 */
 .path-name { display: inline-grid; min-width: 8rem; max-width: 20rem; contain: none; vertical-align: bottom; }
 .path-text > strong { display: contents; }

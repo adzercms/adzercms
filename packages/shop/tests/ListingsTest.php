@@ -239,7 +239,7 @@ final class ListingsTest extends ShopTestCase
         self::assertSame(Command::SUCCESS, self::command('adzercms:opotopo')->execute([]));
 
         $row = $this->client->request('GET', '/admin/settings/modules/opotopo')->filter('#refused tbody tr');
-        self::assertSame(['Shirt, M', $medium, $reason], $row->filter('.clip')->each(static fn (Crawler $cell): string => $cell->text()));
+        self::assertSame(['Shirt, M', $medium, $reason], $row->filter('.clip, .line')->each(static fn (Crawler $cell): string => $cell->text()));
         self::assertSame('/admin/shop/products/'.$shirt->getId(), $row->attr('data-href'));
         self::assertArrayHasKey($small, $this->ads);
     }

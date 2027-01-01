@@ -19,7 +19,6 @@ final class ThemeExtension extends AbstractExtension
     private const BLANK = '—';
     private const FLAG_ON = '<span class="flag-on">✓</span>';
     private const FLAG_OFF = '<span class="flag-off">✗</span>';
-    private const CAPTION = 24;
     private const LINK = '~https?://[^\s<>"\'«»]+~iu';
     private const LINK_TAIL = '~[.,;:!?)\]}]+$~u';
     private const TIGHT = 0.9;
@@ -41,6 +40,7 @@ final class ThemeExtension extends AbstractExtension
             new TwigFunction('flag', static fn (bool $on): string => $on ? self::FLAG_ON : self::FLAG_OFF, ['is_safe' => ['html']]),
             new TwigFunction('clip', $this->clip(...), ['is_safe' => ['html']]),
             new TwigFunction('caption', $this->caption(...), ['is_safe' => ['html']]),
+            new TwigFunction('line', $this->line(...), ['is_safe' => ['html']]),
             new TwigFunction('cell', $this->cell(...), ['is_safe' => ['html'], 'needs_environment' => true]),
             new TwigFunction('moment', $this->moment(...), ['is_safe' => ['html']]),
             new TwigFunction('hint', $this->hint(...), ['is_safe' => ['html']]),
@@ -61,9 +61,21 @@ final class ThemeExtension extends AbstractExtension
 
     public function caption(string|TranslatableInterface|null $value): string
     {
+        $line = $this->line($value, 'muted');
+
+        return self::BLANK === $line ? '' : $line;
+    }
+
+    // ACMS-UI-0306
+    public function line(string|TranslatableInterface|null $value, string $extra = ''): string
+    {
         $text = $value instanceof TranslatableInterface ? $value->trans($this->translator) : (string) $value;
 
-        return '' === trim($text) ? '' : '<br>'.$this->clip($text, self::CAPTION, 'muted');
+        return '' === trim($text) ? self::BLANK : sprintf(
+            '<span class="%s"><span class="line-text">%s</span></span>',
+            rtrim('line '.$extra),
+            htmlspecialchars($text, \ENT_QUOTES),
+        );
     }
 
     /** @param string|list<string|TranslatableInterface>|\DateTimeInterface|TranslatableInterface|Cell|null $value */

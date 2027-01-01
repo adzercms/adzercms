@@ -66,6 +66,20 @@ final class CellTest extends KernelTestCase
         self::assertSame($path, $drawn->filter((string) $drawn->filter('button[aria-label]')->attr('data-copy'))->text());
     }
 
+    #[Group('ACMS-UI-0019')]
+    #[Group('ACMS-UI-0306')]
+    public function testNoteOfARecordIsOneWholeLineAndAnEmptyOneTakesNoPlace(): void
+    {
+        $twig = self::getContainer()->get(Environment::class);
+        self::assertInstanceOf(Environment::class, $twig);
+        $drawn = static fn (string $value): string => $twig->createTemplate('{{ caption(value) }}|{{ line(value) }}')->render(['value' => $value]);
+
+        $note = 'Router of <the> far house on the hill';
+        $text = '<span class="line-text">'.htmlspecialchars($note).'</span>';
+        self::assertSame('<span class="line muted">'.$text.'</span>|<span class="line">'.$text.'</span>', $drawn($note));
+        self::assertSame('|—', $drawn(' '));
+    }
+
     #[Group('ACMS-UI-0290')]
     public function testNameIsOneWholeTextWithoutACopyButton(): void
     {

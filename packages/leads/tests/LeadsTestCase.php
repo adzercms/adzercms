@@ -47,6 +47,6 @@ abstract class LeadsTestCase extends SchemaTestCase
     /** @return list<string> */
     protected static function names(Crawler $listing): array
     {
-        return self::firstCells($listing, '.clip');
+        return self::firstCells($listing, '.line');
     }
 }

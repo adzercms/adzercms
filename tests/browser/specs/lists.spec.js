@@ -91,6 +91,26 @@ test('[ACMS-UI-0242][ACMS-CORE-1241][ACMS-FLOW-0001] the way back to a sorted li
     await expect(frame, 'the library asks for the page it has not kept').toBeAttached();
 });
 
+test('[ACMS-UI-0306][ACMS-UI-0019] the note of a record takes one line and is told whole only when cut', async ({ page, isMobile }) => {
+    await page.goto('/admin/users');
+    const note = (text) => `<span class="line muted"><span class="line-text">${text}</span></span>`;
+    await page.locator('.panel-content').evaluate((content, [long, short]) => {
+        content.insertAdjacentHTML('afterbegin', `<table id="noted"><tbody><tr><td><strong>d000077</strong>${long}</td><td><strong>d000078</strong>${short}</td></tr></tbody></table>`);
+    }, [note('the router of the far house on the hill, its second floor'), note('home')]);
+
+    const [long, short] = await page.locator('#noted .line').all();
+    expect((await long.boundingBox()).height, 'a long note takes the height of a short one').toBe((await short.boundingBox()).height);
+    await expect(page.locator('#noted .tip-text')).toHaveCount(0);
+
+    if (!isMobile) {
+        await short.hover();
+        await expect(short.locator('.tip-text')).toHaveCount(0);
+        await long.hover();
+        await expect(long.locator('.tip-text')).toBeVisible();
+        await expect(long.locator('.tip-text')).toHaveText('the router of the far house on the hill, its second floor');
+    }
+});
+
 test('[ACMS-UI-0118][ACMS-FLOW-0001] the text typed while the list reloads stays and narrows it', async ({ page }) => {
     await page.goto('/admin/users');
     const search = page.locator('form.table-filters input[type="search"]');
