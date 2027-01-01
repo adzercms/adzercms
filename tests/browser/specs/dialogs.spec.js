@@ -59,6 +59,32 @@ test('[ACMS-UI-0076][ACMS-UI-0130] going back closes the dialogs above its entry
     await leaves(page);
 });
 
+test('[ACMS-UI-0300] the page under a dialog keeps its width, its place and its scroll', async ({ page }) => {
+    await page.evaluate(() => {
+        document.body.style.minHeight = '300vh';
+        scrollTo({ top: 40, behavior: 'instant' });
+    });
+    const place = () => page.evaluate(() => ({
+        width: document.documentElement.clientWidth,
+        logo: document.querySelector('.header-logo').getBoundingClientRect().left,
+        top: scrollY,
+    }));
+    const before = await place();
+    expect(before.top, 'the page has a scroll').toBe(40);
+
+    await open(page);
+    expect(await place(), 'an open dialog does not move the page').toEqual(before);
+
+    await page.mouse.move(2, page.viewportSize().height - 2);
+    await page.mouse.wheel(0, 400);
+    for (const key of ['PageDown', 'End', 'Space']) {
+        await record(page).evaluate((dialog) => dialog.focus());
+        await page.keyboard.press(key);
+    }
+    await page.waitForTimeout(400);
+    expect(await place(), 'the wheel over the backdrop and the keys of the dialog do not scroll the page').toEqual(before);
+});
+
 test('[ACMS-UI-0227] a dialog whose first field is below its edge opens from the top', async ({ page }) => {
     const { pathname } = new URL(await page.locator('tr[data-record]').first().getAttribute('data-record'), page.url());
     await page.route((url) => url.pathname === pathname, async (route) => {
