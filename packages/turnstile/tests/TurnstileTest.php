@@ -34,7 +34,7 @@ final class TurnstileTest extends SchemaTestCase
         $this->enable();
         $captcha = self::captcha();
 
-        self::assertSame(['api' => 'turnstile', 'js' => 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload='.Captcha::ONLOAD, 'onload' => Captcha::ONLOAD, 'site_key' => 'site'], $captcha->widget());
+        self::assertSame(['api' => 'turnstile', 'height' => 65, 'js' => 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload='.Captcha::ONLOAD, 'onload' => Captcha::ONLOAD, 'site_key' => 'site'], $captcha->widget());
         self::assertSame(
             [ContentSource::SCRIPT => self::ORIGINS, ContentSource::CONNECT => self::ORIGINS, ContentSource::FRAME => self::ORIGINS, ContentSource::STYLE => self::ORIGINS],
             $captcha->sources(new Request()),

@@ -44,6 +44,11 @@ final readonly class SmartCaptchaService implements CaptchaService, Guided
         return 'smartCaptcha';
     }
 
+    public function height(): int
+    {
+        return 120;
+    }
+
     public function field(): string
     {
         return 'smart-token';

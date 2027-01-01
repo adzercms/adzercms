@@ -8,6 +8,7 @@ use AdzerCMS\Core\Account\Role;
 use AdzerCMS\Core\Account\Status;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Repository\UserRepository;
+use AdzerCMS\Core\Setting\Settings;
 use AdzerCMS\Core\Setting\Toggle;
 use AdzerCMS\Core\Tests\Accounts;
 use AdzerCMS\Core\Tests\Browser;
@@ -15,6 +16,7 @@ use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\Queries;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use AdzerCMS\Core\Text\ValueSections;
+use AdzerCMS\Invoices\Bank;
 use AdzerCMS\Invoices\Entity\Invoice;
 use AdzerCMS\Invoices\Invoices;
 use AdzerCMS\Invoices\InvoiceSettings;
@@ -26,6 +28,7 @@ use AdzerCMS\Organizations\Repository\OrganizationRepository;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\HeaderUtils;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function Symfony\Component\Clock\now;
 
@@ -83,6 +86,23 @@ final class InvoiceWebTest extends SchemaTestCase
         self::assertResponseIsSuccessful();
         self::assertSame(self::phrase('theme.empty'), trim($organizations->filter('.empty-state p')->text()));
         self::assertCount(1, $organizations->filter('.card-head [hx-get="/organizations/mine/new"]'));
+    }
+
+    #[Group('ACMS-INV-0036')]
+    #[Group('ACMS-US-0007')]
+    public function testInvoicesWithoutBankModuleHaveNoTabsOfTheBank(): void
+    {
+        self::getContainer()->set(Bank::class, new Bank([], self::service(Settings::class), self::service(TranslatorInterface::class), $this->em));
+        $this->client->loginUser($this->admin);
+
+        self::assertSame(
+            ['/admin/invoices', '/admin/invoices/acts'],
+            $this->client->request('GET', '/admin/invoices')->filter('.tabs a')->each(static fn (Crawler $tab): ?string => $tab->attr('href')),
+        );
+        foreach (['/admin/bank', '/admin/bank?tab=link'] as $path) {
+            $this->client->request('GET', $path);
+            self::assertResponseStatusCodeSame(404, $path);
+        }
     }
 
     #[Group('ACMS-INV-0001')]

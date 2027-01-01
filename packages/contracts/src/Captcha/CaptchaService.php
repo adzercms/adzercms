@@ -12,6 +12,9 @@ interface CaptchaService extends Switchable
 
     public function api(): string;
 
+    // ACMS-UI-0302
+    public function height(): int;
+
     /** @return list<string> */
     public function origins(): array;
 

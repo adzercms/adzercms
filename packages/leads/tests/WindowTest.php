@@ -194,13 +194,16 @@ final class WindowTest extends SchemaTestCase
     #[Group('ACMS-UI-0140')]
     #[Group('ACMS-CORE-1140')]
     #[Group('ACMS-CORE-1202')]
+    #[Group('ACMS-UI-0302')]
     #[Group('ACMS-US-0040')]
     public function testEnabledCaptchaTakesOnlyLeadWithPassedCheck(): void
     {
         $this->configure(WardCaptcha::enabled());
 
         $window = $this->fragment(self::WINDOW, self::PAGE);
-        self::assertSame(WardCaptcha::SITE, $window->filter('form [data-captcha]')->attr('data-sitekey'));
+        $widget = $window->filter('form [data-captcha]');
+        self::assertSame(WardCaptcha::SITE, $widget->attr('data-sitekey'));
+        self::assertStringContainsString(\sprintf('min-height: %dpx', WardCaptcha::HEIGHT), (string) $widget->attr('style'), 'the form keeps the place of the widget before its script draws');
         self::assertCount(1, $window->filter('form script[src*="bundles/core/captcha"]'), 'the widget brings its drawing script');
 
         $refused = $this->take([Intake::PHONE => '79990000002']);

@@ -17,6 +17,10 @@ case ${1:-} in
         shift 2
         [ ! -d "$package/translations" ] || bin/php vendor/bin/adzercms-package-console "$package" lint:translations "$@"
         [ ! -d "$package/templates" ] || bin/php vendor/bin/adzercms-package-console "$package" lint:twig "$package/templates"
+        if [ -d "$package/templates" ] && grep -rnE '\|\s*default\(true\)' "$package/templates"; then
+            echo 'a flag that is on by default goes by "?? true": the filter takes a given false for an absent one'
+            exit 1
+        fi
         [ "$package" != . ] || exit 0
         bin/php vendor/bin/adzercms-package-console "$package" adzercms:catalogs "$package"
         bin/php vendor/bin/adzercms-package-dependencies "$package"

@@ -45,6 +45,11 @@ final readonly class TurnstileService implements CaptchaService, Guided
         return 'turnstile';
     }
 
+    public function height(): int
+    {
+        return 65;
+    }
+
     public function field(): string
     {
         return 'cf-turnstile-response';

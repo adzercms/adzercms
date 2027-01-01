@@ -44,6 +44,11 @@ final readonly class HCaptchaService implements CaptchaService, Guided
         return 'hcaptcha';
     }
 
+    public function height(): int
+    {
+        return 76;
+    }
+
     public function field(): string
     {
         return 'h-captcha-response';

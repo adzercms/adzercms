@@ -272,6 +272,11 @@ final readonly class RecaptchaService implements CaptchaService, Guided
         return 'grecaptcha';
     }
 
+    public function height(): int
+    {
+        return 78;
+    }
+
     public function origins(): array
     {
         return ['https://www.google.com', 'https://www.gstatic.com'];
@@ -307,6 +312,7 @@ final readonly class RecaptchaService implements CaptchaService, Guided
 - `credentials()` возвращает два готовых поля, «Ключ страницы» и «Ключ проверки». Оба обязательны, их подписи уже переведены
 - `script()` возвращает адрес скрипта сервиса. Скрипт не должен рисовать капчу сам. Когда он готов, он вызывает функцию, имя которой передано в `$onload`
 - `api()` — имя объекта JavaScript, который создаёт скрипт. Сайт вызывает его метод `render()` для каждой формы
+- `height()` — высота капчи в пикселях. Форма держит это место свободным, пока сервис рисует капчу, и страница не прыгает
 - `origins()` перечисляет сайты, с которых капча загружает скрипты, стили и фреймы. Остальные браузер блокирует
 - `field()` — имя поля формы, в которое капча записывает ответ посетителя
 - `verifier()` — адрес, на который сайт отправляет этот ответ для проверки. В запросе есть ключ проверки в поле `secret` и всё, что вернул `payload()`

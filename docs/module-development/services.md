@@ -272,6 +272,11 @@ final readonly class RecaptchaService implements CaptchaService, Guided
         return 'grecaptcha';
     }
 
+    public function height(): int
+    {
+        return 78;
+    }
+
     public function origins(): array
     {
         return ['https://www.google.com', 'https://www.gstatic.com'];
@@ -307,6 +312,7 @@ final readonly class RecaptchaService implements CaptchaService, Guided
 - `credentials()` returns two ready-made fields, "Site key" and "Secret key". Both are required, and their texts are already translated
 - `script()` returns the address of the script of the service. The script must not draw the captcha by itself. When it's ready, it calls the function whose name is in `$onload`
 - `api()` is the name of the JavaScript object the script creates. The site calls its `render()` method for every form
+- `height()` is the height of the captcha in pixels. The form keeps this place free until the service draws, so the page doesn't jump
 - `origins()` lists the sites the captcha loads its scripts, styles and frames from. The browser blocks all others
 - `field()` is the name of the form field where the captcha puts the answer of the visitor
 - `verifier()` is the address where the site sends this answer for a check. The request contains the secret key in the `secret` field and everything that `payload()` returns

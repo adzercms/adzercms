@@ -15,6 +15,7 @@ final class WardCaptcha implements CaptchaService
     public const FIELD = 'ward-token';
     public const SITE = 'ward-site';
     public const REFUSED = 'bad-secret';
+    public const HEIGHT = 90;
 
     /** @return array<string, string> */
     public static function enabled(): array
@@ -35,6 +36,11 @@ final class WardCaptcha implements CaptchaService
     public function api(): string
     {
         return 'ward';
+    }
+
+    public function height(): int
+    {
+        return self::HEIGHT;
     }
 
     public function origins(): array

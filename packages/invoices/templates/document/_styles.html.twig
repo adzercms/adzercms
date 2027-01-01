@@ -72,4 +72,8 @@
 
     .doc-signs .doc-side { display: block; width: auto; padding: 0 0 16px; }
     .doc-signs .doc-side-qr { text-align: center; }
+    .doc-sign tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+    .doc-sign td { width: auto; }
+    .doc-sign .doc-sign-role { grid-column: 1 / -1; }
+    .doc-facsimile { max-width: min(45mm, 100%); }
 }

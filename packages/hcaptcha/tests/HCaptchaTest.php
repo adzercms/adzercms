@@ -34,7 +34,7 @@ final class HCaptchaTest extends SchemaTestCase
         $this->enable();
         $captcha = self::captcha();
 
-        self::assertSame(['api' => 'hcaptcha', 'js' => 'https://js.hcaptcha.com/1/api.js?render=explicit&onload='.Captcha::ONLOAD, 'onload' => Captcha::ONLOAD, 'site_key' => 'site'], $captcha->widget());
+        self::assertSame(['api' => 'hcaptcha', 'height' => 76, 'js' => 'https://js.hcaptcha.com/1/api.js?render=explicit&onload='.Captcha::ONLOAD, 'onload' => Captcha::ONLOAD, 'site_key' => 'site'], $captcha->widget());
         self::assertSame(
             [ContentSource::SCRIPT => self::ORIGINS, ContentSource::CONNECT => self::ORIGINS, ContentSource::FRAME => self::ORIGINS, ContentSource::STYLE => self::ORIGINS],
             $captcha->sources(new Request()),

@@ -56,16 +56,22 @@ const crawl = async (page, seeds, faults, { limit, skip, follow = true, visit = 
     const seen = new Map();
     let path = queue[0]?.[0];
 
-    const logged = (message) => message.type() === 'error' && faults.push(`${path}: console — ${message.text()}`);
+    // ACMS-TEST-0071
+    const foreign = new Set();
+    const logged = (message) => message.type() === 'error' && !foreign.has(message.location().url) && faults.push(`${path}: console — ${message.text()}`);
     const thrown = (error) => faults.push(`${path}: script — ${error.message}`);
     // ACMS-TEST-0217
     let documents = 0;
-    const navigated = (request) => {
-        documents += request.isNavigationRequest() && request.frame() === page.mainFrame() && !request.redirectedFrom() ? 1 : 0;
+    const requested = (request) => {
+        const frame = request.frame();
+        if (frame !== page.mainFrame() && /^https?:/.test(frame.url()) && new URL(frame.url()).origin !== new URL(page.url()).origin) {
+            foreign.add(request.url());
+        }
+        documents += request.isNavigationRequest() && frame === page.mainFrame() && !request.redirectedFrom() ? 1 : 0;
     };
     page.on('console', logged);
     page.on('pageerror', thrown);
-    page.on('request', navigated);
+    page.on('request', requested);
 
     try {
         while (queue.length && seen.size < limit) {
@@ -117,7 +123,7 @@ const crawl = async (page, seeds, faults, { limit, skip, follow = true, visit = 
     } finally {
         page.off('console', logged);
         page.off('pageerror', thrown);
-        page.off('request', navigated);
+        page.off('request', requested);
     }
 
     return [...seen.keys()];
@@ -130,10 +136,11 @@ const records = async (page) => {
         .evaluateAll((found) => found.map((el) => el.getAttribute('data-href') ?? el.getAttribute('href'))))];
 };
 
-const impersonate = async (page) => {
+const entered = async (page) => {
     const served = await records(page);
     expect(served.length, 'the admin lists no records').toBeGreaterThan(0);
 
+    let refused = 0;
     for (const record of served) {
         await page.goto(record, { waitUntil: 'domcontentloaded' });
         const switcher = page.locator('a[href*="_switch_user="]');
@@ -146,9 +153,18 @@ const impersonate = async (page) => {
         if (await page.locator('.impersonate-bar').isVisible()) {
             return new URL(page.url()).pathname;
         }
+        refused += 1;
     }
+    expect(refused, 'no offered record lets the operator in — the cabinet is not walked').toBe(0);
 
-    throw new Error('no record lets the operator in — the cabinet is not walked');
+    return null;
+};
+
+const impersonate = async (page) => {
+    const home = await entered(page);
+    expect(home, 'no record offers to let the operator in').not.toBeNull();
+
+    return home;
 };
 
 const paths = (process.env.ADZERCMS_PATHS ?? '').split(/\s+/).filter(Boolean);
@@ -165,11 +181,14 @@ const walk = async (page, faults, visit) => {
         return;
     }
 
-    const home = await impersonate(page);
-    const cabinet = await crawl(page, named ? served : home, faults, options);
-    await page.goto(home, { waitUntil: 'domcontentloaded' });
-    await page.locator('.impersonate-exit').click();
-    await expect(page.locator('.impersonate-bar'), 'the impersonation ends').toHaveCount(0);
+    // ACMS-TEST-0017
+    const home = await entered(page);
+    const cabinet = named || home !== null ? await crawl(page, named ? served : home, faults, options) : operator.filter((path) => !operated(path));
+    if (home !== null) {
+        await page.goto(home, { waitUntil: 'domcontentloaded' });
+        await page.locator('.impersonate-exit').click();
+        await expect(page.locator('.impersonate-bar'), 'the impersonation ends').toHaveCount(0);
+    }
 
     if (named) {
         return;

@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- Place of a captcha in `adzercms/contracts`: `CaptchaService` has `height()`, the height of the widget in pixels, a form keeps this place from the first frame. Add the method to the captcha of your module
 - Answers of outside services with the page in `adzercms/core`: `Snapshot::answer()` gives the saved answer of any age with its moment and asks the service again after the page is sent, `ConcurrentClient::ask()` asks several services side by side within one term of 10 seconds. Take the answer in the controller of the page in place of a block with `hx-trigger="load"`
 - Side menu of icons in `adzercms/theme`: a button over the menu leaves a column of icons with the text of an item in its hint, the browser remembers the choice. `MenuItem` of `adzercms/contracts` takes `bar`, the mark of the bottom bar of a phone: give an `icon` to every item and `bar: true` to those of the bar. Lines stand between the groups in place of the headings, a group doesn't fold, `Menus::COOKIE` of `adzercms/core` is gone. "Log out" is only in the menu of the avatar
 - Row under the pointer in `adzercms/theme`: a row that opens a record and a row picked by its checkbox stand on a solid fill of the accent, `--row-picked`, with everything in the row in the color of the text
@@ -297,6 +298,9 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- The invoices of the admin panel have the tabs of a bank only on a site with a bank module: before, both led to the error 404 without one
+- The signatures of an invoice, an act and a statement fit the sheet on a phone: before, the name of the signer was cut off
+- A picture in the settings keeps its place before it loads: before, the fields under it moved down
 - A request of a site no longer asks the disk whether the PHP files in OPcache have changed, a page of a site with rare visits takes about a sixth less of the processor. An edit of the code opens with a commit or `vendor/bin/adzercms-refresh`, as an edit of a template does
 - The "Translation" tab of the admin panel opens at once and shows a text the way the site does: before, every visit read the catalogs of all packages, and a text overridden in `translations/` of the site stood there as its package has it
 - A list of `Table::rows()` in `adzercms/core` is sorted by the rules of the language of the reader: before, a word with a small letter went after all the capitalized ones

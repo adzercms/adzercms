@@ -44,7 +44,7 @@ final class SmartCaptchaTest extends SchemaTestCase
         $this->enable();
         $captcha = self::captcha();
 
-        self::assertSame(['api' => 'smartCaptcha', 'js' => self::ORIGIN.'/captcha.js?render=onload&onload='.Captcha::ONLOAD, 'onload' => Captcha::ONLOAD, 'site_key' => 'site'], $captcha->widget());
+        self::assertSame(['api' => 'smartCaptcha', 'height' => 120, 'js' => self::ORIGIN.'/captcha.js?render=onload&onload='.Captcha::ONLOAD, 'onload' => Captcha::ONLOAD, 'site_key' => 'site'], $captcha->widget());
         self::assertSame(
             [ContentSource::SCRIPT => [self::ORIGIN], ContentSource::CONNECT => [self::ORIGIN], ContentSource::FRAME => [self::ORIGIN], ContentSource::STYLE => [self::ORIGIN]],
             $captcha->sources(new Request()),
