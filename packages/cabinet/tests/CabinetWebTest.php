@@ -305,7 +305,15 @@ final class CabinetWebTest extends SchemaTestCase
         $this->client->request('POST', '/profile/theme', ['theme' => Theme::Light->value, Back::FIELD => '/profile']);
 
         self::assertSame(Theme::Light, $this->reread($user)->getTheme());
-        self::assertSame(Theme::Light->value, $this->client->followRedirect()->filter('html')->attr('data-theme'), 'the record of the user outweighs the cookie');
+        $page = $this->client->followRedirect();
+        self::assertSame(Theme::Light->value, $page->filter('html')->attr('data-theme'), 'the record of the user outweighs the cookie');
+        self::assertSame(['light', 'dark', 'system'], $page->filter('.panel-header .theme-menu button')->extract(['value']));
+        self::assertSame([Theme::Light->value], $page->filter('.theme-menu [aria-current]')->extract(['value']));
+
+        $this->client->submit($page->filter('.theme-menu button[value="system"]')->form());
+
+        self::assertSame(Theme::System, $this->reread($user)->getTheme());
+        self::assertSame(Theme::System->value, $this->client->followRedirect()->filter('html')->attr('data-theme'));
     }
 
     #[Group('ACMS-US-0002')]

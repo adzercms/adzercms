@@ -14,6 +14,7 @@ enum Theme: string implements Titled
 {
     case Light = 'light';
     case Dark = 'dark';
+    case System = 'system';
 
     public const COOKIE = 'theme';
     private const KEPT = '+1 year';
@@ -26,10 +27,5 @@ enum Theme: string implements Titled
     public function label(): TranslatableInterface
     {
         return t('core.theme.'.$this->value);
-    }
-
-    public function other(): self
-    {
-        return self::Dark === $this ? self::Light : self::Dark;
     }
 }

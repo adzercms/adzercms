@@ -205,6 +205,12 @@
         <target>Menu</target>
       </segment>
     </unit>
+    <unit id="theme.mode">
+      <segment>
+        <source>theme.mode</source>
+        <target>Theme</target>
+      </segment>
+    </unit>
     <unit id="theme.move">
       <segment>
         <source>theme.move</source>

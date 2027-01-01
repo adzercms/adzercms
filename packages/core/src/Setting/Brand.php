@@ -105,14 +105,18 @@ final class Brand implements Owner
         return false === $at ? [$title, '', ''] : [mb_substr($title, 0, $at), $accent, mb_substr($title, $at + mb_strlen($accent))];
     }
 
-    public function mark(Theme $theme): ?string
+    /** @return array<string, array{mark: ?string, picture: ?string}> */
+    public function logos(Theme $theme): array
     {
-        return $this->images->themedSvg($this->themedLogoField($theme));
-    }
+        $light = null === $this->images->path(self::logoField()) ? null : self::logoField();
+        $dark = null === $this->images->path(self::darkLogoField()) ? $light : self::darkLogoField();
+        $fields = match (true) {
+            Theme::System === $theme && null !== $light && $dark !== $light => [Theme::Light->value => $light, Theme::Dark->value => $dark],
+            Theme::Dark === $theme => ['' => $dark],
+            default => ['' => $light],
+        };
 
-    public function picture(Theme $theme): ?string
-    {
-        return $this->images->dataUri($this->themedLogoField($theme));
+        return array_map($this->drawn(...), array_filter($fields));
     }
 
     public function logo(): ?string
@@ -214,9 +218,12 @@ final class Brand implements Owner
         );
     }
 
-    private function themedLogoField(Theme $theme): Field
+    /** @return array{mark: ?string, picture: ?string} */
+    private function drawn(Field $field): array
     {
-        return Theme::Dark === $theme && null !== $this->images->path(self::darkLogoField()) ? self::darkLogoField() : self::logoField();
+        $mark = $this->images->themedSvg($field);
+
+        return ['mark' => $mark, 'picture' => null === $mark ? $this->images->dataUri($field) : null];
     }
 
     private static function logoField(): Field

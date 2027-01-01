@@ -2077,6 +2077,12 @@
         <target>Light</target>
       </segment>
     </unit>
+    <unit id="core.theme.system">
+      <segment>
+        <source>core.theme.system</source>
+        <target>System</target>
+      </segment>
+    </unit>
     <unit id="core.toggle.off">
       <segment>
         <source>core.toggle.off</source>

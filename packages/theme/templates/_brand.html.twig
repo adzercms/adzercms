@@ -1,12 +1,14 @@
-{% set scheme = scheme ?? brand.theme %}
-{% set mark = brand.mark(scheme) %}
-{% set logo = mark ? null : brand.picture(scheme) %}
-{% if mark %}
-    <span class="brand-mark"{% if brand.titled %} aria-hidden="true"{% else %} role="img" aria-label="{{ brand.title }}"{% endif %}>{{ mark|raw }}</span>
-{% elseif logo %}
-    <img src="{{ logo }}" alt="{{ brand.titled ? '' : brand.title }}">
-{% endif %}
-{% if brand.titled or not (mark or logo) %}
+{% set logos = brand.logos(scheme ?? brand.theme) %}
+{% for theme, logo in logos %}
+    {% if theme %}<span class="on-{{ theme }}">{% endif %}
+    {% if logo.mark %}
+        <span class="brand-mark"{% if brand.titled %} aria-hidden="true"{% else %} role="img" aria-label="{{ brand.title }}"{% endif %}>{{ logo.mark|raw }}</span>
+    {% else %}
+        <img src="{{ logo.picture }}" alt="{{ brand.titled ? '' : brand.title }}">
+    {% endif %}
+    {% if theme %}</span>{% endif %}
+{% endfor %}
+{% if brand.titled or logos is empty %}
     {% set parts = brand.titleParts %}
     <span>{{ parts[0] }}{% if parts[1] %}<span class="brand-accent">{{ parts[1] }}</span>{{ parts[2] }}{% endif %}</span>
 {% endif %}

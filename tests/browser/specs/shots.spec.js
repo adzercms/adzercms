@@ -8,14 +8,21 @@ const shoot = async (page, info, path) => {
     await page.goto(path, { waitUntil: 'networkidle' });
     const window = page.viewportSize();
     const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    const taken = async (suffix) => {
+        for (const theme of ['light', 'dark']) {
+            await page.evaluate((chosen) => { document.documentElement.dataset.theme = chosen; }, theme);
+            await page.screenshot({ path: `${shots}/${info.project.name}-${paths.indexOf(path) + 1}${suffix}-${theme}.png` });
+        }
+    };
     await page.setViewportSize({ width: window.width, height: Math.max(window.height, height) });
-    await page.screenshot({ path: `${shots}/${info.project.name}-${paths.indexOf(path) + 1}.png` });
+    await taken('');
     await page.setViewportSize(window);
 
-    const opener = page.locator('tbody tr [popovertarget]').first();
+    const opener = page.locator(process.env.ADZERCMS_SHOT_CLICK ?? 'tbody tr [popovertarget]').first();
     if (await opener.count() > 0) {
         await opener.click();
-        await page.screenshot({ path: `${shots}/${info.project.name}-${paths.indexOf(path) + 1}-menu.png` });
+        await page.waitForLoadState('networkidle');
+        await taken('-open');
     }
 };
 
