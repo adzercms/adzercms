@@ -2047,12 +2047,6 @@
         <target>Pending</target>
       </segment>
     </unit>
-    <unit id="core.state.running">
-      <segment>
-        <source>core.state.running</source>
-        <target>Running</target>
-      </segment>
-    </unit>
     <unit id="core.state.skipped">
       <segment>
         <source>core.state.skipped</source>
