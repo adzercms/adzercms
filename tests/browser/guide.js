@@ -124,6 +124,9 @@ const entered = async (browser, { email, password }) => {
 const marked = (marks, outline) => Promise.all(marks.map((mark) => mark.evaluate((element, line) => {
     element.style.outline = line;
     element.style.outlineOffset = '3px';
+    if (element.closest('dialog')) {
+        element.scrollIntoView({ block: 'nearest' });
+    }
 }, outline)));
 
 const steadied = (page) => Promise.all(page.frames().map((frame) => frame.evaluate(([locale, host]) => {
@@ -149,6 +152,7 @@ const steadied = (page) => Promise.all(page.frames().map((frame) => frame.evalua
         document.activeElement?.blur();
     }
     window.scrollTo(0, 0);
+    document.querySelectorAll('dialog[open] *').forEach((element) => element.scrollTo(0, 0));
 }, [language, site.hostname])));
 
 const reworded = (part, words) => part.evaluate((element, pairs) => {
