@@ -26,6 +26,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
+  actions: read
   contents: read
   packages: read
 
@@ -123,10 +124,17 @@ jobs:
         with:
           fetch-depth: 0
       - *composer
+      - id: shas
+        if: github.event_name != 'schedule'
+        uses: nrwl/nx-set-shas@v5
+        with:
+          lookup-strategy: per-commit
+          fallback-sha: none
+          set-environment-variables-for-job: false
       - run: ${LANES:+env ADZERCMS_LANES="$LANES"} vendor/bin/adzercms-suites ${BASE:+--changed "$BASE"}
         env:
           LANES: ${{ inputs.lanes }}
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE: ${{ steps.shas.outputs.base }}
 
   passed:
     needs: [static, tests]
