@@ -582,8 +582,8 @@ In `modules/hours/src/HoursItems.php`, add the page to the menu of the admin pan
 
 ```php
 Area::Admin => [
-    new MenuItem(DayOffController::PAGE, t('hours.title'), 350),
-    new MenuItem(ShortDayController::LIST, t('hours.short_day.title'), 351),
+    new MenuItem(DayOffController::PAGE, t('hours.title'), 350, icon: 'calendar'),
+    new MenuItem(ShortDayController::LIST, t('hours.short_day.title'), 351, icon: 'clock'),
 ],
 ```
 

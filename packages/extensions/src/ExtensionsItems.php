@@ -22,7 +22,7 @@ final readonly class ExtensionsItems implements Menu
     public function items(Area $area): array
     {
         return Area::Admin === $area
-            ? [new MenuItem('admin_extensions', t('extensions.menu'), 910, ['admin_extension'], count: $this->extensions->count(['decision' => Decision::Pending]))]
-            : [new MenuItem(AuthorController::LIST, t('extensions.mine.menu'), 500, [AuthorController::LIST])];
+            ? [new MenuItem('admin_extensions', t('extensions.menu'), 910, ['admin_extension'], count: $this->extensions->count(['decision' => Decision::Pending]), icon: 'puzzle')]
+            : [new MenuItem(AuthorController::LIST, t('extensions.mine.menu'), 500, [AuthorController::LIST], icon: 'puzzle')];
     }
 }

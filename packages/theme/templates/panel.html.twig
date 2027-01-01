@@ -9,36 +9,53 @@
 
 {% block submenu %}{% endblock %}
 
+{% macro item_content(item, count) %}
+    {%- import '@Theme/_icons.html.twig' as icon -%}
+    {{ icon.glyph(item.icon) }}<span class="nav-item-label tip-text tip-beside" popover="manual">{{ item.label|trans }}</span>
+    {%- if item.value is not null %} <span class="nav-item-value">{{ item.value }}</span>{% endif %}
+    {%- if count %} <span class="count count-alert">{{ count }}</span>{% endif -%}
+{% endmacro %}
+
 {% macro items(area, class, submenu) %}
-    {% set groups = menu(area) %}
-    {% set sole = groups|length == 1 and not is_granted('ROLE_ADMIN') %}
-    {% for group in groups %}
-        <details class="nav-section {{ class }}{{ group.items|filter(entry => entry.active) ? ' nav-section-current' }}" data-group="{{ group.key }}"{{ group.open or sole ? ' open' }}>
-            <summary>
-                <span class="nav-section-title">{{ group.group|trans }}</span>
-                <span class="nav-section-count" id="live-group-{{ area }}-{{ group.key|replace({'.': '-'}) }}" data-live>{% if group.count %}<span class="count count-alert">{{ group.count }}</span>{% endif %}</span>
-            </summary>
-            {% for entry in group.items %}
-                {% set item = entry.item %}
-                {% if item.dialog %}
-                    <button type="button" class="nav-item" data-record="{{ path(item.route) }}">{{ item.label|trans }}</button>
-                {% else %}
-                    <a class="nav-item {{ entry.active ? 'active' }}" href="{{ path(item.route) }}"
-                       {% if entry.count is not null or item.value is not null %}id="live-menu-{{ area }}-{{ item.route }}" data-live{% endif %}>
-                        {{ item.label|trans }}{% if item.value is not null %} <span class="nav-item-value">{{ item.value }}</span>{% endif %}{% if entry.count %} <span class="count count-alert">{{ entry.count }}</span>{% endif %}
-                    </a>
-                    {% if entry.active and submenu is not empty %}<div class="nav-submenu">{{ submenu }}</div>{% endif %}
-                {% endif %}
+    {% for group in menu(area) %}
+        <div class="nav-section {{ class }}" role="group" aria-label="{{ group.group|trans }}">
+            {# ACMS-UI-0254 #}
+            {% if area == 'cabinet' and is_granted('ROLE_ADMIN') %}<div class="nav-section-title" aria-hidden="true"><span>{{ group.group|trans }}</span></div>{% endif %}
+            {% for part in group.parts %}
+                <div class="nav-part">
+                    {% for entry in part %}
+                        {% set item = entry.item %}
+                        {% if item.dialog %}
+                            <button type="button" class="nav-item" data-record="{{ path(item.route) }}">{{ _self.item_content(item, entry.count) }}</button>
+                        {% else %}
+                            <a class="nav-item {{ entry.active ? 'active' }}" href="{{ path(item.route) }}"
+                               {% if entry.count is not null or item.value is not null %}id="live-menu-{{ area }}-{{ item.route }}" data-live{% endif %}>{{ _self.item_content(item, entry.count) }}</a>
+                            {% if entry.active and submenu is not empty %}<div class="nav-submenu">{{ submenu }}</div>{% endif %}
+                        {% endif %}
+                    {% endfor %}
+                </div>
             {% endfor %}
-        </details>
+        </div>
     {% endfor %}
+{% endmacro %}
+
+{% macro tool(class, glyph, label) %}
+    {%- import '@Theme/_icons.html.twig' as icon -%}
+    <button type="button" class="icon-act {{ class }}" aria-label="{{ label }}">{{ icon.glyph(glyph) }}<span class="tip-text tip-beside" popover="manual">{{ label }}</span></button>
 {% endmacro %}
 
 {% block nav %}
     {% set submenu %}{{ block('submenu') }}{% endset %}
-    {% if (is_granted('ROLE_ADMIN') ? menu('admin')|length : 0) + menu('cabinet')|length > 1 %}
-        <input type="search" class="nav-search" placeholder="{{ 'theme.menu_search'|trans }}" aria-label="{{ 'theme.menu_search'|trans }}" autocomplete="off" spellcheck="false">
-    {% endif %}
+    {% set size = [...(is_granted('ROLE_ADMIN') ? menu('admin') : []), ...menu('cabinet')]|reduce((sum, group) => group.parts|reduce((items, part) => items + part|length, sum), 0) %}
+    {# ACMS-UI-0294 #}
+    <div class="nav-tools" data-cookie="{{ constant('AdzerCMS\\Core\\Ui\\Menus::FOLDED') }}">
+        {{ _self.tool('nav-fold', 'menu', 'theme.menu_fold'|trans) }}
+        {{ _self.tool('nav-unfold', 'menu', 'theme.menu_unfold'|trans) }}
+        {% if size > 1 %}
+            {{ _self.tool('nav-seek', 'search', 'theme.menu_search'|trans) }}
+            <input type="search" class="nav-search" placeholder="{{ 'theme.menu_search'|trans }}" aria-label="{{ 'theme.menu_search'|trans }}" autocomplete="off" spellcheck="false">
+        {% endif %}
+    </div>
     {% if is_granted('ROLE_ADMIN') %}
         {{ _self.items('admin', 'nav-section-admin', submenu) }}
     {% endif %}

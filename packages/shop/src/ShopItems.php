@@ -21,9 +21,9 @@ final readonly class ShopItems implements Menu
     {
         return Area::Admin === $area
             ? [
-                new MenuItem('admin_shop_products', t('shop.menu.products'), 300, ['admin_shop_product', 'admin_shop_categories', 'admin_shop_category']),
-                new MenuItem('admin_shop_orders', t('shop.menu.orders'), 310, ['admin_shop_order'], count: $this->orders->counts()[OrderStatus::New->value] ?? 0),
+                new MenuItem('admin_shop_products', t('shop.menu.products'), 300, ['admin_shop_product', 'admin_shop_categories', 'admin_shop_category'], icon: 'package'),
+                new MenuItem('admin_shop_orders', t('shop.menu.orders'), 310, ['admin_shop_order'], count: $this->orders->counts()[OrderStatus::New->value] ?? 0, icon: 'cart'),
             ]
-            : [new MenuItem(PurchaseController::LIST, t('shop.menu.orders'), 200)];
+            : [new MenuItem(PurchaseController::LIST, t('shop.menu.orders'), 200, icon: 'cart')];
     }
 }

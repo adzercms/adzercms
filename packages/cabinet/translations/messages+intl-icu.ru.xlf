@@ -391,12 +391,6 @@
         <target>Главная</target>
       </segment>
     </unit>
-    <unit id="cabinet.menu.logout">
-      <segment>
-        <source>cabinet.menu.logout</source>
-        <target>Выход</target>
-      </segment>
-    </unit>
     <unit id="cabinet.menu.notices">
       <segment>
         <source>cabinet.menu.notices</source>

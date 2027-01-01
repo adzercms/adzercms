@@ -17,6 +17,6 @@ final readonly class SiteItems implements Menu
 
     public function items(Area $area): array
     {
-        return Area::Admin === $area ? [new MenuItem(SiteController::LIST, t('pages.menu'), self::WEIGHT, [SiteController::PAGE])] : [];
+        return Area::Admin === $area ? [new MenuItem(SiteController::LIST, t('pages.menu'), self::WEIGHT, [SiteController::PAGE], icon: 'desktop')] : [];
     }
 }

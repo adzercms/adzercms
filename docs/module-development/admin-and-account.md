@@ -252,7 +252,7 @@ final readonly class HoursItems implements Menu
     public function items(Area $area): array
     {
         return match ($area) {
-            Area::Admin => [new MenuItem(DayOffController::PAGE, t('hours.title'), 350)],
+            Area::Admin => [new MenuItem(DayOffController::PAGE, t('hours.title'), 350, icon: 'calendar')],
             Area::Cabinet => [],
         };
     }
@@ -373,7 +373,7 @@ The template is `modules/hours/templates/cabinet/hours.html.twig`:
 In `HoursItems`, return an item for `Area::Cabinet` instead of the empty list:
 
 ```php
-Area::Cabinet => [new MenuItem(CabinetController::PAGE, t('hours.title'), 650, icon: 'pin')],
+Area::Cabinet => [new MenuItem(CabinetController::PAGE, t('hours.title'), 650, icon: 'pin', bar: true)],
 ```
 
 If the page shows something personal, such as orders or files, take the customer from the `#[CurrentUser] User $user` argument of the controller method and load only the records of this customer. When a customer opens the address of someone else's record, answer with `createNotFoundException()`.
@@ -384,18 +384,19 @@ If the page shows something personal, such as orders or files, take the customer
 
 - `route`: the name of the route the item opens
 - `label`: the text of the item
-- `weight`: the place in the menu, an item with a smaller weight comes first. In the admin panel "Dashboard" has the weight 0, "Users" 100, "Extensions" 900, "Settings" 1000. In the account area "Home" has 0, "Profile" 900
+- `weight`: the place in the menu, an item with a smaller weight comes first, and a line separates the hundreds: 410 and 450 stand in one part of the menu, 510 in the next one. In the admin panel "Dashboard" has the weight 0, "Users" 50, "Extensions" 910, "Settings" 990. In the account area "Home" has 0, "Profile" 950
 - `routes`: beginnings of route names. While a page with such a name is open, the item stays highlighted. For example, with `['hours_admin']` the item is highlighted on all pages whose route names begin with `hours_admin`
-- `group`: a heading of your own above the item, for the pages inside a service of your module. Items with the same heading stand together above the others. Without it the item goes under "Admin panel" or under "Account", like the items of all other modules
+- `group`: a group of your own, for the pages inside a service of your module. Items with the same name of the group stand together above the others and are separated by a line. Administrators see the name on the line, screen readers announce it to everyone. Without it the item goes to "Admin panel" or to "Account", like the items of all other modules
 - `section`: a section of the admin panel from [`AdminSection`](../../packages/contracts/src/Ui/AdminSection.php) whose tab the page becomes, such as `AdminSection::Nodes`. The item leaves the menu: its page opens from the tabs under the heading of the section, and its number is added to the number of the section. If the module of the section isn't installed, the item stays in the menu. A page whose address has parameters, such as the page of a record, is shown without these tabs. A page has one row of tabs, so leave a page with tabs of its own in the menu
 - `tab`: the text of the tab in the section when it differs from the text of the item
 - `count`: a number next to the text, such as the number of new requests. The site doesn't show zero
 - `dialog`: `true` opens the address in a window and not as a page
-- `icon`: an icon. On a phone the customer sees a bar with icons at the bottom of the screen, and only items with an icon get there. The bar appears when there are at least two such items. The names of the icons are in [`packages/theme/templates/_icons.html.twig`](../../packages/theme/templates/_icons.html.twig)
+- `icon`: an icon. Give one to every item: when a person collapses the side menu, only the icons stay in it, and the text of the item becomes a hint. The names of the icons are in [`packages/theme/templates/_icons.html.twig`](../../packages/theme/templates/_icons.html.twig)
+- `bar`: `true` puts the item into the bar at the bottom of the screen that the customer sees on a phone. The bar appears when there are at least two such items
 - `value`: a text at the end of the item, such as the balance of the customer
 - `parameters` and `fragment`: parameters of the route and an anchor on the page. They work only in the menu of the public site
 
-The menu of the public site takes the same `MenuItem`, but from a class with the `SiteSections` interface, such as `HoursLink` from the first module. It shows the icon and the number too, and doesn't use `group`, `section`, `dialog` and `value`. With `parameters` and `fragment` a module gives several links to different parts of one page.
+The menu of the public site takes the same `MenuItem`, but from a class with the `SiteSections` interface, such as `HoursLink` from the first module. It shows the icon and the number too, and doesn't use `group`, `section`, `dialog`, `value` and `bar`. With `parameters` and `fragment` a module gives several links to different parts of one page.
 
 ## Add a tab to a page of the site
 

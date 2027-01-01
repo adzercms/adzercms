@@ -1,4 +1,4 @@
-html:has(.builder-page) { overflow: hidden; scrollbar-gutter: auto; }
+html:has(.builder-page) { overflow: hidden; }
 .builder { --gjs-main-color: var(--surface); --gjs-font-color: var(--text); --gjs-secondary-light-color: var(--text-muted); --gjs-arrow-color: var(--text-muted); position: fixed; inset: 0; display: grid; grid-template-areas: "bar bar bar" "side canvas style"; grid-template-columns: 16rem minmax(0, 1fr) 16rem; grid-template-rows: auto minmax(0, 1fr); overflow: clip; }
 .builder-bar { grid-area: bar; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; padding: 0.5rem 1rem; border-bottom: 1px solid var(--border); background: var(--surface); }
 .builder-screens { display: flex; gap: 0.25rem; margin-right: auto; }

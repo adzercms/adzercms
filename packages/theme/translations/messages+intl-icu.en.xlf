@@ -193,10 +193,22 @@
         <target>Menu</target>
       </segment>
     </unit>
+    <unit id="theme.menu_fold">
+      <segment>
+        <source>theme.menu_fold</source>
+        <target>Collapse the menu</target>
+      </segment>
+    </unit>
     <unit id="theme.menu_search">
       <segment>
         <source>theme.menu_search</source>
         <target>Search the menu</target>
+      </segment>
+    </unit>
+    <unit id="theme.menu_unfold">
+      <segment>
+        <source>theme.menu_unfold</source>
+        <target>Expand the menu</target>
       </segment>
     </unit>
     <unit id="theme.mode">

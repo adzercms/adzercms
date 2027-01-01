@@ -36,12 +36,12 @@ final readonly class InvoiceItems implements Menu, Tabs
     public function items(Area $area): array
     {
         if (Area::Admin === $area) {
-            return [new MenuItem('admin_invoices', t('invoices.menu.invoices'), 270, ['admin_invoice', 'admin_bank', 'admin_inflow'])];
+            return [new MenuItem('admin_invoices', t('invoices.menu.invoices'), 270, ['admin_invoice', 'admin_bank', 'admin_inflow'], icon: 'invoice')];
         }
 
         return $this->invoices->ready() ? [
-            new MenuItem('cabinet_organizations', t('invoices.menu.organizations'), 830, ['organization_']),
-            new MenuItem('cabinet_invoices', t('invoices.menu.invoices'), 840, ['cabinet_invoice', 'invoice_']),
+            new MenuItem('cabinet_organizations', t('invoices.menu.organizations'), 830, ['organization_'], icon: 'building'),
+            new MenuItem('cabinet_invoices', t('invoices.menu.invoices'), 840, ['cabinet_invoice', 'invoice_'], icon: 'invoice'),
         ] : [];
     }
 

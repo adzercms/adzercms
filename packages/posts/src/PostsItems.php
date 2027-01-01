@@ -20,7 +20,7 @@ final readonly class PostsItems implements Menu
     public function items(Area $area): array
     {
         return Area::Admin === $area
-            ? [new MenuItem('admin_posts', t('posts.menu'), 620, count: $this->publications->count(['state' => PublicationState::Refused]))]
+            ? [new MenuItem('admin_posts', t('posts.menu'), 620, count: $this->publications->count(['state' => PublicationState::Refused]), icon: 'newspaper')]
             : [];
     }
 }

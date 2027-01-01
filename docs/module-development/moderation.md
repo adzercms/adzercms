@@ -485,13 +485,13 @@ public function items(Area $area): array
 {
     return match ($area) {
         Area::Admin => [
-            new MenuItem(DayOffController::PAGE, t('hours.title'), 350),
-            new MenuItem(ShortDayController::LIST, t('hours.short_day.title'), 351),
-            new MenuItem(ReviewController::LIST, t('hours.review.list'), 352, count: $this->reviews->pending()),
+            new MenuItem(DayOffController::PAGE, t('hours.title'), 350, icon: 'calendar'),
+            new MenuItem(ShortDayController::LIST, t('hours.short_day.title'), 351, icon: 'clock'),
+            new MenuItem(ReviewController::LIST, t('hours.review.list'), 352, count: $this->reviews->pending(), icon: 'star'),
         ],
         Area::Cabinet => [
-            new MenuItem(CabinetController::PAGE, t('hours.title'), 650, icon: 'pin'),
-            new MenuItem(CustomerReviewController::PAGE, t('hours.review.title'), 651),
+            new MenuItem(CabinetController::PAGE, t('hours.title'), 650, icon: 'pin', bar: true),
+            new MenuItem(CustomerReviewController::PAGE, t('hours.review.title'), 651, icon: 'star'),
         ],
     };
 }

@@ -20,7 +20,7 @@ final readonly class LeadsItems implements Menu
     public function items(Area $area): array
     {
         return Area::Admin === $area
-            ? [new MenuItem('admin_leads', t('leads.menu'), 440, ['admin_lead'], count: $this->leads->total(Slice::Fresh))]
+            ? [new MenuItem('admin_leads', t('leads.menu'), 440, ['admin_lead'], count: $this->leads->total(Slice::Fresh), icon: 'lead')]
             : [];
     }
 }

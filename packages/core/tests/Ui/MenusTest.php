@@ -14,6 +14,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Translation\IdentityTranslator;
 
 use function Symfony\Component\Translation\t;
 
@@ -45,7 +46,7 @@ final class MenusTest extends TestCase
         $requests = new RequestStack();
         $requests->push(new Request(attributes: ['_route' => $route]));
 
-        $items = array_merge(...array_column((new Menus([$menu], $requests))->of(Area::Admin->value), 'items'));
+        $items = (new Menus([$menu], $requests))->entries(Area::Admin);
 
         self::assertSame($active, array_values(array_map(
             static fn (array $entry): string => $entry['item']->route,
@@ -55,38 +56,40 @@ final class MenusTest extends TestCase
 
     #[Group('ACMS-UI-0253')]
     #[Group('ACMS-UI-0254')]
+    #[Group('ACMS-UI-0066')]
     #[Group('ACMS-CORE-1103')]
-    public function testItemsGoToTheGroupOfTheirAreaUnderTheGroupsOfServices(): void
+    public function testItemsGoToTheGroupOfTheirAreaUnderTheGroupsOfServicesAndToPartsByTheHundredsOfWeight(): void
     {
         $menu = new class implements Menu {
             public function items(Area $area): array
             {
                 return Area::Admin === $area ? [
-                    new MenuItem('admin_nodes', t('nodes'), 500, count: 2),
+                    new MenuItem('admin_nodes', t('nodes'), 299),
                     new MenuItem('admin_dashboard', t('dashboard'), 0),
-                    new MenuItem('admin_domains', t('domains'), 220, count: 1),
+                    new MenuItem('admin_domains', t('domains'), 200),
+                    new MenuItem('admin_finance', t('finance'), 300),
                 ] : [
-                    new MenuItem('cabinet_account', t('home'), 0),
-                    new MenuItem('cabinet_sites', t('sites'), 35, group: t('hosting'), count: 1),
-                    new MenuItem('cabinet_backups', t('backups'), 70, group: t('hosting')),
+                    new MenuItem('cabinet_account', t('home'), 0, icon: 'home', bar: true),
+                    new MenuItem('cabinet_sites', t('sites'), 35, group: t('hosting'), icon: 'globe', bar: true),
+                    new MenuItem('cabinet_backups', t('backups'), 170, group: t('hosting'), icon: 'restore'),
                     new MenuItem('cabinet_mirrors', t('mirrors'), 80, group: t('mirror')),
                 ];
             }
         };
-        $requests = new RequestStack();
-        $requests->push(new Request(attributes: ['_route' => 'cabinet_sites'], cookies: [Menus::COOKIE => 'mirror|core.menu.admin']));
-        $menus = new Menus([$menu], $requests);
+        $menus = new Menus([$menu], new RequestStack());
+        $routes = static fn (array $entries): array => array_map(static fn (array $entry): string => $entry['item']->route, $entries);
         $groups = static fn (Area $area): array => array_map(
-            static fn (array $group): array => [$group['key'], $group['open'], $group['count'], array_map(static fn (array $entry): string => $entry['item']->route, $group['items'])],
+            static fn (array $group): array => [$group['group']->trans(new IdentityTranslator()), array_map($routes, $group['parts'])],
             $menus->of($area->value),
         );
 
-        self::assertSame([['core.menu.admin', true, 3, ['admin_dashboard', 'admin_domains', 'admin_nodes']]], $groups(Area::Admin));
+        self::assertSame([['core.menu.admin', [['admin_dashboard'], ['admin_domains', 'admin_nodes'], ['admin_finance']]]], $groups(Area::Admin));
         self::assertSame([
-            ['hosting', true, 1, ['cabinet_sites', 'cabinet_backups']],
-            ['mirror', true, 0, ['cabinet_mirrors']],
-            ['core.menu.record', false, 0, ['cabinet_account']],
+            ['hosting', [['cabinet_sites'], ['cabinet_backups']]],
+            ['mirror', [['cabinet_mirrors']]],
+            ['core.menu.record', [['cabinet_account']]],
         ], $groups(Area::Cabinet));
+        self::assertSame(['cabinet_account', 'cabinet_sites'], $routes($menus->bar(Area::Cabinet->value)), 'the bottom bar takes the items marked for it by the weight over the groups');
     }
 
     /** @return iterable<string, array{string, array<string, string>, list<string>, list<string>}> */

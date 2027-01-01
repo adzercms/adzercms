@@ -11,11 +11,11 @@ test('[ACMS-UI-0156] the narrow-screen menu opens as a window under the header w
     const header = await page.locator('.panel-header').boundingBox();
     const window = await sidebar.boundingBox();
     expect(Math.round(window.y)).toBe(Math.round(header.y + header.height));
-    await expect(sidebar.locator('.nav-section-title').first()).toBeInViewport({ ratio: 1 });
+    await expect(sidebar.locator('.nav-item').first()).toBeInViewport({ ratio: 1 });
     await expect(sidebar.locator('.nav-item.active + .nav-submenu')).toBeVisible();
 });
 
-test('[ACMS-UI-0293][ACMS-US-0003] the search of the side menu leaves the items found in all groups, the folded ones too, an empty field brings the groups back', async ({ page }, info) => {
+test('[ACMS-UI-0293][ACMS-US-0003] the search of the side menu leaves the items found in all groups, an empty field brings the menu back', async ({ page }, info) => {
     await page.goto('/admin/settings', { waitUntil: 'networkidle' });
     if (info.project.name === 'phone') {
         await page.locator('.menu-toggle').click();
@@ -25,7 +25,6 @@ test('[ACMS-UI-0293][ACMS-US-0003] the search of the side menu leaves the items 
     const shown = page.locator('.sidebar-nav .nav-item').filter({ visible: true });
     const profile = page.locator('.sidebar-nav .nav-item[href="/profile"]');
     const label = (await profile.textContent()).trim();
-    await expect(profile).toBeHidden();
     const all = await shown.count();
 
     await search.fill(label.toUpperCase());
@@ -37,11 +36,51 @@ test('[ACMS-UI-0293][ACMS-US-0003] the search of the side menu leaves the items 
 
     await search.fill('');
     await expect(shown).toHaveCount(all);
-    await expect(profile).toBeHidden();
 
     await search.fill(label);
     await search.press('Enter');
     await expect(page).toHaveURL(/\/profile/);
+});
+
+test('[ACMS-UI-0294][ACMS-US-0003] the side menu folds into a column of signs with the label of an item in its hint, stays folded on the next page, unfolds by its button and by the search', async ({ page }, info) => {
+    test.skip(info.project.name === 'phone', 'the side menu belongs to the wide screen');
+
+    await page.goto('/admin/users', { waitUntil: 'networkidle' });
+    const sidebar = page.locator('.panel-sidebar');
+    const fold = sidebar.locator('.nav-fold');
+    test.skip(!await fold.isVisible(), 'the menu on top does not fold');
+    const width = () => sidebar.evaluate((node) => node.offsetWidth);
+    const wide = await width();
+    const unsigned = await sidebar.locator('.nav-section[role="group"] .nav-item').evaluateAll((items) => {
+        const fallback = document.querySelector('.nav-fold svg').innerHTML;
+
+        return items.filter((item) => (item.querySelector('svg')?.innerHTML ?? fallback) === fallback).map((item) => item.textContent.trim());
+    });
+    expect(unsigned, 'every item has a sign of the set').toEqual([]);
+
+    const users = sidebar.locator('.nav-item[href="/admin/users"]');
+    const told = () => users.locator('.nav-item-label').evaluate((label) => label.matches(':popover-open'));
+    await users.hover();
+    expect(await told(), 'a label in its place needs no hint').toBe(false);
+
+    await fold.click();
+    await expect.poll(width).toBeLessThan(wide / 2);
+    await page.goto('/profile', { waitUntil: 'networkidle' });
+    expect(await width()).toBeLessThan(wide / 2);
+    await expect(users).toHaveAccessibleName(/\S/);
+    await users.hover();
+    await expect.poll(told).toBe(true);
+    if (process.env.ADZERCMS_SHOTS) {
+        await page.screenshot({ path: `${process.env.ADZERCMS_SHOTS}/${info.project.name}-menu-folded.png` });
+    }
+
+    await sidebar.locator('.nav-seek').click();
+    await expect(sidebar.locator('.nav-search')).toBeFocused();
+    expect(await width()).toBe(wide);
+    await fold.click();
+    await sidebar.locator('.nav-unfold').click();
+    await page.reload({ waitUntil: 'networkidle' });
+    expect(await width()).toBe(wide);
 });
 
 test('[ACMS-UI-0040][ACMS-UI-0257][ACMS-US-0003] the menu of a row opens whole at its button, a click beside it only closes it', async ({ page }, info) => {

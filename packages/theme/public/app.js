@@ -349,23 +349,9 @@ document.addEventListener('click', event => {
     }
 });
 
-// ACMS-UI-0254
-const rememberGroup = (group, open) => {
-    const opened = new Set(document.cookie.match(/(?:^|; )menu=([^;]*)/)?.[1].split('|').filter(Boolean));
-    opened[open ? 'add' : 'delete'](group.dataset.group);
-    document.cookie = `menu=${[...opened].join('|')}; path=/; max-age=31536000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
-};
-
-document.addEventListener('click', event => {
-    const group = event.target.closest?.('details.nav-section > summary')?.parentElement;
-    if (group) {
-        rememberGroup(group, !group.open);
-    }
-});
-
 // ACMS-UI-0293
 const plain = text => text.trim().toLocaleLowerCase().replaceAll('ё', 'е');
-const labelOf = item => [...item.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.data).join('');
+const labelOf = item => (item.querySelector('.nav-item-label') ?? item).textContent;
 const seek = search => {
     const menu = search.closest('.sidebar-nav');
     const sought = plain(search.value);
@@ -385,6 +371,25 @@ document.addEventListener('keydown', event => {
     if (event.key === 'Enter' && event.target.matches('.nav-search') && plain(event.target.value) !== '') {
         event.target.closest('.sidebar-nav').querySelector('.nav-item:not([hidden])')?.click();
     }
+});
+
+// ACMS-UI-0294
+document.addEventListener('click', event => {
+    const control = event.target.closest?.('.nav-tools > button');
+    if (!control) {
+        return;
+    }
+
+    const tools = control.parentElement;
+    const search = tools.querySelector('.nav-search');
+    const folded = control.matches('.nav-fold');
+    if (folded && search) {
+        search.value = '';
+        seek(search);
+    }
+    document.documentElement.classList.toggle('menu-folded', folded);
+    document.cookie = `${tools.dataset.cookie}=1; path=/; max-age=${folded ? 31536000 : 0}; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
+    (control.matches('.nav-seek') ? search : tools.querySelector(folded ? '.nav-unfold' : '.nav-fold')).focus();
 });
 
 document.addEventListener('keydown', event => {

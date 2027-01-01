@@ -27,8 +27,8 @@ final readonly class ProjectItems implements Menu, SiteSections
     public function items(Area $area): array
     {
         return match ($area) {
-            Area::Cabinet => [new MenuItem(ProjectController::LIST, t('builderprojects.projects.menu'), 450, [ProjectController::PROJECT])],
-            Area::Admin => [new MenuItem(TemplateController::LIST, t('builderprojects.templates.menu'), 630, [TemplateController::RECORD], count: $this->versions->count(['decision' => Decision::Pending]))],
+            Area::Cabinet => [new MenuItem(ProjectController::LIST, t('builderprojects.projects.menu'), 450, [ProjectController::PROJECT], icon: 'shapes')],
+            Area::Admin => [new MenuItem(TemplateController::LIST, t('builderprojects.templates.menu'), 630, [TemplateController::RECORD], count: $this->versions->count(['decision' => Decision::Pending]), icon: 'template')],
         };
     }
 

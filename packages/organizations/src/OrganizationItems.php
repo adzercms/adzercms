@@ -16,8 +16,8 @@ final readonly class OrganizationItems implements Menu
     public function items(Area $area): array
     {
         return Area::Admin === $area ? [
-            new MenuItem('admin_organizations', t('organizations.menu.organizations'), 110),
-            new MenuItem('admin_organizations_operator', t('organizations.menu.operator'), 111, section: AdminSection::Organizations),
+            new MenuItem('admin_organizations', t('organizations.menu.organizations'), 60, icon: 'building'),
+            new MenuItem('admin_organizations_operator', t('organizations.menu.operator'), 61, icon: 'building', section: AdminSection::Organizations),
         ] : [];
     }
 }

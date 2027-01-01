@@ -28,6 +28,7 @@ final readonly class TransferItems implements Menu
                 420,
                 [TransferController::ENTRY, TransferController::CANCEL],
                 count: $this->payments->countOfMethod(BankTransferService::METHOD, PaymentStatus::Pending),
+                icon: 'bank',
             )]
             : [];
     }

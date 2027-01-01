@@ -26,7 +26,7 @@ final readonly class Frame
     {
         return $this->authorization->isGranted(Role::ADMIN)
             && (Hosts::ADMIN === $this->requests->getMainRequest()?->attributes->get(Hosts::ROLE)
-                || array_any(array_merge(...array_column($this->menus->of(Area::Admin->value), 'items')), static fn (array $entry): bool => $entry['active']));
+                || array_any($this->menus->entries(Area::Admin), static fn (array $entry): bool => $entry['active']));
     }
 
     #[AsTwigFunction('cabinet_on_site')]

@@ -26,6 +26,7 @@ final readonly class MenuItem
         public ?string $fragment = null,
         public ?AdminSection $section = null,
         public ?TranslatableInterface $tab = null,
+        public bool $bar = false,
     ) {
     }
 }

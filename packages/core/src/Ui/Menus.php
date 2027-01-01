@@ -9,7 +9,6 @@ use AdzerCMS\Contracts\Ui\Menu;
 use AdzerCMS\Contracts\Ui\MenuItem;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Service\ResetInterface;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Attribute\AsTwigFunction;
@@ -19,13 +18,14 @@ use function Symfony\Component\Translation\t;
 /**
  * @phpstan-type Page array{item: MenuItem, active: bool}
  * @phpstan-type Entry array{item: MenuItem, active: bool, count: ?int, tabs: list<Page>}
- * @phpstan-type Group array{group: TranslatableInterface, key: string, open: bool, count: int, items: list<Entry>}
+ * @phpstan-type Group array{group: TranslatableInterface, parts: list<list<Entry>>}
  */
 final class Menus implements ResetInterface
 {
+    // ACMS-UI-0294
+    public const FOLDED = 'menu_folded';
     // ACMS-UI-0254
-    public const COOKIE = 'menu';
-    private const SEPARATOR = '|';
+    private const PART = 100;
 
     /** @var array<string, list<Group>> */
     private array $built = [];
@@ -48,7 +48,7 @@ final class Menus implements ResetInterface
     /** @return list<Entry> */
     public function entries(Area $area): array
     {
-        return array_merge(...array_column($this->of($area->value), 'items'));
+        return array_merge(...array_merge(...array_column($this->of($area->value), 'parts')));
     }
 
     /** @return list<Page> */
@@ -73,10 +73,16 @@ final class Menus implements ResetInterface
     #[AsTwigFunction('bar')]
     public function bar(string $area): array
     {
-        $entries = array_values(array_filter($this->entries(Area::from($area)), static fn (array $entry): bool => null !== $entry['item']->icon));
+        $entries = array_values(array_filter($this->entries(Area::from($area)), static fn (array $entry): bool => $entry['item']->bar));
         usort($entries, static fn (array $left, array $right): int => $left['item']->weight <=> $right['item']->weight);
 
         return $entries;
+    }
+
+    #[AsTwigFunction('menu_folded')]
+    public function folded(): bool
+    {
+        return '1' === $this->requests->getMainRequest()?->cookies->get(self::FOLDED);
     }
 
     public function reset(): void
@@ -101,31 +107,23 @@ final class Menus implements ResetInterface
             Area::Cabinet => t('core.menu.record'),
         };
         $current = self::current($items, $route);
-        $opened = explode(self::SEPARATOR, (string) $this->requests->getMainRequest()?->cookies->getString(self::COOKIE));
         $labels = [];
-        $entries = [];
+        $parts = [];
         foreach (self::sectioned(array_map(static fn (MenuItem $item): array => ['item' => $item, 'active' => $item === $current], $items)) as $entry) {
             $group = $entry['item']->group ?? $own;
             $index = array_search($group, $labels, false);
             if (false === $index) {
+                $index = \count($labels);
                 $labels[] = $group;
-                $entries[] = [$entry];
-            } else {
-                $entries[$index][] = $entry;
             }
+            $parts[$index][intdiv($entry['item']->weight, self::PART)][] = $entry;
         }
 
-        return array_map(static function (TranslatableInterface $group, array $items) use ($area, $opened): array {
-            $key = $group instanceof TranslatableMessage ? $group->getMessage() : $area->value;
-
-            return [
-                'group' => $group,
-                'key' => $key,
-                'open' => \in_array($key, $opened, true) || array_any($items, static fn (array $entry): bool => $entry['active']),
-                'count' => array_sum(array_map(static fn (array $entry): int => (int) $entry['count'], $items)),
-                'items' => $items,
-            ];
-        }, $labels, $entries);
+        return array_map(
+            static fn (TranslatableInterface $group, array $parts): array => ['group' => $group, 'parts' => array_values($parts)],
+            $labels,
+            $parts,
+        );
     }
 
     // ACMS-CORE-1378

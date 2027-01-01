@@ -121,6 +121,7 @@ final class AdminWebTest extends SchemaTestCase
 
     #[Group('ACMS-CORE-0086')]
     #[Group('ACMS-UI-0004')]
+    #[Group('ACMS-UI-0254')]
     #[Group('ACMS-UI-0293')]
     #[Group('ACMS-US-0003')]
     public function testOperatorEntersCabinetOfServedRecordOnlyAndComesBack(): void
@@ -146,8 +147,9 @@ final class AdminWebTest extends SchemaTestCase
         self::assertSame('/admin/users', $this->client->getRequest()->getPathInfo(), 'the operator returns to the own record and opens the asked page');
         self::assertCount(0, $back->filter('.impersonate-bar'));
         self::assertNotCount(0, $back->filter('.nav-section-admin .nav-item'), 'the side menu takes the administrative sections');
-        self::assertCount(1, $back->filter('.nav-section-current .nav-item.active'), 'the group of the section is the current one');
-        self::assertSame([0, 1], array_map(static fn (Crawler $page): int => $page->filter('.sidebar-nav > .nav-search')->count(), [$under, $back]), 'the menu is searched where it has several items');
+        self::assertCount(1, $back->filter('.nav-section-admin .nav-item.active'));
+        self::assertSame([[], [self::phrase('core.menu.record')]], array_map(static fn (Crawler $page): array => $page->filter('.nav-section-title')->each(static fn (Crawler $title): string => $title->text()), [$under, $back]), 'only the operator has two areas to tell apart');
+        self::assertCount(1, $back->filter('.sidebar-nav .nav-search'));
 
         foreach ([$stopped, $colleague] as $refused) {
             $this->client->request('GET', '/?_switch_user='.$refused->getId());

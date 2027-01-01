@@ -67,10 +67,13 @@ const isWhole = owner => {
     return head !== null && head.scrollWidth <= head.clientWidth;
 };
 
+// ACMS-UI-0294
+const inPlace = owner => getComputedStyle(owner.querySelector(TIP)).position === 'static';
+
 const tipOf = target => {
     const owner = target.closest?.(`:has(> ${TIP})`) ?? null;
 
-    return owner && !isWhole(owner) ? owner : null;
+    return owner && !isWhole(owner) && !inPlace(owner) ? owner : null;
 };
 
 document.addEventListener('pointermove', event => {

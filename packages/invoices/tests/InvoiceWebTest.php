@@ -478,7 +478,7 @@ final class InvoiceWebTest extends SchemaTestCase
         $groups = [];
         foreach ($page->filter('.sidebar-nav .nav-section') as $node) {
             $section = new Crawler($node);
-            $groups[trim($section->filter('.nav-section-title')->text(''))] = $section->filter('.nav-item')->each(static fn (Crawler $item): string => trim($item->text()));
+            $groups[(string) $section->attr('aria-label')] = $section->filter('.nav-item')->each(static fn (Crawler $item): string => trim($item->text()));
         }
 
         return $groups;
