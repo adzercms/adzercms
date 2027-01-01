@@ -1,28 +1,45 @@
-const { test } = require('@playwright/test');
+const { expect, test } = require('@playwright/test');
 const { impersonate, operated, paths, sited } = require('../crawl');
 
 const shots = process.env.ADZERCMS_SHOTS;
 const operator = (path) => process.env.ADZERCMS_SHOT_AS === 'operator' || operated(path);
 
-const shoot = async (page, info, path) => {
-    await page.goto(path, { waitUntil: 'networkidle' });
+const taken = async (page, name, theme) => {
     const window = page.viewportSize();
     const height = await page.evaluate(() => document.documentElement.scrollHeight);
-    const taken = async (suffix) => {
-        for (const theme of ['light', 'dark']) {
-            await page.evaluate((chosen) => { document.documentElement.dataset.theme = chosen; }, theme);
-            await page.screenshot({ path: `${shots}/${info.project.name}-${paths.indexOf(path) + 1}${suffix}-${theme}.png` });
-        }
-    };
     await page.setViewportSize({ width: window.width, height: Math.max(window.height, height) });
-    await taken('');
+    await page.screenshot({ path: `${name}-${theme}.png` });
     await page.setViewportSize(window);
 
     const opener = page.locator(process.env.ADZERCMS_SHOT_CLICK ?? 'tbody tr [popovertarget]').first();
     if (await opener.count() > 0) {
         await opener.click();
         await page.waitForLoadState('networkidle');
-        await taken('-open');
+        await page.screenshot({ path: `${name}-open-${theme}.png` });
+    }
+};
+
+// ACMS-TEST-0215
+const shoot = async (page, info, path) => {
+    const name = `${shots}/${info.project.name}-${paths.indexOf(path) + 1}`;
+    await page.goto(path, { waitUntil: 'networkidle' });
+    const kept = await page.locator('html').getAttribute('data-theme');
+    const choices = await page.locator('form.theme-switch').evaluateAll((forms) => forms.map((form) => form.action));
+    if (choices.length === 0) {
+        await taken(page, name, kept);
+        return;
+    }
+    const choose = (theme) => page.request.post(choices[0], { form: { theme }, maxRedirects: 0 });
+
+    try {
+        for (const theme of ['light', 'dark']) {
+            await choose(theme);
+            await page.goto(path, { waitUntil: 'networkidle' });
+            await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+            await taken(page, name, theme);
+        }
+    } finally {
+        await choose(kept);
     }
 };
 
