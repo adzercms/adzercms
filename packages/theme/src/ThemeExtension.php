@@ -220,7 +220,7 @@ final class ThemeExtension extends AbstractExtension
     private function tip(string $text, string $class): string
     {
         return sprintf(
-            '<button type="button" class="%1$s" aria-label="%2$s"><span class="tip-text" popover="manual">%2$s</span></button>',
+            '<button type="button" class="%1$s" aria-label="%2$s"><span class="tip-text tip-beside" popover="manual">%2$s</span></button>',
             $class,
             htmlspecialchars($text, \ENT_QUOTES),
         );

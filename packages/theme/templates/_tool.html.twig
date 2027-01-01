@@ -5,4 +5,4 @@
 <button type="{{ many ? 'submit' : 'button' }}" class="{{ class }}{{ named ? '' : ' tool' }}" data-tool="{{ tool.act }}"
     {%- if many %} data-many name="op" value="{{ tool.act }}"{% endif %}
     {%- if tool.confirm|default(null) %} data-confirm="{{ tool.confirm|trans }}"{% endif %}
-    {%- if not named %} aria-label="{{ tool.label|trans }}"{% endif %} disabled>{{ icon.glyph(tool.icon) }}{% if named %}{{ tool.label|trans }}{% endif %}{% if tip %}<span class="tip-text" popover="manual">{{ tip|trans }}</span>{% endif %}</button>
+    {%- if not named %} aria-label="{{ tool.label|trans }}"{% endif %} disabled>{{ icon.glyph(tool.icon) }}{% if named %}{{ tool.label|trans }}{% endif %}{% if tip %}<span class="tip-text{{ beside|default(false) ? ' tip-beside' }}" popover="manual">{{ tip|trans }}</span>{% endif %}</button>

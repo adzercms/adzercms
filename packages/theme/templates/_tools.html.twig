@@ -19,7 +19,7 @@
                 {% embed '@Theme/_menu.html.twig' with {id: table.id ~ '-' ~ tool.act, class: 'secondary', disabled: true, name: tool.label|trans, tool: tool} only %}
                     {% block opener %}{% import '@Theme/_icons.html.twig' as icon %}{{ icon.glyph(tool.icon) }}{{ name }} ▾{% endblock %}
                     {% block items %}
-                        <div class="menu-group">{% for item in tool.items %}{% include '@Theme/_tool.html.twig' with {tool: item, class: ''} only %}{% endfor %}</div>
+                        <div class="menu-group">{% for item in tool.items %}{% include '@Theme/_tool.html.twig' with {tool: item, class: '', beside: true} only %}{% endfor %}</div>
                     {% endblock %}
                 {% endembed %}
             {% else %}

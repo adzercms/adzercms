@@ -1,19 +1,52 @@
-const TIP_GAP = 6;
+const TIP_GAP = 8;
 
 const TIP = '.tip-text';
 
 let tipped = null;
 let pointed = null;
 
-export const placeOver = (text, spot) => {
-    const box = text.getBoundingClientRect();
-    const above = spot.top - box.height - TIP_GAP;
+const within = (start, size, room) => Math.max(Math.min(start, room - size - TIP_GAP), TIP_GAP);
 
-    text.style.left = `${Math.min(Math.max(spot.left + (spot.width - box.width) / 2, TIP_GAP), innerWidth - box.width - TIP_GAP)}px`;
-    text.style.top = `${above < TIP_GAP ? spot.bottom + TIP_GAP : above}px`;
+const put = (text, side, left, top, arrow) => {
+    text.dataset.side = side;
+    text.style.left = `${left}px`;
+    text.style.top = `${top}px`;
+    text.style.setProperty('--arrow', `${arrow}px`);
 };
 
-const placeTip = () => placeOver(tipped.querySelector(TIP), tipped.getBoundingClientRect());
+export const placeOver = (text, spot) => {
+    const box = text.getBoundingClientRect();
+    const middle = spot.left + spot.width / 2;
+    const left = within(middle - box.width / 2, box.width, document.documentElement.clientWidth);
+    const above = spot.top - box.height - TIP_GAP;
+
+    if (above < TIP_GAP) {
+        put(text, 'below', left, spot.bottom + TIP_GAP, middle - left);
+    } else {
+        put(text, 'above', left, above, middle - left);
+    }
+};
+
+// ACMS-UI-0286
+const placeBeside = (text, spot) => {
+    const box = text.getBoundingClientRect();
+    const left = spot.right + TIP_GAP;
+
+    if (left + box.width + TIP_GAP > document.documentElement.clientWidth) {
+        placeOver(text, spot);
+
+        return;
+    }
+
+    const middle = spot.top + spot.height / 2;
+    const top = within(middle - box.height / 2, box.height, document.documentElement.clientHeight);
+    put(text, 'beside', left, top, middle - top);
+};
+
+const placeTip = () => {
+    const text = tipped.querySelector(TIP);
+    (text.matches('.tip-beside') ? placeBeside : placeOver)(text, tipped.getBoundingClientRect());
+};
 
 const tip = owner => {
     if (owner === tipped) {

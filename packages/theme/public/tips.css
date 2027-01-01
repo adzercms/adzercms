@@ -5,6 +5,7 @@
     margin: 0;
     padding: 0.5rem 0.7rem;
     border: 0;
+    overflow: visible;
     font-size: 12px;
     font-weight: 400;
     line-height: 1.4;
@@ -13,3 +14,19 @@
     background: var(--tooltip-bg);
     border-radius: var(--radius);
 }
+
+/* ACMS-UI-0286 */
+.tip-text::before {
+    --along: clamp(var(--radius), var(--arrow), 100% - var(--radius));
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: inherit;
+    translate: -50% -50%;
+    rotate: 45deg;
+}
+
+.tip-text[data-side="above"]::before { top: 100%; left: var(--along); }
+.tip-text[data-side="below"]::before { top: 0; left: var(--along); }
+.tip-text[data-side="beside"]::before { top: var(--along); left: 0; }

@@ -94,7 +94,7 @@ test('[ACMS-BLD-0067][ACMS-US-0070] a gallery leafs itself until the visitor cli
     await stands(gallery, 0);
 });
 
-test('[ACMS-BLD-0068][ACMS-UI-0049][ACMS-US-0070] a hint shows over its icon inside the screen, under the pointer, by a tap and by the keyboard, Escape hides it', async ({ page, isMobile }) => {
+test('[ACMS-BLD-0068][ACMS-UI-0049][ACMS-UI-0286][ACMS-US-0070] a hint shows by its icon inside the screen, under the pointer, by a tap and by the keyboard, Escape hides it', async ({ page, isMobile }) => {
     caught = faults(page);
     await page.goto('/');
     const hint = page.locator('.site-free-hint').first();
@@ -109,7 +109,7 @@ test('[ACMS-BLD-0068][ACMS-UI-0049][ACMS-US-0070] a hint shows over its icon ins
     const { width } = page.viewportSize();
     expect(box.x, 'the hint keeps inside the screen').toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(width);
-    expect(box.y + box.height <= spot.y || box.y >= spot.y + spot.height, 'the hint leaves its icon open').toBe(true);
+    expect(box.x >= spot.x + spot.width || box.y + box.height <= spot.y || box.y >= spot.y + spot.height, 'the hint leaves its icon open').toBe(true);
     await page.keyboard.press('Escape');
     await expect(tip).toBeHidden();
 
