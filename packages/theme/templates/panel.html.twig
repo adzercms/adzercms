@@ -37,8 +37,7 @@
 {% block nav %}
     {% set submenu %}{{ block('submenu') }}{% endset %}
     {% if (is_granted('ROLE_ADMIN') ? menu('admin')|length : 0) + menu('cabinet')|length > 1 %}
-        <button type="button" class="nav-fold" data-fold="close">{{ 'theme.groups.close'|trans }}</button>
-        <button type="button" class="nav-fold" data-fold="open">{{ 'theme.groups.open'|trans }}</button>
+        <input type="search" class="nav-search" placeholder="{{ 'theme.menu_search'|trans }}" aria-label="{{ 'theme.menu_search'|trans }}" autocomplete="off" spellcheck="false">
     {% endif %}
     {% if is_granted('ROLE_ADMIN') %}
         {{ _self.items('admin', 'nav-section-admin', submenu) }}

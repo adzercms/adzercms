@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- Search of the side menu in `adzercms/theme`: a field over the groups leaves the items with the typed text, those of the folded groups too, Enter opens the first one. It takes the place of the button that folded all groups at once
 - System theme in `adzercms/core`: a person picks the light, the dark or the system theme in the menu of the header, with the system one the browser decides. `Brand::logos()` takes the place of `Brand::mark()` and `Brand::picture()`, `Theme::other()` is gone. `@Theme/_theme.html.twig` takes `theme_menu`, the id of its menu, for a page that draws it twice
 - Neutral colors of `adzercms/theme`: white and near-black backgrounds without a tint, the card of a page without a frame and a fill, the header dark in both themes with the logo of the dark theme. `--surface` is lighter than `--bg` in the dark theme: paint a sticky part of a page with `--bg`. The `--wash` variable is gone
 - Packages of the engine before their release: `vendor/bin/adzercms-refresh --pour <directory>` builds the site on the packages of the directory in its copy and puts them into `vendor/` together with the build, the pages answer from the previous code until then

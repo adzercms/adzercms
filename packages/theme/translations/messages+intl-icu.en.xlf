@@ -169,18 +169,6 @@
         <target>Picture {number}</target>
       </segment>
     </unit>
-    <unit id="theme.groups.close">
-      <segment>
-        <source>theme.groups.close</source>
-        <target>Collapse all</target>
-      </segment>
-    </unit>
-    <unit id="theme.groups.open">
-      <segment>
-        <source>theme.groups.open</source>
-        <target>Expand all</target>
-      </segment>
-    </unit>
     <unit id="theme.impersonate_exit">
       <segment>
         <source>theme.impersonate_exit</source>
@@ -203,6 +191,12 @@
       <segment>
         <source>theme.menu</source>
         <target>Menu</target>
+      </segment>
+    </unit>
+    <unit id="theme.menu_search">
+      <segment>
+        <source>theme.menu_search</source>
+        <target>Search the menu</target>
       </segment>
     </unit>
     <unit id="theme.mode">

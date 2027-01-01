@@ -325,21 +325,9 @@ summary::-webkit-details-marker { display: none; }
 .nav-section > summary > .nav-section-title { padding: 0; margin: 0; }
 .nav-section-count { margin-left: auto; letter-spacing: 0; }
 
-.nav-fold {
-    justify-content: flex-end;
-    width: 100%;
-    min-height: 32px;
-    padding: 0 18px;
-    color: var(--text-muted);
-    font-size: 12px;
-    font-weight: 400;
-    background: none;
-    border: 0;
-    border-radius: 0;
-}
-.nav-fold:hover { color: var(--text); background: var(--tint-hover); }
-.sidebar-nav:has(details.nav-section[open]:not(.nav-section-current)) > .nav-fold[data-fold="open"],
-.sidebar-nav:not(:has(details.nav-section[open]:not(.nav-section-current))) > .nav-fold[data-fold="close"] { display: none; }
+.nav-search { width: calc(100% - 24px); margin: 6px 12px 8px; }
+.nav-sought > .nav-section:not(:has(.nav-item:not([hidden]))), .nav-sought .nav-submenu { display: none; }
+.nav-sought > .nav-section::details-content { display: block; content-visibility: visible; }
 
 .nav-item {
     display: flex;
@@ -1937,7 +1925,7 @@ form[data-steps] [data-step]:not(.current) { display: none; }
     :root.layout-top .panel-sidebar { position: static; align-self: stretch; width: auto; min-width: 0; max-height: none; margin: 0; background: none; border-bottom: 1px solid var(--border-light); }
     :root.layout-top .sidebar-nav { display: flex; flex-wrap: wrap; padding: 0 20px; }
     :root.layout-top .nav-section { display: flex; flex-wrap: wrap; margin-bottom: 0; }
-    :root.layout-top .nav-section-title, :root.layout-top .nav-section > summary, :root.layout-top .nav-fold { display: none; }
+    :root.layout-top .nav-section-title, :root.layout-top .nav-section > summary, :root.layout-top .nav-search { display: none; }
     :root.layout-top .nav-section::details-content { display: contents; content-visibility: visible; }
     :root.layout-top .nav-item { width: auto; padding: 12px 14px; border-width: 0 0 3px; border-style: solid; border-color: transparent; }
     :root.layout-top .nav-item.active { background: none; border-bottom-color: var(--primary); }

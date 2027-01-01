@@ -350,32 +350,41 @@ document.addEventListener('click', event => {
 });
 
 // ACMS-UI-0254
-const rememberGroups = (groups, open) => {
+const rememberGroup = (group, open) => {
     const opened = new Set(document.cookie.match(/(?:^|; )menu=([^;]*)/)?.[1].split('|').filter(Boolean));
-    groups.forEach(group => opened[open ? 'add' : 'delete'](group.dataset.group));
+    opened[open ? 'add' : 'delete'](group.dataset.group);
     document.cookie = `menu=${[...opened].join('|')}; path=/; max-age=31536000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
 };
 
 document.addEventListener('click', event => {
     const group = event.target.closest?.('details.nav-section > summary')?.parentElement;
     if (group) {
-        rememberGroups([group], !group.open);
+        rememberGroup(group, !group.open);
     }
 });
 
-// ACMS-UI-0256
-document.addEventListener('click', event => {
-    const fold = event.target.closest?.('.nav-fold');
-    if (!fold) {
-        return;
-    }
-    const open = fold.dataset.fold === 'open';
-    const groups = fold.parentElement.querySelectorAll('details.nav-section');
-    groups.forEach(group => {
-        group.open = open;
+// ACMS-UI-0293
+const plain = text => text.trim().toLocaleLowerCase().replaceAll('ё', 'е');
+const labelOf = item => [...item.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.data).join('');
+const seek = search => {
+    const menu = search.closest('.sidebar-nav');
+    const sought = plain(search.value);
+    menu.classList.toggle('nav-sought', sought !== '');
+    menu.querySelectorAll('.nav-item').forEach(item => {
+        item.hidden = !plain(labelOf(item)).includes(sought);
     });
-    rememberGroups(groups, open);
-    fold.parentElement.querySelector(`.nav-fold[data-fold="${open ? 'close' : 'open'}"]`).focus();
+};
+
+document.addEventListener('input', event => {
+    if (event.target.matches('.nav-search')) {
+        seek(event.target);
+    }
+});
+document.addEventListener('htmx:afterSettle', () => document.querySelectorAll('.nav-search').forEach(seek));
+document.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && event.target.matches('.nav-search') && plain(event.target.value) !== '') {
+        event.target.closest('.sidebar-nav').querySelector('.nav-item:not([hidden])')?.click();
+    }
 });
 
 document.addEventListener('keydown', event => {

@@ -15,31 +15,33 @@ test('[ACMS-UI-0156] the narrow-screen menu opens as a window under the header w
     await expect(sidebar.locator('.nav-item.active + .nav-submenu')).toBeVisible();
 });
 
-test('[ACMS-UI-0256] all groups of the side menu fold and unfold at once, the next page keeps them so', async ({ page }, info) => {
-    test.skip(info.project.name === 'phone', 'the menu window opens by a button of its own');
-
+test('[ACMS-UI-0293][ACMS-US-0003] the search of the side menu leaves the items found in all groups, the folded ones too, an empty field brings the groups back', async ({ page }, info) => {
     await page.goto('/admin/settings', { waitUntil: 'networkidle' });
-    const groups = page.locator('.sidebar-nav details.nav-section');
-    const [close, open] = ['close', 'open'].map((fold) => page.locator(`.nav-fold[data-fold="${fold}"]`));
-    test.skip(!await close.isVisible() && !await open.isVisible(), 'the menu on top has no groups');
-    const others = page.locator('.sidebar-nav details.nav-section[open]:not(.nav-section-current)');
-    const all = await groups.count();
-
-    if (await close.isVisible()) {
-        await close.click();
+    if (info.project.name === 'phone') {
+        await page.locator('.menu-toggle').click();
     }
-    await open.click();
-    await expect(page.locator('.sidebar-nav details.nav-section[open]')).toHaveCount(all);
-    await expect(close).toBeFocused();
-    await page.reload({ waitUntil: 'networkidle' });
-    await expect(page.locator('.sidebar-nav details.nav-section[open]')).toHaveCount(all);
+    const search = page.locator('.nav-search');
+    test.skip(!await search.isVisible(), 'the menu on top has no search');
+    const shown = page.locator('.sidebar-nav .nav-item').filter({ visible: true });
+    const profile = page.locator('.sidebar-nav .nav-item[href="/profile"]');
+    const label = (await profile.textContent()).trim();
+    await expect(profile).toBeHidden();
+    const all = await shown.count();
 
-    await close.click();
-    await expect(page.locator('.sidebar-nav details.nav-section[open]')).toHaveCount(0);
-    await expect(open).toBeVisible();
-    await page.reload({ waitUntil: 'networkidle' });
-    await expect(others).toHaveCount(0);
-    await expect(open).toBeVisible();
+    await search.fill(label.toUpperCase());
+    await expect(profile).toBeVisible();
+    await expect(shown).toHaveCount(1);
+    if (process.env.ADZERCMS_SHOTS) {
+        await page.screenshot({ path: `${process.env.ADZERCMS_SHOTS}/${info.project.name}-menu-search.png` });
+    }
+
+    await search.fill('');
+    await expect(shown).toHaveCount(all);
+    await expect(profile).toBeHidden();
+
+    await search.fill(label);
+    await search.press('Enter');
+    await expect(page).toHaveURL(/\/profile/);
 });
 
 test('[ACMS-UI-0040][ACMS-UI-0257][ACMS-US-0003] the menu of a row opens whole at its button, a click beside it only closes it', async ({ page }, info) => {
