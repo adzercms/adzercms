@@ -7,7 +7,7 @@ import htmx from 'htmx.org';
 import Sortable from 'sortablejs';
 import {reveal} from 'adzercms/reveal';
 import {finished, isSending, running, started} from 'adzercms/sending';
-import {showToasts} from 'adzercms/toasts';
+import {showToasts, toast} from 'adzercms/toasts';
 
 // ACMS-UI-0242
 htmx.config.historyRestoreAsHxRequest = false;
@@ -64,7 +64,11 @@ document.addEventListener('click', event => {
     if (copier) {
         const source = document.querySelector(copier.dataset.copy);
         navigator.clipboard.writeText(source.value ?? source.textContent).then(() => {
-            copier.textContent = copier.dataset.copied;
+            if (copier.matches('.icon-act')) {
+                toast(copier.dataset.copied);
+            } else {
+                copier.textContent = copier.dataset.copied;
+            }
         });
         return;
     }

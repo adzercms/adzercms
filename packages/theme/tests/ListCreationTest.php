@@ -20,7 +20,7 @@ final class ListCreationTest extends SchemaTestCase
     /** @return iterable<string, array{string, string, string, list<string>, int}> */
     public static function sets(): iterable
     {
-        foreach (['section' => ['headed', '.section-head'], 'page' => ['paged', '.card-head'], 'page with tools' => ['tooled', '.table-head']] as $place => [$list, $title]) {
+        foreach (['section' => ['headed', '.section-head'], 'page' => ['paged', '.card-head'], 'page with tools' => ['tooled', '.card-head']] as $place => [$list, $title]) {
             yield $place.' records' => [$list, $title, '', [], 0];
             yield $place.' empty set' => [$list, $title, '?none=1', ['theme.empty'], 1];
             yield $place.' refused source' => [$list, $title, '?refused=1', [ListController::REFUSAL], 0];
@@ -39,6 +39,18 @@ final class ListCreationTest extends SchemaTestCase
 
         self::assertSame([1, $repeated, 1 + $repeated], [$page->filter($title.$link)->count(), $page->filter('.empty-state'.$link)->count(), $page->filter($link)->count()]);
         self::assertSame(array_map(self::phrase(...), $texts), $page->filter('.empty-state p')->each(static fn (Crawler $text): string => trim($text->text())));
+    }
+
+    #[Group('ACMS-UI-0287')]
+    public function testSeveralCreationsAreOneMenuOfTheTitle(): void
+    {
+        $this->client->loginUser($this->record('+7 900 000-00-03'));
+        $page = $this->client->request('GET', '/fixture/list/kinds');
+        $menu = $page->filter('.card-head nav.menu');
+
+        self::assertSame(array_column(ListController::KINDS, 'href'), $menu->filter('a')->extract(['href']));
+        self::assertSame([[$menu->attr('id'), '+ '.self::phrase(ListController::KIND).' ▾']], $page->filter('.card-head button')->extract(['popovertarget', '_text']));
+        self::assertCount(\count(ListController::KINDS), $page->filter('.card-head a'), 'no creation stands beside its menu');
     }
 
     #[Group('ACMS-UI-0277')]

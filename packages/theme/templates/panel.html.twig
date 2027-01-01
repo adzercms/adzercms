@@ -52,10 +52,20 @@
     <header class="card-head">
         <h1>{% if nav_section %}{{ nav_section.item.label|trans }}{% else %}{% block heading %}{{ block('title') }}{% endblock %}{% endif %}</h1>
         <div class="card-actions">
-            {%- block actions %}{% include '@Theme/_actions.html.twig' with {actions: (tools|default(null) ? [] : table.creation|default([]))|merge(actions|default([]))} only %}{% endblock -%}
+            {%- if table is defined and tools|default(null) %}{% include '@Theme/_search.html.twig' with {table: table} only %}{% endif -%}
+            {%- block actions -%}
+                {%- set created = table.creation|default([]) -%}
+                {%- if creation_menu|default(null) and created|length > 1 -%}
+                    {# ACMS-UI-0287 #}
+                    {%- embed '@Theme/_menu.html.twig' with {id: table.id ~ '-new', class: 'button', groups: [created], name: creation_menu|trans} only -%}
+                        {%- block opener %}+ {{ name }} ▾{% endblock -%}
+                    {%- endembed -%}
+                    {%- set created = [] -%}
+                {%- endif -%}
+                {%- include '@Theme/_actions.html.twig' with {actions: created|merge(actions|default([]))} only -%}
+            {%- endblock -%}
             {%- set settings = is_granted('ROLE_ADMIN') ? section_settings() : null %}
             {%- if settings %}<a class="button secondary" href="{{ settings }}">{{ 'theme.settings'|trans }}</a>{% endif -%}
-            {%- if table is defined and tools|default(null) %}{% include '@Theme/_search.html.twig' with {table: table} only %}{% endif -%}
         </div>
     </header>
     {% if nav_section %}

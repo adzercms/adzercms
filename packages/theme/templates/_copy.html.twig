@@ -1,1 +1,6 @@
-<button type="button" class="secondary{{ small|default(false) ? ' small' }}" data-copy="{{ target }}" data-copied="{{ 'core.action.copied'|trans }}">{{ label|default('core.action.copy'|trans) }}</button>
+{% import '@Theme/_icons.html.twig' as icon %}
+{% set title = label|default('core.action.copy'|trans) %}
+{% set drawn = drawn|default(false) %}
+<button type="button" class="{{ drawn ? 'icon-act' : 'secondary' ~ (small|default(false) ? ' small' : '') }}" data-copy="{{ target }}" data-copied="{{ 'core.action.copied'|trans }}"{% if drawn %} aria-label="{{ title }}"{% endif %}>
+    {%- if drawn %}{{ icon.glyph('copy') }}<span class="tip-text" popover="manual">{{ title }}</span>{% else %}{{ title }}{% endif -%}
+</button>

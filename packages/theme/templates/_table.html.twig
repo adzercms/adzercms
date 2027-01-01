@@ -17,11 +17,14 @@
 
     {% block above %}{% endblock %}
 
-    {% set items = tools ? tools.items|filter(tool => rows is not empty or tool.href is defined) : [] %}
-    {% if items or tools and (table.creation or inner and table.shownFilters) %}
+    {% set items = tools ? tools.items|filter(tool => rows is not empty or table.shownFilters or tool.href is defined) : [] %}
+    {% if items or tools and inner and (table.creation or table.shownFilters) %}
         <div class="table-head">
             {% include '@Theme/_tools.html.twig' with {table: table, tools: tools|merge({items: items})} only %}
             {% include '@Theme/_filters.html.twig' %}
+            {% if inner and table.creation %}
+                <div class="card-actions">{% include '@Theme/_actions.html.twig' with {actions: table.creation} only %}</div>
+            {% endif %}
         </div>
     {% else %}
         {% include '@Theme/_filters.html.twig' %}

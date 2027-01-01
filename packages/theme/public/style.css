@@ -934,6 +934,13 @@ tbody tr:hover { background: var(--tint-hover); }
 td > strong > .clip { overflow-wrap: break-word; }
 .is-tight td > strong > .clip { overflow-wrap: anywhere; }
 td:has(> .clip) { min-width: 6.5em; }
+
+/* ACMS-UI-0288 */
+.path { display: grid; grid-template-columns: minmax(0, max-content) auto; align-items: center; min-width: 12rem; contain: inline-size; }
+.path-text { display: flex; overflow: hidden; white-space: nowrap; }
+.path-head { overflow: hidden; text-overflow: ellipsis; }
+.path-text > .tip-text { overflow-wrap: anywhere; white-space: normal; }
+
 .is-broken td { min-width: 0; }
 td:has(> :is(.limit-bar, .glyph, a > .glyph)) { white-space: nowrap; }
 td:has(> .limit-bar) { line-height: 1.25; }
@@ -1256,6 +1263,8 @@ label.switch:hover input:enabled:checked + .switch-slider { background: var(--pr
 .table-filters .field-rows > input, .table-filters .fields select { width: 100%; }
 .table-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
 .table-head > .table-filters { flex: 0 1 20rem; margin: 0 0 0 auto; }
+.table-head > .card-actions { margin-left: auto; }
+.table-head > .table-filters + .card-actions { margin-left: 0; }
 .table-tools { display: contents; }
 .table-tools svg { width: 1.15rem; height: 1.15rem; }
 .table-tools .tool { min-width: var(--control-height); padding: 0; }
@@ -1805,9 +1814,10 @@ form[data-steps] [data-step]:not(.current) { display: none; }
     td .badge { white-space: normal; }
     td.row-actions, .row-actions :is(button, .button):not(.menu *) { white-space: normal; }
     .row-actions :is(button, .button):not(.icon-act, .menu *) { padding-inline: 0.4rem; }
-    .table-head > .table-filters { flex-basis: 100%; }
-    .card-actions:has(> .card-search) { flex: 1 1 100%; }
-    .card-search { flex: 1 1 12rem; width: auto; }
+    .table-head > .table-filters { order: 1; flex-basis: 100%; }
+    .table-head > .table-filters + .card-actions { margin-left: auto; }
+    .card-actions:has(> .card-search) { display: contents; }
+    .card-search { order: 1; flex: 1 1 100%; width: auto; }
     .hide-sm { display: none; }
     .show-sm { display: block; }
 

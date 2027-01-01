@@ -53,6 +53,19 @@ final class CellTest extends KernelTestCase
         self::assertSame(array_fill(0, 2, $on ? 'yes' : 'no'), [$box->attr('aria-label'), $switch->filter('.switch > .tip-text')->text()]);
     }
 
+    #[Group('ACMS-UI-0288')]
+    #[TestWith(['/www/shop.example/public', '/www/shop.exam', 'ple/public'])]
+    #[TestWith(['/www', '', '/www'])]
+    public function testPathKeepsItsEndAndIsCopiedWhole(string $path, string $head, string $end): void
+    {
+        $twig = self::getContainer()->get(Environment::class);
+        self::assertInstanceOf(Environment::class, $twig);
+
+        $drawn = new Crawler($twig->render('@Theme/_path.html.twig', ['id' => 'root', 'value' => $path]));
+        self::assertSame([$head, $end], $drawn->filter('.path-text > :not(.tip-text)')->extract(['_text']));
+        self::assertSame($path, $drawn->filter((string) $drawn->filter('button[aria-label]')->attr('data-copy'))->text());
+    }
+
     #[Group('ACMS-UI-0272')]
     #[TestWith(['shop.example', 'shop|.example'])]
     #[TestWith(['mail@shop.example', 'mail@|shop|.example'])]

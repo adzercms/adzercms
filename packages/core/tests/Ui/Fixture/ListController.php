@@ -90,11 +90,23 @@ final class ListController
         ]]]);
     }
 
-    /** @param array<string, mixed> $context */
-    private function creating(Request $request, Environment $twig, string $route, string $template, array $context): Response
+    public const KIND = 'core.menu.record';
+    public const KINDS = [['href' => self::CREATE, 'label' => 'core.action.edit'], ['href' => self::CREATE.'/other', 'label' => 'core.action.drop']];
+
+    #[Route('/fixture/list/kinds', name: 'fixture_list_kinds', methods: ['GET'])]
+    public function kinds(Request $request, Environment $twig): Response
+    {
+        return $this->creating($request, $twig, 'fixture_list_kinds', self::PAGED, ['creation_menu' => self::KIND], self::KINDS);
+    }
+
+    /**
+     * @param array<string, mixed>        $context
+     * @param list<array<string, string>> $creation
+     */
+    private function creating(Request $request, Environment $twig, string $route, string $template, array $context, array $creation = [['href' => self::CREATE, 'label' => 'core.menu.record']]): Response
     {
         $table = Table::of($request, $route, [Column::of('name', t('core.menu.record'), 'name')], 'name',
-            creation: [['href' => self::CREATE, 'label' => 'core.menu.record']],
+            creation: $creation,
             refusal: $request->query->has('refused') ? t(self::REFUSAL) : null);
 
         return new Response($twig->createTemplate($template)->render($context + [

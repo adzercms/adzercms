@@ -60,7 +60,18 @@ const tip = owner => {
     }
 };
 
-const tipOf = target => target.closest?.(`:has(> ${TIP})`) ?? null;
+// ACMS-UI-0288
+const isWhole = owner => {
+    const head = owner.querySelector(':scope > .path-head');
+
+    return head !== null && head.scrollWidth <= head.clientWidth;
+};
+
+const tipOf = target => {
+    const owner = target.closest?.(`:has(> ${TIP})`) ?? null;
+
+    return owner && !isWhole(owner) ? owner : null;
+};
 
 document.addEventListener('pointermove', event => {
     if (event.pointerType !== 'touch' && event.target !== pointed) {

@@ -1,12 +1,5 @@
 {% import '@Theme/_icons.html.twig' as icon %}
 {# ACMS-UI-0277 #}
-{% if table.creation|length > 1 %}
-    {% embed '@Theme/_menu.html.twig' with {id: table.id ~ '-new', class: 'button', groups: [table.creation], name: tools.creation|trans} only %}
-        {% block opener %}+ {{ name }} ▾{% endblock %}
-    {% endembed %}
-{% else %}
-    {% include '@Theme/_actions.html.twig' with {actions: table.creation} only %}
-{% endif %}
 {% if tools.items %}
     <form class="table-tools" id="{{ table.id }}-tools" method="post" action="{{ tools.action }}">
         {{ csrf_field() }}{{ back_field() }}
