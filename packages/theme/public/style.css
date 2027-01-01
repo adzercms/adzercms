@@ -968,7 +968,7 @@ td .line { max-width: 12rem; }
 .line-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ACMS-UI-0288 */
-.path { display: grid; grid-template-columns: minmax(0, max-content) auto; align-items: center; min-width: 12rem; contain: inline-size; }
+.path { display: grid; grid-template-columns: minmax(0, max-content) auto; justify-content: start; align-items: center; min-width: 12rem; contain: inline-size; }
 .path-text { display: flex; overflow: hidden; white-space: nowrap; }
 .path-head { overflow: hidden; text-overflow: ellipsis; }
 /* ACMS-UI-0290 */
