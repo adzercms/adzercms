@@ -6,6 +6,7 @@ namespace AdzerCMS\Mailing;
 
 use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Entity\User;
+use AdzerCMS\Core\Module\Snapshot;
 use AdzerCMS\Core\Notice\Channel;
 use AdzerCMS\Core\Notice\Channels;
 use AdzerCMS\Core\Notice\Notifier;
@@ -16,6 +17,7 @@ use AdzerCMS\Mailing\Entity\Broadcast;
 use AdzerCMS\Mailing\Repository\BroadcastRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Component\HttpFoundation\Request;
 
 use function Symfony\Component\Translation\t;
 
@@ -23,6 +25,8 @@ final readonly class Broadcasts
 {
     public const EVERYONE = 'all';
     public const LIMIT = 536;
+    private const SNAPSHOT = 'mailing.recipients.';
+    private const RECIPIENTS = 'recipients';
 
     /** @param iterable<Audience> $audiences */
     public function __construct(
@@ -32,6 +36,7 @@ final readonly class Broadcasts
         private Notifier $notifier,
         private Rounds $rounds,
         private EntityManagerInterface $em,
+        private Snapshot $store,
         #[AutowireIterator(Audience::class)]
         private iterable $audiences,
     ) {
@@ -66,6 +71,17 @@ final readonly class Broadcasts
         $users = array_values(array_filter($users, static fn (User $user, int $at): bool => [] !== $reaching[$at], \ARRAY_FILTER_USE_BOTH));
 
         return self::EVERYONE === $scope ? $users : (($this->audiences()[$scope] ?? null)?->select($users, $value) ?? []);
+    }
+
+    // ACMS-CORE-1398
+    /** @return array{at: \DateTimeImmutable, recipients: int} */
+    public function counted(string $scope, string $value, ?Channel $channel, Request $request): array
+    {
+        $key = self::SNAPSHOT.hash('xxh128', implode("\n", [$scope, $value, $channel?->key()]));
+        $answer = $this->store->answer($key, $request, fn (): array => [self::RECIPIENTS => \count($this->reachable($scope, $value, $channel))]);
+        $recipients = $answer['rows'][self::RECIPIENTS] ?? null;
+
+        return \is_int($recipients) ? ['at' => $answer['at'], self::RECIPIENTS => $recipients] : throw new \LogicException('The snapshot of a scope holds no count');
     }
 
     public function queue(string $body, string $scope, string $value, string $channel): int|Refusal

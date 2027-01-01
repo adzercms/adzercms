@@ -4,9 +4,14 @@
      hx-target="#scope"
      hx-swap="outerHTML"
      hx-include="#scope">
-    <div class="stats" id="recipients"{% if recipients is null %}{{ awaited(path('admin_broadcast_recipients'), 'recipients') }}{% endif %}>
+    <div class="section-head">
+        <p class="hint">{{ 'core.moment.taken'|trans({at: counted.at}) }}</p>
+        {% include '@Theme/_rescan.html.twig' with {route: 'admin_broadcast_recipients', target: 'scope'} only %}
+    </div>
+
+    <div class="stats">
         <div class="stat-card">
-            <span class="stat-value">{{ recipients ?? '…' }}</span>
+            <span class="stat-value">{{ counted.recipients }}</span>
             <span class="stat-label">{{ 'mailing.recipients'|trans }}</span>
         </div>
     </div>

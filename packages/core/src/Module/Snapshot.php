@@ -69,9 +69,11 @@ final class Snapshot implements ResetInterface
 
     // ACMS-CORE-1400
     /**
-     * @param \Closure(): (array<string, mixed>|Refusal) $asked
+     * @template R of Refusal = never
      *
-     * @return array{at: \DateTimeImmutable, rows: array<string, mixed>}|Refusal
+     * @param \Closure(): (array<string, mixed>|R) $asked
+     *
+     * @return array{at: \DateTimeImmutable, rows: array<string, mixed>}|R
      */
     public function answer(string $key, Request $request, \Closure $asked, int $lifetime = self::LIFETIME): array|Refusal
     {

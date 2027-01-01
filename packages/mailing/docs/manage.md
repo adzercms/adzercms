@@ -7,7 +7,7 @@ How to write to all clients of an AdzerCMS site at once after the [notices are s
 ## Send a mailing
 
 1. Open "Notices".
-2. Leave "first available to the user" in "Channel", or choose one, for example "Email". "Recipients" shows how many people will get the message. Administrators are among them.
+2. Leave "first available to the user" in "Channel", or choose one, for example "Email". "Recipients" shows how many people will get the message, the line over it says when they were counted, "Refresh" counts them again. Administrators are among them.
 3. Type the message, up to 536 characters, and press "Send".
 
 ![A mailing: the number of recipients, the message and the Send button are outlined](images/en/broadcast.png)

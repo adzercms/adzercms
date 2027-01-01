@@ -84,14 +84,17 @@ final class BroadcastTest extends SchemaTestCase
 
     #[Group('ACMS-CORE-1398')]
     #[Group('ACMS-US-0005')]
-    public function testRecipientsAreCountedByTheFragmentOfThePage(): void
+    public function testRecipientsComeWithThePageAndAreCountedAnewByTheButton(): void
     {
         $this->configure(self::MAIL + self::RELAY);
         $this->record('79991234561');
+        $counted = static fn (Crawler $page): string => self::tile($page, self::phrase('mailing.recipients'));
+        self::assertSame('2', $counted($this->arrive('/admin/notices')));
 
+        $this->record('79991234562');
         $page = $this->arrive('/admin/notices');
-        self::assertSame('…', self::tile($page, self::phrase('mailing.recipients')));
-        self::assertSame('2', self::tile($this->fragment((string) $page->filter('#recipients[hx-trigger="load"]')->attr('hx-get')), self::phrase('mailing.recipients')));
+        self::assertSame('2', $counted($page), 'the page takes the count of the snapshot');
+        self::assertSame('3', $counted($this->fragment((string) $page->filter('#scope button[hx-headers]')->attr('hx-get'), rescan: true)));
     }
 
     #[Group('ACMS-TEST-0034')]
@@ -106,7 +109,7 @@ final class BroadcastTest extends SchemaTestCase
                 $this->em->persist(new ConnectedService($user, ChimeGateway::SERVICE, 'chime-'.$number, null));
             }
             $this->em->flush();
-        });
+        }, rescan: true);
     }
 
     #[Group('ACMS-CORE-0121')]

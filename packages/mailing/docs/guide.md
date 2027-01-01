@@ -68,7 +68,7 @@ The hours follow the [time zone of the site](../../../docs/installation.md#prepa
 
 1. Install "Mailings" in "Extensions". The menu of the admin area gets "Notices".
 2. Connect your own Telegram or MAX in "Profile" → "Contacts".
-3. Open "Notices", choose this messenger in "Channel" and look at "Recipients". While you are the only one who has connected it, the number is 1.
+3. Open "Notices", choose this messenger in "Channel", press "Refresh" and look at "Recipients". While you are the only one who has connected it, the number is 1.
 4. Type a message and press "Send". It arrives within a minute.
 
 Test email the same way only while the site has no clients, or they will all get your letter. If there are clients, press "Forgot password?" on the login page: the site writes to your email.

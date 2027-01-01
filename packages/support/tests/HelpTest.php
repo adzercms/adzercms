@@ -47,7 +47,7 @@ final class HelpTest extends SupportTestCase
         $this->knowledge();
         $this->client->loginUser($this->user);
 
-        $here = $this->fragment('/support/help', 'https://lk.example.test/service/hosting/domains/example.org/mail');
+        $here = $this->fragment('/support/help/window', 'https://lk.example.test/service/hosting/domains/example.org/mail');
         self::assertSame(self::phrase(HelpView::Page->label()), trim($here->filter('.help-group')->text()));
         self::assertSame(['/help/domain/add'], self::addresses($here));
         self::assertStringContainsString('Domains', $here->filter('.help-link')->text());
@@ -84,7 +84,7 @@ final class HelpTest extends SupportTestCase
 
         self::assertSame(
             ['How to add a domain — /help/domain/add', 'Invoices to organizations — /help/billing/invoices'],
-            self::inserts($this->fragment(\sprintf('/support/help/ticket/%d', $id))),
+            self::inserts($page),
         );
         self::assertSame(['Balance top-up — /help/billing/topup'], self::inserts($this->fragment(\sprintf('/support/help/ticket/%d?q=balance', $id))));
 

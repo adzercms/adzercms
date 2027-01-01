@@ -148,7 +148,7 @@ final class SupportController extends AbstractController
             'unread' => !$this->isGranted(AuthenticatedVoter::IS_IMPERSONATOR) && $this->service->unread($ticket, $staff),
             'support_label' => $ticket->getDepartment(),
             'allowance' => $this->support->attachments(),
-            'help' => $this->help->enabled(),
+            'links' => $staff && !$ticket->getStatus()->isClosed() && $this->help->enabled() ? $this->help->reply('', $ticket->getSubject()) : null,
             'draft' => \is_string($draft) ? $draft : '',
         ]);
     }
