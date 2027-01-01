@@ -53,6 +53,27 @@ test('[ACMS-CORE-1202][ACMS-UI-0176] the captcha of a window draws on each openi
     expect(caught, 'the captcha runs without script errors').toEqual([]);
 });
 
+test('[ACMS-CORE-1405][ACMS-UI-0302] the captcha takes the size that fits its field and the place kept for it', async ({ page }) => {
+    const widget = page.locator('[data-captcha]');
+    await page.goto('/forgot');
+    test.skip(await widget.count() === 0, 'the instance has no captcha');
+    const { captchaScript } = await widget.evaluate((element) => ({ ...element.dataset }));
+    const height = () => widget.evaluate((element) => element.offsetHeight);
+
+    for (const width of [320, 390, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.route((url) => url.href === captchaScript, (route) => route.abort());
+        await page.reload();
+        const place = await height();
+        await page.unrouteAll();
+        await page.reload({ waitUntil: 'networkidle' });
+        await expect(widget, `the captcha draws in the window of ${width}px`).toHaveAttribute('data-drawn');
+
+        expect(await widget.evaluate((element) => element.scrollWidth - element.clientWidth), `the captcha is not wider than its field in the window of ${width}px`).toBe(0);
+        expect(await height(), `the captcha takes the place kept for it in the window of ${width}px`).toBe(place);
+    }
+});
+
 test('[ACMS-CORE-1202] the captcha waits for a service that names its object before it can draw', async ({ page }) => {
     const widget = page.locator('[data-captcha]');
     await page.goto('/forgot');

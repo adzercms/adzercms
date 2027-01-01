@@ -203,7 +203,7 @@ final class WindowTest extends SchemaTestCase
         $window = $this->fragment(self::WINDOW, self::PAGE);
         $widget = $window->filter('form [data-captcha]');
         self::assertSame(WardCaptcha::SITE, $widget->attr('data-sitekey'));
-        self::assertStringContainsString(\sprintf('min-height: %dpx', WardCaptcha::HEIGHT), (string) $widget->attr('style'), 'the form keeps the place of the widget before its script draws');
+        self::assertStringContainsString(\sprintf('min-height: max(%dpx)', WardCaptcha::HEIGHT), (string) $widget->attr('style'), 'the form keeps the place of the widget before its script draws');
         self::assertCount(1, $window->filter('form script[src*="bundles/core/captcha"]'), 'the widget brings its drawing script');
 
         $refused = $this->take([Intake::PHONE => '79990000002']);

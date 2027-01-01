@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\SmartCaptcha\Tests;
 
 use AdzerCMS\Contracts\Captcha\Key;
+use AdzerCMS\Contracts\Captcha\Size;
 use AdzerCMS\Contracts\Ui\ContentSource;
 use AdzerCMS\Core\Captcha\Captcha;
 use AdzerCMS\Core\Captcha\Probe;
@@ -44,7 +45,10 @@ final class SmartCaptchaTest extends SchemaTestCase
         $this->enable();
         $captcha = self::captcha();
 
-        self::assertSame(['api' => 'smartCaptcha', 'height' => 120, 'js' => self::ORIGIN.'/captcha.js?render=onload&onload='.Captcha::ONLOAD, 'onload' => Captcha::ONLOAD, 'site_key' => 'site'], $captcha->widget());
+        self::assertEquals(
+            ['api' => 'smartCaptcha', 'js' => self::ORIGIN.'/captcha.js?render=onload&onload='.Captcha::ONLOAD, 'onload' => Captcha::ONLOAD, 'site_key' => 'site', 'sizes' => [new Size(280, 120), new Size(240, 140), new Size(200, 156)]],
+            $captcha->widget(),
+        );
         self::assertSame(
             [ContentSource::SCRIPT => [self::ORIGIN], ContentSource::CONNECT => [self::ORIGIN], ContentSource::FRAME => [self::ORIGIN], ContentSource::STYLE => [self::ORIGIN]],
             $captcha->sources(new Request()),

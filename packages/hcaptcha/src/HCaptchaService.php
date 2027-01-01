@@ -6,6 +6,7 @@ namespace AdzerCMS\HCaptcha;
 
 use AdzerCMS\Contracts\Captcha\CaptchaService;
 use AdzerCMS\Contracts\Captcha\Key;
+use AdzerCMS\Contracts\Captcha\Size;
 use AdzerCMS\Contracts\Setting\Guided;
 
 use function Symfony\Component\Translation\t;
@@ -44,9 +45,9 @@ final readonly class HCaptchaService implements CaptchaService, Guided
         return 'hcaptcha';
     }
 
-    public function height(): int
+    public function sizes(): array
     {
-        return 76;
+        return [new Size(302, 76, 'normal'), new Size(158, 138, 'compact')];
     }
 
     public function field(): string

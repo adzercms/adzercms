@@ -6,6 +6,7 @@ namespace AdzerCMS\Core\Tests\Captcha\Fixture\Ward;
 
 use AdzerCMS\Contracts\Captcha\CaptchaService;
 use AdzerCMS\Contracts\Captcha\Key;
+use AdzerCMS\Contracts\Captcha\Size;
 use AdzerCMS\Core\Module\Switches;
 
 final class WardCaptcha implements CaptchaService
@@ -38,9 +39,9 @@ final class WardCaptcha implements CaptchaService
         return 'ward';
     }
 
-    public function height(): int
+    public function sizes(): array
     {
-        return self::HEIGHT;
+        return [new Size(300, self::HEIGHT)];
     }
 
     public function origins(): array

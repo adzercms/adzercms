@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Turnstile\Tests;
 
 use AdzerCMS\Contracts\Captcha\Key;
+use AdzerCMS\Contracts\Captcha\Size;
 use AdzerCMS\Contracts\Ui\ContentSource;
 use AdzerCMS\Core\Captcha\Captcha;
 use AdzerCMS\Core\Captcha\Probe;
@@ -34,7 +35,10 @@ final class TurnstileTest extends SchemaTestCase
         $this->enable();
         $captcha = self::captcha();
 
-        self::assertSame(['api' => 'turnstile', 'height' => 65, 'js' => 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload='.Captcha::ONLOAD, 'onload' => Captcha::ONLOAD, 'site_key' => 'site'], $captcha->widget());
+        self::assertEquals(
+            ['api' => 'turnstile', 'js' => 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload='.Captcha::ONLOAD, 'onload' => Captcha::ONLOAD, 'site_key' => 'site', 'sizes' => [new Size(300, 65, 'normal'), new Size(150, 140, 'compact')]],
+            $captcha->widget(),
+        );
         self::assertSame(
             [ContentSource::SCRIPT => self::ORIGINS, ContentSource::CONNECT => self::ORIGINS, ContentSource::FRAME => self::ORIGINS, ContentSource::STYLE => self::ORIGINS],
             $captcha->sources(new Request()),

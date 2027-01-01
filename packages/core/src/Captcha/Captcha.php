@@ -6,6 +6,7 @@ namespace AdzerCMS\Core\Captcha;
 
 use AdzerCMS\Contracts\Captcha\CaptchaService;
 use AdzerCMS\Contracts\Captcha\Key;
+use AdzerCMS\Contracts\Captcha\Size;
 use AdzerCMS\Contracts\Module\Credentials;
 use AdzerCMS\Contracts\Ui\ContentSource;
 use AdzerCMS\Core\Module\Switches;
@@ -34,7 +35,7 @@ final readonly class Captcha implements ContentSource
         return [self::SCRIPT => $origins, self::CONNECT => $origins, self::FRAME => $origins, self::STYLE => $origins];
     }
 
-    /** @return array{api: string, height: int, js: string, onload: string, site_key: string}|array{} */
+    /** @return array{api: string, js: string, onload: string, site_key: string, sizes: non-empty-list<Size>}|array{} */
     public function widget(): array
     {
         $active = $this->switches->first(CaptchaService::class);
@@ -43,7 +44,7 @@ final readonly class Captcha implements ContentSource
         }
         [$service, $credentials] = $active;
 
-        return ['api' => $service->api(), 'height' => $service->height(), 'js' => $service->script(self::ONLOAD), 'onload' => self::ONLOAD, 'site_key' => $credentials->get(Key::Site->value)];
+        return ['api' => $service->api(), 'js' => $service->script(self::ONLOAD), 'onload' => self::ONLOAD, 'site_key' => $credentials->get(Key::Site->value), 'sizes' => $service->sizes()];
     }
 
     public function passed(Request $request): bool

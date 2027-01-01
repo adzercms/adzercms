@@ -6,6 +6,7 @@ namespace AdzerCMS\SmartCaptcha;
 
 use AdzerCMS\Contracts\Captcha\CaptchaService;
 use AdzerCMS\Contracts\Captcha\Key;
+use AdzerCMS\Contracts\Captcha\Size;
 use AdzerCMS\Contracts\Setting\Guided;
 
 use function Symfony\Component\Translation\t;
@@ -44,9 +45,9 @@ final readonly class SmartCaptchaService implements CaptchaService, Guided
         return 'smartCaptcha';
     }
 
-    public function height(): int
+    public function sizes(): array
     {
-        return 120;
+        return [new Size(280, 120), new Size(240, 140), new Size(200, 156)];
     }
 
     public function field(): string

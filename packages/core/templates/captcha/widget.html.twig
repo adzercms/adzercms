@@ -1,2 +1,5 @@
-<div data-captcha="{{ captcha.api }}" data-captcha-script="{{ captcha.js }}" data-captcha-onload="{{ captcha.onload }}" data-sitekey="{{ captcha.site_key }}" style="min-height: {{ captcha.height }}px; line-height: 0"></div>
+{% set place %}{{ captcha.sizes|first.height }}px{% for size in captcha.sizes|slice(1) %}, min({{ size.height }}px, round(up, {{ captcha.sizes[loop.index0].width }}px - 100cqi, 1px) * {{ size.height }}){% endfor %}{% endset %}
+<div style="container-type: inline-size">
+<div data-captcha="{{ captcha.api }}" data-captcha-script="{{ captcha.js }}" data-captcha-onload="{{ captcha.onload }}" data-sitekey="{{ captcha.site_key }}" data-sizes="{{ captcha.sizes|json_encode }}" style="min-width: 0 !important; min-height: max({{ place }}); line-height: 0"></div>
+</div>
 <script type="module" src="{{ asset('bundles/core/captcha.js') }}"></script>

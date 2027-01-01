@@ -6,6 +6,7 @@ namespace AdzerCMS\Turnstile;
 
 use AdzerCMS\Contracts\Captcha\CaptchaService;
 use AdzerCMS\Contracts\Captcha\Key;
+use AdzerCMS\Contracts\Captcha\Size;
 use AdzerCMS\Contracts\Setting\Guided;
 
 use function Symfony\Component\Translation\t;
@@ -45,9 +46,9 @@ final readonly class TurnstileService implements CaptchaService, Guided
         return 'turnstile';
     }
 
-    public function height(): int
+    public function sizes(): array
     {
-        return 65;
+        return [new Size(300, 65, 'normal'), new Size(150, 140, 'compact')];
     }
 
     public function field(): string
