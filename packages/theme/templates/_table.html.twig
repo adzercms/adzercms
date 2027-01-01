@@ -70,6 +70,9 @@
 
         {% include '@Theme/_pager.html.twig' %}
 
+        {# ACMS-UI-0299 #}
+        {% if table.taken %}<p class="hint">{{ 'core.moment.taken'|trans({at: table.taken}) }}</p>{% endif %}
+
         {# ACMS-UI-0271 #}
         {% if poll|default(null) %}
             <div hx-get="{{ path(table.route, table.pageLink(table.page)) }}" hx-trigger="every {{ poll }}s" hx-select="#{{ table.id }}-data"{% if beside|default(null) %} hx-select-oob="{{ beside }}"{% endif %} hx-target="#{{ table.id }}-data" hx-swap="outerHTML"></div>

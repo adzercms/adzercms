@@ -67,10 +67,10 @@ final readonly class TrafficTab implements Tabs
         ), Step::Day->value);
         $from = $period->since();
         $last = min($period->until()->modify('-1 day'), $today);
-        $ahead = $from > $last;
-        $report = $ahead ? null : $this->report($traffic, $from, $last, Step::from($steps->pick((string) $request->query->get(self::STEP))), $request);
-        $lead = $report instanceof Report ? [self::row($report->total, t('admin.traffic.total'), true)] : [];
-        $rows = $report instanceof Report ? array_map(static fn (Visits $visits): array => self::row($visits, self::label($visits)), $report->steps) : [];
+        $answer = $from > $last ? null : $this->report($traffic, $from, $last, Step::from($steps->pick((string) $request->query->get(self::STEP))), $request);
+        $report = \is_array($answer) ? $answer[self::REPORT] : null;
+        $lead = null !== $report ? [self::row($report->total, t('admin.traffic.total'), true)] : [];
+        $rows = null !== $report ? array_map(static fn (Visits $visits): array => self::row($visits, self::label($visits)), $report->steps) : [];
 
         $table = Table::of($request, AdminEntry::Dashboard->route(), [
             Column::live('step', t('admin.traffic.moment'), static fn (array $row): \DateTimeImmutable => $row['visits']->from),
@@ -78,15 +78,16 @@ final readonly class TrafficTab implements Tabs
             Column::live('visits', t('admin.traffic.visits'), static fn (array $row): int => $row['visits']->visits),
             Column::live('views', t('admin.traffic.views'), static fn (array $row): int => $row['visits']->views),
         ], 'step', filters: [
-            ...$period->filters((int) ($report instanceof Report ? $report->since : $today)->format('Y'), $now),
+            ...$period->filters((int) ($report->since ?? $today)->format('Y'), $now),
             $steps,
-        ], size: \count($rows) + 1, sticky: $sticky, live: true, refusal: null === $report || $report instanceof Report ? null : $report->reason);
+        ], size: \count($rows) + 1, sticky: $sticky, live: true, refusal: $answer instanceof Refusal ? $answer->reason : null, taken: \is_array($answer) ? $answer['at'] : null);
 
-        return ['template' => '@Admin/admin/_traffic.html.twig', 'context' => ['table' => $table, 'rows' => $ahead || null !== $report ? $table->rows($rows, $lead) : null]];
+        return ['template' => '@Admin/admin/_traffic.html.twig', 'context' => ['table' => $table, 'rows' => $table->rows($rows, $lead)]];
     }
 
     // ACMS-CORE-1399
-    private function report(Traffic $traffic, \DateTimeImmutable $from, \DateTimeImmutable $last, Step $step, Request $request): Report|Refusal|null
+    /** @return array{at: \DateTimeImmutable, report: Report}|Refusal */
+    private function report(Traffic $traffic, \DateTimeImmutable $from, \DateTimeImmutable $last, Step $step, Request $request): array|Refusal
     {
         $key = self::SNAPSHOT.hash('xxh128', implode("\n", [$traffic::class, $from->format(self::DAY), $last->format(self::DAY), $step->value, $this->kernel->cacheBuild()]));
         $answer = $this->store->answer($key, $request, static function () use ($traffic, $from, $last, $step): array|Refusal {
@@ -94,9 +95,14 @@ final readonly class TrafficTab implements Tabs
 
             return $report instanceof Report ? [self::REPORT => $report] : $report;
         });
-        $report = \is_array($answer) ? $answer[self::REPORT] ?? null : $answer;
 
-        return $report instanceof Report || $report instanceof Refusal ? $report : null;
+        if ($answer instanceof Refusal) {
+            return $answer;
+        }
+
+        $report = $answer['rows'][self::REPORT] ?? null;
+
+        return $report instanceof Report ? ['at' => $answer['at'], self::REPORT => $report] : throw new \LogicException('The snapshot of the traffic holds no report');
     }
 
     private function available(): ?Traffic

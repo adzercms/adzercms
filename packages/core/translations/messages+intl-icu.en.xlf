@@ -1189,6 +1189,12 @@
         <target>{scale, select, month {{since, date, ::yLLLL}} year {{since, date, ::y}} other {{since, date, ::yMMdd} – {last, date, ::yMMdd}}}</target>
       </segment>
     </unit>
+    <unit id="core.moment.taken">
+      <segment>
+        <source>core.moment.taken</source>
+        <target>Updated {at, date, ::yMMddjmm}</target>
+      </segment>
+    </unit>
     <unit id="core.moment.time">
       <segment>
         <source>core.moment.time</source>

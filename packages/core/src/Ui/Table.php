@@ -51,6 +51,7 @@ final class Table
         public readonly ?Order $order,
         public readonly array $creation,
         public readonly ?TranslatableInterface $refusal,
+        public readonly ?\DateTimeImmutable $taken,
     ) {
     }
 
@@ -77,8 +78,9 @@ final class Table
         ?Order $order = null,
         array $creation = [],
         ?TranslatableInterface $refusal = null,
+        ?\DateTimeImmutable $taken = null,
     ): self {
-        return self::declared($request, $route, $columns, $key, $ascending, [self::searching(), ...$filters], $sticky, $size, $live, $id, $order, $creation, $refusal);
+        return self::declared($request, $route, $columns, $key, $ascending, [self::searching(), ...$filters], $sticky, $size, $live, $id, $order, $creation, $refusal, $taken);
     }
 
     public static function asked(Request $request, string $id = self::ROWS): string
@@ -99,7 +101,7 @@ final class Table
      */
     public static function catalog(Request $request, string $route, array $filters = [], array $sticky = [], int $size = self::SIZE): self
     {
-        return self::declared($request, $route, [], '', true, $filters, $sticky, $size, false, self::ROWS, null, [], null);
+        return self::declared($request, $route, [], '', true, $filters, $sticky, $size, false, self::ROWS, null, [], null, null);
     }
 
     /**
@@ -123,6 +125,7 @@ final class Table
         ?Order $order,
         array $creation,
         ?TranslatableInterface $refusal,
+        ?\DateTimeImmutable $taken,
     ): self {
         $sortable = [];
         foreach ($columns as $column) {
@@ -157,6 +160,7 @@ final class Table
             $order,
             $creation,
             $refusal,
+            $taken,
         );
         $table->values = self::values($request, $filters, $id);
 
