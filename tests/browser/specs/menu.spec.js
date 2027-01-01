@@ -110,6 +110,46 @@ test('[ACMS-UI-0040][ACMS-UI-0257][ACMS-US-0003] the menu of a row opens whole a
     await expect(menu).toBeHidden();
 });
 
+test('[ACMS-UI-0297][ACMS-UI-0303][ACMS-US-0109] the signs of the header stand in one row, the bell opens the latest notices by a press, the login opens the menu of signed items', async ({ page }, info) => {
+    await page.goto('/profile', { waitUntil: 'networkidle' });
+    const side = page.locator('.header-right');
+    test.skip(await side.count() === 0, 'the design draws a header of its own');
+    const shoot = (name) => process.env.ADZERCMS_SHOTS && page.screenshot({ path: `${process.env.ADZERCMS_SHOTS}/${new URL(page.url()).hostname}-${info.project.name}-${name}.png` });
+    const header = await page.locator('.panel-header').boundingBox();
+    const acts = side.locator('.header-act').filter({ visible: true });
+    await expect(acts).toHaveCount(3);
+    for (const act of await acts.all()) {
+        const box = await act.boundingBox();
+        expect(box.y).toBeGreaterThanOrEqual(header.y);
+        expect(box.y + box.height).toBeLessThanOrEqual(header.y + header.height);
+    }
+
+    const latest = page.locator('#bell-menu .bell-list');
+    await expect(latest).toBeEmpty();
+    await side.locator('[popovertarget="bell-menu"]').click();
+    await expect(latest.locator('.bell-head')).toBeVisible();
+    await expect(page.locator('#bell-menu')).toBeInViewport({ ratio: 1 });
+    await shoot('bell');
+
+    const account = side.locator('[popovertarget="account-menu"]');
+    await account.click();
+    const menu = page.locator('#account-menu');
+    await expect(menu).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#bell-menu')).toBeHidden();
+    expect(await menu.locator('a').count()).toBe(await menu.locator('a > svg').count());
+    await expect(info.project.name === 'phone' ? menu.locator('.account-head') : account.locator('.account-login')).toBeVisible();
+    await shoot('account');
+});
+
+test('[ACMS-UI-0304][ACMS-UI-0305][ACMS-US-0003] a row of a list is dense, its name is of the usual weight', async ({ page }, info) => {
+    test.skip(info.project.name === 'phone', 'the narrow screen wraps the cells');
+
+    await page.goto('/admin/modules', { waitUntil: 'networkidle' });
+    const name = page.locator('tbody td strong').first();
+    expect(await name.evaluate((node) => getComputedStyle(node).fontWeight)).toBe('400');
+    expect(await page.locator('.table-responsive').first().evaluate((node) => getComputedStyle(node).borderRadius)).toBe('5px');
+});
+
 for (const [area, path] of [['admin', '/admin/settings'], ['cabinet', '/profile']]) {
     test(`[ACMS-UI-0120] the header of the ${area} stays on the screen of a scrolled page, the side menu starts under it`, async ({ page }, info) => {
         await page.goto(path, { waitUntil: 'networkidle' });

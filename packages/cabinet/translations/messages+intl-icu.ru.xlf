@@ -415,6 +415,12 @@
         <target>Когда</target>
       </segment>
     </unit>
+    <unit id="cabinet.notice.every">
+      <segment>
+        <source>cabinet.notice.every</source>
+        <target>Все уведомления</target>
+      </segment>
+    </unit>
     <unit id="cabinet.notice.read_all">
       <segment>
         <source>cabinet.notice.read_all</source>

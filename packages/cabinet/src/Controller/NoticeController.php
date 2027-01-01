@@ -9,6 +9,7 @@ use AdzerCMS\Core\Entity\CabinetNotice;
 use AdzerCMS\Core\Entity\User;
 use AdzerCMS\Core\Notice\Inbox;
 use AdzerCMS\Core\Repository\CabinetNoticeRepository;
+use AdzerCMS\Core\Ui\Back;
 use AdzerCMS\Core\Ui\Column;
 use AdzerCMS\Core\Ui\Table;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -28,6 +29,7 @@ final class NoticeController extends AbstractController
     public const LIST = 'cabinet_notices';
     private const TAB = 'tab';
     private const ALL = 'all';
+    private const LATEST = 10;
 
     public function __construct(private readonly CabinetNoticeRepository $notices, private readonly Inbox $inbox)
     {
@@ -41,6 +43,17 @@ final class NoticeController extends AbstractController
         return $request->headers->has('HX-Request')
             ? $this->render('@Cabinet/cabinet/_notices.html.twig', $context)
             : $this->render('@Cabinet/cabinet/notices.html.twig', $context);
+    }
+
+    // ACMS-UI-0303
+    #[Route('/latest', name: 'cabinet_notices_latest', methods: ['GET'])]
+    public function latest(#[CurrentUser] User $user): Response
+    {
+        return $this->render('@Cabinet/cabinet/_latest.html.twig', [
+            'notices' => $this->notices->latest($user, self::LATEST),
+            'unread' => $this->owned() ? $this->inbox->unread($user) : 0,
+            'all' => $this->everything(),
+        ]);
     }
 
     #[Route('/{id}', name: 'cabinet_notices_show', requirements: ['id' => '\d+'], methods: ['GET'])]
@@ -63,13 +76,18 @@ final class NoticeController extends AbstractController
     }
 
     #[Route('/read', name: 'cabinet_notices_read_all', methods: ['POST'])]
-    public function readAll(#[CurrentUser] User $user): Response
+    public function readAll(#[CurrentUser] User $user, Request $request): Response
     {
         if ($this->owned()) {
             $this->inbox->readAll($user);
         }
 
-        return $this->redirectToRoute(self::LIST, [self::TAB => self::ALL]);
+        return $this->redirect(Back::of($request, $this->everything()));
+    }
+
+    private function everything(): string
+    {
+        return $this->generateUrl(self::LIST, [self::TAB => self::ALL]);
     }
 
     /** @return array{table: Table, rows: list<CabinetNotice>, all: bool, counts: array{unread: int, all: int}} */

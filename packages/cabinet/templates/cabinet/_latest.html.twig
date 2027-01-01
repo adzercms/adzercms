@@ -1,0 +1,17 @@
+{% import '@Theme/_icons.html.twig' as icon %}
+<div class="bell-head">
+    <strong>{{ 'cabinet.menu.notices'|trans }}</strong>
+    {% if unread %}
+        <form method="post" action="{{ path('cabinet_notices_read_all') }}">
+            {{ csrf_field() }}{{ back_field() }}
+            <button class="icon-act" aria-label="{{ 'cabinet.notice.read_all'|trans }}">{{ icon.glyph('valid') }}<span class="tip-text" popover="manual">{{ 'cabinet.notice.read_all'|trans }}</span></button>
+        </form>
+    {% endif %}
+</div>
+{% for notice in notices %}
+    {% set record = path('cabinet_notices_show', {id: notice.id}) %}
+    <a class="bell-notice" href="{{ record }}" data-record="{{ record }}"><span class="muted">{{ 'core.moment.day_time'|trans({at: notice.createdAt}) }}</span>{% if notice.readAt %}<span>{{ notice.title }}</span>{% else %}<strong>{{ notice.title }}</strong>{% endif %}</a>
+{% else %}
+    <p class="muted">{{ 'theme.empty'|trans }}</p>
+{% endfor %}
+{% if notices %}<a class="bell-all" href="{{ all }}">{{ 'cabinet.notice.every'|trans }}</a>{% endif %}

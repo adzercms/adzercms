@@ -35,6 +35,12 @@ final class CabinetNoticeRepository extends ServiceEntityRepository
         return $table->paginate($builder->addOrderBy('n.id', \SortDirection::Descending)->getQuery());
     }
 
+    /** @return list<CabinetNotice> */
+    public function latest(User $user, int $count): array
+    {
+        return $this->findBy(['user' => $user], ['id' => 'DESC'], $count);
+    }
+
     public function readAll(User $user, \DateTimeImmutable $moment): void
     {
         $this->createQueryBuilder('n')

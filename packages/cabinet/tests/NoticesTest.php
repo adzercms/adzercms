@@ -31,8 +31,8 @@ final class NoticesTest extends SchemaTestCase
 
         $page = $this->client->request('GET', self::LIST);
         self::assertResponseIsSuccessful();
-        self::assertSame(['2', '2'], $this->counts($page));
-        self::assertCount(0, $page->filter('.sidebar-nav a[href="'.self::LIST.'"]'), 'the notices are opened from the menu of the avatar');
+        self::assertSame('2', $this->unread($page));
+        self::assertCount(0, $page->filter('.sidebar-nav a[href="'.self::LIST.'"]'), 'the notices are opened from the bell');
         self::assertSame([$second->getTitle(), $first->getTitle()], $page->filter('#rows tbody a strong')->each(static fn (Crawler $title): string => $title->text()), 'the latest goes first, the unread are marked');
 
         $window = $this->fragment($this->address($first));
@@ -42,7 +42,7 @@ final class NoticesTest extends SchemaTestCase
 
         $answer = $this->post((string) $form->attr('hx-post'));
         self::assertResponseIsSuccessful();
-        self::assertSame(['1', '1'], $this->counts($answer), 'the answer brings the counts of the page');
+        self::assertSame('1', $this->unread($answer), 'the answer brings the count of the page');
         self::assertCount(1, $answer->filter('#rows tbody tr'), 'the read one leaves the unread');
         self::assertCount(0, $this->fragment($this->address($first))->filter('form[hx-post]'), 'a read notice is not read again');
 
@@ -61,10 +61,31 @@ final class NoticesTest extends SchemaTestCase
         $this->client->submit($this->client->request('GET', self::LIST)->filter('#live-notices-read')->form());
         $page = $this->client->followRedirect();
 
-        self::assertSame(['0', ''], $this->counts($page));
+        self::assertSame('0', $this->unread($page));
         self::assertNotNull($page->filter('#live-notices-read')->attr('hidden'));
         self::assertCount(2, $page->filter('#rows tbody tr'), 'the read ones stay among all');
         self::assertSame(2, self::service(CabinetNoticeRepository::class)->count(['user' => $other, 'readAt' => null]), 'the notices of another user stay unread');
+    }
+
+    #[Group('ACMS-UI-0303')]
+    #[Group('ACMS-US-0109')]
+    public function testBellOpensLatestNoticesAndReadsThemAllOnThePageItStandsOn(): void
+    {
+        [$first, $second] = $this->told($user = $this->record('79990000020'));
+        $this->told($this->record('79990000021'));
+        $this->client->loginUser($user);
+        $address = (string) $this->client->request('GET', '/profile')->filter('#bell-menu > [data-latest]')->attr('data-latest');
+
+        $window = $this->fragment($address);
+        self::assertSame([$this->address($second), $this->address($first)], $window->filter('[data-record]')->extract(['data-record']), 'the latest goes first');
+        self::assertCount(2, $window->filter('[data-record] strong'), 'the unread are marked');
+        self::assertSame(self::LIST.'?tab=all', $window->filter('.bell-all')->attr('href'));
+
+        $form = $window->filter('form');
+        $this->post((string) $form->attr('action'), ['back' => '/profile']);
+        self::assertResponseRedirects('/profile');
+        $window = $this->fragment($address);
+        self::assertSame([2, 0, 0], [$window->filter('[data-record]')->count(), $window->filter('[data-record] strong')->count(), $window->filter('form')->count()]);
     }
 
     #[Group('ACMS-US-0109')]
@@ -95,13 +116,9 @@ final class NoticesTest extends SchemaTestCase
         return self::service(CabinetNoticeRepository::class)->findBy(['user' => $user], ['id' => 'ASC']);
     }
 
-    /** @return list<string> */
-    private function counts(Crawler $page): array
+    private function unread(Crawler $page): string
     {
-        return array_map(static fn (string $place): string => $page->filter($place)->count() > 0 ? $page->filter($place)->text() : '', [
-            '#live-notices',
-            '#live-notices-menu .count',
-        ]);
+        return $page->filter('#live-notices')->text();
     }
 
     private function address(CabinetNotice $notice): string

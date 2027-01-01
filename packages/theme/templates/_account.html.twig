@@ -1,17 +1,17 @@
+{# ACMS-UI-0178 #}
 {% set login = login(user) %}
-{% set notices = cabinet('notices') %}
-{% set unread = notices ? unread_notices(user) : 0 %}
-{% embed '@Theme/_menu.html.twig' with {id: 'account-menu', class: 'account' ~ (class|default('') ? ' ' ~ class), kind: 'account-menu', name: login} %}
+{% embed '@Theme/_menu.html.twig' with {id: 'account-menu', class: 'header-act account', kind: 'account-menu', name: login} %}
     {% block opener %}
-        {% include '@Theme/_avatar.html.twig' with {user: user, name: login, embedded: true} only %}
-        {% if notices %}<span class="account-count" id="live-notices" data-live{{ unread ? '' : ' hidden' }}>{{ unread > 99 ? '99+' : unread }}</span>{% endif %}
+        {% import '@Theme/_icons.html.twig' as icon %}
+        {{ icon.glyph('user') }}<span class="account-login">{{ login }}</span>
     {% endblock %}
     {% block items %}
-        {% set name = [user.firstName, user.lastName]|filter(part => part)|join(' ') %}
-        <div class="account-head">{% if name %}<strong>{{ name }}</strong>{% endif %}<span>{{ login }}</span></div>
-        {% if entrance() %}<a href="{{ entrance() }}">{{ 'theme.site.cabinet'|trans }}</a>{% endif %}
-        {% if notices %}<a href="{{ notices }}" id="live-notices-menu" data-live>{{ 'theme.notices'|trans }}{% if unread %} <span class="count count-alert">{{ unread }}</span>{% endif %}</a>{% endif %}
-        {% if cabinet('profile') %}<a href="{{ cabinet('profile') }}">{{ 'theme.profile'|trans }}</a>{% endif %}
-        {% if not embedded() %}<a href="{{ logout_path() }}">{{ 'theme.logout'|trans }}</a>{% endif %}
+        {% import '@Theme/_icons.html.twig' as icon %}
+        {% set exit = is_granted('IS_IMPERSONATOR') ? cabinet('home', {_switch_user: '_exit'}) : null %}
+        <div class="account-head">{{ login }}</div>
+        {% if exit %}<a href="{{ exit }}">{{ icon.glyph('return') }}{{ 'theme.impersonate_exit'|trans }}</a>{% endif %}
+        {% if site|default(false) and entrance() %}<a href="{{ entrance() }}">{{ icon.glyph('home') }}{{ 'theme.site.cabinet'|trans }}</a>{% endif %}
+        {% if cabinet('profile') %}<a href="{{ cabinet('profile') }}">{{ icon.glyph('settings') }}{{ 'theme.profile'|trans }}</a>{% endif %}
+        {% if not embedded() %}<a href="{{ logout_path() }}">{{ icon.glyph('logout') }}{{ 'theme.logout'|trans }}</a>{% endif %}
     {% endblock %}
 {% endembed %}

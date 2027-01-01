@@ -327,7 +327,7 @@ final class SiteTest extends SchemaTestCase
     #[Group('ACMS-UI-0177')]
     #[Group('ACMS-UI-0178')]
     #[Group('ACMS-US-0002')]
-    public function testHeaderEntryIsLoginButtonForGuestAndAvatarMenuForRecord(): void
+    public function testHeaderEntryIsLoginButtonForGuestAndMenuForRecord(): void
     {
         $this->page('Home', Page::ROOT, published: true);
 
@@ -336,8 +336,8 @@ final class SiteTest extends SchemaTestCase
 
         $this->client->loginUser($this->record('79990000005'));
         $entry = $this->client->request('GET', '/')->filter('.site-header .site-entry');
-        self::assertSame(['button', 'account-menu'], [$entry->nodeName(), $entry->attr('popovertarget')], 'a record opens its menu');
-        self::assertSame('U', trim($entry->filter('.avatar')->text()), 'the avatar of a record without a photo is the first letter of its login');
+        self::assertSame(['bell-menu', 'account-menu'], $entry->filter('button[popovertarget]')->extract(['popovertarget']), 'a record opens its notices and its menu');
+        self::assertSame(self::phrase('theme.site.cabinet'), trim($entry->filter('#account-menu a')->first()->text()), 'the menu leads into the cabinet');
     }
 
     #[Group('ACMS-UI-0154')]

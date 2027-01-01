@@ -349,6 +349,14 @@ document.addEventListener('click', event => {
     }
 });
 
+// ACMS-UI-0303
+document.addEventListener('toggle', event => {
+    const place = event.newState === 'open' ? event.target.querySelector?.(':scope > [data-latest]') : null;
+    if (place) {
+        htmx.ajax('GET', place.dataset.latest, {target: place});
+    }
+}, true);
+
 // ACMS-UI-0293
 const plain = text => text.trim().toLocaleLowerCase().replaceAll('ё', 'е');
 const labelOf = item => (item.querySelector('.nav-item-label') ?? item).textContent;

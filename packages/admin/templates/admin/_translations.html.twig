@@ -2,7 +2,7 @@
 {% embed '@Theme/_table.html.twig' %}
     {% block row %}
         <tr class="clickable-row" {% if row.href %}data-href="{{ row.href }}"{% else %}data-record="{{ path('admin_translation', {locale: locale, domain: row.domain, message: row.message}) }}"{% endif %}>
-            <td class="{{ table.aside('text') }}">{% if row.stored %}<strong>{{ clip(row.text) }}</strong>{% else %}{{ clip(row.text) }}{% endif %}</td>
+            <td class="{{ table.aside('text') }}">{% if row.stored %}<strong class="distinct">{{ clip(row.text) }}</strong>{% else %}{{ clip(row.text) }}{% endif %}</td>
             <td>{% for place in row.places %}<div>{% if place.href %}<a href="{{ place.href }}" target="_blank" rel="noopener">{{ clip(place.label) }}</a>{% else %}{{ clip(place.label) }}{% endif %}</div>{% endfor %}</td>
         </tr>
     {% endblock %}

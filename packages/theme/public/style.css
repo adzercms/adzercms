@@ -57,6 +57,7 @@
     --shadow-lg: 0 10px 40px light-dark(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.6));
     --shadow-toast: 0 4px 16px light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.6));
     --radius: 10px;
+    --radius-sm: 6px;
     --radius-lg: 16px;
     --cover-ratio: 4 / 3;
     --header-height: 54px;
@@ -70,6 +71,9 @@
     --font: 'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
     accent-color: var(--primary);
 }
+
+/* ACMS-UI-0304 */
+:root:is(.layout-side, .layout-top) { --radius: 5px; --radius-sm: 3px; --radius-lg: 5px; }
 
 :root[data-theme="light"] { --scheme: light; }
 :root[data-theme="dark"] { --scheme: dark; }
@@ -203,10 +207,16 @@ a:hover { text-decoration: underline; }
 .menu-toggle svg { width: 26px; height: 26px; }
 
 .theme-switch { display: flex; margin: 0; }
-.theme-switch button { min-height: var(--control-height-sm); padding: 0 0.45rem; background: none; color: var(--warning); }
-.panel-header .theme-switch button { border: 1px solid var(--border-light); }
-.theme-switch button:hover { background: var(--tint-hover); }
-.theme-switch svg { width: 20px; height: 20px; }
+
+/* ACMS-UI-0297 */
+.header-entry { display: flex; align-items: center; gap: 0.25rem; }
+.header-act { position: relative; min-height: var(--control-height-sm); padding: 0 0.45rem; background: none; color: var(--text); font-weight: 400; }
+.header-act:is(:hover, :has(+ :popover-open)) { background: var(--tint-hover); }
+.header-act > svg { flex: none; width: 20px; height: 20px; stroke-width: 1.7; }
+.act-count { position: absolute; top: -2px; right: -2px; min-width: 16px; padding: 0 4px; border-radius: 8px; background: var(--error); color: var(--on-fill); font-size: 10px; font-weight: 600; line-height: 16px; text-align: center; }
+.account::after { content: "▾"; color: var(--text-muted); }
+.account-login { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-head { display: none; }
 
 .picker { display: flex; gap: 0.5rem; }
 
@@ -230,12 +240,6 @@ summary::-webkit-details-marker { display: none; }
 .person { display: inline-flex; align-items: center; gap: 0.4rem; vertical-align: middle; }
 .person > :has(> a, > strong) { min-width: 4.5em; }
 .person-admin > a { color: color-mix(in oklab, var(--warning) 80%, var(--text)); }
-.account { position: relative; min-height: 0; padding: 0; background: none; border: 0; border-radius: 50%; transition: box-shadow 0.15s; }
-.account:hover, .account:has(+ :popover-open) { background: none; box-shadow: 0 0 0 3px var(--border); }
-.account > .avatar { width: var(--control-height-sm); height: var(--control-height-sm); font-size: 15px; }
-.account-count { position: absolute; top: -5px; right: -7px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--error); color: var(--on-fill); font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; }
-.account-head { display: flex; flex-direction: column; gap: 0.1rem; margin-bottom: 0.3rem; padding: 0.45rem 0.6rem 0.6rem; border-bottom: 1px solid var(--border-light); overflow-wrap: break-word; }
-.account-head span { color: var(--text-muted); font-size: 13px; }
 .avatar.large { width: 96px; height: 96px; font-size: 40px; }
 .avatar-field { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; margin-bottom: 1.5rem; }
 .avatar-field > .hint { margin: 0; }
@@ -276,7 +280,19 @@ summary::-webkit-details-marker { display: none; }
 .menu :is(a, button):hover { background: var(--info-soft); text-decoration: none; }
 .menu button.danger { color: var(--error); }
 .menu [aria-current] { font-weight: 600; }
-.account-menu { min-width: 14rem; }
+.account-menu { min-width: 12rem; }
+.account-menu > a { display: flex; align-items: center; gap: 0.6rem; }
+.account-menu svg { flex: none; width: 18px; height: 18px; stroke-width: 1.7; }
+
+/* ACMS-UI-0303 */
+.bell-menu { width: 24rem; }
+.bell-list { display: flex; flex-direction: column; min-height: 6rem; }
+.bell-list > .muted { margin: 0.5rem 0.6rem; }
+.bell-head { display: flex; align-items: center; justify-content: space-between; min-height: var(--control-height); padding-left: 0.6rem; }
+.bell-head .icon-act { width: auto; }
+.menu .bell-notice { display: flex; flex-direction: column; gap: 0.1rem; padding-block: 0.5rem; border-top: 1px solid var(--border-light); border-radius: 0; }
+.bell-notice > .muted { font-size: 12px; }
+.menu .bell-all { padding-block: 0.5rem; border-top: 1px solid var(--border-light); border-radius: 0; color: var(--primary-text); }
 
 .card-actions > .menu-opener {
     min-height: var(--control-height);
@@ -395,7 +411,10 @@ button.nav-item {
     .header-logo > span:last-child:not(.brand-mark) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .header-right { order: 2; }
     .header-inner { gap: 0.6rem; padding: 0 12px; }
-    .header-right > .menu-opener, .balance-display, .service-label { display: none; }
+    .header-right { gap: 0.25rem; }
+    .header-right > .menu-opener, .balance-display, .service-label, .account-login, .account::after { display: none; }
+    .bell-menu { inset: calc(var(--chrome-height) + 0.35rem) 12px auto; width: auto; max-width: none; margin: 0; position-area: none; }
+    .account-head { display: block; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--border-light); overflow-wrap: anywhere; }
     .impersonate-bar { gap: 0.5rem; font-size: 12px; }
     .preview-bar { bottom: calc(var(--bottom-nav-height) + 20px); }
 
@@ -524,7 +543,7 @@ label { display: block; margin-bottom: 0.9rem; font-size: 13px; font-weight: 500
 .form-column .checks { flex-direction: column; gap: 0; margin-bottom: 0; }
 .form-column :is(input, select, textarea):disabled { background: transparent; color: var(--text-muted); }
 .form-column .value-row { margin-bottom: 1.15rem; }
-.form-part > summary { display: flex; align-items: center; gap: 0.75rem; min-height: var(--control-height-sm); margin-bottom: 1.15rem; padding: 0 0.9rem; border-radius: calc(var(--radius) - 4px); background: var(--info-soft); font-size: 14px; font-weight: 500; }
+.form-part > summary { display: flex; align-items: center; gap: 0.75rem; min-height: var(--control-height-sm); margin-bottom: 1.15rem; padding: 0 0.9rem; border-radius: var(--radius-sm); background: var(--info-soft); font-size: 14px; font-weight: 500; }
 .form-part > summary::before { content: ""; flex: none; width: 0.45rem; height: 0.45rem; border-right: 2px solid var(--primary-text); border-bottom: 2px solid var(--primary-text); transform: rotate(-45deg); }
 .form-part[open] > summary::before { transform: translateY(25%) rotate(-135deg); }
 .form-bar { position: sticky; bottom: var(--bottom-nav-height); z-index: 1; display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.9rem 0; border-top: 1px solid var(--border-light); background: var(--bg); }
@@ -707,7 +726,7 @@ select:not([multiple]) option {
     gap: 0.5rem;
     min-height: var(--control-height-sm);
     padding: 0.35rem 0.6rem;
-    border-radius: calc(var(--radius) - 4px);
+    border-radius: var(--radius-sm);
 }
 
 select:not([multiple]) option::checkmark { display: none; }
@@ -886,7 +905,7 @@ button.tab { cursor: pointer; }
 .subnav-group + .subnav-group { margin-top: 0.75rem; }
 .subnav-title { padding: 0 0.75rem 0.25rem; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-muted); }
 .subnav-subtitle { padding: 0.4rem 0.75rem 0.1rem; font-size: 12px; color: var(--text-muted); }
-.subnav-item { padding: 0.45rem 0.75rem; border-radius: calc(var(--radius) - 4px); color: var(--text); font-size: 14px; }
+.subnav-item { padding: 0.45rem 0.75rem; border-radius: var(--radius-sm); color: var(--text); font-size: 14px; }
 .subnav-nested { padding-left: 1.75rem; }
 .subnav-item:hover { background: var(--tint-hover); text-decoration: none; }
 .subnav-item.active { background: var(--tint); color: var(--primary-text); font-weight: 500; }
@@ -906,6 +925,11 @@ thead th + th:not(:empty) { background: linear-gradient(var(--border), var(--bor
 tbody tr:nth-child(odd) { background: var(--tint); }
 
 tbody tr:hover { background: var(--tint-hover); }
+/* ACMS-UI-0304 */
+.panel-layout tbody td { height: 35px; }
+.panel-layout td .icon-act { margin-block: -0.2rem; }
+/* ACMS-UI-0305 */
+.panel-layout th, .panel-layout td strong:not(.distinct) { font-weight: 400; }
 .row-inner td:first-child { padding-inline-start: 1.75rem; }
 .clickable-row { cursor: pointer; }
 /* ACMS-UI-0298 */

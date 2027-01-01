@@ -9,6 +9,7 @@ enum CabinetEntry: string
     case Home = 'home';
     case Landing = 'landing';
     case Notices = 'notices';
+    case NoticesLatest = 'notices_latest';
     case Profile = 'profile';
     case Contacts = 'contacts';
     case Security = 'security';
@@ -31,6 +32,7 @@ enum CabinetEntry: string
             self::Home => 'cabinet_account',
             self::Landing => 'cabinet_landing',
             self::Notices => 'cabinet_notices',
+            self::NoticesLatest => 'cabinet_notices_latest',
             self::Profile, self::Contacts, self::Security => 'cabinet_profile',
             self::Theme => 'cabinet_profile_theme',
             self::Login => 'cabinet_login',

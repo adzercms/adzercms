@@ -6,7 +6,6 @@ namespace AdzerCMS\Theme\Tests;
 
 use AdzerCMS\Contracts\Setting\Field;
 use AdzerCMS\Contracts\Setting\Type;
-use AdzerCMS\Core\Account\Avatars;
 use AdzerCMS\Core\Account\LoginNames;
 use AdzerCMS\Core\Setting\Brand;
 use AdzerCMS\Core\Setting\Layout;
@@ -20,6 +19,7 @@ use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\AssetMapper\MappedAsset;
 use Symfony\Component\DomCrawler\Crawler;
+use Twig\Environment;
 
 use function Symfony\Component\Translation\t;
 
@@ -112,16 +112,25 @@ final class FrameTest extends SchemaTestCase
     }
 
     #[DataProvider('faces')]
-    #[Group('ACMS-US-0002')]
     #[Group('ACMS-CORE-1168')]
-    #[Group('ACMS-UI-0178')]
     #[Group('ACMS-UI-0179')]
-    #[Group('ACMS-UI-0185')]
-    public function testHeaderMenuOfRecordOpensByItsAvatar(?string $first, ?string $last, bool $photo, string $face): void
+    public function testAvatarIsPhotoOrFirstLetterOfName(?string $first, ?string $last, bool $photo, string $face): void
     {
         $user = $this->record('+7 900 000-00-03')->setName($last, $first, null);
         $avatar = $photo ? $this->avatar($user) : null;
         $this->em->flush();
+
+        $shown = (new Crawler(self::service(Environment::class)->render('@Theme/_avatar.html.twig', ['user' => $user])))->filter('.avatar');
+
+        self::assertSame($face, 'img' === $shown->nodeName() ? 'img' : trim($shown->text()));
+        self::assertSame(null === $avatar ? null : '/avatars/'.$avatar, $shown->attr('src'));
+    }
+
+    #[Group('ACMS-US-0002')]
+    #[Group('ACMS-UI-0178')]
+    public function testHeaderMenuOfRecordOpensByItsLogin(): void
+    {
+        $user = $this->record('+7 900 000-00-03');
         $this->client->loginUser($user);
         $login = self::service(LoginNames::class)->of($user);
 
@@ -130,14 +139,10 @@ final class FrameTest extends SchemaTestCase
         $menu = $header->filter('nav.menu[popover]#'.$opener->attr('popovertarget'));
 
         self::assertCount(1, $menu);
-        self::assertSame($login, $opener->attr('aria-label'), 'the avatar button is named by the login');
-        $shown = $opener->filter('.avatar');
-        self::assertSame($face, 'img' === $shown->nodeName() ? 'img' : trim($shown->text()));
-        if (null !== $avatar) {
-            self::assertSame('data:image/webp;base64,'.base64_encode((string) file_get_contents((string) self::service(Avatars::class)->path($avatar))), $shown->attr('src'), 'the page carries the header photo in itself');
-        }
-        self::assertSame(array_values(array_filter([implode(' ', array_filter([$first, $last])), $login])), $menu->filter('.account-head > *')->each(static fn (Crawler $line): string => trim($line->text())));
-        self::assertSame('/logout', $menu->filter('a')->last()->attr('href'));
+        self::assertSame([$login, $login], [$opener->attr('aria-label'), trim($opener->text())]);
+        self::assertSame($login, trim($menu->filter('.account-head')->text()), 'the narrow screen reads the login in the menu');
+        self::assertSame(['/logout'], $menu->filter('a')->each(static fn (Crawler $item): string => (string) $item->attr('href')));
+        self::assertCount(1, $menu->filter('a > svg'), 'an item has its sign');
     }
 
     #[Group('ACMS-UI-0064')]

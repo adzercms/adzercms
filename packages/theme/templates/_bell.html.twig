@@ -1,0 +1,12 @@
+{# ACMS-UI-0303 #}
+{% set latest = cabinet('notices_latest') %}
+{% if latest %}
+{% embed '@Theme/_menu.html.twig' with {id: 'bell-menu', class: 'header-act', kind: 'bell-menu', name: 'theme.notices'|trans} %}
+    {% block opener %}
+        {% import '@Theme/_icons.html.twig' as icon %}
+        {% set unread = unread_notices(user) %}
+        {{ icon.glyph('bell') }}<span class="act-count" id="live-notices" data-live{{ unread ? '' : ' hidden' }}>{{ unread > 99 ? '99+' : unread }}</span>
+    {% endblock %}
+    {% block items %}<div class="bell-list" data-latest="{{ latest }}"></div>{% endblock %}
+{% endembed %}
+{% endif %}

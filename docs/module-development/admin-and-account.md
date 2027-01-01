@@ -507,7 +507,7 @@ In the admin panel:
 
 On several pages at once:
 
-- `HEADER`: the header of the admin panel and of the account area, next to the avatar
+- `HEADER`: the header of the admin panel and of the account area, before the bell and the login
 - `TOP`: replaces the header and the side menu when the owner of the site has chosen the menu "On top" in the branding settings
 - `SITE_HERO`: the "Hero" block on pages of the public site, if the `Pages` module is on
 - `HEAD`: inside `<head>` of every page of the site, for styles, scripts and meta tags

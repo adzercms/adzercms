@@ -2,6 +2,7 @@
 
 {% block header_side %}
     {% for part in fragments('header', app.user.id) %}{% include part.template with part.context only %}{% endfor %}
+    {% include '@Theme/_bell.html.twig' with {user: app.user} only %}
     {% include '@Theme/_account.html.twig' with {user: app.user} only %}
 {% endblock %}
 

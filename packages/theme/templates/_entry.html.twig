@@ -1,5 +1,5 @@
 {% if app.user %}
-{% block account %}{% include '@Theme/_account.html.twig' with {user: app.user, class: class|default('')} only %}{% endblock %}
+{% block account %}<div class="header-entry{{ class|default('') ? ' ' ~ class }}">{% include '@Theme/_bell.html.twig' with {user: app.user} only %}{% include '@Theme/_account.html.twig' with {user: app.user, site: true} only %}</div>{% endblock %}
 {% else %}
 {% set login = cabinet('login') %}
 {% set window = login and login starts with '/' %}

@@ -6,7 +6,7 @@
     {{ back_field() }}
     {% for shown, next in {light: 'dark', dark: 'light'}|filter((next, shown) => current in [shown, 'system']) %}
         <span{% if current == 'system' %} class="on-{{ shown }}"{% endif %}>
-            <button type="submit" name="theme" value="{{ next }}" aria-label="{{ 'theme.mode'|trans }}: {{ brand.themes[next]|trans }}">{% include '@Theme/_glyph.html.twig' with {name: {light: 'sun', dark: 'moon'}[shown]} only %}</button>
+            <button type="submit" class="header-act" name="theme" value="{{ next }}" aria-label="{{ 'theme.mode'|trans }}: {{ brand.themes[next]|trans }}">{% include '@Theme/_glyph.html.twig' with {name: {light: 'sun', dark: 'moon'}[shown]} only %}</button>
         </span>
     {% endfor %}
 </form>
