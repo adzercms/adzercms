@@ -2,7 +2,7 @@
     {% if action.href is defined %}
         <a class="button" href="{{ action.href }}"{% if action.act|default(null) %} data-act="{{ action.act }}"{% endif %}{% if action.external|default(false) %} target="_blank" rel="noopener"{% endif %}>{{ action.label|trans }}</a>
     {% elseif action.rescan|default(false) %}
-        {% include '@Theme/_rescan.html.twig' with {route: action.route, params: action.params} only %}
+        {% include '@Theme/_rescan.html.twig' with {route: action.route, params: action.params, target: action.target|default(null)} only %}
     {% elseif action.post|default(false) %}
         <form method="post" action="{{ path(action.route, action.params) }}"{% if action.external|default(false) %} target="_blank"{% endif %}{% for name, value in action.data|default({}) %} data-{{ name }}="{{ value }}"{% endfor %}>
             {{ csrf_field() }}{% if action.back ?? true %}{{ back_field() }}{% endif %}
