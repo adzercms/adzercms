@@ -53,4 +53,21 @@ final class ServerTimingTest extends SchemaTestCase
         $timings->reset();
         self::assertSame([], $timings->shares());
     }
+
+    #[Group('ACMS-CORE-1389')]
+    public function testTheEndOfAShareLeavesTheOneOfItsNeighbourOpen(): void
+    {
+        $timings = new Timings();
+        [$first, $second] = array_map(
+            static fn (string $share): \Fiber => new \Fiber(static fn () => $timings->measure($share, static fn (): mixed => \Fiber::suspend())),
+            ['first', 'second'],
+        );
+        $first->start();
+        $second->start();
+        $first->resume();
+        usleep(5000);
+        $second->resume();
+
+        self::assertGreaterThanOrEqual(5, $timings->shares()['second']);
+    }
 }

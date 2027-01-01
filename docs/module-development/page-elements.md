@@ -290,7 +290,7 @@ The condition allows the map only on the page of the opening hours, the other pa
 
 ## Data from an outside service
 
-When a page asks another service each time it opens, the person waits, and if the service is down, the page doesn't open at all. Save the answer in `AdzerCMS\Core\Module\Snapshot` and ask the service again only when the administrator clicks the button.
+When a page asks another service each time it opens, the person waits, and if the service is down, the page doesn't open at all. Take the answer through `AdzerCMS\Core\Module\Snapshot`: the page shows the saved one at once, and the site asks the service again after the page is sent.
 
 Let's show the administrator the public holidays of the year. The class `modules/hours/src/Holidays.php` gets them:
 
@@ -301,10 +301,14 @@ declare(strict_types=1);
 
 namespace Acme\Hours;
 
+use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Module\Snapshot;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 use function Symfony\Component\Clock\now;
+use function Symfony\Component\Translation\t;
 
 final readonly class Holidays
 {
@@ -314,25 +318,63 @@ final readonly class Holidays
     {
     }
 
-    /** @return array{at: \DateTimeImmutable, rows: array<string, mixed>} */
-    public function listed(bool $rescan): array
+    /** @return array{at: \DateTimeImmutable, rows: array<string, mixed>}|Refusal */
+    public function listed(Request $request): array|Refusal
     {
-        $taken = $rescan ? null : $this->snapshot->read(self::KEY);
-        if (null !== $taken) {
-            return $taken;
-        }
+        return $this->snapshot->answer(self::KEY, $request, function (): array|Refusal {
+            try {
+                $days = $this->http->request('GET', 'https://date.nager.at/api/v3/PublicHolidays/'.now()->format('Y').'/RU')->toArray();
+            } catch (ExceptionInterface) {
+                return new Refusal(t('hours.holidays.refused'));
+            }
 
-        $answer = $this->http->request('GET', 'https://date.nager.at/api/v3/PublicHolidays/'.now()->format('Y').'/RU');
-        $rows = array_column($answer->toArray(), 'localName', 'date');
-
-        return ['at' => $this->snapshot->write(self::KEY, $rows), 'rows' => $rows];
+            return array_column($days, 'localName', 'date');
+        });
     }
 }
 ```
 
-The snapshot is kept for 15 minutes. To keep it longer, pass the number of seconds as the third argument of `write()`.
+- The site asks the service again when the saved answer is older than 15 minutes. To change the time, pass the number of seconds as the fourth argument of `answer()`
+- While nothing is saved, the page waits for the service, but no longer than 10 seconds
+- A `Refusal` isn't saved: the next page asks again
 
-The controller `modules/hours/src/Controller/Admin/HolidaysController.php` returns only the block with the holidays and not the whole page:
+Pass the holidays to the page in `DayOffController`:
+
+```php
+#[Route('', name: self::PAGE, methods: ['GET'])]
+public function page(Request $request, Holidays $holidays): Response
+{
+    return $this->render('@Hours/admin/hours.html.twig', ['hours' => $this->settings, 'holidays' => $holidays->listed($request)]);
+}
+```
+
+Show them in the `page` block of `modules/hours/templates/admin/hours.html.twig`:
+
+```twig
+{% include '@Hours/admin/_holidays.html.twig' %}
+```
+
+The template of the block is `modules/hours/templates/admin/_holidays.html.twig`:
+
+```twig
+{% import '@Theme/_refusal.html.twig' as refusals %}
+
+<div id="holidays">
+    {% include '@Theme/_rescan.html.twig' with {route: 'hours_admin_holidays', target: 'holidays'} only %}
+    {% if holidays.rows is defined %}
+        <p>{{ 'core.moment.day_time'|trans({at: holidays.at}) }}</p>
+        <ul>
+            {% for day, name in holidays.rows %}<li>{{ 'core.moment.day'|trans({at: date(day)}) }}: {{ name }}</li>{% endfor %}
+        </ul>
+    {% else %}
+        {{ refusals.reason(holidays) }}
+    {% endif %}
+</div>
+```
+
+`@Theme/_rescan.html.twig` draws the "Refresh" button. It requests the address of `route` with the `Snapshot::RESCAN` header, which makes `answer()` ask the service at once, and replaces the block whose `id` is in `target`. If the address has parameters, pass them in `params`.
+
+The controller `modules/hours/src/Controller/Admin/HolidaysController.php` returns the block to the button:
 
 ```php
 <?php
@@ -343,7 +385,6 @@ namespace Acme\Hours\Controller\Admin;
 
 use Acme\Hours\Holidays;
 use AdzerCMS\Core\Account\Role;
-use AdzerCMS\Core\Module\Snapshot;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -356,27 +397,18 @@ final class HolidaysController extends AbstractController
     #[IsGranted(Role::ADMIN)]
     public function list(Request $request, Holidays $holidays): Response
     {
-        return $this->render('@Hours/admin/_holidays.html.twig', ['holidays' => $holidays->listed($request->headers->has(Snapshot::RESCAN))]);
+        return $this->render('@Hours/admin/_holidays.html.twig', ['holidays' => $holidays->listed($request)]);
     }
 }
 ```
 
-The template of the block is `modules/hours/templates/admin/_holidays.html.twig`:
+When a page takes answers from several services, ask them side by side with `AdzerCMS\Core\Http\ConcurrentClient`. Here `$this->weather` is one more class like `Holidays`:
 
-```twig
-<div id="holidays">
-    {% include '@Theme/_rescan.html.twig' with {route: 'hours_admin_holidays', target: 'holidays'} only %}
-    <p>{{ 'core.moment.day_time'|trans({at: holidays.at}) }}</p>
-    <ul>
-        {% for day, name in holidays.rows %}<li>{{ 'core.moment.day'|trans({at: date(day)}) }}: {{ name }}</li>{% endfor %}
-    </ul>
-</div>
+```php
+[$holidays, $weather] = $this->client->ask([
+    fn (): array|Refusal => $this->holidays->listed($request),
+    fn (): array|Refusal => $this->weather->listed($request),
+]);
 ```
 
-Put an empty block into `modules/hours/templates/admin/hours.html.twig`, and the page opens at once and loads the holidays by itself:
-
-```twig
-<div hx-get="{{ path('hours_admin_holidays') }}" hx-trigger="load" hx-swap="outerHTML"></div>
-```
-
-`@Theme/_rescan.html.twig` draws the "Refresh" button. It requests the address of `route` with the `Snapshot::RESCAN` header and replaces the block whose `id` is in `target`. If the address has parameters, pass them in `params`.
+While one function waits for its service, the others go on, and the 10 seconds are one term for all of them. Send the requests with the usual `HttpClientInterface`.

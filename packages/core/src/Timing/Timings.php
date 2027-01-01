@@ -14,7 +14,7 @@ final class Timings implements ResetInterface
     /** @var array<string, int> */
     private array $spent = [];
 
-    /** @var list<string> */
+    /** @var array<int, string> */
     private array $open = [];
 
     private int $turned = 0;
@@ -30,12 +30,13 @@ final class Timings implements ResetInterface
     {
         $this->turn();
         $this->open[] = $share;
+        $own = array_key_last($this->open);
 
         try {
             return $work();
         } finally {
             $this->turn();
-            array_pop($this->open);
+            unset($this->open[$own]);
         }
     }
 

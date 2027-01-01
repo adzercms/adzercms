@@ -290,7 +290,7 @@ final readonly class MapSource implements ContentSource
 
 ## Данные внешнего сервиса
 
-Если страница при каждом открытии спрашивает другой сервис, человек ждёт, а когда сервис не работает, страница и вовсе не откроется. Сохраните ответ в `AdzerCMS\Core\Module\Snapshot` и спрашивайте сервис снова, только когда администратор нажмёт кнопку.
+Если страница при каждом открытии спрашивает другой сервис, человек ждёт, а когда сервис не работает, страница и вовсе не откроется. Берите ответ через `AdzerCMS\Core\Module\Snapshot`: страница сразу покажет сохранённый, а снова сайт спросит сервис уже после отправки страницы.
 
 Покажем администратору праздники этого года. Их получает класс `modules/hours/src/Holidays.php`:
 
@@ -301,10 +301,14 @@ declare(strict_types=1);
 
 namespace Acme\Hours;
 
+use AdzerCMS\Contracts\Refusal;
 use AdzerCMS\Core\Module\Snapshot;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 use function Symfony\Component\Clock\now;
+use function Symfony\Component\Translation\t;
 
 final readonly class Holidays
 {
@@ -314,25 +318,63 @@ final readonly class Holidays
     {
     }
 
-    /** @return array{at: \DateTimeImmutable, rows: array<string, mixed>} */
-    public function listed(bool $rescan): array
+    /** @return array{at: \DateTimeImmutable, rows: array<string, mixed>}|Refusal */
+    public function listed(Request $request): array|Refusal
     {
-        $taken = $rescan ? null : $this->snapshot->read(self::KEY);
-        if (null !== $taken) {
-            return $taken;
-        }
+        return $this->snapshot->answer(self::KEY, $request, function (): array|Refusal {
+            try {
+                $days = $this->http->request('GET', 'https://date.nager.at/api/v3/PublicHolidays/'.now()->format('Y').'/RU')->toArray();
+            } catch (ExceptionInterface) {
+                return new Refusal(t('hours.holidays.refused'));
+            }
 
-        $answer = $this->http->request('GET', 'https://date.nager.at/api/v3/PublicHolidays/'.now()->format('Y').'/RU');
-        $rows = array_column($answer->toArray(), 'localName', 'date');
-
-        return ['at' => $this->snapshot->write(self::KEY, $rows), 'rows' => $rows];
+            return array_column($days, 'localName', 'date');
+        });
     }
 }
 ```
 
-Сохранённый ответ хранится 15 минут. Чтобы хранить его дольше, передайте количество секунд третьим аргументом `write()`.
+- Сайт снова спросит сервис, когда сохранённый ответ станет старше 15 минут. Чтобы изменить срок, передайте количество секунд четвёртым аргументом `answer()`
+- Пока ничего не сохранено, страница ждёт сервис, но не дольше 10 секунд
+- `Refusal` не сохраняется: следующая страница спросит снова
 
-Контроллер `modules/hours/src/Controller/Admin/HolidaysController.php` возвращает не всю страницу, а только блок с праздниками:
+Передайте праздники странице в `DayOffController`:
+
+```php
+#[Route('', name: self::PAGE, methods: ['GET'])]
+public function page(Request $request, Holidays $holidays): Response
+{
+    return $this->render('@Hours/admin/hours.html.twig', ['hours' => $this->settings, 'holidays' => $holidays->listed($request)]);
+}
+```
+
+Покажите их в блоке `page` шаблона `modules/hours/templates/admin/hours.html.twig`:
+
+```twig
+{% include '@Hours/admin/_holidays.html.twig' %}
+```
+
+Шаблон блока — `modules/hours/templates/admin/_holidays.html.twig`:
+
+```twig
+{% import '@Theme/_refusal.html.twig' as refusals %}
+
+<div id="holidays">
+    {% include '@Theme/_rescan.html.twig' with {route: 'hours_admin_holidays', target: 'holidays'} only %}
+    {% if holidays.rows is defined %}
+        <p>{{ 'core.moment.day_time'|trans({at: holidays.at}) }}</p>
+        <ul>
+            {% for day, name in holidays.rows %}<li>{{ 'core.moment.day'|trans({at: date(day)}) }}: {{ name }}</li>{% endfor %}
+        </ul>
+    {% else %}
+        {{ refusals.reason(holidays) }}
+    {% endif %}
+</div>
+```
+
+`@Theme/_rescan.html.twig` рисует кнопку «Обновить». Она запрашивает адрес маршрута `route` с заголовком `Snapshot::RESCAN`, по которому `answer()` сразу спрашивает сервис, и заменяет блок, `id` которого указан в `target`. Если у адреса есть параметры, передайте их в `params`.
+
+Контроллер `modules/hours/src/Controller/Admin/HolidaysController.php` возвращает кнопке этот блок:
 
 ```php
 <?php
@@ -343,7 +385,6 @@ namespace Acme\Hours\Controller\Admin;
 
 use Acme\Hours\Holidays;
 use AdzerCMS\Core\Account\Role;
-use AdzerCMS\Core\Module\Snapshot;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -356,27 +397,18 @@ final class HolidaysController extends AbstractController
     #[IsGranted(Role::ADMIN)]
     public function list(Request $request, Holidays $holidays): Response
     {
-        return $this->render('@Hours/admin/_holidays.html.twig', ['holidays' => $holidays->listed($request->headers->has(Snapshot::RESCAN))]);
+        return $this->render('@Hours/admin/_holidays.html.twig', ['holidays' => $holidays->listed($request)]);
     }
 }
 ```
 
-Шаблон блока — `modules/hours/templates/admin/_holidays.html.twig`:
+Если странице нужны ответы нескольких сервисов, спрашивайте их одновременно через `AdzerCMS\Core\Http\ConcurrentClient`. Здесь `$this->weather` — ещё один класс, похожий на `Holidays`:
 
-```twig
-<div id="holidays">
-    {% include '@Theme/_rescan.html.twig' with {route: 'hours_admin_holidays', target: 'holidays'} only %}
-    <p>{{ 'core.moment.day_time'|trans({at: holidays.at}) }}</p>
-    <ul>
-        {% for day, name in holidays.rows %}<li>{{ 'core.moment.day'|trans({at: date(day)}) }}: {{ name }}</li>{% endfor %}
-    </ul>
-</div>
+```php
+[$holidays, $weather] = $this->client->ask([
+    fn (): array|Refusal => $this->holidays->listed($request),
+    fn (): array|Refusal => $this->weather->listed($request),
+]);
 ```
 
-Поставьте в `modules/hours/templates/admin/hours.html.twig` пустой блок, и страница откроется сразу, а праздники загрузит сама:
-
-```twig
-<div hx-get="{{ path('hours_admin_holidays') }}" hx-trigger="load" hx-swap="outerHTML"></div>
-```
-
-`@Theme/_rescan.html.twig` рисует кнопку «Обновить». Она запрашивает адрес маршрута `route` с заголовком `Snapshot::RESCAN` и заменяет блок, `id` которого указан в `target`. Если у адреса есть параметры, передайте их в `params`.
+Пока одна функция ждёт свой сервис, остальные работают, а 10 секунд — общий срок для всех. Запросы отправляйте обычным `HttpClientInterface`.

@@ -6,6 +6,7 @@ use AdzerCMS\Contracts\Login\Redirects;
 use AdzerCMS\Core\Build\PreviewMark;
 use AdzerCMS\Core\Composer\Artifacts;
 use AdzerCMS\Core\Composer\Repositories;
+use AdzerCMS\Core\Http\ConcurrentClient;
 use AdzerCMS\Core\Login\Authorizations;
 use AdzerCMS\Core\Module\Bundles;
 use AdzerCMS\Core\Module\Catalog;
@@ -66,6 +67,7 @@ return static function (ContainerConfigurator $container): void {
     $services->load('AdzerCMS\\Core\\Timing\\', '../src/Timing/')->exclude('../src/Timing/{TimedConnection,TimedStatement,TimedTemplates}.php');
     $services->load('AdzerCMS\\Core\\Ui\\', '../src/Ui/');
     $services->load('AdzerCMS\\Core\\Upload\\', '../src/Upload/');
+    $services->set(ConcurrentClient::class);
     $services->set(Repositories::CLIENT, RetryableHttpClient::class)
         ->args([new Reference('http_client'), (new Definition(GenericRetryStrategy::class))->setArgument('$delayMs', 0), Repositories::RETRIES]);
     $services->set(Repositories::class)->arg('$httpClient', new Reference(Repositories::CLIENT));

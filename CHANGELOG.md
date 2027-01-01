@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- Answers of outside services with the page in `adzercms/core`: `Snapshot::answer()` gives the saved answer of any age with its moment and asks the service again after the page is sent, `ConcurrentClient::ask()` asks several services side by side within one term of 10 seconds. Take the answer in the controller of the page in place of a block with `hx-trigger="load"`
 - Side menu of icons in `adzercms/theme`: a button over the menu leaves a column of icons with the text of an item in its hint, the browser remembers the choice. `MenuItem` of `adzercms/contracts` takes `bar`, the mark of the bottom bar of a phone: give an `icon` to every item and `bar: true` to those of the bar. Lines stand between the groups in place of the headings, a group doesn't fold, `Menus::COOKIE` of `adzercms/core` is gone. "Log out" is only in the menu of the avatar
 - Row under the pointer in `adzercms/theme`: a row that opens a record and a row picked by its checkbox stand on a solid fill of the accent, `--row-picked`, with everything in the row in the color of the text
 - Scrollbar of a page in `adzercms/theme`: it stands on short pages too, so the header ends at one place everywhere

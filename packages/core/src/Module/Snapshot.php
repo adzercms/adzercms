@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Core\Module;
 
 use AdzerCMS\Contracts\Refusal;
+use AdzerCMS\Core\Http\ConcurrentClient;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\Console\ConsoleEvents;
@@ -29,8 +30,10 @@ final class Snapshot implements ResetInterface
     /** @var list<\Closure(): void> */
     private array $due = [];
 
-    public function __construct(private readonly CacheItemPoolInterface $cache)
-    {
+    public function __construct(
+        private readonly CacheItemPoolInterface $cache,
+        private readonly ConcurrentClient $client,
+    ) {
     }
 
     /** @return array{at: \DateTimeImmutable, rows: array<string, mixed>}|null */
@@ -75,7 +78,7 @@ final class Snapshot implements ResetInterface
         $held = $request->headers->has(self::RESCAN) ? null : $this->held($key);
 
         if (null === $held) {
-            $rows = $asked();
+            [$rows] = $this->client->ask([$asked]);
 
             return $rows instanceof Refusal ? $rows : ['at' => $this->write($key, $rows, $lifetime), 'rows' => $rows];
         }
@@ -111,9 +114,7 @@ final class Snapshot implements ResetInterface
     {
         $due = $this->due;
         $this->due = [];
-        foreach ($due as $renewal) {
-            $renewal();
-        }
+        $this->client->ask($due);
     }
 
     public function reset(): void

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AdzerCMS\Core\Tests\Module;
 
 use AdzerCMS\Contracts\Refusal;
+use AdzerCMS\Core\Http\ConcurrentClient;
 use AdzerCMS\Core\Module\Snapshot;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use PHPUnit\Framework\Attributes\Group;
@@ -71,7 +72,7 @@ final class SnapshotTest extends SchemaTestCase
         $this->answer($snapshot);
         $clock->sleep(Snapshot::LIFETIME);
 
-        $beside = new Snapshot(self::service(CacheItemPoolInterface::class, 'cache.app'));
+        $beside = new Snapshot(self::service(CacheItemPoolInterface::class, 'cache.app'), self::service(ConcurrentClient::class));
         $snapshot->renew([self::KEY], function () use ($beside): array {
             ++$this->asked;
             self::assertSame(['count' => 1], $this->rows($beside));
@@ -91,6 +92,27 @@ final class SnapshotTest extends SchemaTestCase
         $this->rows($snapshot);
         $snapshot->release();
         self::assertSame(['count' => 2], $this->rows($snapshot));
+    }
+
+    #[Group('ACMS-CORE-1402')]
+    public function testAFailedRenewalLeavesTheOthersOfItsPage(): void
+    {
+        $clock = self::mockTime(self::MOMENT);
+        $snapshot = self::service(Snapshot::class);
+        $snapshot->write(self::KEY, ['count' => 1]);
+        $snapshot->write(self::KEY.'.beside', ['count' => 1]);
+        $clock->sleep(Snapshot::LIFETIME);
+        $snapshot->renew([self::KEY], static fn (): array => throw new \LogicException('failed'));
+        $snapshot->renew([self::KEY.'.beside'], static fn (): array => [['count' => 2]]);
+
+        try {
+            $snapshot->release();
+            self::fail('the failure is lost');
+        } catch (\LogicException $failure) {
+            self::assertSame('failed', $failure->getMessage());
+        }
+
+        self::assertSame([['count' => 1], ['count' => 2]], array_map(static fn (string $key): ?array => $snapshot->held($key)['rows'] ?? null, [self::KEY, self::KEY.'.beside']));
     }
 
     #[Group('ACMS-CORE-0033')]
