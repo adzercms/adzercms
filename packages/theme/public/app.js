@@ -107,9 +107,18 @@ document.addEventListener('click', event => {
     }
 });
 
+// ACMS-UI-0028
+const mirrored = ({dataset: {mirrorAs: pattern = '{}', mirrorOnly: only = '.+'}}, value) => (new RegExp(`^(?:${only})$`, 'su').test(value)
+    ? pattern.replace('{}', () => value)
+    : '');
+
 const follows = (follower, source) => (follower.dataset.own === undefined
-    ? follower.defaultValue === source.defaultValue
+    ? follower.defaultValue === mirrored(follower, source.defaultValue)
     : follower.dataset.own === '');
+
+const keepOwn = field => {
+    field.dataset.own = field.value === mirrored(field, field.form.elements[field.dataset.mirror]?.value ?? '') ? '' : '1';
+};
 
 document.addEventListener('input', event => {
     const field = event.target;
@@ -119,7 +128,7 @@ document.addEventListener('input', event => {
     }
 
     if (field.dataset.mirror) {
-        field.dataset.own = field.value === form.elements[field.dataset.mirror]?.value ? '' : '1';
+        keepOwn(field);
 
         return;
     }
@@ -127,7 +136,7 @@ document.addEventListener('input', event => {
     const followers = [...form.querySelectorAll(`[data-mirror="${CSS.escape(field.name)}"]`)].filter(follower => follows(follower, field));
     if (followers.length) {
         followers.forEach(follower => {
-            follower.value = field.value;
+            follower.value = mirrored(follower, field.value);
         });
         conditions(form);
     }
@@ -259,7 +268,7 @@ const restoreDraft = form => {
                 field.value = values[at];
             }
             if (field.dataset.mirror) {
-                field.dataset.own = field.value === form.elements[field.dataset.mirror]?.value ? '' : '1';
+                keepOwn(field);
             }
         });
     });
