@@ -59,18 +59,18 @@ test('[ACMS-UI-0076][ACMS-UI-0130] going back closes the dialogs above its entry
     await leaves(page);
 });
 
-test('[ACMS-UI-0300] the page under a dialog keeps its width, its place and its scroll', async ({ page }) => {
+test('[ACMS-UI-0300] the page under a dialog keeps its scrollbar, its place and its scroll', async ({ page }) => {
     await page.evaluate(() => {
         document.body.style.minHeight = '300vh';
         scrollTo({ top: 40, behavior: 'instant' });
     });
     const place = () => page.evaluate(() => ({
-        width: document.documentElement.clientWidth,
+        bar: getComputedStyle(document.documentElement).overflowY,
         logo: document.querySelector('.header-logo').getBoundingClientRect().left,
         top: scrollY,
     }));
     const before = await place();
-    expect(before.top, 'the page has a scroll').toBe(40);
+    expect([before.bar, before.top], 'the page has a scrollbar and a scroll').toEqual(['scroll', 40]);
 
     await open(page);
     expect(await place(), 'an open dialog does not move the page').toEqual(before);
