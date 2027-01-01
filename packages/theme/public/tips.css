@@ -10,6 +10,8 @@
     font-weight: 400;
     line-height: 1.4;
     text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
     color: var(--on-fill);
     background: var(--tooltip-bg);
     border-radius: var(--radius);
