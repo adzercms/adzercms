@@ -526,11 +526,11 @@ label { display: block; margin-bottom: 0.9rem; font-size: 13px; font-weight: 500
 .fields.aligned > .field > :first-child { align-self: end; margin: 0; }
 .form-column .fields { --aside: 1.65rem; grid-template-columns: minmax(0, 1fr); max-width: calc(32rem + var(--aside)); padding-right: var(--aside); }
 .form-column .fields .fields { padding-right: 0; }
-.form-column label { position: relative; }
 /* ACMS-UI-0268 */
-.form-column .tip + :is(input, select, textarea) { anchor-name: --control; }
 @supports (position-area: bottom) {
-    .form-column .tip:has(+ :is(input, select, textarea)) { position: absolute; position-anchor: --control; top: anchor(top); left: calc(anchor(right) + 0.6rem); translate: 0 calc((var(--control-height) - 100%) / 2); }
+    .form-column .fields label:has(> .tip + :is(input, select, textarea)) { position: relative; margin-right: calc(-1 * var(--aside)); padding-right: var(--aside); }
+    .form-column .fields .tip + :is(input, select, textarea) { anchor-name: --control; }
+    .form-column .fields .tip:has(+ :is(input, select, textarea)) { position: absolute; position-anchor: --control; top: anchor(top); right: 0; translate: 0 calc((var(--control-height) - 100%) / 2); }
 }
 .form-column .fields > :is(label, .field), .form-column .fields > div > :is(label, .section) { margin-bottom: 1.15rem; }
 .form-column .checks { flex-direction: column; gap: 0; margin-bottom: 0; }
@@ -687,6 +687,9 @@ select:not([multiple]) {
     justify-content: space-between;
     text-align: left;
 }
+
+/* ACMS-UI-0052 */
+.fields select:not([multiple]) { overflow-wrap: anywhere; }
 
 select:not([multiple])::picker-icon { color: var(--text-muted); transition: rotate 0.15s; }
 select:not([multiple]):open::picker-icon { rotate: 180deg; }

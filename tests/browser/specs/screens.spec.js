@@ -54,7 +54,7 @@ const measure = () => {
         .filter(seen)
         .map((el) => ({ el, places: [...el.querySelectorAll(':scope > :not(.field-group), :scope > .field-group > *')].filter((place) => seen(place) && !place.matches('.field-wide, .text-values')).map((place) => place.getBoundingClientRect()) }))
         .filter(({ places }) => places.length > 0 && places.length < 4 && places.every(({ top }) => top === places[0].top))
-        .map(({ el, places }) => ({ el, gap: Math.round(el.getBoundingClientRect().right - Math.max(...places.map(({ right }) => right))) }))
+        .map(({ el, places }) => ({ el, gap: Math.round(el.getBoundingClientRect().right - parseFloat(getComputedStyle(el).paddingRight) - Math.max(...places.map(({ right }) => right))) }))
         .filter(({ gap }) => gap > 4)
         .map(({ el, gap }) => `«${el.innerText.trim().split('\n')[0]}» ${gap}px`);
 
