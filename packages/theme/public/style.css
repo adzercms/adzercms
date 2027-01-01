@@ -535,9 +535,9 @@ label { display: block; margin-bottom: 0.9rem; font-size: 13px; font-weight: 500
 .form-column .fields .fields { padding-right: 0; }
 /* ACMS-UI-0268 */
 @supports (position-area: bottom) {
-    .form-column .fields label:has(> .tip + :is(input, select, textarea)) { position: relative; margin-right: calc(-1 * var(--aside)); padding-right: var(--aside); }
-    .form-column .fields .tip + :is(input, select, textarea) { anchor-name: --control; }
-    .form-column .fields .tip:has(+ :is(input, select, textarea)) { position: absolute; position-anchor: --control; top: anchor(top); right: 0; translate: 0 calc((var(--control-height) - 100%) / 2); }
+    .form-column .fields label:has(> .tip + :is(input, select, textarea, .reveal-field)) { position: relative; margin-right: calc(-1 * var(--aside)); padding-right: var(--aside); }
+    .form-column .fields .tip + :is(input, select, textarea, .reveal-field) { anchor-name: --control; }
+    .form-column .fields .tip:has(+ :is(input, select, textarea, .reveal-field)) { position: absolute; position-anchor: --control; top: anchor(top); right: 0; translate: 0 calc((var(--control-height) - 100%) / 2); }
 }
 .form-column .fields > :is(label, .field), .form-column .fields > div > :is(label, .section) { margin-bottom: 1.15rem; }
 .form-column .checks { flex-direction: column; gap: 0; margin-bottom: 0; }
@@ -1648,8 +1648,12 @@ dialog:modal::backdrop { overflow: hidden; }
 .tip > .tip-text { white-space: pre-line; }
 
 .secret { -webkit-text-security: disc; }
-.reveal-field { display: flex; align-items: center; gap: 0.4rem; }
-.reveal-field input { flex: 1 1 auto; }
+/* ACMS-UI-0289 */
+.reveal-field { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; margin-top: 0.3rem; }
+.reveal-field > input { grid-area: 1 / 1 / auto / -1; margin-top: 0; padding-right: 4.4rem; }
+.reveal-field > [data-show] { grid-area: 1 / 2; }
+.reveal-field > [data-alphabet] { grid-area: 1 / 3; margin-right: 2px; }
+.secret + [data-show] > svg + svg, :not(.secret) + [data-show] > svg:first-child { display: none; }
 
 fieldset:is(.choices, .group) {
     margin-bottom: 0.9rem;

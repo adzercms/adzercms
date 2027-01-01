@@ -1,5 +1,6 @@
 import 'adzercms/anchors';
 import 'adzercms/dialogs';
+import 'adzercms/passwords';
 import 'adzercms/photos';
 import {placeOver} from 'adzercms/tips';
 import {conditions} from 'adzercms/conditions';

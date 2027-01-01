@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- Field of a new password in `adzercms/theme`: `@Theme/_new_password.html.twig` draws the field `password` with two buttons in it, one shows and hides the password, the other picks a random one by the length and the characters of `Password::issue()`. It takes `required` and `pattern`
 - Icons and names of the side menu in `adzercms/admin`: "Menu" in "Settings" lists the items of the admin panel and of the account area, an item takes an icon from the list and a name in each language of the site. `MenuIcon` of `adzercms/contracts` is the list of icons, it was in `adzercms/pages` before. If your `Menu` returns some items only to some people, implement `MenuCatalog` and return all of them from `catalog()`. `@Theme/_icon_field.html.twig` of `adzercms/theme` is the field of an icon
 - List of a select in `adzercms/theme`: the options open in the colors and the rows of the theme in place of the list of the browser, an option draws its icon
 - Place of a captcha in `adzercms/contracts`: `CaptchaService` has `height()`, the height of the widget in pixels, a form keeps this place from the first frame. Add the method to the captcha of your module

@@ -8,6 +8,7 @@ return [
     'adzercms/gallery' => ['path' => 'bundles/theme/gallery.js'],
     'adzercms/photos' => ['path' => 'bundles/theme/photos.js'],
     'adzercms/tips' => ['path' => 'bundles/theme/tips.js'],
+    'adzercms/passwords' => ['path' => 'bundles/theme/passwords.js'],
     'adzercms/editor' => ['path' => 'bundles/theme/editor.js'],
     'htmx.org' => ['version' => '2.0.11'],
     'sortablejs' => ['version' => '1.15.7'],

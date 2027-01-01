@@ -253,6 +253,24 @@
         <target>Свой цвет</target>
       </segment>
     </unit>
+    <unit id="theme.password.hide">
+      <segment>
+        <source>theme.password.hide</source>
+        <target>Скрыть пароль</target>
+      </segment>
+    </unit>
+    <unit id="theme.password.pick">
+      <segment>
+        <source>theme.password.pick</source>
+        <target>Подобрать пароль</target>
+      </segment>
+    </unit>
+    <unit id="theme.password.show">
+      <segment>
+        <source>theme.password.show</source>
+        <target>Показать пароль</target>
+      </segment>
+    </unit>
     <unit id="theme.pick">
       <segment>
         <source>theme.pick</source>

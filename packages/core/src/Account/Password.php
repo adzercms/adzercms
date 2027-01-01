@@ -12,8 +12,8 @@ final class Password
 {
     public const MIN_LENGTH = 8;
 
-    private const ALPHABET = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    private const ISSUED = 12;
+    public const ALPHABET = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    public const ISSUED = 12;
 
     public static function issue(): string
     {
