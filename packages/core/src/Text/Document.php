@@ -46,7 +46,7 @@ final readonly class Document
         foreach ([new CommonMarkCoreExtension(), new GithubFlavoredMarkdownExtension(), new HeadingPermalinkExtension(), new ExternalLinkExtension()] as $extension) {
             $environment->addExtension($extension);
         }
-        $environment->addEventListener(DocumentParsedEvent::class, static fn (DocumentParsedEvent $parsed) => self::lead($parsed->getDocument(), basename($page), $address));
+        $environment->addEventListener(DocumentParsedEvent::class, static fn (DocumentParsedEvent $parsed) => self::lead($parsed->getDocument(), $page, $address));
         $document = (new MarkdownParser($environment))->parse((string) file_get_contents($file));
         $title = $document->firstChild();
         if (!$title instanceof Heading || 1 !== $title->getLevel()) {
@@ -60,7 +60,7 @@ final readonly class Document
     /** @param \Closure(string): ?string|null $address */
     private static function lead(Tree $document, string $page, ?\Closure $address): void
     {
-        $translation = \sprintf('~^%s(?:\.[a-z]{2})?%s$~', preg_quote($page, '~'), preg_quote(self::EXTENSION, '~'));
+        $translation = \sprintf('~^%s(?:\.[a-z]{2})?%s$~', preg_quote(basename($page), '~'), preg_quote(self::EXTENSION, '~'));
         foreach (iterator_to_array($document->iterator(), false) as $link) {
             if (!$link instanceof AbstractWebResource) {
                 continue;
@@ -72,10 +72,12 @@ final readonly class Document
             }
             $led = null === $address ? $link->getUrl() : $address($link->getUrl());
             if (null !== $led) {
-                $link->setUrl($led);
                 if ($link instanceof Image) {
-                    $link->data->set('attributes/class', 'screenshot');
+                    $file = \dirname($page).'/'.$link->getUrl();
+                    $size = is_file($file) ? getimagesize($file) : false;
+                    $link->data->set('attributes', ['class' => 'screenshot'] + (false === $size ? [] : ['width' => (string) $size[0], 'height' => (string) $size[1]]));
                 }
+                $link->setUrl($led);
                 continue;
             }
             foreach (iterator_to_array($link->children(), false) as $child) {

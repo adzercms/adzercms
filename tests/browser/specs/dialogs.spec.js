@@ -125,15 +125,21 @@ test('[ACMS-UI-0132] consent keeps its submission, the page back on the dialog e
     await leaves(page);
 });
 
-test('[ACMS-UI-0197] the address of a record opens its dialog and becomes the address of the list', async ({ page }) => {
+test('[ACMS-UI-0197][ACMS-UI-0282] the address of a record opens the dialog of its answer and becomes the address of the list', async ({ page }) => {
     const dialog = await page.locator('tr[data-record]').first().getAttribute('data-record');
+    const content = await (await page.request.get(dialog, { headers: { 'HX-Request': 'true' } })).text();
     await page.route((url) => url.pathname === TEXTS && url.searchParams.has('record'), async (route) => {
         const response = await route.fetch();
-        await route.fulfill({ response, body: (await response.text()).replace('id="record"', `id="record" data-open="${dialog}"`) });
+        const body = (await response.text()).replace(/(<dialog[^>]* id="record"[^>]*)><\/dialog>/, (_, tag) => `${tag} data-open>${content}</dialog>`);
+        await route.fulfill({ response, body });
     });
+    const asked = [];
+    page.on('request', (request) => request.headers()['hx-request'] && asked.push(request.url()));
 
     await page.goto(`${TEXTS}?record=1`);
     await expect(record(page)).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    expect(asked, 'the page asks for no dialog of its own').toEqual([]);
     await expect(page).toHaveURL(LISTED);
     await settled(page, 1);
 

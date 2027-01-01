@@ -617,12 +617,7 @@ document.querySelectorAll(FITTED).forEach(frame => {
     }
 });
 
-document.addEventListener('htmx:afterSwap', event => {
-    const dialog = event.target;
-    if (dialog.id !== 'record') {
-        return;
-    }
-
+const present = dialog => {
     const opening = !dialog.open;
     if (opening) {
         dialog.showModal();
@@ -631,7 +626,9 @@ document.addEventListener('htmx:afterSwap', event => {
     const field = dialog.querySelector('input:not([type="hidden"]), select, textarea');
     const sunk = opening && field?.getBoundingClientRect().bottom > dialog.getBoundingClientRect().bottom;
     (sunk ? dialog : field ?? dialog).focus();
-});
+};
+
+document.addEventListener('htmx:afterSwap', event => event.target.id === 'record' && present(event.target));
 
 const UPLOAD_KEY = '_uploads[]';
 const uploads = new Map();
@@ -1236,7 +1233,7 @@ if (addressed) {
     const page = new URL(location.href);
     page.searchParams.delete('record');
     history.replaceState(history.state, '', page);
-    htmx.ajax('GET', addressed.dataset.open, {target: addressed});
+    present(addressed);
 }
 document.querySelector('form[data-autosubmit]')?.requestSubmit();
 showToasts();

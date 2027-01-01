@@ -4,7 +4,6 @@ const script = document.querySelector('script[data-client]');
 const PAUSE = 400;
 const TYPING = 'input, textarea, select, [contenteditable="true"]';
 const FIELDS = 'input, textarea, select';
-const AWAITED = '[hx-get][hx-trigger="load"]';
 
 const blocks = () => [...document.querySelectorAll('[data-live][id]')];
 
@@ -50,16 +49,9 @@ const swap = (block, fresh) => {
 
     pending.delete(block.id);
     const node = document.importNode(next, true);
-    // ACMS-UI-0280
-    const awaited = node.matches(AWAITED);
-    if (awaited) {
-        node.replaceChildren(...block.childNodes);
-    }
     block.replaceWith(node);
     htmx.process(node);
-    if (!awaited) {
-        htmx.trigger(node, 'htmx:load');
-    }
+    htmx.trigger(node, 'htmx:load');
 };
 
 const refresh = async () => {

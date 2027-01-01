@@ -650,7 +650,7 @@ final class SberBankTest extends SchemaTestCase
         self::assertContains($dialog, $page->filter('tbody tr')->each(static fn (Crawler $row): string => (string) $row->attr('data-record')));
         self::assertCount(0, $page->filter('tbody form'), 'the row opens its dialog, it carries no forms');
         self::assertCount(0, $page->filter('dialog[data-open]'));
-        self::assertSame($dialog, $this->client->request('GET', '/admin/bank?record='.$paying->getId())->filter('dialog#record')->attr('data-open'), 'the address of the record opens its dialog over the list');
+        self::assertCount(2, $this->client->request('GET', '/admin/bank?record='.$paying->getId())->filter('dialog#record[data-open] select[name="invoice"] option'), 'the address of the record brings its dialog over the list');
         self::assertSame(['/admin/invoices'], $page->filter('.nav-section-admin a.nav-item.active')->each(static fn (Crawler $item): string => (string) $item->attr('href')), 'inflows are a tab of the invoices section');
         self::assertCount(1, $this->client->request('GET', '/admin/invoices')->filter('nav.tabs a[href="/admin/bank"]'));
 

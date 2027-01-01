@@ -11,6 +11,7 @@ use AdzerCMS\Core\Tests\Configuration;
 use AdzerCMS\Core\Tests\SchemaTestCase;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 final class GuideTest extends SchemaTestCase
 {
@@ -59,11 +60,15 @@ final class GuideTest extends SchemaTestCase
             );
             self::assertCount(1, $guide->filter(\sprintf('.prose a[href^="%sdocs/maintenance."][target="_blank"]', self::SOURCE)), 'a page of the engine opens on GitHub');
 
-            $image = (string) $guide->filter('.prose img')->attr('src');
-            self::assertSame(self::GUIDE.'/images/'.$language.'/install.png', $image);
-            $this->client->request('GET', $image);
+            $image = $guide->filter('.prose img');
+            self::assertSame(self::GUIDE.'/images/'.$language.'/install.png', $image->attr('src'));
+            $this->client->request('GET', (string) $image->attr('src'));
             self::assertResponseIsSuccessful();
             self::assertResponseHeaderSame('Content-Type', 'image/png');
+            $response = $this->client->getResponse();
+            self::assertInstanceOf(BinaryFileResponse::class, $response);
+            [$width, $height] = getimagesize($response->getFile()->getPathname()) ?: [null, null];
+            self::assertSame([(string) $width, (string) $height], [$image->attr('width'), $image->attr('height')], 'the page keeps the place of the picture');
         }
     }
 

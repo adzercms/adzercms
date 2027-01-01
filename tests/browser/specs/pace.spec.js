@@ -1,6 +1,6 @@
 const { mkdirSync, writeFileSync } = require('fs');
 const { test, expect } = require('@playwright/test');
-const { WALK, crawl, paths, sited, walk } = require('../crawl');
+const { guest, paths, sited, tour, unnamed, walk } = require('../crawl');
 
 const pace = process.env.ADZERCMS_PACE;
 const VISITS = 3;
@@ -126,31 +126,25 @@ test('[ACMS-TEST-0211] pages are timed', async ({ page, isMobile }, info) => {
 });
 
 test.describe('site', () => {
-    const origin = process.env.ADZERCMS_SITE ?? process.env.ADZERCMS_URL;
-    const named = paths.filter(sited);
-    test.use({ baseURL: origin, serviceWorkers: 'block', storageState: { cookies: [], origins: [] } });
+    test.use({ ...guest, serviceWorkers: 'block' });
 
     test('[ACMS-TEST-0213] pages of the site are timed as a guest', async ({ page, isMobile }, info) => {
-        test.skip(paths.length > 0 && named.length === 0, 'ADZERCMS_PATHS names no page of the site');
+        test.skip(unnamed, 'ADZERCMS_PATHS names no page of the site');
         const routes = new Map();
         const pages = [];
         const browser = await prepare(page, isMobile);
 
-        await crawl(page, named.length > 0 ? named : '/', [], {
-            ...WALK,
-            follow: named.length === 0,
-            visit: async (_, path) => {
-                const { route, server } = await page.evaluate(timing, TASK);
-                routes.set(route, [...routes.get(route) ?? [], { path, total: server.total ?? 0 }]);
+        await tour(page, [], async (_, path) => {
+            const { route, server } = await page.evaluate(timing, TASK);
+            routes.set(route, [...routes.get(route) ?? [], { path, total: server.total ?? 0 }]);
 
-                return false;
-            },
+            return false;
         });
 
         for (const found of routes.values()) {
-            const slowest = found.sort((a, b) => b.total - a.total).slice(0, named.length || SAMPLE);
+            const slowest = found.sort((a, b) => b.total - a.total).slice(0, paths.filter(sited).length || SAMPLE);
             for (const { path } of slowest) {
-                pages.push({ ...await timed(page, browser, path, [], () => uncached(path, origin)), alike: found.length });
+                pages.push({ ...await timed(page, browser, path, [], () => uncached(path, guest.baseURL)), alike: found.length });
                 save(`${info.project.name}-site`, pages);
             }
         }

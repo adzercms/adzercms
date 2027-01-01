@@ -75,7 +75,6 @@ const build = box => {
 
     field.required = false;
     field.hidden = true;
-    bar.hidden = false;
     editors.set(box, {editor, field, area});
 };
 

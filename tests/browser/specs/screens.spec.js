@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
-const { walk } = require('../crawl');
+const { arrived, listen } = require('../arrival');
+const { WALK, guest, tour, unnamed, walk } = require('../crawl');
 
 const MIDDLE = 1024;
 
@@ -177,7 +178,7 @@ const defects = ({ edge, repeated, overflow, outside, stretched, bare, native, s
 ].filter((defect) => defect !== null);
 
 const laidOut = (faults) => async (page, path) => {
-    const found = new Set(defects(await page.evaluate(measure)));
+    const found = new Set([...await arrived(page), ...defects(await page.evaluate(measure))]);
 
     if (await page.evaluate(unfold)) {
         await drawn(page);
@@ -201,11 +202,32 @@ const laidOut = (faults) => async (page, path) => {
     return false;
 };
 
-test('[ACMS-TEST-0016][ACMS-TEST-0017][ACMS-TEST-0071][ACMS-TEST-0114][ACMS-TEST-0160][ACMS-TEST-0169][ACMS-TEST-0196][ACMS-TEST-0198][ACMS-TEST-0199][ACMS-TEST-0200][ACMS-TEST-0201][ACMS-TEST-0210][ACMS-UI-0045][ACMS-UI-0261] screens fit the window width with a clean console', async ({ page }) => {
+test('[ACMS-TEST-0016][ACMS-TEST-0017][ACMS-TEST-0071][ACMS-TEST-0114][ACMS-TEST-0160][ACMS-TEST-0169][ACMS-TEST-0196][ACMS-TEST-0198][ACMS-TEST-0199][ACMS-TEST-0200][ACMS-TEST-0201][ACMS-TEST-0210][ACMS-TEST-0217][ACMS-UI-0045][ACMS-UI-0261][ACMS-UI-0282] screens come whole and fit the window width with a clean console', async ({ page }) => {
     test.setTimeout(900000);
+    await page.addInitScript(listen);
 
     const faults = [];
     await walk(page, faults, laidOut(faults));
 
     expect(faults, 'screen defects').toEqual([]);
+});
+
+test.describe('site', () => {
+    test.use(guest);
+
+    test('[ACMS-TEST-0218][ACMS-TEST-0217][ACMS-UI-0282] pages of the site come whole with a clean console', async ({ page }) => {
+        test.skip(unnamed, 'ADZERCMS_PATHS names no page of the site');
+        test.setTimeout(900000);
+        await page.addInitScript(listen);
+
+        const faults = [];
+        const seen = await tour(page, faults, async (_, path) => {
+            faults.push(...(await arrived(page)).map((defect) => `${path}: ${defect}`));
+
+            return false;
+        });
+
+        expect.soft(seen.length, 'the walk hits its limit — part of the site stays unseen').toBeLessThan(WALK.limit);
+        expect(faults, 'page defects').toEqual([]);
+    });
 });

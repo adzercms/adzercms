@@ -58,8 +58,14 @@ const crawl = async (page, seeds, faults, { limit, skip, follow = true, visit = 
 
     const logged = (message) => message.type() === 'error' && faults.push(`${path}: console — ${message.text()}`);
     const thrown = (error) => faults.push(`${path}: script — ${error.message}`);
+    // ACMS-TEST-0217
+    let documents = 0;
+    const navigated = (request) => {
+        documents += request.isNavigationRequest() && request.frame() === page.mainFrame() && !request.redirectedFrom() ? 1 : 0;
+    };
     page.on('console', logged);
     page.on('pageerror', thrown);
+    page.on('request', navigated);
 
     try {
         while (queue.length && seen.size < limit) {
@@ -73,6 +79,7 @@ const crawl = async (page, seeds, faults, { limit, skip, follow = true, visit = 
             seen.set(mark, path);
 
             const told = faults.length;
+            documents = 0;
             const response = await open(page, path);
             if (response === null) {
                 continue;
@@ -93,6 +100,9 @@ const crawl = async (page, seeds, faults, { limit, skip, follow = true, visit = 
             }
 
             await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
+            if (documents > 1) {
+                faults.push(`${path}: opens ${documents} documents, the last is ${page.url()}`);
+            }
 
             if (await visit(page, path)) {
                 break;
@@ -107,6 +117,7 @@ const crawl = async (page, seeds, faults, { limit, skip, follow = true, visit = 
     } finally {
         page.off('console', logged);
         page.off('pageerror', thrown);
+        page.off('request', navigated);
     }
 
     return [...seen.keys()];
@@ -171,4 +182,13 @@ const walk = async (page, faults, visit) => {
         'the walk hits its limit — part of the screens stays unseen').toBeLessThan(WALK.limit);
 };
 
-module.exports = { WALK, crawl, impersonate, operated, paths, sited, walk };
+const guest = { baseURL: process.env.ADZERCMS_SITE ?? process.env.ADZERCMS_URL, storageState: { cookies: [], origins: [] } };
+const unnamed = paths.length > 0 && !paths.some(sited);
+
+const tour = (page, faults, visit) => {
+    const named = paths.filter(sited);
+
+    return crawl(page, named.length > 0 ? named : '/', faults, { ...WALK, visit, follow: named.length === 0 });
+};
+
+module.exports = { WALK, crawl, guest, impersonate, operated, paths, sited, tour, unnamed, walk };

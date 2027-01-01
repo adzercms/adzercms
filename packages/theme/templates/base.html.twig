@@ -64,7 +64,9 @@
 </div>
 {% endblock %}
 {% include '@Theme/_toasts.html.twig' %}
-<dialog class="modal" id="record" tabindex="-1"{% if opened_record|default %} data-open="{{ opened_record }}"{% endif %}></dialog>
+{# ACMS-UI-0197 #}
+{% set opened_dialog %}{% if opened_record|default %}{{ render_dialog(opened_record) }}{% endif %}{% endset %}
+<dialog class="modal" id="record" tabindex="-1"{% if opened_dialog|length %} data-open{% endif %}>{{ opened_dialog }}</dialog>
 {% if app.user %}
     <dialog class="modal" id="confirm">
         {% include '@Theme/_modal_header.html.twig' with {title: 'theme.confirm.title'|trans} only %}

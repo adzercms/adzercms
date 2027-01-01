@@ -1,4 +1,0 @@
-<div id="{{ table.id }}"{% if live|default(false) %} data-live{% endif %}{{ awaited(path(table.route, table.params()|merge(app.request.query.all)), table.id, beside|default(null)) }}>
-    {% block above %}{% endblock %}
-    <p class="hint">…</p>
-</div>

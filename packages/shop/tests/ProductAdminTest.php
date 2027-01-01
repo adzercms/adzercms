@@ -524,7 +524,14 @@ final class ProductAdminTest extends ShopTestCase
 
         $address = (string) $edit('/shop/category/'.$this->mugs->getId());
         self::assertSame(self::CATEGORIES.'?record='.$this->mugs->getId(), $address);
-        self::assertSame(self::CATEGORIES.'/'.$this->mugs->getId(), $this->arrive($address)->filter('dialog#record')->attr('data-open'), 'the list opens the window of the category');
+        $window = $this->arrive($address)->filter('dialog#record[data-open]');
+        self::assertSame(
+            [self::CATEGORIES.'/'.$this->mugs->getId(), self::CATEGORIES],
+            [$window->filter('form[hx-post]')->attr('hx-post'), $window->filter('input[name="back"]')->attr('value')],
+            'the list comes with the window of the category, its form leads back to the bare list',
+        );
+
+        self::assertCount(0, $this->arrive(self::CATEGORIES.'?record=999999')->filter('dialog#record[data-open]'), 'the list of a dropped category comes without a window');
     }
 
     #[Group('ACMS-SHOP-0334')]
