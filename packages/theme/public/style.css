@@ -1552,6 +1552,7 @@ dialog:modal::backdrop { overflow: hidden; }
 
 .editor { margin-bottom: 0.9rem; }
 .editor > label { margin-bottom: 0; }
+.editor > textarea { vertical-align: top; }
 .editor-bar { display: flex; flex-wrap: wrap; gap: 0.15rem; margin-top: 0.3rem; }
 .editor-bar [aria-pressed="true"] { color: var(--text); background: var(--bg-light); }
 .editor-source { margin-left: auto; font-size: 12px; font-weight: 600; }
