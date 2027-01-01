@@ -11,18 +11,24 @@ const taken = async (page, name, theme) => {
     await page.screenshot({ path: `${name}-${theme}.png` });
     await page.setViewportSize(window);
 
-    const opener = page.locator(process.env.ADZERCMS_SHOT_CLICK ?? 'tbody tr [popovertarget]').first();
-    if (await opener.count() > 0) {
+    const named = process.env.ADZERCMS_SHOT_CLICK;
+    const opener = page.locator(named ?? 'tbody tr [popovertarget]').first();
+    if (named || await opener.count() > 0) {
         await opener.click();
         await page.waitForLoadState('networkidle');
         await page.screenshot({ path: `${name}-open-${theme}.png` });
     }
 };
 
+const opened = async (page, path) => {
+    const answer = await page.goto(path, { waitUntil: 'networkidle' });
+    expect(answer.status(), `${path} answers`).toBeLessThan(400);
+};
+
 // ACMS-TEST-0215
 const shoot = async (page, info, path) => {
     const name = `${shots}/${info.project.name}-${paths.indexOf(path) + 1}`;
-    await page.goto(path, { waitUntil: 'networkidle' });
+    await opened(page, path);
     const kept = await page.locator('html').getAttribute('data-theme');
     const choices = await page.locator('form.theme-switch').evaluateAll((forms) => forms.map((form) => form.action));
     if (choices.length === 0) {
@@ -34,7 +40,7 @@ const shoot = async (page, info, path) => {
     try {
         for (const theme of ['light', 'dark']) {
             await choose(theme);
-            await page.goto(path, { waitUntil: 'networkidle' });
+            await opened(page, path);
             await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
             await taken(page, name, theme);
         }
