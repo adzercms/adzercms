@@ -23,7 +23,17 @@ if [ -n "${ADZERCMS_CA:-}" ]; then
     certutil -A -d "sql:$store" -n "${root##*/}" -t C,, -i "$root" || exit 1
   done
 fi
-npx playwright test "$@"
+# ACMS-TEST-0221
+asked=() before=
+for argument in "$@"; do
+  if [[ $before != -* || $before == *=* ]] && [ -f "${ADZERCMS_SPECS:-specs}/$argument.spec.js" ]; then
+    asked+=("/$argument\\.spec\\.js\$")
+  else
+    asked+=("$argument")
+  fi
+  before=$argument
+done
+npx playwright test "${asked[@]}"
 outcome=$?
 [ "$outcome" -ne 0 ] || rm -r "$ADZERCMS_RUN"
 exit "$outcome"
