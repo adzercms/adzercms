@@ -36,6 +36,16 @@ const refused = async (page, action, question, submit) => {
     expect(sent, 'no request leaves without consent').toEqual([]);
 };
 
+const planted = async (page, markup) => {
+    await page.route((url) => url.pathname === '/admin', async (route) => {
+        const response = await route.fetch();
+        const body = await response.text();
+
+        return route.fulfill({ response, body: body.replace(/<main[^>]*>/, (main) => main + markup) });
+    });
+    await page.goto('/admin');
+};
+
 test('[ACMS-TEST-0016][ACMS-TEST-0018][ACMS-UI-0026] an irreversible action waits for consent in the dialog', async ({ page }) => {
     test.setTimeout(900000);
 
@@ -79,19 +89,10 @@ test('[ACMS-TEST-0016][ACMS-UI-0311] an action over records asks in parts and na
     const row = (name) => `<tr><td><input type="checkbox" data-pick data-name="${name}"></td>
         <td><form method="post" action="/asked"><button data-act="remove" ${asking}>Remove ${name}</button></form></td></tr>`;
 
-    await page.route((url) => url.pathname === '/admin', async (route) => {
-        const response = await route.fetch();
-        const body = await response.text();
-
-        return route.fulfill({
-            response,
-            body: body.replace('</main>', `<div id="asked" data-tools><form class="table-tools" method="post" action="/asked">
-                <button data-tool="remove" data-many name="op" value="remove" ${asking}>Remove all</button></form>
-                <table><tbody>${['alpha', 'beta', 'gamma'].map(row).join('')}</tbody></table></div>
-                <form id="plain" method="post" action="/asked"><button data-confirm="Sure?">Go</button></form></main>`),
-        });
-    });
-    await page.goto('/admin');
+    await planted(page, `<div id="asked" data-tools><form class="table-tools" method="post" action="/asked">
+        <button data-tool="remove" data-many name="op" value="remove" ${asking}>Remove all</button></form>
+        <table><tbody>${['alpha', 'beta', 'gamma'].map(row).join('')}</tbody></table></div>
+        <form id="plain" method="post" action="/asked"><button data-confirm="Sure?">Go</button></form>`);
 
     const dialog = page.locator('#confirm[open]');
     const list = page.locator('#asked');
@@ -124,16 +125,7 @@ test('[ACMS-TEST-0016][ACMS-TEST-0018][ACMS-UI-0026] a form sent by a fragment a
 
         return route.fulfill({ body: '' });
     });
-    await page.route((url) => url.pathname === '/admin', async (route) => {
-        const response = await route.fetch();
-        const body = await response.text();
-
-        return route.fulfill({
-            response,
-            body: body.replace('</main>', '<form id="asked" hx-post="/asked" hx-swap="none"><button data-confirm="Sure?">Go</button></form></main>'),
-        });
-    });
-    await page.goto('/admin');
+    await planted(page, '<form id="asked" hx-post="/asked" hx-swap="none"><button data-confirm="Sure?">Go</button></form>');
 
     const dialog = page.locator('#confirm[open]');
 
