@@ -1,0 +1,284 @@
+{
+    "adzercms/admin": {
+        "8668d95ac48df4e6bbcc842bf57666924f309e5a": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/balance": {
+        "3937c92f14b3196f5f77b546380dbc6aa33cae36": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/bank-transfer": {
+        "99b9bfc2a2fedebdede2544980ec9cc023db2d8c": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/builder": {
+        "85b61407bfdffcb4c9cc9d348c3239004e28025a": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/builder-projects": {
+        "6371c0bf9f7e74ffbac4e3061e644c6ae0f7ad69": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/cabinet": {
+        "4294c9510c3d382c17fbaddc6512de0f0ea8da06": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/centrifugo": {
+        "b146a6c16a9d0500f7e76c370e7c37c75e1b0017": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/dadata": {
+        "dd10b0351a10d2242f060c599dfa63021a9f06cf": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/dompdf": {
+        "f4d4389429c65d9e94f19ef7f6a920b07690abde": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/expo": {
+        "d5fc7d736579a48cd8241aa5467bf4457c1a1b04": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/extensions": {
+        "7fb3871fd6b7adcfb3bc857a0c3f48279030845b": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/google-analytics": {
+        "1b03bbbd8d3e2c0e2ecb12943bd28d5c0047e417": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/hcaptcha": {
+        "1b21be05108692fb9daf3b1848045956f1ef584f": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/invoices": {
+        "2b4241e01507bdf25f93b1dea66fbf5c686d0953": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/leads": {
+        "b9de35848252e91d230165368a38ec783c5072ee": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/mailing": {
+        "d648ce0b70638a83916b6b56e01a22cfe55a4c8e": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/max-bot": {
+        "0cfe19837c05fa5f6c12484e7dff6de487f6fa08": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/max-channel": {
+        "0387b89b1b499363c745d0ec59c2b255d49284f8": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/mobile": {
+        "109d34b3d2ce94d9df1c3b7a73027cce02fea397": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/mts-marketolog": {
+        "686a72211b24ff8c999b061af758f05823b5a331": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/opotopo": {
+        "ff683bcfdb1192ddcaff783a46d038c57dc87f0a": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/organizations": {
+        "5c201b103e7f1153dd70330754bf5fca90929dcb": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/pages": {
+        "15333272447adb847f8be85aaf432b42a9374379": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/payments": {
+        "1b89cdd8f525c5f1e0e594fe725647e0f3e356d6": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/posts": {
+        "c169da79f45d741d8d3926aba580ddb0a0a00a43": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/realtime": {
+        "fa21dbe92d7634247b8cd0b75442e835b71b3c0f": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/referrals": {
+        "084b55012e4770e5dd18666c83fbb9dd1cff8c65": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/sber": {
+        "6bb1de5ba76948dbff436ed1b5213638cb6c8540": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/sber-id": {
+        "115973c946ec1084a4643e28206c0dc7b37eb0e4": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/shop": {
+        "5021d1e6af8fb914ed9e8245ec624d2f0296c03e": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/smart-captcha": {
+        "379366fd4a806f4f6b98030c73764e538bf93e26": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/sms-pilot": {
+        "8f50f451f5892aa4e260bc71433c01fbeb62d4df": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/stock": {
+        "68d5e37a7a4b81e0bc5d3a61acdb41aa41d85e3c": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/support": {
+        "ab69348825eeb13f7d1d7bc091045d7d17cdd3aa": {
+            "version": "1.0.x-dev",
+            "outcome": "psalm"
+        }
+    },
+    "adzercms/tbank": {
+        "347c76ab1e5017b42e9dd47f21f368d681b7cbcf": {
+            "version": "1.0.x-dev",
+            "outcome": "psalm"
+        }
+    },
+    "adzercms/tbank-business": {
+        "2a7966af522555201f1780ef2e93913ab2999e69": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/telegram": {
+        "2adffa2dc250dc4b533fbd9fe7e0b6b377def4bc": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/telegram-app": {
+        "5f15b076386e701d0b6779b43a6817fbeaa6507b": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/telegram-bot": {
+        "4d9131be6444b9b4a6ed04c68ffe962ab55c3c53": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/telegram-channel": {
+        "56fdd91b0dabbbbe5b07a27a33adccf218d6b24e": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/theme": {
+        "f9752cec2b339522352efb8b2156aba2238ebab1": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/turnstile": {
+        "babd750c3a4d57d61f91c2f16f0c2d9567960e95": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/vk-community": {
+        "77a06da5c42865114866ac14b13b3c31ac86fc96": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/vk-id": {
+        "65a2f7ec942cce44f0b9a026ed2668f3009ba4e4": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/yandex-id": {
+        "b14e9cea4950904a36e6fe33202648864b651c7a": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/yandex-metrika": {
+        "e5db3bd8cb87b4730dafb081fd2681ca148dbe0c": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    },
+    "adzercms/yookassa": {
+        "fdaa5fefc147575445269d6b4d6a1d659d1d2321": {
+            "version": "1.0.x-dev",
+            "outcome": "passed"
+        }
+    }
+}
