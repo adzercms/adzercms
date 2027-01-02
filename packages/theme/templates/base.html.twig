@@ -83,7 +83,7 @@
             <cropper-canvas background>
                 <cropper-image initial-center-size="contain"></cropper-image>
                 <cropper-shade hidden></cropper-shade>
-                <cropper-selection movable resizable outlined>
+                <cropper-selection movable resizable outlined precise>
                     <cropper-grid role="grid" bordered covered></cropper-grid>
                     <cropper-handle action="move" theme-color="rgba(255, 255, 255, 0.35)"></cropper-handle>
                     {% for side in ['n', 'e', 's', 'w', 'ne', 'nw', 'se', 'sw'] %}<cropper-handle action="{{ side }}-resize"></cropper-handle>{% endfor %}

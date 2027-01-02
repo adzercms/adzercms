@@ -302,6 +302,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- The frame of the crop window moves for a photo that stands between pixels of the screen, as on a phone: before, the window gave back the whole photo
 - The invoices of the admin panel have the tabs of a bank only on a site with a bank module: before, both led to the error 404 without one
 - The signatures of an invoice, an act and a statement fit the sheet on a phone: before, the name of the signer was cut off
 - A picture in the settings keeps its place before it loads: before, the fields under it moved down

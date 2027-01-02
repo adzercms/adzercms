@@ -818,6 +818,7 @@ const prepare = async (input, task) => {
 
 const CROP_SIDE = 4096;
 const CROP_QUALITY = 0.92;
+const CROP_DRIFT = 0.01;
 
 const dataUrl = file => new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -851,7 +852,7 @@ const frame = async (dialog, file, at, count) => {
     selection.$change(whole.x, whole.y, whole.width, whole.height);
     selection.addEventListener('change', event => {
         const {x, y, width, height} = event.detail;
-        if (x < whole.x || y < whole.y || x + width > whole.x + whole.width || y + height > whole.y + whole.height) {
+        if (Math.max(whole.x - x, whole.y - y, x + width - whole.x - whole.width, y + height - whole.y - whole.height) > CROP_DRIFT) {
             event.preventDefault();
         }
     });
