@@ -20,6 +20,6 @@ final class Killed
     {
         posix_kill(posix_getpid(), self::SIGNAL);
 
-        exit;
+        exit();
     }
 }

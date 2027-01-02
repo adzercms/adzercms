@@ -17,7 +17,7 @@ return static function (string $root): void {
         $request || throw new RuntimeException('hold of the instance is not awaited');
         http_response_code(503);
         header('Retry-After: 30');
-        exit;
+        exit();
     }
     if ($request && \function_exists('opcache_get_status')) {
         $cache = @opcache_get_status(false);
