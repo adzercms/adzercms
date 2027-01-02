@@ -15,6 +15,14 @@ export const pickedRows = list => {
     return rows.length ? rows : [...list.querySelectorAll('tbody tr[aria-current]')];
 };
 
+// ACMS-UI-0311
+export const namesOf = source => {
+    const act = source.dataset.tool;
+    const rows = act === undefined ? [source.closest('tr')] : pickedRows(source.closest(TOOLED)).filter(row => offers(row, act));
+
+    return rows.map(row => row?.querySelector(PICK)?.dataset.name).filter(Boolean);
+};
+
 // ACMS-UI-0277
 export const arm = list => {
     const rows = pickedRows(list);

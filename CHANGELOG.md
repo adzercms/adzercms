@@ -6,6 +6,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Added
 
+- Question of an action over records in `adzercms/theme`: `confirm` of a row action and of an item of `tools` takes the parts `title`, `act`, `agree` and, when needed, `warning` in place of one text. The window names the records: pass `name` to `@Theme/_row_pick.html.twig`. `@Theme/_question.html.twig` writes the question to a form or a button of your own
 - Choice of a person kept by the browser in `adzercms/theme`: `remember('name=1', on)` of the `adzercms/cookies` module keeps a cookie for a year or removes it, the server draws the page by it from the first frame
 - Field of a new password in `adzercms/theme`: `@Theme/_new_password.html.twig` draws the field `password` with two buttons in it, one shows and hides the password, the other picks a random one by the length and the characters of `Password::issue()`. It takes `required` and `pattern`
 - Icons and names of the side menu in `adzercms/admin`: "Menu" in "Settings" lists the items of the admin panel and of the account area, an item takes an icon from the list and a name in each language of the site. `MenuIcon` of `adzercms/contracts` is the list of icons, it was in `adzercms/pages` before. If your `Menu` returns some items only to some people, implement `MenuCatalog` and return all of them from `catalog()`. `@Theme/_icon_field.html.twig` of `adzercms/theme` is the field of an icon

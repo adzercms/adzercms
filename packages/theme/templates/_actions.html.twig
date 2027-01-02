@@ -7,7 +7,7 @@
         <form method="post" action="{{ path(action.route, action.params) }}"{% if action.external|default(false) %} target="_blank"{% endif %}{% for name, value in action.data|default({}) %} data-{{ name }}="{{ value }}"{% endfor %}>
             {{ csrf_field() }}{% if action.back ?? true %}{{ back_field() }}{% endif %}
             {% for name, value in action.hidden|default({}) %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
-            <button type="submit"{% if action.act|default(null) %} data-act="{{ action.act }}"{% endif %}{% if action.danger|default(false) %} class="danger"{% elseif action.secondary|default(false) %} class="secondary"{% endif %}{% if action.confirm|default(null) %} data-confirm="{{ action.confirm|trans }}"{% endif %}>{{ action.label|trans }}</button>
+            <button type="submit"{% if action.act|default(null) %} data-act="{{ action.act }}"{% endif %}{% if action.danger|default(false) %} class="danger"{% elseif action.secondary|default(false) %} class="secondary"{% endif %}{% include '@Theme/_question.html.twig' with {question: action.confirm|default(null)} only %}>{{ action.label|trans }}</button>
         </form>
     {% elseif action.route is not defined %}
         {# ACMS-UI-0309 #}

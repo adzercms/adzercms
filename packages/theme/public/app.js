@@ -10,7 +10,7 @@ import Sortable from 'sortablejs';
 import {reveal} from 'adzercms/reveal';
 import {finished, isSending, running, started} from 'adzercms/sending';
 import {showToasts, toast} from 'adzercms/toasts';
-import {tooled} from 'adzercms/tools';
+import {namesOf, tooled} from 'adzercms/tools';
 
 // ACMS-UI-0242
 htmx.config.historyRestoreAsHxRequest = false;
@@ -470,14 +470,30 @@ const polling = element => (element?.getAttribute('hx-trigger') ?? '').includes(
 const LEAVING = ['HX-Redirect', 'HX-Refresh'];
 let approved = null;
 
-const question = (form, submitter) => submitter?.dataset.confirm
-    ?? form.querySelector('option:checked[data-confirm]')?.dataset.confirm
-    ?? form.dataset.confirm;
+const ASKING = '[data-confirm]';
+const NAMED = 10;
 
-const ask = (text, agreed, declined = () => {}) => {
+const question = (form, submitter) => [submitter, form.querySelector(`option:checked${ASKING}`), form].find(source => source?.matches(ASKING));
+
+const ask = (source, agreed, declined = () => {}) => {
     const dialog = document.getElementById('confirm');
+    const {confirm, confirmTitle, confirmAct, confirmAgree} = source.dataset;
+    const put = (place, text) => {
+        const node = dialog.querySelector(place);
+        node.dataset.plain ??= node.textContent;
+        node.textContent = text ?? node.dataset.plain;
+    };
+    // ACMS-UI-0311
+    const names = confirmAct ? namesOf(source) : [];
 
-    dialog.querySelector('[data-confirm-text]').textContent = text;
+    put('h2', confirmTitle);
+    put('[data-confirm-act]', confirmAct);
+    put('[data-confirm-names]', names.length > NAMED ? names.length.toLocaleString(document.documentElement.lang) : names.join(', '));
+    put('[data-confirm-text]', confirm);
+    put('[data-confirm-no]', confirmAgree && dialog.dataset.cancel);
+    put('[value="yes"]', confirmAgree);
+    dialog.querySelector('.confirm-names').hidden = !confirmAct;
+    dialog.querySelector('[data-confirm-text]').hidden = !confirm;
     dialog.returnValue = '';
     dialog.addEventListener('close', () => {
         if (dialog.returnValue === 'yes') {
@@ -535,11 +551,11 @@ document.addEventListener('htmx:confirm', event => {
         return;
     }
 
-    const asked = event.detail.elt?.dataset?.confirm;
+    const source = event.detail.elt;
 
-    if (asked) {
+    if (source?.matches(ASKING)) {
         event.preventDefault();
-        ask(asked, () => event.detail.issueRequest(true));
+        ask(source, () => event.detail.issueRequest(true));
     }
 });
 document.addEventListener('htmx:beforeRequest', event => running(!polling(event.detail.elt)));

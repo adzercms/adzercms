@@ -13,6 +13,12 @@
         <target>Очистить</target>
       </segment>
     </unit>
+    <unit id="theme.confirm.cancel">
+      <segment>
+        <source>theme.confirm.cancel</source>
+        <target>Отмена</target>
+      </segment>
+    </unit>
     <unit id="theme.confirm.no">
       <segment>
         <source>theme.confirm.no</source>

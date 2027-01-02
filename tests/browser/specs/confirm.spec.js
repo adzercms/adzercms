@@ -74,6 +74,48 @@ test('[ACMS-TEST-0016][ACMS-TEST-0018][ACMS-UI-0026] a list asks the question of
     });
 });
 
+test('[ACMS-TEST-0016][ACMS-UI-0311] an action over records asks in parts and names them', async ({ page }) => {
+    const asking = 'data-confirm="Lost for good" data-confirm-title="Removal" data-confirm-act="You remove:" data-confirm-agree="Remove"';
+    const row = (name) => `<tr><td><input type="checkbox" data-pick data-name="${name}"></td>
+        <td><form method="post" action="/asked"><button data-act="remove" ${asking}>Remove ${name}</button></form></td></tr>`;
+
+    await page.route((url) => url.pathname === '/admin', async (route) => {
+        const response = await route.fetch();
+        const body = await response.text();
+
+        return route.fulfill({
+            response,
+            body: body.replace('</main>', `<div id="asked" data-tools><form class="table-tools" method="post" action="/asked">
+                <button data-tool="remove" data-many name="op" value="remove" ${asking}>Remove all</button></form>
+                <table><tbody>${['alpha', 'beta', 'gamma'].map(row).join('')}</tbody></table></div>
+                <form id="plain" method="post" action="/asked"><button data-confirm="Sure?">Go</button></form></main>`),
+        });
+    });
+    await page.goto('/admin');
+
+    const dialog = page.locator('#confirm[open]');
+    const list = page.locator('#asked');
+    const agree = dialog.locator('button[value="yes"]');
+    const close = () => dialog.locator('.modal-footer button:not([value="yes"])').click();
+
+    await list.getByRole('button', { name: 'Remove beta' }).click();
+    await expect(dialog.locator('h2')).toHaveText('Removal');
+    await expect(dialog).toContainText('You remove: beta');
+    await expect(dialog).toContainText('Lost for good');
+    await expect(agree).toHaveText('Remove');
+    await close();
+
+    await list.locator('[data-name="alpha"]').check();
+    await list.locator('[data-name="gamma"]').check();
+    await list.getByRole('button', { name: 'Remove all' }).click();
+    await expect(dialog, 'the bar names the picked rows').toContainText('You remove: alpha, gamma');
+    await close();
+
+    await page.locator('#plain button').click();
+    await expect(dialog, 'a question of one line keeps nothing of the previous one').not.toContainText('remove', { ignoreCase: true });
+    await expect(dialog).toContainText('Sure?');
+});
+
 test('[ACMS-TEST-0016][ACMS-TEST-0018][ACMS-UI-0026] a form sent by a fragment asks once and goes once', async ({ page }) => {
     const sent = [];
 

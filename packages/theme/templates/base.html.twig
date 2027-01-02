@@ -68,11 +68,15 @@
 {% set opened_dialog %}{% if opened_record|default %}{{ render_dialog(opened_record) }}{% endif %}{% endset %}
 <dialog class="modal" id="record" tabindex="-1"{% if opened_dialog|length %} data-open{% endif %}>{{ opened_dialog }}</dialog>
 {% if app.user %}
-    <dialog class="modal" id="confirm">
+    <dialog class="modal" id="confirm" data-cancel="{{ 'theme.confirm.cancel'|trans }}">
         {% include '@Theme/_modal_header.html.twig' with {title: 'theme.confirm.title'|trans} only %}
-        <p class="modal-body" data-confirm-text></p>
+        <div class="modal-body">
+            {# ACMS-UI-0311 #}
+            <p class="confirm-names"><span data-confirm-act></span> <strong data-confirm-names></strong></p>
+            <p data-confirm-text></p>
+        </div>
         <form class="modal-footer" method="dialog">
-            <button class="secondary">{{ 'theme.confirm.no'|trans }}</button>
+            <button class="secondary" data-confirm-no>{{ 'theme.confirm.no'|trans }}</button>
             <button class="danger" value="yes">{{ 'theme.confirm.yes'|trans }}</button>
         </form>
     </dialog>

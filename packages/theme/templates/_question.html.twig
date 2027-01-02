@@ -1,0 +1,4 @@
+{# ACMS-UI-0311 #}
+{%- if question.title is defined %} data-confirm="{{ question.warning|default('')|trans }}" data-confirm-title="{{ question.title|trans }}" data-confirm-act="{{ question.act|trans }}" data-confirm-agree="{{ question.agree|trans }}"
+{%- elseif question %} data-confirm="{{ question|trans }}"
+{%- endif -%}

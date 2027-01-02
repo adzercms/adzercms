@@ -1445,6 +1445,7 @@ dialog:modal::backdrop { overflow: hidden; }
 .modal-body .fields label { max-width: none; }
 .modal-body > * + form { margin-top: 1.25rem; }
 .modal-body .message { white-space: pre-line; }
+.confirm-names { overflow-wrap: anywhere; }
 
 .countdown {
     margin: 0.75rem 0;
