@@ -60,6 +60,7 @@ for (const [answer, narrowed, width] of [['done', true, 200], ['keep', true, 400
         await page.locator('.file-field[data-crop] input[type="file"]').setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: await picture(page, 400, 200) });
         const dialog = page.locator('#crop');
         await expect(dialog).toBeVisible();
+        await expect.poll(() => dialog.locator('cropper-selection').evaluate(({ width, height }) => width > 0 && Math.abs(width - 2 * height) <= 2), { message: 'the frame covers the photo' }).toBe(true);
         if (narrowed) {
             const handle = await dialog.locator('cropper-handle[action="e-resize"]').boundingBox();
             const frame = await dialog.locator('cropper-selection').boundingBox();
