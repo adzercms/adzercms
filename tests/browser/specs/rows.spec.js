@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 test('[ACMS-UI-0238][ACMS-CORE-1096] the last row of a group brings the next empty one as soon as it is filled in', async ({ page }) => {
-    await page.goto('/admin/settings/general');
+    await page.goto('/admin/settings/general/documents');
     const days = page.locator('input[name^="value[legal.editions]"][name$="[effective]"]');
     const count = await days.count();
     const cell = (at) => page.locator(`input[name="value[legal.editions][${at}][effective]"]`);

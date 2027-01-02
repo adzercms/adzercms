@@ -2,7 +2,9 @@
 
 return [
     'theme' => ['path' => 'bundles/theme/app.js', 'entrypoint' => true],
+    'adzercms/cookies' => ['path' => 'bundles/theme/cookies.js'],
     'adzercms/toasts' => ['path' => 'bundles/theme/toasts.js'],
+    'adzercms/tools' => ['path' => 'bundles/theme/tools.js'],
     'adzercms/sending' => ['path' => 'bundles/theme/sending.js'],
     'adzercms/reveal' => ['path' => 'bundles/theme/reveal.js'],
     'adzercms/gallery' => ['path' => 'bundles/theme/gallery.js'],

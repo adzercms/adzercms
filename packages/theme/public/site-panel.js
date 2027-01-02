@@ -1,4 +1,4 @@
-const YEAR = 31536000;
+import {remember} from 'adzercms/cookies';
 
 const panel = document.getElementById('site-panel');
 const hide = panel.querySelector('button');
@@ -7,7 +7,7 @@ const show = document.getElementById('site-panel-show');
 const turn = hidden => {
     panel.hidden = hidden;
     show.hidden = !hidden;
-    document.cookie = `${show.dataset.cookie}; path=/; max-age=${hidden ? YEAR : 0}; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
+    remember(show.dataset.cookie, hidden);
 };
 
 hide.addEventListener('click', () => {

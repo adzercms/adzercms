@@ -4,11 +4,13 @@ import 'adzercms/passwords';
 import 'adzercms/photos';
 import {placeOver} from 'adzercms/tips';
 import {conditions} from 'adzercms/conditions';
+import {remember} from 'adzercms/cookies';
 import htmx from 'htmx.org';
 import Sortable from 'sortablejs';
 import {reveal} from 'adzercms/reveal';
 import {finished, isSending, running, started} from 'adzercms/sending';
 import {showToasts, toast} from 'adzercms/toasts';
+import {tooled} from 'adzercms/tools';
 
 // ACMS-UI-0242
 htmx.config.historyRestoreAsHxRequest = false;
@@ -397,7 +399,7 @@ document.addEventListener('click', event => {
         seek(search);
     }
     document.documentElement.classList.toggle('menu-folded', folded);
-    document.cookie = `${tools.dataset.cookie}=1; path=/; max-age=${folded ? 31536000 : 0}; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
+    remember(`${tools.dataset.cookie}=1`, folded);
     (control.matches('.nav-seek') ? search : tools.querySelector(folded ? '.nav-unfold' : '.nav-fold')).focus();
 });
 
@@ -1149,53 +1151,6 @@ const seen = scope => {
 };
 
 document.addEventListener('visibilitychange', report);
-
-// ACMS-UI-0277
-const PICK = '[data-pick]';
-const TOOLED = '[data-tools]';
-const picks = list => [...list.querySelectorAll(`tbody ${PICK}`)];
-const pickedRows = list => picks(list).filter(box => box.checked).map(box => box.closest('tr'));
-const rowAct = (row, act) => row.querySelector(`[data-act="${CSS.escape(act)}"]`);
-
-const arm = list => {
-    const rows = pickedRows(list);
-    const all = list.querySelector(`thead ${PICK}`);
-    if (all) {
-        all.checked = rows.length > 0 && rows.length === picks(list).length;
-        all.indeterminate = rows.length > 0 && !all.checked;
-    }
-    list.querySelectorAll('[data-tool]').forEach(tool => {
-        const isSole = tool.dataset.many === undefined;
-        tool.disabled = !rows.some(row => rowAct(row, tool.dataset.tool)) || (isSole && rows.length > 1);
-    });
-    // ACMS-UI-0285
-    list.querySelectorAll('.table-tools .menu').forEach(menu => {
-        list.querySelector(`[popovertarget="${menu.id}"]`).disabled = !menu.querySelector('[data-tool]:enabled');
-    });
-};
-
-document.addEventListener('change', event => {
-    const pick = event.target.closest?.(PICK);
-    if (!pick) {
-        return;
-    }
-    const list = pick.closest(TOOLED);
-    if (pick.closest('thead')) {
-        picks(list).forEach(box => {
-            box.checked = pick.checked;
-        });
-    }
-    arm(list);
-});
-
-document.addEventListener('click', event => {
-    const tool = event.target.closest?.('[data-tool]:not([data-many])');
-    if (tool) {
-        rowAct(pickedRows(tool.closest(TOOLED))[0], tool.dataset.tool).click();
-    }
-});
-
-const tooled = scope => [scope, ...scope.querySelectorAll(TOOLED)].filter(node => node.matches?.(TOOLED)).forEach(arm);
 
 // ACMS-UI-0278
 const FITS = ['is-tight', 'is-narrow', 'is-broken'];

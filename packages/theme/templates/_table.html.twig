@@ -20,9 +20,11 @@
     {% block above %}{% endblock %}
 
     {% set items = panel ? panel.items|filter(tool => rows is not empty or table.shownFilters or tool.act is not defined) : [] %}
-    {% if items or panel and inner and (table.creation or table.shownFilters) %}
+    {% set controls %}{% block beside %}{% endblock %}{% endset %}
+    {% if items or controls or panel and inner and (table.creation or table.shownFilters) %}
         <div class="table-head">
             {% include '@Theme/_tools.html.twig' with {table: table, tools: panel|merge({items: items})} only %}
+            {{ controls }}
             {% include '@Theme/_filters.html.twig' %}
             {% if inner and table.creation %}
                 <div class="card-actions">{% include '@Theme/_actions.html.twig' with {actions: table.creation} only %}</div>
