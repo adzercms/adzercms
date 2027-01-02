@@ -117,6 +117,37 @@ test('[ACMS-TEST-0016][ACMS-UI-0311] an action over records asks in parts and na
     await expect(dialog).toContainText('Sure?');
 });
 
+test('[ACMS-TEST-0016][ACMS-UI-0312] a page that lost its script sends nothing that asks', async ({ page }) => {
+    const lost = [];
+    const sent = [];
+
+    await page.route(/\/theme\/app[^/]*\.js$/, (route) => {
+        lost.push(route.request().url());
+
+        return route.abort();
+    });
+    await page.route((url) => url.pathname.startsWith('/asked/'), (route) => {
+        sent.push(new URL(route.request().url()).pathname);
+
+        return route.fulfill({ status: 204 });
+    });
+    await planted(page, `<div id="asked">
+        <form method="post" action="/asked/button"><button data-confirm="Sure?">Go</button></form>
+        <form method="post" action="/asked/form" data-confirm="Sure?"><button>Go</button></form>
+        <form method="post" action="/asked/option"><select name="plan"><option data-confirm="Sure?">Plan</option></select><button>Go</button></form>
+        <form hx-post="/asked/fragment"><button data-confirm="Sure?">Go</button></form>
+        <button type="button" hx-post="/asked/element" data-confirm="Sure?">Go</button>
+        <form method="post" action="/asked/plain"><button>Go</button></form></div>`);
+    expect(lost, 'the script of the frame is cut off').toHaveLength(1);
+    await page.evaluate(async () => (await import('htmx.org')).default.process(document.getElementById('asked')));
+
+    for (const button of await page.locator('#asked button').all()) {
+        await button.click();
+    }
+
+    await expect.poll(() => sent, 'only the form without a question leaves').toEqual(['/asked/plain']);
+});
+
 test('[ACMS-TEST-0016][ACMS-TEST-0018][ACMS-UI-0026] a form sent by a fragment asks once and goes once', async ({ page }) => {
     const sent = [];
 

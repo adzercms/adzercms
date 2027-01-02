@@ -303,6 +303,7 @@ Notable changes of the engine packages. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- An action with `data-confirm` stays on a page whose script hasn't loaded: before, a broken connection let it go without the question. If your site overrides `@Theme/base.html.twig`, take the script of `window.asking` from it
 - The frame of the crop window moves for a photo that stands between pixels of the screen, as on a phone: before, the window gave back the whole photo
 - The invoices of the admin panel have the tabs of a bank only on a site with a bank module: before, both led to the error 404 without one
 - The signatures of an invoice, an act and a statement fit the sheet on a phone: before, the name of the signer was cut off

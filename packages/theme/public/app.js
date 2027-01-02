@@ -470,10 +470,9 @@ const polling = element => (element?.getAttribute('hx-trigger') ?? '').includes(
 const LEAVING = ['HX-Redirect', 'HX-Refresh'];
 let approved = null;
 
-const ASKING = '[data-confirm]';
 const NAMED = 10;
-
-const question = (form, submitter) => [submitter, form.querySelector(`option:checked${ASKING}`), form].find(source => source?.matches(ASKING));
+// ACMS-UI-0312
+const {question, release} = window.asking;
 
 const ask = (source, agreed, declined = () => {}) => {
     const dialog = document.getElementById('confirm');
@@ -553,11 +552,12 @@ document.addEventListener('htmx:confirm', event => {
 
     const source = event.detail.elt;
 
-    if (source?.matches(ASKING)) {
+    if (source?.matches('[data-confirm]')) {
         event.preventDefault();
         ask(source, () => event.detail.issueRequest(true));
     }
 });
+release();
 document.addEventListener('htmx:beforeRequest', event => running(!polling(event.detail.elt)));
 document.addEventListener('htmx:afterRequest', event => {
     if (LEAVING.some(header => event.detail.xhr?.getResponseHeader(header))) {
