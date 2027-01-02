@@ -82,7 +82,7 @@ final readonly class Invites
         return $this->em->createQueryBuilder()
             ->select('u')
             ->from(User::class, 'u')
-            ->join(Invite::class, 'i', Join::WITH, 'i.user = u')
+            ->join(Invite::class, 'i', Join::ON, 'i.user = u')
             ->where('i.inviter = :inviter')
             ->setParameter('inviter', $inviter);
     }
