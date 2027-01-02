@@ -11,7 +11,7 @@ copied() { cp -dR --preserve=links,timestamps "$@"; }
 
 mkdir -p "$to"
 { sed 's#^#/#' "$scripts/../config/stage.exclude"; printf '/%s\n' vendor "$@"; } \
-    | rsync -a --checksum --delete-after --exclude-from=- "$from/" "$to/"
+    | rsync -a --no-times --checksum --delete-after --exclude-from=- "$from/" "$to/"
 
 [ -n "$vendor" ] && [ -d "$from/vendor" ] || exit 0
 from=$(cd "$from" && pwd -P)

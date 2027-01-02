@@ -93,6 +93,25 @@ final class CopyTest extends TestCase
     }
 
     #[Group('ACMS-CORE-0941')]
+    public function testRewrittenFileTakesTheTimeOfItsCopyAndTheSameOneKeepsIts(): void
+    {
+        $files = new Filesystem();
+        $copy = $this->root.'/var/stage';
+        [$changed, $same] = ['templates/changed.html.twig', 'src/Kernel.php'];
+        $files->dumpFile($this->root.'/'.$changed, 'before');
+        $this->copy($this->root, $copy);
+        $built = time() - 600;
+        array_map(static fn (string $file): bool => touch($copy.'/'.$file, $built), [$changed, $same]);
+        $files->dumpFile($this->root.'/'.$changed, 'after');
+        touch($this->root.'/'.$changed, $built - 600);
+
+        $this->copy($this->root, $copy);
+
+        clearstatcache();
+        self::assertSame(['after', true, $built], [file_get_contents($copy.'/'.$changed), filemtime($copy.'/'.$changed) > $built, filemtime($copy.'/'.$same)], 'a build made before the copy is stale for the changed file alone');
+    }
+
+    #[Group('ACMS-CORE-0941')]
     public function testTreeTakesFilesOfCopyWithoutItsDependenciesAndExcludedPaths(): void
     {
         $files = new Filesystem();
