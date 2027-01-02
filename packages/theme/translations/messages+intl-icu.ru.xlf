@@ -193,12 +193,6 @@
         <target>Вернуться в админку</target>
       </segment>
     </unit>
-    <unit id="theme.impersonating">
-      <segment>
-        <source>theme.impersonating</source>
-        <target>Вы вошли под пользователем {login}</target>
-      </segment>
-    </unit>
     <unit id="theme.logout">
       <segment>
         <source>theme.logout</source>

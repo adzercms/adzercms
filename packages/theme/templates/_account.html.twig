@@ -1,6 +1,6 @@
 {# ACMS-UI-0178 #}
 {% set login = login(user) %}
-{% embed '@Theme/_menu.html.twig' with {id: 'account-menu', class: 'header-act account', kind: 'account-menu', name: login} %}
+{% embed '@Theme/_menu.html.twig' with {id: 'account-menu', class: 'header-act account' ~ (is_granted('IS_IMPERSONATOR') ? ' entered'), kind: 'account-menu', name: login} %}
     {% block opener %}
         {% import '@Theme/_icons.html.twig' as icon %}
         {{ icon.glyph('user') }}<span class="account-login">{{ login }}</span>

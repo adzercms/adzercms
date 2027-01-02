@@ -3,7 +3,7 @@
 {% set accent = brand.color %}
 {% set top = brand.layout.value == 'top' ? fragments('top', app.user ? app.user.id : null) : [] %}
 {% set bottom = app.user and top is empty and not is_granted('ROLE_ADMIN') ? bar('cabinet') : [] %}
-<html lang="{{ app.locale }}" class="layout-{{ brand.layout.value }} {{ menu_folded() ? 'menu-folded' }} {{ bottom|length > 1 ? 'bottom-nav-shown' }} {{ is_granted('IS_IMPERSONATOR') ? 'impersonating' }}"
+<html lang="{{ app.locale }}" class="layout-{{ brand.layout.value }} {{ menu_folded() ? 'menu-folded' }} {{ bottom|length > 1 ? 'bottom-nav-shown' }}"
       data-theme="{{ brand.theme.value }}"{% if accent %} style="--brand: {{ accent }}"{% endif %}>
 <head>
     <meta charset="utf-8">
@@ -35,13 +35,6 @@
 </head>
 <body class="{% block bodyclass %}{% endblock %}">
 {% block shell %}
-{% if is_granted('IS_IMPERSONATOR') %}
-    <div class="impersonate-bar">
-        <span class="impersonate-who">{{ 'theme.impersonating'|trans({login: login(app.user)}) }}</span>
-        {% set exit = cabinet('home', {_switch_user: '_exit'}) %}
-        {% if exit %}<a class="impersonate-exit" href="{{ exit }}">{{ 'theme.impersonate_exit'|trans }}</a>{% endif %}
-    </div>
-{% endif %}
 <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle" hidden>
 <div class="panel-layout">
     {% for part in top %}{% include part.template with part.context only %}{% endfor %}

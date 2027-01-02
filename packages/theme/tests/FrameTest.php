@@ -96,7 +96,6 @@ final class FrameTest extends SchemaTestCase
         $page = $this->arrive(self::FRAME.'?_switch_user='.$user->getUserIdentifier());
 
         self::assertResponseIsSuccessful();
-        self::assertStringContainsString('impersonating', (string) $page->filter('html')->attr('class'));
         self::assertSame([], $page->filter('a')->reduce(static fn (Crawler $link): bool => '' === trim((string) $link->attr('href')))->each(static fn (Crawler $link): string => $link->outerHtml()));
         self::assertCount(0, $page->filter('.theme-switch'));
         self::assertSame('/', $page->filter('.header-logo')->attr('href'));

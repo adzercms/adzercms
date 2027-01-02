@@ -2,6 +2,7 @@ const { execFileSync } = require('child_process');
 const { appendFileSync, existsSync } = require('fs');
 const { join } = require('path');
 const { expect } = require('@playwright/test');
+const { left } = require('./account');
 
 const language = process.env.ADZERCMS_LANGUAGE;
 const site = new URL(process.env.ADZERCMS_SITE ?? process.env.ADZERCMS_URL);
@@ -206,4 +207,4 @@ const shot = async (page, name, parts, marks = []) => {
     await marked(marks, '');
 };
 
-module.exports = { language, card, section, dialog, sent, configured, zoned, opened, saved, installed, scheduled, registered, customer, guest, entered, reworded, shot };
+module.exports = { language, card, section, dialog, sent, configured, zoned, opened, saved, installed, scheduled, registered, customer, guest, entered, left, reworded, shot };

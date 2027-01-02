@@ -62,7 +62,6 @@
     --radius-lg: 16px;
     --cover-ratio: 4 / 3;
     --header-height: 54px;
-    --impersonate-height: 0px;
     --bottom-nav-height: 0px;
     /* ACMS-UI-0269 */
     --control-height: 36px;
@@ -87,7 +86,7 @@
 html { overflow-y: scroll; }
 
 body {
-    --chrome-height: calc(var(--impersonate-height) + var(--pinned, var(--header-height)));
+    --chrome-height: var(--pinned, var(--header-height));
     margin: 0;
     font: 14px/1.5 var(--font);
     background: var(--bg);
@@ -98,31 +97,7 @@ body {
 a { color: var(--primary-text); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
-.panel-layout { display: flex; flex-direction: column; min-height: 100vh; padding-top: var(--impersonate-height); }
-
-:root.impersonating { --impersonate-height: 36px; }
-
-.impersonate-bar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 1100;
-    height: var(--impersonate-height);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-    padding: 0 12px;
-    color-scheme: light;
-    background: var(--warning);
-    color: var(--on-fill);
-    font-size: 13px;
-}
-
-.impersonate-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.impersonate-exit { flex: none; color: var(--on-fill); text-decoration: underline; font-weight: 500; }
-.impersonate-exit:hover { text-decoration: none; }
+.panel-layout { display: flex; flex-direction: column; min-height: 100vh; }
 
 .preview-bar {
     position: fixed;
@@ -149,7 +124,7 @@ a:hover { text-decoration: underline; }
 /* ACMS-UI-0292 */
 .panel-header {
     position: sticky;
-    top: var(--impersonate-height);
+    top: 0;
     flex: none;
     height: var(--header-height);
     display: flex;
@@ -216,6 +191,10 @@ a:hover { text-decoration: underline; }
 .header-act > svg { flex: none; width: 20px; height: 20px; stroke-width: 1.7; }
 .act-count { position: absolute; top: -2px; right: -2px; min-width: 16px; padding: 0 4px; border-radius: 8px; background: var(--error); color: var(--on-fill); font-size: 10px; font-weight: 600; line-height: 16px; text-align: center; }
 .account::after { content: "▾"; color: var(--text-muted); }
+/* ACMS-UI-0313 */
+.account.entered { color-scheme: light; background: var(--warning); color: var(--on-fill); font-weight: 600; }
+.account.entered:is(:hover, :has(+ :popover-open)) { filter: brightness(0.92); }
+.account.entered::after { color: inherit; }
 .account-login { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .account-head { display: none; }
 
@@ -416,7 +395,6 @@ button.nav-item {
     .header-right > .menu-opener, .balance-display, .service-label, .account-login, .account::after { display: none; }
     .bell-menu { inset: calc(var(--chrome-height) + 0.35rem) 12px auto; width: auto; max-width: none; margin: 0; position-area: none; }
     .account-head { display: block; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--border-light); overflow-wrap: anywhere; }
-    .impersonate-bar { gap: 0.5rem; font-size: 12px; }
     .preview-bar { bottom: calc(var(--bottom-nav-height) + 20px); }
 
     .bottom-nav {
@@ -1995,7 +1973,7 @@ form[data-steps] [data-step]:not(.current) { display: none; }
     :root.layout-top .nav-item.active { background: none; border-bottom-color: var(--primary); }
 }
 
-.site { --header-height: 64px; --impersonate-height: 0px; display: flex; flex-direction: column; min-height: 100vh; font-size: 16px; background: var(--bg); }
+.site { --header-height: 64px; display: flex; flex-direction: column; min-height: 100vh; font-size: 16px; background: var(--bg); }
 .site-main { flex: 1 0 auto; }
 .site-header { position: sticky; top: 0; z-index: 1000; anchor-name: --site-header; display: flex; justify-content: center; height: var(--header-height); background: var(--surface); border-bottom: 1px solid var(--border-light); }
 .site-header-inner { display: flex; align-items: center; gap: 2rem; width: 100%; max-width: var(--page-width); padding: 0 20px; }

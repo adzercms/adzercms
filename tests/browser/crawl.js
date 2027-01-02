@@ -1,4 +1,5 @@
 const { expect } = require('@playwright/test');
+const { ENTERED, left } = require('./account');
 const { nodes } = require('./session');
 
 const UNSHAPED = /(^|_)(sort|order|page|path|from)$|^(year|month|to)$/;
@@ -150,7 +151,7 @@ const entered = async (page) => {
         }
         await switcher.first().click();
 
-        if (await page.locator('.impersonate-bar').isVisible()) {
+        if (await page.locator(ENTERED).isVisible()) {
             return new URL(page.url()).pathname;
         }
         refused += 1;
@@ -186,8 +187,8 @@ const walk = async (page, faults, visit) => {
     const cabinet = named || home !== null ? await crawl(page, named ? served : home, faults, options) : operator.filter((path) => !operated(path));
     if (home !== null) {
         await page.goto(home, { waitUntil: 'domcontentloaded' });
-        await page.locator('.impersonate-exit').click();
-        await expect(page.locator('.impersonate-bar'), 'the impersonation ends').toHaveCount(0);
+        await left(page);
+        await expect(page.locator(ENTERED), 'the impersonation ends').toHaveCount(0);
     }
 
     if (named) {

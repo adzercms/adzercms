@@ -1,4 +1,5 @@
 const { expect, test } = require('@playwright/test');
+const { left } = require('../account');
 const { impersonate, operated, paths, sited } = require('../crawl');
 
 const shots = process.env.ADZERCMS_SHOTS;
@@ -76,5 +77,5 @@ test('[ACMS-TEST-0133] cabinet pages are shot under the impersonated record', as
         await shoot(page, info, path);
     }
     await page.goto(home, { waitUntil: 'domcontentloaded' });
-    await page.locator('.impersonate-exit').click();
+    await left(page);
 });

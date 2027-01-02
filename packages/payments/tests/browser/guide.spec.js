@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { language, card, configured, opened, saved, installed, registered, customer, shot } = require('../../../../tests/browser/guide');
+const { language, card, configured, opened, saved, installed, registered, customer, left, shot } = require('../../../../tests/browser/guide');
 const { receiving, credited } = require('./transfers');
 
 const sample = {
@@ -60,7 +60,7 @@ test('[ACMS-US-0081] the customer tops up the balance', async ({ page }) => {
     await pay.click();
     await expect(page.locator('#transfer-comment')).toBeVisible();
     await shot(page, 'transfer', [card(page)], [page.locator('.info-item').filter({ has: page.locator('#transfer-comment') })]);
-    await page.locator('.impersonate-exit').click();
+    await left(page);
 });
 
 test('[ACMS-US-0082] the owner confirms the transfer', async ({ page }) => {

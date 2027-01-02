@@ -119,7 +119,7 @@ final class AdminWebTest extends SchemaTestCase
     }
 
     #[Group('ACMS-CORE-0086')]
-    #[Group('ACMS-UI-0004')]
+    #[Group('ACMS-UI-0313')]
     #[Group('ACMS-UI-0254')]
     #[Group('ACMS-UI-0293')]
     #[Group('ACMS-US-0003')]
@@ -137,14 +137,14 @@ final class AdminWebTest extends SchemaTestCase
 
         $under = $this->arrive('/?_switch_user='.$served->getId());
 
-        self::assertStringContainsString((string) $served->getId(), $under->filter('.impersonate-bar')->text());
-        self::assertStringContainsString('impersonating', (string) $under->filter('html')->attr('class'));
+        self::assertStringContainsString((string) $served->getId(), $under->filter('.account.entered')->text());
+        self::assertCount(1, $under->filter('#account-menu a[href*="_switch_user=_exit"]'));
         self::assertCount(0, $under->filter('.nav-section-admin'), 'under another record there are no administrative sections');
 
         $back = $this->arrive('/admin/users');
 
         self::assertSame('/admin/users', $this->client->getRequest()->getPathInfo(), 'the operator returns to the own record and opens the asked page');
-        self::assertCount(0, $back->filter('.impersonate-bar'));
+        self::assertSame([1, 0], [$back->filter('.account')->count(), $back->filter('.account.entered')->count()]);
         self::assertNotCount(0, $back->filter('.nav-section-admin .nav-item'), 'the side menu takes the administrative sections');
         self::assertCount(1, $back->filter('.nav-section-admin .nav-item.active'));
         self::assertSame([[], [self::phrase('core.menu.record')]], array_map(static fn (Crawler $page): array => $page->filter('.nav-section-title')->each(static fn (Crawler $title): string => $title->text()), [$under, $back]), 'only the operator has two areas to tell apart');
@@ -153,7 +153,7 @@ final class AdminWebTest extends SchemaTestCase
         foreach ([$stopped, $colleague] as $refused) {
             $this->client->request('GET', '/?_switch_user='.$refused->getId());
             self::assertResponseRedirects('/');
-            self::assertCount(0, $this->client->followRedirect()->filter('.impersonate-bar'));
+            self::assertCount(0, $this->client->followRedirect()->filter('.account.entered'));
         }
     }
 

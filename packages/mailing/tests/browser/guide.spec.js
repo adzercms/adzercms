@@ -2,7 +2,7 @@ const { spawn } = require('child_process');
 const { once } = require('events');
 const { join } = require('path');
 const { test, expect } = require('@playwright/test');
-const { language, card, configured, opened, saved, installed, scheduled, registered, shot } = require('../../../../tests/browser/guide');
+const { language, card, configured, opened, saved, installed, scheduled, registered, left, shot } = require('../../../../tests/browser/guide');
 
 const sample = {
     en: { site: 'Clay House', name: 'Anna', surname: 'Smith', body: 'The studio is closed on Saturday. Your class moves to Sunday, January 17, at the same time.' },
@@ -59,7 +59,7 @@ test('[ACMS-US-0002] the client chooses where the messages come', async ({ page 
     await shot(page, 'contacts', [page.locator('.section').filter({ has: connect }).first()], [connect]);
     await page.goto('/profile?tab=notices');
     await shot(page, 'channels', [card(page)], [page.locator('.checkbox-list')]);
-    await page.locator('.impersonate-exit').click();
+    await left(page);
 });
 
 test('[ACMS-US-0005] the owner sends a broadcast', async ({ page }) => {

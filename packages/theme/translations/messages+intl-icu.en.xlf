@@ -193,12 +193,6 @@
         <target>Back to admin</target>
       </segment>
     </unit>
-    <unit id="theme.impersonating">
-      <segment>
-        <source>theme.impersonating</source>
-        <target>You are logged in as user {login}</target>
-      </segment>
-    </unit>
     <unit id="theme.logout">
       <segment>
         <source>theme.logout</source>

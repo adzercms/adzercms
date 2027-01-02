@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { language, card, dialog, configured, opened, saved, installed, scheduled, registered, customer, shot } = require('../../../../tests/browser/guide');
+const { language, card, dialog, configured, opened, saved, installed, scheduled, registered, customer, left, shot } = require('../../../../tests/browser/guide');
 
 const sample = {
     en: {
@@ -110,7 +110,7 @@ test('[ACMS-US-0006] the customer sees the invoice', async ({ page }) => {
     await page.locator('a[href*="_switch_user"]').click();
     await page.goto('/invoices', { waitUntil: 'networkidle' });
     await shot(page, 'cabinet', [page.locator('.sidebar-nav'), card(page)], [page.locator('a.nav-item[href="/invoices"]'), page.locator('[hx-get="/invoices/new"]')]);
-    await page.locator('.impersonate-exit').click();
+    await left(page);
 });
 
 test('[ACMS-US-0007] the owner marks the invoice paid', async ({ page }) => {

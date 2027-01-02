@@ -169,14 +169,13 @@ Add two lines to `modules/coral/public/coral.css`:
 
 ```css
 .coral-cabinet { --font-display: Georgia, 'Times New Roman', serif; --pinned: 72px; }
-.coral-cabinet .coral-header { top: var(--impersonate-height); color-scheme: dark; }
+.coral-cabinet .coral-header { color-scheme: dark; }
 ```
 
 - The `label` with `for="sidebar-toggle"` is the menu button of a phone: it opens the sections of the account area. Without it a customer with a phone can't get to them. On a wide screen the button is hidden, and the sections stand on the left
 - `@Theme/_theme.html.twig` is the button of the theme: a press switches between light and dark
 - `block('header_side')` draws the bell of notifications, the login with its menu and what modules add to the header, such as the balance
 - `--pinned` tells the sections where to stop when the page scrolls. If your header scrolls away, set `--pinned: 0px`
-- `--impersonate-height` is the height of the strip an administrator sees at the top after signing in as a customer. The rest of the time it is zero
 - `color-scheme: dark` makes the balance and the buttons in the header take their dark colors, so that they can be read on the coral background
 
 Two more blocks are there if you need them: `nav_end` adds links of your own below the sections, `bottom` replaces the panel at the bottom of a phone.
