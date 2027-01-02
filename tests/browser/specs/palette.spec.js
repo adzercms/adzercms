@@ -72,14 +72,15 @@ test('[ACMS-UI-0038][ACMS-US-0002] one press on the sign of the header changes l
     await page.evaluate((theme) => fetch('/profile/theme', { method: 'POST', body: new URLSearchParams({ theme }) }), kept);
 });
 
-test('[ACMS-UI-0298] a row under the pointer stands on an opaque fill of the accent and its text is read with any accent of both themes', async ({ page }, info) => {
+test('[ACMS-UI-0298] a row under the pointer stands on an opaque fill of the accent, its text is read with any accent of both themes, the sign of a warning keeps its color', async ({ page }, info) => {
     test.skip(info.project.name === 'phone', 'the pointer belongs to the wide screen');
 
     await page.goto('/admin/users');
     const row = page.locator('tbody tr.clickable-row').first();
     const cell = row.locator('td:not(.row-pick)').first();
-    await cell.evaluate(node => node.insertAdjacentHTML('beforeend', '<span class="muted">note</span>'));
+    await cell.evaluate(node => node.insertAdjacentHTML('beforeend', '<span class="muted">note</span><span class="glyph warned">!</span>'));
     const note = cell.locator('.muted').last();
+    const sign = cell.locator('.glyph.warned');
 
     for (const theme of ['light', 'dark']) {
         for (const accent of ['#0066cc', '#16a34a', '#dc2626', '#ffd400']) {
@@ -89,12 +90,14 @@ test('[ACMS-UI-0298] a row under the pointer stands on an opaque fill of the acc
             }, [theme, accent]);
             await page.mouse.move(0, 0);
             const rest = await painted(row, 'backgroundColor');
+            const warned = await ink(sign);
             await cell.hover();
             const fill = await painted(row, 'backgroundColor');
             const [bright, dim] = [light(fill), light(await painted(note, 'color'))].sort((one, other) => other - one);
 
             expect(fill, `${theme} ${accent}`).not.toEqual(rest);
             expect(fill[3], `${theme} ${accent}`).toBe(255);
+            expect(await ink(sign), `${theme} ${accent}`).toBe(warned);
             expect((bright + 0.05) / (dim + 0.05), `${theme} ${accent}`).toBeGreaterThanOrEqual(4.5);
         }
     }

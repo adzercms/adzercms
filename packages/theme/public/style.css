@@ -20,6 +20,7 @@
     --picked: light-dark(color-mix(in oklab, var(--primary) 6%, transparent), color-mix(in oklab, var(--primary) 12%, transparent));
     /* ACMS-UI-0298 */
     --row-picked: light-dark(oklch(from var(--primary) 0.84 calc(c * 0.45) h), oklch(from var(--primary) 0.46 calc(c * 0.53) h));
+    --sign-warned: var(--warning);
     --focus-ring: color-mix(in oklab, var(--primary) 30%, transparent);
     --glow: color-mix(in oklab, var(--primary) 16%, transparent);
     --chat-own-border: color-mix(in oklab, var(--primary) 25%, var(--surface));
@@ -985,7 +986,7 @@ td:has(> .limit-bar) { line-height: 1.25; }
 .limit-bar::-moz-progress-bar { background: currentColor; }
 .glyph { display: inline-flex; vertical-align: middle; }
 .glyph.faint { opacity: 0.3; }
-.glyph.warned { color: var(--warning); }
+.glyph.warned { color: var(--sign-warned); }
 a:has(> .glyph) { color: inherit; }
 .glyph svg { width: 18px; height: 18px; }
 
@@ -1297,6 +1298,7 @@ label.switch:hover input:enabled:checked + .switch-slider { background: var(--pr
 .table-filters .field-rows > input, .table-filters .fields select { width: 100%; }
 .table-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
 .table-head > .table-filters { flex: 0 1 20rem; margin: 0 0 0 auto; }
+.table-head > .table-filters:where(:not(:has([type="search"]))) { flex-basis: auto; }
 .table-head > .card-actions { margin-left: auto; }
 .table-head > .table-filters + .card-actions { margin-left: 0; }
 .table-tools { display: contents; }
